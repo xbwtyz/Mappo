@@ -16,7 +16,7 @@ import {segmentCuts,insideOrOn,lerpPoint} from '../../../src/core/boundary.js';
 import {createAresLandscapeSegmentObserver} from '../../../src/core/ares-landscape-observation.js';
 import {createAresDefenseSegmentObserver} from '../../../src/core/ares-defense-observation.js';
 import {createSpatialRef,createSpatialPreservationBudget} from '../../../src/core/spatial-recovery-contract.js';
-import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
+import {LareBudgetExceeded,createLareBudget,LARE_PRESERVATION_LIMITS} from '../../../src/core/reconciliation-budget.js';
 import {riFreeze,riCompare} from '../../../src/core/road-impact-model.js';
 
 // C2 independent reconstruction: no import of P5 construction or contact
@@ -94,14 +94,16 @@ export async function auditP5CoordinatedCandidate(caseId,evidence){
  return auditSplit(caseId,HOLDOUT_SPLIT_PERMISSIONS,evidence,null,true,true,true);
 }
 // P6-only diagnostic binding; same independent audit and unchanged ceiling.
-export async function auditP5CoordinatedCandidateForP6(caseId,evidence){
+export async function auditP5CoordinatedCandidateForP6(caseId,evidence,parent=null){
  tournamentLockedRow(caseId);
- return auditSplit(caseId,HOLDOUT_SPLIT_PERMISSIONS,evidence,null,true,true,true,true);
+ return auditSplit(caseId,HOLDOUT_SPLIT_PERMISSIONS,evidence,null,true,true,true,true,parent);
 }
-async function auditSplit(caseId,permissions,evidence,combined,holdout=false,plazaException=false,coordinated=false,bindP6=false){
-  // No caller-supplied budget or scope, no search retry. This root is
-  // independent evidence only, never a continuation of construction.
-  const b=createSpatialPreservationBudget({work:8000000,stateExpansions:32768});
+async function auditSplit(caseId,permissions,evidence,combined,holdout=false,plazaException=false,coordinated=false,bindP6=false,parent=null){
+  // Independent algorithm and immutable source/scope remain unchanged.
+  // Historic standalone evidence keeps its original root. In composition
+  // the audit is charged through a capped child of the operation root.
+  const b=parent===null?createSpatialPreservationBudget():
+    createLareBudget(LARE_PRESERVATION_LIMITS,{parent,ceiling:LARE_PRESERVATION_LIMITS});
   const result={version:1,caseId,source:null,status:'unverified',reason:null,authority:'none',
     pairComparisons:0,contacts:0,splitParents:0,finalChecks:0,sweptChecks:0,finalBlockers:[],sweptUnresolved:[]};
   const finish=()=>riFreeze({...result,stats:b.snapshot()});

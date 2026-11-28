@@ -29,21 +29,33 @@ export function bindP6RoadRecords(city,w,expected,b){
  return actual===expected?{status:'matched',candidate,fingerprint:actual,authority:'none'}:{status:'mismatch',authority:'none'};
 }
 export async function observeP6LockedDryPipeline(id){
+ return observeLockedPipeline(id,null);
+}
+// First P7 accounting probe: one root for independent replay, binding and
+// land diagnostics. Archived construction is an input, not a fresh search.
+// No candidate is qualified as a full movement or exposed for Apply.
+export async function observeP7LockedComposition(id,limits){
+ const root=createSpatialPreservationBudget(limits);
+ const result=await observeLockedPipeline(id,root);
+ return {...result,sharedStats:root.snapshot(),construction:'archived-not-metered-as-search',authority:'none',landVerified:false};
+}
+async function observeLockedPipeline(id,shared){
  const prior=readP6ArchivedRoadEvidence(id);
  const base={id,source:prior.source,authority:'none',valid:false,landVerified:false};
  if(prior.status!=='verified')return {...base,status:'road-refused'};
  if(prior.audit?.status!=='topology-final-verified'||prior.audit.sweptUnresolved.length||!prior.construction?.witness)throw Error('Missing archived qualified road witness.');
- const audit=await auditP5CoordinatedCandidateForP6(id,prior.construction);
+ const audit=await auditP5CoordinatedCandidateForP6(id,prior.construction,shared);
  if(audit.status!=='topology-final-verified'||audit.sweptUnresolved.length||audit.rotationDiagnostic.finalChanged!==0||!audit.p6RoadFingerprint)
-  return {...base,status:'road-replay-refused',roadAudit:audit.status,reason:audit.reason};
- const b=createSpatialPreservationBudget({work:8000000,stateExpansions:32768});
+  return {...base,status:'road-replay-refused',roadAudit:audit.status,reason:audit.reason,...(shared?{roadAuditWork:audit.stats.work,roadAuditExpansions:audit.stats.expansions}:{})};
+ const b=shared??createSpatialPreservationBudget();
+ const startWork=b.snapshot().work;
  let bindingWork=0,matched=false;
  const finish=(status,extra={})=>({...base,status,roadAudit:audit.status,roadAuditWork:audit.stats.work,bindingWork,bindingMatched:matched,stats:b.snapshot(),...extra});
  try{
   const f=materializeLockedRtreCase(id),before=fingerprint(f.project,b);
   if(before!==prior.source||before!==audit.source)return finish('source-mismatch');
   const bound=bindP6RoadRecords(f.project.city,prior.construction.witness,audit.p6RoadFingerprint,b);
-  bindingWork=b.snapshot().work;
+  bindingWork=b.snapshot().work-startWork;
   if(bound.status!=='matched')return finish('road-record-mismatch');
   matched=true;
   const pipeline=observeP6DryPipeline(f.project.city,bound.candidate,b);
