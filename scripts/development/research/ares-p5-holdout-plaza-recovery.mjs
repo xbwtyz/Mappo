@@ -10,7 +10,7 @@ import {projectCyclic,cyclicTargets} from './ares-p5-holdout-cyclic.mjs';
 import {reformRotationCoverGroups,rotationTriplets,projectRotation} from './ares-p5-holdout-rotation.mjs';
 import {angularLineProposals,localAngularLines} from './ares-p5-holdout-local-angular.mjs';
 import {constructP5CoordinatedCandidate} from './ares-p5-topology-observe.mjs';
-import {auditP5CoordinatedCandidate} from './ares-p5-topology-audit.mjs';
+import {auditP5CoordinatedCandidate,auditP5CoordinatedCandidateForP6} from './ares-p5-topology-audit.mjs';
 import {insideOrOn} from '../../../src/core/boundary.js';
 import {measureConnectedMinimum} from './ares-p5-holdout-cyclic.mjs';
 import {classifyP5Contact,P5_LIMITS} from './ares-p5-topology-contract.mjs';
@@ -117,8 +117,16 @@ export async function searchDiversifiedPlazaRecovery(caseId){return coordinatedP
 export async function searchResidualPlazaRecovery(caseId){return coordinatedPlazaSearch(caseId,true,true);}
 export async function searchTournamentPlazaRecovery(caseId){tournamentLockedRow(caseId);return coordinatedPlazaSearch(caseId,true,false,true);}
 export async function searchSquareTrialRecovery(caseId){squareRecoveryLockedRow(caseId);return coordinatedPlazaSearch(caseId,true,false,true);}
-async function coordinatedPlazaSearch(caseId,diversified,residual=false,tournament=false){
- const prior=tournament?(caseId.startsWith('sq:')?squareRecoveryLockedRow(caseId):tournamentLockedRow(caseId)):plazaExperimentCase(caseId,'plaza-attached'),b=createSpatialPreservationBudget({work:P5_LIMITS.work,stateExpansions:P5_LIMITS.stateExpansions});
+// P7 uses only the previously permitted detached P5 tournament recipes.
+// Search, construction and independent audit debit one operation root.
+export async function searchP7TournamentPlazaRecovery(caseId,root){
+ tournamentLockedRow(caseId);
+ const stats=root?.snapshot?.();
+ if(!stats||stats.work+stats.remainingWork>P5_LIMITS.work||stats.expansions+stats.remainingExpansions>P5_LIMITS.stateExpansions)throw Error('Existing bounded P7 root required.');
+ return coordinatedPlazaSearch(caseId,true,false,true,root);
+}
+async function coordinatedPlazaSearch(caseId,diversified,residual=false,tournament=false,shared=null){
+ const prior=tournament?(caseId.startsWith('sq:')?squareRecoveryLockedRow(caseId):tournamentLockedRow(caseId)):plazaExperimentCase(caseId,'plaza-attached'),b=shared??createSpatialPreservationBudget({work:P5_LIMITS.work,stateExpansions:P5_LIMITS.stateExpansions});
  const base={caseId,source:prior.source,authority:'none',attempts:0,localProbes:0,minimum:null,best:null,construction:null,audit:null};
  const finish=(status,reason=null)=>riFreeze({...base,status,reason,stats:b.snapshot()});
  try{
@@ -273,7 +281,7 @@ async function coordinatedPlazaSearch(caseId,diversified,residual=false,tourname
   const neighbors=ids.map(id=>({id,old:point(g.nodesById.get(id)),point:point(ready.points.get(id))}));
   const c=await constructP5CoordinatedCandidate(caseId,neighbors,ready.pairs,b);base.construction=c;
   if(c.status!=='graph-candidate')return finish('refused',c.reason);
-  const audit=await auditP5CoordinatedCandidate(caseId,c);base.audit=audit;
+  const audit=shared?await auditP5CoordinatedCandidateForP6(caseId,c,b):await auditP5CoordinatedCandidate(caseId,c);base.audit=audit;
   return finish(audit.status==='topology-final-verified'&&!audit.sweptUnresolved.length?'verified':'unverified',audit.reason);
  }catch(e){if(e instanceof LareBudgetExceeded)return finish('work-limit',e.resource);throw e;}
 }

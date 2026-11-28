@@ -9,13 +9,14 @@ import {probeFreshRtreFirstValid} from './ares-rtre-single-junction.mjs';
 import {verifyFreshRtreWitness} from './ares-rtre-verify.mjs';
 import {observeP6DryPipeline} from './ares-p6-budgeted-pipeline.mjs';
 import {verifyP6AssembledRoadCity} from './ares-p6-road-qualification.mjs';
+import {summarizeP7LandRefusal} from './ares-p7-land-refusal-summary.mjs';
 const options=Object.freeze({mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4});
 const hash=(value,b)=>{const json=aresReplayJson(value,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(json)/64)));return createHash('sha256').update(json,'utf8').digest('hex');};
 export async function qualifyP7FreshP4Movement(id,limits){
  const lock=p7TournamentLock(id),root=createSpatialPreservationBudget(limits);
- let stage='road-search',road=null,audit=null,assembly=null,searchStats=null,auditStats=null,landStats=null;
+ let stage='road-search',road=null,audit=null,assembly=null,searchStats=null,auditStats=null,landStats=null,landRefusal=null;
  const finish=(reason,verified=null)=>({id,source:lock.source,status:verified?'verified-detached-road-movement':'refused',stage,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,
-  road,audit,assembly,searchStats,auditStats,landStats,stats:root.snapshot()});
+  road,audit,assembly,searchStats,auditStats,landStats,landRefusal,stats:root.snapshot()});
  try{
   // Fixed initial search allocation within the existing operation ceiling.
   // Independent audit and all land stages use the remaining same root.
@@ -52,7 +53,10 @@ export async function qualifyP7FreshP4Movement(id,limits){
   const land=createLareBudget({work:remaining.remainingWork,stateExpansions:remaining.remainingExpansions},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
   let result;
   try{result=observeP6DryPipeline(project.city,candidate,land,{collective:true,landscape:true,...(op.permissions.alternativeFrontage?{frontageContext:{project,operation:op}}:{})});}finally{landStats=land.snapshot();}
-  if(!result.diagnosticsComplete)return finish(result.reason??'land-diagnostics-refused');
+  if(!result.diagnosticsComplete){
+   landRefusal=summarizeP7LandRefusal(result,root);
+   return finish(result.reason??'land-diagnostics-refused');
+  }
   assembly={status:result.assembly?.status??'missing',reason:result.assembly?.reason??null,counts:result.assembly?.counts??null};
   if(result.assembly?.status!=='candidate-assembled')return finish(assembly.reason??'missing-assembly');
   stage='independent-verification';
