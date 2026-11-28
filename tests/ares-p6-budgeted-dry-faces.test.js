@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {WaterEditor} from '../src/editor/water.js';
 import {TerrainEditor} from '../src/editor/terrain.js';
+import {roundTripProjectDocument} from '../src/data/project-format.js';
+import {verifySpatialStrictRoadWitness} from '../src/core/spatial-recovery-road-adapter.js';
 import {validateStoredProject} from '../src/data/project-validation.js';
 import {resolveRoadGroupB1} from '../src/core/road-group-b1.js';
 import {prepareRoadGroupIntentB1} from '../src/core/road-intent-c1.js';
@@ -71,8 +73,17 @@ test('P6 mixed landscape classification preserves all protected face ownership a
  assert.ok(pair,'mixed fixture must exercise ordinary road intent');
  const result=await qualifyP6RoadMovement(project,1,pair,{x:.05,y:0},budget(8000000));
  assert.equal(result.authority,'none');
- if(result.status==='verified-detached-road-movement'){assert.equal(result.counts.added,0);assert.equal(result.counts.retired,0);assert.equal(result.landVerified,true);}
- else{assert.equal(result.status,'refused');assert.equal(result.delta,null);assert.ok(result.reason);}
+ assert.equal(result.status,'verified-detached-road-movement',JSON.stringify(result));
+ assert.equal(result.counts.added,0);assert.equal(result.counts.retired,0);assert.equal(result.landVerified,true);
+ const recovered=await verifySpatialStrictRoadWitness(project,result.operation,result.delta,budget(8000000));
+ const loaded=roundTripProjectDocument(recovered).project;
+ assert.equal(JSON.stringify(loaded),JSON.stringify(recovered));
+ assert.equal(loaded.schemaVersion,11);
+ assert.deepEqual(loaded.identityAllocation,project.identityAllocation);
+ for(const key of ['waterFeatures','waterFaces','bridges','terrainFeatures','terrainFaces','terrainPasses','walls','gates']){
+  assert.deepEqual(loaded.city[key],city[key],key);
+ }
+ console.log('P6_PERSISTENCE_SAFETY '+JSON.stringify({kind:'mixed',modified:result.counts.modified,saveLoad:true,protectedCollectionsUnchanged:8,authority:'none'}));
  const protectedRoad=city.roads.find(r=>r.bridgeId);
  assert.ok(protectedRoad);
  const denied=await qualifyP6RoadMovement(project,1,[protectedRoad.id,...pair],{x:1,y:0},budget(8000000));

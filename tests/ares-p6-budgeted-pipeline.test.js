@@ -13,7 +13,8 @@ import {observeP6RelocationCompatibility,observeP6RelocationExtension} from '../
 import {tryP6AlternativeFrontageAssembly} from '../scripts/development/research/ares-p6-frontage-assembly.mjs';
 import {selectP6JointArrangement,focusP6JointOwners} from '../scripts/development/research/ares-p6-collective-assembly.mjs';
 import {qualifyP6RoadMovement,verifyP6AssembledRoadCity} from '../scripts/development/research/ares-p6-road-qualification.mjs';
-import {normalizeSpatialRoadGroup} from '../src/core/spatial-recovery-road-adapter.js';
+import {roundTripProjectDocument} from '../src/data/project-format.js';
+import {verifySpatialStrictRoadWitness,normalizeSpatialRoadGroup} from '../src/core/spatial-recovery-road-adapter.js';
 import {prepareRoadGroupReflowB1} from '../src/core/neighborhood-reflow.js';
 import {assembleP6DetachedCity} from '../scripts/development/research/ares-p6-detached-city.mjs';
 import {observeP6RigidTranslations} from '../scripts/development/research/ares-p6-rigid-translations.mjs';
@@ -660,4 +661,43 @@ test('P6 permitted linear frontage fallback records complete movement or bounded
  else{assert.equal(result.status,'refused');assert.equal(result.delta,null);assert.ok(result.reason);}
  assert.equal(JSON.stringify(project),before);
  console.log('P6_FRONTAGE_MOVEMENT '+JSON.stringify({status:result.status,stage:result.stage,reason:result.reason,details:result.details??null,frontageDetails:result.frontageDetails??null,counts:result.counts??null,stats:result.stats,authority:'none'}));
+});
+
+test('P6 recovered dry city survives real project save/load; deterministic replay rejects stale and forged witnesses',async()=>{
+ const project=createProject({seed:'c2-planned',size:'small',morphology:'planned'});
+ const ids=['RD-0113','RD-0114'],offset={x:.05,y:0},before=JSON.stringify(project);
+ // Independent qualification repetitions each own a full existing root;
+ // none increases the allowance of a single recovery invocation.
+ const first=await qualifyP6RoadMovement(project,1,ids,offset,root(8000000));
+ const second=await qualifyP6RoadMovement(project,1,ids,offset,root(8000000));
+ assert.equal(first.status,'verified-detached-road-movement',JSON.stringify(first));
+ assert.deepEqual(second,first);
+ const candidate=await verifySpatialStrictRoadWitness(project,first.operation,first.delta,root(8000000));
+ const loaded=roundTripProjectDocument(candidate).project;
+ assert.equal(JSON.stringify(loaded),JSON.stringify(candidate));
+ assert.equal(loaded.schemaVersion,11);
+ assert.deepEqual(loaded.identityAllocation,project.identityAllocation);
+ for(const key of ['nodes','roads','blocks','properties','plots','buildings','openSpaces']){
+  assert.deepEqual(loaded.city[key].map(x=>x.id),project.city[key].map(x=>x.id),key);
+ }
+ const acceptedReloaded=roundTripProjectDocument(project).project;
+ const replay=await verifySpatialStrictRoadWitness(acceptedReloaded,first.operation,first.delta,root(8000000));
+ assert.equal(JSON.stringify(replay),JSON.stringify(loaded));
+ const stale=normalizeSpatialRoadGroup(project,2,ids,offset);
+ await assert.rejects(()=>verifySpatialStrictRoadWitness(project,stale,first.delta,root(8000000)));
+ const different=normalizeSpatialRoadGroup(project,1,ids,{x:.06,y:0});
+ await assert.rejects(()=>verifySpatialStrictRoadWitness(project,different,first.delta,root(8000000)));
+ const forged=structuredClone(first.delta);
+ const moved=forged.modified.find(row=>row.ref.collection==='nodes');
+ assert.ok(moved);moved.record.x+=.1;
+ await assert.rejects(()=>verifySpatialStrictRoadWitness(project,first.operation,forged,root(8000000)));
+ const tampered=structuredClone(project);tampered.city.name+=' altered';
+ await assert.rejects(()=>verifySpatialStrictRoadWitness(tampered,first.operation,first.delta,root(8000000)));
+ await assert.rejects(()=>verifySpatialStrictRoadWitness(project,first.operation,first.delta,root(1)),LareBudgetExceeded);
+ for(const permissions of [{uniformScaling:true},{destruction:true},{regeneration:true}]){
+  const result=await qualifyP6RoadMovement(project,1,ids,offset,root(8000000),{permissions});
+  assert.equal(result.status,'refused');assert.equal(result.delta,null);assert.equal(result.authority,'none');
+ }
+ assert.equal(JSON.stringify(project),before);
+ console.log('P6_PERSISTENCE_SAFETY '+JSON.stringify({kind:'dry',modified:first.counts.modified,deterministic:true,saveLoad:true,replayAfterReload:true,negativeControls:8,authority:'none'}));
 });
