@@ -22,7 +22,7 @@ export async function qualifyP7FreshP4Movement(id,limits){
   const child=createLareBudget({work:4000000,stateExpansions:16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
   let search;
   try{search=await probeFreshRtreFirstValid(id,options,child);}finally{searchStats=child.snapshot();}
-  road={status:search.status,attempts:search.attempts,termination:search.termination,neighbors:search.adjustedWitness?.neighbors.length??0};
+  road={status:search.status,attempts:search.attempts,termination:search.termination,eligibilityStatus:search.eligibilityStatus,neighbors:search.adjustedWitness?.neighbors.length??0};
   if(!['baseline-valid','geometry-recovered'].includes(search.status))return finish(search.termination??search.status);
   stage='road-audit';
   const independent=createLareBudget(LARE_PRESERVATION_LIMITS,{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
@@ -45,7 +45,11 @@ export async function qualifyP7FreshP4Movement(id,limits){
   const candidate={nodes:project.city.nodes.map(n=>{root.spend();return positions.has(n.id)?{...n,...positions.get(n.id)}:{...n};}),roads:project.city.roads};
   if(hash(candidate,root)!==checked.p7RoadFingerprint)throw Error('P7 road fingerprint mismatch.');
   stage='land-reconstruction';
-  const land=createLareBudget(LARE_PRESERVATION_LIMITS,{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+  // A child with a fresh nominal 8M cap hides already-spent road work
+  // from P6's internal reserve scheduling. Use actual remaining capacity.
+  const remaining=root.snapshot();
+  if(remaining.remainingWork<1||remaining.remainingExpansions<1)return finish('land-budget-unavailable');
+  const land=createLareBudget({work:remaining.remainingWork,stateExpansions:remaining.remainingExpansions},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
   let result;
   try{result=observeP6DryPipeline(project.city,candidate,land,{collective:true,landscape:true,...(op.permissions.alternativeFrontage?{frontageContext:{project,operation:op}}:{})});}finally{landStats=land.snapshot();}
   if(!result.diagnosticsComplete)return finish(result.reason??'land-diagnostics-refused');

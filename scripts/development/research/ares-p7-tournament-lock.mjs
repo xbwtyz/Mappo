@@ -9,7 +9,7 @@ import {createAresDiagnosticContext} from '../../../src/core/ares-diagnostic-con
 import {normalizeSpatialRoadGroup} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
-import {G_MANIFEST,selectGCorpusGroup} from './ares-p4-g-corpus.mjs';
+import {G_MANIFEST,selectGCorpusGroup,enumerateGSlots} from './ares-p4-g-corpus.mjs';
 const read=path=>JSON.parse(readFileSync(new URL('../../../'+path,import.meta.url),'utf8'));
 const manifest=riFreeze(read('tests/fixtures/ares-p6-tournament-v1.json'));
 const jobs=[141112239719,141112239720,141112239724,141112239730,141112239734,141112239762,141112239805,141112239807,141112239830,141112239834,141112239852,141112239853,141112239861,141112239904,141112239967];
@@ -24,7 +24,25 @@ for(const job of jobs){
  }
 }
 if(rows.size!==100||manifest.rows.length!==100)throw Error('P7 source inventory incomplete.');
+// Positive controls from prior G geometry qualification; distinct from
+// the 100-city rematch. Recompute geometry rather than replay witnesses.
+export const P7_ADJUSTED_CONTROLS=Object.freeze([
+ 'p7:strict:g:radial-small:five-branch:50:diagonal',
+ 'p7:strict:g:planned-medium:five-branch:75:x',
+ 'p7:strict:g:linear-medium:eight-chain:50:y',
+ 'p7:strict:g:organic-large:quad:75:x'
+]);
+function controlLock(id){
+ const key=id.slice('p7:strict:g:'.length),slot=enumerateGSlots().find(r=>r.id===key);
+ const recipe=G_MANIFEST.cities.find(r=>r.id===slot.city);
+ const evidence=['a','b'].flatMap(part=>read('tests/fixtures/ares-p4-evidence/large-corpus-45983786171-'+part+'.json').rows).filter(r=>r.id===key);
+ const inv=read('tests/fixtures/ares-p4-g-frozen-inventory.json').rows.find(r=>r.id===slot.city);
+ const group=inv.groups.find(r=>r.id===slot.group),prior=evidence[0];
+ if(evidence.length!==1||prior.category!=='geometry-recovered'||prior.audit?.status!=='geometry-verified'||prior.audit.sweptUnresolved!==0||prior.source!==inv.source||!equal(prior.selectedRoadIds,group.selectedRoadIds)||!equal(prior.offset,slot.offset))throw Error('P7 positive control identity mismatch.');
+ return riFreeze({id,source:inv.source,limits:G_MANIFEST.search.root,slot,selectedRoadIds:group.selectedRoadIds,recipe:recipe.options,preferredGroup:slot.group,group:slot.group,permissions:{alternativeFrontage:false},control:true});
+}
 export function p7TournamentLock(id){
+ if(P7_ADJUSTED_CONTROLS.includes(id))return controlLock(id);
  if(typeof id!=='string'||!/^p7:(strict|frontage):p6-(radial|organic|linear|planned)-\d{2}$/.test(id))throw Error('Frozen P7 recipe ID required.');
  const [,arm,key]=id.split(':'),row=rows.get(key),recipe=manifest.rows.find(r=>r.id===key);
  if(!recipe||!row||row.selection!=='selected'||!equal(recipe.options,row.recipe)||!equal(recipe.offset,row.offset)||recipe.preferredGroup!==row.preferredGroup||!row.selectedRoadIds.length||!/^[a-f0-9]{64}$/.test(row.source))throw Error('P7 recipe mismatch.');
@@ -38,7 +56,7 @@ export function materializeP7TournamentCase(id){
  const graph=buildRoadGraph(project.city);
  if(!graph.valid)throw Error('P7 source graph invalid.');
  let chosen=null;
- for(const name of new Set([lock.preferredGroup,'eight-chain','five-chain','five-branch','quad','eight-loop','pentagon'])){
+ for(const name of new Set(lock.control?[lock.group]:[lock.preferredGroup,'eight-chain','five-chain','five-branch','quad','eight-loop','pentagon'])){
   const spec=G_MANIFEST.groups.find(g=>g.id===name);
   const result=selectGCorpusGroup(graph,spec);
   if(result.status==='selected'){chosen=result;break;}
