@@ -41,7 +41,16 @@ function controlLock(id){
  if(evidence.length!==1||prior.category!=='geometry-recovered'||prior.audit?.status!=='geometry-verified'||prior.audit.sweptUnresolved!==0||prior.source!==inv.source||!equal(prior.selectedRoadIds,group.selectedRoadIds)||!equal(prior.offset,slot.offset))throw Error('P7 positive control identity mismatch.');
  return riFreeze({id,source:inv.source,limits:G_MANIFEST.search.root,slot,selectedRoadIds:group.selectedRoadIds,recipe:recipe.options,preferredGroup:slot.group,group:slot.group,permissions:{alternativeFrontage:false},control:true});
 }
+// Previously qualified actual P6 movement, a deliberately easy full-pipeline
+// control. Generated internally on each call; not part of tournament scores.
+export const P7_SMALL_CONTROL='p7:strict:small-planned-control';
+const smallRecipe=Object.freeze({seed:'c2-planned',size:'small',morphology:'planned'});
+function smallLock(){
+ const project=createProject(smallRecipe);validateStoredProject(project);
+ return riFreeze({id:P7_SMALL_CONTROL,source:createHash('sha256').update(aresReplayJson(project),'utf8').digest('hex'),limits:G_MANIFEST.search.root,slot:{offset:{x:.05,y:0}},selectedRoadIds:['RD-0113','RD-0114'],recipe:smallRecipe,permissions:{alternativeFrontage:false},smallControl:true});
+}
 export function p7TournamentLock(id){
+ if(id===P7_SMALL_CONTROL)return smallLock();
  if(P7_ADJUSTED_CONTROLS.includes(id))return controlLock(id);
  if(typeof id!=='string'||!/^p7:(strict|frontage):p6-(radial|organic|linear|planned)-\d{2}$/.test(id))throw Error('Frozen P7 recipe ID required.');
  const [,arm,key]=id.split(':'),row=rows.get(key),recipe=manifest.rows.find(r=>r.id===key);
@@ -56,12 +65,12 @@ export function materializeP7TournamentCase(id){
  const graph=buildRoadGraph(project.city);
  if(!graph.valid)throw Error('P7 source graph invalid.');
  let chosen=null;
- for(const name of new Set(lock.control?[lock.group]:[lock.preferredGroup,'eight-chain','five-chain','five-branch','quad','eight-loop','pentagon'])){
+ if(!lock.smallControl)for(const name of new Set(lock.control?[lock.group]:[lock.preferredGroup,'eight-chain','five-chain','five-branch','quad','eight-loop','pentagon'])){
   const spec=G_MANIFEST.groups.find(g=>g.id===name);
   const result=selectGCorpusGroup(graph,spec);
   if(result.status==='selected'){chosen=result;break;}
  }
- if(!chosen||chosen.id!==lock.group||!equal(chosen.selectedRoadIds,lock.selectedRoadIds))throw Error('P7 selection differs from frozen intent.');
+ if(!lock.smallControl&&(!chosen||chosen.id!==lock.group||!equal(chosen.selectedRoadIds,lock.selectedRoadIds)))throw Error('P7 selection differs from frozen intent.');
  const operation=normalizeSpatialRoadGroup(project,1,[...lock.selectedRoadIds],lock.slot.offset,lock.permissions);
  if(!equal(operation.editedRefs.map(r=>r.id),lock.selectedRoadIds)||!equal(operation.geometry.offset,lock.slot.offset))throw Error('P7 operation differs from frozen intent.');
  return {project,context:createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation}),limits:lock.limits};

@@ -17,6 +17,7 @@ import { radialRecipe,radialOptions } from './ares-p4x-radial-scope.mjs';
 import { radialTrials } from './ares-p4x-radial.mjs';
 import {residualTrials} from './ares-p4x-residual.mjs';
 import {createDiagnosticCapture} from './ares-p4x-diagnostic-capture.mjs';
+import {createP7CapacityScreen} from './ares-p7-capacity-screen.mjs';
 
 // C: bounded dry-land, single-unselected-junction geometry experiment.
 // A graph witness is NOT a city witness, property repair, or Apply authority.
@@ -485,7 +486,13 @@ export async function probeFreshRtreHoldout(caseId,arm,budget){
   const combined=arm==='analytical'?'analytical-independent':arm==='hybrid'?'hybrid-refinement':null;
   return probeCoordinated(caseId,HOLDOUT_OPTIONS,budget,true,true,arm!=='R5',true,false,false,combined,null,null,null,false,true);
 }
-async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=false,ranked=false,preferBaseline=false,breadth=false,directional=false,combined=null,minimumRecipe=null,radial=null,diagnostic=null,residual=false,holdout=false){
+// Fixed P7-only arm; existing P4 research and authority remain unchanged.
+export async function probeP7LandAwareRtre(caseId,budget){
+ if(typeof caseId!=='string'||!caseId.startsWith('p7:'))throw Error('Frozen P7 recipe required.');
+ const o={mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4};
+ return probeCoordinated(caseId,o,budget,true,true,false,true,false,false,'adaptive-portfolio',null,null,null,false,false,true);
+}
+async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=false,ranked=false,preferBaseline=false,breadth=false,directional=false,combined=null,minimumRecipe=null,radial=null,diagnostic=null,residual=false,holdout=false,landAware=false){
   if((typeof caseId==='string'&&caseId.startsWith('h:'))!==holdout)throw Error('Use fixed holdout arms.');
   if(!o||Array.isArray(o)||![Object.prototype,null].includes(Object.getPrototypeOf(o))||
     Reflect.ownKeys(o).length!==5||
@@ -504,6 +511,7 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
   if(residual){result.hybrid.attempted={'residual-seed-replay':0,'residual-repair':0};Object.assign(result.hybrid,{seedCount:0,seedValidated:0,cacheHits:0,cacheMisses:0,cacheInvalidations:0,cacheEvictions:0,guardProjections:0,preservationRejected:0,preservedPromotions:0});}
   if(combined==='analytical-independent')result.analytical={pairs:0,subsets:0,covering:0,connectedGroups:0,groupLimit:false,failures:{}};
   if(ranked)result.ranking={profile:'research-major-roads-neighbors-displacement-v1',verifiedCount:0,firstScore:null,bestScore:null,bestAttempt:null};
+  if(landAware)result.landFeedback={checked:0,rejected:0,firstRejected:null,lastRejected:null};
   const finish=()=>{
     if(aresReplayJson(source)!==before)throw Error('RTRE coordinated source mutated.');
     return riFreeze({...result,...(diagnostic?{diagnostics:diagnostic.finish()}:{}),stats:budget.snapshot()});
@@ -516,6 +524,7 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
     if(!accepted.valid)throw Error('Invalid fresh RTRE base graph.');
     const positions=new Map(report.requested.map(r=>[r.ref.id,r.point])),selected=new Set(positions.keys());
     const checkConstraints=constrained?constraintChecker(source,accepted,report,budget):null;
+    const capacity=landAware?createP7CapacityScreen(source.city,budget):null;
     function evaluate(proposed,baseline=false){
       const geometry=checkGeometry(source,accepted,proposed,budget,reuseIncidentChecks,!!result.hybrid);
       if(!constrained)return geometry;
@@ -524,6 +533,18 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
       if(!geometry.valid&&!baseline)return {...geometry,geometryValid:false,constraints:null};
       if(geometry.issues.includes('graph-work-limit'))return {...geometry,geometryValid:false,constraints:null};
       const constraints=checkConstraints(proposed),blocked=constraints.finalBlockers.length>0;
+      if(capacity&&geometry.valid&&!blocked){
+        const check=capacity(proposed);result.landFeedback.checked++;
+        if(!check.passed){
+          result.landFeedback.rejected++;
+          const row={baseline,blockers:check.blockers};
+          aresReplayJson(row,budget);
+          if(result.landFeedback.firstRejected===null)result.landFeedback.firstRejected=row;
+          result.landFeedback.lastRejected=row;
+          return {...geometry,valid:false,geometryValid:true,constraints,issues:['land-capacity-refused'],
+            blockingNodeIds:[...new Set(check.blockers.flatMap(r=>r.vertices))].sort(riCompare)};
+        }
+      }
       return {...geometry,valid:geometry.valid&&!blocked,geometryValid:geometry.valid,constraints,
         issues:blocked?[...geometry.issues,'final-constraint-blocked']:geometry.issues,
         blockingRoadIds:[...new Set([...(geometry.blockingRoadIds??[]),

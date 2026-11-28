@@ -5,7 +5,7 @@ import {createSpatialPreservationBudget} from '../../../src/core/spatial-recover
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {materializeP7TournamentCase,p7TournamentLock} from './ares-p7-tournament-lock.mjs';
-import {probeFreshRtreFirstValid} from './ares-rtre-single-junction.mjs';
+import {probeFreshRtreFirstValid,probeP7LandAwareRtre} from './ares-rtre-single-junction.mjs';
 import {verifyFreshRtreWitness} from './ares-rtre-verify.mjs';
 import {observeP6DryPipeline} from './ares-p6-budgeted-pipeline.mjs';
 import {verifyP6AssembledRoadCity} from './ares-p6-road-qualification.mjs';
@@ -13,6 +13,12 @@ import {summarizeP7LandRefusal} from './ares-p7-land-refusal-summary.mjs';
 const options=Object.freeze({mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4});
 const hash=(value,b)=>{const json=aresReplayJson(value,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(json)/64)));return createHash('sha256').update(json,'utf8').digest('hex');};
 export async function qualifyP7FreshP4Movement(id,limits){
+ return qualify(id,limits,false);
+}
+export async function qualifyP7LandAwareP4Movement(id,limits){
+ return qualify(id,limits,true);
+}
+async function qualify(id,limits,landAware){
  const lock=p7TournamentLock(id),root=createSpatialPreservationBudget(limits);
  let stage='road-search',road=null,audit=null,assembly=null,searchStats=null,auditStats=null,landStats=null,landRefusal=null;
  const finish=(reason,verified=null)=>({id,source:lock.source,status:verified?'verified-detached-road-movement':'refused',stage,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,
@@ -22,8 +28,8 @@ export async function qualifyP7FreshP4Movement(id,limits){
   // Independent audit and all land stages use the remaining same root.
   const child=createLareBudget({work:4000000,stateExpansions:16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
   let search;
-  try{search=await probeFreshRtreFirstValid(id,options,child);}finally{searchStats=child.snapshot();}
-  road={status:search.status,attempts:search.attempts,termination:search.termination,eligibilityStatus:search.eligibilityStatus,neighbors:search.adjustedWitness?.neighbors.length??0};
+  try{search=landAware?await probeP7LandAwareRtre(id,child):await probeFreshRtreFirstValid(id,options,child);}finally{searchStats=child.snapshot();}
+  road={status:search.status,attempts:search.attempts,termination:search.termination,eligibilityStatus:search.eligibilityStatus,neighbors:search.adjustedWitness?.neighbors.length??0,...(landAware?{landFeedback:search.landFeedback}: {})};
   if(!['baseline-valid','geometry-recovered'].includes(search.status))return finish(search.termination??search.status);
   stage='road-audit';
   const independent=createLareBudget(LARE_PRESERVATION_LIMITS,{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
