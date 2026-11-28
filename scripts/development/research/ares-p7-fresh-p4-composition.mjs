@@ -4,8 +4,8 @@ import {createHash} from 'node:crypto';
 import {createSpatialPreservationBudget} from '../../../src/core/spatial-recovery-contract.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
-import {materializeP7TournamentCase,p7TournamentLock} from './ares-p7-tournament-lock.mjs';
-import {probeFreshRtreFirstValid,probeP7LandAwareRtre} from './ares-rtre-single-junction.mjs';
+import {materializeP7TournamentCase,p7TournamentLock,P7_SMALL_CONTROL} from './ares-p7-tournament-lock.mjs';
+import {probeFreshRtreFirstValid,probeP7LandAwareRtre,probeFreshRtreOptimized} from './ares-rtre-single-junction.mjs';
 import {verifyFreshRtreWitness} from './ares-rtre-verify.mjs';
 import {observeP6DryPipeline} from './ares-p6-budgeted-pipeline.mjs';
 import {verifyP6AssembledRoadCity} from './ares-p6-road-qualification.mjs';
@@ -29,19 +29,31 @@ export async function qualifyP7LandAwareP4Movement(id,limits){
 export async function qualifyP7TopologyAwareMovement(id,limits){
  return qualify(id,limits,false,true);
 }
-async function qualify(id,limits,landAware,topologyAware=false){
+// Intentionally exercise an independently admissible neighbor adjustment
+// on the known feasible small movement. NOT a movement requiring adaptation,
+// production policy, or tournament recovery credit.
+export async function qualifyP7SmallAdjustedControl(limits){
+ return qualify(P7_SMALL_CONTROL,limits,false,true,true);
+}
+// Combine the separately qualified topology and land-feedback arms.
+export async function qualifyP7CombinedMovement(id,limits){
+ return qualify(id,limits,true,true);
+}
+async function qualify(id,limits,landAware,topologyAware=false,adjustedControl=false){
  const lock=p7TournamentLock(id),root=createSpatialPreservationBudget(limits);
- let stage='road-search',road=null,audit=null,assembly=null,searchStats=null,auditStats=null,landStats=null,landRefusal=null,topologyContinuity=null;
+ let stage='road-search',road=null,audit=null,assembly=null,searchStats=null,auditStats=null,landStats=null,landRefusal=null,topologyContinuity=null,landProfile=null;
  const finish=(reason,verified=null)=>({id,source:lock.source,status:verified?'verified-detached-road-movement':'refused',stage,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,
-  road,audit,assembly,searchStats,auditStats,landStats,landRefusal,...(topologyAware?{topologyContinuity}:{}),stats:root.snapshot()});
+  road,audit,assembly,searchStats,auditStats,landStats,landRefusal,...(topologyAware?{topologyContinuity,landProfile}:{}),...(adjustedControl?{control:'deliberate-neighbor-adjustment'}:{}),stats:root.snapshot()});
  try{
   // Fixed initial search allocation within the existing operation ceiling.
   // Independent audit and all land stages use the remaining same root.
   const child=createLareBudget({work:4000000,stateExpansions:16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
   let search;
-  try{search=landAware?await probeP7LandAwareRtre(id,child):await probeFreshRtreFirstValid(id,options,child);}finally{searchStats=child.snapshot();}
+  try{search=adjustedControl?await probeFreshRtreOptimized(id,options,child):
+    landAware?await probeP7LandAwareRtre(id,child):await probeFreshRtreFirstValid(id,options,child);}finally{searchStats=child.snapshot();}
   road={status:search.status,attempts:search.attempts,termination:search.termination,eligibilityStatus:search.eligibilityStatus,neighbors:search.adjustedWitness?.neighbors.length??0,...(landAware?{landFeedback:search.landFeedback}: {})};
   if(!['baseline-valid','geometry-recovered'].includes(search.status))return finish(search.termination??search.status);
+  if(adjustedControl&&road.neighbors<2)return finish('missing-deliberate-adjustment');
   stage='road-audit';
   const independent=createLareBudget(LARE_PRESERVATION_LIMITS,{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
   let checked;
@@ -74,7 +86,21 @@ async function qualify(id,limits,landAware,topologyAware=false){
    landRefusal=summarizeP7LandRefusal(result,root);
    return finish(result.reason??'land-diagnostics-refused');
   }
-  if(topologyAware)topologyContinuity=result.identity?.topologyContinuity??null;
+  if(topologyAware){
+   topologyContinuity=result.identity?.topologyContinuity??null;
+   // Measured end-to-end profile, not a second solver or a new budget.
+   // Retain the actual unresolved owners and collective exhausted stage.
+   landProfile={
+    stages:result.ledger,fit:result.propertyFit?.counts??null,
+    placement:result.relocationExtension?.counts??null,
+    unresolved:result.relocationExtension?.unresolved??[],
+    collectiveStage:result.assembly?.details?.stage??null,
+    collectiveLedger:result.assembly?.details?.ledger??result.assembly?.jointWork??[],
+    collectiveUnresolved:result.assembly?.details?.unresolved??null
+   };
+   const profileJson=aresReplayJson(landProfile,root);
+   root.spend(Math.max(1,Math.ceil(Buffer.byteLength(profileJson)/64)));
+  }
   assembly={status:result.assembly?.status??'missing',reason:result.assembly?.reason??null,counts:result.assembly?.counts??null};
   if(result.assembly?.status!=='candidate-assembled')return finish(assembly.reason??'missing-assembly');
   stage='independent-verification';
