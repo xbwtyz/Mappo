@@ -28,8 +28,10 @@ import {planP6BlockRecords} from './ares-p6-block-record-plan.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 
-export function observeP6DryPipeline(source,candidateRoads,budget,{collective=false,frontageContext=null,landscape=false,sameTopology=false}={}){
+export function observeP6DryPipeline(source,candidateRoads,budget,{collective=false,frontageContext=null,landscape=false,sameTopology=false,efficientStrict=false}={}){
  if(!budget?.spend||!budget?.snapshot)throw Error('Shared P6 budget required.');
+ // Only a detached strict arm may omit exploratory concession diagnostics.
+ if(efficientStrict&&frontageContext)throw Error('Strict optimization cannot omit permitted frontage diagnostics.');
  const ledger=[];
  function stage(name,fn){
   const before=budget.snapshot().work;
@@ -73,16 +75,21 @@ export function observeP6DryPipeline(source,candidateRoads,budget,{collective=fa
  if(propertyAudit.status!=='matched')return refuse('affected-property-audit-refused',{reason:propertyAudit.reason});
  const propertyFit=stage('property-fit-observation',()=>observeP6PropertyFit(source,extraction,propertyAudit,budget));
  if(propertyFit.status!=='property-fit-observed')return refuse('property-fit-observation-refused',{reason:propertyFit.reason});
- const parcelReshapes=stage('parcel-reshape-observation',()=>observeP6ParcelReshapes(source,extraction,propertyFit,budget));
+ const parcelReshapes=stage('parcel-reshape-observation',()=>observeP6ParcelReshapes(source,extraction,propertyFit,budget,{stageCharges:efficientStrict}));
  if(parcelReshapes.status!=='parcel-reshape-observed')return refuse('parcel-reshape-observation-refused',{reason:parcelReshapes.reason});
  const parcelConflicts=stage('parcel-conflict-observation',()=>observeP6ParcelConflicts(source,parcelReshapes,budget));
  if(parcelConflicts.status!=='parcel-conflicts-observed')return refuse('parcel-conflict-observation-refused',{reason:parcelConflicts.reason});
  const cooperativeParcels=stage('cooperative-parcel-observation',()=>observeP6CooperativeParcels(parcelReshapes,parcelConflicts,budget));
  if(cooperativeParcels.status!=='cooperative-parcels-observed')return refuse('cooperative-parcel-observation-refused',{reason:cooperativeParcels.reason});
- const sameFrontageAccess=stage('same-frontage-access-observation',()=>observeP6SameFrontageAccess(source,extraction,parcelReshapes,cooperativeParcels,budget));
- if(sameFrontageAccess.status!=='same-frontage-access-observed')return refuse('same-frontage-access-observation-refused',{reason:sameFrontageAccess.reason});
- const alternativeFrontages=stage('alternative-frontage-observation',()=>observeP6AlternativeFrontages(source,extraction,identity,propertyFit,parcelReshapes,sameFrontageAccess,budget));
- if(alternativeFrontages.status!=='alternative-frontage-observed')return refuse('alternative-frontage-observation-refused',{reason:alternativeFrontages.reason});
+ // These preliminary routes are consumed only by the alternative-frontage
+ // diagnostic. Final access is always derived from the selected arrangement.
+ let sameFrontageAccess=null,alternativeFrontages=null;
+ if(!efficientStrict){
+  sameFrontageAccess=stage('same-frontage-access-observation',()=>observeP6SameFrontageAccess(source,extraction,parcelReshapes,cooperativeParcels,budget));
+  if(sameFrontageAccess.status!=='same-frontage-access-observed')return refuse('same-frontage-access-observation-refused',{reason:sameFrontageAccess.reason});
+  alternativeFrontages=stage('alternative-frontage-observation',()=>observeP6AlternativeFrontages(source,extraction,identity,propertyFit,parcelReshapes,sameFrontageAccess,budget));
+  if(alternativeFrontages.status!=='alternative-frontage-observed')return refuse('alternative-frontage-observation-refused',{reason:alternativeFrontages.reason});
+ }
  const fixedBuildings=stage('fixed-building-observation',()=>observeP6FixedBuildings(source,parcelReshapes,cooperativeParcels,budget));
  if(fixedBuildings.status!=='fixed-buildings-observed')return refuse('fixed-building-observation-refused',{reason:fixedBuildings.reason});
  const rigidTranslations=stage('rigid-translation-observation',()=>observeP6RigidTranslations(source,parcelReshapes,fixedBuildings,budget));
@@ -91,11 +98,20 @@ export function observeP6DryPipeline(source,candidateRoads,budget,{collective=fa
  if(relocationCompatibility.status!=='relocation-compatibility-observed')return refuse('relocation-compatibility-observation-refused',{reason:relocationCompatibility.reason});
  const relocationExtension=stage('relocation-extension-observation',()=>observeP6RelocationExtension(source,parcelReshapes,rigidTranslations,cooperativeParcels,relocationCompatibility,budget));
  if(relocationExtension.status!=='relocation-extension-observed')return refuse('relocation-extension-observation-refused',{reason:relocationExtension.reason});
- const relocatedAccess=stage('relocated-access-observation',()=>observeP6RelocatedAccess(source,extraction,parcelReshapes,rigidTranslations,relocationExtension,budget));
- if(relocatedAccess.status!=='relocated-access-observed')return refuse('relocated-access-observation-refused',{reason:relocatedAccess.reason});
- let assembly=stage('detached-city-assembly',()=>assembleP6DetachedCity(source,candidateRoads,extraction,{identity,blockPlan,propertyAudit,parcelReshapes,fixedBuildings,rigidTranslations,relocationExtension,relocatedAccess},budget));
- if(collective&&assembly.status==='assembly-refused'&&assembly.reason==='incomplete-land-selection'&&blockPlan.structural===0){
-  assembly=stage('collective-city-assembly',()=>tryP6CollectiveAssembly(source,candidateRoads,extraction,{identity,blockPlan,propertyAudit,propertyFit,parcelReshapes,rigidTranslations,relocationExtension},budget));
+ let relocatedAccess=null,assembly;
+ // The assembler requires every audited owner to have a selection. An
+ // incomplete strict selection cannot become a city by checking its access.
+ // Start the existing collective fallback directly; it independently
+ // computes selected access and invokes the same complete assembler.
+ const skipIncomplete=efficientStrict&&collective&&blockPlan.structural===0&&
+   relocationExtension.unresolved.length>0;
+ if(!skipIncomplete){
+  relocatedAccess=stage('relocated-access-observation',()=>observeP6RelocatedAccess(source,extraction,parcelReshapes,rigidTranslations,relocationExtension,budget));
+  if(relocatedAccess.status!=='relocated-access-observed')return refuse('relocated-access-observation-refused',{reason:relocatedAccess.reason});
+  assembly=stage('detached-city-assembly',()=>assembleP6DetachedCity(source,candidateRoads,extraction,{identity,blockPlan,propertyAudit,parcelReshapes,fixedBuildings,rigidTranslations,relocationExtension,relocatedAccess},budget));
+ }
+ if(skipIncomplete||(collective&&assembly.status==='assembly-refused'&&assembly.reason==='incomplete-land-selection'&&blockPlan.structural===0)){
+  assembly=stage('collective-city-assembly',()=>tryP6CollectiveAssembly(source,candidateRoads,extraction,{identity,blockPlan,propertyAudit,propertyFit,parcelReshapes,rigidTranslations,relocationExtension},budget,{stageCharges:efficientStrict}));
  }
  if(frontageContext&&frontageContext.project.city===source&&assembly.status==='assembly-refused'&&blockPlan.structural===0&&relocationExtension.unresolved.length){
   assembly=stage('alternative-frontage-assembly',()=>tryP6AlternativeFrontageAssembly(frontageContext.project,frontageContext.operation,candidateRoads,extraction,{identity,blockPlan,propertyAudit,parcelReshapes,fixedBuildings,rigidTranslations,relocationExtension,relocatedAccess,alternativeFrontages},budget));

@@ -39,7 +39,15 @@ export async function qualifyP7SmallAdjustedControl(limits){
 export async function qualifyP7CombinedMovement(id,limits){
  return qualify(id,limits,true,true);
 }
-async function qualify(id,limits,landAware,topologyAware=false,adjustedControl=false){
+export async function qualifyP7EfficientMovement(id,limits){
+ const lock=p7TournamentLock(id);
+ if(lock.permissions.alternativeFrontage)throw Error('Strict optimization requires strict frontage.');
+ return qualify(id,limits,true,true,false,true);
+}
+export async function qualifyP7EfficientAdjustedControl(limits){
+ return qualify(P7_SMALL_CONTROL,limits,false,true,true,true);
+}
+async function qualify(id,limits,landAware,topologyAware=false,adjustedControl=false,efficientStrict=false){
  const lock=p7TournamentLock(id),root=createSpatialPreservationBudget(limits);
  let stage='road-search',road=null,audit=null,assembly=null,searchStats=null,auditStats=null,landStats=null,landRefusal=null,topologyContinuity=null,landProfile=null;
  const finish=(reason,verified=null)=>({id,source:lock.source,status:verified?'verified-detached-road-movement':'refused',stage,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,
@@ -81,7 +89,7 @@ async function qualify(id,limits,landAware,topologyAware=false,adjustedControl=f
   if(remaining.remainingWork<1||remaining.remainingExpansions<1)return finish('land-budget-unavailable');
   const land=createLareBudget({work:remaining.remainingWork,stateExpansions:remaining.remainingExpansions},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
   let result;
-  try{result=observeP6DryPipeline(project.city,candidate,land,{collective:true,landscape:true,sameTopology:topologyAware,...(op.permissions.alternativeFrontage?{frontageContext:{project,operation:op}}:{})});}finally{landStats=land.snapshot();}
+  try{result=observeP6DryPipeline(project.city,candidate,land,{collective:true,landscape:true,sameTopology:topologyAware,efficientStrict,...(op.permissions.alternativeFrontage?{frontageContext:{project,operation:op}}:{})});}finally{landStats=land.snapshot();}
   if(!result.diagnosticsComplete){
    landRefusal=summarizeP7LandRefusal(result,root);
    return finish(result.reason??'land-diagnostics-refused');

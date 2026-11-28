@@ -65,7 +65,7 @@ export function focusP6JointOwners(fit,extension,b){
  }
  return targets;
 }
-export function tryP6CollectiveAssembly(source,candidateRoads,extraction,e,root){
+export function tryP6CollectiveAssembly(source,candidateRoads,extraction,e,root,{stageCharges=false}={}){
  const refuse=(reason,details=null)=>({status:'assembly-refused',reason,details,authority:'none',valid:false,landVerified:false,candidate:null});
  const remaining=root.snapshot();
  // Scheduling reserve only; all search charges reach the same root.
@@ -76,14 +76,14 @@ export function tryP6CollectiveAssembly(source,candidateRoads,extraction,e,root)
  let stage='focus';const ledger=[];
  const run=(name,fn)=>{stage=name;const before=b.snapshot().work;try{return fn();}finally{ledger.push({stage:name,work:b.snapshot().work-before});}};
  try{
- const result=focusedAssembly(source,candidateRoads,extraction,e,b,run);
+ const result=focusedAssembly(source,candidateRoads,extraction,e,b,run,stageCharges);
  return {...result,jointWork:ledger};
  }catch(error){
   if(error instanceof LareBudgetExceeded)return refuse('collective-budget-exhausted',{resource:error.resource,stage,ledger,stats:b.snapshot()});
   throw error;
  }
 }
-function focusedAssembly(source,candidateRoads,extraction,e,b,run){
+function focusedAssembly(source,candidateRoads,extraction,e,b,run,stageCharges){
  const refuse=(reason,details=null)=>({status:'assembly-refused',reason,details,authority:'none',valid:false,landVerified:false,candidate:null});
  // Initial joint fallback handles only the same one-to-one block scope
  // qualified by the assembler. No topology or protection scope expansion.
@@ -91,7 +91,7 @@ function focusedAssembly(source,candidateRoads,extraction,e,b,run){
  const targets=run('focus',()=>focusP6JointOwners(e.propertyFit,e.relocationExtension,b));
  const fit={...e.propertyFit,rows:e.propertyFit.rows.filter(r=>targets.has(r.id))};
  b.spend(Math.max(1,e.propertyFit.rows.length));
- const expanded=run('parcel-proposals',()=>observeP6ParcelReshapes(source,extraction,fit,b,{collective:true}));
+ const expanded=run('parcel-proposals',()=>observeP6ParcelReshapes(source,extraction,fit,b,{collective:true,stageCharges}));
  if(expanded.status!=='parcel-reshape-observed')return refuse(expanded.reason);
  const fresh=new Map(expanded.rows.map(r=>[r.id,r])),selected=new Map(e.relocationExtension.selected.map(r=>[r.id,r])),priorRigid=new Map(e.rigidTranslations.rows.map(r=>[r.id,r])),heldWitnesses=new Map(),rows=[];
  for(const row of e.parcelReshapes.rows){

@@ -10,7 +10,7 @@ const charge=(b,n)=>b.spend(Math.max(1,n));
 const eps=1e-6;
 const dot=(p,o,t)=>(p.x-o.x)*t.x+(p.y-o.y)*t.y;
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-export function observeP6ParcelReshapes(source,extraction,fit,b,{collective=false}={}){
+export function observeP6ParcelReshapes(source,extraction,fit,b,{collective=false,stageCharges=false}={}){
  if(!b?.spend||!b?.expand||!b?.snapshot)throw Error('Shared P6 budget required.');
  b.spend();
  const refuse=reason=>({status:'refused',reason,valid:false,authority:'none',landVerified:false});
@@ -91,7 +91,11 @@ export function observeP6ParcelReshapes(source,extraction,fit,b,{collective=fals
    const attempt=(family,map)=>{
     if(row.options.length>=optionCap&&(!collective||row.conditionalOptions.length>=optionCap))return false;
     b.expand();row.attempts++;
-    charge(b,8*n*n+24*n*m+8*n*fixedCorners+n+plotCorners);
+    // In the experimental arm, charge the work actually reached, before
+    // each expensive predicate. Keep the same conservative per-predicate
+    // allowances and every state expansion, including rejected duplicates.
+    if(stageCharges)charge(b,n);
+    else charge(b,8*n*n+24*n*m+8*n*fixedCorners+n+plotCorners);
     const boundary=original.map(map),l=project(boundary[0]),r=project(boundary[1]);
     if(collective){
      const key=JSON.stringify(boundary);charge(b,Math.ceil(Buffer.byteLength(key)/64));
@@ -99,10 +103,13 @@ export function observeP6ParcelReshapes(source,extraction,fit,b,{collective=fals
     }
     // First failing predicate only; retain original evaluation order.
     if(l.u< -eps||r.u>length+eps||r.u-l.u<minWidth-eps||Math.abs(l.v-r.v)>1e-5||l.v<setback-eps){row.rejections.frontage++;return false;}
+    if(stageCharges)charge(b,8*n*n+24*n*m);
     if(!shapeWellFormed(boundary)||!shapeContained(boundary,points)){row.rejections.boundary++;return false;}
     if(!propertyFits(boundary,points,streetEdges)){row.rejections.setback++;return false;}
+    if(stageCharges&&fixedCorners)charge(b,8*n*fixedCorners);
     const obstructed=fixed.some(ring=>!shapeContained(ring,boundary));
     if(obstructed){row.rejections.fixedBuilding++;if(!allMovable||row.conditionalOptions.length>=optionCap)return false;}
+    if(stageCharges&&plotCorners)charge(b,plotCorners);
     const next=own.map(q=>({...q,boundary:q.boundary.map(map)}));
     try{verifyLarePlotDeformation(boundary,own,next,b,adjacency);}
     catch(error){if(error instanceof LareBudgetExceeded)throw error;if(!obstructed)row.rejections.plotTiling++;return false;}
