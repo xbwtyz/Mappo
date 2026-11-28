@@ -122,7 +122,7 @@ async function verifyWitness(caseId,options,evidence,budget,minimumRecipe,radial
         need(n&&eligible.has(n.id)&&!requested.has(n.id)&&!neighbors.has(n.id),'neighbor-authority');
         const old=accepted.nodesById.get(n.id);
         need(validPoint(n.old)&&validPoint(n.point)&&same(n.old,old)&&!same(n.point,old),'neighbor-coordinate');
-        if(minimumRecipe||radial||holdout){budget.spend();need(Math.hypot(n.point.x-old.x,n.point.y-old.y)<=Math.hypot(offset.x,offset.y)*(reform?.multiplier??1),holdout?'holdout-displacement-limit':radial?'radial-displacement-limit':'x7-displacement-limit');}
+        if(minimumRecipe||radial||holdout||caseId.startsWith('p7:')){budget.spend();need(Math.hypot(n.point.x-old.x,n.point.y-old.y)<=Math.hypot(offset.x,offset.y)*(reform?.multiplier??1),holdout?'holdout-displacement-limit':radial?'radial-displacement-limit':'x7-displacement-limit');}
         neighbors.add(n.id);positions.set(n.id,n.point);
       }
       const seen=new Set();
@@ -198,6 +198,12 @@ async function verifyWitness(caseId,options,evidence,budget,minimumRecipe,radial
     need(aresReplayJson(project,budget)===before,'source-mutated');
     // Only coordinates changed by construction; never accept external
     // records, identity allocations, roads, properties or a supplied city.
+    if(caseId.startsWith('p7:')){
+      need(swept.length===0,'p7-swept-unresolved');
+      const serialized=aresReplayJson({nodes:candidate.nodes,roads:candidate.roads},budget);
+      budget.spend(Math.max(1,Math.ceil(Buffer.byteLength(serialized)/64)));
+      result.p7RoadFingerprint=createHash('sha256').update(serialized,'utf8').digest('hex');
+    }
     result.status='geometry-verified';result.changedRoadIds=ids;result.finalChecked=finalChecked;result.sweptUnresolved=swept.length;
   }catch(e){
     if(e instanceof Refusal){result.status='rejected';result.reason=e.message;}

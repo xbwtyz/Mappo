@@ -1,3 +1,4 @@
+import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
 import {squareRecoveryLockedRow,materializeSquareRecoveryCase} from './square-trial-recovery-lock.mjs';
 import {tournamentLockedRow} from './ares-p5-tournament-lock.mjs';
 import {tournamentRtreLock} from './ares-p5-tournament-lock.mjs';
@@ -19,6 +20,7 @@ export const G_LOCKED_INVENTORY=inventory;
 const slots=new Map(enumerateGSlots().map(s=>['g:'+s.id,s]));
 export function lockedRtreCase(id){
   if(typeof id!=='string')throw Error('Frozen RTRE recipe ID required, not a city.');
+  if(id.startsWith('p7:'))return p7TournamentLock(id);
   const old=original.rows.find(r=>r.id===id);
   if(old)return old;
   if(id.startsWith('sq:'))return squareRecoveryLockedRow(id);
@@ -31,6 +33,7 @@ export function lockedRtreCase(id){
   return riFreeze({id,source:city.source,limits:G_MANIFEST.search.root,slot,selectedRoadIds:group.selectedRoadIds});
 }
 export function materializeLockedRtreCase(id){
+  if(typeof id==='string'&&id.startsWith('p7:'))return materializeP7TournamentCase(id);
   if(typeof id==='string'&&id.startsWith('sq:'))return materializeSquareRecoveryCase(id);
   const lock=lockedRtreCase(id);
   if(!lock.slot)return materializeAresP3Case(id);

@@ -1,0 +1,50 @@
+// Fixed P6 tournament recipes, not an arbitrary city or serialized authority.
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createProject} from '../../../src/core/city-model.js';
+import {buildRoadGraph} from '../../../src/core/road-graph.js';
+import {validateStoredProject} from '../../../src/data/project-validation.js';
+import {APP_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
+import {createAresDiagnosticContext} from '../../../src/core/ares-diagnostic-contract.js';
+import {normalizeSpatialRoadGroup} from '../../../src/core/spatial-recovery-road-adapter.js';
+import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
+import {riFreeze} from '../../../src/core/road-impact-model.js';
+import {G_MANIFEST,selectGCorpusGroup} from './ares-p4-g-corpus.mjs';
+const read=path=>JSON.parse(readFileSync(new URL('../../../'+path,import.meta.url),'utf8'));
+const manifest=riFreeze(read('tests/fixtures/ares-p6-tournament-v1.json'));
+const jobs=[141112239719,141112239720,141112239724,141112239730,141112239734,141112239762,141112239805,141112239807,141112239830,141112239834,141112239852,141112239853,141112239861,141112239904,141112239967];
+const rows=new Map();
+const equal=(a,b)=>aresReplayJson(a)===aresReplayJson(b);
+for(const job of jobs){
+ const e=read('docs/research/evidence/p6-tournament-46187999003-'+job+'.json');
+ if(e.version!==1||e.source!=='99b158f055b5a4c57d85c0bed12461ce51266d0e'||e.run!==46187999003||e.attempt!==1||e.aggregate!==141114196934||e.job!==job)throw Error('P7 archive identity mismatch.');
+ for(const row of e.rows){
+  if(rows.has(row.id))throw Error('Duplicate P7 source.');
+  rows.set(row.id,riFreeze(row));
+ }
+}
+if(rows.size!==100||manifest.rows.length!==100)throw Error('P7 source inventory incomplete.');
+export function p7TournamentLock(id){
+ if(typeof id!=='string'||!/^p7:(strict|frontage):p6-(radial|organic|linear|planned)-\d{2}$/.test(id))throw Error('Frozen P7 recipe ID required.');
+ const [,arm,key]=id.split(':'),row=rows.get(key),recipe=manifest.rows.find(r=>r.id===key);
+ if(!recipe||!row||row.selection!=='selected'||!equal(recipe.options,row.recipe)||!equal(recipe.offset,row.offset)||recipe.preferredGroup!==row.preferredGroup||!row.selectedRoadIds.length||!/^[a-f0-9]{64}$/.test(row.source))throw Error('P7 recipe mismatch.');
+ return riFreeze({id,source:row.source,limits:G_MANIFEST.search.root,slot:{city:key,offset:recipe.offset},selectedRoadIds:row.selectedRoadIds,recipe:recipe.options,preferredGroup:recipe.preferredGroup,group:row.group,permissions:{alternativeFrontage:arm==='frontage'}});
+}
+export function materializeP7TournamentCase(id){
+ const lock=p7TournamentLock(id);
+ if(APP_VERSION!==manifest.appVersion||PROJECT_SCHEMA_VERSION!==manifest.schemaVersion)throw Error('P7 source version changed.');
+ const project=createProject(lock.recipe);validateStoredProject(project);
+ if(createHash('sha256').update(aresReplayJson(project),'utf8').digest('hex')!==lock.source)throw Error('P7 regenerated source mismatch.');
+ const graph=buildRoadGraph(project.city);
+ if(!graph.valid)throw Error('P7 source graph invalid.');
+ let chosen=null;
+ for(const name of new Set([lock.preferredGroup,'eight-chain','five-chain','five-branch','quad','eight-loop','pentagon'])){
+  const spec=G_MANIFEST.groups.find(g=>g.id===name);
+  const result=selectGCorpusGroup(graph,spec);
+  if(result.status==='selected'){chosen=result;break;}
+ }
+ if(!chosen||chosen.id!==lock.group||!equal(chosen.selectedRoadIds,lock.selectedRoadIds))throw Error('P7 selection differs from frozen intent.');
+ const operation=normalizeSpatialRoadGroup(project,1,[...lock.selectedRoadIds],lock.slot.offset,lock.permissions);
+ if(!equal(operation.editedRefs.map(r=>r.id),lock.selectedRoadIds)||!equal(operation.geometry.offset,lock.slot.offset))throw Error('P7 operation differs from frozen intent.');
+ return {project,context:createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation}),limits:lock.limits};
+}
