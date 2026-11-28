@@ -355,7 +355,7 @@ export function extractRoadFaces(graph, protectedGeometry) {
   }
 }
 
-export function* iterateRoadFaceIdentity(oldCity, extraction, acceptedGraph = null) {
+export function* iterateRoadFaceIdentity(oldCity, extraction, acceptedGraph = null, {sameTopology=false}={}) {
   const result = {
     valid: false,
     preserved: [],
@@ -399,6 +399,35 @@ export function* iterateRoadFaceIdentity(oldCity, extraction, acceptedGraph = nu
     )
       throw new Error('Accepted face IDs or boundaries do not correspond uniquely to its road network.');
     result.issues.push(...rfProtectedIssues(oldCity, extraction.graph, accepted));
+    // Detached opt-in: complete exact topology continuity may establish
+    // ordinary block identity even when world-space overlap is zero.
+    // No protected face exception; all existing context validators remain.
+    let exactTopology=sameTopology===true&&!result.issues.length&&
+      accepted.roadsById.size===extraction.graph.roadsById.size&&
+      accepted.nodesById.size===extraction.graph.nodesById.size&&old.length===fresh.length&&
+      new Set(fresh.map(f=>f.key)).size===fresh.length;
+    if(exactTopology){
+      for(const [id,r] of accepted.roadsById){
+        yield {stage:'road-face-exact-road',id};spend();
+        if(JSON.stringify(rfCopy(r))!==JSON.stringify(rfCopy(extraction.graph.roadsById.get(id)))){exactTopology=false;break;}
+      }
+      if(exactTopology)for(const [id,n] of accepted.nodesById){
+        yield {stage:'road-face-exact-node',id};spend();
+        const q=extraction.graph.nodesById.get(id);
+        if(!q){exactTopology=false;break;}
+        const {x,y,...a}=n,{x:u,y:v,...b}=q;
+        if(JSON.stringify(rfCopy(a))!==JSON.stringify(rfCopy(b))){exactTopology=false;break;}
+      }
+      const keys=new Map(fresh.map(f=>[f.key,f]));
+      if(exactTopology)for(const a of old){
+        yield {stage:'road-face-exact-census',id:a.record.id};spend(1+a.roadIds.length);
+        const b=keys.get(a.key);
+        if(!b||b.kind!==a.kind||!Number.isFinite(b.area)||b.area<=(b.kind==='water'||b.kind==='terrain'?.00001:1)||
+          a.roadIds.length!==b.roadIds.length||new Set(a.roadIds).size!==a.roadIds.length||
+          a.roadIds.some(id=>!b.roadIds.includes(id))){exactTopology=false;break;}
+      }
+    }
+    if(sameTopology)result.topologyContinuity={complete:exactTopology,retainedWithoutOverlap:[]};
     const assignedOld = new Set(),
       assignedNew = new Set(),
       newByKey = new Map(fresh.map((f) => [f.key, f]));
@@ -474,6 +503,9 @@ export function* iterateRoadFaceIdentity(oldCity, extraction, acceptedGraph = nu
       });
       const overlap = unchanged ? b.area : roadFaceOverlapArea(a.polygon, b.polygon, spend);
       if (overlap > Math.min(Math.abs(polygonSignedArea(a.polygon)), b.area) * 1e-8) assign(a, b, overlap);
+      else if(exactTopology&&a.kind==='block'){
+        assign(a,b,overlap);result.topologyContinuity.retainedWithoutOverlap.push(a.record.id);
+      }
     }
     // Remaining faces form a bipartite positive-overlap graph. Its components
     // are diagnostics only. Splits/merges never inherit IDs or metadata.

@@ -43,11 +43,11 @@ function* lareProtectReferencedBuildings(project, candidates, budget) {
   }
 }
 
-function* lareDemolitionScope(project, draft, choices, budget) {
+function* lareDemolitionScope(project, draft, choices, budget, sameTopology=false) {
   const graph = yield* iterateRoadGraph(draft.proposedCity);
   const faces = yield* iterateRoadFaces(graph, project.city);
-  const identity = yield* iterateRoadFaceIdentity(project.city, faces);
-  const impact = yield* iterateRoadImpact(project, { operation: 'translate-road', graph });
+  const identity = yield* iterateRoadFaceIdentity(project.city, faces,null,{sameTopology});
+  const impact = yield* iterateRoadImpact(project, { operation: 'translate-road', graph },{sameTopology});
   if (!graph.valid || !faces.valid || !identity.valid || identity.requiresReview ||
       !impact.complete || impact.status === 'invalid') return { eligible: new Map(), issues: [], blocks: [] };
   const context = createLareContext(project, draft, choices, budget);
@@ -72,8 +72,8 @@ function* lareDemolitionScope(project, draft, choices, budget) {
 
 // Detached SRE eligibility only. Reuse B1R's actual impact-derived writable
 // neighborhood and protected-building scan. No removal, reservation or Apply.
-export function* iterateLareSpatialRetirementEligibility(project,draft,budget){
-  const {eligible,authorized=[]}=yield* lareDemolitionScope(project,draft,new Map(),budget);
+export function* iterateLareSpatialRetirementEligibility(project,draft,budget,{sameTopology=false}={}){
+  const {eligible,authorized=[]}=yield* lareDemolitionScope(project,draft,new Map(),budget,sameTopology);
   const groups=new Map(),members=new Map(),blocked=new Set();
   const properties=riIndex(project.city.properties);
   for(const parcel of authorized){

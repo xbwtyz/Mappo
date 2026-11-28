@@ -296,7 +296,7 @@ async function verifyP7Retirement(project,op,assembly,audit,refs,b){
  need(expected.length>0&&new Set(expected).size===expected.length&&riEqual(expected,actual)&&!delta.added.length,'Unexpected retirement membership.');
  const transported=await reconstructSpatialDelta(project,op,1,delta,b);
  const {draft}=deriveAdaptiveDraft(project,preserving,transported.city,audit,b);
- const eligibility=finishMetered(iterateLareSpatialRetirementEligibility(project,draft,b),b);
+ const eligibility=finishMetered(iterateLareSpatialRetirementEligibility(project,draft,b,{sameTopology:true}),b);
  const reduced=sreReducedRetirementBase(project,delta.retired,eligibility,b);
  await verifyAdaptiveAssembly(reduced,preserving,{status:'candidate-assembled',authority:'none',valid:false,landVerified:false,candidate:transported.city},audit,b);
  const originals=new Map(project.city.buildings.map(row=>[row.id,row]));
@@ -392,7 +392,7 @@ async function runRetirement(id,allowed,limits,control){
   const candidateRoads={nodes:project.city.nodes.map(n=>{root.spend();return positions.has(n.id)?{...n,...positions.get(n.id)}:{...n};}),roads:project.city.roads};
   stage='retirement-eligibility';
   const {draft}=deriveAdaptiveDraft(project,preserving,candidateRoads,audit,root);
-  const eligibility=finishMetered(iterateLareSpatialRetirementEligibility(project,draft,root),root);
+  const eligibility=finishMetered(iterateLareSpatialRetirementEligibility(project,draft,root,{sameTopology:true}),root);
   eligible={buildings:eligibility.buildingRefs.length,properties:eligibility.propertyGroups.length};
   const trials=retirementTrials(project,eligibility,unresolved,root,control);
   if(!trials.length){
@@ -402,10 +402,15 @@ async function runRetirement(id,allowed,limits,control){
    const faces=finishMetered(iterateRoadFaces(graph,project.city),root);
    const identity=finishMetered(iterateRoadFaceIdentity(project.city,faces),root);
    const impact=finishMetered(iterateRoadImpact(project,{operation:'translate-road',graph}),root);
+   const exact=finishMetered(iterateRoadFaceIdentity(project.city,faces,null,{sameTopology:true}),root);
+   const exactImpact=finishMetered(iterateRoadImpact(project,{operation:'translate-road',graph},{sameTopology:true}),root);
    eligible.diagnostics={graphValid:graph.valid,facesValid:faces.valid,identityValid:identity.valid,
     identityRequiresReview:identity.requiresReview,added:identity.added.length,removed:identity.removed.length,
     identityIssues:identity.issues.map(x=>({code:x.code??null,message:x.message??null})),
-    impactComplete:impact.complete,impactStatus:impact.status};
+    impactComplete:impact.complete,impactStatus:impact.status,
+    exactContinuity:exact.topologyContinuity,exactIdentityValid:exact.valid,exactRequiresReview:exact.requiresReview,
+    exactIdentityIssues:exact.issues.map(x=>({code:x.code??null,message:x.message??null})),
+    exactImpactComplete:exactImpact.complete,exactImpactStatus:exactImpact.status};
    aresReplayJson(eligible.diagnostics,root);
    return finish('no-eligible-retirement');
   }
