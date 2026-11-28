@@ -28,7 +28,7 @@ import {planP6BlockRecords} from './ares-p6-block-record-plan.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 
-export function observeP6DryPipeline(source,candidateRoads,budget,{collective=false,frontageContext=null,landscape=false}={}){
+export function observeP6DryPipeline(source,candidateRoads,budget,{collective=false,frontageContext=null,landscape=false,sameTopology=false}={}){
  if(!budget?.spend||!budget?.snapshot)throw Error('Shared P6 budget required.');
  const ledger=[];
  function stage(name,fn){
@@ -54,7 +54,7 @@ export function observeP6DryPipeline(source,candidateRoads,budget,{collective=fa
  if(!candidate.valid)return refuse('invalid-candidate-graph',{issues:candidate.issues});
  const extraction=stage('candidate-extraction',()=>extractP6BudgetedDryFaces(candidate,source,budget,{landscape:mixed}));
  if(!extraction.valid)return refuse('invalid-candidate-extraction',{issues:extraction.issues,coverage:extraction.coverage,faceCount:extraction.faces.length,smallFaces:stage('small-face-observation',()=>observeP6SmallFaceGeometry(extraction,budget))});
- const identity=stage('correspondence',()=>matchP6BudgetedIdentity(source,extraction,accepted,budget));
+ const identity=stage('correspondence',()=>matchP6BudgetedIdentity(source,extraction,accepted,budget,{sameTopology}));
  if(!identity.correspondenceValid)return refuse('unproven-correspondence',{issues:identity.issues});
  const lineage=stage('lineage-observation',()=>observeP6BudgetedLineage(source,extraction,identity,budget));
  if(!lineage.lineageValid){

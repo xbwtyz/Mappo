@@ -104,7 +104,7 @@ function rfProtectedIssues(city, candidate, accepted) {
   return issues;
 }
 
-export function* iterateP6BudgetedIdentity(oldCity, extraction, accepted, budget) {
+export function* iterateP6BudgetedIdentity(oldCity, extraction, accepted, budget,{sameTopology=false}={}) {
   if(!budget?.spend||!budget?.snapshot)throw Error('Shared P6 budget required.');
   if(!accepted?.valid)throw Error('Validated baseline graph required.');
   const result = {
@@ -157,6 +157,36 @@ export function* iterateP6BudgetedIdentity(oldCity, extraction, accepted, budget
     )
       throw new Error('Accepted face IDs or boundaries do not correspond uniquely to its road network.');
     result.issues.push(...rfProtectedIssues(oldCity, extraction.graph, accepted));
+    // Opt-in detached P7 arm: only a complete unchanged road/face topology
+    // can establish identity without world-space overlap. No split/merge,
+    // new/retired road, changed road metadata, or protected-face exception.
+    const exactTopology = sameTopology && (() => {
+      charge(spend,accepted.roadsById.size+accepted.nodesById.size+fresh.length);
+      if(accepted.roadsById.size!==extraction.graph.roadsById.size||
+        accepted.nodesById.size!==extraction.graph.nodesById.size||
+        old.length!==fresh.length||new Set(fresh.map(f=>f.key)).size!==fresh.length||
+        result.issues.length)return false;
+      for(const [id,road] of accepted.roadsById){
+        spend();const next=extraction.graph.roadsById.get(id);
+        if(!next||JSON.stringify(rfCopy(road))!==JSON.stringify(rfCopy(next)))return false;
+      }
+      for(const [id,node] of accepted.nodesById){
+        spend();const next=extraction.graph.nodesById.get(id);
+        if(!next)return false;
+        const {x,y,...a}=node,{x:u,y:v,...b}=next;
+        chargeRecord(a,spend);chargeRecord(b,spend);
+        if(JSON.stringify(rfCopy(a))!==JSON.stringify(rfCopy(b)))return false;
+      }
+      const byKey=new Map(fresh.map(f=>[f.key,f]));
+      return old.every(a=>{
+        spend();const b=byKey.get(a.key);
+        charge(spend,a.roadIds.length+(b?.roadIds.length??0));
+        return b&&a.kind===b.kind&&b.area>(a.kind==='water'||a.kind==='terrain'?.00001:1)&&
+          a.roadIds.length===b.roadIds.length&&new Set(a.roadIds).size===a.roadIds.length&&
+          a.roadIds.every(id=>b.roadIds.includes(id));
+      });
+    })();
+    if(sameTopology)result.topologyContinuity={complete:exactTopology,retainedWithoutOverlap:[]};
     const assignedOld = new Set(),
       assignedNew = new Set(),
       newByKey = new Map(fresh.map((f) => [f.key, f]));
@@ -236,6 +266,10 @@ export function* iterateP6BudgetedIdentity(oldCity, extraction, accepted, budget
       });
       const overlap = unchanged ? b.area : roadFaceOverlapArea(a.polygon, b.polygon, spend);
       if (overlap > Math.min(Math.abs(polygonSignedArea(a.polygon)), b.area) * 1e-8) assign(a, b, overlap);
+      else if(exactTopology&&a.kind==='block'){
+        assign(a,b,overlap);
+        result.topologyContinuity.retainedWithoutOverlap.push(a.record.id);
+      }
     }
     // Remaining faces form a bipartite positive-overlap graph. Its components
     // are diagnostics only. Splits/merges never inherit IDs or metadata.
@@ -371,7 +405,7 @@ export function* iterateP6BudgetedIdentity(oldCity, extraction, accepted, budget
 }
 
 
-export function matchP6BudgetedIdentity(city,extraction,accepted,budget){
- const it=iterateP6BudgetedIdentity(city,extraction,accepted,budget);
+export function matchP6BudgetedIdentity(city,extraction,accepted,budget,options){
+ const it=iterateP6BudgetedIdentity(city,extraction,accepted,budget,options);
  for(let step=it.next();;step=it.next())if(step.done)return step.value;
 }
