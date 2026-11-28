@@ -1,7 +1,9 @@
 // Fresh P4 search, independent audit, P6 assembly and existing full gate.
 // One root; no archived road solution, fallback substitution or Apply.
 import {createHash} from 'node:crypto';
-import {createSpatialPreservationBudget} from '../../../src/core/spatial-recovery-contract.js';
+import {createSpatialPreservationBudget,createSpatialDestructionBudget,createSpatialOperation,spatialRefKey} from '../../../src/core/spatial-recovery-contract.js';
+import {iterateLareSpatialRetirementEligibility} from '../../../src/core/reconciliation-demolition.js';
+import {sreReducedRetirementBase} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {materializeP7TournamentCase,p7TournamentLock,P7_SMALL_CONTROL} from './ares-p7-tournament-lock.mjs';
@@ -63,8 +65,8 @@ export async function qualifyP7TargetedMovement(id,limits){
 export async function qualifyP7ScheduledMovement(id,limits){
  return negotiate(id,limits,true,true);
 }
-async function negotiate(id,limits,targeted,scheduled=false){
- const lock=p7TournamentLock(id),root=createSpatialPreservationBudget(limits);
+async function negotiate(id,limits,targeted,scheduled=false,shared=null){
+ const lock=p7TournamentLock(id),root=shared??createSpatialPreservationBudget(limits);
  if(lock.permissions.alternativeFrontage)throw Error('Strict negotiation requires strict frontage.');
  let search=null,searchStats=null,scheduling=null;
  const attempts=[];
@@ -230,7 +232,22 @@ async function verifyAdaptiveAssembly(project,op,assembly,audit,b){
  const reconstructed=await reconstructSpatialDelta(project,op,1,delta,b);
  const actual=aresReplayJson(reconstructed,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(actual)/64)));
  need(JSON.stringify(JSON.parse(actual))===JSON.stringify(candidate),'Adaptive transport replay mismatch.');
- const accepted=finishMetered(iterateRoadGraph(project.city),b,true),next=finishMetered(iterateRoadGraph(reconstructed.city),b,true);
+ const {draft,moved,changedBlockIds}=deriveAdaptiveDraft(project,op,reconstructed.city,audit,b);
+ const violation=finishMetered(iterateLareGroupPreservation(project,reconstructed,draft,new Map(),b),b);
+ need(!violation,'Adaptive preservation refused: '+(violation?.message??''));
+ const {emit,items}=riReporter(),impactSpend=riBudget(),spend=(n=1)=>{impactSpend(n);if(n>0)b.spend(n);};
+ const dependencyContext={roadIds:draft.changedRoadIds,junctionIds:moved.map(n=>n.id),changedBlockIds,acceptedValid:true};
+ finishMetered(spatialConstraint('landDependencies').iterate(reconstructed.city,reconstructed.city,dependencyContext,emit,spend,project.city),b);
+ spatialConstraint('infrastructure').check(project.city,reconstructed.city,dependencyContext,emit,spend);
+ const issue=items().find(i=>i.severity!=='info'&&i.code!=='frontage-geometry'&&!(i.kind==='plot'&&i.code==='property-containment'));
+ need(!issue,'Adaptive dependency refused: '+(issue?.message??''));
+ finishMetered(spatialConstraint('storedProject').iterate(reconstructed),b);
+ return {status:'verified-detached-road-movement',authority:'none',landVerified:true,operation:op,delta,counts:{modified:delta.modified.length,added:0,retired:0}};
+}
+
+function deriveAdaptiveDraft(project,op,roadCity,audit,b){
+ need(audit.status==='geometry-verified'&&audit.sweptUnresolved===0&&hash({nodes:roadCity.nodes,roads:roadCity.roads},b)===audit.p7RoadFingerprint,'Adaptive road evidence mismatch.');
+ const accepted=finishMetered(iterateRoadGraph(project.city),b,true),next=finishMetered(iterateRoadGraph(roadCity),b,true);
  need(accepted.valid&&next.valid,'Adaptive graph invalid.');
  const proposed=proposeRoadGroupNodesB1(accepted,op.editedRefs.map(r=>r.id),op.geometry.offset);
  need(proposed.draftable&&proposed.changed,'Adaptive exact selection invalid.');
@@ -258,15 +275,148 @@ async function verifyAdaptiveAssembly(project,op,assembly,audit,b){
   if(block.vertices.some(id=>movedIds.has(id)))changedBlockIds.push(block.id);
  }
  const draft={group:proposed.group,draftable:true,topologyResolved:true,facesResolved:true,status:'neighborhood-needed',
-  selectedRoadIds:proposed.group.selectedRoadIds,offset:op.geometry.offset,proposedNodes:moved,changedRoadIds:[...roads].sort(),issues:[]};
- const violation=finishMetered(iterateLareGroupPreservation(project,reconstructed,draft,new Map(),b),b);
- need(!violation,'Adaptive preservation refused: '+(violation?.message??''));
- const {emit,items}=riReporter(),impactSpend=riBudget(),spend=(n=1)=>{impactSpend(n);if(n>0)b.spend(n);};
- const dependencyContext={roadIds:draft.changedRoadIds,junctionIds:moved.map(n=>n.id),changedBlockIds,acceptedValid:true};
- finishMetered(spatialConstraint('landDependencies').iterate(reconstructed.city,reconstructed.city,dependencyContext,emit,spend,project.city),b);
- spatialConstraint('infrastructure').check(project.city,reconstructed.city,dependencyContext,emit,spend);
- const issue=items().find(i=>i.severity!=='info'&&i.code!=='frontage-geometry'&&!(i.kind==='plot'&&i.code==='property-containment'));
- need(!issue,'Adaptive dependency refused: '+(issue?.message??''));
- finishMetered(spatialConstraint('storedProject').iterate(reconstructed),b);
- return {status:'verified-detached-road-movement',authority:'none',landVerified:true,operation:op,delta,counts:{modified:delta.modified.length,added:0,retired:0}};
+  selectedRoadIds:proposed.group.selectedRoadIds,offset:op.geometry.offset,proposedNodes:moved,changedRoadIds:[...roads].sort(),issues:[],
+  proposedCity:{...project.city,nodes:roadCity.nodes,roads:roadCity.roads}};
+ return {draft,moved,changedBlockIds};
+
+}
+// D2a: original-city retirement eligibility, reduced-city strict assembly,
+// original transport, then independently rederive eligibility and verify
+// every surviving record. Never grant live authority or regenerate IDs.
+async function verifyP7Retirement(project,op,assembly,audit,refs,b){
+ need(op.permissions.destruction&&!op.permissions.regeneration&&!op.permissions.uniformScaling&&!op.permissions.alternativeFrontage,'Explicit strict destruction required.');
+ const preserving=createSpatialOperation({...op,permissions:{...op.permissions,destruction:false}});
+ const raw=assembly.candidate;
+ const payload=aresReplayJson({...project,city:raw},b);
+ b.spend(Math.max(1,Math.ceil(Buffer.byteLength(payload)/64)));
+ const candidate=JSON.parse(payload),delta=await createSpatialDelta(project,candidate,op,1,b);
+ const expected=refs.map(spatialRefKey).sort(),actual=delta.retired.map(spatialRefKey).sort();
+ b.spend(Math.max(1,expected.length+actual.length));
+ need(expected.length>0&&new Set(expected).size===expected.length&&riEqual(expected,actual)&&!delta.added.length,'Unexpected retirement membership.');
+ const transported=await reconstructSpatialDelta(project,op,1,delta,b);
+ const {draft}=deriveAdaptiveDraft(project,preserving,transported.city,audit,b);
+ const eligibility=finishMetered(iterateLareSpatialRetirementEligibility(project,draft,b),b);
+ const reduced=sreReducedRetirementBase(project,delta.retired,eligibility,b);
+ await verifyAdaptiveAssembly(reduced,preserving,{status:'candidate-assembled',authority:'none',valid:false,landVerified:false,candidate:transported.city},audit,b);
+ const originals=new Map(project.city.buildings.map(row=>[row.id,row]));
+ b.spend(Math.max(1,originals.size));
+ let demolishedFootprint=0;
+ for(const ref of delta.retired){b.spend();if(ref.collection==='buildings')demolishedFootprint+=originals.get(ref.id).area;}
+ return {status:'verified-detached-retirement',delta,ledger:{retired:delta.retired,demolishedFootprint},
+  counts:{modified:delta.modified.length,added:0,retired:delta.retired.length}};
+}
+function retirementTrials(project,eligibility,unresolved,b,control){
+ const owners=new Set(unresolved),buildings=new Map(project.city.buildings.map(x=>[x.id,x]));
+ b.spend(Math.max(1,owners.size+buildings.size));
+ const singles=[...eligibility.buildingRefs].sort((a,c)=>{
+  b.spend();const p=buildings.get(a.id),q=buildings.get(c.id);
+  return Number(owners.has(q.propertyId))-Number(owners.has(p.propertyId))||p.area-q.area||riCompare(a.id,c.id);
+ });
+ const groups=[...eligibility.propertyGroups].sort((a,c)=>{
+  b.spend();return Number(owners.has(c.propertyId))-Number(owners.has(a.propertyId))||
+    a.refs.length-c.refs.length||riCompare(a.propertyId,c.propertyId);
+ });
+ if(control==='building')return singles.length?[{tier:'building',refs:[singles[0]]}]:[];
+ if(control==='property'){
+  const group=groups.find(g=>g.refs.some(r=>r.collection==='buildings'))??groups[0];
+  return group?[{tier:'property',refs:group.refs}]:[];
+ }
+ const trials=[];
+ if(singles.length)trials.push({tier:'building',refs:[singles[0]]});
+ if(groups.length)trials.push({tier:'property',refs:groups[0].refs});
+ // Initial bounded broad trial: complete eligible groups implicated in
+ // failed land placement. No retirement of arbitrary neighboring roads.
+ const implicated=groups.filter(g=>{b.spend();return owners.has(g.propertyId);});
+ const broad=(implicated.length>1?implicated:groups).slice(0,8);
+ if(broad.length>1)trials.push({tier:'neighborhood',refs:broad.flatMap(g=>g.refs)});
+ b.spend(Math.max(1,trials.reduce((n,t)=>n+t.refs.length,0)));
+ return trials;
+}
+// Public research entry only accepts fixed recipe IDs and explicit permission.
+// The ordinary destructive arm runs preservation first within the SAME root.
+// Separate deliberately forced positive controls cannot be tournament credit.
+export async function qualifyP7DestructiveMovement(id,{destruction=false,limits}={}){
+ return runRetirement(id,destruction,limits,null);
+}
+export async function qualifyP7RetirementControl(tier,{destruction=false,limits}={}){
+ if(!['building','property'].includes(tier))throw Error('Fixed P7 retirement control tier required.');
+ return runRetirement(P7_SMALL_CONTROL,destruction,limits,tier);
+}
+async function runRetirement(id,allowed,limits,control){
+ const lock=p7TournamentLock(id);
+ if(lock.permissions.alternativeFrontage)throw Error('Strict retirement only.');
+ if(allowed!==true)return {id,status:'refused',stage:'permission',reason:'explicit-destruction-required',authority:'none',landVerified:false,delta:null,ledger:null,attempts:[]};
+ const root=createSpatialDestructionBudget(limits),attempts=[];
+ let stage='preservation',preservation=null,road=null,eligible=null;
+ const finish=(reason,verified=null)=>({id,control,status:verified?.status??'refused',stage,reason,authority:'none',landVerified:!!verified,
+  delta:verified?.delta??null,ledger:verified?.ledger??null,counts:verified?.counts??null,preservation,road,eligible,attempts,stats:root.snapshot()});
+ const child=(work=8000000,states=32768)=>{
+  const r=root.snapshot();
+  if(r.remainingWork<1||r.remainingExpansions<1)throw new LareBudgetExceeded('work');
+  return createLareBudget({work:Math.min(work,r.remainingWork),stateExpansions:Math.min(states,r.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+ };
+ try{
+  let unresolved=[];
+  if(!control){
+   const prior=await negotiate(id,undefined,true,true,child());
+   const {delta,...summary}=prior;preservation=summary;
+   if(prior.status==='verified-detached-road-movement'){
+    stage='complete';return finish(null,{status:prior.status,delta,ledger:{retired:[],demolishedFootprint:0},counts:prior.counts});
+   }
+   unresolved=[...new Set(prior.attempts.flatMap(r=>r.landProfile?.unresolved??[]))];
+   root.spend(Math.max(1,unresolved.length));
+  }
+  stage='road-search';
+  // Capacity refusal is not terminal in a permission-gated retirement arm.
+  // Fresh road search still has the original geometry/authority limits.
+  const search=await (control?probeFreshRtreOptimized:probeFreshRtreFirstValid)(id,options,child(4000000,16384));
+  road={status:search.status,neighbors:search.adjustedWitness?.neighbors.length??0,attempts:search.attempts,termination:search.termination};
+  if(!['baseline-valid','geometry-recovered'].includes(search.status)||(control&&road.neighbors<2))return finish('no-retirement-road-witness');
+  stage='road-audit';
+  const audit=await verifyFreshRtreWitness(id,options,search,child());
+  road.audit={status:audit.status,reason:audit.reason,sweptUnresolved:audit.sweptUnresolved,fingerprint:audit.p7RoadFingerprint??null};
+  if(audit.status!=='geometry-verified'||audit.sweptUnresolved!==0||!audit.p7RoadFingerprint)return finish('road-unverified');
+  const {project,context}=materializeP7TournamentCase(id),preserving=context.operation;
+  const before=hash(project,root);
+  need(before===lock.source&&before===search.snapshotFingerprint,'Retirement source mismatch.');
+  const op=createSpatialOperation({...preserving,permissions:{...preserving.permissions,destruction:true}});
+  const positions=new Map(),selected=new Set(preserving.editedRefs.map(r=>r.id)),nodes=new Map(project.city.nodes.map(n=>[n.id,n]));
+  root.spend(Math.max(1,selected.size+nodes.size));
+  for(const r of project.city.roads){
+   root.spend();if(!selected.has(r.id))continue;
+   for(const id of [r.a,r.b]){root.spend();const p=nodes.get(id),o=preserving.geometry.offset;
+    positions.set(id,{x:o.x===0?p.x:p.x+o.x,y:o.y===0?p.y:p.y+o.y});}
+  }
+  for(const n of search.adjustedWitness?.neighbors??[]){root.spend();positions.set(n.id,n.point);}
+  const candidateRoads={nodes:project.city.nodes.map(n=>{root.spend();return positions.has(n.id)?{...n,...positions.get(n.id)}:{...n};}),roads:project.city.roads};
+  stage='retirement-eligibility';
+  const {draft}=deriveAdaptiveDraft(project,preserving,candidateRoads,audit,root);
+  const eligibility=finishMetered(iterateLareSpatialRetirementEligibility(project,draft,root),root);
+  eligible={buildings:eligibility.buildingRefs.length,properties:eligibility.propertyGroups.length};
+  const trials=retirementTrials(project,eligibility,unresolved,root,control);
+  if(!trials.length)return finish('no-eligible-retirement');
+  for(const t of trials){
+   stage='retirement-trial';
+   const trial=child(control?8000000:t.tier==='building'?3000000:t.tier==='property'?5000000:8000000);
+   const row={tier:t.tier,refs:t.refs,reason:null,stats:null};attempts.push(row);
+   try{
+    const reduced=sreReducedRetirementBase(project,t.refs,eligibility,trial);
+    const result=observeP6DryPipeline(reduced.city,candidateRoads,trial,{collective:true,landscape:true,sameTopology:true,efficientStrict:true});
+    row.reason=result.reason??result.assembly?.reason??null;
+    if(result.assembly?.status!=='candidate-assembled')continue;
+    stage='independent-retirement-verification';
+    const verified=await verifyP7Retirement(project,op,result.assembly,audit,t.refs,trial);
+    need(hash(project,trial)===before,'Retirement source mutated.');
+    stage='complete';return finish(null,verified);
+   }catch(error){
+    if(error instanceof LareBudgetExceeded){row.reason='budget-exhausted:'+error.resource;continue;}
+    if(stage==='independent-retirement-verification'){row.reason=error.message;continue;}
+    throw error;
+   }finally{row.stats=trial.snapshot();}
+  }
+  return finish(attempts.at(-1)?.reason??'retirement-refused');
+ }catch(error){
+  if(error instanceof LareBudgetExceeded)return finish('budget-exhausted:'+error.resource);
+  throw error;
+ }
 }

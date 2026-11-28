@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {qualifyP7RetirementControl,qualifyP7DestructiveMovement} from '../scripts/development/research/ares-p7-fresh-p4-composition.mjs';
+import {P7_ADJUSTED_CONTROLS,P7_SMALL_CONTROL} from '../scripts/development/research/ares-p7-tournament-lock.mjs';
+function inspect(r){
+ assert.equal(r.authority,'none');
+ if(r.stats){assert.ok(r.stats.work<=32000000&&r.stats.expansions<=131072);}
+ if(r.status==='refused'){assert.equal(r.delta,null);assert.equal(r.ledger,null);assert.equal(r.landVerified,false);}
+ else{assert.equal(r.stage,'complete');assert.equal(r.landVerified,true);assert.ok(r.delta);assert.equal(r.delta.added.length,0);assert.deepEqual(r.delta.retired,r.ledger.retired);}
+}
+test('P7 destruction requires explicit permission; successful preservation never retires',async()=>{
+ const refused=await qualifyP7DestructiveMovement(P7_SMALL_CONTROL);inspect(refused);assert.equal(refused.stage,'permission');
+ const r=await qualifyP7DestructiveMovement(P7_SMALL_CONTROL,{destruction:true});inspect(r);
+ assert.equal(r.status,'verified-detached-road-movement',JSON.stringify(r));assert.equal(r.attempts.length,0);assert.equal(r.delta.retired.length,0);
+});
+test('P7 forced generated building and complete property retirement controls with adaptive roads',async()=>{
+ for(const tier of ['building','property']){
+  const r=await qualifyP7RetirementControl(tier,{destruction:true});inspect(r);
+  console.log('P7_RETIREMENT_CONTROL '+JSON.stringify({...r,delta:r.delta?'verified-delta':null}));
+  assert.equal(r.status,'verified-detached-retirement',JSON.stringify(r));assert.ok(r.road.neighbors>=2);
+  assert.ok(r.delta.retired.length>0);assert.equal(r.attempts.length,1);
+  if(tier==='building')assert.equal(r.delta.retired.length,1);
+  else{assert.ok(r.delta.retired.some(x=>x.collection==='properties'));assert.ok(r.delta.retired.some(x=>x.collection==='plots'));}
+ }
+});
+test('P7 first actual destructive escalation on difficult radial pilot',async()=>{
+ const r=await qualifyP7DestructiveMovement(P7_ADJUSTED_CONTROLS[0],{destruction:true});inspect(r);
+ assert.equal(r.control,null);assert.equal(r.preservation.status,'refused');assert.ok(r.attempts.length<=3);
+ assert.ok(r.road?.audit?.status==='geometry-verified'||r.status==='refused');
+ console.log('P7_RETIREMENT_PILOT '+JSON.stringify({...r,delta:r.delta?'verified-delta':null}));
+});

@@ -168,7 +168,10 @@ function sreRetirementContext(project,input,budget){
   const eligibility=sreFinishMetered(iterateLareSpatialRetirementEligibility(project,draft,budget),budget);
   return {operation,preserving,eligibility,topology};
 }
-function sreReducedRetirementBase(project,refs,eligibility,budget){
+// Shared detached reduction primitive. A reduced clone is not an Apply
+// authorization: callers must independently derive original eligibility and
+// verify exact retirement membership and surviving geometry.
+export function sreReducedRetirementBase(project,refs,eligibility,budget){
   const keys=new Set(refs.map(spatialRefKey));
   if(!keys.size||keys.size!==refs.length)throw Error('Missing or duplicate retirement membership.');
   const allowed=new Set(eligibility.buildingRefs.map(spatialRefKey));
