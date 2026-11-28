@@ -35,6 +35,13 @@ function inspect(r){
    const count=a.refs.filter(x=>x.collection==='properties').length;
    assert.ok(count>8&&count<=16);
    assert.ok(r.attempts.slice(0,-1).some(x=>x.tier==='neighborhood'));
+   const {observedEligible,selectedObserved}=a.selection;
+   assert.equal(new Set(observedEligible).size,observedEligible.length);
+   const selected=new Set(a.refs.filter(x=>x.collection==='properties').map(x=>x.id));
+   assert.deepEqual([...selectedObserved].sort(),observedEligible.filter(id=>selected.has(id)).sort());
+   assert.equal(selectedObserved.length,Math.min(count,observedEligible.length));
+   const historical=new Set(r.attempts.slice(0,-1).flatMap(x=>x.feedback?.unresolved??[]));
+   if(historical.size)assert.ok(observedEligible.every(id=>historical.has(id)));
   }
   if(a.feedback)assert.ok(Array.isArray(a.feedback.unresolved));
  }
@@ -64,6 +71,13 @@ test('P7 first actual destructive escalation on difficult radial pilot',async()=
  assert.ok(r.road?.audit?.status==='geometry-verified'||r.status==='refused');
  if(r.status==='refused'&&r.attempts.length===3&&r.eligible.properties>8&&r.stats.remainingWork>=4100000&&r.stats.remainingExpansions>=512)
   assert.fail('Deeper eligible subset was not attempted despite available allowance.');
+ const deep=r.attempts.find(a=>a.tier==='neighborhood-deep');
+ if(deep){
+  const first=r.attempts.find(a=>a.feedback?.unresolved.length);
+  assert.ok(first);
+  const selected=new Set(deep.refs.filter(x=>x.collection==='properties').map(x=>x.id));
+  for(const id of first.feedback.unresolved)assert.ok(selected.has(id),'Radial historical blocked owner omitted: '+id);
+ }
  console.log('P7_RETIREMENT_PILOT '+JSON.stringify({...r,delta:r.delta?'verified-delta':null}));
 });
 

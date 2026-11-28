@@ -352,19 +352,31 @@ function retirementTrials(project,eligibility,unresolved,b,control,pressure=new 
 }
 function extendedRetirementTrial(project,eligibility,unresolved,pressure,attempts,b){
  const owners=new Set(unresolved),properties=new Map(project.city.properties.map(p=>[p.id,p]));
+ // A fresh reduced-city trial starts from the original every time.
+ // Retain historical observed blockers instead of forgetting them when absent.
+ const history=new Map();
+ for(const a of attempts)for(const id of new Set(a.feedback?.unresolved??[])){
+  b.spend();history.set(id,(history.get(id)??0)+1);
+ }
+ if(!history.size)for(const id of owners){b.spend();history.set(id,1);}
  const blockedBlocks=new Set(),prior=new Set(attempts.flatMap(a=>a.refs.filter(r=>r.collection==='properties').map(r=>r.id)));
  b.spend(Math.max(1,owners.size+properties.size+prior.size));
- for(const id of owners){b.spend();const block=properties.get(id)?.blockId;if(block)blockedBlocks.add(block);}
+ for(const id of history.keys()){b.spend();const block=properties.get(id)?.blockId;if(block)blockedBlocks.add(block);}
  const groups=[...eligibility.propertyGroups].sort((a,c)=>{
   b.spend();const p=properties.get(a.propertyId)?.blockId,q=properties.get(c.propertyId)?.blockId;
-  return Number(owners.has(c.propertyId))-Number(owners.has(a.propertyId))||
+  return Number(history.has(c.propertyId))-Number(history.has(a.propertyId))||
+   (history.get(c.propertyId)??0)-(history.get(a.propertyId)??0)||
+   Number(owners.has(c.propertyId))-Number(owners.has(a.propertyId))||
    Number(blockedBlocks.has(q))-Number(blockedBlocks.has(p))||
    (pressure.get(q)??0)-(pressure.get(p)??0)||a.refs.length-c.refs.length||riCompare(a.propertyId,c.propertyId);
  });
  const broad=groups.slice(0,16);
  if(broad.length<=8||!broad.some(g=>!prior.has(g.propertyId)))return null;
  b.spend(1+broad.reduce((n,g)=>n+g.refs.length,0));
- return {tier:'neighborhood-deep',refs:broad.flatMap(g=>g.refs)};
+ const observedEligible=groups.filter(g=>{b.spend();return history.has(g.propertyId);}).map(g=>g.propertyId);
+ const selectedObserved=broad.filter(g=>{b.spend();return history.has(g.propertyId);}).map(g=>g.propertyId);
+ b.spend(1+observedEligible.length+selectedObserved.length);
+ return {tier:'neighborhood-deep',refs:broad.flatMap(g=>g.refs),selection:{observedEligible,selectedObserved}};
 }
 // Public research entry only accepts fixed recipe IDs and explicit permission.
 // The ordinary destructive arm runs preservation first within the SAME root.
@@ -457,7 +469,7 @@ async function runRetirement(id,allowed,limits,control){
    stage='retirement-trial';
    const allocation=Math.min(root.snapshot().remainingWork,control?8000000:t.tier==='building'?3000000:t.tier==='property'?5000000:8000000);
    const trial=child(allocation);
-   const row={tier:t.tier,refs:t.refs,reason:null,stats:null,feedback:null,allocation};attempts.push(row);
+   const row={tier:t.tier,refs:t.refs,reason:null,stats:null,feedback:null,allocation,...(t.selection?{selection:t.selection}:{})};attempts.push(row);
    try{
     const reduced=sreReducedRetirementBase(project,t.refs,eligibility,trial);
     const result=observeP6DryPipeline(reduced.city,candidateRoads,trial,{collective:true,landscape:true,sameTopology:true,efficientStrict:true});
