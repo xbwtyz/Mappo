@@ -499,7 +499,58 @@ export async function probeP7RoadPortfolio(caseId,budget){
  const o={mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4};
  return probeCoordinated(caseId,o,budget,true,true,false,true,false,false,'adaptive-portfolio',null,null,null,false,false,true,true);
 }
-async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=false,ranked=false,preferBaseline=false,breadth=false,directional=false,combined=null,minimumRecipe=null,radial=null,diagnostic=null,residual=false,holdout=false,landAware=false,retainAlternatives=false){
+// Separate fixed P7 target arm: same candidate, scope and displacement caps.
+export async function probeP7TargetedRoadPortfolio(caseId,budget){
+ if(typeof caseId!=='string'||!caseId.startsWith('p7:'))throw Error('Frozen P7 recipe required.');
+ const o={mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4};
+ return probeCoordinated(caseId,o,budget,true,true,false,true,false,false,'adaptive-portfolio',null,null,null,false,false,true,true,true);
+}
+// A bounded advisory stencil derived from actual deficient directed block
+// boundaries. Selected endpoints stay fixed at the requested translation;
+// all other movements use already admitted connected clusters and <= intent
+// displacement magnitude. The ordinary graph/domain/independent gates follow.
+function* p7TargetTrials(graph,rows,selected,offset,cap,seed,b){
+ const weights=new Map(),gradients=new Map(),rowById=new Map(rows.map(r=>[r.ref.id,r]));
+ b.spend(Math.max(1,rows.length));
+ for(const block of seed.blocks){
+  b.spend();const vs=block.vertices,deficit=Math.max(1,block.required-(block.clearanceEstimate??block.area));
+  const weight=deficit/Math.max(1,block.required);
+  for(let i=0;i<vs.length;i++){
+   b.spend();const id=vs[i];if(!rowById.has(id)||selected.has(id))continue;
+   const a=seed.positions.get(vs[(i+vs.length-1)%vs.length])??graph.nodesById.get(vs[(i+vs.length-1)%vs.length]);
+   const c=seed.positions.get(vs[(i+1)%vs.length])??graph.nodesById.get(vs[(i+1)%vs.length]);
+   const prior=gradients.get(id)??{x:0,y:0};
+   gradients.set(id,{x:prior.x+weight*(c.y-a.y),y:prior.y+weight*(a.x-c.x)});
+   weights.set(id,(weights.get(id)??0)+weight);
+  }
+ }
+ if(!weights.size)return;
+ sortCharge(rows.length,b);
+ const ranked=[...rows].sort((a,c)=>(weights.get(c.ref.id)??0)-(weights.get(a.ref.id)??0)||
+   a.primaryIncidentCount-c.primaryIncidentCount||a.depth-c.depth||riCompare(a.ref.id,c.ref.id));
+ const groups=[];
+ for(const ids of connectedClusters(graph,ranked,selected,cap,b)){
+  b.spend(1+ids.length);if(!ids.some(id=>weights.has(id)))continue;
+  groups.push(ids);if(groups.length===8)break;
+ }
+ const max=Math.hypot(offset.x,offset.y);
+ // Interleave groups, larger corrective displacements first. No increase in
+ // movement authority. Use a margin below the exact cap for roundoff.
+ for(const factor of [.95,.75,.5,.25])for(const ids of groups){
+  b.spend(1+ids.length);const analyticalPoints=new Map();
+  for(const id of ids){
+   b.spend();const row=rowById.get(id),g=gradients.get(id),len=g?Math.hypot(g.x,g.y):0;
+   const prior=seed.positions.get(id),dx=len>1e-9?g.x/len:prior?(prior.x-row.old.x)/max:offset.x/max,
+    dy=len>1e-9?g.y/len:prior?(prior.y-row.old.y)/max:offset.y/max;
+   const norm=Math.hypot(dx,dy);
+   if(!Number.isFinite(norm)||norm<=1e-9)continue;
+   const point=move(row.old,max*factor*dx/norm,max*factor*dy/norm);
+   if(finite(point)&&Math.hypot(point.x-row.old.x,point.y-row.old.y)<=max)analyticalPoints.set(id,point);
+  }
+  if(analyticalPoints.size===ids.length)yield {ids,factor,taper:false,strategy:'targeted-land',analyticalPoints};
+ }
+}
+async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=false,ranked=false,preferBaseline=false,breadth=false,directional=false,combined=null,minimumRecipe=null,radial=null,diagnostic=null,residual=false,holdout=false,landAware=false,retainAlternatives=false,targetedLand=false){
   if((typeof caseId==='string'&&caseId.startsWith('h:'))!==holdout)throw Error('Use fixed holdout arms.');
   if(!o||Array.isArray(o)||![Object.prototype,null].includes(Object.getPrototypeOf(o))||
     Reflect.ownKeys(o).length!==5||
@@ -519,6 +570,8 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
   if(combined==='analytical-independent')result.analytical={pairs:0,subsets:0,covering:0,connectedGroups:0,groupLimit:false,failures:{}};
   if(ranked)result.ranking={profile:'research-major-roads-neighbors-displacement-v1',verifiedCount:0,firstScore:null,bestScore:null,bestAttempt:null};
   if(landAware)result.landFeedback={checked:0,rejected:0,firstRejected:null,lastRejected:null};
+  let targetSeed=null;
+  if(targetedLand)result.targeting={trigger:null,attempted:0,geometryPassed:0,capacityPassed:0,firstDeficit:null,bestDeficit:null};
   const retainedKeys=new Set();
   if(retainAlternatives)result.candidates=[];
   function retain(witness,attempt){
@@ -539,7 +592,17 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
     if(!accepted.valid)throw Error('Invalid fresh RTRE base graph.');
     const positions=new Map(report.requested.map(r=>[r.ref.id,r.point])),selected=new Set(positions.keys());
     const checkConstraints=constrained?constraintChecker(source,accepted,report,budget):null;
-    const capacity=landAware?createP7CapacityScreen(source.city,budget):null;
+    const capacity=landAware?createP7CapacityScreen(source.city,budget,{advisory:targetedLand}):null;
+    function setTarget(check,proposed){
+      if(!targetedLand)return;
+      const blocks=check.blockers.length?check.blockers:check.pressures;
+      if(!blocks.length||targetSeed)return;
+      budget.spend(Math.max(1,proposed.size+blocks.length));
+      targetSeed={blocks,positions:new Map(proposed)};
+      result.targeting.trigger=check.blockers.length?'gross-capacity':'advisory-clearance';
+      result.targeting.blocks=blocks;
+      result.targeting.firstDeficit=blocks.reduce((sum,r)=>sum+Math.max(0,r.required-(r.clearanceEstimate??r.area)),0);
+    }
     function evaluate(proposed,baseline=false){
       const geometry=checkGeometry(source,accepted,proposed,budget,reuseIncidentChecks,!!result.hybrid);
       if(!constrained)return geometry;
@@ -550,6 +613,12 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
       const constraints=checkConstraints(proposed),blocked=constraints.finalBlockers.length>0;
       if(capacity&&geometry.valid&&!blocked){
         const check=capacity(proposed);result.landFeedback.checked++;
+        setTarget(check,proposed);
+        if(targetedLand){
+          const deficit=[...check.blockers,...check.pressures].reduce((sum,r)=>sum+Math.max(0,r.required-(r.clearanceEstimate??r.area)),0);
+          budget.spend(1+check.blockers.length+check.pressures.length);
+          if(result.targeting.bestDeficit===null||deficit<result.targeting.bestDeficit)result.targeting.bestDeficit=deficit;
+        }
         if(!check.passed){
           result.landFeedback.rejected++;
           const row={baseline,blockers:check.blockers};
@@ -602,7 +671,15 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
       result.portfolio?adaptiveTrials(accepted,rows,selected,maxNeighbors,budget,result.portfolio):
       combined?combinedTrials(accepted,rows,selected,maxNeighbors,budget,combined):
       orderedTrials(accepted,rows,selected,maxNeighbors,budget,breadth,directional);
-    const trials=diagnostic?diagnostic.trials(stream,budget):stream;
+    function* targetedStream(){
+      let tried=false;
+      for(;;){
+        if(targetSeed&&!tried){tried=true;yield* p7TargetTrials(accepted,rows,selected,offset,maxNeighbors,targetSeed,budget);}
+        const next=stream.next();if(next.done)return;yield next.value;
+      }
+    }
+    const trials=targetedLand?targetedStream():diagnostic?diagnostic.trials(stream,budget):stream;
+    const evaluated=new Set();
     outer:for(const {ids,factor,taper,direction,strategy,analyticalPoints} of trials){
         if(result.attempts>=maxCandidates){result.termination='candidate-limit';break outer;}
         const proposed=new Map(positions),neighbors=[];
@@ -624,10 +701,20 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
           budget.spend(1+neighbors.length);
           if(neighbors.length<2||neighbors.length>(minimumRecipe?minimumRecipe.minimum:4)||(minimumRecipe&&neighbors.length!==minimumRecipe.minimum)||new Set(ids).size!==ids.length||neighbors.some(n=>!byId.has(n.id)||selected.has(n.id)||!finite(n.point)||Math.hypot(n.point.x-n.old.x,n.point.y-n.old.y)>Math.hypot(offset.x,offset.y)))throw Error(radial?'Radial candidate exceeded authority.':minimumRecipe?'X7 candidate exceeded authority.':'X56 candidate exceeded authority.');
         }
+        if(targetedLand){
+          const key=aresReplayJson([...proposed].sort(([a],[c])=>riCompare(a,c)),budget);
+          budget.spend(Math.max(1,Math.ceil(Buffer.byteLength(key)/64)));
+          if(evaluated.has(key))continue;evaluated.add(key);
+        }
         budget.expand();result.attempts++;
-        if(result.portfolio)result.portfolio.attempted[strategy]++;
+        if(strategy==='targeted-land')result.targeting.attempted++;
+        else if(result.portfolio)result.portfolio.attempted[strategy]++;
         if(minimumRecipe||radial)result.hybrid.attempted[strategy]++;
         const checked=diagnostic?diagnostic.measure('evaluation',budget,()=>evaluate(proposed)):evaluate(proposed);
+        if(strategy==='targeted-land'){
+          if(checked.geometryValid)result.targeting.geometryPassed++;
+          if(checked.valid)result.targeting.capacityPassed++;
+        }
         if(diagnostic)diagnostic.measure('capture',budget,()=>diagnostic.record(checked,neighbors,result.attempts,strategy,budget));
         if(result.hybrid){
           budget.spend(1+checked.issues.length);
@@ -652,7 +739,7 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
         for(const u of updates)for(const rid of accepted.incidentRoads.get(u.id)){budget.spend();roads.add(rid);}
         sortCharge(roads.size,budget);let displacement=0;
         for(const n of neighbors){budget.spend();displacement+=Math.hypot(n.point.x-n.old.x,n.point.y-n.old.y);}
-        const w={kind:'geometry-only',neighbors,updates,changedRoadIds:[...roads].sort(riCompare),displacement,stencil:analyticalPoints?{strategy:result.hybrid?strategy:'analytical-independent'}:direction!==undefined?{factor,taper,direction}:{factor,taper}};
+        const w={kind:'geometry-only',neighbors,updates,changedRoadIds:[...roads].sort(riCompare),displacement,stencil:analyticalPoints?{strategy:targetedLand&&strategy==='targeted-land'?strategy:result.hybrid?strategy:'analytical-independent'}:direction!==undefined?{factor,taper,direction}:{factor,taper}};
         if(constrained){
           w.kind='geometry-with-final-constraints';
           w.constraints=checked.constraints;

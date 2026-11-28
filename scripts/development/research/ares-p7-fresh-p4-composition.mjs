@@ -5,7 +5,7 @@ import {createSpatialPreservationBudget} from '../../../src/core/spatial-recover
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {materializeP7TournamentCase,p7TournamentLock,P7_SMALL_CONTROL} from './ares-p7-tournament-lock.mjs';
-import {probeFreshRtreFirstValid,probeP7LandAwareRtre,probeFreshRtreOptimized,probeP7RoadPortfolio} from './ares-rtre-single-junction.mjs';
+import {probeFreshRtreFirstValid,probeP7LandAwareRtre,probeFreshRtreOptimized,probeP7RoadPortfolio,probeP7TargetedRoadPortfolio} from './ares-rtre-single-junction.mjs';
 import {verifyFreshRtreWitness} from './ares-rtre-verify.mjs';
 import {observeP6DryPipeline} from './ares-p6-budgeted-pipeline.mjs';
 import {verifyP6AssembledRoadCity} from './ares-p6-road-qualification.mjs';
@@ -52,6 +52,12 @@ export async function qualifyP7EfficientAdjustedControl(limits){
 // trial may use at most half the remaining operation work when another
 // proposal is available. The final trial gets the actual remainder.
 export async function qualifyP7NegotiatedMovement(id,limits){
+ return negotiate(id,limits,false);
+}
+export async function qualifyP7TargetedMovement(id,limits){
+ return negotiate(id,limits,true);
+}
+async function negotiate(id,limits,targeted){
  const lock=p7TournamentLock(id),root=createSpatialPreservationBudget(limits);
  if(lock.permissions.alternativeFrontage)throw Error('Strict negotiation requires strict frontage.');
  let search=null,searchStats=null;
@@ -59,13 +65,13 @@ export async function qualifyP7NegotiatedMovement(id,limits){
  const finish=(reason,result=null)=>({id,source:lock.source,status:result?.status??'refused',
   stage:result?.stage??'road-search',reason:result?.reason??reason,authority:'none',
   landVerified:result?.landVerified??false,delta:result?.delta??null,counts:result?.counts??null,
-  searchStats,roadSearch:search?{status:search.status,termination:search.termination,attempts:search.attempts,feedback:search.landFeedback}:null,
+  searchStats,roadSearch:search?{status:search.status,termination:search.termination,attempts:search.attempts,feedback:search.landFeedback,...(targeted?{targeting:search.targeting}: {})}:null,
   retained:search?.candidates?.map(x=>({attempt:x.attempt,neighbors:x.witness?.neighbors.length??0}))??[],
   attempts,stats:root.snapshot()});
  try{
   const rem=root.snapshot();
   const b=createLareBudget({work:Math.min(rem.remainingWork,4000000),stateExpansions:Math.min(rem.remainingExpansions,16384)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
-  try{search=await probeP7RoadPortfolio(id,b);}finally{searchStats=b.snapshot();}
+  try{search=targeted?await probeP7TargetedRoadPortfolio(id,b):await probeP7RoadPortfolio(id,b);}finally{searchStats=b.snapshot();}
   const candidates=search.candidates??[];
   if(!candidates.length)return finish(search.termination??'no-road-candidate');
   let last=null;
