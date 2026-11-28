@@ -11,7 +11,7 @@ export function createP7CapacityScreen(city,b){
   if(!Array.isArray(regions)||!regions.length)throw Error('Unknown building capacity geometry.');
   for(const region of regions){
    b.spend(Math.max(1,region.ring.length));
-   if(!['solid','hole'].includes(region.kind))throw Error('Unknown building region role.');
+   if(!['solid','void'].includes(region.kind))throw Error('Unknown building region role.');
    area+=(region.kind==='solid'?1:-1)*Math.abs(polygonSignedArea(region.ring));
   }
   if(!Number.isFinite(area)||area<0)throw Error('Invalid building capacity geometry.');

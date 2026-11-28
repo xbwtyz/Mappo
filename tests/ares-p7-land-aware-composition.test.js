@@ -41,3 +41,20 @@ test('P7 first-valid adjusted lineage evidence retained for direct comparison',a
   console.log('P7_FIRST_VALID_COMPARISON '+JSON.stringify({...r,delta:r.delta?'verified-delta':null}));
  }
 });
+
+test('P7 capacity uses canonical solid and void regions, including nested solid islands',()=>{
+ const nodes=rect(100,100).map((p,i)=>({id:String(i),...p}));
+ const shifted=(w,h,x,y)=>rect(w,h).map(p=>({x:p.x+x,y:p.y+y}));
+ const regions=[
+  {id:'outer',parentId:null,kind:'solid',ring:rect(40,40)},
+  {id:'courtyard',parentId:'outer',kind:'void',ring:shifted(20,20,10,10)},
+  {id:'island',parentId:'courtyard',kind:'solid',ring:shifted(10,10,15,15)}
+ ];
+ const city={nodes,blocks:[{id:'b',vertices:nodes.map(n=>n.id)}],buildings:[{blockId:'b',geometry:{regions}}]};
+ const b=createSpatialPreservationBudget(),check=createP7CapacityScreen(city,b);
+ const narrow=check(new Map([['1',{x:12,y:0}],['2',{x:12,y:100}]]));
+ assert.equal(narrow.passed,false);assert.equal(narrow.blockers[0].required,1300);
+ assert.equal(check(new Map([['1',{x:14,y:0}],['2',{x:14,y:100}]] )).passed,true);
+ const invalid=structuredClone(city);invalid.buildings[0].geometry.regions[1].kind='hole';
+ assert.throws(()=>createP7CapacityScreen(invalid,b),/Unknown building region role/);
+});
