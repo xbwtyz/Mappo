@@ -29,3 +29,26 @@ test('P7 first actual destructive escalation on difficult radial pilot',async()=
  assert.ok(r.road?.audit?.status==='geometry-verified'||r.status==='refused');
  console.log('P7_RETIREMENT_PILOT '+JSON.stringify({...r,delta:r.delta?'verified-delta':null}));
 });
+
+// Complete the four-morphology escalation pilot. No hard-case success is
+// assumed; each positive result must contain an exact independently
+// verified retirement ledger, not a partially assembled city.
+for(const id of P7_ADJUSTED_CONTROLS.slice(1)){
+ test('P7 destructive escalation: '+id,async()=>{
+  const r=await qualifyP7DestructiveMovement(id,{destruction:true});inspect(r);
+  assert.equal(r.control,null);assert.equal(r.preservation.status,'refused');
+  assert.ok(r.attempts.length<=3);
+  if(r.status==='verified-detached-retirement'){
+   assert.equal(r.road.audit.status,'geometry-verified');
+   assert.equal(r.road.audit.sweptUnresolved,0);
+   assert.ok(r.delta.retired.length);
+   assert.ok(r.delta.retired.every(x=>['buildings','plots','properties'].includes(x.collection)));
+   assert.ok(r.ledger.demolishedFootprint>=0);
+  }
+  console.log('P7_RETIREMENT_PILOT '+JSON.stringify({...r,delta:r.delta?'verified-delta':null}));
+ });
+}
+test('P7 destructive operation exhaustion cannot produce a partial retirement',async()=>{
+ const r=await qualifyP7DestructiveMovement(P7_SMALL_CONTROL,{destruction:true,limits:{work:10,stateExpansions:1}});
+ inspect(r);assert.equal(r.status,'refused');assert.equal(r.attempts.length,0);
+});
