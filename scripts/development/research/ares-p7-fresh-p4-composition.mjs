@@ -5,7 +5,7 @@ import {createSpatialPreservationBudget} from '../../../src/core/spatial-recover
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {materializeP7TournamentCase,p7TournamentLock,P7_SMALL_CONTROL} from './ares-p7-tournament-lock.mjs';
-import {probeFreshRtreFirstValid,probeP7LandAwareRtre,probeFreshRtreOptimized} from './ares-rtre-single-junction.mjs';
+import {probeFreshRtreFirstValid,probeP7LandAwareRtre,probeFreshRtreOptimized,probeP7RoadPortfolio} from './ares-rtre-single-junction.mjs';
 import {verifyFreshRtreWitness} from './ares-rtre-verify.mjs';
 import {observeP6DryPipeline} from './ares-p6-budgeted-pipeline.mjs';
 import {verifyP6AssembledRoadCity} from './ares-p6-road-qualification.mjs';
@@ -47,18 +47,62 @@ export async function qualifyP7EfficientMovement(id,limits){
 export async function qualifyP7EfficientAdjustedControl(limits){
  return qualify(P7_SMALL_CONTROL,limits,false,true,true,true);
 }
-async function qualify(id,limits,landAware,topologyAware=false,adjustedControl=false,efficientStrict=false){
+// Detached negotiation: one road search, at most two independently audited
+// candidate trials, no fresh budget or caller-supplied witness. The first
+// trial may use at most half the remaining operation work when another
+// proposal is available. The final trial gets the actual remainder.
+export async function qualifyP7NegotiatedMovement(id,limits){
  const lock=p7TournamentLock(id),root=createSpatialPreservationBudget(limits);
+ if(lock.permissions.alternativeFrontage)throw Error('Strict negotiation requires strict frontage.');
+ let search=null,searchStats=null;
+ const attempts=[];
+ const finish=(reason,result=null)=>({id,source:lock.source,status:result?.status??'refused',
+  stage:result?.stage??'road-search',reason:result?.reason??reason,authority:'none',
+  landVerified:result?.landVerified??false,delta:result?.delta??null,counts:result?.counts??null,
+  searchStats,roadSearch:search?{status:search.status,termination:search.termination,attempts:search.attempts,feedback:search.landFeedback}:null,
+  retained:search?.candidates?.map(x=>({attempt:x.attempt,neighbors:x.witness?.neighbors.length??0}))??[],
+  attempts,stats:root.snapshot()});
+ try{
+  const rem=root.snapshot();
+  const b=createLareBudget({work:Math.min(rem.remainingWork,4000000),stateExpansions:Math.min(rem.remainingExpansions,16384)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+  try{search=await probeP7RoadPortfolio(id,b);}finally{searchStats=b.snapshot();}
+  const candidates=search.candidates??[];
+  if(!candidates.length)return finish(search.termination??'no-road-candidate');
+  let last=null;
+  for(let i=0;i<candidates.length;i++){
+   const remaining=root.snapshot(),more=i+1<candidates.length;
+   const work=more?Math.floor(remaining.remainingWork/2):remaining.remainingWork;
+   const states=more?Math.floor(remaining.remainingExpansions/2):remaining.remainingExpansions;
+   if(work<1||states<1)break;
+   const trial=createLareBudget({work,stateExpansions:states},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+   const retained=candidates[i];
+   const evidence={...search,adjustedWitness:retained.witness,status:retained.witness?'geometry-recovered':'baseline-valid'};
+   last=await qualify(id,undefined,true,true,false,true,{root:trial,evidence});
+   const {delta,...summary}=last;
+   attempts.push({index:i,proposalAttempt:retained.attempt,...summary});
+   if(last.status==='verified-detached-road-movement')return finish(null,last);
+  }
+  return finish(last?.reason??'candidate-trial-budget-unavailable',last);
+ }catch(error){
+  if(error instanceof LareBudgetExceeded)return finish('budget-exhausted:'+error.resource);
+  throw error;
+ }
+}
+async function qualify(id,limits,landAware,topologyAware=false,adjustedControl=false,efficientStrict=false,retained=null){
+ const lock=p7TournamentLock(id),root=retained?.root??createSpatialPreservationBudget(limits);
  let stage='road-search',road=null,audit=null,assembly=null,searchStats=null,auditStats=null,landStats=null,landRefusal=null,topologyContinuity=null,landProfile=null;
  const finish=(reason,verified=null)=>({id,source:lock.source,status:verified?'verified-detached-road-movement':'refused',stage,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,
   road,audit,assembly,searchStats,auditStats,landStats,landRefusal,...(topologyAware?{topologyContinuity,landProfile}:{}),...(adjustedControl?{control:'deliberate-neighbor-adjustment'}:{}),stats:root.snapshot()});
  try{
   // Fixed initial search allocation within the existing operation ceiling.
   // Independent audit and all land stages use the remaining same root.
-  const child=createLareBudget({work:4000000,stateExpansions:16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
   let search;
-  try{search=adjustedControl?await probeFreshRtreOptimized(id,options,child):
-    landAware?await probeP7LandAwareRtre(id,child):await probeFreshRtreFirstValid(id,options,child);}finally{searchStats=child.snapshot();}
+  if(retained)search=retained.evidence;
+  else{
+   const child=createLareBudget({work:4000000,stateExpansions:16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+   try{search=adjustedControl?await probeFreshRtreOptimized(id,options,child):
+     landAware?await probeP7LandAwareRtre(id,child):await probeFreshRtreFirstValid(id,options,child);}finally{searchStats=child.snapshot();}
+  }
   road={status:search.status,attempts:search.attempts,termination:search.termination,eligibilityStatus:search.eligibilityStatus,neighbors:search.adjustedWitness?.neighbors.length??0,...(landAware?{landFeedback:search.landFeedback}: {})};
   if(!['baseline-valid','geometry-recovered'].includes(search.status))return finish(search.termination??search.status);
   if(adjustedControl&&road.neighbors<2)return finish('missing-deliberate-adjustment');

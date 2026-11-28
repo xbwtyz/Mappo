@@ -492,7 +492,14 @@ export async function probeP7LandAwareRtre(caseId,budget){
  const o={mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4};
  return probeCoordinated(caseId,o,budget,true,true,false,true,false,false,'adaptive-portfolio',null,null,null,false,false,true);
 }
-async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=false,ranked=false,preferBaseline=false,breadth=false,directional=false,combined=null,minimumRecipe=null,radial=null,diagnostic=null,residual=false,holdout=false,landAware=false){
+// P7-only two-witness portfolio. Keep the same candidate and neighbor caps;
+// witnesses are proposals, independently audited only when attempted.
+export async function probeP7RoadPortfolio(caseId,budget){
+ if(typeof caseId!=='string'||!caseId.startsWith('p7:'))throw Error('Frozen P7 recipe required.');
+ const o={mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4};
+ return probeCoordinated(caseId,o,budget,true,true,false,true,false,false,'adaptive-portfolio',null,null,null,false,false,true,true);
+}
+async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=false,ranked=false,preferBaseline=false,breadth=false,directional=false,combined=null,minimumRecipe=null,radial=null,diagnostic=null,residual=false,holdout=false,landAware=false,retainAlternatives=false){
   if((typeof caseId==='string'&&caseId.startsWith('h:'))!==holdout)throw Error('Use fixed holdout arms.');
   if(!o||Array.isArray(o)||![Object.prototype,null].includes(Object.getPrototypeOf(o))||
     Reflect.ownKeys(o).length!==5||
@@ -512,6 +519,14 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
   if(combined==='analytical-independent')result.analytical={pairs:0,subsets:0,covering:0,connectedGroups:0,groupLimit:false,failures:{}};
   if(ranked)result.ranking={profile:'research-major-roads-neighbors-displacement-v1',verifiedCount:0,firstScore:null,bestScore:null,bestAttempt:null};
   if(landAware)result.landFeedback={checked:0,rejected:0,firstRejected:null,lastRejected:null};
+  const retainedKeys=new Set();
+  if(retainAlternatives)result.candidates=[];
+  function retain(witness,attempt){
+    const key=aresReplayJson(witness===null?null:witness.updates,budget);
+    budget.spend(Math.max(1,Math.ceil(Buffer.byteLength(key)/64)));
+    if(retainedKeys.has(key))return;
+    retainedKeys.add(key);result.candidates.push({witness,attempt});
+  }
   const finish=()=>{
     if(aresReplayJson(source)!==before)throw Error('RTRE coordinated source mutated.');
     return riFreeze({...result,...(diagnostic?{diagnostics:diagnostic.finish()}:{}),stats:budget.snapshot()});
@@ -560,11 +575,13 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
       f.context.operation.editedRefs.some(r=>r.id===e.query.refs[0].id))){
       result.status='search-refused';result.termination='fixed-selected-constraint';return finish();
     }
+    if(retainAlternatives&&result.baseline.valid)retain(null,0);
     if(report.status==='strict-no-adjustment'){
       result.status=result.baseline.valid?'baseline-valid':'search-refused';result.termination='strict';return finish();
     }
-    // Zero extra neighbor changes always win when exact intent is valid.
-    if((ranked||preferBaseline)&&result.baseline.valid){
+    // Preserve baseline preference as first retained candidate, but permit
+    // one different arrangement for the bounded negotiation arm.
+    if(!retainAlternatives&&(ranked||preferBaseline)&&result.baseline.valid){
       result.status='baseline-valid';result.termination='baseline-preferred';return finish();
     }
     const blockers=new Set(result.baseline.blockingNodeIds??[]);
@@ -641,6 +658,12 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
           w.constraints=checked.constraints;
         }
         aresReplayJson(w,budget);
+        if(retainAlternatives){
+          retain(w,result.attempts);
+          if(!result.adjustedWitness)result.adjustedWitness=w;
+          if(result.candidates.length===2){result.termination='portfolio-retained';break outer;}
+          continue;
+        }
         if(!ranked){
           result.adjustedWitness=w;result.termination='first-valid-adjustment';break outer;
         }
