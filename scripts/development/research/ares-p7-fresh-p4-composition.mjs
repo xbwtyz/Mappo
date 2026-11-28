@@ -16,6 +16,7 @@ import {createSpatialDelta,reconstructSpatialDelta} from '../../../src/core/spat
 import {iterateLareGroupPreservation} from '../../../src/core/reconciliation-preservation.js';
 import {spatialConstraint} from '../../../src/core/spatial-recovery-registry.js';
 import {riBudget,riReporter,riEqual} from '../../../src/core/road-impact-model.js';
+import {rankP7RoadProposals,estimateP7RetryWork} from './ares-p7-budget-scheduler.mjs';
 import {summarizeP7LandRefusal} from './ares-p7-land-refusal-summary.mjs';
 const options=Object.freeze({mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4});
 const hash=(value,b)=>{const json=aresReplayJson(value,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(json)/64)));return createHash('sha256').update(json,'utf8').digest('hex');};
@@ -57,28 +58,56 @@ export async function qualifyP7NegotiatedMovement(id,limits){
 export async function qualifyP7TargetedMovement(id,limits){
  return negotiate(id,limits,true);
 }
-async function negotiate(id,limits,targeted){
+// U8a: spend on the strongest land-preservation proxy first, rather than
+// force two trials with too little work to complete either.
+export async function qualifyP7ScheduledMovement(id,limits){
+ return negotiate(id,limits,true,true);
+}
+async function negotiate(id,limits,targeted,scheduled=false){
  const lock=p7TournamentLock(id),root=createSpatialPreservationBudget(limits);
  if(lock.permissions.alternativeFrontage)throw Error('Strict negotiation requires strict frontage.');
- let search=null,searchStats=null;
+ let search=null,searchStats=null,scheduling=null;
  const attempts=[];
  const finish=(reason,result=null)=>({id,source:lock.source,status:result?.status??'refused',
   stage:result?.stage??'road-search',reason:result?.reason??reason,authority:'none',
   landVerified:result?.landVerified??false,delta:result?.delta??null,counts:result?.counts??null,
   searchStats,roadSearch:search?{status:search.status,termination:search.termination,attempts:search.attempts,feedback:search.landFeedback,...(targeted?{targeting:search.targeting}: {})}:null,
   retained:search?.candidates?.map(x=>({attempt:x.attempt,neighbors:x.witness?.neighbors.length??0}))??[],
-  attempts,stats:root.snapshot()});
+  attempts,...(scheduled?{scheduling}:{}),stats:root.snapshot()});
  try{
   const rem=root.snapshot();
   const b=createLareBudget({work:Math.min(rem.remainingWork,4000000),stateExpansions:Math.min(rem.remainingExpansions,16384)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
   try{search=targeted?await probeP7TargetedRoadPortfolio(id,b):await probeP7RoadPortfolio(id,b);}finally{searchStats=b.snapshot();}
-  const candidates=search.candidates??[];
+  let candidates=search.candidates??[];
   if(!candidates.length)return finish(search.termination??'no-road-candidate');
+  if(scheduled){
+   const start=root.snapshot();
+   scheduling={policy:'preservation-first-full-remainder',ranked:[],work:0,expansions:0,retry:null};
+   try{
+    const {project,context}=materializeP7TournamentCase(id);
+    if(hash(project,root)!==lock.source)throw Error('Scheduling source mismatch.');
+    const ranked=rankP7RoadProposals(project.city,context.operation,candidates,root);
+    scheduling.ranked=ranked.map(r=>({attempt:r.entry.attempt,score:r.score}));
+    aresReplayJson(scheduling.ranked,root);
+    candidates=ranked.map(r=>r.entry);
+   }finally{
+    scheduling.work=root.snapshot().work-start.work;
+    scheduling.expansions=root.snapshot().expansions-start.expansions;
+   }
+  }
   let last=null;
   for(let i=0;i<candidates.length;i++){
+   if(scheduled&&i>0){
+    const start=root.snapshot();let estimated;
+    try{estimated=estimateP7RetryWork(last,root);}
+    finally{scheduling.work+=root.snapshot().work-start.work;scheduling.expansions+=root.snapshot().expansions-start.expansions;}
+    const available=root.snapshot().remainingWork;
+    scheduling.retry={estimatedWork:Number.isFinite(estimated)?estimated:null,available,attempted:available>=estimated&&root.snapshot().remainingExpansions>=512};
+    if(!scheduling.retry.attempted)break;
+   }
    const remaining=root.snapshot(),more=i+1<candidates.length;
-   const work=more?Math.floor(remaining.remainingWork/2):remaining.remainingWork;
-   const states=more?Math.floor(remaining.remainingExpansions/2):remaining.remainingExpansions;
+   const work=more&&!scheduled?Math.floor(remaining.remainingWork/2):remaining.remainingWork;
+   const states=more&&!scheduled?Math.floor(remaining.remainingExpansions/2):remaining.remainingExpansions;
    if(work<1||states<1)break;
    const trial=createLareBudget({work,stateExpansions:states},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
    const retained=candidates[i];
