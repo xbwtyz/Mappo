@@ -12,6 +12,19 @@ import {hydrateCityS10} from '../../../src/core/building-project-s10.js';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 const charge=(b,n)=>b.spend(Math.max(1,n));
 const clone=(x,b)=>{const s=aresReplayJson(x,b);charge(b,Math.ceil(Buffer.byteLength(s)/64));return JSON.parse(s);};
+// Stored blocks retain original vertex order; extracted faces start at the
+// canonical vertex. Only rotation of the exact directed cycle is equivalent.
+export function sameP6DirectedBoundary(stored,face,b){
+ const key=vertices=>{
+  if(!Array.isArray(vertices)||vertices.length<3)return null;
+  charge(b,vertices.length*3);
+  if(new Set(vertices).size!==vertices.length||vertices.some(v=>typeof v!=='string'))return null;
+  let i=0;for(let j=1;j<vertices.length;j++)if(vertices[j]<vertices[i])i=j;
+  return JSON.stringify([...vertices.slice(i),...vertices.slice(0,i)]);
+ };
+ const a=key(stored),c=key(face?.vertices);
+ return a!==null&&a===c&&c===face.key;
+}
 export function assembleP6DetachedCity(source,candidateRoads,extraction,e,b,{frontageBundles=null}={}){
  if(!b?.spend||!b?.snapshot)throw Error('Shared P6 budget required.');
  b.spend();
@@ -94,7 +107,13 @@ export function assembleP6DetachedCity(source,candidateRoads,extraction,e,b,{fro
   const row=rows.get(p.id),w=rigid.get(p.id)?.witness;
   const o=s.kind==='ordinary'?row.options[s.index]:s.kind==='relocated'?row.conditionalOptions?.[s.index]:null;
   const plannedBlock=nextBlocks.get(p.blockId),face=faceByKey.get(s.key);
-  if(!o||o.authority!=='none'||o.key!==s.key||!plannedBlock||!face||o.frontageRoadId!==p.frontageRoadId||!equal(plannedBlock.vertices,face.vertices,b))return refuse('invalid-selected-option');
+  const optionValid=!!o&&o.authority==='none'&&o.key===s.key;
+  const frontageValid=!!o&&o.frontageRoadId===p.frontageRoadId;
+  const boundaryValid=!!plannedBlock&&!!face&&sameP6DirectedBoundary(plannedBlock.vertices,face,b);
+  if(!optionValid||!frontageValid||!boundaryValid)return refuse('invalid-selected-option',{
+   propertyId:p.id,blockId:p.blockId,kind:s.kind,index:s.index,optionValid,frontageValid,boundaryValid,
+   selectedKey:s.key,plannedVertices:plannedBlock?.vertices??null,faceVertices:face?.vertices??null
+  });
   const own=[];for(const id of p.plotIds){b.spend();const q=plots.get(id);if(!q||q.propertyId!==p.id)return refuse('invalid-plot-owner');own.push(q);}
   if(o.plots.length!==own.length||o.plots.some((q,i)=>q.id!==own[i].id))return refuse('plot-identity-mismatch');
   const unchanged=equal(p.boundary,o.boundary,b)&&own.every((q,i)=>equal(q.boundary,o.plots[i].boundary,b))&&unchangedRoad(p.frontageRoadId);

@@ -1,7 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {qualifyP7RetirementControl,qualifyP7DestructiveMovement} from '../scripts/development/research/ares-p7-fresh-p4-composition.mjs';
+import {sameP6DirectedBoundary} from '../scripts/development/research/ares-p6-detached-city.mjs';
+import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {P7_ADJUSTED_CONTROLS,P7_SMALL_CONTROL} from '../scripts/development/research/ares-p7-tournament-lock.mjs';
+test('P6 assembly binds the exact directed face regardless of stored ring rotation',()=>{
+ const b=createLareBudget(),face={vertices:['A','B','C','D'],key:'["A","B","C","D"]'};
+ assert.equal(sameP6DirectedBoundary(['C','D','A','B'],face,b),true);
+ assert.equal(sameP6DirectedBoundary(['A','D','C','B'],face,b),false);
+ assert.equal(sameP6DirectedBoundary(['A','B','C','E'],face,b),false);
+ assert.equal(sameP6DirectedBoundary(['A','B','B','D'],face,b),false);
+ assert.equal(sameP6DirectedBoundary(['A','B','C','D'],{...face,key:'wrong'},b),false);
+});
 function inspect(r){
  assert.equal(r.authority,'none');
  if(r.stats){assert.ok(r.stats.work<=32000000&&r.stats.expansions<=131072);}
@@ -77,6 +87,13 @@ test('P7 first actual destructive escalation on difficult radial pilot',async()=
   assert.ok(first);
   const selected=new Set(deep.refs.filter(x=>x.collection==='properties').map(x=>x.id));
   for(const id of first.feedback.unresolved)assert.ok(selected.has(id),'Radial historical blocked owner omitted: '+id);
+  if(deep.feedback?.selectionRefusal){
+   const e=deep.feedback.selectionRefusal;
+   assert.equal(typeof e.propertyId,'string');
+   assert.equal(typeof e.optionValid,'boolean');
+   assert.equal(typeof e.frontageValid,'boolean');
+   assert.equal(typeof e.boundaryValid,'boolean');
+  }
  }
  console.log('P7_RETIREMENT_PILOT '+JSON.stringify({...r,delta:r.delta?'verified-delta':null}));
 });

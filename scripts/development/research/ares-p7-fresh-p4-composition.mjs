@@ -478,7 +478,7 @@ async function runRetirement(id,allowed,limits,control){
     if(Array.isArray(observed)){
      trial.spend(Math.max(1,observed.length));
      latestUnresolved=[...new Set(observed)];
-     row.feedback={unresolved:latestUnresolved,collectiveStage:result.assembly?.details?.stage??null};
+     row.feedback={unresolved:latestUnresolved,collectiveStage:result.assembly?.details?.stage??null,...(row.reason==='invalid-selected-option'?{selectionRefusal:result.assembly.details}: {})};
     }
     if(result.assembly?.status!=='candidate-assembled')continue;
     stage='independent-retirement-verification';
