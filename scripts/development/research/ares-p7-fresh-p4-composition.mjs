@@ -20,6 +20,7 @@ import {iterateLareGroupPreservation} from '../../../src/core/reconciliation-pre
 import {spatialConstraint} from '../../../src/core/spatial-recovery-registry.js';
 import {riBudget,riReporter,riEqual,riCompare} from '../../../src/core/road-impact-model.js';
 import {rankP7RoadProposals,estimateP7RetryWork} from './ares-p7-budget-scheduler.mjs';
+import {polygonSignedArea} from '../../../src/core/geometry.js';
 import {summarizeP7LandRefusal} from './ares-p7-land-refusal-summary.mjs';
 const options=Object.freeze({mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4});
 const hash=(value,b)=>{const json=aresReplayJson(value,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(json)/64)));return createHash('sha256').update(json,'utf8').digest('hex');};
@@ -306,16 +307,33 @@ async function verifyP7Retirement(project,op,assembly,audit,refs,b){
  return {status:'verified-detached-retirement',delta,ledger:{retired:delta.retired,demolishedFootprint},
   counts:{modified:delta.modified.length,added:0,retired:delta.retired.length}};
 }
-function retirementTrials(project,eligibility,unresolved,b,control){
+// Detached D2c: compression and unresolved owners rank eligible proposals,
+// never grant authority or establish packing feasibility.
+function retirementPressure(city,candidateRoads,b){
+ const original=new Map(),moved=new Map(),pressure=new Map();
+ for(const n of city.nodes){b.spend();original.set(n.id,n);}
+ for(const n of candidateRoads.nodes){b.spend();moved.set(n.id,n);}
+ for(const block of city.blocks){
+  b.spend(1+block.vertices.length*2);
+  const a=Math.abs(polygonSignedArea(block.vertices.map(id=>original.get(id))));
+  const c=Math.abs(polygonSignedArea(block.vertices.map(id=>moved.get(id))));
+  if(a>0&&Number.isFinite(c))pressure.set(block.id,Math.max(0,1-c/a));
+ }
+ return pressure;
+}
+function retirementTrials(project,eligibility,unresolved,b,control,pressure=new Map()){
+ const properties=new Map(project.city.properties.map(p=>[p.id,p]));
+ b.spend(Math.max(1,properties.size));
+ const compression=id=>pressure.get(properties.get(id)?.blockId)??0;
  const owners=new Set(unresolved),buildings=new Map(project.city.buildings.map(x=>[x.id,x]));
  b.spend(Math.max(1,owners.size+buildings.size));
  const singles=[...eligibility.buildingRefs].sort((a,c)=>{
   b.spend();const p=buildings.get(a.id),q=buildings.get(c.id);
-  return Number(owners.has(q.propertyId))-Number(owners.has(p.propertyId))||p.area-q.area||riCompare(a.id,c.id);
+  return Number(owners.has(q.propertyId))-Number(owners.has(p.propertyId))||compression(q.propertyId)-compression(p.propertyId)||p.area-q.area||riCompare(a.id,c.id);
  });
  const groups=[...eligibility.propertyGroups].sort((a,c)=>{
   b.spend();return Number(owners.has(c.propertyId))-Number(owners.has(a.propertyId))||
-    a.refs.length-c.refs.length||riCompare(a.propertyId,c.propertyId);
+    compression(c.propertyId)-compression(a.propertyId)||a.refs.length-c.refs.length||riCompare(a.propertyId,c.propertyId);
  });
  if(control==='building')return singles.length?[{tier:'building',refs:[singles[0]]}]:[];
  if(control==='property'){
@@ -327,11 +345,27 @@ function retirementTrials(project,eligibility,unresolved,b,control){
  if(groups.length)trials.push({tier:'property',refs:groups[0].refs});
  // Initial bounded broad trial: complete eligible groups implicated in
  // failed land placement. No retirement of arbitrary neighboring roads.
- const implicated=groups.filter(g=>{b.spend();return owners.has(g.propertyId);});
- const broad=(implicated.length>1?implicated:groups).slice(0,8);
+ const broad=groups.slice(0,8);
  if(broad.length>1)trials.push({tier:'neighborhood',refs:broad.flatMap(g=>g.refs)});
  b.spend(Math.max(1,trials.reduce((n,t)=>n+t.refs.length,0)));
  return trials;
+}
+function extendedRetirementTrial(project,eligibility,unresolved,pressure,attempts,b){
+ const owners=new Set(unresolved),properties=new Map(project.city.properties.map(p=>[p.id,p]));
+ const blockedBlocks=new Set(),prior=new Set(attempts.flatMap(a=>a.refs.filter(r=>r.collection==='properties').map(r=>r.id)));
+ b.spend(Math.max(1,owners.size+properties.size+prior.size));
+ for(const id of owners){b.spend();const block=properties.get(id)?.blockId;if(block)blockedBlocks.add(block);}
+ const groups=[...eligibility.propertyGroups].sort((a,c)=>{
+  b.spend();const p=properties.get(a.propertyId)?.blockId,q=properties.get(c.propertyId)?.blockId;
+  return Number(owners.has(c.propertyId))-Number(owners.has(a.propertyId))||
+   Number(blockedBlocks.has(q))-Number(blockedBlocks.has(p))||
+   (pressure.get(q)??0)-(pressure.get(p)??0)||a.refs.length-c.refs.length||riCompare(a.propertyId,c.propertyId);
+ });
+ const broad=groups.slice(0,16);
+ if(broad.length<=8||!broad.some(g=>!prior.has(g.propertyId)))return null;
+ b.spend(1+broad.reduce((n,g)=>n+g.refs.length,0));
+ return {tier:'neighborhood-deep',refs:broad.flatMap(g=>g.refs)};
+}
 }
 // Public research entry only accepts fixed recipe IDs and explicit permission.
 // The ordinary destructive arm runs preservation first within the SAME root.
@@ -394,7 +428,8 @@ async function runRetirement(id,allowed,limits,control){
   const {draft}=deriveAdaptiveDraft(project,preserving,candidateRoads,audit,root);
   const eligibility=finishMetered(iterateLareSpatialRetirementEligibility(project,draft,root,{sameTopology:true}),root);
   eligible={buildings:eligibility.buildingRefs.length,properties:eligibility.propertyGroups.length};
-  const trials=retirementTrials(project,eligibility,unresolved,root,control);
+  const pressure=control?new Map():retirementPressure(project.city,candidateRoads,root);
+  const trials=retirementTrials(project,eligibility,unresolved,root,control,pressure);
   if(!trials.length){
    // Diagnose the original legacy scope gate, without authorizing any
    // new retirement or overriding its refusal. Same shared root.
@@ -414,14 +449,26 @@ async function runRetirement(id,allowed,limits,control){
    aresReplayJson(eligible.diagnostics,root);
    return finish('no-eligible-retirement');
   }
-  for(const t of trials){
+  let latestUnresolved=unresolved;
+  for(let i=0;i<=trials.length;i++){
+   const deeper=i===trials.length;
+   if(deeper&&(control||root.snapshot().remainingWork<4000000||root.snapshot().remainingExpansions<512))break;
+   const t=deeper?extendedRetirementTrial(project,eligibility,latestUnresolved,pressure,attempts,root):trials[i];
+   if(!t)break;
    stage='retirement-trial';
-   const trial=child(control?8000000:t.tier==='building'?3000000:t.tier==='property'?5000000:8000000);
-   const row={tier:t.tier,refs:t.refs,reason:null,stats:null};attempts.push(row);
+   const allocation=Math.min(root.snapshot().remainingWork,control?8000000:t.tier==='building'?3000000:t.tier==='property'?5000000:8000000);
+   const trial=child(allocation);
+   const row={tier:t.tier,refs:t.refs,reason:null,stats:null,feedback:null,allocation};attempts.push(row);
    try{
     const reduced=sreReducedRetirementBase(project,t.refs,eligibility,trial);
     const result=observeP6DryPipeline(reduced.city,candidateRoads,trial,{collective:true,landscape:true,sameTopology:true,efficientStrict:true});
     row.reason=result.reason??result.assembly?.reason??null;
+    const observed=result.relocationExtension?.unresolved;
+    if(Array.isArray(observed)){
+     trial.spend(Math.max(1,observed.length));
+     latestUnresolved=[...new Set(observed)];
+     row.feedback={unresolved:latestUnresolved,collectiveStage:result.assembly?.details?.stage??null};
+    }
     if(result.assembly?.status!=='candidate-assembled')continue;
     stage='independent-retirement-verification';
     const verified=await verifyP7Retirement(project,op,result.assembly,audit,t.refs,trial);

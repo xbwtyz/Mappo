@@ -21,6 +21,17 @@ function inspect(r){
   assert.equal(typeof e.exactRequiresReview,'boolean');
   assert.ok(Array.isArray(e.exactIdentityIssues));
  }
+ for(const a of r.attempts){
+  assert.ok(a.stats.work<=a.allocation);
+  const keys=a.refs.map(x=>x.collection+':'+x.id);
+  assert.equal(new Set(keys).size,keys.length);
+  if(a.tier==='neighborhood-deep'){
+   const count=a.refs.filter(x=>x.collection==='properties').length;
+   assert.ok(count>8&&count<=16);
+   assert.ok(r.attempts.slice(0,-1).some(x=>x.tier==='neighborhood'));
+  }
+  if(a.feedback)assert.ok(Array.isArray(a.feedback.unresolved));
+ }
  if(r.status==='refused'){assert.equal(r.delta,null);assert.equal(r.ledger,null);assert.equal(r.landVerified,false);}
  else{assert.equal(r.stage,'complete');assert.equal(r.landVerified,true);assert.ok(r.delta);assert.equal(r.delta.added.length,0);assert.deepEqual(r.delta.retired,r.ledger.retired);}
 }
@@ -43,8 +54,10 @@ for(const tier of ['building','property']){
 }
 test('P7 first actual destructive escalation on difficult radial pilot',async()=>{
  const r=await qualifyP7DestructiveMovement(P7_ADJUSTED_CONTROLS[0],{destruction:true});inspect(r);
- assert.equal(r.control,null);assert.equal(r.preservation.status,'refused');assert.ok(r.attempts.length<=3);
+ assert.equal(r.control,null);assert.equal(r.preservation.status,'refused');assert.ok(r.attempts.length<=4);
  assert.ok(r.road?.audit?.status==='geometry-verified'||r.status==='refused');
+ if(r.status==='refused'&&r.attempts.length===3&&r.eligible.properties>8&&r.stats.remainingWork>=4100000&&r.stats.remainingExpansions>=512)
+  assert.fail('Deeper eligible subset was not attempted despite available allowance.');
  console.log('P7_RETIREMENT_PILOT '+JSON.stringify({...r,delta:r.delta?'verified-delta':null}));
 });
 
@@ -55,7 +68,7 @@ for(const id of P7_ADJUSTED_CONTROLS.slice(1)){
  test('P7 destructive escalation: '+id,async()=>{
   const r=await qualifyP7DestructiveMovement(id,{destruction:true});inspect(r);
   assert.equal(r.control,null);assert.equal(r.preservation.status,'refused');
-  assert.ok(r.attempts.length<=3);
+  assert.ok(r.attempts.length<=4);
   assert.ok(r.eligible?.properties>0||r.eligible?.buildings>0,
    'Previously disjoint but unchanged topology must reach original SRE retirement scope: '+JSON.stringify(r.eligible));
   assert.ok(r.attempts.length>0);
