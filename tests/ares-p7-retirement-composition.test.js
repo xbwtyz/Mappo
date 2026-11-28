@@ -78,7 +78,15 @@ for(const tier of ['building','property']){
 test('P7 first actual destructive escalation on difficult radial pilot',async()=>{
  const r=await qualifyP7DestructiveMovement(P7_ADJUSTED_CONTROLS[0],{destruction:true});inspect(r);
  assert.equal(r.control,null);assert.equal(r.preservation.status,'refused');assert.ok(r.attempts.length<=4);
- assert.ok(r.road?.audit?.status==='geometry-verified'||r.status==='refused');
+ // D2e established an actual hard-case recovery. Protect that capability,
+ // without requiring the same demolition count if a better witness is found.
+ assert.equal(r.status,'verified-detached-retirement',JSON.stringify({reason:r.reason,stage:r.stage}));
+ assert.equal(r.road.audit.status,'geometry-verified');
+ assert.equal(r.road.audit.sweptUnresolved,0);
+ assert.ok(r.delta.retired.length>0);
+ assert.deepEqual(r.delta.retired.map(x=>x.collection+':'+x.id).sort(),
+  r.attempts.at(-1).refs.map(x=>x.collection+':'+x.id).sort());
+ assert.ok(r.ledger.demolishedFootprint>0);
  if(r.status==='refused'&&r.attempts.length===3&&r.eligible.properties>8&&r.stats.remainingWork>=4100000&&r.stats.remainingExpansions>=512)
   assert.fail('Deeper eligible subset was not attempted despite available allowance.');
  const deep=r.attempts.find(a=>a.tier==='neighborhood-deep');
