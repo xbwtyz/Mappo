@@ -65,14 +65,16 @@ export function focusP6JointOwners(fit,extension,b){
  }
  return targets;
 }
-export function tryP6CollectiveAssembly(source,candidateRoads,extraction,e,root,{stageCharges=false}={}){
+export function tryP6CollectiveAssembly(source,candidateRoads,extraction,e,root,{stageCharges=false,budgetScale=1}={}){
  const refuse=(reason,details=null)=>({status:'assembly-refused',reason,details,authority:'none',valid:false,landVerified:false,candidate:null});
  const remaining=root.snapshot();
  // Scheduling reserve only; all search charges reach the same root.
  // Keep capacity for transport, verification and remaining dry diagnostics.
- const work=Math.min(remaining.remainingWork-1500000,4000000),states=Math.min(remaining.remainingExpansions-512,16384);
+ if(![1,2,4,8].includes(budgetScale)||(budgetScale!==1&&!stageCharges))throw Error('Unsupported detached joint budget scale.');
+ const work=Math.min(remaining.remainingWork-1500000,4000000*budgetScale),states=Math.min(remaining.remainingExpansions-512,16384*budgetScale);
  if(work<1||states<1)return refuse('collective-verification-reserve');
- const b=createLareBudget({work,stateExpansions:states},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+ const ceiling=budgetScale===1?LARE_PRESERVATION_LIMITS:{work:8000000*budgetScale,stateExpansions:32768*budgetScale};
+ const b=createLareBudget({work,stateExpansions:states},{parent:root,ceiling});
  let stage='focus';const ledger=[];
  const run=(name,fn)=>{stage=name;const before=b.snapshot().work;try{return fn();}finally{ledger.push({stage:name,work:b.snapshot().work-before});}};
  try{

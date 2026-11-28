@@ -28,8 +28,9 @@ import {planP6BlockRecords} from './ares-p6-block-record-plan.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 
-export function observeP6DryPipeline(source,candidateRoads,budget,{collective=false,frontageContext=null,landscape=false,sameTopology=false,efficientStrict=false}={}){
+export function observeP6DryPipeline(source,candidateRoads,budget,{collective=false,frontageContext=null,landscape=false,sameTopology=false,efficientStrict=false,collectiveBudgetScale=1}={}){
  if(!budget?.spend||!budget?.snapshot)throw Error('Shared P6 budget required.');
+ if(![1,2,4,8].includes(collectiveBudgetScale)||(collectiveBudgetScale!==1&&(!collective||!efficientStrict||frontageContext)))throw Error('Unsupported detached collective budget scale.');
  // Only a detached strict arm may omit exploratory concession diagnostics.
  if(efficientStrict&&frontageContext)throw Error('Strict optimization cannot omit permitted frontage diagnostics.');
  const ledger=[];
@@ -111,7 +112,7 @@ export function observeP6DryPipeline(source,candidateRoads,budget,{collective=fa
   assembly=stage('detached-city-assembly',()=>assembleP6DetachedCity(source,candidateRoads,extraction,{identity,blockPlan,propertyAudit,parcelReshapes,fixedBuildings,rigidTranslations,relocationExtension,relocatedAccess},budget));
  }
  if(skipIncomplete||(collective&&assembly.status==='assembly-refused'&&assembly.reason==='incomplete-land-selection'&&blockPlan.structural===0)){
-  assembly=stage('collective-city-assembly',()=>tryP6CollectiveAssembly(source,candidateRoads,extraction,{identity,blockPlan,propertyAudit,propertyFit,parcelReshapes,rigidTranslations,relocationExtension},budget,{stageCharges:efficientStrict}));
+  assembly=stage('collective-city-assembly',()=>tryP6CollectiveAssembly(source,candidateRoads,extraction,{identity,blockPlan,propertyAudit,propertyFit,parcelReshapes,rigidTranslations,relocationExtension},budget,{stageCharges:efficientStrict,budgetScale:collectiveBudgetScale}));
  }
  if(frontageContext&&frontageContext.project.city===source&&assembly.status==='assembly-refused'&&blockPlan.structural===0&&relocationExtension.unresolved.length){
   assembly=stage('alternative-frontage-assembly',()=>tryP6AlternativeFrontageAssembly(frontageContext.project,frontageContext.operation,candidateRoads,extraction,{identity,blockPlan,propertyAudit,parcelReshapes,fixedBuildings,rigidTranslations,relocationExtension,relocatedAccess,alternativeFrontages},budget));

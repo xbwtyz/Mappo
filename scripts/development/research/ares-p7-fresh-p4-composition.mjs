@@ -388,18 +388,27 @@ export async function qualifyP7RetirementControl(tier,{destruction=false,limits}
  if(!['building','property'].includes(tier))throw Error('Fixed P7 retirement control tier required.');
  return runRetirement(P7_SMALL_CONTROL,destruction,limits,tier);
 }
-async function runRetirement(id,allowed,limits,control){
+// Explicit research-only arm: fixed multipliers, no production budget
+// factory or runtime defaults changed. Preserve the same four trial tiers.
+export async function qualifyP7BudgetTournament(id,{destruction=false,multiplier=1}={}){
+ if(![1,2,4,8].includes(multiplier))throw Error('Unsupported detached tournament multiplier.');
+ return runRetirement(id,destruction,undefined,null,multiplier);
+}
+async function runRetirement(id,allowed,limits,control,multiplier=1){
  const lock=p7TournamentLock(id);
  if(lock.permissions.alternativeFrontage)throw Error('Strict retirement only.');
  if(allowed!==true)return {id,status:'refused',stage:'permission',reason:'explicit-destruction-required',authority:'none',landVerified:false,delta:null,ledger:null,attempts:[]};
- const root=createSpatialDestructionBudget(limits),attempts=[];
+ const experimental=multiplier!==1;
+ const rootCeiling={work:32000000*multiplier,stateExpansions:131072*multiplier};
+ const root=experimental?createLareBudget(rootCeiling,{ceiling:rootCeiling}):createSpatialDestructionBudget(limits),attempts=[];
  let stage='preservation',preservation=null,road=null,eligible=null;
  const finish=(reason,verified=null)=>({id,control,status:verified?.status??'refused',stage,reason,authority:'none',landVerified:!!verified,
   delta:verified?.delta??null,ledger:verified?.ledger??null,counts:verified?.counts??null,preservation,road,eligible,attempts,stats:root.snapshot()});
- const child=(work=8000000,states=32768)=>{
+ const child=(work=8000000,states=32768,retirement=false)=>{
   const r=root.snapshot();
   if(r.remainingWork<1||r.remainingExpansions<1)throw new LareBudgetExceeded('work');
-  return createLareBudget({work:Math.min(work,r.remainingWork),stateExpansions:Math.min(states,r.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+  const ceiling=retirement&&experimental?{work:8000000*multiplier,stateExpansions:32768*multiplier}:LARE_PRESERVATION_LIMITS;
+  return createLareBudget({work:Math.min(work,r.remainingWork),stateExpansions:Math.min(states,r.remainingExpansions)},{parent:root,ceiling});
  };
  try{
   let unresolved=[];
@@ -467,12 +476,12 @@ async function runRetirement(id,allowed,limits,control){
    const t=deeper?extendedRetirementTrial(project,eligibility,latestUnresolved,pressure,attempts,root):trials[i];
    if(!t)break;
    stage='retirement-trial';
-   const allocation=Math.min(root.snapshot().remainingWork,control?8000000:t.tier==='building'?3000000:t.tier==='property'?5000000:8000000);
-   const trial=child(allocation);
+   const allocation=Math.min(root.snapshot().remainingWork,(control?8000000:t.tier==='building'?3000000:t.tier==='property'?5000000:8000000)*multiplier);
+   const trial=child(allocation,32768*multiplier,true);
    const row={tier:t.tier,refs:t.refs,reason:null,stats:null,feedback:null,allocation,...(t.selection?{selection:t.selection}:{})};attempts.push(row);
    try{
     const reduced=sreReducedRetirementBase(project,t.refs,eligibility,trial);
-    const result=observeP6DryPipeline(reduced.city,candidateRoads,trial,{collective:true,landscape:true,sameTopology:true,efficientStrict:true});
+    const result=observeP6DryPipeline(reduced.city,candidateRoads,trial,{collective:true,landscape:true,sameTopology:true,efficientStrict:true,collectiveBudgetScale:multiplier});
     row.reason=result.reason??result.assembly?.reason??null;
     const observed=result.relocationExtension?.unresolved;
     if(Array.isArray(observed)){
