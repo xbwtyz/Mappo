@@ -12,12 +12,13 @@ import {verifyFreshRtreWitness} from './ares-rtre-verify.mjs';
 import {observeP6DryPipeline} from './ares-p6-budgeted-pipeline.mjs';
 import {verifyP6AssembledRoadCity} from './ares-p6-road-qualification.mjs';
 import {iterateRoadGraph} from '../../../src/core/road-graph.js';
-import {iterateRoadFaces} from '../../../src/core/road-faces.js';
+import {iterateRoadFaces,iterateRoadFaceIdentity} from '../../../src/core/road-faces.js';
+import {iterateRoadImpact} from '../../../src/core/road-impact.js';
 import {proposeRoadGroupNodesB1} from '../../../src/core/road-group-b1.js';
 import {createSpatialDelta,reconstructSpatialDelta} from '../../../src/core/spatial-recovery-delta.js';
 import {iterateLareGroupPreservation} from '../../../src/core/reconciliation-preservation.js';
 import {spatialConstraint} from '../../../src/core/spatial-recovery-registry.js';
-import {riBudget,riReporter,riEqual} from '../../../src/core/road-impact-model.js';
+import {riBudget,riReporter,riEqual,riCompare} from '../../../src/core/road-impact-model.js';
 import {rankP7RoadProposals,estimateP7RetryWork} from './ares-p7-budget-scheduler.mjs';
 import {summarizeP7LandRefusal} from './ares-p7-land-refusal-summary.mjs';
 const options=Object.freeze({mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4});
@@ -394,7 +395,20 @@ async function runRetirement(id,allowed,limits,control){
   const eligibility=finishMetered(iterateLareSpatialRetirementEligibility(project,draft,root),root);
   eligible={buildings:eligibility.buildingRefs.length,properties:eligibility.propertyGroups.length};
   const trials=retirementTrials(project,eligibility,unresolved,root,control);
-  if(!trials.length)return finish('no-eligible-retirement');
+  if(!trials.length){
+   // Diagnose the original legacy scope gate, without authorizing any
+   // new retirement or overriding its refusal. Same shared root.
+   const graph=finishMetered(iterateRoadGraph(draft.proposedCity),root,true);
+   const faces=finishMetered(iterateRoadFaces(graph,project.city),root);
+   const identity=finishMetered(iterateRoadFaceIdentity(project.city,faces),root);
+   const impact=finishMetered(iterateRoadImpact(project,{operation:'translate-road',graph}),root);
+   eligible.diagnostics={graphValid:graph.valid,facesValid:faces.valid,identityValid:identity.valid,
+    identityRequiresReview:identity.requiresReview,added:identity.added.length,removed:identity.removed.length,
+    identityIssues:identity.issues.map(x=>({code:x.code??null,message:x.message??null})),
+    impactComplete:impact.complete,impactStatus:impact.status};
+   aresReplayJson(eligible.diagnostics,root);
+   return finish('no-eligible-retirement');
+  }
   for(const t of trials){
    stage='retirement-trial';
    const trial=child(control?8000000:t.tier==='building'?3000000:t.tier==='property'?5000000:8000000);
