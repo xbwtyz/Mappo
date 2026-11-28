@@ -366,7 +366,6 @@ function extendedRetirementTrial(project,eligibility,unresolved,pressure,attempt
  b.spend(1+broad.reduce((n,g)=>n+g.refs.length,0));
  return {tier:'neighborhood-deep',refs:broad.flatMap(g=>g.refs)};
 }
-}
 // Public research entry only accepts fixed recipe IDs and explicit permission.
 // The ordinary destructive arm runs preservation first within the SAME root.
 // Separate deliberately forced positive controls cannot be tournament credit.

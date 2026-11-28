@@ -25,6 +25,12 @@ function inspect(r){
   assert.ok(a.stats.work<=a.allocation);
   const keys=a.refs.map(x=>x.collection+':'+x.id);
   assert.equal(new Set(keys).size,keys.length);
+  if(a.tier==='building')assert.deepEqual(a.refs.map(x=>x.collection),['buildings']);
+  if(a.tier==='property')assert.equal(a.refs.filter(x=>x.collection==='properties').length,1);
+  if(a.tier==='neighborhood'){
+   const count=a.refs.filter(x=>x.collection==='properties').length;
+   assert.ok(count>=2&&count<=8);
+  }
   if(a.tier==='neighborhood-deep'){
    const count=a.refs.filter(x=>x.collection==='properties').length;
    assert.ok(count>8&&count<=16);
