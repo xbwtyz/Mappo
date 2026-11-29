@@ -3,8 +3,15 @@ import assert from 'node:assert/strict';
 import {boundaryCorpus} from './ares-p7-boundary-fixed.mjs';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {measureHistoricalEnvelope,recordHistoricalBudgetRefusal} from './ares-p7-border-broadening-historical.mjs';
-export function registerHistoricalEnvelope(m){
+export function registerHistoricalEnvelope(m,{expectedCases,expectedHistorical}){
  const ids=boundaryCorpus(m).map(r=>r.id);if(m==='radial')ids.push('p7:strict:p6-radial-16');
+ assert.equal(ids.length,expectedCases,'Frozen cohort count changed');
+ assert.equal(new Set(ids).size,expectedCases,'Duplicate cohort IDs');
+ const completed=new Map();
+ test.after(()=>{
+  assert.equal(completed.size,expectedCases,'Incomplete historical replay cohort');
+  assert.equal([...completed.values()].filter(r=>r.trials.length>0).length,expectedHistorical,'Historical positive cohort not fully attempted');
+ });
  if(m==='radial')test('BB05B detached authority controls',async()=>{
   const complete={mode:'retain-all',status:'graph-and-envelope-only',reason:null,fingerprint:'verified'};
   const pending={mode:'selective',status:'refused',reason:null};
@@ -31,6 +38,7 @@ export function registerHistoricalEnvelope(m){
    else assert.ok(t.reason);
    for(const q of t.projections){if(q.status==='graph-and-envelope-only'){assert.ok(q.graphValid);assert.equal(q.components,1);assert.equal(q.conflicts,0);assert.ok(q.addedAreaRatio>=-1e-6);assert.equal(q.frontageReferencesPreserved,q.missingFrontageIds.length===0);}else {assert.ok(q.reason);if(q.budgetInterrupted)assert.equal(q.reason,t.reason);}}
   }
+  assert.equal(r.id,id);assert.ok(!completed.has(id));completed.set(id,r);
   console.log('P7_HISTORICAL_ENVELOPE '+JSON.stringify(r));
  });
 }
