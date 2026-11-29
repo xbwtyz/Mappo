@@ -103,3 +103,5 @@ test('TS-1/2 topology-adaptive P4 reserve preserves admitted SRE paths and a bou
  assert.equal(treasuryAdaptiveP4Reserve(16000000,48000000,32000000,'unresolved-road-intent','unsupported-or-unresolved-road-topology',true),40000000);
  assert.equal(treasuryAdaptiveP4Reserve(16000000,30000000,32000000,'unresolved-road-intent','unsupported-or-unresolved-road-topology',true),22000000);
 });
+
+// TS-1/2 exact-head qualification includes the allocation unit tests.
