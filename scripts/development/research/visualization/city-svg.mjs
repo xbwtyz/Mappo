@@ -11,7 +11,7 @@ function index(records,kind){
  for(const r of records){if(!r||!validId(r.id)||map.has(r.id))throw Error('Invalid or duplicate '+kind+' ID.');map.set(r.id,r);}
  return map;
 }
-export function renderResearchCitySvg(city,{title='Research road geometry',issues=[],width=1000,height=800,padding=32}={}){
+export function renderResearchCitySvg(city,{title='Research road geometry',issues=[],width=1000,height=800,padding=32,bounds=null,selectedRoadIds=[],protectedRoadIds=[],removedRoads=[]}={}){
  if(!city||!Number.isInteger(width)||!Number.isInteger(height)||width<200||height<160||width>4096||height>4096||!Number.isFinite(padding)||padding<8||padding>Math.min(width,height)/4)throw Error('Invalid research viewport.');
  const nodes=index(city.nodes,'junction'),roads=index(city.roads,'road');
  if(!nodes.size||nodes.size>20000||roads.size>40000)throw Error('Research graph outside renderer limits.');
@@ -29,8 +29,16 @@ export function renderResearchCitySvg(city,{title='Research road geometry',issue
   for(const id of issue.nodeIds){if(nodes.has(id)){add(nodeIssues,id,issue.code);located=true;}else missing=true;}
   if(!located||missing)unlocated.push(issue.code);
  }
+ const overlayIds=(ids,kind)=>{if(!Array.isArray(ids)||ids.some(id=>!roads.has(id)))throw Error('Invalid '+kind+' overlay.');return new Set(ids);};
+ const selected=overlayIds(selectedRoadIds,'selected'),protectedSet=overlayIds(protectedRoadIds,'protected');
+ const removed=index(removedRoads,'removed road');
+ for(const r of removed.values())if(roads.has(r.id)||!nodes.has(r.a)||!nodes.has(r.b))throw Error('Invalid removed road overlay.');
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  for(const p of [...nodes.values(),...boundary]){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
+ if(bounds!==null){
+  if(!bounds||![bounds.minX,bounds.minY,bounds.maxX,bounds.maxY].every(Number.isFinite)||bounds.minX>minX||bounds.minY>minY||bounds.maxX<maxX||bounds.maxY<maxY)throw Error('Comparison bounds exclude geometry.');
+  ({minX,minY,maxX,maxY}=bounds);
+ }
  const spanX=Math.max(1,maxX-minX),spanY=Math.max(1,maxY-minY),top=44,bottom=52;
  const scale=Math.min((width-2*padding)/spanX,(height-top-bottom-2*padding)/spanY);
  if(!(scale>0))throw Error('Research viewport has no drawable area.');
@@ -42,9 +50,15 @@ export function renderResearchCitySvg(city,{title='Research road geometry',issue
  const lines=['<svg xmlns="http://www.w3.org/2000/svg" role="img" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'">','<title>'+escapeXml(title)+'</title>','<rect width="100%" height="100%" fill="#14212a"/>','<text x="16" y="27" fill="#f4f6f7" font-family="sans-serif" font-size="17">'+escapeXml(title)+'</text>'];
  if(boundary.length)lines.push('<polygon data-layer="boundary" points="'+boundary.map(coords).join(' ')+'" fill="#20343b" stroke="#83a6a2" stroke-width="1.5"/>');
  const sortedRoads=[...roads.values()].sort((a,b)=>cmp(a.id,b.id));
- const line=(r,layer,stroke,sw,codes)=>'<line'+attr('data-layer',layer)+attr('data-road-id',r.id)+(codes?attr('data-issues',codes):'')+attr('x1',num(x(nodes.get(r.a))))+attr('y1',num(y(nodes.get(r.a))))+attr('x2',num(x(nodes.get(r.b))))+attr('y2',num(y(nodes.get(r.b))))+attr('stroke',stroke)+attr('stroke-width',sw)+' stroke-linecap="round"><title>'+escapeXml(r.id+(codes?' — '+codes:''))+'</title></line>';
+ const line=(r,layer,stroke,sw,codes,dashed=false)=>'<line'+attr('data-layer',layer)+attr('data-road-id',r.id)+(codes?attr('data-issues',codes):'')+attr('x1',num(x(nodes.get(r.a))))+attr('y1',num(y(nodes.get(r.a))))+attr('x2',num(x(nodes.get(r.b))))+attr('y2',num(y(nodes.get(r.b))))+attr('stroke',stroke)+attr('stroke-width',sw)+(dashed?' stroke-dasharray="7 5"':'')+' stroke-linecap="round"><title>'+escapeXml(r.id+(codes?' — '+codes:''))+'</title></line>';
  lines.push('<g data-layer="roads">');
  for(const r of sortedRoads)lines.push(line(r,'road',colors[r.kind],r.kind==='primary'?2.8:r.kind==='secondary'?1.8:1.1));
+ lines.push('</g><g data-layer="protected-roads">');
+ for(const r of sortedRoads)if(protectedSet.has(r.id))lines.push(line(r,'protected-road','#66a9f5',3.4));
+ lines.push('</g><g data-layer="selected-roads">');
+ for(const r of sortedRoads)if(selected.has(r.id))lines.push(line(r,'selected-road','#56e0ab',4));
+ lines.push('</g><g data-layer="removed-roads">');
+ for(const r of [...removed.values()].sort((a,b)=>cmp(a.id,b.id)))lines.push(line(r,'removed-road','#ffb454',3.6,'removed in attempted graph',true));
  lines.push('</g><g data-layer="road-issues">');
  for(const r of sortedRoads)if(roadIssues.has(r.id))lines.push(line(r,'road-issue','#ff646e',4,[...roadIssues.get(r.id)].sort(cmp).join(', ')));
  lines.push('</g><g data-layer="junctions">');
@@ -56,5 +70,5 @@ export function renderResearchCitySvg(city,{title='Research road geometry',issue
  lines.push('<rect x="0" y="'+(height-bottom)+'" width="'+width+'" height="'+bottom+'" fill="#14212a"/>');
  lines.push('<text x="16" y="'+(height-30)+'" fill="#f4f6f7" font-family="sans-serif" font-size="12">'+escapeXml('Red = implicated road or junction; '+issues.length+' reported issues; '+roadIssues.size+' roads; '+nodeIssues.size+' junctions')+'</text>');
  lines.push('<text x="16" y="'+(height-12)+'" fill="#a8bdc9" font-family="sans-serif" font-size="11">'+escapeXml(unlocated.length+' issues lack a complete location; graph diagnostic only, not land or city verification')+'</text>','</svg>');
- return {svg:lines.join('\n')+'\n',summary:{nodes:nodes.size,roads:roads.size,issues:issues.length,highlightedRoadIds:[...roadIssues.keys()].sort(cmp),highlightedNodeIds:[...nodeIssues.keys()].sort(cmp),unlocatedIssueCount:unlocated.length},viewport:{width,height,scale,minX,minY,maxX,maxY}};
+ return {svg:lines.join('\n')+'\n',summary:{nodes:nodes.size,roads:roads.size,issues:issues.length,highlightedRoadIds:[...roadIssues.keys()].sort(cmp),highlightedNodeIds:[...nodeIssues.keys()].sort(cmp),unlocatedIssueCount:unlocated.length,selectedRoadIds:[...selected].sort(cmp),protectedRoadIds:[...protectedSet].sort(cmp),removedRoadIds:[...removed.keys()].sort(cmp)},viewport:{width,height,scale,minX,minY,maxX,maxY}};
 }
