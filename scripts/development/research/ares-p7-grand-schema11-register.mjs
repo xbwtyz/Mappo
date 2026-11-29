@@ -48,7 +48,10 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
    if(a){
     const baseline=Math.max(0,Math.min(a.armRemaining,a.rootBefore-8000000));
     const adaptive=key==='p4'&&r.strict.reason==='unresolved-road-intent'&&r.destructive?.reason==='unsupported-or-unresolved-road-topology';
-    const expectedReserve=adaptive?Math.max(8000000,Math.min(2*structuralTrialWork+8000000,a.rootBefore-Math.min(8000000,baseline))):8000000;
+    // Independent TS-3 oracle: 24M preflight only for the 16M physical arm;
+    // the 8M arm and all non-adaptive paths retain their original policy.
+    const preflight=structuralTrialWork===16000000?24000000:8000000;
+    const expectedReserve=adaptive?Math.max(8000000,Math.min(2*structuralTrialWork+preflight,a.rootBefore-Math.min(8000000,baseline))):8000000;
     assert.equal(a.reserve,expectedReserve);
     assert.equal(a.allowed,Math.max(0,Math.min(a.armRemaining,a.rootBefore-a.reserve)));
     assert.ok(a.allowed<=baseline&&a.allowed>=Math.min(8000000,baseline));
