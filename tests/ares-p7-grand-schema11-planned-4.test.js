@@ -1,3 +1,3 @@
-// Royal Reconstruction RR-1B orphan-junction and reconnection rematch; retain all locked winners.
+// RR-1B corrected source-ID fixture; exact-head tournament rematch.
 import {registerGrandSchema11} from '../scripts/development/research/ares-p7-grand-schema11-register.mjs';
 registerGrandSchema11('planned',3,{adaptiveFixed:true,coordinatedP5:true,sreDemolition:true,demolitionAdmission:true,p4Demolition:true,p4FaceAdmission:true,physicalDemolitionBridge:true,structuralTransport:true,structuralBlocks:true,structuralAssembly:true,structuralVerification:true,generatedRedistricting:true,repeatedAdaptationDemolition:true,treasuryRematch:true,retainedTerminalFrontage:true,treasuryReform:true,treasuryEfficiency:true,landLiberation:true,landAllocation:false,wholeLandReuse:true,coordinatedFailureCensus:true,physicalScheduling:true,roadLiberation:true,royalReconstruction:true});

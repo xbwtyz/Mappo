@@ -36,9 +36,10 @@ test('Cleared ordinary orphan junction may be retired without forcing a replacem
  assert.ok(!r.nodes.some(n=>n.id==='e'));assert.equal(JSON.stringify(f.nodes),before);
 });
 test('Source junction eligibility holds protected, custom and externally referenced identities',()=>{
- const p={city:{nodes:[{id:'a',x:0,y:0},{id:'b',x:1,y:0},{id:'c',x:2,y:0,name:'custom'},{id:'d',x:3,y:0}],roads:[{id:'r',a:'a',b:'b'}],blocks:[{id:'block',vertices:['a','b','c']}],properties:[{id:'p',customRef:'d'}]}};
- const allowed=regionalRetirableJunctions(p,new Set(['a','b','c','d']),new Set(['b']),budget());
- assert.deepEqual([...allowed],['a']);
- p.extensions={a:'opaque-key'};
- assert.equal(regionalRetirableJunctions(p,new Set(['a']),new Set(),budget()).size,0);
+ const p={city:{nodes:[{id:'N-0001',x:0,y:0},{id:'N-0002',x:1,y:0},{id:'N-0003',x:2,y:0,name:'custom'},{id:'N-0004',x:3,y:0}],roads:[{id:'RD-0001',a:'N-0001',b:'N-0002'}],blocks:[{id:'BLK-0001',vertices:['N-0001','N-0002','N-0003']}],properties:[{id:'PROP-00001',customRef:'N-0004'}]}};
+ const ids=new Set(['N-0001','N-0002','N-0003','N-0004']);
+ const allowed=regionalRetirableJunctions(p,ids,new Set(['N-0002']),budget());
+ assert.deepEqual([...allowed],['N-0001']);
+ p.extensions={'N-0001':'opaque-key'};
+ assert.equal(regionalRetirableJunctions(p,new Set(['N-0001']),new Set(),budget()).size,0);
 });
