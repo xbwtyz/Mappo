@@ -6,7 +6,7 @@ import {iterateLareSpatialRetirementEligibility} from '../../../src/core/reconci
 import {sreReducedRetirementBase} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
-import {materializeP7TournamentCase,p7TournamentLock,P7_SMALL_CONTROL} from './ares-p7-tournament-lock.mjs';
+import {materializeP7TournamentCase,p7TournamentLock,P7_SMALL_CONTROL,P7_ADJUSTED_CONTROLS} from './ares-p7-tournament-lock.mjs';
 import {probeFreshRtreFirstValid,probeP7LandAwareRtre,probeFreshRtreOptimized,probeP7RoadPortfolio,probeP7TargetedRoadPortfolio} from './ares-rtre-single-junction.mjs';
 import {verifyFreshRtreWitness} from './ares-rtre-verify.mjs';
 import {observeP6DryPipeline} from './ares-p6-budgeted-pipeline.mjs';
@@ -350,7 +350,7 @@ function retirementTrials(project,eligibility,unresolved,b,control,pressure=new 
  b.spend(Math.max(1,trials.reduce((n,t)=>n+t.refs.length,0)));
  return trials;
 }
-function extendedRetirementTrial(project,eligibility,unresolved,pressure,attempts,b){
+function extendedRetirementTrial(project,eligibility,unresolved,pressure,attempts,b,depth=16){
  const owners=new Set(unresolved),properties=new Map(project.city.properties.map(p=>[p.id,p]));
  // A fresh reduced-city trial starts from the original every time.
  // Retain historical observed blockers instead of forgetting them when absent.
@@ -370,7 +370,7 @@ function extendedRetirementTrial(project,eligibility,unresolved,pressure,attempt
    Number(blockedBlocks.has(q))-Number(blockedBlocks.has(p))||
    (pressure.get(q)??0)-(pressure.get(p)??0)||a.refs.length-c.refs.length||riCompare(a.propertyId,c.propertyId);
  });
- const broad=groups.slice(0,16);
+ const broad=groups.slice(0,depth);
  if(broad.length<=8||!broad.some(g=>!prior.has(g.propertyId)))return null;
  b.spend(1+broad.reduce((n,g)=>n+g.refs.length,0));
  const observedEligible=groups.filter(g=>{b.spend();return history.has(g.propertyId);}).map(g=>g.propertyId);
@@ -394,7 +394,13 @@ export async function qualifyP7BudgetTournament(id,{destruction=false,multiplier
  if(![1,2,4,8].includes(multiplier))throw Error('Unsupported detached tournament multiplier.');
  return runRetirement(id,destruction,undefined,null,multiplier);
 }
-async function runRetirement(id,allowed,limits,control,multiplier=1){
+// Wrecking Ball: fixed detached pilot corpus and explicit research depths.
+// No new retirement eligibility, runtime settings or production authority.
+export async function qualifyP7ClearanceTournament(id,{destruction=false,depth=16}={}){
+ if(!P7_ADJUSTED_CONTROLS.includes(id)||![16,24,32,48].includes(depth))throw Error('Unsupported detached clearance case or depth.');
+ return runRetirement(id,destruction,undefined,null,2,depth);
+}
+async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16){
  const lock=p7TournamentLock(id);
  if(lock.permissions.alternativeFrontage)throw Error('Strict retirement only.');
  if(allowed!==true)return {id,status:'refused',stage:'permission',reason:'explicit-destruction-required',authority:'none',landVerified:false,delta:null,ledger:null,attempts:[]};
@@ -473,7 +479,7 @@ async function runRetirement(id,allowed,limits,control,multiplier=1){
   for(let i=0;i<=trials.length;i++){
    const deeper=i===trials.length;
    if(deeper&&(control||root.snapshot().remainingWork<4000000||root.snapshot().remainingExpansions<512))break;
-   const t=deeper?extendedRetirementTrial(project,eligibility,latestUnresolved,pressure,attempts,root):trials[i];
+   const t=deeper?extendedRetirementTrial(project,eligibility,latestUnresolved,pressure,attempts,root,depth):trials[i];
    if(!t)break;
    stage='retirement-trial';
    const allocation=Math.min(root.snapshot().remainingWork,(control?8000000:t.tier==='building'?3000000:t.tier==='property'?5000000:8000000)*multiplier);
