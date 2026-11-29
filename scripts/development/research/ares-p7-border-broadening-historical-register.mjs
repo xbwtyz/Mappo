@@ -1,10 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {boundaryCorpus} from './ares-p7-boundary-fixed.mjs';
-import {measureHistoricalEnvelope} from './ares-p7-border-broadening-historical.mjs';
+import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
+import {measureHistoricalEnvelope,recordHistoricalBudgetRefusal} from './ares-p7-border-broadening-historical.mjs';
 export function registerHistoricalEnvelope(m){
  const ids=boundaryCorpus(m).map(r=>r.id);if(m==='radial')ids.push('p7:strict:p6-radial-16');
  if(m==='radial')test('BB05B detached authority controls',async()=>{
+  const complete={mode:'retain-all',status:'graph-and-envelope-only',reason:null,fingerprint:'verified'};
+  const pending={mode:'selective',status:'refused',reason:null};
+  const interrupted={status:'refused',reason:null,projections:[complete,pending]};
+  const completedBefore=structuredClone(complete);
+  recordHistoricalBudgetRefusal(interrupted,new LareBudgetExceeded('work'));
+  assert.deepEqual(complete,completedBefore);
+  assert.equal(interrupted.reason,'budget-exhausted:work');
+  assert.deepEqual(pending,{mode:'selective',status:'refused',reason:'budget-exhausted:work',budgetInterrupted:true});
+  const refused={mode:'retain-all',status:'refused',reason:'containment-refused'};
+  recordHistoricalBudgetRefusal({projections:[refused]},new LareBudgetExceeded('expansions'));
+  assert.equal(refused.reason,'containment-refused');
+  assert.throws(()=>recordHistoricalBudgetRefusal(interrupted,new Error('unexpected')),/unexpected/);
   assert.equal((await measureHistoricalEnvelope(ids[0])).status,'permission-refused');
   await assert.rejects(measureHistoricalEnvelope('arbitrary',{research:true}),/Frozen/);
  });
@@ -16,7 +29,7 @@ export function registerHistoricalEnvelope(m){
    assert.match(t.historicalFingerprint,/^[a-f0-9]{64}$/);
    if(t.status==='measured'){assert.ok(t.historicalVerified);assert.deepEqual(t.projections.map(q=>q.mode),['retain-all','selective']);}
    else assert.ok(t.reason);
-   for(const q of t.projections){if(q.status==='graph-and-envelope-only'){assert.ok(q.graphValid);assert.equal(q.components,1);assert.equal(q.conflicts,0);assert.ok(q.addedAreaRatio>=-1e-6);assert.equal(q.frontageReferencesPreserved,q.missingFrontageIds.length===0);}else assert.ok(q.reason);}
+   for(const q of t.projections){if(q.status==='graph-and-envelope-only'){assert.ok(q.graphValid);assert.equal(q.components,1);assert.equal(q.conflicts,0);assert.ok(q.addedAreaRatio>=-1e-6);assert.equal(q.frontageReferencesPreserved,q.missingFrontageIds.length===0);}else {assert.ok(q.reason);if(q.budgetInterrupted)assert.equal(q.reason,t.reason);}}
   }
   console.log('P7_HISTORICAL_ENVELOPE '+JSON.stringify(r));
  });

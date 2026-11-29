@@ -57,6 +57,16 @@ import {buildingExteriorRingsS10} from '../../../src/core/building-geometry-adap
 import {STREET_WIDTHS,STREET_EDGE_WIDTH} from '../../../src/core/placement.js';
 import {polygonSignedArea} from '../../../src/core/geometry.js';
 const area=p=>Math.abs(polygonSignedArea(p));
+// Preserve completed projections, but never emit a partially evaluated arm
+// without its own explicit refusal. No work or permission ceiling changes.
+export function recordHistoricalBudgetRefusal(trial,error){
+ if(!(error instanceof LareBudgetExceeded))throw error;
+ const reason='budget-exhausted:'+error.resource;
+ trial.reason=reason;
+ for(const q of trial.projections){
+  if(q.status==='refused'&&q.reason===null){q.reason=reason;q.budgetInterrupted=true;}
+ }
+}
 export async function measureHistoricalEnvelope(id,{research=false}={}){
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!m)throw Error('Frozen boundary recipe required.');
@@ -124,7 +134,7 @@ export async function measureHistoricalEnvelope(id,{research=false}={}){
      q.frontageReferencesPreserved=q.missingFrontageIds.length===0;
     }
     t.status='measured';
-   }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.reason='budget-exhausted:'+e.resource;}
+   }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;recordHistoricalBudgetRefusal(t,e);}
    finally{t.stats=b.snapshot();}
   }
   return finish('measured');
