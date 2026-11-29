@@ -263,7 +263,7 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
   // Local witnesses only, not a complete-city candidate or certified
   // unaffected inventory. No ID assignment, missing-frontage changes or Apply.
   report.activeStage=null;
-  if(complete)report.completeCandidate=complete({reshapes,fixed,rigid,extended,access});
+  if(complete)report.completeCandidate=complete({reshapes,fixed:finalFixed,rigid,extended,access,baselineRechecks});
   const serialized=aresReplayJson(report,b);charge(b,Math.ceil(Buffer.byteLength(serialized)/64));
   return finish('local-witnesses-observed');
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
