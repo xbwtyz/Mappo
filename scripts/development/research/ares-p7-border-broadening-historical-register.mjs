@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {boundaryCorpus} from './ares-p7-boundary-fixed.mjs';
+import {measureHistoricalEnvelope} from './ares-p7-border-broadening-historical.mjs';
+export function registerHistoricalEnvelope(m){
+ const ids=boundaryCorpus(m).map(r=>r.id);if(m==='radial')ids.push('p7:strict:p6-radial-16');
+ if(m==='radial')test('BB05B detached authority controls',async()=>{
+  assert.equal((await measureHistoricalEnvelope(ids[0])).status,'permission-refused');
+  await assert.rejects(measureHistoricalEnvelope('arbitrary',{research:true}),/Frozen/);
+ });
+ for(const id of ids)test('BB05B historical graph replay '+id,{timeout:240000},async()=>{
+  const r=await measureHistoricalEnvelope(id,{research:true});
+  assert.equal(r.authority,'none');assert.equal(r.delta,null);assert.equal(r.stats.work+r.stats.remainingWork,64000000);
+  assert.ok(['measured','budget-refused','unsupported-landscape'].includes(r.status));
+  for(const t of r.trials){assert.ok(t.stats.work<=4000000&&t.stats.expansions<=16384);
+   assert.match(t.historicalFingerprint,/^[a-f0-9]{64}$/);
+   if(t.status==='measured'){assert.ok(t.historicalVerified);assert.deepEqual(t.projections.map(q=>q.mode),['retain-all','selective']);}
+   else assert.ok(t.reason);
+   for(const q of t.projections){if(q.status==='graph-and-envelope-only'){assert.ok(q.graphValid);assert.equal(q.components,1);assert.equal(q.conflicts,0);assert.ok(q.addedAreaRatio>=-1e-6);assert.equal(q.frontageReferencesPreserved,q.missingFrontageIds.length===0);}else assert.ok(q.reason);}
+  }
+  console.log('P7_HISTORICAL_ENVELOPE '+JSON.stringify(r));
+ });
+}
