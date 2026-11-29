@@ -11,7 +11,7 @@ const limits={work:64000000,stateExpansions:262144};
 // Locked winners from LL-1 run 46311836249: test-only, never solver inputs.
 const winners8=new Set(['linear-08','linear-18','organic-01','organic-12','planned-09','planned-14','planned-19','radial-01','radial-13','radial-16','radial-18','radial-19','radial-22','radial-25']);
 const winners16=new Set([...winners8,'linear-16','linear-22']);
-export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission,p4Demolition,p4FaceAdmission,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,treasuryRematch,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,landAllocation,wholeLandReuse,coordinatedFailureCensus,physicalScheduling,roadLiberation}={}){
+export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission,p4Demolition,p4FaceAdmission,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,treasuryRematch,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,landAllocation,wholeLandReuse,coordinatedFailureCensus,physicalScheduling,roadLiberation,royalReconstruction}={}){
  assert.equal(adaptiveFixed,true,'Explicit Reunification rematch selection required.');
  assert.equal(coordinatedP5,true,'Explicit P5 arm selection required.');
  assert.equal(sreDemolition,true,'Explicit detached SRE demolition arm required.');
@@ -32,13 +32,14 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
  assert.equal(coordinatedFailureCensus,true,'Explicit coordinated failure census rematch required.');
  assert.equal(physicalScheduling,true,'Explicit CD-4 scheduling rematch required.');
  assert.equal(roadLiberation,true,'Explicit RL-1 coordinated road rematch required.');
+ assert.equal(royalReconstruction,true,'Explicit regional reconstruction rematch required.');
  const recipes=freshBoundaryRecipes();
  assert.equal(recipes.length,100);assert.equal(new Set(recipes.map(r=>r.id)).size,100);
  const rows=recipes.filter(r=>r.options.morphology===morphology).slice(part*5,(part+1)*5);
  assert.equal(rows.length,5);
  for(const row of rows)for(const structuralTrialWork of [8000000,16000000])test('Schema 11 CD-4/CD-5 physical scheduling '+structuralTrialWork+' '+row.id,{timeout:240000},async()=>{
   const parent=createLareBudget(limits,{ceiling:limits});
-  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed,coordinatedP5,sreDemolition,p4Demolition,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,landAllocation,wholeLandReuse,coordinatedFailureCensus,physicalScheduling,roadLiberation,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
+  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed,coordinatedP5,sreDemolition,p4Demolition,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,landAllocation,wholeLandReuse,coordinatedFailureCensus,physicalScheduling,roadLiberation,royalReconstruction,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
   assert.equal(r.id,row.id);assert.equal(r.authority,'none');assert.deepEqual(r.stats,parent.snapshot());
   assert.ok(r.stats.work<=limits.work&&r.stats.expansions<=limits.stateExpansions);
   for(const a of [r.strict,r.sre,r.adaptive,r.topology])if(a){assert.ok(a.stats.work<=8000000&&a.stats.expansions<=32768);}
@@ -133,7 +134,7 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
   const landProfile=trials.reduce((out,t)=>{if(t.landProfile){out.passes+=t.landProfile.passes;out.work+=t.landProfile.work;for(const [k,v] of Object.entries(t.landProfile.stages))out.stages[k]=(out.stages[k]??0)+v;}return out;},{passes:0,work:0,stages:{}});
   assert.ok(Object.values(landProfile.stages).reduce((a,z)=>a+z,0)<=landProfile.work);
   const roadCensus=r.boundary?.roadCensus??null;
-  for(const x of roadCensus?.strategies??[]){assert.ok(x.graphTrials<=24&&x.pairTrials<=x.graphTrials);assert.ok(x.pairs.every(p=>p.length===2&&new Set(p).size===2));}
+  for(const x of roadCensus?.strategies??[]){assert.ok(x.graphTrials<=24&&x.pairTrials<=x.graphTrials);assert.ok(x.pairs.every(p=>p.length===2&&new Set(p).size===2));if(x.regional?.status==='reconstructed-graph-only'){assert.ok(x.regional.removed.length>0);assert.equal(new Set(x.regional.removed).size,x.regional.removed.length);assert.equal(new Set(x.regional.links).size,x.regional.links.length);}}
   console.log('P7_RL_CENSUS '+JSON.stringify({id:r.id,trialWork:structuralTrialWork,roadCensus}));
   // Compact per-case retirement evidence survives detailed log line truncation.
   console.log('P7_CD_CENSUS '+JSON.stringify({id:r.id,trialWork:structuralTrialWork,trials:trials.filter(t=>t.adaptationRetry?.rounds?.length).map(t=>({strategy:t.strategy,projection:t.projection,rounds:t.adaptationRetry.rounds.map(round=>({index:round.index,initialReason:round.initialReason,failures:round.failures.reduce((a,f)=>(a[f.reason]=(a[f.reason]??0)+1,a),{}),owners:new Set(round.failures.map(f=>f.id)).size,planStatus:round.planStatus,groups:round.groups.length,blocked:round.blocked.length,result:round.result,work:round.stats?.work??null}))}))}));

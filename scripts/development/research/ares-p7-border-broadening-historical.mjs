@@ -71,7 +71,7 @@ export function recordHistoricalBudgetRefusal(trial,error){
   if(q.status==='refused'&&q.reason===null){q.reason=reason;q.budgetInterrupted=true;}
  }
 }
-export async function measureHistoricalEnvelope(id,{research=false,roadLiberation=false,parent=null}={}){
+export async function measureHistoricalEnvelope(id,{research=false,roadLiberation=false,royalReconstruction=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
@@ -91,7 +91,7 @@ export async function measureHistoricalEnvelope(id,{research=false,roadLiberatio
    retention=await freshPrior(root,id,measurePerimeterRetention);
    outline=await freshPrior(root,id,measureBoundaryReclaim);
    base=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true});
-   combined=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true,looseyGooseyMode:'combined',relaxAdditionalProtections:true,...(roadLiberation?{roadLiberation:true}:{})});
+   combined=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true,looseyGooseyMode:'combined',relaxAdditionalProtections:true,...(roadLiberation?{roadLiberation:true,...(royalReconstruction?{royalReconstruction:true}:{})}:{})});
    for(const r of [retention,outline,base,combined]){
     if(r.source!==source||r.authority!=='none'||r.delta!==null)throw Error('Fresh road source mismatch');
     if(r.status!=='measured')return finish(r.status,r.reason);

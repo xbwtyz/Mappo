@@ -67,12 +67,64 @@ export function searchRoadPair(ranked,{remaining,charge,tryPair}){
  }
  return null;
 }
+// The temporary cleared graph may be disconnected. Only a fully valid final
+// graph is returned; failed or interrupted proposals never change the incumbent.
+export function reconstructConflictRegion({nodes,roads,graph,eligible,heldNodes,ring,originalIds},b){
+ const conflictIds=new Set();
+ for(const issue of graph.issues.filter(conflict)){
+  b.spend();const allowed=issue.roadIds.filter(id=>eligible.has(id));
+  if(!allowed.length)return {status:'refused',reason:'protected-residual-conflict',removed:[],links:[],graphTrials:0};
+  for(const id of allowed)conflictIds.add(id);
+ }
+ if(!conflictIds.size)return {status:'refused',reason:'no-eligible-conflict-region',removed:[],links:[],graphTrials:0};
+ const removed=roads.filter(r=>conflictIds.has(r.id));
+ const index=new Map(nodes.map(n=>[n.id,n])),affected=new Set(removed.flatMap(r=>[r.a,r.b]));
+ charge(b,nodes.length+roads.length+removed.length);
+ let proposed=roads.filter(r=>!conflictIds.has(r.id)),graphTrials=0;
+ const links=[],used=new Set([...originalIds,...roads.map(r=>r.id)]),removedPairs=new Set(removed.map(r=>edge(r.a,r.b)));
+ const finish=(reason)=>({status:'refused',reason,removed:removed.map(r=>r.id),links:[],graphTrials});
+ const build=rs=>{b.expand();graphTrials++;return buildP6BudgetedRoadGraph({nodes,roads:rs},b);};
+ let current=build(proposed);
+ if(current.issues.some(i=>!topology(i)))return finish('uncleared-geometry');
+ let maxLength=0;
+ for(const r of removed){b.spend();const a=index.get(r.a),z=index.get(r.b);maxLength=Math.max(maxLength,2*Math.hypot(a.x-z.x,a.y-z.y));}
+ while(!current.valid||current.components.length!==1){
+  const components=new Map();current.components.forEach((c,i)=>c.forEach(id=>{b.spend();components.set(id,i);}));
+  const needs=new Set(current.issues.filter(i=>['orphan-junction','dangling-junction'].includes(i.code)).flatMap(i=>i.nodeIds));
+  const existing=new Set(proposed.map(r=>edge(r.a,r.b))),pairs=new Map();
+  charge(b,proposed.length);
+  for(const a of affected)for(const z of nodes){
+   b.spend();const k=edge(a,z.id);
+   if(a===z.id||heldNodes.has(a)||heldNodes.has(z.id)||existing.has(k)||removedPairs.has(k))continue;
+   const bridge=components.get(a)!==components.get(z.id);
+   if(!bridge&&!needs.has(a)&&!needs.has(z.id))continue;
+   const p=index.get(a),len=Math.hypot(p.x-z.x,p.y-z.y);
+   if(len<1e-6||len>maxLength)continue;
+   pairs.set(k,{a,b:z.id,len,score:Number(bridge)*4+Number(needs.has(a))+Number(needs.has(z.id))});
+  }
+  const ranked=[...pairs.values()];charge(b,ranked.length*Math.ceil(Math.log2(ranked.length+1))*8);
+  ranked.sort((a,z)=>z.score-a.score||a.len-z.len||cmp(edge(a.a,a.b),edge(z.a,z.b)));
+  let accepted=false;
+  for(const q of ranked){
+   b.spend();
+   if(!fixedOutlineSegment(index.get(q.a),index.get(q.b),ring,b)||proposed.some(r=>intersects(q,r,index,b)))continue;
+   const id='BC-REGION-LINK-'+(links.length+1);
+   if(used.has(id))throw Error('Regional replacement identity collision');
+   const road={id,a:q.a,b:q.b,kind:'secondary'},attempt=[...proposed,road],next=build(attempt);
+   if(next.issues.some(i=>!topology(i))||penalty(next)>=penalty(current))continue;
+   proposed=attempt;current=next;links.push(road);used.add(id);accepted=true;break;
+  }
+  if(!accepted)return finish('regional-reconnection-unavailable');
+ }
+ return {status:'reconstructed-graph-only',reason:null,roads:proposed,graph:current,removed:removed.map(r=>r.id),links,graphTrials};
+}
 export const looseyGooseyModes=Object.freeze(['major','plaza','terminal','replacement','combined']);
-export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBoundaryAnchors=false,looseyGooseyMode=null,relaxAdditionalProtections=false,roadLiberation=false,parent=null}={}){
+export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBoundaryAnchors=false,looseyGooseyMode=null,relaxAdditionalProtections=false,roadLiberation=false,royalReconstruction=false,parent=null}={}){
  if(looseyGooseyMode!==null&&(!looseyGooseyModes.includes(looseyGooseyMode)||relaxAdditionalProtections!==true))return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
  const extra=looseyGooseyMode!==null;
  const enabled=k=>looseyGooseyMode===k||looseyGooseyMode==='combined';
  const fresh=isFreshBoundaryId(id);
+ if(royalReconstruction&&!roadLiberation)throw Error('Regional reconstruction requires the qualified Road Liberation path.');
  if(roadLiberation&&(!fresh||!extra||looseyGooseyMode!=='combined'||!research))throw Error('Road Liberation requires fresh combined detached research.');
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
@@ -398,6 +450,21 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     }
     }
     if(t.reason==='prior-anchor-unavailable')continue;
+    if(royalReconstruction&&!g.valid&&g.issues.some(conflict)){
+     const rebuild=reconstructConflictRegion({nodes,roads,graph:g,eligible,heldNodes:new Set([...fixedAnchors,...moved]),ring,originalIds:originalRoads.keys()},b);
+     t.regionalReconstruction={status:rebuild.status,reason:rebuild.reason,removed:rebuild.removed,links:rebuild.links.map(r=>r.id),graphTrials:rebuild.graphTrials};
+     if(rebuild.status==='reconstructed-graph-only'){
+      roads=rebuild.roads;g=rebuild.graph;
+      for(const rid of rebuild.removed){
+       if(!eligible.has(rid))throw Error('Regional retirement escaped eligible inventory');
+       eligible.delete(rid);
+       if(originalRoads.has(rid)){t.removedInterior.push(rid);t.deferredRefs.push(...(refs.get(rid)??[]));}
+       else {if(!enabled('replacement'))throw Error('Unexpected regional connector retirement');t.removedConnectors.push(rid);}
+       t.additionalRemoved.push(rid);t.extraRemoved.push(rid);
+      }
+      t.additionalLinks.push(...rebuild.links);
+     }
+    }
     t.residual=g.issues.filter(conflict).map(i=>({code:i.code,roads:i.roadIds.map(id=>({id,reason:why.get(id)??(eligible.has(id)?'eligible-survivor':'held')}))}));
     const priorRoads=new Map([...city.roads.filter(r=>!off.has(r.id)),...prior.addedRoads].map(r=>[r.id,r]));
     for(const r of roads.filter(r=>r.boundary)){b.spend();if(!equal(r,priorRoads.get(r.id)))throw Error('Actual perimeter record changed.');}
