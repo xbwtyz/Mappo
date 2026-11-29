@@ -25,6 +25,58 @@ function index(rows,b,key='id'){const m=new Map();for(const r of rows){b.spend()
 function validRing(p,b){const n=p?.length??0;charge(b,8*n*n+n);return shapeWellFormed(p);}
 function contained(p,q,b){charge(b,8*p.length*q.length+p.length);return shapeContained(p,q);}
 function overlap(p,q,b){charge(b,32*p.length*q.length+8*(p.length+q.length));return shapesOverlapInterior(p,q);}
+// LL-4: exact local geometry checks only, within one detached physical trial.
+// Never memoize ownership, permissions, graph, collisions, routes, whole-city
+// acceptance, failures or interrupted checks. Final stored-city verification
+// does not use this memo. All key work and lookups share the existing budget.
+export function createUnifiedLocalGeometryMemo(){
+ const cache=new Set();let bytes=0,hits=0,misses=0,grossWorkAvoided=0,stored=0;
+ const costs=new Map();
+ return Object.freeze({
+  check(kind,input,b,verify){
+   const key=aresReplayJson([kind,input],b),size=Buffer.byteLength(key);
+   b.spend(Math.max(1,Math.ceil(size/64)));b.spend();
+   if(cache.has(key)){hits++;grossWorkAvoided+=costs.get(key);return null;}
+   misses++;
+   const before=b.snapshot(),reason=verify(),after=b.snapshot();
+   // These local geometry checks never expand search states. Never reuse
+   // a result that spent logical expansions or did not complete successfully.
+   if(reason===null&&after.expansions===before.expansions&&cache.size<4096&&bytes+size<=4194304){
+    b.spend(Math.max(1,Math.ceil(size/64)));cache.add(key);costs.set(key,after.work-before.work);bytes+=size;stored++;
+   }
+   return reason;
+  },
+  snapshot:()=>({hits,misses,stored,bytes,grossWorkAvoided})
+ });
+}
+function unifiedPlotGeometry(p,own,b,memo){
+ const verify=()=>{
+  const corners=own.reduce((a,q)=>a+q.boundary.length,0);
+  charge(b,8*(corners+p.boundary.length)**2);
+  validatePlotTiling027(p.boundary,own);
+  return null;
+ };
+ return memo?memo.check('plot-tiling',[p.boundary,own.map(q=>q.boundary)],b,verify):verify();
+}
+function unifiedBuildingGeometry(p,own,q,b,geometryBudget,memo){
+ const regions=q.geometry?.regions;
+ if(!Array.isArray(regions)||!regions.length)return 'building-geometry';
+ const n=regions.reduce((a,r)=>a+r.ring.length,0);
+ const verify=()=>{
+  charge(b,8*n*n+(q.components?.length??0)**2);
+  validateBuildingStructureS10(q.geometry,q.components,geometryBudget);
+  if(Math.abs(occupiedAreaS10(q.geometry,geometryBudget)-q.area)>.02||regions.filter(r=>r.parentId===null).some(r=>!contained(r.ring,p.boundary,b)))return 'building-containment';
+  const occupied=[];let total=0;
+  for(const plot of own){charge(b,8*(n+plot.boundary.length)**2);const a=occupiedPlotAreaS10(q.geometry,plot.boundary,geometryBudget);total+=a;if(a>1e-5)occupied.push(plot.id);}
+  charge(b,occupied.length*(q.plotIds?.length??0));
+  if(Math.abs(total-q.area)>.02||!q.plotIds?.length||!sameIds(q.plotIds,occupied))return 'building-plot-occupancy';
+  return null;
+ };
+ // Include all geometry and components, exact containing ring, ordered plot
+ // IDs/rings and claimed area/occupancy. Deliberately exclude route fields:
+ // they are independently checked against the current whole inventory.
+ return memo?memo.check('building-geometry',[p.boundary,own.map(plot=>[plot.id,plot.boundary]),q.geometry,q.components??null,q.area,q.plotIds??null],b,verify):verify();
+}
 // Independent separation check: physical nodes/roads must be an exact
 // subset, virtual roads exactly the complement, and every directed face
 // edge must refer to a matching geometric record. No inferred connectivity.
@@ -56,7 +108,7 @@ export function auditUnifiedDualGraph(physical,arr,extraction,virtual,g,b){
 // All original land owners must appear exactly once in the candidate.
 // Original block IDs are retained in records; a separate face map expresses
 // transient geometric ownership. This is not an allocation of persisted IDs.
-export function verifyUnifiedLand(source,land,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry=null,segmentInFace=null,collectAdaptationFailures=false,collectWholeRouteRepairs=false}={}){
+export function verifyUnifiedLand(source,land,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry=null,segmentInFace=null,collectAdaptationFailures=false,collectWholeRouteRepairs=false,localGeometryMemo=null}={}){
  const out={status:'land-refused',reason:null,authority:'none',landVerified:false,dualVerified:false,counts:{properties:0,plots:0,buildings:0,routes:0},blockers:{},faceOwnership:[]};
  const finish=(status,reason=null)=>{out.status=status;out.reason=reason;return out;};
  const reject=(reason,id,owner=id)=>{out.blockers[reason]=(out.blockers[reason]??0)+1;if(!out.firstBlocker)out.firstBlocker={reason,id};if(collectAdaptationFailures&&['property-face-or-frontage','property-road-clearance','whole-inventory-route','terminal-route-outside-face'].includes(reason)){b.spend();(out.adaptationFailures??=[]).push({id:owner,reason});}};
@@ -102,9 +154,7 @@ export function verifyUnifiedLand(source,land,physical,arr,extraction,ancestry,v
    neighbors.push({bounds:bb,ring:p.boundary});groups.set(f.key,neighbors);
    const own=[];
    for(const id of p.plotIds){b.spend();const q=plots.get(id);if(!q||q.propertyId!==p.id||q.blockId!==p.blockId||q.frontageRoadId!==p.frontageRoadId||usedPlots.has(id))return finish('land-refused','plot-ownership');usedPlots.add(id);own.push(q);}
-   const corners=own.reduce((a,q)=>a+q.boundary.length,0);
-   charge(b,8*(corners+p.boundary.length)**2);
-   try{validatePlotTiling027(p.boundary,own);}catch(e){if(e instanceof LareBudgetExceeded)throw e;reject('plot-tiling',p.id);continue;}
+   try{unifiedPlotGeometry(p,own,b,localGeometryMemo);}catch(e){if(e instanceof LareBudgetExceeded)throw e;reject('plot-tiling',p.id);continue;}
    if((!equal(original,p,b)||own.some((q,i)=>!equal(q,oldPlots[i],b)))&&classifyLareProperty(original,oldPlots).mode!=='adaptive')return finish('land-refused','protected-property-change');
    out.counts.properties++;out.counts.plots+=own.length;
    out.faceOwnership.push({id:p.id,key:f.key});
@@ -117,18 +167,10 @@ export function verifyUnifiedLand(source,land,physical,arr,extraction,ancestry,v
     if(p.buildingCompounds?.length||q.geometry?.courtyardAccess){reject('complex-access-held',id);continue;}
     const changed=!equal(old,q,b);
     if(changed){const policy=classifyLareBuilding(old,classifyLareProperty(original,oldPlots),false);if(policy.mode!=='rigid'||!verifyLareRigidGeometry(old,q,b))return finish('land-refused','protected-or-nonrigid-building-change');}
-    const regions=q.geometry?.regions;
-    if(!Array.isArray(regions)||!regions.length){reject('building-geometry',id);continue;}
-    const n=regions.reduce((a,r)=>a+r.ring.length,0);
-    charge(b,8*n*n+(q.components?.length??0)**2);
     const geometryBudget={charge:(k=1)=>charge(b,k)};
     try{
-     validateBuildingStructureS10(q.geometry,q.components,geometryBudget);
-     if(Math.abs(occupiedAreaS10(q.geometry,geometryBudget)-q.area)>.02||regions.filter(r=>r.parentId===null).some(r=>!contained(r.ring,p.boundary,b))){reject('building-containment',id);continue;}
-     const occupied=[];let total=0;
-     for(const plot of own){charge(b,8*(n+plot.boundary.length)**2);const a=occupiedPlotAreaS10(q.geometry,plot.boundary,geometryBudget);total+=a;if(a>1e-5)occupied.push(plot.id);}
-     charge(b,occupied.length*(q.plotIds?.length??0));
-     if(Math.abs(total-q.area)>.02||!q.plotIds?.length||!sameIds(q.plotIds,occupied)){reject('building-plot-occupancy',id);continue;}
+     const geometryReason=unifiedBuildingGeometry(p,own,q,b,geometryBudget,localGeometryMemo);
+     if(geometryReason){reject(geometryReason,id);continue;}
      let hit=false;
      for(const other of members){b.spend();if(occupiedRegionsOverlapS10(q.geometry,other.geometry,geometryBudget)){hit=true;break;}}
      if(hit){reject('building-overlap',id);continue;}
@@ -186,7 +228,7 @@ export function composeUnifiedRouteRepairs(source,land,proposals,b){
  if(!changed.size)return null;
  return {...land,buildings:land.buildings.map(q=>{b.spend();return changed.get(q.id)??q;})};
 }
-export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry=null,segmentInFace=null,collectAdaptationFailures=false,repairWholeRoutes=false,retainLand=false}={}){
+export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry=null,segmentInFace=null,collectAdaptationFailures=false,repairWholeRoutes=false,retainLand=false,localGeometryMemo=null}={}){
  const refuse=(reason)=>({status:'assembly-refused',reason,authority:'none',landVerified:false});
  try{
   const rows=index(w.reshapes.rows,b),fixed=index(w.fixed.rows,b),rigid=index(w.rigid.rows,b),routes=index(w.access.rows,b),sel=index(w.extended.selected,b);
@@ -275,14 +317,14 @@ export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtua
    }
   }
   const land={...city,properties:props,plots:[...plots.values()],buildings:[...buildings.values()]};
-  const initial=verifyUnifiedLand(city,land,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry,segmentInFace,collectAdaptationFailures,collectWholeRouteRepairs:repairWholeRoutes});
+  const initial=verifyUnifiedLand(city,land,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry,segmentInFace,collectAdaptationFailures,collectWholeRouteRepairs:repairWholeRoutes,localGeometryMemo});
   if(retainLand&&initial.status==='complete-detached-land-witness')initial.detachedLand=JSON.parse(aresReplayJson({properties:land.properties,plots:land.plots,buildings:land.buildings},b));
   if(!repairWholeRoutes||initial.reason!=='whole-inventory-access'||!initial.routeRepairProposals?.length||Object.keys(initial.blockers).some(k=>k!=='whole-inventory-route-repair-required'))return initial;
   const composition={status:'composition-refused',proposals:initial.routeRepairProposals.length};
   try{
    const repaired=composeUnifiedRouteRepairs(city,land,initial.routeRepairProposals,b);
    if(!repaired)return {...initial,routeComposition:composition};
-   const checked=verifyUnifiedLand(city,repaired,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry,segmentInFace,collectAdaptationFailures,collectWholeRouteRepairs:true});
+   const checked=verifyUnifiedLand(city,repaired,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry,segmentInFace,collectAdaptationFailures,collectWholeRouteRepairs:true,localGeometryMemo});
    const success=checked.status==='complete-detached-land-witness';
    if(retainLand&&success)checked.detachedLand=JSON.parse(aresReplayJson({properties:repaired.properties,plots:repaired.plots,buildings:repaired.buildings},b));
    const evidence={...composition,status:success?'reverified':'recheck-refused',reason:checked.reason,blockers:checked.blockers,routeClassifications:checked.routeClassifications??null};

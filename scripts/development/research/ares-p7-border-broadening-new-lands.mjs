@@ -17,7 +17,7 @@ import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {createFailedParcelProposalMemo} from './ares-p6-parcel-reshapes.mjs';
 import {observeUrbanRenewal,createUrbanParcelClearanceMemo} from './ares-p7-border-broadening-urban-renewal.mjs';
-import {verifyUnifiedLand,assembleUnifiedLand} from './ares-p7-border-broadening-unification.mjs';
+import {verifyUnifiedLand,assembleUnifiedLand,createUnifiedLocalGeometryMemo} from './ares-p7-border-broadening-unification.mjs';
 import {prepareDependentRetirement,retryDependentAdaptation} from './ares-p7-dependent-retirement.mjs';
 import {prepareP7StructuralTransport} from './ares-p7-structural-transport.mjs';
 import {reconstructP7Blocks,reassignP7Land} from './ares-p7-structural-blocks.mjs';
@@ -166,13 +166,14 @@ export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical
  const preparation=verificationReserve?createLareBudget({work:preparationWork,stateExpansions},{parent:trial,ceiling}):trial;
  return {trial,preparation,allocation:{requestedWork:ceiling.work,work,stateExpansions,preparationWork,verificationReserve}};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ if(wholeLandReuse===true&&(!landLiberation||landAllocation))throw Error('LL-4 requires LL-1 and original allocation.');
  if(landAllocation===true&&!landLiberation)throw Error('Land allocation requires LL-1.');
  if(landLiberation===true&&!treasuryEfficiency)throw Error('Land Liberation requires Treasury Efficiency.');
  if(treasuryEfficiency===true&&!treasuryReform)throw Error('Treasury efficiency requires reform.');
@@ -285,6 +286,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
     const t={strategy:saved.strategy,axis,...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds,...(structuralTrialWork!==4000000?{budgetAllocation:allocation}:{})};trials.push(t);
     const clearanceMemo=treasuryEfficiency&&real?createUrbanParcelClearanceMemo():null;
     const failedMemo=landLiberation&&real?createFailedParcelProposalMemo():null;
+    const localGeometryMemo=wholeLandReuse&&real?createUnifiedLocalGeometryMemo():null;
     const landProfile=failedMemo?{passes:0,work:0,stages:{}}:null;
     const record=(name,work)=>{if(landProfile)landProfile.stages[name]=(landProfile.stages[name]??0)+work;};
     const measured=(name,fn)=>{if(!landProfile)return fn();const start=b.snapshot().work;try{return fn();}finally{record(name,b.snapshot().work-start);}};
@@ -341,7 +343,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
        target.terminalFrontage=measured('terminal-frontage',()=>observeTerminalFrontage(sourceCity,physical,extraction,ancestry,virtual,g,b));
        if(terminalAdaptation===true)target.terminalAdaptation=measured('terminal-parcels',()=>observeTerminalParcelAdaptation(sourceCity,physical,extraction,ancestry,virtual,target.terminalFrontage,b));
        if(terminalBuildingAdaptation===true)target.terminalBuildingAdaptation=measured('terminal-buildings',()=>observeTerminalBuildingAdaptation(sourceCity,physical,extraction,virtual,target.terminalAdaptation,b));
-       if(combinedFrontage===true)target.combinedFrontage=observeUrbanRenewal(sourceCity,physical,extraction,ancestry,virtual,b,{optimize:optimizedFrontage,clearanceMemo,failedMemo,onStage:landProfile?record:null,terminal:{baseline:target.terminalFrontage,adaptation:target.terminalAdaptation,roadIds:g.terminalRoadIds??[],geometry:terminalFrontageGeometry,segmentInFace},complete:wholeLand?(w)=>measured('whole-land',()=>assembleUnifiedLand(sourceCity,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry:terminalFrontageGeometry,segmentInFace,collectAdaptationFailures:collect,repairWholeRoutes,retainLand:real&&structuralBlocks===true})):null});
+       if(combinedFrontage===true)target.combinedFrontage=observeUrbanRenewal(sourceCity,physical,extraction,ancestry,virtual,b,{optimize:optimizedFrontage,clearanceMemo,failedMemo,onStage:landProfile?record:null,terminal:{baseline:target.terminalFrontage,adaptation:target.terminalAdaptation,roadIds:g.terminalRoadIds??[],geometry:terminalFrontageGeometry,segmentInFace},complete:wholeLand?(w)=>measured('whole-land',()=>assembleUnifiedLand(sourceCity,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry:terminalFrontageGeometry,segmentInFace,collectAdaptationFailures:collect,repairWholeRoutes,retainLand:real&&structuralBlocks===true,localGeometryMemo})):null});
        }finally{if(landProfile)landProfile.work+=b.snapshot().work-start;}
       };
       adapt(landSource,t,adaptationDemolition);
@@ -393,7 +395,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       }
      }else if(urbanRenewal===true)t.urbanRenewal=observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b);
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.reason='budget-exhausted:'+e.resource;}
-    finally{t.stats=trial.snapshot();if(clearanceMemo)t.clearanceMemo=clearanceMemo.snapshot();if(failedMemo){t.failedMemo=failedMemo.snapshot();t.landProfile=landProfile;}}
+    finally{t.stats=trial.snapshot();if(clearanceMemo)t.clearanceMemo=clearanceMemo.snapshot();if(localGeometryMemo)t.wholeMemo=localGeometryMemo.snapshot();if(failedMemo){t.failedMemo=failedMemo.snapshot();t.landProfile=landProfile;}}
     if(t.structuralVerification?.status==='verified-detached-structural-city')return finish('verified-detached-structural-city');
    }
    }
