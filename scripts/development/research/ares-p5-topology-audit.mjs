@@ -95,7 +95,7 @@ export async function auditP5CoordinatedCandidate(caseId,evidence){
 }
 // P6-only diagnostic binding; same independent audit and unchanged ceiling.
 export async function auditP5CoordinatedCandidateForP6(caseId,evidence,parent=null){
- tournamentLockedRow(caseId);
+ if(typeof caseId==='string'&&caseId.startsWith('p7:fresh:'))lockedRtreCase(caseId);else tournamentLockedRow(caseId);
  return auditSplit(caseId,HOLDOUT_SPLIT_PERMISSIONS,evidence,null,true,true,true,true,parent);
 }
 async function auditSplit(caseId,permissions,evidence,combined,holdout=false,plazaException=false,coordinated=false,bindP6=false,parent=null){

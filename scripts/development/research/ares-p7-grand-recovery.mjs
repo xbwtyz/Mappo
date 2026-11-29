@@ -4,19 +4,19 @@ import {createHash} from 'node:crypto';
 import {materializeFreshBoundaryCase,freshStageBudget} from './ares-p7-fresh-boundary-input.mjs';
 import {measureNewLands} from './ares-p7-border-broadening-new-lands.mjs';
 import {searchSpatialUnifiedRoadGroup,verifySpatialUnifiedRoadWitness} from '../../../src/core/spatial-recovery-coordinator.js';
-import {qualifyP7GrandFixedMovement} from './ares-p7-fresh-p4-composition.mjs';
+import {qualifyP7GrandFixedMovement,qualifyP7GrandCoordinatedMovement} from './ares-p7-fresh-p4-composition.mjs';
 import {qualifyP6RoadMovement} from './ares-p6-road-qualification.mjs';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
-export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,parent=null}={}){
+export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,parent=null}={}){
  if(research!==true)return {id,status:'permission-refused',authority:'none',landVerified:false,delta:null};
  const {project,source,context,group}=materializeFreshBoundaryCase(id);
  const root=freshStageBudget(limits,parent);
- let strict=null,sre=null,adaptive=null,boundary=null,verified=null;
- const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),boundary,stats:root.snapshot()});};
+ let strict=null,sre=null,adaptive=null,topology=null,boundary=null,verified=null;
+ const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),boundary,stats:root.snapshot()});};
  if(!context)return finish('refused','selection-unavailable');
  try{
   const op=context.operation,rem=root.snapshot();
@@ -68,6 +68,21 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
      verified=a;return finish('verified-detached-road-movement',null);
     }
     if(a.landVerified||a.delta!==null)throw Error('Grand unverified adaptive result escaped');
+   }
+  }
+  if(coordinatedP5){
+   if(!schema11Tournament||!adaptiveFixed)throw Error('P5 requires cumulative Grand rematch.');
+   const remaining=root.snapshot();
+   if(remaining.remainingWork>0&&remaining.remainingExpansions>0){
+    const b=createLareBudget({work:Math.min(remaining.remainingWork,LARE_PRESERVATION_LIMITS.work),stateExpansions:Math.min(remaining.remainingExpansions,LARE_PRESERVATION_LIMITS.stateExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+    const p=await qualifyP7GrandCoordinatedMovement(id,b);
+    if(p.source!==source||p.authority!=='none')throw Error('Grand P5 source mismatch');
+    const {delta,...summary}=p;topology=summary;
+    if(p.status==='verified-detached-road-movement'){
+     if(!p.landVerified||!delta||delta.added.length||delta.retired.length)throw Error('Grand P5 witness mismatch');
+     verified=p;return finish('verified-detached-road-movement',null);
+    }
+    if(p.landVerified||delta!==null)throw Error('Grand unverified P5 result escaped');
    }
   }
   const r=await measureNewLands(id,{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen:schema11Tournament,parent:root});

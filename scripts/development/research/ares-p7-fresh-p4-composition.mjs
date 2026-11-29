@@ -8,6 +8,8 @@ import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../.
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {materializeP7TournamentCase,p7TournamentLock,P7_SMALL_CONTROL,P7_ADJUSTED_CONTROLS} from './ares-p7-tournament-lock.mjs';
 import {probeFreshRtreFirstValid,probeP7LandAwareRtre,probeFreshRtreOptimized,probeP7RoadPortfolio,probeP7TargetedRoadPortfolio} from './ares-rtre-single-junction.mjs';
+import {searchP7GrandCoordinatedRecovery} from './ares-p5-holdout-plaza-recovery.mjs';
+import {bindP6RoadRecords} from './ares-p6-locked-pipeline.mjs';
 import {verifyFreshRtreWitness} from './ares-rtre-verify.mjs';
 import {observeP6DryPipeline} from './ares-p6-budgeted-pipeline.mjs';
 import {verifyP6AssembledRoadCity} from './ares-p6-road-qualification.mjs';
@@ -74,6 +76,48 @@ export async function qualifyP7GrandFixedMovement(id,shared){
  const s=shared.snapshot();
  if(s.work+s.remainingWork>LARE_PRESERVATION_LIMITS.work||s.expansions+s.remainingExpansions>LARE_PRESERVATION_LIMITS.stateExpansions)throw Error('Grand fixed arm exceeds preservation budget.');
  return negotiate(id,undefined,true,true,shared);
+}
+// Fresh P5 search + independent topology replay + P6 land, on a single
+// capped arm. Only unchanged physical topology can use the existing adaptive
+// stored-project gate. Split identity/ownership still needs its own gate.
+export async function qualifyP7GrandCoordinatedMovement(id,b){
+ const lock=p7TournamentLock(id);
+ if(!id.startsWith('p7:fresh:'))throw Error('Grand recipe required.');
+ const {project,context}=materializeP7TournamentCase(id),op=context.operation;
+ let stage='road-search',road=null,land=null;
+ const finish=(reason,verified=null)=>{
+  if(createHash('sha256').update(aresReplayJson(project)).digest('hex')!==lock.source)throw Error('Grand P5 source mutated');
+  return {id,source:lock.source,authority:'none',status:verified?'verified-detached-road-movement':'refused',stage,reason,road,land,landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,stats:b.snapshot()};
+ };
+ try{
+  // Reserve the rest of the existing 8M arm for land and independent storage.
+  const rem=b.snapshot();
+  if(rem.remainingWork<1||rem.remainingExpansions<1)return finish('budget-unavailable');
+  const roadBudget=createLareBudget({work:Math.min(4000000,rem.remainingWork),stateExpansions:Math.min(16384,rem.remainingExpansions)},{parent:b,ceiling:LARE_PRESERVATION_LIMITS});
+  const r=await searchP7GrandCoordinatedRecovery(id,roadBudget);
+  if(r.source!==lock.source||r.authority!=='none')throw Error('Grand P5 source mismatch');
+  const a=r.audit;
+  road={status:r.status,reason:r.reason,attempts:r.attempts,localProbes:r.localProbes,contacts:a?.contacts??null,stats:roadBudget.snapshot()};
+  if(r.status!=='verified')return finish(r.reason??r.status);
+  if(!a||a.source!==lock.source||a.status!=='topology-final-verified'||a.reason!==null||a.sweptUnresolved.length||a.rotationDiagnostic.finalChanged!==0||!a.p6RoadFingerprint||!r.construction?.witness)throw Error('Grand P5 audit mismatch');
+  stage='road-binding';
+  const bound=bindP6RoadRecords(project.city,r.construction.witness,a.p6RoadFingerprint,b);
+  if(bound.status!=='matched')throw Error('Grand P5 road fingerprint mismatch');
+  const sameTopology=a.contacts===0;
+  stage='land-reconstruction';
+  const result=observeP6DryPipeline(project.city,bound.candidate,b,{collective:true,landscape:true,sameTopology,efficientStrict:true});
+  land={diagnosticsComplete:result.diagnosticsComplete,reason:result.reason??null,assembly:result.assembly?.status??null,assemblyReason:result.assembly?.reason??null};
+  if(!result.diagnosticsComplete)return finish(result.reason??'land-diagnostics-refused');
+  if(result.assembly?.status!=='candidate-assembled')return finish(result.assembly?.reason??'missing-assembly');
+  stage='independent-verification';
+  if(!sameTopology)return finish('structural-topology-storage-gate-required');
+  const checked=await verifyAdaptiveAssembly(project,op,result.assembly,{status:'geometry-verified',sweptUnresolved:0,p7RoadFingerprint:a.p6RoadFingerprint},b);
+  stage='complete';return finish(null,checked);
+ }catch(e){
+  if(e instanceof LareBudgetExceeded)return finish('budget-exhausted:'+e.resource);
+  if(stage==='independent-verification')return finish(e.message);
+  throw e;
+ }
 }
 async function negotiate(id,limits,targeted,scheduled=false,shared=null){
  const lock=p7TournamentLock(id),root=shared??createSpatialPreservationBudget(limits);

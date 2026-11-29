@@ -66,7 +66,7 @@ function freshGrandLock(id,input){
  }
  const row=grandRows.get(id),op=input.context?.operation;
  if(!row||!op||row.source!==input.source||row.group!==input.group||!equal(row.offset,op.geometry.offset)||op.permissions.alternativeFrontage||op.permissions.destruction||op.permissions.regeneration||op.permissions.uniformScaling)throw Error('Grand input identity mismatch.');
- return riFreeze({id,source:input.source,limits:G_MANIFEST.search.root,slot:{offset:row.offset},selectedRoadIds:op.editedRefs.map(r=>r.id),group:row.group,permissions:{alternativeFrontage:false}});
+ return riFreeze({id,source:input.source,limits:G_MANIFEST.search.root,slot:{offset:row.offset},offset:row.offset,selectedRoadIds:op.editedRefs.map(r=>r.id),group:row.group,permissions:{alternativeFrontage:false}});
 }
 export function p7TournamentLock(id){
  if(isFreshBoundaryId(id))return freshGrandLock(id,materializeFreshBoundaryCase(id));

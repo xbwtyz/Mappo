@@ -147,7 +147,7 @@ export async function constructP5PlazaExperiment(caseId,arm,precision=false){
 // Detached coordinated search only. The caller's existing root charges construction;
 // this is not an authority token or a live editing API.
 export async function constructP5CoordinatedCandidate(caseId,neighbors,pairs,budget){
- const row=typeof caseId==='string'&&caseId.startsWith('sq:')?squareRecoveryLockedRow(caseId):typeof caseId==='string'&&caseId.startsWith('t:')?tournamentLockedRow(caseId):(plazaExperimentCase(caseId,'plaza-attached'),holdoutLockedRow(caseId));
+ const row=typeof caseId==='string'&&caseId.startsWith('p7:fresh:')?lockedRtreCase(caseId):typeof caseId==='string'&&caseId.startsWith('sq:')?squareRecoveryLockedRow(caseId):typeof caseId==='string'&&caseId.startsWith('t:')?tournamentLockedRow(caseId):(plazaExperimentCase(caseId,'plaza-attached'),holdoutLockedRow(caseId));
  return constructSplit(caseId,HOLDOUT_SPLIT_PERMISSIONS,{recipe:{source:row.source,cap:8},seed:{arm:'coordinated',best:{neighbors,pairs}}},true,budget,true);
 }
 async function constructSplit(caseId,input,combined,plazaException=false,sharedBudget=null,coordinated=false){

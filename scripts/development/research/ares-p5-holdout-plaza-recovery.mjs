@@ -3,6 +3,7 @@ import {tournamentLockedRow} from './ares-p5-tournament-lock.mjs';
 import {createHash} from 'node:crypto';
 import {plazaExperimentCase,PLAZA_EXPERIMENT_CASES} from './ares-p5-holdout-plaza-experiment-lock.mjs';
 import {holdoutLockedRow} from './ares-p5-holdout-lock.mjs';
+import {p7TournamentLock} from './ares-p7-tournament-lock.mjs';
 import {materializeLockedRtreCase} from './ares-rtre-locked-recipes.mjs';
 import {inspectFreshRtreNeighborhood} from './ares-rtre-fresh-neighborhood.mjs';
 import {pairsFor,reformCoverTrial} from './ares-p4x-hybrid.mjs';
@@ -38,7 +39,7 @@ export function samePlazaRecoveryOrder(a,c){if(a.length!==c.length)return false;
 // No caller project, coordinates, writable list, or permission token.
 // The single shared root belongs to the fixed experimental entry point.
 async function prepare(caseId,b,tournament=false){
- const prior=tournament?(caseId.startsWith('sq:')?squareRecoveryLockedRow(caseId):tournamentLockedRow(caseId)):plazaExperimentCase(caseId,'strict'),lock=tournament?prior:holdoutLockedRow(caseId),f=materializeLockedRtreCase(caseId);
+ const prior=tournament?(caseId.startsWith('p7:fresh:')?p7TournamentLock(caseId):caseId.startsWith('sq:')?squareRecoveryLockedRow(caseId):tournamentLockedRow(caseId)):plazaExperimentCase(caseId,'strict'),lock=tournament?prior:holdoutLockedRow(caseId),f=materializeLockedRtreCase(caseId);
  const before=aresReplayJson(f.project,b),bytes=Buffer.from(before,'utf8');b.spend(Math.max(1,Math.ceil(bytes.length/64)));
  if(createHash('sha256').update(bytes).digest('hex')!==lock.source)throw Error('Plaza recovery source mismatch.');
  const city=f.project.city,report=await inspectFreshRtreNeighborhood(caseId,{mode:'adaptive',maxObjects:10000,maxHops:6},b);
@@ -125,8 +126,15 @@ export async function searchP7TournamentPlazaRecovery(caseId,root){
  if(!stats||stats.work+stats.remainingWork>P5_LIMITS.work||stats.expansions+stats.remainingExpansions>P5_LIMITS.stateExpansions)throw Error('Existing bounded P7 root required.');
  return coordinatedPlazaSearch(caseId,true,false,true,root);
 }
+export async function searchP7GrandCoordinatedRecovery(caseId,root){
+ if(typeof caseId!=='string'||!caseId.startsWith('p7:fresh:'))throw Error('Fresh Grand recipe required.');
+ p7TournamentLock(caseId);
+ const stats=root?.snapshot?.();
+ if(!stats||stats.work+stats.remainingWork>P5_LIMITS.work||stats.expansions+stats.remainingExpansions>P5_LIMITS.stateExpansions)throw Error('Existing bounded P5 root required.');
+ return coordinatedPlazaSearch(caseId,true,false,true,root);
+}
 async function coordinatedPlazaSearch(caseId,diversified,residual=false,tournament=false,shared=null){
- const prior=tournament?(caseId.startsWith('sq:')?squareRecoveryLockedRow(caseId):tournamentLockedRow(caseId)):plazaExperimentCase(caseId,'plaza-attached'),b=shared??createSpatialPreservationBudget({work:P5_LIMITS.work,stateExpansions:P5_LIMITS.stateExpansions});
+ const prior=tournament?(caseId.startsWith('p7:fresh:')?p7TournamentLock(caseId):caseId.startsWith('sq:')?squareRecoveryLockedRow(caseId):tournamentLockedRow(caseId)):plazaExperimentCase(caseId,'plaza-attached'),b=shared??createSpatialPreservationBudget({work:P5_LIMITS.work,stateExpansions:P5_LIMITS.stateExpansions});
  const base={caseId,source:prior.source,authority:'none',attempts:0,localProbes:0,minimum:null,best:null,construction:null,audit:null};
  const finish=(status,reason=null)=>riFreeze({...base,status,reason,stats:b.snapshot()});
  try{
