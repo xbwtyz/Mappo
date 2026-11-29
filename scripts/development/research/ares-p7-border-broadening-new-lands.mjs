@@ -325,7 +325,6 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
        if(structuralAssembly===true)t.structuralAssembly=assembleP7StructuralCity(project,t.structuralTransport,t.structuralBlocks,t.structuralLand,acceptedRetirements,b);
        if(structuralVerification===true){
         t.structuralVerification=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,t.structuralLand,t.structuralAssembly,acceptedRetirements,b);
-        if(t.structuralVerification.status==='verified-detached-structural-city')return finish('verified-detached-structural-city');
        }
       }
      }else if(frontageContinuity===true){
@@ -340,6 +339,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      }else if(urbanRenewal===true)t.urbanRenewal=observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b);
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.reason='budget-exhausted:'+e.resource;}
     finally{t.stats=b.snapshot();}
+    if(t.structuralVerification?.status==='verified-detached-structural-city')return finish('verified-detached-structural-city');
    }
    }
   }
