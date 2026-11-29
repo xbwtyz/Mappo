@@ -8,7 +8,7 @@ import {freshBoundaryRecipes} from './ares-p7-fresh-boundary-input.mjs';
 import {qualifyGrandRecovery} from './ares-p7-grand-recovery.mjs';
 import {createLareBudget} from '../../../src/core/reconciliation-budget.js';
 const limits={work:64000000,stateExpansions:262144};
-export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission,p4Demolition,p4FaceAdmission,physicalDemolitionBridge}={}){
+export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission,p4Demolition,p4FaceAdmission,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification}={}){
  assert.equal(adaptiveFixed,true,'Explicit Reunification rematch selection required.');
  assert.equal(coordinatedP5,true,'Explicit P5 arm selection required.');
  assert.equal(sreDemolition,true,'Explicit detached SRE demolition arm required.');
@@ -16,13 +16,14 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
  assert.equal(p4Demolition,true,'Explicit P4 demolition rematch selection required.');
  assert.equal(p4FaceAdmission,true,'Explicit corrected P4 face admission rematch required.');
  assert.equal(physicalDemolitionBridge,true,'Explicit physical road demolition connection required.');
+ for(const flag of [structuralTransport,structuralBlocks,structuralAssembly,structuralVerification])assert.equal(flag,true,'Explicit complete structural reconstruction required.');
  const recipes=freshBoundaryRecipes();
  assert.equal(recipes.length,100);assert.equal(new Set(recipes.map(r=>r.id)).size,100);
  const rows=recipes.filter(r=>r.options.morphology===morphology).slice(part*5,(part+1)*5);
  assert.equal(rows.length,5);
  for(const row of rows)test('Schema 11 Royal Grand Tournament '+row.id,{timeout:240000},async()=>{
   const parent=createLareBudget(limits,{ceiling:limits});
-  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed,coordinatedP5,sreDemolition,p4Demolition,physicalDemolitionBridge,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
+  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed,coordinatedP5,sreDemolition,p4Demolition,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
   assert.equal(r.id,row.id);assert.equal(r.authority,'none');assert.deepEqual(r.stats,parent.snapshot());
   assert.ok(r.stats.work<=limits.work&&r.stats.expansions<=limits.stateExpansions);
   for(const a of [r.strict,r.sre,r.adaptive,r.topology])if(a){assert.ok(a.stats.work<=8000000&&a.stats.expansions<=32768);}
@@ -45,11 +46,27 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
    assert.equal(r.counts.retired,r.delta.retired.length);
    if(r.counts.retired){const arm=r.destructive?.status==='verified'?r.destructive:r.p4Destructive;assert.ok(arm?.status==='verified'||arm?.status==='verified-detached-retirement');if(arm===r.destructive)assert.equal(arm.kind,'retirement');assert.ok(r.delta.retired.every(x=>['properties','plots','buildings'].includes(x.collection)));assert.equal(Object.values(arm.retired).reduce((a,b)=>a+b,0),r.counts.retired);}
    assert.ok(r.counts.modified>0);assert.ok(r.strict.status==='verified-detached-road-movement'||r.sre?.status==='verified'||r.adaptive?.status==='verified-detached-road-movement'||r.topology?.status==='verified-detached-road-movement'||r.destructive?.status==='verified'||r.p4Destructive?.status==='verified-detached-retirement');
-   assert.equal(r.boundary,null);
-  }else{assert.equal(r.status,'refused');assert.equal(r.landVerified,false);assert.equal(r.delta,null);assert.ok(r.reason);}
+   assert.equal(r.boundary,null);assert.equal(r.certificate,null);
+  }else if(r.status==='verified-detached-structural-city'){
+   assert.equal(r.landVerified,true);assert.equal(r.delta,null);assert.equal(r.reason,null);
+   const c=r.certificate;assert.ok(c&&Object.isFrozen(c));assert.equal(c.kind,'detached-structural-project');assert.equal(c.sourceFingerprint,r.source);
+   assert.match(c.operationFingerprint,/^[a-f0-9]{64}$/);assert.match(c.candidateFingerprint,/^[a-f0-9]{64}$/);
+   for(const k of ['modified','added','retired']){
+    assert.equal(r.counts[k],c[k].length);assert.equal(new Set(c[k].map(x=>x.collection+':'+x.id)).size,c[k].length);
+   }
+   assert.ok(c.added.every(x=>['nodes','roads','blocks','openSpaces'].includes(x.collection)));
+   assert.ok(c.retired.every(x=>['nodes','roads','blocks','properties','plots','buildings','openSpaces'].includes(x.collection)));
+   assert.ok(r.counts.modified>0);assert.equal(r.boundary.status,r.status);
+   assert.equal(r.boundary.trials.filter(t=>t.structuralStages?.structuralVerification?.status===r.status).length,1);
+   assert.equal(r.boundary.trials.at(-1).structuralStages.structuralVerification.status,r.status);
+  }else{assert.equal(r.certificate,null);assert.equal(r.status,'refused');assert.equal(r.landVerified,false);assert.equal(r.delta,null);assert.ok(r.reason);}
   const trials=r.boundary?.trials??[];
   for(const t of trials)if(t.roadDemolition){assert.equal(t.projection,'physical-perimeter');assert.equal(t.roadDemolition.status,'independently-verified-graph-only');assert.ok(t.roadDemolition.retired.length>0);assert.equal(new Set(t.roadDemolition.retired).size,t.roadDemolition.retired.length);assert.equal(t.virtualEdges??0,0);assert.notEqual(t.schema11Gate,'virtual-face-edges');}
   for(const t of trials)if(t.schema11Gate==='virtual-face-edges'){assert.ok(t.virtualEdges>0);assert.equal(t.landStatus,null);}
-  console.log('P7_GRAND_SCHEMA11 '+JSON.stringify({id:r.id,source:r.source,morphology,group:r.group??null,offset:row.offset,status:r.status,reason:r.reason,landVerified:r.landVerified,counts:r.counts,strict:r.strict,sre:r.sre,adaptive:r.adaptive??null,topology:r.topology??null,destructive:r.destructive??null,p4Destructive:r.p4Destructive??null,boundary:r.boundary?{status:r.boundary.status,reason:r.boundary.reason,trials:trials.length,schemaBlocked:trials.filter(t=>t.schema11Gate==='virtual-face-edges').length,otherReasons:trials.filter(t=>!t.schema11Gate).map(t=>t.reason),physicalDemolition:trials.filter(t=>t.roadDemolition).map(t=>({roadDemolition:t.roadDemolition,reason:t.reason,landStatus:t.landStatus,landBlockers:t.landBlockers,retirement:t.retirement,adaptationRetry:t.adaptationRetry,storageGate:t.storageGate}))}:null,stats:r.stats,deltaHash:r.delta?createHash('sha256').update(JSON.stringify(r.delta)).digest('hex'):null}));
+  for(const t of trials)if(t.stats)assert.ok(t.stats.work<=4000000&&t.stats.expansions<=16384);
+  const ledger=r.certificate??r.delta;
+  const byCollection=ledger?Object.fromEntries(['added','retired','modified'].map(k=>[k,Object.fromEntries(['nodes','roads','blocks','properties','plots','buildings','districts','openSpaces'].map(c=>[c,ledger[k].filter(x=>x.collection===c).length]))])):null;
+  const recoveryArm=r.status==='verified-detached-structural-city'?'structural-reconstruction':!r.landVerified?null:r.strict.status==='verified-detached-road-movement'?'strict':r.sre?.status==='verified'?'sre-preservation':r.adaptive?.status==='verified-detached-road-movement'?'adaptive-fixed':r.topology?.status==='verified-detached-road-movement'?'coordinated-p5':r.destructive?.status==='verified'?'sre-demolition':'p4-demolition';
+  console.log('P7_GRAND_SCHEMA11 '+JSON.stringify({id:r.id,source:r.source,morphology,group:r.group??null,offset:row.offset,status:r.status,reason:r.reason,landVerified:r.landVerified,counts:r.counts,recoveryArm,byCollection,structuralCertificate:r.certificate,strict:r.strict,sre:r.sre,adaptive:r.adaptive??null,topology:r.topology??null,destructive:r.destructive??null,p4Destructive:r.p4Destructive??null,boundary:r.boundary?{status:r.boundary.status,reason:r.boundary.reason,trials:trials.length,schemaBlocked:trials.filter(t=>t.schema11Gate==='virtual-face-edges').length,otherReasons:trials.filter(t=>!t.schema11Gate).map(t=>t.reason),structuralTrials:trials.filter(t=>t.structuralStages&&Object.values(t.structuralStages).some(Boolean)).map(t=>({strategy:t.strategy,projection:t.projection,reason:t.reason,landStatus:t.landStatus,stages:t.structuralStages,stats:t.stats})),physicalDemolition:trials.filter(t=>t.roadDemolition).map(t=>({roadDemolition:t.roadDemolition,reason:t.reason,landStatus:t.landStatus,landBlockers:t.landBlockers,retirement:t.retirement,adaptationRetry:t.adaptationRetry,storageGate:t.storageGate}))}:null,stats:r.stats,deltaHash:r.delta?createHash('sha256').update(JSON.stringify(r.delta)).digest('hex'):null}));
  });
 }
