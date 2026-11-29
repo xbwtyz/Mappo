@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {createSpatialPreservationBudget,createSpatialDestructionBudget,createSpatialOperation,spatialRefKey} from '../../../src/core/spatial-recovery-contract.js';
 import {iterateLareSpatialRetirementEligibility} from '../../../src/core/reconciliation-demolition.js';
 import {sreReducedRetirementBase} from '../../../src/core/spatial-recovery-road-adapter.js';
-import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
+import {createLareBudget,LARE_PRESERVATION_LIMITS,LARE_DEMOLITION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {materializeP7TournamentCase,p7TournamentLock,P7_SMALL_CONTROL,P7_ADJUSTED_CONTROLS} from './ares-p7-tournament-lock.mjs';
 import {probeFreshRtreFirstValid,probeP7LandAwareRtre,probeFreshRtreOptimized,probeP7RoadPortfolio,probeP7TargetedRoadPortfolio} from './ares-rtre-single-junction.mjs';
@@ -483,15 +483,25 @@ export async function qualifyP7RoyalRematch(id,{destruction=false}={}){
  if(lock.control||lock.smallControl||lock.permissions.alternativeFrontage)throw Error('Royal rematch requires frozen strict corpus.');
  return runRetirement(id,destruction,undefined,null,2,'observed-plus-two','conflict-guided');
 }
-async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,restore=false){
+// Grand runner already completed the preservation arm. Reuse the existing
+// retirement solver on the remaining shared demolition allowance; prior
+// unresolved owners are ranking hints only, never retirement authority.
+export async function qualifyP7GrandDestructiveMovement(id,shared,{destruction=false,unresolved=[]}={}){
+ if(destruction!==true||typeof id!=='string'||!id.startsWith('p7:fresh:')||!shared?.snapshot)throw Error('Explicit fresh Grand demolition and shared budget required.');
+ const s=shared.snapshot();
+ if(s.work+s.remainingWork>LARE_DEMOLITION_LIMITS.work||s.expansions+s.remainingExpansions>LARE_DEMOLITION_LIMITS.stateExpansions)throw Error('Grand P4 demolition arm exceeds existing ceiling.');
+ if(!Array.isArray(unresolved)||unresolved.some(x=>typeof x!=='string'))throw Error('Invalid Grand owner hints.');
+ return runRetirement(id,true,undefined,null,1,16,false,shared,unresolved);
+}
+async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,restore=false,shared=null,priorUnresolved=[]){
  const lock=p7TournamentLock(id);
  if(lock.permissions.alternativeFrontage)throw Error('Strict retirement only.');
  if(allowed!==true)return {id,status:'refused',stage:'permission',reason:'explicit-destruction-required',authority:'none',landVerified:false,delta:null,ledger:null,attempts:[]};
  const experimental=multiplier!==1;
  const rootCeiling={work:32000000*multiplier,stateExpansions:131072*multiplier};
- const root=experimental?createLareBudget(rootCeiling,{ceiling:rootCeiling}):createSpatialDestructionBudget(limits),attempts=[];
+ const root=shared??(experimental?createLareBudget(rootCeiling,{ceiling:rootCeiling}):createSpatialDestructionBudget(limits)),attempts=[];
  let stage='preservation',preservation=null,road=null,eligible=null,restoration=null;
- const finish=(reason,verified=null)=>({id,control,status:verified?.status??'refused',stage,reason,authority:'none',landVerified:!!verified,
+ const finish=(reason,verified=null)=>({id,...(shared?{source:lock.source}:{}),control,status:verified?.status??'refused',stage,reason,authority:'none',landVerified:!!verified,
   delta:verified?.delta??null,ledger:verified?.ledger??null,counts:verified?.counts??null,preservation,road,eligible,attempts,...(restore?{restoration}:{}),stats:root.snapshot()});
  const child=(work=8000000,states=32768,retirement=false)=>{
   const r=root.snapshot();
@@ -501,7 +511,9 @@ async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,res
  };
  try{
   let unresolved=[];
-  if(!control){
+  if(shared){
+   unresolved=[...new Set(priorUnresolved)];root.spend(Math.max(1,unresolved.length));
+  }else if(!control){
    const prior=await negotiate(id,undefined,true,true,child());
    const {delta,...summary}=prior;preservation=summary;
    if(prior.status==='verified-detached-road-movement'){

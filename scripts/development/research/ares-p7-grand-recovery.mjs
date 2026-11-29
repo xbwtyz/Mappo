@@ -5,7 +5,7 @@ import {materializeFreshBoundaryCase,freshStageBudget} from './ares-p7-fresh-bou
 import {measureNewLands} from './ares-p7-border-broadening-new-lands.mjs';
 import {discoverSpatialRoadScope} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {searchSpatialUnifiedRoadGroup,verifySpatialUnifiedRoadWitness} from '../../../src/core/spatial-recovery-coordinator.js';
-import {qualifyP7GrandFixedMovement,qualifyP7GrandCoordinatedMovement} from './ares-p7-fresh-p4-composition.mjs';
+import {qualifyP7GrandFixedMovement,qualifyP7GrandCoordinatedMovement,qualifyP7GrandDestructiveMovement} from './ares-p7-fresh-p4-composition.mjs';
 import {qualifyP6RoadMovement} from './ares-p6-road-qualification.mjs';
 import {createSpatialOperation} from '../../../src/core/spatial-recovery-contract.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LARE_DEMOLITION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
@@ -13,13 +13,14 @@ import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
-export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,parent=null}={}){
+export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,parent=null}={}){
+ if(p4Demolition===true&&!sreDemolition)throw Error('P4 demolition requires cumulative SRE demolition arm.');
  if(sreDemolition===true&&(!schema11Tournament||!adaptiveFixed||!coordinatedP5))throw Error('SRE demolition requires cumulative Grand tournament.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',landVerified:false,delta:null};
  const {project,source,context,group}=materializeFreshBoundaryCase(id);
  const root=freshStageBudget(limits,parent);
- let strict=null,sre=null,adaptive=null,topology=null,destructive=null,boundary=null,verified=null;
- const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),boundary,stats:root.snapshot()});};
+ let strict=null,sre=null,adaptive=null,topology=null,destructive=null,p4Destructive=null,adaptiveHints=[],boundary=null,verified=null;
+ const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,stats:root.snapshot()});};
  if(!context)return finish('refused','selection-unavailable');
  try{
   const op=context.operation,rem=root.snapshot();
@@ -66,6 +67,7 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
     const b=createLareBudget({work:Math.min(remaining.remainingWork,LARE_PRESERVATION_LIMITS.work),stateExpansions:Math.min(remaining.remainingExpansions,LARE_PRESERVATION_LIMITS.stateExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
     const a=await qualifyP7GrandFixedMovement(id,b);
     if(a.source!==source||a.authority!=='none')throw Error('Grand adaptive source mismatch');
+    adaptiveHints=a.attempts.flatMap(x=>x.landProfile?.unresolved??[]);
     adaptive={status:a.status,stage:a.stage,reason:a.reason,counts:a.counts??null,roadSearch:a.roadSearch?{status:a.roadSearch.status,termination:a.roadSearch.termination,attempts:a.roadSearch.attempts}:null,attempts:a.attempts.map(x=>({stage:x.stage,reason:x.reason,status:x.status,audit:x.audit??null,assembly:x.assembly??null})),stats:b.snapshot()};
     if(a.status==='verified-detached-road-movement'){
      if(!a.landVerified||!a.delta||a.delta.added.length||a.delta.retired.length)throw Error('Grand adaptive witness mismatch');
@@ -130,6 +132,27 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;destructive.reason='budget-exhausted:'+e.resource;}
     finally{destructive.stats=b.snapshot();}
     if(verified)return finish('verified-detached-road-movement',null);
+   }
+  }
+  if(p4Demolition){
+   const remaining=root.snapshot(),used=destructive?.stats;
+   // SRE and P4 demolition share the existing demolition ceiling as
+   // well as the cumulative root. A failed SRE admission uses very little.
+   const work=Math.min(remaining.remainingWork,LARE_DEMOLITION_LIMITS.work-(used?.work??0));
+   const stateExpansions=Math.min(remaining.remainingExpansions,LARE_DEMOLITION_LIMITS.stateExpansions-(used?.expansions??0));
+   if(work>0&&stateExpansions>0){
+    const b=createLareBudget({work,stateExpansions},{parent:root,ceiling:LARE_DEMOLITION_LIMITS});
+    const a=await qualifyP7GrandDestructiveMovement(id,b,{destruction:true,unresolved:adaptiveHints});
+    if(a.source!==source||a.authority!=='none')throw Error('Grand P4 demolition source mismatch');
+    p4Destructive={status:a.status,stage:a.stage,reason:a.reason,road:a.road,eligible:a.eligible,attempts:a.attempts.map(x=>({tier:x.tier,reason:x.reason,stats:x.stats,allocation:x.allocation})),retired:null,stats:b.snapshot()};
+    if(a.landVerified){
+     if(a.status!=='verified-detached-retirement'||!a.delta||!a.ledger||a.delta.added.length||!a.delta.retired.length||a.delta.retired.some(r=>!['properties','plots','buildings'].includes(r.collection)))throw Error('Unexpected Grand P4 demolition witness');
+     const retired={properties:0,plots:0,buildings:0};
+     for(const r of a.delta.retired)retired[r.collection]++;
+     p4Destructive.retired=retired;
+     verified=a;return finish('verified-detached-road-movement',null);
+    }
+    if(a.status!=='refused'||a.delta!==null||a.ledger!==null)throw Error('Grand unverified P4 demolition result escaped');
    }
   }
   // Do not start a boundary stage with a depleted cumulative budget.
