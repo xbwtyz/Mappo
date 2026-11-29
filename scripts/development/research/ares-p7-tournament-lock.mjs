@@ -1,5 +1,6 @@
 // Fixed P6 tournament recipes, not an arbitrary city or serialized authority.
 import {readFileSync} from 'node:fs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase} from './ares-p7-fresh-boundary-input.mjs';
 import {createHash} from 'node:crypto';
 import {createProject} from '../../../src/core/city-model.js';
 import {buildRoadGraph} from '../../../src/core/road-graph.js';
@@ -49,7 +50,26 @@ function smallLock(){
  const project=createProject(smallRecipe);validateStoredProject(project);
  return riFreeze({id:P7_SMALL_CONTROL,source:createHash('sha256').update(aresReplayJson(project),'utf8').digest('hex'),limits:G_MANIFEST.search.root,slot:{offset:{x:.05,y:0}},selectedRoadIds:['RD-0113','RD-0114'],recipe:smallRecipe,permissions:{alternativeFrontage:false},smallControl:true});
 }
+// Lock only source identity, never a previous candidate or solution.
+const grandJobs=[141268501142,141268501144,141268501148,141268501150,141268501152,141268501160,141268501164,141268501172,141268501182,141268501184,141268501192,141268501197,141268501208,141268501209,141268501215,141268501221];
+let grandRows=null;
+function freshGrandLock(id,input){
+ if(!grandRows){
+  const index=new Map();
+  for(const jobId of grandJobs){
+   const a=read('docs/research/evidence/p7-grand-schema11-46238075885-'+jobId+'.json');
+   if(a.source!=='e060a08c0b691a3ea147944c4b2fecb5607a9a22'||a.runId!==46238075885||a.jobId!==jobId||a.attempt!==1||a.completenessJob!==141268821582)throw Error('Grand archive identity mismatch.');
+   for(const r of a.records){if(index.has(r.id))throw Error('Duplicate Grand recipe.');index.set(r.id,r);}
+  }
+  if(index.size!==100)throw Error('Incomplete Grand cohort.');
+  grandRows=index;
+ }
+ const row=grandRows.get(id),op=input.context?.operation;
+ if(!row||!op||row.source!==input.source||row.group!==input.group||!equal(row.offset,op.geometry.offset)||op.permissions.alternativeFrontage||op.permissions.destruction||op.permissions.regeneration||op.permissions.uniformScaling)throw Error('Grand input identity mismatch.');
+ return riFreeze({id,source:input.source,limits:G_MANIFEST.search.root,slot:{offset:row.offset},selectedRoadIds:op.editedRefs.map(r=>r.id),group:row.group,permissions:{alternativeFrontage:false}});
+}
 export function p7TournamentLock(id){
+ if(isFreshBoundaryId(id))return freshGrandLock(id,materializeFreshBoundaryCase(id));
  if(id===P7_SMALL_CONTROL)return smallLock();
  if(P7_ADJUSTED_CONTROLS.includes(id))return controlLock(id);
  if(typeof id!=='string'||!/^p7:(strict|frontage):p6-(radial|organic|linear|planned)-\d{2}$/.test(id))throw Error('Frozen P7 recipe ID required.');
@@ -58,6 +78,10 @@ export function p7TournamentLock(id){
  return riFreeze({id,source:row.source,limits:G_MANIFEST.search.root,slot:{city:key,offset:recipe.offset},selectedRoadIds:row.selectedRoadIds,recipe:recipe.options,preferredGroup:recipe.preferredGroup,group:row.group,permissions:{alternativeFrontage:arm==='frontage'}});
 }
 export function materializeP7TournamentCase(id){
+ if(isFreshBoundaryId(id)){
+  const input=materializeFreshBoundaryCase(id),lock=freshGrandLock(id,input);
+  return {project:input.project,context:input.context,limits:lock.limits};
+ }
  const lock=p7TournamentLock(id);
  if(APP_VERSION!==manifest.appVersion||PROJECT_SCHEMA_VERSION!==manifest.schemaVersion)throw Error('P7 source version changed.');
  const project=createProject(lock.recipe);validateStoredProject(project);

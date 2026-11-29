@@ -67,6 +67,14 @@ export async function qualifyP7TargetedMovement(id,limits){
 export async function qualifyP7ScheduledMovement(id,limits){
  return negotiate(id,limits,true,true);
 }
+// Grand rematch uses the existing scheduled, targeted P4/P6 composition.
+// No new movement limits, supplied road witnesses, or destructive authority.
+export async function qualifyP7GrandFixedMovement(id,shared){
+ if(typeof id!=='string'||!id.startsWith('p7:fresh:')||!shared?.snapshot)throw Error('Fresh Grand recipe and shared budget required.');
+ const s=shared.snapshot();
+ if(s.work+s.remainingWork>LARE_PRESERVATION_LIMITS.work||s.expansions+s.remainingExpansions>LARE_PRESERVATION_LIMITS.stateExpansions)throw Error('Grand fixed arm exceeds preservation budget.');
+ return negotiate(id,undefined,true,true,shared);
+}
 async function negotiate(id,limits,targeted,scheduled=false,shared=null){
  const lock=p7TournamentLock(id),root=shared??createSpatialPreservationBudget(limits);
  if(lock.permissions.alternativeFrontage)throw Error('Strict negotiation requires strict frontage.');
