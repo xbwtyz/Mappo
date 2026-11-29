@@ -13,6 +13,7 @@ import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {fixedOutlineSegment} from './ares-p7-boundary-fixed.mjs';
 import {equalP6BlockRecord as equal} from './ares-p6-block-record-plan.mjs';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
+import {verifyGeneratedBlockMetadata} from './ares-p7-structural-blocks.mjs';
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
 const collections=['nodes','roads','blocks','properties','plots','buildings','districts','openSpaces'];
 const refuse=reason=>({status:'structural-verification-refused',reason,authority:'none',landVerified:false,certificate:null});
@@ -55,6 +56,8 @@ export function verifyP7StoredStructuralProject(project,b){
 export function verifyP7StructuralCity(project,operation,transport,blocks,land,assembly,plans,b){
  if(assembly?.status!=='structural-city-assembled'||!assembly.candidate||transport?.status!=='structural-transport-prepared'||blocks?.status!=='blocks-reconstructed'||land?.status!=='land-reassigned')return refuse('incomplete-structural-assembly');
  const candidate=assembly.candidate,old=project.city,next=candidate.city;
+ const redistrict=blocks.generatedRedistricting===true;
+ if(redistrict&&!verifyGeneratedBlockMetadata(project,next,b))return refuse('independent-generated-classification-mismatch');
  if(project.schemaVersion!==11||operation.projectId!==(project.id??old.id)||operation.family!=='road'||operation.operation!=='translate-road-group'||operation.permissions?.uniformScaling||operation.permissions?.regeneration||operation.permissions?.alternativeFrontage)return refuse('structural-intent');
  if(!equal(without(project,['city','identityAllocation']),without(candidate,['city','identityAllocation']),b)||!equal(without(old,[...collections,'survey']),without(next,[...collections,'survey']),b)||!equal(without(old.survey,['boundary']),without(next.survey,['boundary']),b))return refuse('protected-context-change');
  for(const [k,v] of Object.entries({nodes:transport.nodes,roads:transport.roads,survey:transport.survey,blocks:blocks.blocks,properties:land.properties,plots:land.plots,buildings:land.buildings})){
@@ -115,7 +118,8 @@ export function verifyP7StructuralCity(project,operation,transport,blocks,land,a
    if(policy.mode!=='adaptive'||policy.provenance!=='generated'||dependent||own.some(r=>after.get('plots').has(r.id))||members.some(r=>after.get('buildings').has(r.id)||classifyLareBuilding(r,policy,false).mode!=='rigid'))return refuse('protected-land-retirement');
    continue;
   }
-  if(!equal(without(p,['blockId','boundary','frontage','area','frame','local','roadProvenance']),without(q,['blockId','boundary','frontage','area','frame','local','roadProvenance']),b))return refuse('property-metadata-change');
+  const allowedProperty=['blockId','boundary','frontage','area','frame','local','roadProvenance',...(redistrict?['districtId']:[])];
+  if(!equal(without(p,allowedProperty),without(q,allowedProperty),b))return refuse('property-metadata-change');
   const qs=q.plotIds.map(id=>after.get('plots').get(id));if(qs.some(r=>!r))return refuse('missing-surviving-plot');
   const changed=!equal(p,q,b)||own.some((r,i)=>!equal(r,qs[i],b));
   if(changed&&(policy.mode!=='adaptive'||policy.provenance!=='generated'||dependent||classifyRoadProvenance(q,qs)!=='generated'))return refuse('protected-property-change');
@@ -125,6 +129,7 @@ export function verifyP7StructuralCity(project,operation,transport,blocks,land,a
   for(const h of members){
    b.spend();const n=after.get('buildings').get(h.id);
    if(!n||n.blockId!==q.blockId)return refuse('missing-surviving-building');
+   if(redistrict&&(q.districtId!==after.get('blocks').get(q.blockId)?.districtId||n.districtId!==q.districtId))return refuse('generated-district-membership-mismatch');
    if(!equal(h,n,b)&&(classifyLareBuilding(h,policy,dependent).mode!=='rigid'||classifyRoadProvenance(n)!=='generated'||!verifyLareRigidGeometry(h,{...n,blockId:h.blockId},b)))return refuse('protected-or-nonrigid-building-change');
   }
  }

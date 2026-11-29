@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {createIdentityAllocationState} from '../src/core/identity-allocation.js';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {stampRoadGenerated} from '../src/core/road-provenance.js';
-import {reconstructP7Blocks,reassignP7Land} from '../scripts/development/research/ares-p7-structural-blocks.mjs';
+import {reconstructP7Blocks,reassignP7Land,resolveGeneratedBlockMetadata} from '../scripts/development/research/ares-p7-structural-blocks.mjs';
 import {measureNewLands} from '../scripts/development/research/ares-p7-border-broadening-new-lands.mjs';
+import {materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
 const budget=()=>createLareBudget({work:4000000,stateExpansions:16384});
 function fixture(){
  const nodes=['a','b','c','d'].map(id=>({id})),roads=[['a','b'],['b','c'],['c','d'],['d','a']].map(([a,b],i)=>({id:'r'+i,a,b}));
@@ -42,4 +43,29 @@ test('Fresh physical replay invokes block reconstruction and land handoff',{time
  const trials=r.trials.filter(t=>t.structuralBlocks);
  assert.ok(trials.length>0);for(const t of trials){assert.ok(['blocks-reconstructed','structural-refused'].includes(t.structuralBlocks.status));assert.equal(t.structuralBlocks.authority,'none');assert.equal(t.structuralBlocks.landVerified,false);}
  assert.equal(r.delta,null);
+});
+
+test('Generated classifications use accumulated predecessor area and deterministic adjacent expansion',()=>{
+ const f=fixture(),city=f.project.city;
+ city.blocks[0].districtId='d1';city.blocks[0].usage='residential';
+ city.blocks[1].districtId='d2';city.blocks[1].usage='commercial';
+ const rows=[{key:'merge',vertices:['a','b','c','d'],predecessors:[{id:'left',overlap:20},{id:'right',overlap:80}]},{key:'new',vertices:['b','a','e'],predecessors:[]}];
+ const r=resolveGeneratedBlockMetadata(rows,city,budget());
+ assert.equal(r.get('merge').districtId,'d2');assert.equal(r.get('merge').usage,'commercial');assert.deepEqual(r.get('new'),r.get('merge'));
+ assert.deepEqual(resolveGeneratedBlockMetadata([...rows].reverse(),city,budget()).get('merge'),r.get('merge'));
+ assert.equal(resolveGeneratedBlockMetadata([...rows,{key:'isolated',vertices:['x','y','z'],predecessors:[]}],city,budget()),null);
+ assert.equal(reconstructP7Blocks(f.project,f.transport,f.extraction,f.ancestry,budget(),{generatedRedistricting:true}).reason,'unverified-generated-classification');
+});
+test('Only exact untouched fresh tournament objects can authorize redistricting',()=>{
+ const {project}=materializeFreshBoundaryCase('p7:fresh:p6-linear-01');
+ assert.equal(isFreshGeneratedClassification(project,budget()),true);
+ assert.equal(isFreshGeneratedClassification(structuredClone(project),budget()),false);
+ project.city.blocks[0].usage='custom-test';assert.equal(isFreshGeneratedClassification(project,budget()),false);
+});
+test('Fresh structural rematch attempts classification under unchanged shared ceilings',{timeout:240000},async()=>{
+ const r=await measureNewLands('p7:fresh:p6-linear-01',{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,schema11Screen:true,physicalDemolitionBridge:true,structuralTransport:true,structuralBlocks:true,structuralAssembly:true,structuralVerification:true,generatedRedistricting:true});
+ const trials=r.trials.filter(t=>t.structuralBlocks);
+ assert.ok(trials.length);assert.ok(trials.some(t=>t.structuralBlocks.status==='blocks-reconstructed'&&t.structuralBlocks.generatedRedistricting===true));
+ for(const t of trials){assert.ok(t.stats.work<=4000000&&t.stats.expansions<=16384);assert.notEqual(t.structuralBlocks.reason,'ambiguous-block-metadata');}
+ assert.equal(r.delta,null);assert.equal(r.authority,'none');
 });

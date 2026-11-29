@@ -143,7 +143,7 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
@@ -151,6 +151,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
  if(physicalDemolitionBridge===true&&(!fresh||!schema11Screen||!dependentDemolition||!adaptationDemolition||!wholeLand||!combinedFrontage))throw Error('Physical demolition bridge requires cumulative fresh Schema 11 land recovery');
+ if(generatedRedistricting===true&&(!fresh||!structuralVerification))throw Error('Generated redistricting requires fresh complete structural verification');
  if(structuralVerification===true&&structuralAssembly!==true)throw Error('Structural verification requires complete assembly');
  if(structuralAssembly===true&&structuralBlocks!==true)throw Error('Structural assembly requires block reconstruction');
  if(structuralBlocks===true&&structuralTransport!==true)throw Error('Structural blocks require structural transport');
@@ -283,7 +284,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      if(real&&structuralTransport===true){
       t.structuralTransport=prepareP7StructuralTransport(project,context.operation,physical,{physicalFingerprint:archive.fingerprint,outline:archive.outline,retiredRoads:archive.actualRemoved,retiredNodes:[...retired],reclassified:[...reclass]},b);
      }
-     if(real&&structuralBlocks===true)t.structuralBlocks=reconstructP7Blocks(project,t.structuralTransport,extraction,ancestry,b);
+     if(real&&structuralBlocks===true)t.structuralBlocks=reconstructP7Blocks(project,t.structuralTransport,extraction,ancestry,b,{generatedRedistricting});
      // In the scored opt-in path, do not spend land work on a refused storage
      // structure. This remains a refusal, not permission to demolish owners.
      if(real&&structuralVerification===true&&t.structuralBlocks.status!=='blocks-reconstructed'){t.reason=t.structuralBlocks.reason;continue;}
@@ -321,7 +322,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
         }else t.adaptationRetry.status=reduction.plan.status;
        }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.adaptationRetry.status='budget-refused';t.adaptationRetry.reason=e.resource;}
       }
-      if(real&&structuralBlocks===true){const complete=t.combinedFrontage?.completeCandidate;t.structuralLand=reassignP7Land(t.structuralBlocks,complete?.detachedLand,complete,b);
+      if(real&&structuralBlocks===true){const complete=t.combinedFrontage?.completeCandidate;t.structuralLand=reassignP7Land(t.structuralBlocks,complete?.detachedLand,complete,b,project);
        if(structuralAssembly===true)t.structuralAssembly=assembleP7StructuralCity(project,t.structuralTransport,t.structuralBlocks,t.structuralLand,acceptedRetirements,b);
        if(structuralVerification===true){
         t.structuralVerification=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,t.structuralLand,t.structuralAssembly,acceptedRetirements,b);
