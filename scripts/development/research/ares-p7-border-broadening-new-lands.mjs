@@ -9,6 +9,7 @@ import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../..
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
+import {observeUrbanRenewal} from './ares-p7-border-broadening-urban-renewal.mjs';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
 const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
@@ -127,7 +128,7 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false}={}){
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
@@ -197,6 +198,7 @@ export async function measureNewLands(id,{research=false}={}){
      const growth=area(archive.outline)-area(city.survey.boundary);
      if(!closeArea(ancestry.newArea,growth)){t.reason='new-land-area-mismatch';continue;}
      t.status='arrangement-and-lineage-only';t.reason=null;t.newArea=growth;t.outline=archive.outline;
+     if(urbanRenewal===true)t.urbanRenewal=observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b);
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.reason='budget-exhausted:'+e.resource;}
     finally{t.stats=b.snapshot();}
    }
