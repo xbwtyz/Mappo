@@ -4,11 +4,15 @@ import {createHash} from 'node:crypto';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {verifyIdentityAdditions} from '../../../src/core/identity-verification.js';
 import {classifyRoad,iterateRoadGraph} from '../../../src/core/road-graph.js';
+import {terminalRoadIds} from '../../../src/core/road-terminal-corridors.js';
+import {terminalFrontageGeometry,segmentInFace} from './ares-p7-border-broadening-terminal-frontage.mjs';
+import {urbanPhysicalEdges,urbanParcelClear,urbanRouteClear} from './ares-p7-border-broadening-urban-renewal.mjs';
+import {observeP6SameFrontageAccess} from './ares-p6-same-frontage-access.mjs';
 import {iterateRoadFaces} from '../../../src/core/road-faces.js';
 import {classifyLareProperty,classifyLareBuilding} from '../../../src/core/reconciliation-policy.js';
 import {verifyLareRigidGeometry} from '../../../src/core/reconciliation-buildings.js';
 import {classifyRoadProvenance} from '../../../src/core/road-provenance.js';
-import {iterateJsonTreeValidation,iterateStoredProjectValidation} from '../../../src/data/project-validation.js';
+import {iterateJsonTreeValidation,iterateStoredProjectValidation,retainedTerminalFrontageMatches} from '../../../src/data/project-validation.js';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {fixedOutlineSegment} from './ares-p7-boundary-fixed.mjs';
 import {equalP6BlockRecord as equal} from './ares-p6-block-record-plan.mjs';
@@ -32,13 +36,59 @@ function graph(city,b){
 function cycle(ids,b){b.spend(Math.max(1,ids.length));if(ids.length<3||new Set(ids).size!==ids.length)return null;let i=0;for(let j=1;j<ids.length;j++)if(ids[j]<ids[i])i=j;return JSON.stringify([...ids.slice(i),...ids.slice(0,i)]);}
 // The existing full storage validator and independent face census run on the
 // actual detached project, never an unverified partial city or virtual graph.
-export function verifyP7StoredStructuralProject(project,b){
+// Recompute frontage and access from the actual final stored geometry, and
+// compare each retained owner to its original identity. No proposed repairs
+// are accepted here; the actual route must already be valid.
+export function verifyP7RetainedTerminalFrontage(source,candidate,b){
+ const city=candidate.city,old=source.city;
+ b.spend(Math.max(1,8*(city.roads.length+city.nodes.length)));
+ const terminals=terminalRoadIds(city.roads);
+ if(!terminals.size)return true;
+ const {nodes,roads,edges}=urbanPhysicalEdges(city,new Set(),b);
+ const oldRoads=index(old.roads,b),oldProps=index(old.properties,b),oldPlots=index(old.plots,b),oldBuildings=index(old.buildings,b);
+ const plots=index(city.plots,b),buildings=index(city.buildings,b);
+ const faces=[],owners=new Map(),rows=[],selected=[];
+ for(const block of city.blocks){
+  b.spend(Math.max(1,block.vertices.length));
+  faces.push({kind:'block',key:block.id,polygon:block.vertices.map(id=>nodes.get(id)),roadIds:[]});
+ }
+ const byFace=new Map(faces.map(f=>[f.key,f]));
+ for(const p of city.properties){
+  b.spend();if(!terminals.has(p.frontageRoadId))continue;
+  const road=roads.get(p.frontageRoadId),prior=oldProps.get(p.id),face=byFace.get(p.blockId);
+  if(!face||!retainedTerminalFrontageMatches(p,prior,road,oldRoads.get(road?.id))||
+     !terminalFrontageGeometry(p,road,nodes.get(road.a),nodes.get(road.b),face,b).valid||
+     !urbanParcelClear(p.boundary,edges,b))return false;
+  for(const [ids,current,original] of [[p.plotIds,plots,oldPlots],[p.buildingIds,buildings,oldBuildings]])for(const id of ids){
+   b.spend();const q=current.get(id),r=original.get(id);
+   if(!q||!r||q.propertyId!==p.id||r.propertyId!==p.id||q.frontageRoadId!==p.frontageRoadId||
+      !retainedTerminalFrontageMatches(q,r,road,oldRoads.get(road.id)))return false;
+  }
+  owners.set(p.id,{key:face.key,roadId:road.id});
+  rows.push({id:p.id,options:[{key:face.key,boundary:p.boundary,frontageRoadId:road.id,authority:'none'}]});
+  selected.push({id:p.id,key:face.key,index:0});
+ }
+ if(!selected.length)return true;
+ const access=observeP6SameFrontageAccess(city,{valid:true,faces,graph:{nodesById:nodes,roadsById:roads}},
+  {status:'parcel-reshape-observed',authority:'none',rows},{status:'cooperative-parcels-observed',authority:'none',selected,unresolved:[]},b,{terminalOwners:owners});
+ if(access.status!=='same-frontage-access-observed')return false;
+ const actualProps=index(city.properties,b);const expected=selected.reduce((n,s)=>{b.spend();return n+actualProps.get(s.id).buildingIds.length;},0);
+ if(access.rows.length!==expected)return false;
+ for(const r of access.rows){
+  b.spend();const q=buildings.get(r.id),f=byFace.get(owners.get(r.propertyId)?.key);
+  if(!q||!f||r.classification!=='retained'||!equal(r.route?.accessPath,q.accessPath,b)||!urbanRouteClear(r.route,edges,b)||
+    !q.accessPath.every((p,i,path)=>i===0||segmentInFace(path[i-1],p,f.polygon,b)))return false;
+ }
+ return true;
+}
+export function verifyP7StoredStructuralProject(project,b,{retainedTerminalSource=null}={}){
  try{
   const text=aresReplayJson(project,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(text)/64)));
   const detached=JSON.parse(text);
   for(const _ of iterateJsonTreeValidation(detached))b.spend(256);
   b.spend();
-  run(iterateStoredProjectValidation(detached),b);
+  if(retainedTerminalSource&&!verifyP7RetainedTerminalFrontage(retainedTerminalSource,detached,b))return refuse('retained-terminal-frontage-proof');
+  run(iterateStoredProjectValidation(detached,{retainedTerminalSource}),b);
   const g=graph(detached.city,b);
   if(!g.valid||g.components.length!==1)return refuse('stored-road-graph');
   const f=run(iterateRoadFaces(g,detached.city),b);
@@ -60,7 +110,7 @@ export function verifyP7StoredStructuralProject(project,b){
 export function verifyP7ReassignedRigidGeometry(before,after,b,{redistrict=false}={}){
  return verifyLareRigidGeometry(before,{...after,blockId:before.blockId,...(redistrict?{districtId:before.districtId}:{})},b);
 }
-export function verifyP7StructuralCity(project,operation,transport,blocks,land,assembly,plans,b){
+export function verifyP7StructuralCity(project,operation,transport,blocks,land,assembly,plans,b,{retainedTerminalFrontage=false}={}){
  if(assembly?.status!=='structural-city-assembled'||!assembly.candidate||transport?.status!=='structural-transport-prepared'||blocks?.status!=='blocks-reconstructed'||land?.status!=='land-reassigned')return refuse('incomplete-structural-assembly');
  const candidate=assembly.candidate,old=project.city,next=candidate.city;
  const redistrict=blocks.generatedRedistricting===true;
@@ -141,7 +191,7 @@ export function verifyP7StructuralCity(project,operation,transport,blocks,land,a
   }
  }
  for(const [id,d] of before.get('districts'))if(!after.get('districts').has(id)||!equal(without(d,['blockIds']),without(after.get('districts').get(id),['blockIds']),b))return refuse('district-metadata-change');
- const checked=verifyP7StoredStructuralProject(candidate,b);
+ const checked=verifyP7StoredStructuralProject(candidate,b,{retainedTerminalSource:retainedTerminalFrontage?project:null});
  if(checked.status!=='stored-structural-project-verified')return checked;
  return riFreeze({status:'verified-detached-structural-city',authority:'none',landVerified:true,certificate:{version:1,kind:'detached-structural-project',sourceFingerprint:hash(project,b),operationFingerprint:hash(operation,b),candidateFingerprint:checked.fingerprint,modified,retired,added},counts:{modified:modified.length,retired:retired.length,added:added.length}});
 }

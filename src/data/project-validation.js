@@ -271,7 +271,15 @@ function* iterateStoredRoadGraph(city, boundary, nodes, spend) {
   return edges;
 }
 
-export function* iterateStoredProjectValidation(project) {
+// A detached recovery may prove that existing frontage survived a road
+// becoming terminal. Ordinary persistence never supplies this source.
+// No new owner, street identity, or new frontage is admitted.
+export function retainedTerminalFrontageMatches(record,original,road,originalRoad) {
+ return !!original&&!!road&&!!originalRoad&&record.id===original.id&&
+  record.frontageRoadId===original.frontageRoadId&&record.frontageRoadId===road.id&&
+  originalRoad.id===road.id&&originalRoad.a===road.a&&originalRoad.b===road.b&&originalRoad.kind===road.kind;
+}
+export function* iterateStoredProjectValidation(project,{retainedTerminalSource=null}={}) {
   const spend = createValidationBudget();
   requireRecord(project, 'Project');
   if (project.schemaVersion !== PROJECT_SCHEMA_VERSION) throw new Error('Unsupported project schema. Open this file in a newer Mappo build.');
@@ -334,6 +342,12 @@ export function* iterateStoredProjectValidation(project) {
   validateLayout(city, boundary);
   const terminal = terminalCorridors(city);
   const terminalIds = new Set(terminal.map(row => row.id));
+  const original = retainedTerminalSource?.city;
+  const originalMaps = original && terminalIds.size ? Object.fromEntries(
+    ['roads','properties','plots','buildings'].map(c=>[c,indexedRecords(original[c], 'Retained terminal source '+c)])) : null;
+  const retained = (record,collection) => originalMaps &&
+    retainedTerminalFrontageMatches(record,originalMaps[collection].get(record.id),
+      maps.roads.get(record.frontageRoadId),originalMaps.roads.get(record.frontageRoadId));
   for (const corridor of terminal) {
     const road = corridor.road;
     if (road.boundary || road.plaza || road.bank || road.waterBoundary ||
@@ -353,7 +367,7 @@ export function* iterateStoredProjectValidation(project) {
     yield { stage: 'project-parcel-validation', id: property.id };
     reference(maps.blocks, property.blockId, 'Property block');
     reference(maps.roads, property.frontageRoadId, 'Property frontage');
-    if (terminalIds.has(property.frontageRoadId))
+    if (terminalIds.has(property.frontageRoadId) && !retained(property,'properties'))
       throw new Error('A terminal corridor cannot grant new property frontage.');
     const terminalCollision = polygonIntrudesTerminalCorridor(property.boundary, terminal);
     if (terminalCollision)
@@ -418,6 +432,10 @@ export function* iterateStoredProjectValidation(project) {
     let plotArea = 0;
     for (const plot of ownPlots) {
       if (usedPlots.has(plot.id) || plot.propertyId !== property.id || plot.blockId !== property.blockId) throw new Error('Plot ownership is inconsistent.');
+      if (terminalIds.has(property.frontageRoadId) &&
+          (plot.frontageRoadId!==property.frontageRoadId||!retained(plot,'plots')||
+           originalMaps.plots.get(plot.id).propertyId!==property.id))
+        throw new Error('A terminal corridor cannot grant new plot frontage.');
       usedPlots.add(plot.id);
       validatePolygon(plot.boundary, 'Plot boundary', spend);
       for (let i = 0; i < plot.boundary.length; i++) {
@@ -453,7 +471,9 @@ export function* iterateStoredProjectValidation(project) {
       requireText(building.shape, 'Building shape');
       if (!Number.isFinite(building.orientation) || !Number.isInteger(building.roofTone) || building.roofTone < 0 || building.roofTone > 255) throw new Error('Building rendering data is invalid.');
       reference(maps.roads, building.frontageRoadId, 'Building frontage');
-      if (terminalIds.has(building.frontageRoadId))
+      if ((terminalIds.has(building.frontageRoadId)||terminalIds.has(property.frontageRoadId)) &&
+          (building.frontageRoadId!==property.frontageRoadId||!retained(building,'buildings')||
+           originalMaps.buildings.get(building.id).propertyId!==property.id))
         throw new Error('A terminal corridor cannot grant new building frontage.');
       const buildingPlots=references(building.plotIds,maps.plots,'Building plots');
       if (buildingPlots.some(p=>p.propertyId!==property.id))

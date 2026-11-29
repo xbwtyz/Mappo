@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createProject} from '../src/core/city-model.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../src/core/reconciliation-budget.js';
-import {verifyP7StoredStructuralProject,verifyP7StructuralCity,verifyP7ReassignedRigidGeometry} from '../scripts/development/research/ares-p7-structural-verification.mjs';
+import {verifyP7StoredStructuralProject,verifyP7StructuralCity,verifyP7ReassignedRigidGeometry,verifyP7RetainedTerminalFrontage} from '../scripts/development/research/ares-p7-structural-verification.mjs';
 import {measureNewLands,createP7BoundaryTrialBudget} from '../scripts/development/research/ares-p7-border-broadening-new-lands.mjs';
 const budget=()=>createLareBudget(LARE_PRESERVATION_LIMITS,{ceiling:LARE_PRESERVATION_LIMITS});
 test('Independent structural storage gate validates real Schema 11 city and refuses forged block geometry',()=>{
@@ -75,4 +75,26 @@ test('Approved district transport does not masquerade as a rigid geometry mutati
  assert.equal(verifyP7ReassignedRigidGeometry(h,moved,budget(),{redistrict:true}),false);
  const custom={...structuredClone(h),customName:'changed'};
  assert.equal(verifyP7ReassignedRigidGeometry(h,custom,budget(),{redistrict:true}),false);
+});
+
+test('Terminal exception requires the original exact owner and physical road identity',async()=>{
+ const {retainedTerminalFrontageMatches}=await import('../src/data/project-validation.js');
+ const road={id:'r',a:'a',b:'b',kind:'lane'},owner={id:'p',frontageRoadId:'r'};
+ assert.equal(retainedTerminalFrontageMatches(owner,{...owner},road,{...road}),true);
+ assert.equal(retainedTerminalFrontageMatches(owner,null,road,road),false);
+ assert.equal(retainedTerminalFrontageMatches(owner,{...owner,frontageRoadId:'other'},road,road),false);
+ assert.equal(retainedTerminalFrontageMatches(owner,{...owner,id:'new'},road,road),false);
+ assert.equal(retainedTerminalFrontageMatches(owner,owner,road,{...road,b:'changed'}),false);
+ assert.equal(retainedTerminalFrontageMatches(owner,owner,road,{...road,kind:'primary'}),false);
+});
+test('Terminal proof on actual geometry refuses new frontage, wrong road, or invalid route',()=>{
+ const source={city:{nodes:[{id:'a',x:50,y:0},{id:'b',x:50,y:70},{id:'c',x:0,y:0},{id:'d',x:100,y:0},{id:'e',x:100,y:100},{id:'f',x:0,y:100}],roads:[{id:'r',a:'a',b:'b',kind:'lane'},...['c:a','a:d','d:e','e:f','f:c'].map((s,i)=>{const [a,b]=s.split(':');return {id:'per'+i,a,b,kind:'lane',boundary:true};})],blocks:[{id:'block',vertices:['c','a','d','e','f']}],properties:[{id:'p',blockId:'block',frontageRoadId:'r',boundary:[{x:65,y:20},{x:65,y:40},{x:85,y:40},{x:85,y:20}].reverse(),plotIds:[],buildingIds:[]}],plots:[],buildings:[]}};
+ // Front edge aligned along the right side of the corridor, CCW interior.
+ source.city.properties[0].boundary=[{x:65,y:40},{x:65,y:20},{x:85,y:20},{x:85,y:40}];
+ const next=structuredClone(source);
+ assert.equal(verifyP7RetainedTerminalFrontage(source,next,budget()),true);
+ const other=structuredClone(source);other.city.properties[0].frontageRoadId='per1';
+ assert.equal(verifyP7RetainedTerminalFrontage(other,next,budget()),false);
+ next.city.properties[0].boundary[0].x=51;
+ assert.equal(verifyP7RetainedTerminalFrontage(source,next,budget()),false);
 });
