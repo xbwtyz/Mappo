@@ -1,0 +1,110 @@
+{
+  "source": "36c79bc628aedee4042b5046c835e102d9604bf8",
+  "run": 46313979464,
+  "durationSeconds": 300,
+  "jobs": 18,
+  "focusedShards": 16,
+  "tests": 343,
+  "files": 42,
+  "compactScores": 200,
+  "completeDetails": 199,
+  "missingDetail": {
+    "id": "p7:fresh:p6-planned-20",
+    "trialWork": 16000000,
+    "job": 141506570199,
+    "reason": "oversized line truncated",
+    "compactScoreRetained": true
+  },
+  "baseline": {
+    "source": "a8d2fc002c4e68becd44aae12521a23ab4cbafbb",
+    "work": [
+      3186705017,
+      3416953616
+    ],
+    "recoveries": [
+      14,
+      16
+    ],
+    "wholeLand16M": 284322165
+  },
+  "result": {
+    "recoveries": [
+      14,
+      16
+    ],
+    "new": 0,
+    "lost": 0,
+    "priorPreserved": 30,
+    "work": [
+      3172110405,
+      3385176547
+    ],
+    "netWorkSaved": 46371681,
+    "at8M": {
+      "schema": 49,
+      "road": 28,
+      "work": 2,
+      "root": 3,
+      "boundary": 4,
+      "wholeLand": 96259980,
+      "wholeMemo": {
+        "hits": 23758,
+        "misses": 36594,
+        "stored": 36582,
+        "grossWorkAvoided": 23257359
+      }
+    },
+    "at16M": {
+      "schema": 38,
+      "road": 28,
+      "work": 8,
+      "root": 6,
+      "boundary": 4,
+      "wholeLand": 251375313,
+      "wholeMemo": {
+        "hits": 74954,
+        "misses": 73964,
+        "stored": 73961,
+        "grossWorkAvoided": 73275526
+      }
+    },
+    "successfulStructuralVerificationWork": [
+      429985,
+      540626
+    ]
+  },
+  "diagnosis": {
+    "organic09": "prior arms; P4 blocked-owner 22M; no physical land profile",
+    "organic03": "41 adaptation groups after 34 face/frontage and 7 clearance failures",
+    "planned15": "47 initial groups; 7 adaptation groups; budget",
+    "linear09": "1 access group then 12 face/frontage/clearance groups",
+    "radial15": "5 access then 10 face/frontage/clearance groups",
+    "organic18": "3 access then 26 face/frontage/clearance groups",
+    "organic21": "2 access then 28 face/frontage/clearance groups",
+    "organic24": "prior adaptive 8M and P4 24.7M; clipped physical trials",
+    "radial24": "8 face/frontage/clearance groups",
+    "radial09": "1 access then 18 face/frontage/clearance groups",
+    "organic15": "3 access then 28 face/frontage/clearance groups",
+    "planned18": "all budget before boundary trials",
+    "planned20": "truncated detail; observed access, 33 face/frontage/clearance failures and 53 route-failure records in one round",
+    "linear14": "P4 21M; 1 access then 32 face/frontage groups"
+  },
+  "jobsWithEvidence": [
+    141506570121,
+    141506570129,
+    141506570139,
+    141506570141,
+    141506570150,
+    141506570163,
+    141506570165,
+    141506570167,
+    141506570170,
+    141506570174,
+    141506570180,
+    141506570183,
+    141506570188,
+    141506570199,
+    141506570207,
+    141506570335
+  ]
+}
