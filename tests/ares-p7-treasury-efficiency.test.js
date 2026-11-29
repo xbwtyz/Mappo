@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createLareBudget} from '../src/core/reconciliation-budget.js';
+import {createUrbanParcelClearanceMemo,urbanParcelClear} from '../scripts/development/research/ares-p7-border-broadening-urban-renewal.mjs';
+const budget=()=>createLareBudget();
+const edge=(y)=>({id:'r',a:{x:0,y},z:{x:20,y},margin:1,box:[0,y,20,y]});
+const ring=[{x:5,y:10},{x:10,y:10},{x:10,y:15},{x:5,y:15}];
+test('Exact repeated clearance reuses true and false outcomes and charges lookups',()=>{
+ const m=createUrbanParcelClearanceMemo(),b=budget(),edges=[edge(100),edge(200)];
+ const check=m.bind(edges,b),first=check(ring);
+ assert.equal(first,urbanParcelClear(ring,edges,b));
+ const before=b.snapshot().work;
+ assert.equal(check(ring.map(p=>({...p}))),first);
+ assert.ok(b.snapshot().work>before);
+ assert.deepEqual(m.snapshot(),{hits:1,misses:1,resets:0,entries:1});
+ const crossing=[edge(12)];
+ const next=m.bind(crossing,b);
+ assert.equal(next(ring),false);
+ assert.equal(next(ring.map(p=>({...p}))),false);
+ assert.throws(()=>check(ring),/Stale/);
+ assert.deepEqual(m.snapshot(),{hits:2,misses:2,resets:1,entries:1});
+});
+test('Identical physical geometry can be rebound on a fresh adaptation round; changed rings miss',()=>{
+ const m=createUrbanParcelClearanceMemo(),b=budget(),edges=[edge(100)];
+ assert.equal(m.bind(edges,b)(ring),true);
+ const check=m.bind(JSON.parse(JSON.stringify(edges)),b);
+ assert.equal(check(ring),true);
+ const different=ring.map(p=>({x:p.x,y:p.y+90}));
+ assert.equal(check(different),urbanParcelClear(different,edges,b));
+ assert.deepEqual(m.snapshot(),{hits:1,misses:2,resets:0,entries:2});
+});

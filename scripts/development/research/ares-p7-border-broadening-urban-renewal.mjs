@@ -44,6 +44,27 @@ export function urbanParcelClear(ring,edges,b){
  }
  return true;
 }
+// Exact proposal-only memo, scoped to one candidate trial. Every bind checks
+// the full physical edge inventory; changed geometry invalidates all entries.
+// Independent final verification never consumes this memo.
+export function createUrbanParcelClearanceMemo(){
+ let signature=null;const results=new Map();let hits=0,misses=0,resets=0;
+ return Object.freeze({
+  bind(edges,b){
+   const key=aresReplayJson(edges,b);
+   if(key!==signature){if(signature!==null)resets++;signature=key;results.clear();}
+   return ring=>{
+    const id=aresReplayJson(ring,b);b.spend();
+    if(key!==signature)throw Error('Stale physical clearance memo binding');
+    if(results.has(id)){hits++;return results.get(id);}
+    misses++;const clear=urbanParcelClear(ring,edges,b);
+    if(results.size<4096)results.set(id,clear);
+    return clear;
+   };
+  },
+  snapshot:()=>({hits,misses,resets,entries:results.size})
+ });
+}
 export function urbanRouteClear(route,edges,b){
  const road=edges.find(e=>{b.spend();return e.id===route?.frontageRoadId;});
  if(!road||!Array.isArray(route.accessPath)||route.accessPath.length<2)return false;
@@ -60,7 +81,7 @@ export function urbanRouteClear(route,edges,b){
 }
 // Bind BB06 ancestry to raw old ownership. This is a conservative scope
 // inventory, not the P6 exact topology identity/assembly authorization.
-export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete=null,terminal=null,optimize=false}={}){
+export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete=null,terminal=null,optimize=false,clearanceMemo=null}={}){
  const report={status:'refused',reason:null,authority:'none',landVerified:false,stages:[],counts:{properties:city.properties.length,buildings:city.buildings.length},scope:[],selected:[],qualifiedLocalOwners:[]};
  const finish=(status,reason=null)=>{report.status=status;report.reason=reason;return report;};
  const stage=(name,fn,expected)=>{
@@ -144,9 +165,10 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
   // Filter ordinary AND conditional options with the independent physical
   // street-clearance check before any cooperative search.
   let rejected=0;
+  const clearParcel=clearanceMemo?clearanceMemo.bind(edges,b):ring=>urbanParcelClear(ring,edges,b);
   for(const row of reshapes.rows){
    b.spend();
-   const keep=o=>{b.spend();if(!roads.has(o.frontageRoadId)||virtual.has(o.frontageRoadId))throw Error('Virtual frontage proposal');const ok=urbanParcelClear(o.boundary,edges,b);if(!ok)rejected++;return ok;};
+   const keep=o=>{b.spend();if(!roads.has(o.frontageRoadId)||virtual.has(o.frontageRoadId))throw Error('Virtual frontage proposal');const ok=clearParcel(o.boundary);if(!ok)rejected++;return ok;};
    row.options=row.options.filter(keep);row.conditionalOptions=row.conditionalOptions.filter(keep);
   }
   report.counts.physicalClearanceRejected=rejected;
