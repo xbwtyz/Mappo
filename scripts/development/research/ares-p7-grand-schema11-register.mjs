@@ -41,8 +41,21 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
   assert.equal(r.id,row.id);assert.equal(r.authority,'none');assert.deepEqual(r.stats,parent.snapshot());
   assert.ok(r.stats.work<=limits.work&&r.stats.expansions<=limits.stateExpansions);
   for(const a of [r.strict,r.sre,r.adaptive,r.topology])if(a){assert.ok(a.stats.work<=8000000&&a.stats.expansions<=32768);}
-  assert.equal(r.scheduling.reserve,2*structuralTrialWork);
-  for(const [key,arm] of [['sre',r.destructive],['p4',r.p4Destructive]]){const a=r.scheduling[key];if(a){assert.equal(a.allowed,Math.max(0,Math.min(a.armRemaining,a.rootBefore-r.scheduling.reserve)));if(arm)assert.ok(arm.stats.work<=a.allowed);}else assert.equal(arm,null);}
+  assert.equal(r.scheduling.policy,'topology-adaptive-p4');
+  assert.equal(r.scheduling.reserve,8000000);
+  for(const [key,arm] of [['sre',r.destructive],['p4',r.p4Destructive]]){
+   const a=r.scheduling[key];
+   if(a){
+    const baseline=Math.max(0,Math.min(a.armRemaining,a.rootBefore-8000000));
+    const adaptive=key==='p4'&&r.strict.reason==='unresolved-road-intent'&&r.destructive?.reason==='unsupported-or-unresolved-road-topology';
+    const expectedReserve=adaptive?Math.max(8000000,Math.min(2*structuralTrialWork+8000000,a.rootBefore-Math.min(8000000,baseline))):8000000;
+    assert.equal(a.reserve,expectedReserve);
+    assert.equal(a.allowed,Math.max(0,Math.min(a.armRemaining,a.rootBefore-a.reserve)));
+    assert.ok(a.allowed<=baseline&&a.allowed>=Math.min(8000000,baseline));
+    if(!adaptive)assert.equal(a.allowed,baseline);
+    if(arm)assert.ok(arm.stats.work<=a.allowed);
+   }else assert.equal(arm,null);
+  }
   if(r.destructive){
    assert.ok(r.destructive.stats.work<=32000000&&r.destructive.stats.expansions<=131072);
    if(r.destructive.reason==='unsupported-or-unresolved-road-topology'){

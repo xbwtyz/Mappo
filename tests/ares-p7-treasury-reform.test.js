@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createLareBudget,LareBudgetExceeded} from '../src/core/reconciliation-budget.js';
-import {treasuryDemolitionWork,treasuryPhysicalReserve,treasurySearchBudget,treasuryStopOptional,treasuryPhases,treasuryAllowsProjection,treasuryOrder} from '../scripts/development/research/ares-p7-treasury-reform.mjs';
+import {treasuryDemolitionWork,treasuryPhysicalReserve,treasuryAdaptiveP4Reserve,treasurySearchBudget,treasuryStopOptional,treasuryPhases,treasuryAllowsProjection,treasuryOrder} from '../scripts/development/research/ares-p7-treasury-reform.mjs';
 test('Treasury protects shared boundary work without raising an arm ceiling',()=>{
  assert.equal(treasuryDemolitionWork(40000000,32000000,true),32000000);
  assert.equal(treasuryDemolitionWork(30000000,32000000,true),22000000);
@@ -87,4 +87,19 @@ test('CD-4 preserves two requested physical trial allowances without expanding e
  }
  assert.throws(()=>treasuryPhysicalReserve(4000000,true),/Unsupported/);
  assert.equal(treasuryDemolitionWork(40000000,32000000,false,32000000),32000000);
+});
+
+test('TS-1/2 topology-adaptive P4 reserve preserves admitted SRE paths and a bounded P4 opportunity',()=>{
+ for(const trial of [8000000,16000000])for(const remaining of [0,7999999,8000000,12000000,16000000,24000000,32000000,40000000,48000000,64000000])for(const arm of [0,5000000,8000000,16000000,32000000]){
+  const baseline=treasuryDemolitionWork(remaining,arm,true);
+  for(const [strict,sre,enabled] of [['unresolved-road-intent','unsupported-or-unresolved-road-topology',true],['blocked-owner','unsupported-or-unresolved-road-topology',true],['unresolved-road-intent','budget-exhausted:work',true],['unresolved-road-intent',null,true],['unresolved-road-intent','unsupported-or-unresolved-road-topology',false]]){
+   const reserve=treasuryAdaptiveP4Reserve(trial,remaining,arm,strict,sre,enabled);
+   const work=treasuryDemolitionWork(remaining,arm,true,reserve);
+   assert.ok(reserve>=8000000&&reserve<=2*trial+8000000);
+   assert.ok(work<=baseline&&work>=Math.min(8000000,baseline));
+   if(!enabled||strict!=='unresolved-road-intent'||sre!=='unsupported-or-unresolved-road-topology')assert.equal(work,baseline);
+  }
+ }
+ assert.equal(treasuryAdaptiveP4Reserve(16000000,48000000,32000000,'unresolved-road-intent','unsupported-or-unresolved-road-topology',true),40000000);
+ assert.equal(treasuryAdaptiveP4Reserve(16000000,30000000,32000000,'unresolved-road-intent','unsupported-or-unresolved-road-topology',true),22000000);
 });

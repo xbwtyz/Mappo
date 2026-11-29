@@ -11,7 +11,7 @@ import {createSpatialOperation} from '../../../src/core/spatial-recovery-contrac
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LARE_DEMOLITION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
-import {treasuryDemolitionWork,treasurySearchBudget,treasuryStopOptional,treasuryPhysicalReserve} from './ares-p7-treasury-reform.mjs';
+import {treasuryDemolitionWork,treasurySearchBudget,treasuryStopOptional,treasuryPhysicalReserve,treasuryAdaptiveP4Reserve} from './ares-p7-treasury-reform.mjs';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
 export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,physicalScheduling=false,parent=null}={}){
@@ -28,8 +28,8 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
  if(research!==true)return {id,status:'permission-refused',authority:'none',landVerified:false,delta:null};
  const {project,source,context,group}=materializeFreshBoundaryCase(id);
  const root=freshStageBudget(limits,parent);
- const reserve=treasuryPhysicalReserve(structuralTrialWork,physicalScheduling);
- const scheduling=physicalScheduling?{reserve,sre:null,p4:null}:null;
+ const reserve=treasuryPhysicalReserve(structuralTrialWork,false);
+ const scheduling=physicalScheduling?{policy:'topology-adaptive-p4',reserve,sre:null,p4:null}:null;
  let strict=null,sre=null,adaptive=null,topology=null,destructive=null,p4Destructive=null,adaptiveHints=[],boundary=null,verified=null;
  const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,...(structuralVerification?{certificate:verified?.certificate??null}:{}),strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,...(scheduling?{scheduling}:{}),stats:root.snapshot()});};
  if(!context)return finish('refused','selection-unavailable');
@@ -109,7 +109,7 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
    const remaining=root.snapshot();
    const demolitionOp=createSpatialOperation({...op,permissions:{...op.permissions,destruction:true}});
    const demolitionWork=treasuryDemolitionWork(remaining.remainingWork,LARE_DEMOLITION_LIMITS.work,treasuryReform,reserve);
-   if(scheduling)scheduling.sre={rootBefore:remaining.remainingWork,armRemaining:LARE_DEMOLITION_LIMITS.work,allowed:demolitionWork};
+   if(scheduling)scheduling.sre={rootBefore:remaining.remainingWork,armRemaining:LARE_DEMOLITION_LIMITS.work,reserve,allowed:demolitionWork};
    if(demolitionWork>0&&remaining.remainingExpansions>0){
     const b=createLareBudget({work:demolitionWork,stateExpansions:Math.min(remaining.remainingExpansions,LARE_DEMOLITION_LIMITS.stateExpansions)},{parent:root,ceiling:LARE_DEMOLITION_LIMITS});
     destructive={status:'refused',reason:null,kind:null,retired:null,attempts:[],stats:null};
@@ -154,8 +154,9 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
    // SRE and P4 demolition share the existing demolition ceiling as
    // well as the cumulative root. A failed SRE admission uses very little.
    const armRemaining=LARE_DEMOLITION_LIMITS.work-(used?.work??0);
-   const work=treasuryDemolitionWork(remaining.remainingWork,armRemaining,treasuryReform,reserve);
-   if(scheduling)scheduling.p4={rootBefore:remaining.remainingWork,armRemaining,allowed:work};
+   const p4Reserve=treasuryAdaptiveP4Reserve(structuralTrialWork,remaining.remainingWork,armRemaining,strict?.reason,destructive?.reason,physicalScheduling);
+   const work=treasuryDemolitionWork(remaining.remainingWork,armRemaining,treasuryReform,p4Reserve);
+   if(scheduling)scheduling.p4={rootBefore:remaining.remainingWork,armRemaining,reserve:p4Reserve,allowed:work};
    const stateExpansions=Math.min(remaining.remainingExpansions,LARE_DEMOLITION_LIMITS.stateExpansions-(used?.expansions??0));
    if(work>0&&stateExpansions>0){
     const b=createLareBudget({work,stateExpansions},{parent:root,ceiling:LARE_DEMOLITION_LIMITS});

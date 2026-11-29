@@ -7,6 +7,17 @@ export function treasuryPhysicalReserve(trialWork,enabled=false){
  if(![8000000,16000000].includes(trialWork))throw Error('Unsupported physical scheduling allowance');
  return 2*trialWork;
 }
+// TS-1/2: keep SRE's proven allowance; only an explicit topology admission
+// refusal permits reducing P4's allocation. Preserve at least the ordinary
+// 8M P4 opportunity when its original residual arm/root permits it.
+export function treasuryAdaptiveP4Reserve(trialWork,remaining,armRemaining,strictReason,sreReason,enabled=false){
+ if(!enabled)return TREASURY_BOUNDARY_RESERVE;
+ const desired=treasuryPhysicalReserve(trialWork,true)+TREASURY_BOUNDARY_RESERVE;
+ if(strictReason!=='unresolved-road-intent'||sreReason!=='unsupported-or-unresolved-road-topology')return TREASURY_BOUNDARY_RESERVE;
+ const baseline=treasuryDemolitionWork(remaining,armRemaining,true);
+ const minimum=Math.min(TREASURY_BOUNDARY_RESERVE,baseline);
+ return Math.max(TREASURY_BOUNDARY_RESERVE,Math.min(desired,remaining-minimum));
+}
 export function treasuryDemolitionWork(remaining,armRemaining,enabled=false,boundaryReserve=TREASURY_BOUNDARY_RESERVE){
  return Math.max(0,Math.min(armRemaining,remaining-(enabled?boundaryReserve:0)));
 }
