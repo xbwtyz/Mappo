@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createProject} from '../src/core/city-model.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../src/core/reconciliation-budget.js';
 import {verifyP7StoredStructuralProject,verifyP7StructuralCity} from '../scripts/development/research/ares-p7-structural-verification.mjs';
-import {measureNewLands} from '../scripts/development/research/ares-p7-border-broadening-new-lands.mjs';
+import {measureNewLands,createP7BoundaryTrialBudget} from '../scripts/development/research/ares-p7-border-broadening-new-lands.mjs';
 const budget=()=>createLareBudget(LARE_PRESERVATION_LIMITS,{ceiling:LARE_PRESERVATION_LIMITS});
 test('Independent structural storage gate validates real Schema 11 city and refuses forged block geometry',()=>{
  const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'}),before=JSON.stringify(p);
@@ -36,4 +36,30 @@ test('Fresh structural verification runs in original shared root and trial ceili
   assert.ok(Object.isFrozen(verified[0]));
   assert.ok(Object.isFrozen(r));
  }
+});
+
+test('Royal Treasury reserves final verification work within a single charged root',()=>{
+ const cap={work:64000000,stateExpansions:262144};
+ for(const requested of [8000000,16000000]){
+  const parent=createLareBudget(cap,{ceiling:cap});
+  const {trial,preparation,allocation:a}=createP7BoundaryTrialBudget(parent,requested,{physical:true});
+  assert.equal(a.work,requested);assert.equal(a.verificationReserve,requested/4);
+  preparation.spend(a.preparationWork);
+  assert.throws(()=>preparation.spend(),LareBudgetExceeded);
+  assert.equal(trial.snapshot().remainingWork,a.verificationReserve);
+  trial.spend(a.verificationReserve);
+  assert.equal(trial.snapshot().work,requested);assert.equal(parent.snapshot().work,requested);
+  assert.throws(()=>trial.spend(),LareBudgetExceeded);
+  const virtual=createP7BoundaryTrialBudget(parent,requested,{physical:false});
+  assert.equal(virtual.allocation.work,4000000);assert.equal(virtual.allocation.verificationReserve,0);
+ }
+ const parent=createLareBudget({work:2000000,stateExpansions:100},{ceiling:cap});
+ const {trial,preparation,allocation:a}=createP7BoundaryTrialBudget(parent,16000000,{physical:true});
+ assert.equal(a.work,2000000);assert.equal(a.verificationReserve,500000);assert.equal(a.stateExpansions,100);
+ preparation.spend(1500000);trial.spend(500000);assert.equal(parent.snapshot().remainingWork,0);
+ assert.throws(()=>createP7BoundaryTrialBudget(parent,16000000,{physical:true}),LareBudgetExceeded);
+ assert.throws(()=>createP7BoundaryTrialBudget(parent,32000000,{physical:true}),/Unsupported Treasury/);
+});
+test('Expanded Treasury allowances require complete detached fresh research',async()=>{
+ await assert.rejects(measureNewLands('p7:fresh:p6-linear-01',{research:true,structuralTrialWork:8000000}),/Treasury requires complete fresh structural research/);
 });

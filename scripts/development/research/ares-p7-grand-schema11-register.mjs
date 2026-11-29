@@ -8,7 +8,7 @@ import {freshBoundaryRecipes} from './ares-p7-fresh-boundary-input.mjs';
 import {qualifyGrandRecovery} from './ares-p7-grand-recovery.mjs';
 import {createLareBudget} from '../../../src/core/reconciliation-budget.js';
 const limits={work:64000000,stateExpansions:262144};
-export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission,p4Demolition,p4FaceAdmission,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition}={}){
+export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission,p4Demolition,p4FaceAdmission,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,treasuryRematch}={}){
  assert.equal(adaptiveFixed,true,'Explicit Reunification rematch selection required.');
  assert.equal(coordinatedP5,true,'Explicit P5 arm selection required.');
  assert.equal(sreDemolition,true,'Explicit detached SRE demolition arm required.');
@@ -19,13 +19,14 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
  for(const flag of [structuralTransport,structuralBlocks,structuralAssembly,structuralVerification])assert.equal(flag,true,'Explicit complete structural reconstruction required.');
  assert.equal(generatedRedistricting,true,'Explicit generated redistricting rematch required.');
  assert.equal(repeatedAdaptationDemolition,true,'Explicit repeated adaptation demolition rematch required.');
+ assert.equal(treasuryRematch,true,'Explicit matched Treasury allowance rematch required.');
  const recipes=freshBoundaryRecipes();
  assert.equal(recipes.length,100);assert.equal(new Set(recipes.map(r=>r.id)).size,100);
  const rows=recipes.filter(r=>r.options.morphology===morphology).slice(part*5,(part+1)*5);
  assert.equal(rows.length,5);
- for(const row of rows)test('Schema 11 Royal Grand Tournament '+row.id,{timeout:240000},async()=>{
+ for(const row of rows)for(const structuralTrialWork of [8000000,16000000])test('Schema 11 Royal Treasury '+structuralTrialWork+' '+row.id,{timeout:240000},async()=>{
   const parent=createLareBudget(limits,{ceiling:limits});
-  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed,coordinatedP5,sreDemolition,p4Demolition,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
+  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed,coordinatedP5,sreDemolition,p4Demolition,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
   assert.equal(r.id,row.id);assert.equal(r.authority,'none');assert.deepEqual(r.stats,parent.snapshot());
   assert.ok(r.stats.work<=limits.work&&r.stats.expansions<=limits.stateExpansions);
   for(const a of [r.strict,r.sre,r.adaptive,r.topology])if(a){assert.ok(a.stats.work<=8000000&&a.stats.expansions<=32768);}
@@ -65,12 +66,24 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
   const trials=r.boundary?.trials??[];
   for(const t of trials)if(t.roadDemolition){assert.equal(t.projection,'physical-perimeter');assert.equal(t.roadDemolition.status,'independently-verified-graph-only');assert.ok(t.roadDemolition.retired.length>0);assert.equal(new Set(t.roadDemolition.retired).size,t.roadDemolition.retired.length);assert.equal(t.virtualEdges??0,0);assert.notEqual(t.schema11Gate,'virtual-face-edges');}
   for(const t of trials)if(t.schema11Gate==='virtual-face-edges'){assert.ok(t.virtualEdges>0);assert.equal(t.landStatus,null);}
-  for(const t of trials)if(t.stats)assert.ok(t.stats.work<=4000000&&t.stats.expansions<=16384);
+  for(const t of trials)if(t.stats){
+   const a=t.budgetAllocation;assert.ok(a);
+   assert.equal(a.requestedWork,t.projection==='physical-perimeter'?structuralTrialWork:4000000);
+   assert.ok(a.work<=a.requestedWork&&a.stateExpansions<=16384);
+   assert.equal(a.preparationWork+a.verificationReserve,a.work);
+   assert.equal(a.verificationReserve,t.projection==='physical-perimeter'?Math.floor(a.work/4):0);
+   assert.ok(t.stats.work<=a.work&&t.stats.expansions<=a.stateExpansions);
+   if(t.verificationStart){
+    assert.ok(t.verificationStart.work<=a.preparationWork&&t.verificationStart.remainingWork>=a.verificationReserve);
+    assert.ok(t.verificationEnd&&t.verificationEnd.work>=t.verificationStart.work);
+    assert.equal(t.verificationEnd.work,t.stats.work);
+   }
+  }
   for(const t of trials){
    const rounds=t.adaptationRetry?.rounds??[],retired=new Set();let prior=null;
    for(const round of rounds){
     assert.equal(round.index,(prior?.index??0)+1);assert.ok(round.failures.length);assert.ok(round.stats);
-    assert.ok(round.stats.work<=4000000&&round.stats.expansions<=16384);
+    assert.ok(round.stats.work<=t.budgetAllocation.preparationWork&&round.stats.expansions<=t.budgetAllocation.stateExpansions);
     if(prior)assert.ok(round.stats.work>=prior.stats.work&&round.stats.expansions>=prior.stats.expansions);
     if(round.planStatus==='retirement-verified-on-source'){
      assert.equal(round.blocked.length,0);assert.ok(round.groups.length);
@@ -83,6 +96,6 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
   const ledger=r.certificate??r.delta;
   const byCollection=ledger?Object.fromEntries(['added','retired','modified'].map(k=>[k,Object.fromEntries(['nodes','roads','blocks','properties','plots','buildings','districts','openSpaces'].map(c=>[c,ledger[k].filter(x=>x.collection===c).length]))])):null;
   const recoveryArm=r.status==='verified-detached-structural-city'?'structural-reconstruction':!r.landVerified?null:r.strict.status==='verified-detached-road-movement'?'strict':r.sre?.status==='verified'?'sre-preservation':r.adaptive?.status==='verified-detached-road-movement'?'adaptive-fixed':r.topology?.status==='verified-detached-road-movement'?'coordinated-p5':r.destructive?.status==='verified'?'sre-demolition':'p4-demolition';
-  console.log('P7_GRAND_SCHEMA11 '+JSON.stringify({id:r.id,source:r.source,morphology,group:r.group??null,offset:row.offset,status:r.status,reason:r.reason,landVerified:r.landVerified,counts:r.counts,recoveryArm,byCollection,structuralCertificate:r.certificate,strict:r.strict,sre:r.sre,adaptive:r.adaptive??null,topology:r.topology??null,destructive:r.destructive??null,p4Destructive:r.p4Destructive??null,boundary:r.boundary?{status:r.boundary.status,reason:r.boundary.reason,trials:trials.length,schemaBlocked:trials.filter(t=>t.schema11Gate==='virtual-face-edges').length,otherReasons:trials.filter(t=>!t.schema11Gate).map(t=>t.reason),structuralTrials:trials.filter(t=>t.structuralStages&&Object.values(t.structuralStages).some(Boolean)).map(t=>({strategy:t.strategy,projection:t.projection,reason:t.reason,landStatus:t.landStatus,stages:t.structuralStages,stats:t.stats})),physicalDemolition:trials.filter(t=>t.roadDemolition).map(t=>({roadDemolition:t.roadDemolition,reason:t.reason,landStatus:t.landStatus,landBlockers:t.landBlockers,retirement:t.retirement,adaptationRetry:t.adaptationRetry,storageGate:t.storageGate}))}:null,stats:r.stats,deltaHash:r.delta?createHash('sha256').update(JSON.stringify(r.delta)).digest('hex'):null}));
+  console.log('P7_GRAND_SCHEMA11 '+JSON.stringify({id:r.id,trialWork:structuralTrialWork,source:r.source,morphology,group:r.group??null,offset:row.offset,status:r.status,reason:r.reason,landVerified:r.landVerified,counts:r.counts,recoveryArm,byCollection,structuralCertificate:r.certificate,strict:r.strict,sre:r.sre,adaptive:r.adaptive??null,topology:r.topology??null,destructive:r.destructive??null,p4Destructive:r.p4Destructive??null,boundary:r.boundary?{status:r.boundary.status,reason:r.boundary.reason,trials:trials.length,schemaBlocked:trials.filter(t=>t.schema11Gate==='virtual-face-edges').length,otherReasons:trials.filter(t=>!t.schema11Gate).map(t=>t.reason),structuralTrials:trials.filter(t=>t.structuralStages&&Object.values(t.structuralStages).some(Boolean)).map(t=>({strategy:t.strategy,projection:t.projection,reason:t.reason,landStatus:t.landStatus,stages:t.structuralStages,stats:t.stats,budgetAllocation:t.budgetAllocation,verificationStart:t.verificationStart,verificationEnd:t.verificationEnd})),physicalDemolition:trials.filter(t=>t.roadDemolition).map(t=>({roadDemolition:t.roadDemolition,reason:t.reason,landStatus:t.landStatus,landBlockers:t.landBlockers,retirement:t.retirement,adaptationRetry:t.adaptationRetry,storageGate:t.storageGate,budgetAllocation:t.budgetAllocation,verificationStart:t.verificationStart,verificationEnd:t.verificationEnd}))}:null,stats:r.stats,deltaHash:r.delta?createHash('sha256').update(JSON.stringify(r.delta)).digest('hex'):null}));
  });
 }

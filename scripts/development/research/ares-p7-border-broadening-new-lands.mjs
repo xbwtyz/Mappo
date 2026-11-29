@@ -143,7 +143,24 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,parent=null}={}){
+// Detached research-only Treasury allocation. Preparation cannot spend
+// the verification reserve; the final verifier may use all remaining work.
+// Both debit the same cumulative operation parent.
+export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical=false,fresh=true}={}){
+ if(![4000000,8000000,16000000].includes(requestedWork))throw Error('Unsupported Treasury trial allowance');
+ const expanded=physical&&fresh&&requestedWork>4000000;
+ const ceiling={work:expanded?requestedWork:4000000,stateExpansions:16384};
+ const remaining=root.snapshot();
+ const work=fresh?Math.min(ceiling.work,remaining.remainingWork):ceiling.work;
+ const stateExpansions=fresh?Math.min(ceiling.stateExpansions,remaining.remainingExpansions):ceiling.stateExpansions;
+ if(work<1||stateExpansions<1)throw new LareBudgetExceeded(work<1?'work':'stateExpansions');
+ const trial=createLareBudget({work,stateExpansions},{parent:root,ceiling});
+ const verificationReserve=expanded?Math.floor(work/4):0;
+ const preparationWork=work-verificationReserve;
+ const preparation=verificationReserve?createLareBudget({work:preparationWork,stateExpansions},{parent:trial,ceiling}):trial;
+ return {trial,preparation,allocation:{requestedWork:ceiling.work,work,stateExpansions,preparationWork,verificationReserve}};
+}
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
@@ -151,6 +168,8 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
  if(physicalDemolitionBridge===true&&(!fresh||!schema11Screen||!dependentDemolition||!adaptationDemolition||!wholeLand||!combinedFrontage))throw Error('Physical demolition bridge requires cumulative fresh Schema 11 land recovery');
+ if(![4000000,8000000,16000000].includes(structuralTrialWork))throw Error('Unsupported Treasury trial allowance');
+ if(structuralTrialWork!==4000000&&(!fresh||!physicalDemolitionBridge||!structuralVerification||!repeatedAdaptationDemolition||!generatedRedistricting))throw Error('Treasury requires complete fresh structural research');
  if(repeatedAdaptationDemolition===true&&(!fresh||!structuralVerification||!adaptationDemolition))throw Error('Repeated adaptation demolition requires fresh complete structural verification and existing demolition permissions');
  if(generatedRedistricting===true&&(!fresh||!structuralVerification))throw Error('Generated redistricting requires fresh complete structural verification');
  if(structuralVerification===true&&structuralAssembly!==true)throw Error('Structural verification requires complete assembly');
@@ -249,8 +268,8 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
    const ids=new Set(physical.roads.map(r=>r.id));
    for(const axis of (real?['physical']:['x','y'])){
     const remaining=root.snapshot();if(fresh&&(!remaining.remainingWork||!remaining.remainingExpansions))return finish('budget-refused','root');
-    const b=createLareBudget({work:fresh?Math.min(4000000,remaining.remainingWork):4000000,stateExpansions:fresh?Math.min(16384,remaining.remainingExpansions):16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
-    const t={strategy:saved.strategy,axis,...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds};trials.push(t);
+    const {trial,preparation:b,allocation}=createP7BoundaryTrialBudget(root,structuralTrialWork,{physical:real,fresh});
+    const t={strategy:saved.strategy,axis,...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds,...(structuralTrialWork!==4000000?{budgetAllocation:allocation}:{})};trials.push(t);
     try{
      b.expand();
      if(real)t.roadDemolition={status:'independently-verified-graph-only',retired:archive.actualRemoved,added:physical.roads.filter(r=>!original.has(r.id)).map(r=>r.id)};
@@ -335,7 +354,10 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       if(real&&structuralBlocks===true){const complete=t.combinedFrontage?.completeCandidate;t.structuralLand=reassignP7Land(t.structuralBlocks,complete?.detachedLand,complete,b,project);
        if(structuralAssembly===true)t.structuralAssembly=assembleP7StructuralCity(project,t.structuralTransport,t.structuralBlocks,t.structuralLand,acceptedRetirements,b);
        if(structuralVerification===true){
-        t.structuralVerification=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,t.structuralLand,t.structuralAssembly,acceptedRetirements,b);
+        const before=trial.snapshot();
+        if(structuralTrialWork!==4000000)t.verificationStart=before;
+        try{t.structuralVerification=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,t.structuralLand,t.structuralAssembly,acceptedRetirements,trial);}
+        finally{if(structuralTrialWork!==4000000)t.verificationEnd=trial.snapshot();}
        }
       }
      }else if(frontageContinuity===true){
@@ -349,7 +371,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       }
      }else if(urbanRenewal===true)t.urbanRenewal=observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b);
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.reason='budget-exhausted:'+e.resource;}
-    finally{t.stats=b.snapshot();}
+    finally{t.stats=trial.snapshot();}
     if(t.structuralVerification?.status==='verified-detached-structural-city')return finish('verified-detached-structural-city');
    }
    }
