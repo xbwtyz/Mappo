@@ -1,0 +1,1127 @@
+{
+  "version": 1,
+  "source": "8e14a4bfdb7cb803c2af551a38a60a2f4a9ce90f",
+  "runId": 46220382852,
+  "completenessJob": 141213835694,
+  "rows": [
+    {
+      "id": "p7:strict:p6-linear-01",
+      "source": "b7e6d9092a5b74ce96ae3eec2c308d9b6fbb373b48e48ea6e7f258a0872418b8",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 2,
+          "priorComponents": 2,
+          "conflicts": 2,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [
+            {
+              "id": "BC-LINK-1",
+              "a": "N-0075",
+              "b": "N-0121",
+              "kind": "secondary"
+            }
+          ],
+          "screen": {
+            "pool": 15,
+            "collisionHeld": 23,
+            "containmentHeld": 0,
+            "graphTrials": 1,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 270320,
+            "expansions": 2,
+            "remainingWork": 3729680,
+            "remainingExpansions": 16382
+          }
+        }
+      ],
+      "stats": {
+        "work": 284284,
+        "expansions": 2,
+        "remainingWork": 63715716,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-02",
+      "source": "261e3578c25fa18f1579151550d2894266e4781bf22e5f0ffb6bb38eb068f1c5",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 1,
+          "priorComponents": 1,
+          "conflicts": 1,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 213356,
+            "expansions": 1,
+            "remainingWork": 3786644,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 232345,
+        "expansions": 1,
+        "remainingWork": 63767655,
+        "remainingExpansions": 262143
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-03",
+      "source": "e8e81a5dd0baf42205ba39598dda053215db4e8ed065cd8b3398b3c1cd4a2db3",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "verified-graph-only",
+          "reason": null,
+          "priorVerified": false,
+          "priorConflicts": 0,
+          "priorComponents": 2,
+          "conflicts": 0,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [],
+          "links": [
+            {
+              "id": "BC-LINK-1",
+              "a": "N-0083",
+              "b": "N-0145",
+              "kind": "secondary"
+            }
+          ],
+          "screen": {
+            "pool": 3,
+            "collisionHeld": 8,
+            "containmentHeld": 0,
+            "graphTrials": 1,
+            "pairTrials": 0
+          },
+          "verifiedGraph": true,
+          "stats": {
+            "work": 741567,
+            "expansions": 2,
+            "remainingWork": 3258433,
+            "remainingExpansions": 16382
+          },
+          "fingerprint": "ddd76803d3e888ada89bde51f0d6663c38d10c2cd592978af47387e95e33f843"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "verified-graph-only",
+          "reason": null,
+          "priorVerified": false,
+          "priorConflicts": 0,
+          "priorComponents": 2,
+          "conflicts": 0,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [],
+          "links": [
+            {
+              "id": "BC-LINK-1",
+              "a": "N-0083",
+              "b": "N-0145",
+              "kind": "secondary"
+            }
+          ],
+          "screen": {
+            "pool": 3,
+            "collisionHeld": 9,
+            "containmentHeld": 0,
+            "graphTrials": 1,
+            "pairTrials": 0
+          },
+          "verifiedGraph": true,
+          "stats": {
+            "work": 742126,
+            "expansions": 2,
+            "remainingWork": 3257874,
+            "remainingExpansions": 16382
+          },
+          "fingerprint": "9ff40466b828e517af9dab014b7f51f2019b62a0d5bef9e34fb449d20e2a9000"
+        }
+      ],
+      "stats": {
+        "work": 1511037,
+        "expansions": 4,
+        "remainingWork": 62488963,
+        "remainingExpansions": 262140
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-05",
+      "source": "75d437aa0869d9f3ec0f7658d15395defc27822bb4be17db360429a5a48ad76c",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 43,
+          "priorComponents": 1,
+          "conflicts": 43,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 329650,
+            "expansions": 1,
+            "remainingWork": 3670350,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 43,
+          "priorComponents": 1,
+          "conflicts": 43,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 329292,
+            "expansions": 1,
+            "remainingWork": 3670708,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 678103,
+        "expansions": 2,
+        "remainingWork": 63321897,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-06",
+      "source": "1dd69f4a16c4dde4abc241fc4df68cfad328002d29d0a45c4222c174fa37f063",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 4,
+          "priorComponents": 1,
+          "conflicts": 4,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 315576,
+            "expansions": 1,
+            "remainingWork": 3684424,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 341819,
+        "expansions": 1,
+        "remainingWork": 63658181,
+        "remainingExpansions": 262143
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-07",
+      "source": "f1d731cff82f605af70169128a96688c62724e4e291a4363f600333fa3e6a96f",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "verified-graph-only",
+          "reason": null,
+          "priorVerified": true,
+          "priorConflicts": 0,
+          "priorComponents": 1,
+          "conflicts": 0,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": true,
+          "stats": {
+            "work": 278564,
+            "expansions": 1,
+            "remainingWork": 3721436,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "17f8a901fae9e599d47d6c1ff00556a91148498737494f9abbad0a76807030aa"
+        }
+      ],
+      "stats": {
+        "work": 291741,
+        "expansions": 1,
+        "remainingWork": 63708259,
+        "remainingExpansions": 262143
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-08",
+      "source": "2e971313bcca965e65813fe8217afb1d9789f41880e92ffcb8531dfc3d59d3ec",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 1,
+          "priorComponents": 1,
+          "conflicts": 1,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "overlapping-roads"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 304626,
+            "expansions": 1,
+            "remainingWork": 3695374,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 1,
+          "priorComponents": 1,
+          "conflicts": 1,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "overlapping-roads"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299500,
+            "expansions": 1,
+            "remainingWork": 3700500,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 623939,
+        "expansions": 2,
+        "remainingWork": 63376061,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-10",
+      "source": "b6ae4306cd8919205f509c39a12ea7eb33295025faa11e502f1d93ddf195a04a",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 15,
+          "priorComponents": 1,
+          "conflicts": 15,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 171540,
+            "expansions": 1,
+            "remainingWork": 3828460,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 184716,
+        "expansions": 1,
+        "remainingWork": 63815284,
+        "remainingExpansions": 262143
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-11",
+      "source": "9cd121b0e0f25b010ba2dadfa2fd5b7a5da8687412bc9933fb1b8178451073a5",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 9,
+          "priorComponents": 1,
+          "conflicts": 9,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "overlapping-roads"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 212681,
+            "expansions": 1,
+            "remainingWork": 3787319,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 232073,
+        "expansions": 1,
+        "remainingWork": 63767927,
+        "remainingExpansions": 262143
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-12",
+      "source": "b9f13f4644a693da763a3f77e3aef9bdd1ef5ba84442533db67936546c07ce72",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 4,
+          "priorComponents": 2,
+          "conflicts": 4,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "overlapping-roads"
+          ],
+          "links": [
+            {
+              "id": "BC-LINK-1",
+              "a": "N-0090",
+              "b": "N-0158",
+              "kind": "secondary"
+            }
+          ],
+          "screen": {
+            "pool": 14,
+            "collisionHeld": 50,
+            "containmentHeld": 0,
+            "graphTrials": 1,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 593915,
+            "expansions": 2,
+            "remainingWork": 3406085,
+            "remainingExpansions": 16382
+          }
+        }
+      ],
+      "stats": {
+        "work": 619787,
+        "expansions": 2,
+        "remainingWork": 63380213,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-13",
+      "source": "bf8cb681194cfaa0910e2bedfd2887f6261c2d78f11eeb24cb4b540db0d73059",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "verified-graph-only",
+          "reason": null,
+          "priorVerified": true,
+          "priorConflicts": 0,
+          "priorComponents": 1,
+          "conflicts": 0,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": true,
+          "stats": {
+            "work": 328956,
+            "expansions": 1,
+            "remainingWork": 3671044,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "fd52e9b6229a8d58994e07f87d047ccf20b54971f6ca6951e9503b538fe91f6a"
+        }
+      ],
+      "stats": {
+        "work": 342759,
+        "expansions": 1,
+        "remainingWork": 63657241,
+        "remainingExpansions": 262143
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-16",
+      "source": "f74225af162e11f1fe87c116089224b14661b9cbe7286cafcd08599d81b43994",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 1,
+          "priorComponents": 2,
+          "conflicts": 1,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [
+            {
+              "id": "BC-LINK-1",
+              "a": "N-0076",
+              "b": "N-0121",
+              "kind": "secondary"
+            }
+          ],
+          "screen": {
+            "pool": 22,
+            "collisionHeld": 31,
+            "containmentHeld": 0,
+            "graphTrials": 1,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 281240,
+            "expansions": 2,
+            "remainingWork": 3718760,
+            "remainingExpansions": 16382
+          }
+        }
+      ],
+      "stats": {
+        "work": 294860,
+        "expansions": 2,
+        "remainingWork": 63705140,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-17",
+      "source": "ccb1c252b96368146a89e23c3f75fd7c88a77fb1ccd4a50cb0eab68095105187",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "verified-graph-only",
+          "reason": null,
+          "priorVerified": true,
+          "priorConflicts": 0,
+          "priorComponents": 1,
+          "conflicts": 0,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": true,
+          "stats": {
+            "work": 362809,
+            "expansions": 1,
+            "remainingWork": 3637191,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "c3bde87b40587c789f9584229756fc326ba05bbad5f6082cfb32ab8ccf5bd390"
+        }
+      ],
+      "stats": {
+        "work": 381905,
+        "expansions": 1,
+        "remainingWork": 63618095,
+        "remainingExpansions": 262143
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-18",
+      "source": "cabbd8192e7cd4d1b067e279cab505eda9d7c5ba793516955bdfe5fe90e88104",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 1,
+          "priorComponents": 1,
+          "conflicts": 1,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "overlapping-roads"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 414615,
+            "expansions": 1,
+            "remainingWork": 3585385,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 1,
+          "priorComponents": 1,
+          "conflicts": 1,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "overlapping-roads"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 401333,
+            "expansions": 1,
+            "remainingWork": 3598667,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 842517,
+        "expansions": 2,
+        "remainingWork": 63157483,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-20",
+      "source": "f7c7fb9294a9cd1d33a8e482040d3c11d474f605c3084f25d4c4c79e4cd880b6",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 28,
+          "priorComponents": 1,
+          "conflicts": 28,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 306033,
+            "expansions": 1,
+            "remainingWork": 3693967,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 28,
+          "priorComponents": 1,
+          "conflicts": 28,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 300080,
+            "expansions": 1,
+            "remainingWork": 3699920,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 625566,
+        "expansions": 2,
+        "remainingWork": 63374434,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-21",
+      "source": "10a346a6dff930429d18f11ef0bdcbb07996480fabdad1d7709f77b3b078f198",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "verified-graph-only",
+          "reason": null,
+          "priorVerified": true,
+          "priorConflicts": 0,
+          "priorComponents": 1,
+          "conflicts": 0,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": true,
+          "stats": {
+            "work": 505446,
+            "expansions": 1,
+            "remainingWork": 3494554,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "65d1d833707f53240ce4712c7d223ce96454ae3dd8f2758355f3c386bbbe8626"
+        }
+      ],
+      "stats": {
+        "work": 531129,
+        "expansions": 1,
+        "remainingWork": 63468871,
+        "remainingExpansions": 262143
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-22",
+      "source": "a5c94cece1cb5286c1fa535c1ca0342e629a700cf53449369e1b7dd00fa49ad6",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "verified-graph-only",
+          "reason": null,
+          "priorVerified": true,
+          "priorConflicts": 0,
+          "priorComponents": 1,
+          "conflicts": 0,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": true,
+          "stats": {
+            "work": 271873,
+            "expansions": 1,
+            "remainingWork": 3728127,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "00799a10a5de209c0fe3b5ee9051712641d4747db5457ea326096100ca37cff4"
+        }
+      ],
+      "stats": {
+        "work": 285531,
+        "expansions": 1,
+        "remainingWork": 63714469,
+        "remainingExpansions": 262143
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-23",
+      "source": "4abf43dbf99f3d17b5a15ac772ed45f24043e99365f74dbf5a7985253a633d0c",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 1,
+          "priorComponents": 2,
+          "conflicts": 1,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "overlapping-roads"
+          ],
+          "links": [
+            {
+              "id": "BC-LINK-1",
+              "a": "N-0115",
+              "b": "N-0144",
+              "kind": "secondary"
+            }
+          ],
+          "screen": {
+            "pool": 7,
+            "collisionHeld": 38,
+            "containmentHeld": 0,
+            "graphTrials": 1,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 452593,
+            "expansions": 2,
+            "remainingWork": 3547407,
+            "remainingExpansions": 16382
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 1,
+          "priorComponents": 2,
+          "conflicts": 1,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "overlapping-roads"
+          ],
+          "links": [
+            {
+              "id": "BC-LINK-1",
+              "a": "N-0115",
+              "b": "N-0144",
+              "kind": "secondary"
+            }
+          ],
+          "screen": {
+            "pool": 8,
+            "collisionHeld": 41,
+            "containmentHeld": 0,
+            "graphTrials": 1,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 459760,
+            "expansions": 2,
+            "remainingWork": 3540240,
+            "remainingExpansions": 16382
+          }
+        }
+      ],
+      "stats": {
+        "work": 931654,
+        "expansions": 4,
+        "remainingWork": 63068346,
+        "remainingExpansions": 262140
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-25",
+      "source": "d3ba5ab89bf69c9d37139be965df64020e9a9c6bafc94925bf654b9cc9c84659",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 10,
+          "priorComponents": 1,
+          "conflicts": 10,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 194595,
+            "expansions": 1,
+            "remainingWork": 3805405,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "graph-invalid",
+          "priorVerified": false,
+          "priorConflicts": 10,
+          "priorComponents": 1,
+          "conflicts": 10,
+          "components": 1,
+          "perimeterConflicts": 0,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "links": [],
+          "screen": {
+            "pool": 0,
+            "collisionHeld": 0,
+            "containmentHeld": 0,
+            "graphTrials": 0,
+            "pairTrials": 0
+          },
+          "verifiedGraph": false,
+          "stats": {
+            "work": 194309,
+            "expansions": 1,
+            "remainingWork": 3805691,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 402065,
+        "expansions": 2,
+        "remainingWork": 63597935,
+        "remainingExpansions": 262142
+      }
+    }
+  ]
+}
