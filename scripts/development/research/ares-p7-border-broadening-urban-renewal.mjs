@@ -60,7 +60,7 @@ export function urbanRouteClear(route,edges,b){
 }
 // Bind BB06 ancestry to raw old ownership. This is a conservative scope
 // inventory, not the P6 exact topology identity/assembly authorization.
-export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete=null}={}){
+export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete=null,terminal=null}={}){
  const report={status:'refused',reason:null,authority:'none',landVerified:false,stages:[],counts:{properties:city.properties.length,buildings:city.buildings.length},scope:[],selected:[],qualifiedLocalOwners:[]};
  const finish=(status,reason=null)=>{report.status=status;report.reason=reason;return report;};
  const stage=(name,fn,expected)=>{
@@ -71,6 +71,13 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
  try{
   if(!extraction?.valid||!ancestry?.valid)return finish('refused','unqualified-arrangement');
   const {nodes,roads,edges}=urbanPhysicalEdges(physical,virtual,b);
+  const terminalRows=new Map(),terminalIds=new Set();
+  if(terminal){
+   if(terminal.baseline?.status!=='terminal-frontage-observed'||terminal.adaptation?.status!=='terminal-parcel-adaptation-observed')return finish('refused','unqualified-terminal-portfolio');
+   for(const id of terminal.roadIds){b.spend();if(!roads.has(id)||virtual.has(id))throw Error('Invalid physical terminal');terminalIds.add(id);}
+   for(const row of terminal.baseline.rows){b.spend();if(terminalRows.has(row.id))throw Error('Duplicate terminal owner');terminalRows.set(row.id,row);}
+   report.counts.terminalOwners=terminalRows.size;
+  }
   const oldNodes=index(city.nodes,b),oldRoads=index(city.roads,b),blocks=index(city.blocks,b),properties=index(city.properties,b),plots=index(city.plots,b),buildings=index(city.buildings,b);
   const faces=new Map(),successors=new Map(),changed=new Set(blocks.keys());
   for(const f of extraction.faces){b.spend();if(f.kind==='block')faces.set(f.key,f);}
@@ -106,6 +113,7 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
     // Hold unresolved original geometry as an obstacle; no frontage switch.
     continue;
    }
+   if(terminal&&(terminalRows.has(p.id)||terminalIds.has(p.frontageRoadId)))continue;
    rows.push({id:p.id,oldBlockId:p.blockId,candidateKeys:keys});
   }
   Object.assign(report.counts,{affected:report.scope.length,context:properties.size-report.scope.length,missingFrontage:missing.length,unmapped:unmapped.length,sameFrontageScope:rows.length});
@@ -116,6 +124,23 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
   if(!fit)return finish('refused','property-fit');
   const reshapes=stage('parcel-reshape',()=>observeP6ParcelReshapes(city,extraction,fit,b,{stageCharges:true}), 'parcel-reshape-observed');
   if(!reshapes)return finish('refused','parcel-reshape');
+  if(terminal){
+   report.counts.ordinaryProposalOwners=reshapes.rows.filter(r=>{b.spend();return r.options.length||r.conditionalOptions.length;}).length;
+   let added=0;
+   for(const r of terminal.adaptation.rows){
+    b.spend();const p=properties.get(r.id),prior=terminalRows.get(r.id);
+    if(!p||!prior||prior.roadId!==r.roadId||p.frontageRoadId!==r.roadId||!terminalIds.has(r.roadId))throw Error('Invalid terminal proposal owner');
+    if(!r.options.length)continue;
+    const options=[],conditionalOptions=[];
+    for(const o of r.options){
+     b.spend();const f=faces.get(o.key),road=roads.get(r.roadId);
+     if(o.authority!=='none'||o.frontageRoadId!==r.roadId||!f||!terminal.geometry({...p,boundary:o.boundary},road,nodes.get(road.a),nodes.get(road.b),f,b).valid)throw Error('Invalid terminal proposal geometry');
+     (o.requiresRigidPlacement?conditionalOptions:options).push({...o,family:'terminal-affine'});
+    }
+    reshapes.rows.push({id:r.id,classification:'reshaped',options,conditionalOptions});added++;
+   }
+   report.counts.terminalProposalOwners=added;
+  }
   // Filter ordinary AND conditional options with the independent physical
   // street-clearance check before any cooperative search.
   let rejected=0;
@@ -135,23 +160,85 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
   if(!rigid)return finish('refused','rigid-buildings');
   const compatibility=stage('relocation-compatibility',()=>observeP6RelocationCompatibility(city,reshapes,rigid,b),'relocation-compatibility-observed');
   if(!compatibility)return finish('refused','relocation-compatibility');
-  const extended=stage('relocation-extension',()=>observeP6RelocationExtension(city,reshapes,rigid,cooperative,compatibility,b),'relocation-extension-observed');
+  const extended=stage('relocation-extension',()=>{
+   // The existing combined P6 selector has already proved a compatible
+   // choice for every candidate-bearing owner, with all other originals held.
+   // Use that joint choice rather than requiring a monotonic one-at-a-time move.
+   if(terminal&&compatibility.cooperative.selection==='compatible-candidate-bearing-subset'){
+    const witnesses=index(rigid.rows,b),base=index(reshapes.rows,b),selected=[];
+    for(const s of compatibility.cooperative.selected){
+     b.spend();const w=witnesses.get(s.id)?.witness,r=base.get(s.id);
+     if(!r)throw Error('Missing combined parcel owner');
+     if(w){if(s.index!==0||w.key!==s.key)throw Error('Invalid combined rigid selection');selected.push({id:s.id,key:s.key,index:w.optionIndex,kind:'relocated'});}
+     else selected.push({id:s.id,key:s.key,index:s.index,kind:'ordinary'});
+    }
+    const ids=new Set(selected.map(s=>s.id));charge(b,selected.length);
+    const unresolved=reshapes.rows.filter(r=>{b.spend();return !ids.has(r.id);}).map(r=>r.id);
+    const relocated=selected.filter(s=>{b.spend();return s.kind==='relocated';}).length;
+    report.combinedSelection='joint-P6-choice';
+    return {status:'relocation-extension-observed',authority:'none',selected,unresolved,counts:{ordinary:selected.length-relocated,relocated,unresolved:unresolved.length}};
+   }
+   if(terminal)report.combinedSelection='monotonic-P6-fallback';
+   return observeP6RelocationExtension(city,reshapes,rigid,cooperative,compatibility,b);
+  },'relocation-extension-observed');
   if(!extended)return finish('refused','relocation-extension');
   report.selected=extended.selected.map(s=>({id:s.id,key:s.key,kind:s.kind}));
   const physicalExtraction={...extraction,graph:{nodesById:nodes,roadsById:roads},faces:extraction.faces.map(f=>({...f,roadIds:f.roadIds.filter(id=>roads.has(id))}))};
-  const access=stage('physical-access',()=>observeP6RelocatedAccess(city,physicalExtraction,reshapes,rigid,extended,b),'relocated-access-observed');
+  let accessReshapes=reshapes,accessExtended=extended,finalFixed=fixed;
+  const terminalOwners=new Map(),baselineRechecks=[];
+  if(terminal){
+   const base=index(reshapes.rows,b),selected=index(extended.selected,b);
+   for(const s of extended.selected){
+    b.spend();const p=properties.get(s.id),row=base.get(s.id),o=(s.kind==='ordinary'?row.options:row.conditionalOptions)[s.index];
+    if(!o||o.key!==s.key||o.frontageRoadId!==p.frontageRoadId||!roads.has(o.frontageRoadId)||virtual.has(o.frontageRoadId))throw Error('Invalid combined selected frontage');
+    if(terminalIds.has(o.frontageRoadId))terminalOwners.set(s.id,{key:s.key,roadId:o.frontageRoadId});
+   }
+   // Combined selector may choose a different ordinary parcel option;
+   // independently recheck building occupancy for the actual selection.
+   finalFixed=stage('combined-fixed-occupancy',()=>observeP6FixedBuildings(city,reshapes,{status:'cooperative-parcels-observed',authority:'none',selected:extended.selected.filter(s=>{b.spend();return s.kind==='ordinary';})},b),'fixed-buildings-observed');
+   if(!finalFixed)return finish('refused','combined-fixed-occupancy');
+   const baselineRows=[];
+   for(const prior of terminal.baseline.rows){
+    b.spend();if(!prior.status.startsWith('same-street-')||selected.has(prior.id))continue;
+    const p=properties.get(prior.id),f=faces.get(prior.key),r=roads.get(prior.roadId);
+    if(!p||!f||!r||p.frontageRoadId!==r.id||!terminalIds.has(r.id))throw Error('Invalid baseline terminal witness');
+    if(base.has(p.id))throw Error('Unexpected overlap of adapted and retained terminal owners');
+    if(!terminal.geometry(p,r,nodes.get(r.a),nodes.get(r.b),f,b).valid||!urbanParcelClear(p.boundary,edges,b))throw Error('Baseline geometry mismatch');
+    baselineRows.push({id:p.id,options:[{key:prior.key,boundary:p.boundary,frontageRoadId:r.id,authority:'none'}]});
+    baselineRechecks.push({id:p.id,key:prior.key,index:0,kind:'ordinary'});
+    terminalOwners.set(p.id,{key:prior.key,roadId:r.id});
+   }
+   accessReshapes={...reshapes,rows:[...reshapes.rows,...baselineRows]};
+   accessExtended={...extended,selected:[...extended.selected,...baselineRechecks]};
+   report.counts.baselineTerminalRechecks=baselineRechecks.length;
+  }
+  const access=stage('physical-access',()=>observeP6RelocatedAccess(city,physicalExtraction,accessReshapes,rigid,accessExtended,b,{terminalOwners:terminal?terminalOwners:null}),'relocated-access-observed');
   if(!access)return finish('refused','physical-access');
-  const fixedById=index(fixed.rows,b),accessById=index(access.rows,b);
+  const fixedById=index(finalFixed.rows,b),accessById=index(access.rows,b);
   const routes=[],rejectedRoutes=[];
   for(const r of access.rows){
    b.spend();if(!r.route)continue;
    if(!roads.has(r.route.frontageRoadId)||virtual.has(r.route.frontageRoadId))throw Error('Virtual route destination');
-   (urbanRouteClear(r.route,edges,b)?routes:rejectedRoutes).push(r.id);
+   let clear=urbanRouteClear(r.route,edges,b);
+   if(clear&&terminal){
+    const choice=terminalOwners.get(r.propertyId);
+    if(choice){const face=faces.get(choice.key);clear=r.route.accessPath.every((v,i,path)=>i===0||terminal.segmentInFace(path[i-1],v,face.polygon,b));}
+   }
+   (clear?routes:rejectedRoutes).push(r.id);
   }
   const routeIds=new Set(routes);
   for(const s of extended.selected){
    b.spend();const p=properties.get(s.id);
    if(p.buildingIds.every(id=>{b.spend();return routeIds.has(id)&&accessById.has(id)&&(s.kind==='relocated'||fixedById.get(id)?.classification==='fixedPreserved');}))report.qualifiedLocalOwners.push(s.id);
+  }
+  if(terminal){
+   const local=new Set(report.qualifiedLocalOwners);charge(b,local.size);
+   report.counts.terminalSelected=extended.selected.filter(s=>{b.spend();return terminalOwners.has(s.id);}).length;
+   report.counts.terminalLocal=extended.selected.filter(s=>{b.spend();return terminalOwners.has(s.id)&&local.has(s.id);}).length;
+   report.counts.ordinaryLocal=local.size-report.counts.terminalLocal;
+   report.counts.baselineTerminalRechecked=baselineRechecks.filter(s=>{b.spend();const p=properties.get(s.id);return p.buildingIds.every(id=>{b.spend();return routeIds.has(id);});}).length;
+   report.counts.baselineTerminalRefused=baselineRechecks.length-report.counts.baselineTerminalRechecked;
+   report.terminalLocalOwners=report.qualifiedLocalOwners.filter(id=>{b.spend();return terminalOwners.has(id);});
   }
   Object.assign(report.counts,{selected:extended.selected.length,rigidSelected:extended.counts.relocated,physicalRoutes:routes.length,physicalRouteRefusals:rejectedRoutes.length,localOwners:report.qualifiedLocalOwners.length});
   report.physicalRouteRefusals=rejectedRoutes;

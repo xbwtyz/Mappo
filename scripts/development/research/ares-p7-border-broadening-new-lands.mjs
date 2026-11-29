@@ -14,7 +14,7 @@ import {verifyUnifiedLand,assembleUnifiedLand} from './ares-p7-border-broadening
 import {measureFrontageContinuity} from './ares-p7-border-broadening-frontage-continuity.mjs';
 import {observeTerminalBuildingAdaptation} from './ares-p7-border-broadening-terminal-building-adaptation.mjs';
 import {observeTerminalParcelAdaptation} from './ares-p7-border-broadening-terminal-adaptation.mjs';
-import {observeTerminalFrontage} from './ares-p7-border-broadening-terminal-frontage.mjs';
+import {observeTerminalFrontage,terminalFrontageGeometry,segmentInFace} from './ares-p7-border-broadening-terminal-frontage.mjs';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
 const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
@@ -133,12 +133,13 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false}={}){
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
  if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ if(combinedFrontage===true&&terminalAdaptation!==true)throw Error('Combined frontage requires terminal proposals');
  if(terminalBuildingAdaptation===true&&terminalAdaptation!==true)throw Error('Terminal building adaptation requires parcel proposals');
  if(terminalAdaptation===true&&terminalFrontage!==true)throw Error('Terminal adaptation requires baseline frontage');
  if((frontageContinuity===true||terminalFrontage===true)&&unification!==true)throw Error('Frontage continuity requires the unified portfolio');
@@ -217,6 +218,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       t.terminalFrontage=observeTerminalFrontage(city,physical,extraction,ancestry,virtual,g,b);
       if(terminalAdaptation===true)t.terminalAdaptation=observeTerminalParcelAdaptation(city,physical,extraction,ancestry,virtual,t.terminalFrontage,b);
       if(terminalBuildingAdaptation===true)t.terminalBuildingAdaptation=observeTerminalBuildingAdaptation(city,physical,extraction,virtual,t.terminalAdaptation,b);
+      if(combinedFrontage===true)t.combinedFrontage=observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{terminal:{baseline:t.terminalFrontage,adaptation:t.terminalAdaptation,roadIds:g.terminalRoadIds??[],geometry:terminalFrontageGeometry,segmentInFace}});
      }else if(frontageContinuity===true){
       t.frontageContinuity=measureFrontageContinuity(city,physical,extraction,ancestry,virtual,g,context.operation,b);
      }else if(unification===true){
