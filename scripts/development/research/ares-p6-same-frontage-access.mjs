@@ -35,10 +35,10 @@ function crossesInterior(a,c,o,b){
  }
  return false;
 }
-export function observeP6SameFrontageAccess(source,extraction,reshapes,cooperative,b){
- return observeAccess(source,extraction,reshapes,cooperative,b,new Map());
+export function observeP6SameFrontageAccess(source,extraction,reshapes,cooperative,b,{terminalOwners=null}={}){
+ return observeAccess(source,extraction,reshapes,cooperative,b,new Map(),terminalOwners);
 }
-function observeAccess(source,extraction,reshapes,cooperative,b,placements){
+function observeAccess(source,extraction,reshapes,cooperative,b,placements,terminalOwners=null){
  if(!b?.spend||!b?.expand||!b?.snapshot)throw Error('Shared P6 budget required.');
  b.spend();
  const refuse=reason=>({status:'refused',reason,authority:'none',valid:false,landVerified:false});
@@ -52,7 +52,7 @@ function observeAccess(source,extraction,reshapes,cooperative,b,placements){
   b.spend();const p=props.get(s.id),option=options.get(s.id)?.options[s.index],face=faces.get(s.key);
   if(!p||!option||option.key!==s.key||option.authority!=='none'||option.frontageRoadId!==p.frontageRoadId||!face)return refuse('invalid-selected-parcel');
   charge(b,face.roadIds.length);
-  if(!face.roadIds.includes(p.frontageRoadId))return refuse('missing-selected-frontage');
+  if(!face.roadIds.includes(p.frontageRoadId)&&!(terminalOwners instanceof Map&&terminalOwners.get(p.id)?.key===s.key&&terminalOwners.get(p.id)?.roadId===p.frontageRoadId))return refuse('missing-selected-frontage');
   proposed.set(s.id,option);
  }
  for(const p of props.values()){
