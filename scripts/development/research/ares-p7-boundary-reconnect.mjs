@@ -3,6 +3,9 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
+import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
@@ -49,20 +52,33 @@ function intersects(p,q,index,b){
  const ab=segmentCuts(a,z,c,d),ba=segmentCuts(c,d,a,z);
  return !!(ab.length||ba.length)&&(!shared.length||[...ab,...ba].some(t=>t>1e-9&&t<1-1e-9));
 }
-export async function measurePerimeterReconnect(id,{research=false}={}){
+export async function measurePerimeterReconnect(id,{research=false,parent=null}={}){
+ const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
- if(!m)throw Error('Frozen boundary recipe required.');
- const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
- if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
+ if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
+ const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
+ if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id),city=project.city,before=sha(project);
+ const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
+ if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Connector source mismatch.');
- const root=createLareBudget(limits,{ceiling:limits}),trials=[];
+ const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Connector source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
  try{
-  const old=read(m,'retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717}).rows.find(r=>r.id===id);
-  const outlineEvidence=read(m,'reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663}).rows.find(r=>r.id===id);
+  let old,outlineEvidence;
+  if(fresh){
+   old=await freshPrior(root,id,measurePerimeterRetention);
+   if(old.source!==before||old.authority!=='none'||old.delta!==null)throw Error('Fresh retention source mismatch.');
+   if(old.status!=='measured')return finish(old.status,old.reason);
+   outlineEvidence=await freshPrior(root,id,measureBoundaryReclaim);
+   if(outlineEvidence.source!==before||outlineEvidence.authority!=='none'||outlineEvidence.delta!==null)throw Error('Fresh reclaim source mismatch.');
+   if(outlineEvidence.status!=='measured')return finish(outlineEvidence.status,outlineEvidence.reason);
+  }else{
+   old=read(m,'retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717}).rows.find(r=>r.id===id);
+   outlineEvidence=read(m,'reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663}).rows.find(r=>r.id===id);
   if([old,outlineEvidence].some(r=>!r||r.source!==before||r.authority!=='none'||r.delta!==null||r.status!=='measured'))throw Error('Connector evidence mismatch.');
+  }
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
   const selected=new Set(context.operation.editedRefs.map(r=>r.id)),offset=context.operation.geometry.offset,moved=new Set(),originalRoads=new Map(city.roads.map(r=>[r.id,r])),originalNodes=new Map(city.nodes.map(n=>[n.id,n]));
   charge(root,city.nodes.length+city.roads.length+selected.size);
@@ -72,7 +88,7 @@ export async function measurePerimeterReconnect(id,{research=false}={}){
   const protectedAnchors=new Set(city.plaza?.vertices??[]);
   for(const r of city.roads){root.spend();if(classifyRoad(r).reasons.some(x=>x!=='boundary')){protectedAnchors.add(r.a);protectedAnchors.add(r.b);}}
   for(const prior of old.trials.filter(t=>Number.isFinite(t.conflicts))){
-   const rem=root.snapshot(),b=createLareBudget({work:Math.min(4000000,rem.remainingWork),stateExpansions:Math.min(16384,rem.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+   const rem=root.snapshot();if(fresh&&(!rem.remainingWork||!rem.remainingExpansions))return finish('budget-refused','root');const b=createLareBudget({work:Math.min(4000000,rem.remainingWork),stateExpansions:Math.min(16384,rem.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
    const t={strategy:prior.strategy,status:'refused',reason:null,priorVerified:prior.verifiedGraph,priorConflicts:prior.conflicts,priorComponents:prior.components,conflicts:null,components:null,perimeterConflicts:null,issues:null,links:[],screen:{pool:0,collisionHeld:0,containmentHeld:0,graphTrials:0,pairTrials:0},verifiedGraph:false,stats:null};
    trials.push(t);
    try{

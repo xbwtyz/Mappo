@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
 import {measureFixedBoundary} from './ares-p7-boundary-fixed.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {classifyRoad} from '../../../src/core/road-graph.js';
@@ -73,12 +73,12 @@ export async function measureBoundaryExpansion(id,{research=false,parent=null}={
  const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,proposals:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Expansion source mismatch.');
- const root=createLareBudget(limits,{ceiling:limits,parent:fresh?parent:null}),proposals=[];
+ const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),proposals=[];
  let exact=null,prior=null;
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Expansion source mutated.');return riFreeze({id,source:before,status,reason,control,authority:'none',delta:null,exact,prior,proposals,stats:root.snapshot()});};
  try{
   if(fresh){
-   const row=await measureFixedBoundary(id,{research:true,parent:root});
+   const row=await freshPrior(root,id,measureFixedBoundary);
    if(row.source!==before||row.authority!=='none'||row.delta!==null)throw Error('Fresh fixed-boundary source mismatch.');
    if(row.status!=='measured')return finish(row.status,row.reason);
    prior={fraction:row.trials.find(t=>t.verifiedGraph)?.fraction??0,geometryFraction:row.geometry.maxTestedFraction};
@@ -101,7 +101,7 @@ export async function measureBoundaryExpansion(id,{research=false,parent=null}={
   exact={offset:{...offset},selected:[...selected].sort(cmp),moved:moved.size,protectedChanges,conflicts:conflicts.length,graphValid:graph.valid,perimeterConflicts:conflicts.filter(i=>i.roadIds.some(id=>city.roads.some(r=>r.id===id&&r.boundary))).length};
   if(protectedChanges.length)return finish('protected-change-held');
   for(const strategy of ['local-outward','convex-envelope']){
-   const remain=root.snapshot();
+   const remain=root.snapshot();if(fresh&&(!remain.remainingWork||!remain.remainingExpansions))return finish('budget-refused','root');
    const b=createLareBudget({work:Math.min(4000000,remain.remainingWork),stateExpansions:Math.min(16384,remain.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
    const result={strategy,status:'refused',reason:null,areaBefore:area(outline),areaAfter:null,addedAreaRatio:null,edits:0,outline:null,remainingEscape:null,oldOutlineContained:false,perimeterRoadsOffNewOutline:[],graphValid:graph.valid,conflicts:conflicts.length,stats:null};
    proposals.push(result);

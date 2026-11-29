@@ -11,6 +11,7 @@ import {createAresDiagnosticContext} from '../../../src/core/ares-diagnostic-con
 import {normalizeSpatialRoadGroup} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
+import {createLareBudget} from '../../../src/core/reconciliation-budget.js';
 import {G_MANIFEST,selectGCorpusGroup} from './ares-p4-g-corpus.mjs';
 const protocol=JSON.parse(readFileSync(new URL('../../../tests/fixtures/ares-p6-tournament-v1.json',import.meta.url),'utf8'));
 const equal=(a,b)=>aresReplayJson(a)===aresReplayJson(b);
@@ -36,4 +37,23 @@ export function materializeFreshBoundaryCase(id){
  if(!equal(operation.editedRefs.map(r=>r.id),chosen.selectedRoadIds)||!equal(operation.geometry.offset,recipe.offset))throw Error('Grand Tournament intent changed.');
  if(createHash('sha256').update(aresReplayJson(project)).digest('hex')!==source)throw Error('Grand Tournament source mutated.');
  return {project,source,context:createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation}),group:chosen.id};
+}
+
+// One fresh execution owns its budget and in-memory upstream results. A new
+// top-level invocation creates a new session even if it has an external parent.
+// Stage results are never imported from disk or supplied as candidate authority.
+const freshSessions=new WeakMap();
+export function freshStageBudget(limits,parent){
+ if(parent&&freshSessions.has(parent))return parent;
+ const root=createLareBudget(limits,{ceiling:limits,parent});
+ freshSessions.set(root,new Map());
+ return root;
+}
+export async function freshPrior(root,id,stage,options={}){
+ const cache=freshSessions.get(root);
+ if(!cache)throw Error('Fresh recovery session required.');
+ if(!cache.has(stage))cache.set(stage,new Map());
+ const rows=cache.get(stage),key=aresReplayJson({id,options});
+ if(!rows.has(key))rows.set(key,await stage(id,{...options,research:true,parent:root}));
+ return rows.get(key);
 }

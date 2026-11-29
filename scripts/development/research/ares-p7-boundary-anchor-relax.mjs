@@ -3,6 +3,13 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
+import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
+import {measurePerimeterReconnect} from './ares-p7-boundary-reconnect.mjs';
+import {measurePerimeterInterior} from './ares-p7-boundary-interior.mjs';
+import {measurePerimeterInteriorRepair} from './ares-p7-boundary-interior-repair.mjs';
+import {measurePerimeterResidual} from './ares-p7-boundary-residual.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
@@ -50,29 +57,57 @@ function intersects(p,q,index,b){
  return !!(ab.length||ba.length)&&(!shared.length||[...ab,...ba].some(t=>t>1e-9&&t<1-1e-9));
 }
 export const looseyGooseyModes=Object.freeze(['major','plaza','terminal','replacement','combined']);
-export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBoundaryAnchors=false,looseyGooseyMode=null,relaxAdditionalProtections=false}={}){
+export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBoundaryAnchors=false,looseyGooseyMode=null,relaxAdditionalProtections=false,parent=null}={}){
  if(looseyGooseyMode!==null&&(!looseyGooseyModes.includes(looseyGooseyMode)||relaxAdditionalProtections!==true))return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
  const extra=looseyGooseyMode!==null;
  const enabled=k=>looseyGooseyMode===k||looseyGooseyMode==='combined';
+ const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
- if(!m)throw Error('Frozen boundary recipe required.');
- const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
- if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
+ if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
+ const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
+ if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true||relaxBoundaryAnchors!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id),city=project.city,before=sha(project);
+ const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
+ if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Connector source mismatch.');
- const root=createLareBudget(limits,{ceiling:limits}),trials=[];
+ const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Connector source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
  try{
-  const baseline=extra?read(m,'anchor-relax',{source:'e1d2c6867ab59594177cff705da6c3aabc85b88d',run:46222381063,job:141220112185}).rows.find(r=>r.id===id):null;
+  let old,outlineEvidence,reconnect,interior,repair,census,baseline;
+  if(fresh){
+   old=await freshPrior(root,id,measurePerimeterRetention);
+   if(old.source!==before||old.authority!=='none'||old.delta!==null)throw Error('Fresh retention source mismatch.');
+   if(old.status!=='measured')return finish(old.status,old.reason);
+   outlineEvidence=await freshPrior(root,id,measureBoundaryReclaim);
+   if(outlineEvidence.source!==before||outlineEvidence.authority!=='none'||outlineEvidence.delta!==null)throw Error('Fresh reclaim source mismatch.');
+   if(outlineEvidence.status!=='measured')return finish(outlineEvidence.status,outlineEvidence.reason);
+   reconnect=await freshPrior(root,id,measurePerimeterReconnect);
+   if(reconnect.source!==before||reconnect.authority!=='none'||reconnect.delta!==null)throw Error('Fresh reconnect source mismatch.');
+   if(reconnect.status!=='measured')return finish(reconnect.status,reconnect.reason);
+   interior=await freshPrior(root,id,measurePerimeterInterior);
+   if(interior.source!==before||interior.authority!=='none'||interior.delta!==null)throw Error('Fresh interior source mismatch.');
+   if(interior.status!=='measured')return finish(interior.status,interior.reason);
+   repair=await freshPrior(root,id,measurePerimeterInteriorRepair);
+   if(repair.source!==before||repair.authority!=='none'||repair.delta!==null)throw Error('Fresh interior-repair source mismatch.');
+   if(repair.status!=='measured')return finish(repair.status,repair.reason);
+   census=await freshPrior(root,id,measurePerimeterResidual);
+   if(census.source!==before||census.authority!=='none'||census.delta!==null)throw Error('Fresh residual source mismatch.');
+   if(census.status!=='measured')return finish(census.status,census.reason);
+   baseline=extra?await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true}):null;
+   if(extra&&(baseline.source!==before||baseline.authority!=='none'||baseline.delta!==null))throw Error('Fresh anchor source mismatch.');
+   if(extra&&baseline.status!=='measured')return finish(baseline.status,baseline.reason);
+  }else{
+   baseline=extra?read(m,'anchor-relax',{source:'e1d2c6867ab59594177cff705da6c3aabc85b88d',run:46222381063,job:141220112185}).rows.find(r=>r.id===id):null;
   if(extra&&(!baseline||baseline.source!==before||baseline.authority!=='none'||baseline.delta!==null||baseline.status!=='measured'))throw Error('BC03I baseline mismatch.');
-  const old=read(m,'retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717}).rows.find(r=>r.id===id);
-  const outlineEvidence=read(m,'reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663}).rows.find(r=>r.id===id);
-  const reconnect=read(m,'reconnect',{source:'8e14a4bfdb7cb803c2af551a38a60a2f4a9ce90f',run:46220382852,job:141213835694}).rows.find(r=>r.id===id);
-  const interior=read(m,'interior',{source:'a7abbb7f14c430ba008c1b8026b123714d305eb1',run:46221309997,job:141216732854}).rows.find(r=>r.id===id);
-  const repair=read(m,'interior-repair',{source:'a7e6988305956e44a7e50327ac64674fb411f6ef',run:46221541518,job:141217414580}).rows.find(r=>r.id===id);
-  const census=read(m,'residual',{source:'e848e9c831c4c69c947d2fc0b12862506182bf8f',run:46221864275,job:141218492394}).rows.find(r=>r.id===id);
+   old=read(m,'retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717}).rows.find(r=>r.id===id);
+   outlineEvidence=read(m,'reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663}).rows.find(r=>r.id===id);
+   reconnect=read(m,'reconnect',{source:'8e14a4bfdb7cb803c2af551a38a60a2f4a9ce90f',run:46220382852,job:141213835694}).rows.find(r=>r.id===id);
+   interior=read(m,'interior',{source:'a7abbb7f14c430ba008c1b8026b123714d305eb1',run:46221309997,job:141216732854}).rows.find(r=>r.id===id);
+   repair=read(m,'interior-repair',{source:'a7e6988305956e44a7e50327ac64674fb411f6ef',run:46221541518,job:141217414580}).rows.find(r=>r.id===id);
+   census=read(m,'residual',{source:'e848e9c831c4c69c947d2fc0b12862506182bf8f',run:46221864275,job:141218492394}).rows.find(r=>r.id===id);
   if([old,outlineEvidence,reconnect,interior,repair,census].some(r=>!r||r.source!==before||r.authority!=='none'||r.delta!==null||r.status!=='measured'))throw Error('Connector evidence mismatch.');
+  }
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
   const selected=new Set(context.operation.editedRefs.map(r=>r.id)),offset=context.operation.geometry.offset,moved=new Set(),originalRoads=new Map(city.roads.map(r=>[r.id,r])),originalNodes=new Map(city.nodes.map(n=>[n.id,n]));
   charge(root,city.nodes.length+city.roads.length+selected.size);
@@ -89,12 +124,12 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
   for(const block of city.blocks){const vs=block.vertices;for(let i=0;i<vs.length;i++){root.spend();const k=edge(vs[i],vs[(i+1)%vs.length]);blockEdges.set(k,(blockEdges.get(k)??0)+1);}}
   for(const prior of old.trials.filter(t=>Number.isFinite(t.conflicts))){
    const connected=reconnect.trials.find(t=>t.strategy===prior.strategy);
-   if(!connected||connected.components!==1||!Number.isFinite(connected.conflicts))throw Error('Missing connected research candidate.');
+   if(!connected||connected.components!==1||!Number.isFinite(connected.conflicts)){if(fresh){trials.push({strategy:prior.strategy,status:'refused',reason:'prior-connected-unavailable',verifiedGraph:false});continue;}throw Error('Missing connected research candidate.');}
    const incumbent=interior.trials.find(t=>t.strategy===prior.strategy);
-   if(!incumbent||incumbent.components!==1||!Number.isFinite(incumbent.conflicts))throw Error('Missing interior incumbent.');
+   if(!incumbent||incumbent.components!==1||!Number.isFinite(incumbent.conflicts)){if(fresh){trials.push({strategy:prior.strategy,status:'refused',reason:'prior-incumbent-unavailable',verifiedGraph:false});continue;}throw Error('Missing interior incumbent.');}
    const repaired=repair.trials.find(t=>t.strategy===prior.strategy);
-   if(!repaired||repaired.components!==1||!Number.isFinite(repaired.conflicts))throw Error('Missing repair incumbent.');
-   const rem=root.snapshot(),b=createLareBudget({work:Math.min(4000000,rem.remainingWork),stateExpansions:Math.min(16384,rem.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+   if(!repaired||repaired.components!==1||!Number.isFinite(repaired.conflicts)){if(fresh){trials.push({strategy:prior.strategy,status:'refused',reason:'prior-repaired-unavailable',verifiedGraph:false});continue;}throw Error('Missing repair incumbent.');}
+   const rem=root.snapshot();if(fresh&&(!rem.remainingWork||!rem.remainingExpansions))return finish('budget-refused','root');const b=createLareBudget({work:Math.min(4000000,rem.remainingWork),stateExpansions:Math.min(16384,rem.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
    const t={strategy:prior.strategy,status:'refused',reason:null,priorVerified:repaired.verifiedGraph,priorConflicts:repaired.conflicts,priorComponents:repaired.components,conflicts:null,components:null,perimeterConflicts:null,issues:null,links:connected.links,removedInterior:[],seedRemoved:[],repairLinks:[],deferredRefs:[],held:[],residual:[],screen:{graphTrials:0,topologyHeld:0,repairTrials:0,geometryHeld:0},census:[],relaxedEligible:[],relaxedHeld:[],additionalRemoved:[],additionalLinks:[],verifiedGraph:false,stats:null};
    trials.push(t);
    try{
@@ -228,6 +263,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     }
     if(!equal(t.residual,repaired.residual))throw Error('Residual issue identity mismatch.');
     const observed=census.trials.find(x=>x.strategy===prior.strategy);
+    if(fresh&&(!observed||!Number.isFinite(observed.conflicts))){t.reason='prior-census-unavailable';continue;}
     if(!observed||!equal(t.census,observed.census)||observed.conflicts!==repaired.conflicts)throw Error('Residual census replay mismatch.');
     // The ONLY newly relaxed restriction: attachment to an old boundary
     // junction. Do not remove any actual protected road, original major
@@ -253,6 +289,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     for(let pass=0;pass<(extra?2:1);pass++){
      if(pass===1){
       const archived=baseline.trials.find(x=>x.strategy===t.strategy);
+      if(fresh&&(!archived||!Number.isFinite(archived.conflicts))){t.reason='prior-anchor-unavailable';break;}
       if(!archived||g.issues.filter(conflict).length!==archived.conflicts||g.components.length!==archived.components||!equal(t.additionalRemoved,archived.additionalRemoved)||!equal(t.additionalLinks,archived.additionalLinks)||!equal([...new Set(g.issues.map(i=>i.code))].sort(cmp),archived.issues))throw Error('BC03I exact incumbent replay mismatch.');
       t.baselineConflicts=archived.conflicts;t.baselineVerified=archived.verifiedGraph;
       if(archived.verifiedGraph){if(!g.valid||sha({nodes,roads})!==archived.fingerprint)throw Error('BC03I positive lost.');break;}
@@ -325,6 +362,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
      if(!improved)break;
     }
     }
+    if(t.reason==='prior-anchor-unavailable')continue;
     t.residual=g.issues.filter(conflict).map(i=>({code:i.code,roads:i.roadIds.map(id=>({id,reason:why.get(id)??(eligible.has(id)?'eligible-survivor':'held')}))}));
     const priorRoads=new Map([...city.roads.filter(r=>!off.has(r.id)),...prior.addedRoads].map(r=>[r.id,r]));
     for(const r of roads.filter(r=>r.boundary)){b.spend();if(!equal(r,priorRoads.get(r.id)))throw Error('Actual perimeter record changed.');}

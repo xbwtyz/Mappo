@@ -3,6 +3,9 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
+import {measurePerimeterReconstruction} from './ares-p7-boundary-perimeter.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
@@ -74,26 +77,40 @@ function buildPerimeterRing(nodes,roads,ring,b){
  if(boundary.length!==expected.size||boundary.some(r=>!expected.has(edge(r.a,r.b))))return {reason:'perimeter-cycle-mismatch'};
  return {nodes:retained,roads:full,addedNodes,addedRoads,cycle};
 }
-export async function measurePerimeterRetention(id,{research=false}={}){
+export async function measurePerimeterRetention(id,{research=false,parent=null}={}){
+ const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
- if(!m)throw Error('Frozen boundary recipe required.');
- const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
- if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
+ if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
+ const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
+ if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id),city=project.city,before=sha(project);
+ const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
+ if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Perimeter source mismatch.');
- const root=createLareBudget(limits,{ceiling:limits}),trials=[];let baseline=null,previous=null;
+ const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];let baseline=null,previous=null;
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Perimeter source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,baseline,previous,trials,stats:root.snapshot()});};
  try{
+  let prior,old;
+  if(fresh){
+   prior=await freshPrior(root,id,measureBoundaryReclaim);
+   if(prior.source!==before||prior.authority!=='none'||prior.delta!==null)throw Error('Fresh reclaim source mismatch.');
+   if(prior.status!=='measured')return finish(prior.status,prior.reason);
+   old=await freshPrior(root,id,measurePerimeterReconstruction);
+   if(old.source!==before||old.authority!=='none'||old.delta!==null)throw Error('Fresh perimeter source mismatch.');
+   if(old.status!=='measured')return finish(old.status,old.reason);
+   previous=old.trials.map(t=>({strategy:t.strategy,conflicts:t.conflicts,perimeterConflicts:t.perimeterConflicts,components:t.components,reason:t.reason}));
+  }else{
   const ev=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-boundary-reclaim-46218274902-'+m+'.json',import.meta.url),'utf8'));
   if(ev.version!==1||ev.source!=='bc14912f739c35578f9a3cab20b4b57586e2f7c1'||ev.runId!==46218274902||ev.completenessJob!==141207582663)throw Error('Reclaim archive identity mismatch.');
-  const prior=ev.rows.find(r=>r.id===id);
+   prior=ev.rows.find(r=>r.id===id);
   if(!prior||prior.source!==before||prior.authority!=='none'||prior.delta!==null||prior.status!=='measured')throw Error('Reclaim source evidence mismatch.');
   const archived=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-boundary-perimeter-46218687732-'+m+'.json',import.meta.url),'utf8'));
   if(archived.version!==1||archived.source!=='17467e730679fe8cc85b915341c1279493da74d1'||archived.runId!==46218687732||archived.completenessJob!==141208770084)throw Error('Perimeter archive identity mismatch.');
-  const old=archived.rows.find(r=>r.id===id);
+   old=archived.rows.find(r=>r.id===id);
   if(!old||old.source!==before||old.authority!=='none'||old.delta!==null)throw Error('Perimeter prior source mismatch.');
   previous=old.trials.map(t=>({strategy:t.strategy,conflicts:t.conflicts,perimeterConflicts:t.perimeterConflicts,components:t.components,reason:t.reason}));
+  }
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
   const selected=new Set(context.operation.editedRefs.map(r=>r.id)),offset=context.operation.geometry.offset,moved=new Set();
   charge(root,city.nodes.length+city.roads.length+selected.size);
@@ -105,7 +122,7 @@ export async function measurePerimeterRetention(id,{research=false}={}){
   if(baseline.conflicts!==prior.exact.conflicts||baseline.perimeter!==prior.exact.perimeterConflicts)throw Error('Perimeter baseline mismatch.');
   for(const proposal of prior.proposals){
    if(proposal.status!=='outline-feasible-only')continue;
-   const rem=root.snapshot(),b=createLareBudget({work:Math.min(4000000,rem.remainingWork),stateExpansions:Math.min(16384,rem.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+   const rem=root.snapshot();if(fresh&&(!rem.remainingWork||!rem.remainingExpansions))return finish('budget-refused','root');const b=createLareBudget({work:Math.min(4000000,rem.remainingWork),stateExpansions:Math.min(16384,rem.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
    const t={strategy:proposal.strategy,status:'refused',reason:null,removed:[],reclassified:[],retired:[],deferredNodeRefs:[],heldNodeRefs:[],addedNodes:[],addedRoads:[],cycle:[],deferredRefs:[],unknownRefs:[],conflicts:null,issues:null,components:null,initialComponents:null,initialConflicts:null,perimeterConflicts:null,verifiedGraph:false,stats:null};
    trials.push(t);
    try{
@@ -144,6 +161,7 @@ export async function measurePerimeterRetention(id,{research=false}={}){
     const initial=buildP6BudgetedRoadGraph(built,b);
     t.initialComponents=initial.components.length;t.initialConflicts=initial.issues.filter(conflict).length;
     const oldTrial=old.trials.find(x=>x.strategy===t.strategy);
+    if(fresh&&(!oldTrial||!Number.isFinite(oldTrial.conflicts)||!Number.isFinite(oldTrial.components))){t.reason='prior-perimeter-unavailable';continue;}
     if(!oldTrial||oldTrial.conflicts!==t.initialConflicts||oldTrial.components!==t.initialComponents||!equal(oldTrial.cycle,t.cycle)||!equal(oldTrial.addedRoads,t.addedRoads)||!equal(oldTrial.addedNodes,t.addedNodes))throw Error('Prior perimeter reconstruction parity mismatch.');
     const proposed=off.map(id=>{const {boundary,...r}=roadsById.get(id);return r;});
     const combined={nodes:built.nodes,roads:[...built.roads,...proposed]};

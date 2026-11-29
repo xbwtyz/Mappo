@@ -2,7 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,insideOrOn,lerpPoint} from '../../../src/core/boundary.js';
@@ -88,7 +88,7 @@ export async function measureFixedBoundary(id,{research=false,parent=null}={}){
  const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&before!==historical.source)throw Error('Boundary source mismatch.');
- const root=createLareBudget(limit,{ceiling:limit,parent:fresh?parent:null}),trials=[];
+ const root=fresh?freshStageBudget(limit,parent):createLareBudget(limit,{ceiling:limit}),trials=[];
  let exact=null,geometry=null;
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Boundary source mutated.');return riFreeze({id,source:before,status,reason,authority:'none',delta:null,control,exact,geometry,trials,stats:root.snapshot()});};
  try{
@@ -131,7 +131,7 @@ export async function measureFixedBoundary(id,{research=false,parent=null}={}){
   // in descending order and verify each positive independently against original.
   const fractions=[refined,...samples.filter(x=>x.allowed).map(x=>x.fraction),refined/2,refined/4,refined/8].filter(x=>x>1e-6);
   for(const f of [...new Set(fractions)].sort((a,z)=>z-a).slice(0,20)){
-   const remain=root.snapshot();if(!remain.remainingWork||!remain.remainingExpansions)return finish('budget-refused','root');
+   const remain=root.snapshot();if(fresh&&(!remain.remainingWork||!remain.remainingExpansions))return finish('budget-refused','root');if(!remain.remainingWork||!remain.remainingExpansions)return finish('budget-refused','root');
    const b=createLareBudget({work:Math.min(4000000,remain.remainingWork),stateExpansions:Math.min(16384,remain.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
    const row={fraction:f,offset:{x:offset.x*f,y:offset.y*f},exactIntent:f===1,conflicts:null,issues:null,verifiedGraph:false,reason:null,perimeter:null,stats:null};
    trials.push(row);
