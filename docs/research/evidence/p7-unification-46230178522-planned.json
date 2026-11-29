@@ -1,0 +1,1850 @@
+{
+  "version": 1,
+  "source": "293a77e3e78eebb279d6c242206e436090f854f5",
+  "runId": 46230178522,
+  "attempt": 1,
+  "completenessJob": 141244332089,
+  "morphology": "planned",
+  "rows": [
+    {
+      "id": "p7:strict:p6-planned-01",
+      "source": "111b1873c871355ab50c73636efc20ec7ef8315767aadb386c460eb5ca1fc17d",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 2213280,
+        "expansions": 4,
+        "remainingWork": 61786720,
+        "remainingExpansions": 262140
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "792c1139d9ce020d1710f88528b91f05149e817a3c5224d62816afaa98bd4423",
+          "arrangementFingerprint": "3b9b4635952f0563e8942dba86e0796c741a287b706ef3ea4aa9d3cb7642be76",
+          "stats": {
+            "work": 654277,
+            "expansions": 1,
+            "remainingWork": 3345723,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 16
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 240,
+              "virtualRoads": 55,
+              "faces": 75
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00052"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "792c1139d9ce020d1710f88528b91f05149e817a3c5224d62816afaa98bd4423",
+          "arrangementFingerprint": "9f1c027f6d5e8fcff8672affe94cc6265688801fe10df8e6848e2f512d97f766",
+          "stats": {
+            "work": 941772,
+            "expansions": 1,
+            "remainingWork": 3058228,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 16
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 240,
+              "virtualRoads": 55,
+              "faces": 75
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00052"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "73f5e2ab1ea2b0726b5b16e62767ae4f88f63bc6691752ce1639b356b2885f43",
+          "arrangementFingerprint": "2400f772df2c9ad43fe64b99e7d6e7a398ce26266ae303d45184ef098eee5548",
+          "stats": {
+            "work": 258044,
+            "expansions": 1,
+            "remainingWork": 3741956,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 44
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 182,
+              "virtualRoads": 31,
+              "faces": 59
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00002"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "73f5e2ab1ea2b0726b5b16e62767ae4f88f63bc6691752ce1639b356b2885f43",
+          "arrangementFingerprint": "851dc12244c6851bc0bb6904ea027e05113c336ac8029821667c2da033ce988f",
+          "stats": {
+            "work": 347798,
+            "expansions": 1,
+            "remainingWork": 3652202,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 44
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 182,
+              "virtualRoads": 31,
+              "faces": 59
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00002"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-02",
+      "source": "29650c435df17921c0d443a23e1e2404ddb6b6e72d65771f1fcdc09f851eb8a1",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 4307051,
+        "expansions": 4,
+        "remainingWork": 59692949,
+        "remainingExpansions": 262140
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "6b766391f5295bd49089f39e3d65fa56e1249cb811b8da1df125bac3a69f031e",
+          "arrangementFingerprint": "a9dfb7bb18c5fd1982a940074c466e63fc134fcebf88b53317fd2daf85f522da",
+          "stats": {
+            "work": 1131792,
+            "expansions": 1,
+            "remainingWork": 2868208,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 32
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 350,
+              "virtualRoads": 61,
+              "faces": 127
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00048"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "6b766391f5295bd49089f39e3d65fa56e1249cb811b8da1df125bac3a69f031e",
+          "arrangementFingerprint": "df6a31f391c03288f68f1ab052fc00fdaac49d3b24ea2c47eede0fadea60f0d3",
+          "stats": {
+            "work": 1766005,
+            "expansions": 1,
+            "remainingWork": 2233995,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 32
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 350,
+              "virtualRoads": 61,
+              "faces": 127
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00048"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "12ba94a41cfdddc295c763b1b37f75fa7dfcde4d9e986246ae262382e80cea17",
+          "arrangementFingerprint": "8181e778b915404c61a121b89c174a21c85cb7efe2c7d389c4d88c79f457d950",
+          "stats": {
+            "work": 570905,
+            "expansions": 1,
+            "remainingWork": 3429095,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 75
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 284,
+              "virtualRoads": 36,
+              "faces": 104
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00001"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "12ba94a41cfdddc295c763b1b37f75fa7dfcde4d9e986246ae262382e80cea17",
+          "arrangementFingerprint": "6e2409d0760f5a13a4447c2145196df00c71714ff4e5909329cc8769250b5a34",
+          "stats": {
+            "work": 818364,
+            "expansions": 1,
+            "remainingWork": 3181636,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 75
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 284,
+              "virtualRoads": 36,
+              "faces": 104
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00001"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-03",
+      "source": "ad48587fde886782b139af4c21601effc8c81693f8f98d51c4c49d348cff00d3",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 4728,
+        "expansions": 0,
+        "remainingWork": 63995272,
+        "remainingExpansions": 262144
+      },
+      "trials": []
+    },
+    {
+      "id": "p7:strict:p6-planned-04",
+      "source": "a11a7b60439f4fcfe739a53e172ade01cc081e76199ba313a86205a1c3893f1e",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 2144696,
+        "expansions": 4,
+        "remainingWork": 61855304,
+        "remainingExpansions": 262140
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "912c596d43cc5abdc8ef42a85357bbb650b7e6ead7e012a38bb83ac5aef6db0a",
+          "arrangementFingerprint": "cf1ca7e8cc3ccc95027657c0e79fedc1d7202b58ef720c718383b903a74b57f0",
+          "stats": {
+            "work": 666071,
+            "expansions": 1,
+            "remainingWork": 3333929,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 10
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 236,
+              "virtualRoads": 69,
+              "faces": 75
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00009"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "912c596d43cc5abdc8ef42a85357bbb650b7e6ead7e012a38bb83ac5aef6db0a",
+          "arrangementFingerprint": "41e2ad0f8f390d41e23e0f6c4b297cc30da3929510ae42300c9e65c073de6379",
+          "stats": {
+            "work": 972729,
+            "expansions": 1,
+            "remainingWork": 3027271,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 10
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 236,
+              "virtualRoads": 69,
+              "faces": 75
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00009"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "4234bc07d550cdea8cf8ff7a5c8c54e4ae28ac2def279d6841c66a0e63a31c01",
+          "arrangementFingerprint": "81f5ce8de24b0b85512ac8cf3099894328d31f702b4516ea3003113af33a0942",
+          "stats": {
+            "work": 206938,
+            "expansions": 1,
+            "remainingWork": 3793062,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 55
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 162,
+              "virtualRoads": 32,
+              "faces": 51
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00001"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "4234bc07d550cdea8cf8ff7a5c8c54e4ae28ac2def279d6841c66a0e63a31c01",
+          "arrangementFingerprint": "d39c26cbf50104b0d85ceaf3f2aaf0a0e519792797c365ab23aef659aea8d5a3",
+          "stats": {
+            "work": 287436,
+            "expansions": 1,
+            "remainingWork": 3712564,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 55
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 162,
+              "virtualRoads": 32,
+              "faces": 51
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00001"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-05",
+      "source": "9a7354644137f6ffd97b2ad4e456d492b97b9a2b453ac847235a3e7c6d5c8a13",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 4093815,
+        "expansions": 4,
+        "remainingWork": 59906185,
+        "remainingExpansions": 262140
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "f213fc09d61f8369788ba01b5e8b317e3751c17aeb743bedea0392308767426e",
+          "arrangementFingerprint": "e749686e5bc43578328d2edd3c5886f0eaec48188bfdfda62fe53849bdb88cd4",
+          "stats": {
+            "work": 1267002,
+            "expansions": 1,
+            "remainingWork": 2732998,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 97
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 362,
+              "virtualRoads": 78,
+              "faces": 130
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00031"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "f213fc09d61f8369788ba01b5e8b317e3751c17aeb743bedea0392308767426e",
+          "arrangementFingerprint": "7c9bb0645ecd5b8960b281d3f0f7e479767ea944b2a59bb13e6a5c5c0a384825",
+          "stats": {
+            "work": 1980473,
+            "expansions": 1,
+            "remainingWork": 2019527,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 97
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 362,
+              "virtualRoads": 78,
+              "faces": 130
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00031"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "selective",
+          "status": "refused",
+          "reason": "face-extraction-refused",
+          "physicalFingerprint": "561c06cbb234d394c8900f506cfef0c17bec2b29fce05ab8d9874e44456114f9",
+          "arrangementFingerprint": "b3408bb9e0d7ef1ddd9d7e8e95de9f109ceee0cd3f36b2eb5c139da91105498b",
+          "stats": {
+            "work": 79971,
+            "expansions": 1,
+            "remainingWork": 3920029,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "561c06cbb234d394c8900f506cfef0c17bec2b29fce05ab8d9874e44456114f9",
+          "arrangementFingerprint": "deec077a34d57e35bf4b2166a654acc09cd9f4dac5d5dfb5a37de976d274ede8",
+          "stats": {
+            "work": 746073,
+            "expansions": 1,
+            "remainingWork": 3253927,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 139
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 279,
+              "virtualRoads": 44,
+              "faces": 99
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00001"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-06",
+      "source": "74f344e84f62f978db856fc2db3fdb6f1d9f144cc8db73bdc2388c2252d21542",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 5232133,
+        "expansions": 2,
+        "remainingWork": 58767867,
+        "remainingExpansions": 262142
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "e0fed28b1f5e225a5905df463a2a5a3ab6cbc0834ebd44e65606c4ab210cbc67",
+          "arrangementFingerprint": "8f72cc25a28465df949542ab261ae74e0bbf427fdecaa1da027c6ee0ae568e89",
+          "stats": {
+            "work": 2395413,
+            "expansions": 1,
+            "remainingWork": 1604587,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 11
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 524,
+              "virtualRoads": 77,
+              "faces": 211
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00130"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "e0fed28b1f5e225a5905df463a2a5a3ab6cbc0834ebd44e65606c4ab210cbc67",
+          "arrangementFingerprint": "040a098845e511312df158cd942a5450c80b7c0fa7d6c2617f38e16d18e188d6",
+          "stats": {
+            "work": 2817210,
+            "expansions": 1,
+            "remainingWork": 1182790,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 11
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 524,
+              "virtualRoads": 77,
+              "faces": 211
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00130"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-07",
+      "source": "f4c560d89b143bb0cc7b87b0ba25724c0797dae196bac89d94a890a113ee4fad",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 2181730,
+        "expansions": 4,
+        "remainingWork": 61818270,
+        "remainingExpansions": 262140
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "96380a78ba9904ea7671673e0b430b13a261729bd9f655c6ba7a2454f4199983",
+          "arrangementFingerprint": "fae026aafbafe720b2af7c7e8b6b74daefe9c01046d69d17342a10e9b246b8af",
+          "stats": {
+            "work": 698734,
+            "expansions": 1,
+            "remainingWork": 3301266,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 4
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 230,
+              "virtualRoads": 71,
+              "faces": 69
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00020"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "96380a78ba9904ea7671673e0b430b13a261729bd9f655c6ba7a2454f4199983",
+          "arrangementFingerprint": "2d9e3278b0ecf6bce2640e8e0a97f880d5067bde066f6466b5f9ba2a1788afff",
+          "stats": {
+            "work": 1004791,
+            "expansions": 1,
+            "remainingWork": 2995209,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 4
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 230,
+              "virtualRoads": 71,
+              "faces": 69
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00020"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "62f10b61920f2ee644a025aefcba1bcb42a6bf218802278ec7a299edfe05dfeb",
+          "arrangementFingerprint": "7a2633b6f0d881aea0583c40858a83ba5f33851136ada412f6d76f24b927526a",
+          "stats": {
+            "work": 209527,
+            "expansions": 1,
+            "remainingWork": 3790473,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 32
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 150,
+              "virtualRoads": 34,
+              "faces": 47
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00002"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "62f10b61920f2ee644a025aefcba1bcb42a6bf218802278ec7a299edfe05dfeb",
+          "arrangementFingerprint": "cf4fd39e07f77c9fff8e1e85d7dca5a4c9e27bf6549185774409f2f0d32129f7",
+          "stats": {
+            "work": 258016,
+            "expansions": 1,
+            "remainingWork": 3741984,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 32
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 150,
+              "virtualRoads": 34,
+              "faces": 47
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00002"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-11",
+      "source": "56ac95213bf7929e3bd2a80f2b3d79489fca6a4e1e825b456c6d984bd1fd5be8",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 4911018,
+        "expansions": 4,
+        "remainingWork": 59088982,
+        "remainingExpansions": 262140
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "21f26a5d76c8ba2efb26fcddc3aa52e4f1812cd101d787dba68d2101164f6834",
+          "arrangementFingerprint": "875c2c516e237598994b04dcf59dbe0d646958af37e39630d2f9eba87bbe15da",
+          "stats": {
+            "work": 1361934,
+            "expansions": 1,
+            "remainingWork": 2638066,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 87
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 349,
+              "virtualRoads": 69,
+              "faces": 122
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00058"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "21f26a5d76c8ba2efb26fcddc3aa52e4f1812cd101d787dba68d2101164f6834",
+          "arrangementFingerprint": "ed1db92cbcadc09c9b007225b9b5575d2ca32ae38b9206ba118a448989185d55",
+          "stats": {
+            "work": 1978972,
+            "expansions": 1,
+            "remainingWork": 2021028,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 87
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 349,
+              "virtualRoads": 69,
+              "faces": 122
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00058"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "c2665fcd47d1b23bdd498429169bfd593caa739483383d617c04266b534f0012",
+          "arrangementFingerprint": "5722f8c7137f153ac612ed0f934675c640bc49e37ec5bef5bcb11ceeb448b019",
+          "stats": {
+            "work": 591213,
+            "expansions": 1,
+            "remainingWork": 3408787,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 250
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 277,
+              "virtualRoads": 44,
+              "faces": 96
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00005"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "c2665fcd47d1b23bdd498429169bfd593caa739483383d617c04266b534f0012",
+          "arrangementFingerprint": "f3bd04ff4d07f827a88c1fd7717f8ea08f4e6d634850cc52af92a60738a6cbac",
+          "stats": {
+            "work": 959366,
+            "expansions": 1,
+            "remainingWork": 3040634,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 250
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 277,
+              "virtualRoads": 44,
+              "faces": 96
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00005"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-12",
+      "source": "73f783c4ff767493a18b1a94f509e77b2bed4f174c1f471979647329d07ad773",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 4938,
+        "expansions": 0,
+        "remainingWork": 63995062,
+        "remainingExpansions": 262144
+      },
+      "trials": []
+    },
+    {
+      "id": "p7:strict:p6-planned-16",
+      "source": "9c9ff62dc0065a12509a6e5ffe1e5fbf0921141c92a7d52430f80f6a207cde9f",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 2280328,
+        "expansions": 4,
+        "remainingWork": 61719672,
+        "remainingExpansions": 262140
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "d5d962a4ffaf15d930ee1587518eea3d055b87f2ea470d2473f0ed3a129baa0a",
+          "arrangementFingerprint": "b4345feec067a602ae1bc31e2edf3d872fe3cbeb1db591baaecf5a0359464530",
+          "stats": {
+            "work": 746219,
+            "expansions": 1,
+            "remainingWork": 3253781,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 17
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 219,
+              "virtualRoads": 66,
+              "faces": 65
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00051"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "d5d962a4ffaf15d930ee1587518eea3d055b87f2ea470d2473f0ed3a129baa0a",
+          "arrangementFingerprint": "14d4978e5861d96d6a0af1ce8c4c23283eb0105506832b086c3bf57e4dbddda6",
+          "stats": {
+            "work": 862876,
+            "expansions": 1,
+            "remainingWork": 3137124,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 17
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 219,
+              "virtualRoads": 66,
+              "faces": 65
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00051"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "1eeeac8d328e1df717b3b12a3df3efbae5b5cd5a9e5054adbe4345bd90dd2174",
+          "arrangementFingerprint": "896d6b24c4e90cd525f10d9958ea761513c24f2e25ce06be50224090733a6d50",
+          "stats": {
+            "work": 284656,
+            "expansions": 1,
+            "remainingWork": 3715344,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 78
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 154,
+              "virtualRoads": 34,
+              "faces": 46
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00009"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "1eeeac8d328e1df717b3b12a3df3efbae5b5cd5a9e5054adbe4345bd90dd2174",
+          "arrangementFingerprint": "36e150082d1bc719c06dcaec9c3dad61e6d0a68a233bee691f072f1a2e25b67d",
+          "stats": {
+            "work": 376208,
+            "expansions": 1,
+            "remainingWork": 3623792,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 78
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 154,
+              "virtualRoads": 34,
+              "faces": 46
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00009"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-17",
+      "source": "d3c840489a2f90bd8c00be73b33fbac16375cf3e5af4213f7f4393bf6fd17609",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 4243860,
+        "expansions": 4,
+        "remainingWork": 59756140,
+        "remainingExpansions": 262140
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "7e6f1839743bbb5b65798efc1b59cd16d0d9ff032886d7da443473c151dc524b",
+          "arrangementFingerprint": "4f07acb1ca4b03382f5e4dd72171d2e374178f8310d3f4fdc6995e6119797a1b",
+          "stats": {
+            "work": 1403575,
+            "expansions": 1,
+            "remainingWork": 2596425,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 4
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 343,
+              "virtualRoads": 72,
+              "faces": 123
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00093"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "7e6f1839743bbb5b65798efc1b59cd16d0d9ff032886d7da443473c151dc524b",
+          "arrangementFingerprint": "41ead72830419967e787076462ad7ccd85413e3ab7b2037287ca08bcdea0ba34",
+          "stats": {
+            "work": 1561541,
+            "expansions": 1,
+            "remainingWork": 2438459,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 4
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 343,
+              "virtualRoads": 72,
+              "faces": 123
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00093"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "b8b9dedca5b220d03cd9df1457262ca99b8296aa6c4c7fa2a976fc313c0061db",
+          "arrangementFingerprint": "f6991179ca6be278be07c45f708c2479d9b41f8fa9bc35a057e1f614e63b9f80",
+          "stats": {
+            "work": 610516,
+            "expansions": 1,
+            "remainingWork": 3389484,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 136
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 273,
+              "virtualRoads": 38,
+              "faces": 98
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00001"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "selective",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "b8b9dedca5b220d03cd9df1457262ca99b8296aa6c4c7fa2a976fc313c0061db",
+          "arrangementFingerprint": "655cfaefc31118c429269680d5d8185a93b8da5857f329d5231dec11329fc0d4",
+          "stats": {
+            "work": 648423,
+            "expansions": 1,
+            "remainingWork": 3351577,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 136
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 273,
+              "virtualRoads": 38,
+              "faces": 98
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00001"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-21",
+      "source": "c356b356280ace349894672c8aa4a1177619a175dd762f0fff05a099ac37d83f",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 9409911,
+        "expansions": 4,
+        "remainingWork": 54590089,
+        "remainingExpansions": 262140
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "52aa35519c09bcaafef384f1e3f14c64672a5f84e9246c291ea37fbb41659106",
+          "arrangementFingerprint": "de07877041f9624811dfa7dc4970383bb64099ed802a88af837d445416e99e4b",
+          "stats": {
+            "work": 2100186,
+            "expansions": 1,
+            "remainingWork": 1899814,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 78
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 515,
+              "virtualRoads": 72,
+              "faces": 205
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00114"
+            }
+          }
+        },
+        {
+          "strategy": "reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "52aa35519c09bcaafef384f1e3f14c64672a5f84e9246c291ea37fbb41659106",
+          "arrangementFingerprint": "a2a7ccd28182a2a4612f5d84156d81a5b0b87098c645d1394636f1ef2cf5dfa4",
+          "stats": {
+            "work": 2488322,
+            "expansions": 1,
+            "remainingWork": 1511678,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 78
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 515,
+              "virtualRoads": 72,
+              "faces": 205
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00114"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "x",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "5d159f44b588d3ed74645777b6e931a61a69dd790abec4e7037d8b92d234a844",
+          "arrangementFingerprint": "660c696d3e5610f4749d6ec757ea2fb45fcd77022565c029f6f5d4035a6b91d7",
+          "stats": {
+            "work": 2121240,
+            "expansions": 1,
+            "remainingWork": 1878760,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 89
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 516,
+              "virtualRoads": 72,
+              "faces": 204
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00114"
+            }
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "axis": "y",
+          "projection": "retain-all",
+          "status": "arrangement-and-lineage-only",
+          "reason": null,
+          "physicalFingerprint": "5d159f44b588d3ed74645777b6e931a61a69dd790abec4e7037d8b92d234a844",
+          "arrangementFingerprint": "292e6967ac004b1ae0dcc56cd911d5dfbc133e5fa81d6b8113d6c61b575eaf2f",
+          "stats": {
+            "work": 2667018,
+            "expansions": 1,
+            "remainingWork": 1332982,
+            "remainingExpansions": 16383
+          },
+          "unified": {
+            "status": "land-refused",
+            "reason": "missing-physical-frontage",
+            "authority": "none",
+            "landVerified": false,
+            "dualVerified": true,
+            "counts": {
+              "properties": 0,
+              "plots": 0,
+              "buildings": 0,
+              "routes": 0
+            },
+            "blockers": {
+              "missing-physical-frontage": 89
+            },
+            "faceOwnership": [],
+            "dual": {
+              "valid": true,
+              "reason": null,
+              "physicalRoads": 516,
+              "virtualRoads": 72,
+              "faces": 204
+            },
+            "firstBlocker": {
+              "reason": "missing-physical-frontage",
+              "id": "PROP-00114"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-22",
+      "source": "d840deb072d80470e3dcc6eb3078a6e75a4477b26ca3ac3f48f34e91e12c141f",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 1273,
+        "expansions": 0,
+        "remainingWork": 63998727,
+        "remainingExpansions": 262144
+      },
+      "trials": []
+    },
+    {
+      "id": "p7:strict:p6-planned-23",
+      "source": "44f3cda0f0add762fa426da389857deb8bdcc7dd0bda3c8306266ff439a43ecb",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "stats": {
+        "work": 2430,
+        "expansions": 0,
+        "remainingWork": 63997570,
+        "remainingExpansions": 262144
+      },
+      "trials": []
+    }
+  ]
+}
