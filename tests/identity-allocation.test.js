@@ -27,7 +27,7 @@ for (const [type, prefix] of Object.entries(ALLOCATION_TYPES)) {
 }
 test('IDA typed IDs remain distinct for the same namespace and sequence', () => {
   assert.equal(new Set(Object.keys(ALLOCATION_TYPES).map(type =>
-    formatAllocatedIdentity(type, ns, 1))).size, 3);
+    formatAllocatedIdentity(type, ns, 1))).size, 6);
 });
 test('IDA rejects invalid and noncanonical identities', () => {
   const prefix = 'BLD-IDA-' + ns + '-';
@@ -38,7 +38,7 @@ test('IDA rejects invalid and noncanonical identities', () => {
   }
 });
 test('IDA rejects invalid type, namespace and allocation sequence', () => {
-  for (const type of ['constructor', '__proto__', 'road', null]) {
+  for (const type of ['constructor', '__proto__', 'district', null]) {
     assert.throws(() => formatAllocatedIdentity(type, ns, 1));
   }
   for (const namespace of ['', ns.slice(1), ns.toUpperCase(), ns + '\n', null]) {
@@ -61,7 +61,7 @@ test('IDA state validation refuses malformed metadata without mutating it', () =
     {version: 1, namespaces: []}, {version: 1, namespaces: {bad: {plot: 1}}},
     state({}), state({building: 0}), state({building: -1}), state({building: 1.5}),
     state({building: '1'}), state({building: Infinity}), state({building: Number.MAX_SAFE_INTEGER + 1}),
-    state({road: 1}), state(JSON.parse('{"__proto__":1}')),
+    state({district: 1}), state(JSON.parse('{"__proto__":1}')),
     {version: 1, namespaces: JSON.parse('{"__proto__":{"plot":1}}')}
   ];
   for (const value of values) {
