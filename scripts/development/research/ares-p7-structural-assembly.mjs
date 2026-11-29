@@ -65,7 +65,9 @@ export function assembleP7StructuralCity(project,transport,blocks,land,retiremen
   if(!Number.isFinite(area)||area<-.02)return refuse('overfilled-successor-block');
   nextCity.openSpaces.push({id:'OPEN-'+block.id,blockId:block.id,kind:counts.has(block.id)?'yards-and-gaps':'undeveloped',area:Math.max(0,area)});
  }
- const raw={...project,identityAllocation:blocks.identityAllocation,city:nextCity};
+ // Schema 11 stores the same current boundary in options and survey.
+ // Transport's independently checked outline supplies both, not regeneration.
+ const raw={...project,...(project.options?{options:{...project.options,boundary:nextCity.survey.boundary}}:{}),identityAllocation:blocks.identityAllocation,city:nextCity};
  // Any remaining exact reference or opaque key to a retired ID blocks
  // transport. No blind global replacement of user-authored fields.
  if(containsRetired(raw,allRetired,b))return refuse('unresolved-retirement-reference');

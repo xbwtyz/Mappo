@@ -53,13 +53,20 @@ export function verifyP7StoredStructuralProject(project,b){
   return refuse('stored-project:'+e.message);
  }
 }
+// Block/district membership is verified separately against the resolved
+// physical face. Remove only those approved metadata differences from
+// the rigid geometry comparison; the original and actual candidate
+// still undergo the original provenance and protection checks.
+export function verifyP7ReassignedRigidGeometry(before,after,b,{redistrict=false}={}){
+ return verifyLareRigidGeometry(before,{...after,blockId:before.blockId,...(redistrict?{districtId:before.districtId}:{})},b);
+}
 export function verifyP7StructuralCity(project,operation,transport,blocks,land,assembly,plans,b){
  if(assembly?.status!=='structural-city-assembled'||!assembly.candidate||transport?.status!=='structural-transport-prepared'||blocks?.status!=='blocks-reconstructed'||land?.status!=='land-reassigned')return refuse('incomplete-structural-assembly');
  const candidate=assembly.candidate,old=project.city,next=candidate.city;
  const redistrict=blocks.generatedRedistricting===true;
  if(redistrict&&!verifyGeneratedBlockMetadata(project,next,b))return refuse('independent-generated-classification-mismatch');
  if(project.schemaVersion!==11||operation.projectId!==(project.id??old.id)||operation.family!=='road'||operation.operation!=='translate-road-group'||operation.permissions?.uniformScaling||operation.permissions?.regeneration||operation.permissions?.alternativeFrontage)return refuse('structural-intent');
- if(!equal(without(project,['city','identityAllocation']),without(candidate,['city','identityAllocation']),b)||!equal(without(old,[...collections,'survey']),without(next,[...collections,'survey']),b)||!equal(without(old.survey,['boundary']),without(next.survey,['boundary']),b))return refuse('protected-context-change');
+ if(!equal(without(project,['city','identityAllocation','options']),without(candidate,['city','identityAllocation','options']),b)||!equal(without(project.options,['boundary']),without(candidate.options,['boundary']),b)||!equal(project.options.boundary,old.survey.boundary,b)||!equal(candidate.options.boundary,next.survey.boundary,b)||!equal(without(old,[...collections,'survey']),without(next,[...collections,'survey']),b)||!equal(without(old.survey,['boundary']),without(next.survey,['boundary']),b))return refuse('protected-context-change');
  for(const [k,v] of Object.entries({nodes:transport.nodes,roads:transport.roads,survey:transport.survey,blocks:blocks.blocks,properties:land.properties,plots:land.plots,buildings:land.buildings})){
   if(!equal(next[k],v,b))return refuse('structural-component-mismatch:'+k);
  }
@@ -130,7 +137,7 @@ export function verifyP7StructuralCity(project,operation,transport,blocks,land,a
    b.spend();const n=after.get('buildings').get(h.id);
    if(!n||n.blockId!==q.blockId)return refuse('missing-surviving-building');
    if(redistrict&&(q.districtId!==after.get('blocks').get(q.blockId)?.districtId||n.districtId!==q.districtId))return refuse('generated-district-membership-mismatch');
-   if(!equal(h,n,b)&&(classifyLareBuilding(h,policy,dependent).mode!=='rigid'||classifyRoadProvenance(n)!=='generated'||!verifyLareRigidGeometry(h,{...n,blockId:h.blockId},b)))return refuse('protected-or-nonrigid-building-change');
+   if(!equal(h,n,b)&&(classifyLareBuilding(h,policy,dependent).mode!=='rigid'||classifyRoadProvenance(n)!=='generated'||!verifyP7ReassignedRigidGeometry(h,n,b,{redistrict})))return refuse('protected-or-nonrigid-building-change');
   }
  }
  for(const [id,d] of before.get('districts'))if(!after.get('districts').has(id)||!equal(without(d,['blockIds']),without(after.get('districts').get(id),['blockIds']),b))return refuse('district-metadata-change');

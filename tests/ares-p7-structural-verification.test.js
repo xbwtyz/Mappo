@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createProject} from '../src/core/city-model.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../src/core/reconciliation-budget.js';
-import {verifyP7StoredStructuralProject,verifyP7StructuralCity} from '../scripts/development/research/ares-p7-structural-verification.mjs';
+import {verifyP7StoredStructuralProject,verifyP7StructuralCity,verifyP7ReassignedRigidGeometry} from '../scripts/development/research/ares-p7-structural-verification.mjs';
 import {measureNewLands,createP7BoundaryTrialBudget} from '../scripts/development/research/ares-p7-border-broadening-new-lands.mjs';
 const budget=()=>createLareBudget(LARE_PRESERVATION_LIMITS,{ceiling:LARE_PRESERVATION_LIMITS});
 test('Independent structural storage gate validates real Schema 11 city and refuses forged block geometry',()=>{
@@ -62,4 +62,17 @@ test('Royal Treasury reserves final verification work within a single charged ro
 });
 test('Expanded Treasury allowances require complete detached fresh research',async()=>{
  await assert.rejects(measureNewLands('p7:fresh:p6-linear-01',{research:true,structuralTrialWork:8000000}),/Treasury requires complete fresh structural research/);
+});
+
+test('Approved district transport does not masquerade as a rigid geometry mutation',()=>{
+ const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'});
+ const h=p.city.buildings.find(q=>[1,3].includes(q.geometry.version)&&!q.geometry.courtyardAccess);
+ assert.ok(h);
+ const moved={...structuredClone(h),blockId:'successor',districtId:'successor-district'};
+ assert.equal(verifyP7ReassignedRigidGeometry(h,moved,budget()),false);
+ assert.equal(verifyP7ReassignedRigidGeometry(h,moved,budget(),{redistrict:true}),true);
+ moved.geometry.regions[0].ring[0].x+=10;
+ assert.equal(verifyP7ReassignedRigidGeometry(h,moved,budget(),{redistrict:true}),false);
+ const custom={...structuredClone(h),customName:'changed'};
+ assert.equal(verifyP7ReassignedRigidGeometry(h,custom,budget(),{redistrict:true}),false);
 });
