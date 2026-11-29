@@ -6,17 +6,19 @@ import {measureNewLands} from './ares-p7-border-broadening-new-lands.mjs';
 import {searchSpatialUnifiedRoadGroup,verifySpatialUnifiedRoadWitness} from '../../../src/core/spatial-recovery-coordinator.js';
 import {qualifyP7GrandFixedMovement,qualifyP7GrandCoordinatedMovement} from './ares-p7-fresh-p4-composition.mjs';
 import {qualifyP6RoadMovement} from './ares-p6-road-qualification.mjs';
-import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
+import {createSpatialOperation} from '../../../src/core/spatial-recovery-contract.js';
+import {createLareBudget,LARE_PRESERVATION_LIMITS,LARE_DEMOLITION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
-export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,parent=null}={}){
+export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,parent=null}={}){
+ if(sreDemolition===true&&(!schema11Tournament||!adaptiveFixed||!coordinatedP5))throw Error('SRE demolition requires cumulative Grand tournament.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',landVerified:false,delta:null};
  const {project,source,context,group}=materializeFreshBoundaryCase(id);
  const root=freshStageBudget(limits,parent);
- let strict=null,sre=null,adaptive=null,topology=null,boundary=null,verified=null;
- const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),boundary,stats:root.snapshot()});};
+ let strict=null,sre=null,adaptive=null,topology=null,destructive=null,boundary=null,verified=null;
+ const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),boundary,stats:root.snapshot()});};
  if(!context)return finish('refused','selection-unavailable');
  try{
   const op=context.operation,rem=root.snapshot();
@@ -85,6 +87,39 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
     if(p.landVerified||delta!==null)throw Error('Grand unverified P5 result escaped');
    }
   }
+  if(sreDemolition){
+   // Explicit, detached escalation only after all preservation arms refuse.
+   // Reuse standard SRE with its original 32M/131072 ceiling, within the
+   // existing cumulative root. No regeneration, scaling or frontage switch.
+   const remaining=root.snapshot();
+   const demolitionOp=createSpatialOperation({...op,permissions:{...op.permissions,destruction:true}});
+   if(remaining.remainingWork>0&&remaining.remainingExpansions>0){
+    const b=createLareBudget({work:Math.min(remaining.remainingWork,LARE_DEMOLITION_LIMITS.work),stateExpansions:Math.min(remaining.remainingExpansions,LARE_DEMOLITION_LIMITS.stateExpansions)},{parent:root,ceiling:LARE_DEMOLITION_LIMITS});
+    destructive={status:'refused',reason:null,kind:null,retired:null,attempts:[],stats:null};
+    try{
+     const found=await searchSpatialUnifiedRoadGroup(project,demolitionOp,b,{quality:'standard',schedule:'baseline'});
+     destructive.attempts=found.attempts.map(a=>({phase:a.phase,status:a.status,exhausted:a.exhausted??null,work:a.work??null}));
+     if(aresReplayJson(found.operation,b)!==aresReplayJson(demolitionOp,b))throw Error('Grand demolition operation mismatch');
+     if(found.status==='verified-witness'){
+      if(!['nondestructive','retirement'].includes(found.kind)||!found.delta||!found.basisDelta||found.provisionalAuthorization!==null||found.delta.added.length)throw Error('Unexpected Grand demolition witness');
+      const retired=found.delta.retired;
+      if((found.kind==='retirement')!==Boolean(retired.length)||retired.some(r=>!['properties','plots','buildings'].includes(r.collection)))throw Error('Unexpected Grand demolition retirement scope');
+      const candidate=await verifySpatialUnifiedRoadWitness(project,demolitionOp,{kind:found.kind,delta:found.delta,basisDelta:found.basisDelta},b);
+      if(candidate.schemaVersion!==11)throw Error('Grand demolition schema mismatch');
+      destructive.retired={properties:0,plots:0,buildings:0};
+      for(const r of retired){b.spend();destructive.retired[r.collection]++;}
+      destructive.status='verified';destructive.kind=found.kind;destructive.stats=b.snapshot();
+      verified={delta:found.delta,counts:{modified:found.delta.modified.length,added:0,retired:retired.length}};
+      return finish('verified-detached-road-movement',null);
+     }
+     if(found.status!=='refused'||found.delta!==null)throw Error('Unverified demolition result escaped');
+     destructive.reason=found.exhausted?'budget-exhausted:'+found.exhausted:'no-verified-sre-demolition-witness';
+    }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;destructive.reason='budget-exhausted:'+e.resource;}
+    finally{destructive.stats=b.snapshot();}
+   }
+  }
+  // Do not start a boundary stage with a depleted cumulative budget.
+  if(sreDemolition&&(!root.snapshot().remainingWork||!root.snapshot().remainingExpansions))return finish('refused','cumulative-budget-exhausted');
   const r=await measureNewLands(id,{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen:schema11Tournament,parent:root});
   if(r.source!==source||r.authority!=='none'||r.delta!==null)throw Error('Grand boundary source mismatch');
   boundary={status:r.status,reason:r.reason,trials:r.trials.map(t=>{
