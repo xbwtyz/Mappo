@@ -38,3 +38,38 @@ test('Physical envelopes precede virtual trials without dropping candidates',()=
  assert.deepEqual(treasuryPhases(true).flatMap(p=>modes.filter(m=>treasuryAllowsProjection(p,m))),modes);
  assert.deepEqual(treasuryPhases(false).flatMap(p=>modes.filter(m=>treasuryAllowsProjection(p,m))),modes);
 });
+
+import {createP7BoundaryTrialBudget} from '../scripts/development/research/ares-p7-border-broadening-new-lands.mjs';
+test('LL-2 reassigns only the physical trial reserve; preparation and independent verification share the unchanged root',()=>{
+ for(const [available,requested,physical,expectedReserve,expectedWork] of [
+  [64000000,8000000,true,1000000,8000000],
+  [64000000,16000000,true,2000000,16000000],
+  [6000000,16000000,true,1000000,6000000],
+  [3000000,16000000,true,750000,3000000],
+  [64000000,16000000,false,0,4000000],
+  [64000000,4000000,true,0,4000000]
+ ]){
+  const limits={work:64000000,stateExpansions:262144},root=createLareBudget(limits,{ceiling:limits});
+  if(available<limits.work)root.spend(limits.work-available);
+  const {trial,preparation,allocation}=createP7BoundaryTrialBudget(root,requested,{physical,landAllocation:true});
+  assert.equal(allocation.work,expectedWork);assert.equal(allocation.verificationReserve,expectedReserve);
+  assert.equal(allocation.preparationWork+expectedReserve,expectedWork);
+  const before=root.snapshot().work;
+  preparation.spend(allocation.preparationWork);
+  assert.throws(()=>preparation.spend(),LareBudgetExceeded);
+  assert.equal(trial.snapshot().remainingWork,expectedReserve);
+  if(expectedReserve)trial.spend(expectedReserve);
+  assert.throws(()=>trial.spend(),LareBudgetExceeded);
+  assert.equal(root.snapshot().work-before,expectedWork);
+ }
+});
+test('LL-2 default-off retains old 25 percent reserve; verifier can use unused preparation allowance',()=>{
+ const limits={work:64000000,stateExpansions:262144};
+ const root=createLareBudget(limits,{ceiling:limits});
+ const old=createP7BoundaryTrialBudget(root,16000000,{physical:true});
+ assert.equal(old.allocation.verificationReserve,4000000);
+ const {trial,preparation,allocation}=createP7BoundaryTrialBudget(root,16000000,{physical:true,landAllocation:true});
+ preparation.spend(1000000);trial.spend(3000000);
+ assert.equal(root.snapshot().work,4000000);assert.equal(trial.snapshot().work,4000000);
+ assert.equal(allocation.verificationReserve,2000000);
+});

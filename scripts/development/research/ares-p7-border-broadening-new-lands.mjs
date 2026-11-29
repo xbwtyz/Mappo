@@ -148,7 +148,7 @@ export function measureBlockAncestry(city,faces,b){
 // Detached research-only Treasury allocation. Preparation cannot spend
 // the verification reserve; the final verifier may use all remaining work.
 // Both debit the same cumulative operation parent.
-export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical=false,fresh=true}={}){
+export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical=false,fresh=true,landAllocation=false}={}){
  if(![4000000,8000000,16000000].includes(requestedWork))throw Error('Unsupported Treasury trial allowance');
  const expanded=physical&&fresh&&requestedWork>4000000;
  const ceiling={work:expanded?requestedWork:4000000,stateExpansions:16384};
@@ -157,18 +157,23 @@ export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical
  const stateExpansions=fresh?Math.min(ceiling.stateExpansions,remaining.remainingExpansions):ceiling.stateExpansions;
  if(work<1||stateExpansions<1)throw new LareBudgetExceeded(work<1?'work':'stateExpansions');
  const trial=createLareBudget({work,stateExpansions},{parent:root,ceiling});
- const verificationReserve=expanded?Math.floor(work/4):0;
+ // LL-2: protect a conservative minimum verifier allowance for full
+ // trials, while retaining the original quarter on small clipped trials.
+ // Verification still debits the same parent and can spend ALL remaining work.
+ const originalReserve=expanded?Math.floor(work/4):0;
+ const verificationReserve=expanded&&landAllocation?Math.min(originalReserve,Math.max(1000000,Math.floor(work/8))):originalReserve;
  const preparationWork=work-verificationReserve;
  const preparation=verificationReserve?createLareBudget({work:preparationWork,stateExpansions},{parent:trial,ceiling}):trial;
  return {trial,preparation,allocation:{requestedWork:ceiling.work,work,stateExpansions,preparationWork,verificationReserve}};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ if(landAllocation===true&&!landLiberation)throw Error('Land allocation requires LL-1.');
  if(landLiberation===true&&!treasuryEfficiency)throw Error('Land Liberation requires Treasury Efficiency.');
  if(treasuryEfficiency===true&&!treasuryReform)throw Error('Treasury efficiency requires reform.');
  if(treasuryReform===true&&(!fresh||!structuralVerification||!retainedTerminalFrontage||structuralTrialWork<8000000))throw Error('Treasury reform requires complete fresh structural research');
@@ -276,7 +281,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
    const ids=new Set(physical.roads.map(r=>r.id));
    for(const axis of (real?['physical']:['x','y'])){
     const remaining=root.snapshot();if(fresh&&(!remaining.remainingWork||!remaining.remainingExpansions))return finish('budget-refused','root');
-    const {trial,preparation:b,allocation}=createP7BoundaryTrialBudget(root,structuralTrialWork,{physical:real,fresh});
+    const {trial,preparation:b,allocation}=createP7BoundaryTrialBudget(root,structuralTrialWork,{physical:real,fresh,landAllocation});
     const t={strategy:saved.strategy,axis,...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds,...(structuralTrialWork!==4000000?{budgetAllocation:allocation}:{})};trials.push(t);
     const clearanceMemo=treasuryEfficiency&&real?createUrbanParcelClearanceMemo():null;
     const failedMemo=landLiberation&&real?createFailedParcelProposalMemo():null;

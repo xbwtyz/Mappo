@@ -14,7 +14,8 @@ import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {treasuryDemolitionWork,treasurySearchBudget,treasuryStopOptional} from './ares-p7-treasury-reform.mjs';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
-export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,parent=null}={}){
+export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,parent=null}={}){
+ if(landAllocation===true&&!landLiberation)throw Error('Land allocation requires LL-1.');
  if(landLiberation===true&&!treasuryEfficiency)throw Error('Land Liberation requires Treasury Efficiency.');
  if(treasuryEfficiency===true&&!treasuryReform)throw Error('Treasury efficiency requires reform.');
  if(treasuryReform===true&&(!structuralVerification||!p4Demolition||!retainedTerminalFrontage||structuralTrialWork<8000000))throw Error('Treasury reform requires complete detached structural rematch.');
@@ -166,7 +167,7 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
   }
   // Do not start a boundary stage with a depleted cumulative budget.
   if(sreDemolition&&(!root.snapshot().remainingWork||!root.snapshot().remainingExpansions))return finish('refused','cumulative-budget-exhausted');
-  const r=await measureNewLands(id,{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen:schema11Tournament,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,parent:root});
+  const r=await measureNewLands(id,{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen:schema11Tournament,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,landAllocation,parent:root});
   if(r.source!==source||r.authority!=='none'||r.delta!==null)throw Error('Grand boundary source mismatch');
   boundary={status:r.status,reason:r.reason,trials:r.trials.map(t=>{
    const complete=t.combinedFrontage?.completeCandidate;
