@@ -139,13 +139,14 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ if(schema11Screen===true&&!fresh)throw Error('Schema 11 screen requires a fresh case');
  if(adaptationDemolition===true&&(!dependentDemolition||!fresh||!wholeLand||!combinedFrontage))throw Error('Adaptation demolition requires fresh dependent demolition and combined whole land');
  if(dependentDemolition===true&&(!fresh||!wholeLand))throw Error('Dependent demolition requires opt-in fresh whole-land research');
  if(wholeLand===true&&optimizedFrontage!==true)throw Error('Whole land requires optimized combined frontage');
@@ -251,6 +252,12 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      const growth=area(archive.outline)-area(city.survey.boundary);
      if(!closeArea(ancestry.newArea,growth)){t.reason='new-land-area-mismatch';continue;}
      t.status='arrangement-and-lineage-only';t.reason=null;t.newArea=growth;t.outline=archive.outline;
+     // Current storage requires each face edge to be a physical road.
+     // Do not spend land work on a candidate that necessarily violates it.
+     // This is a representation refusal, NOT a completed land witness.
+     if(schema11Screen===true&&extraction.faces.some(f=>f.roadIds.some(id=>virtual.has(id)))){
+      t.schema11Gate='virtual-face-edges';t.reason='schema11-virtual-face-edges';continue;
+     }
      let landSource=city;
      if(dependentDemolition===true){
       const retirement=prepareDependentRetirement(project,physical,[...removed],b,{approved:true});

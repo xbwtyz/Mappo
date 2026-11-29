@@ -1,0 +1,31 @@
+// Exact fresh-city Schema 11 tournament, five deterministic cases per file.
+// No pass threshold: all refusals count, and only independent stored-city
+// witnesses can score. No alternative frontage or new destructive authority.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {freshBoundaryRecipes} from './ares-p7-fresh-boundary-input.mjs';
+import {qualifyGrandRecovery} from './ares-p7-grand-recovery.mjs';
+import {createLareBudget} from '../../../src/core/reconciliation-budget.js';
+const limits={work:64000000,stateExpansions:262144};
+export function registerGrandSchema11(morphology,part){
+ const recipes=freshBoundaryRecipes();
+ assert.equal(recipes.length,100);assert.equal(new Set(recipes.map(r=>r.id)).size,100);
+ const rows=recipes.filter(r=>r.options.morphology===morphology).slice(part*5,(part+1)*5);
+ assert.equal(rows.length,5);
+ for(const row of rows)test('Schema 11 Royal Grand Tournament '+row.id,{timeout:240000},async()=>{
+  const parent=createLareBudget(limits,{ceiling:limits});
+  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
+  assert.equal(r.id,row.id);assert.equal(r.authority,'none');assert.deepEqual(r.stats,parent.snapshot());
+  assert.ok(r.stats.work<=limits.work&&r.stats.expansions<=limits.stateExpansions);
+  for(const a of [r.strict,r.sre])if(a){assert.ok(a.stats.work<=8000000&&a.stats.expansions<=32768);}
+  if(r.status==='verified-detached-road-movement'){
+   assert.equal(r.landVerified,true);assert.ok(r.delta);assert.equal(r.counts.added,0);assert.equal(r.counts.retired,0);
+   assert.ok(r.counts.modified>0);assert.ok(r.strict.status==='verified-detached-road-movement'||r.sre?.status==='verified');
+   assert.equal(r.boundary,null);
+  }else{assert.equal(r.status,'refused');assert.equal(r.landVerified,false);assert.equal(r.delta,null);assert.ok(r.reason);}
+  const trials=r.boundary?.trials??[];
+  for(const t of trials)if(t.schema11Gate==='virtual-face-edges'){assert.ok(t.virtualEdges>0);assert.equal(t.landStatus,null);}
+  console.log('P7_GRAND_SCHEMA11 '+JSON.stringify({id:r.id,source:r.source,morphology,group:r.group??null,offset:row.offset,status:r.status,reason:r.reason,landVerified:r.landVerified,counts:r.counts,strict:r.strict,sre:r.sre,boundary:r.boundary?{status:r.boundary.status,reason:r.boundary.reason,trials:trials.length,schemaBlocked:trials.filter(t=>t.schema11Gate==='virtual-face-edges').length,otherReasons:trials.filter(t=>!t.schema11Gate).map(t=>t.reason)}:null,stats:r.stats,deltaHash:r.delta?createHash('sha256').update(JSON.stringify(r.delta)).digest('hex'):null}));
+ });
+}
