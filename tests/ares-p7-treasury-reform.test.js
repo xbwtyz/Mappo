@@ -105,3 +105,22 @@ test('TS-1/2 topology-adaptive P4 reserve preserves admitted SRE paths and a bou
 });
 
 // TS-1/2 exact-head qualification includes the allocation unit tests.
+
+// TS-3: guarded scheduling reserves measured preflight work for the 16M arm only.
+test('TS-3 expanded physical preflight protects P4 minimum and preserves all other allocations',()=>{
+ const strict='unresolved-road-intent',sre='unsupported-or-unresolved-road-topology';
+ for(const trial of [8000000,16000000])for(const remaining of [0,7999999,8000000,12000000,24000000,40000000,48000000,50274175,54134220,64000000])for(const arm of [0,5000000,8000000,16000000,32000000]){
+  for(const [a,b,enabled] of [[strict,sre,true],['blocked-owner',sre,true],[strict,'budget-exhausted:work',true],[strict,null,true],[strict,sre,false]]){
+   const prior=treasuryAdaptiveP4Reserve(trial,remaining,arm,a,b,enabled);
+   const next=treasuryAdaptiveP4Reserve(trial,remaining,arm,a,b,enabled,true);
+   const baseline=treasuryDemolitionWork(remaining,arm,true);
+   const work=treasuryDemolitionWork(remaining,arm,true,next);
+   assert.ok(work>=Math.min(8000000,baseline));
+   assert.ok(work<=treasuryDemolitionWork(remaining,arm,true,prior));
+   if(trial!==16000000||a!==strict||b!==sre||!enabled)assert.equal(next,prior);
+  }
+ }
+ assert.equal(treasuryAdaptiveP4Reserve(16000000,64000000,32000000,strict,sre,true,true),56000000);
+ assert.equal(treasuryDemolitionWork(54134220,31990918,true,treasuryAdaptiveP4Reserve(16000000,54134220,31990918,strict,sre,true,true)),8000000);
+ assert.equal(treasuryDemolitionWork(50274175,31994966,true,treasuryAdaptiveP4Reserve(16000000,50274175,31994966,strict,sre,true,true)),8000000);
+});

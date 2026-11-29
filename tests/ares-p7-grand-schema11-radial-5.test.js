@@ -1,3 +1,3 @@
-// TS-1/2 topology-adaptive scheduling rematch; retain all locked winners.
+// TS-3 measured preflight scheduling rematch; retain all locked winners.
 import {registerGrandSchema11} from '../scripts/development/research/ares-p7-grand-schema11-register.mjs';
 registerGrandSchema11('radial',4,{adaptiveFixed:true,coordinatedP5:true,sreDemolition:true,demolitionAdmission:true,p4Demolition:true,p4FaceAdmission:true,physicalDemolitionBridge:true,structuralTransport:true,structuralBlocks:true,structuralAssembly:true,structuralVerification:true,generatedRedistricting:true,repeatedAdaptationDemolition:true,treasuryRematch:true,retainedTerminalFrontage:true,treasuryReform:true,treasuryEfficiency:true,landLiberation:true,landAllocation:false,wholeLandReuse:true,coordinatedFailureCensus:true,physicalScheduling:true});

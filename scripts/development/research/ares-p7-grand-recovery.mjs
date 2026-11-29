@@ -154,7 +154,7 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
    // SRE and P4 demolition share the existing demolition ceiling as
    // well as the cumulative root. A failed SRE admission uses very little.
    const armRemaining=LARE_DEMOLITION_LIMITS.work-(used?.work??0);
-   const p4Reserve=treasuryAdaptiveP4Reserve(structuralTrialWork,remaining.remainingWork,armRemaining,strict?.reason,destructive?.reason,physicalScheduling);
+   const p4Reserve=treasuryAdaptiveP4Reserve(structuralTrialWork,remaining.remainingWork,armRemaining,strict?.reason,destructive?.reason,physicalScheduling,true);
    const work=treasuryDemolitionWork(remaining.remainingWork,armRemaining,treasuryReform,p4Reserve);
    if(scheduling)scheduling.p4={rootBefore:remaining.remainingWork,armRemaining,reserve:p4Reserve,allowed:work};
    const stateExpansions=Math.min(remaining.remainingExpansions,LARE_DEMOLITION_LIMITS.stateExpansions-(used?.expansions??0));

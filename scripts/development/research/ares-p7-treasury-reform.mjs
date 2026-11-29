@@ -10,9 +10,14 @@ export function treasuryPhysicalReserve(trialWork,enabled=false){
 // TS-1/2: keep SRE's proven allowance; only an explicit topology admission
 // refusal permits reducing P4's allocation. Preserve at least the ordinary
 // 8M P4 opportunity when its original residual arm/root permits it.
-export function treasuryAdaptiveP4Reserve(trialWork,remaining,armRemaining,strictReason,sreReason,enabled=false){
+export function treasuryAdaptiveP4Reserve(trialWork,remaining,armRemaining,strictReason,sreReason,enabled=false,expandedPreflight=false){
  if(!enabled)return TREASURY_BOUNDARY_RESERVE;
- const desired=treasuryPhysicalReserve(trialWork,true)+TREASURY_BOUNDARY_RESERVE;
+ // TS-3: expanded 16M physical trials can spend roughly 25M on road/envelope
+ // preparation before a physical trial begins. Preserve an additional 16M
+ // preflight target only on the existing topology-admission branch. The
+ // original P4 minimum and shared arm/root ceilings remain unchanged.
+ const preflight=expandedPreflight&&trialWork===16000000?24000000:TREASURY_BOUNDARY_RESERVE;
+ const desired=treasuryPhysicalReserve(trialWork,true)+preflight;
  if(strictReason!=='unresolved-road-intent'||sreReason!=='unsupported-or-unresolved-road-topology')return TREASURY_BOUNDARY_RESERVE;
  const baseline=treasuryDemolitionWork(remaining,armRemaining,true);
  const minimum=Math.min(TREASURY_BOUNDARY_RESERVE,baseline);
