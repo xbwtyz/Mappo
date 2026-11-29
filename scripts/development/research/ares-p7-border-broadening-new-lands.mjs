@@ -17,6 +17,7 @@ import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {observeUrbanRenewal} from './ares-p7-border-broadening-urban-renewal.mjs';
 import {verifyUnifiedLand,assembleUnifiedLand} from './ares-p7-border-broadening-unification.mjs';
 import {prepareDependentRetirement} from './ares-p7-dependent-retirement.mjs';
+import {prepareP7StructuralTransport} from './ares-p7-structural-transport.mjs';
 import {measureFrontageContinuity} from './ares-p7-border-broadening-frontage-continuity.mjs';
 import {observeTerminalBuildingAdaptation} from './ares-p7-border-broadening-terminal-building-adaptation.mjs';
 import {observeTerminalParcelAdaptation} from './ares-p7-border-broadening-terminal-adaptation.mjs';
@@ -139,7 +140,7 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
@@ -147,6 +148,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
  if(physicalDemolitionBridge===true&&(!fresh||!schema11Screen||!dependentDemolition||!adaptationDemolition||!wholeLand||!combinedFrontage))throw Error('Physical demolition bridge requires cumulative fresh Schema 11 land recovery');
+ if(structuralTransport===true&&physicalDemolitionBridge!==true)throw Error('Structural transport requires verified fresh physical demolition');
  if(schema11Screen===true&&!fresh)throw Error('Schema 11 screen requires a fresh case');
  if(adaptationDemolition===true&&(!dependentDemolition||!fresh||!wholeLand||!combinedFrontage))throw Error('Adaptation demolition requires fresh dependent demolition and combined whole land');
  if(dependentDemolition===true&&(!fresh||!wholeLand))throw Error('Dependent demolition requires opt-in fresh whole-land research');
@@ -271,6 +273,9 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      // This is a representation refusal, NOT a completed land witness.
      if(schema11Screen===true&&extraction.faces.some(f=>f.roadIds.some(id=>virtual.has(id)))){
       t.schema11Gate='virtual-face-edges';t.reason='schema11-virtual-face-edges';continue;
+     }
+     if(real&&structuralTransport===true){
+      t.structuralTransport=prepareP7StructuralTransport(project,context.operation,physical,{physicalFingerprint:archive.fingerprint,outline:archive.outline,retiredRoads:archive.actualRemoved,retiredNodes:[...retired],reclassified:[...reclass]},b);
      }
      let landSource=city;
      if(dependentDemolition===true){
