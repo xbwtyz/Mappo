@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {composeUnifiedRouteRepairs} from '../scripts/development/research/ares-p7-border-broadening-unification.mjs';
-import {planDependentRetirement,prepareDependentRetirement} from '../scripts/development/research/ares-p7-dependent-retirement.mjs';
+import {planDependentRetirement,prepareDependentRetirement,retryDependentAdaptation} from '../scripts/development/research/ares-p7-dependent-retirement.mjs';
 import {measureNewLands} from '../scripts/development/research/ares-p7-border-broadening-new-lands.mjs';
 import {materializeFreshBoundaryCase} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
@@ -59,4 +59,36 @@ for(const m of ['radial','organic','planned','linear'])test('Grand Tournament la
   if(a.result?.complete)assert.equal(a.result.complete.landVerified,false);
  }
  console.log('P7_GRAND_ADAPTATION_DEMOLITION '+JSON.stringify({id,status:r.status,reason:r.reason,stats:r.stats,trials:r.trials.map(t=>({strategy:t.strategy,projection:t.projection,axis:t.axis,initial:t.adaptationRetry?.initialReason??null,failures:t.adaptationRetry?.failures.length??0,retry:t.adaptationRetry?.status??null,retiredGroups:t.adaptationRetry?.plan?.groups.length??0,retiredRecords:t.adaptationRetry?.plan?.retired?.length??0,blocked:t.adaptationRetry?.plan?.blocked.length??0,result:t.adaptationRetry?.result?.complete?.reason??null,routeClasses:t.adaptationRetry?.result?.complete?.routeClassifications??null,routeObservationRefusal:t.adaptationRetry?.result?.complete?.routeObservationRefusal??null,routeComposition:t.adaptationRetry?.result?.complete?.routeComposition??null,landStatus:t.combinedFrontage?.completeCandidate?.status??null,stats:t.stats}))}));
+});
+
+test('Relentless demolition schedules distinct verified groups and commits only the complete witness',()=>{
+ const {project}=materializeFreshBoundaryCase('p7:fresh:p6-organic-01'),before=aresReplayJson(project),physical={roads:project.city.roads};
+ const eligible=[];for(const p of project.city.properties){if(planDependentRetirement(project,physical,[],budget(),{approved:true,adaptationDemolition:true,adaptationFailures:[{id:p.id,reason:'property-face-or-frontage'}]}).status==='retirement-planned')eligible.push(p);if(eligible.length===2)break;}
+ assert.equal(eligible.length,2);
+ const failure=id=>({status:'local-witnesses-observed',completeCandidate:{status:'land-refused',reason:'incomplete-land-inventory',adaptationFailures:[{id,reason:'property-face-or-frontage'}]}});
+ let calls=0;
+ const r=retryDependentAdaptation(project,physical,[],budget(),failure(eligible[0].id),(city,target)=>{
+  calls++;assert.equal(city.properties.length,project.city.properties.length-calls);
+  target.combinedFrontage=calls===1?failure(eligible[1].id):{status:'local-witnesses-observed',completeCandidate:{status:'complete-detached-land-witness'}};
+ });
+ assert.equal(r.status,'complete-detached-land-witness');assert.equal(r.rounds.length,2);assert.equal(r.plans.length,2);
+ assert.deepEqual(r.plans.map(p=>p.groups[0].propertyId),eligible.map(p=>p.id));
+ assert.equal(aresReplayJson(project),before);
+ const stale=retryDependentAdaptation(project,physical,[],budget(),failure(eligible[0].id),(city,target)=>{target.combinedFrontage=failure(eligible[0].id);});
+ assert.equal(stale.reason,'stale-adaptation-failure');assert.equal(stale.rounds.length,1);assert.deepEqual(stale.plans,[]);assert.equal(stale.target,null);
+ const exhausted=retryDependentAdaptation(project,physical,[],budget(),failure(eligible[0].id),(city,target)=>{target.combinedFrontage={status:'budget-refused',reason:'work'};});
+ assert.equal(exhausted.status,'budget-refused');assert.equal(exhausted.rounds.length,1);assert.deepEqual(exhausted.plans,[]);
+ const denied=retryDependentAdaptation(project,physical,[],budget(),{status:'budget-refused',reason:'work'},()=>assert.fail('Budget refusal cannot authorize retirement'));
+ assert.equal(denied.status,'budget-refused');assert.equal(denied.rounds.length,0);
+ const custom=JSON.parse(JSON.stringify(project));custom.city.properties.find(p=>p.id===eligible[0].id).customName='Protected';
+ const protectedResult=retryDependentAdaptation(custom,physical,[],budget(),failure(eligible[0].id),()=>assert.fail('Protected retirement must not proceed'));
+ assert.equal(protectedResult.status,'protected-dependents-held');assert.deepEqual(protectedResult.plans,[]);
+ assert.equal(aresReplayJson(project),before);
+});
+test('Fresh repeated adaptation runs in the original cumulative and trial budgets',{timeout:240000},async()=>{
+ const parent=budget(),options={research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,schema11Screen:true,physicalDemolitionBridge:true,structuralTransport:true,structuralBlocks:true,structuralAssembly:true,structuralVerification:true,generatedRedistricting:true,repeatedAdaptationDemolition:true,parent};
+ const r=await measureNewLands('p7:fresh:p6-linear-01',options);
+ assert.equal(r.authority,'none');assert.equal(r.delta,null);assert.deepEqual(r.stats,parent.snapshot());
+ assert.ok(r.trials.some(t=>t.adaptationRetry?.rounds?.length));
+ for(const t of r.trials){assert.ok(t.stats.work<=4000000&&t.stats.expansions<=16384);if(t.structuralVerification?.certificate)assert.equal(t.structuralVerification.status,'verified-detached-structural-city');}
 });

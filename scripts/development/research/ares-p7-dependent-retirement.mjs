@@ -4,6 +4,7 @@ import {classifyLareProperty,classifyLareBuilding} from '../../../src/core/recon
 import {sreReducedRetirementBase} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {classifyRoad} from '../../../src/core/road-graph.js';
+import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
 const collections=['properties','plots','buildings'];
 function index(rows,b){const m=new Map();for(const r of rows){b.spend();if(m.has(r.id))throw Error('Duplicate retirement inventory');m.set(r.id,r);}return m;}
@@ -94,4 +95,40 @@ export function prepareDependentRetirement(project,physical,removedRoadIds,b,opt
   aresReplayJson(value,b);
  }
  return {city:reduced.city,plan:{...plan,status:'retirement-verified-on-source',retired:refs,releasedParcelArea:plan.groups.reduce((n,g)=>n+g.area,0),demolishedBuildingArea:plan.groups.reduce((n,g)=>n+g.buildingArea,0)}};
+}
+
+// Continue only from actual, newly observed adaptation failures on the
+// immediately preceding reduced source. Plans stay tentative until a full
+// detached land witness exists; the outer structural verifier must still pass.
+// The caller supplies the existing adaptation portfolio, not a new solver.
+export function retryDependentAdaptation(project,physical,removedRoadIds,b,initialReport,adapt){
+ const rounds=[],plans=[],retired=new Set();
+ let current=project.city,report=initialReport;
+ const finish=(status,reason=null,target=null)=>({status,reason,rounds,plans:status==='complete-detached-land-witness'?plans:[],target:status==='complete-detached-land-witness'?target:null,finalStatus:report?.status??null,finalLandStatus:report?.completeCandidate?.status??null,finalLandReason:report?.completeCandidate?.reason??report?.reason??null});
+ try{
+  for(;;){
+   const w=report?.completeCandidate;
+   if(report?.status==='budget-refused'||w?.status==='budget-refused'||w?.routeComposition?.status==='budget-refused')return finish('budget-refused',w?.routeComposition?.reason??w?.reason??report.reason);
+   if(!b.snapshot().remainingWork||!b.snapshot().remainingExpansions)return finish('budget-refused',!b.snapshot().remainingWork?'work':'stateExpansions');
+   if(report?.status!=='local-witnesses-observed'||!['land-refused','assembly-refused'].includes(w?.status)||!w.adaptationFailures?.length)return finish('retry-refused','no-new-adaptation-failure');
+   // Only the existing failure whitelist is accepted by prepareDependentRetirement.
+   // A stale or duplicate owner may never trigger another retirement.
+   const owners=new Set(current.properties.map(p=>p.id));b.spend(Math.max(1,owners.size));
+   if(w.adaptationFailures.some(f=>!owners.has(f.id)||retired.has(f.id)))return finish('retry-refused','stale-adaptation-failure');
+   const round={index:rounds.length+1,initialReason:w.reason,failures:w.adaptationFailures,plan:null,result:null,stats:null};
+   rounds.push(round);
+   try{
+    const reduction=prepareDependentRetirement({...project,city:current},physical,removedRoadIds,b,{approved:true,adaptationDemolition:true,adaptationFailures:w.adaptationFailures});
+    round.plan=reduction.plan;
+    if(reduction.plan.status!=='retirement-verified-on-source')return finish(reduction.plan.status,reduction.plan.status);
+    if(!reduction.city||!reduction.plan.groups.length||reduction.city.properties.length!==current.properties.length-reduction.plan.groups.length||reduction.plan.groups.some(g=>retired.has(g.propertyId)||!owners.has(g.propertyId)||!w.adaptationFailures.some(f=>f.id===g.propertyId)))throw Error('Non-progressing adaptation retirement');
+    for(const g of reduction.plan.groups){b.spend();retired.add(g.propertyId);}
+    plans.push(reduction.plan);current=reduction.city;
+    const target={};adapt(current,target,true);report=target.combinedFrontage;
+    const next=report?.completeCandidate;
+    round.result={status:report?.status??null,landStatus:next?.status??null,reason:next?.reason??report?.reason??null,routeComposition:next?.routeComposition?.status??null};
+    if(next?.status==='complete-detached-land-witness'&&report.status==='local-witnesses-observed')return finish('complete-detached-land-witness',null,target);
+   }finally{round.stats=b.snapshot();}
+  }
+ }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
 }

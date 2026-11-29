@@ -16,7 +16,7 @@ import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {observeUrbanRenewal} from './ares-p7-border-broadening-urban-renewal.mjs';
 import {verifyUnifiedLand,assembleUnifiedLand} from './ares-p7-border-broadening-unification.mjs';
-import {prepareDependentRetirement} from './ares-p7-dependent-retirement.mjs';
+import {prepareDependentRetirement,retryDependentAdaptation} from './ares-p7-dependent-retirement.mjs';
 import {prepareP7StructuralTransport} from './ares-p7-structural-transport.mjs';
 import {reconstructP7Blocks,reassignP7Land} from './ares-p7-structural-blocks.mjs';
 import {assembleP7StructuralCity} from './ares-p7-structural-assembly.mjs';
@@ -143,7 +143,7 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
@@ -151,6 +151,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
  if(physicalDemolitionBridge===true&&(!fresh||!schema11Screen||!dependentDemolition||!adaptationDemolition||!wholeLand||!combinedFrontage))throw Error('Physical demolition bridge requires cumulative fresh Schema 11 land recovery');
+ if(repeatedAdaptationDemolition===true&&(!fresh||!structuralVerification||!adaptationDemolition))throw Error('Repeated adaptation demolition requires fresh complete structural verification and existing demolition permissions');
  if(generatedRedistricting===true&&(!fresh||!structuralVerification))throw Error('Generated redistricting requires fresh complete structural verification');
  if(structuralVerification===true&&structuralAssembly!==true)throw Error('Structural verification requires complete assembly');
  if(structuralAssembly===true&&structuralBlocks!==true)throw Error('Structural assembly requires block reconstruction');
@@ -304,7 +305,16 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       };
       adapt(landSource,t,adaptationDemolition);
       const initial=t.combinedFrontage?.completeCandidate;
-      if(adaptationDemolition===true&&t.combinedFrontage?.status==='local-witnesses-observed'&&['land-refused','assembly-refused'].includes(initial?.status)&&initial.adaptationFailures?.length){
+      if(repeatedAdaptationDemolition===true&&initial?.status!=='complete-detached-land-witness'){
+       const replay=retryDependentAdaptation({...project,city:landSource},physical,real?archive.actualRemoved:[...removed],b,t.combinedFrontage,adapt);
+       t.adaptationRetry={status:replay.status,reason:replay.reason,initialStatus:initial?.status??null,initialReason:initial?.reason??null,rounds:replay.rounds,finalStatus:replay.finalStatus,finalLandStatus:replay.finalLandStatus,finalLandReason:replay.finalLandReason};
+       if(replay.status==='complete-detached-land-witness'){
+        acceptedRetirements.push(...replay.plans);
+        t.combinedFrontage=replay.target.combinedFrontage;t.terminalFrontage=replay.target.terminalFrontage;t.terminalAdaptation=replay.target.terminalAdaptation;
+        if(terminalBuildingAdaptation===true)t.terminalBuildingAdaptation=replay.target.terminalBuildingAdaptation;
+       }else if(replay.status==='budget-refused')t.reason='budget-exhausted:'+replay.reason;
+       else t.reason=replay.finalLandReason??replay.reason;
+      }else if(adaptationDemolition===true&&t.combinedFrontage?.status==='local-witnesses-observed'&&['land-refused','assembly-refused'].includes(initial?.status)&&initial.adaptationFailures?.length){
        t.adaptationRetry={status:'started',initialStatus:initial.status,initialReason:initial.reason,failures:initial.adaptationFailures};
        try{
         const reduction=prepareDependentRetirement({...project,city:landSource},physical,real?archive.actualRemoved:[...removed],b,{approved:true,adaptationDemolition:true,adaptationFailures:initial.adaptationFailures});
