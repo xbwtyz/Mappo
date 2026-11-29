@@ -139,13 +139,14 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ if(adaptationDemolition===true&&(!dependentDemolition||!fresh||!wholeLand||!combinedFrontage))throw Error('Adaptation demolition requires fresh dependent demolition and combined whole land');
  if(dependentDemolition===true&&(!fresh||!wholeLand))throw Error('Dependent demolition requires opt-in fresh whole-land research');
  if(wholeLand===true&&optimizedFrontage!==true)throw Error('Whole land requires optimized combined frontage');
  if(optimizedFrontage===true&&combinedFrontage!==true)throw Error('Optimization requires combined frontage');
@@ -258,10 +259,31 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       landSource=retirement.city;
      }
      if(terminalFrontage===true){
-      t.terminalFrontage=observeTerminalFrontage(landSource,physical,extraction,ancestry,virtual,g,b);
-      if(terminalAdaptation===true)t.terminalAdaptation=observeTerminalParcelAdaptation(landSource,physical,extraction,ancestry,virtual,t.terminalFrontage,b);
-      if(terminalBuildingAdaptation===true)t.terminalBuildingAdaptation=observeTerminalBuildingAdaptation(landSource,physical,extraction,virtual,t.terminalAdaptation,b);
-      if(combinedFrontage===true)t.combinedFrontage=observeUrbanRenewal(landSource,physical,extraction,ancestry,virtual,b,{optimize:optimizedFrontage,terminal:{baseline:t.terminalFrontage,adaptation:t.terminalAdaptation,roadIds:g.terminalRoadIds??[],geometry:terminalFrontageGeometry,segmentInFace},complete:wholeLand?(w)=>assembleUnifiedLand(landSource,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry:terminalFrontageGeometry,segmentInFace}):null});
+      const adapt=(sourceCity,target,collect=false)=>{
+       target.terminalFrontage=observeTerminalFrontage(sourceCity,physical,extraction,ancestry,virtual,g,b);
+       if(terminalAdaptation===true)target.terminalAdaptation=observeTerminalParcelAdaptation(sourceCity,physical,extraction,ancestry,virtual,target.terminalFrontage,b);
+       if(terminalBuildingAdaptation===true)target.terminalBuildingAdaptation=observeTerminalBuildingAdaptation(sourceCity,physical,extraction,virtual,target.terminalAdaptation,b);
+       if(combinedFrontage===true)target.combinedFrontage=observeUrbanRenewal(sourceCity,physical,extraction,ancestry,virtual,b,{optimize:optimizedFrontage,terminal:{baseline:target.terminalFrontage,adaptation:target.terminalAdaptation,roadIds:g.terminalRoadIds??[],geometry:terminalFrontageGeometry,segmentInFace},complete:wholeLand?(w)=>assembleUnifiedLand(sourceCity,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry:terminalFrontageGeometry,segmentInFace,collectAdaptationFailures:collect}):null});
+      };
+      adapt(landSource,t,adaptationDemolition);
+      const initial=t.combinedFrontage?.completeCandidate;
+      if(adaptationDemolition===true&&t.combinedFrontage?.status==='local-witnesses-observed'&&['land-refused','assembly-refused'].includes(initial?.status)&&initial.adaptationFailures?.length){
+       t.adaptationRetry={status:'started',initialStatus:initial.status,initialReason:initial.reason,failures:initial.adaptationFailures};
+       try{
+        const reduction=prepareDependentRetirement({...project,city:landSource},physical,[...removed],b,{approved:true,adaptationDemolition:true,adaptationFailures:initial.adaptationFailures});
+        t.adaptationRetry.plan=reduction.plan;
+        if(reduction.plan.status==='retirement-verified-on-source'){
+         const retry={};adapt(reduction.city,retry,true);
+         const complete=retry.combinedFrontage?.completeCandidate;
+         t.adaptationRetry.status=complete?.status==='complete-detached-land-witness'?'complete-detached-land-witness':'retry-refused';
+         t.adaptationRetry.result={status:retry.combinedFrontage?.status??null,reason:retry.combinedFrontage?.reason??null,complete:complete??null};
+         if(complete?.status==='complete-detached-land-witness'){
+          t.combinedFrontage=retry.combinedFrontage;t.terminalFrontage=retry.terminalFrontage;t.terminalAdaptation=retry.terminalAdaptation;
+          if(terminalBuildingAdaptation===true)t.terminalBuildingAdaptation=retry.terminalBuildingAdaptation;
+         }
+        }else t.adaptationRetry.status=reduction.plan.status;
+       }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.adaptationRetry.status='budget-refused';t.adaptationRetry.reason=e.resource;}
+      }
      }else if(frontageContinuity===true){
       t.frontageContinuity=measureFrontageContinuity(city,physical,extraction,ancestry,virtual,g,context.operation,b);
      }else if(unification===true){

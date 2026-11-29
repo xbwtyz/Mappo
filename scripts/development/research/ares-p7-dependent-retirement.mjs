@@ -9,20 +9,24 @@ const collections=['properties','plots','buildings'];
 function index(rows,b){const m=new Map();for(const r of rows){b.spend();if(m.has(r.id))throw Error('Duplicate retirement inventory');m.set(r.id,r);}return m;}
 // The source project must be the unmodified internally generated project.
 // The removal set comes from the already fingerprint-verified road arm.
-export function planDependentRetirement(project,physical,removedRoadIds,b,{approved=false}={}){
+export function planDependentRetirement(project,physical,removedRoadIds,b,{approved=false,adaptationDemolition=false,adaptationFailures=[]}={}){
  const empty={authority:'none',groups:[],blocked:[],missingOwners:0};
  if(!approved)return {...empty,status:'permission-refused'};
  const city=project.city,oldRoads=index(city.roads,b),roads=index(physical.roads,b),removed=new Set(removedRoadIds);
  const props=index(city.properties,b),plots=index(city.plots,b),buildings=index(city.buildings,b);
  const groups=new Map(),members=new Map(),blocked=new Map();let missingOwners=0;
+ const failureReasons=new Set(['property-face-or-frontage','property-road-clearance','incomplete-selected-access','incomplete-baseline-terminal-access','whole-inventory-route','terminal-route-outside-face']);
+ const failed=new Map();
+ if(adaptationDemolition===true)for(const row of adaptationFailures){b.spend();if(!props.has(row.id)||!failureReasons.has(row.reason))throw Error('Invalid adaptation retirement evidence');if(!failed.has(row.id))failed.set(row.id,[]);failed.get(row.id).push(row.reason);}
  for(const p of props.values()){
   b.spend();
   const own=p.plotIds.map(id=>plots.get(id)),houses=p.buildingIds.map(id=>buildings.get(id));
   b.spend(Math.max(1,own.length+houses.length));
   if(own.some(q=>!q||q.propertyId!==p.id)||houses.some(q=>!q||q.propertyId!==p.id))throw Error('Invalid retirement ownership');
   const missing=[...new Set([p,...own,...houses].map(q=>q.frontageRoadId).filter(id=>!roads.has(id)))].sort(cmp);
-  if(!missing.length)continue;
-  missingOwners++;
+  const failures=failed.get(p.id)??[];
+  if(!missing.length&&!failures.length)continue;
+  if(missing.length)missingOwners++;
   const hold=reason=>blocked.set(p.id,{id:p.id,reason,roadIds:missing});
   // Only road IDs already removed by the verified original road strategy;
   // never treat a virtual seam, projected road, or unknown ID as a demolition.
@@ -33,7 +37,7 @@ export function planDependentRetirement(project,physical,removedRoadIds,b,{appro
   if(!Number.isFinite(p.area)||p.area<=0){hold('invalid-property-area');continue;}
   if(new Set(p.plotIds).size!==own.length||new Set(p.buildingIds).size!==houses.length)throw Error('Duplicate retirement membership');
   const refs=[{collection:'properties',id:p.id},...own.map(q=>({collection:'plots',id:q.id})),...houses.map(q=>({collection:'buildings',id:q.id}))];
-  const group={propertyId:p.id,refs,roadIds:missing,area:p.area,buildingArea:houses.reduce((n,q)=>n+q.area,0)};
+  const group={propertyId:p.id,refs,roadIds:missing,...(failures.length?{adaptationFailures:[...new Set(failures)]}:{}),area:p.area,buildingArea:houses.reduce((n,q)=>n+q.area,0)};
   groups.set(p.id,group);
   for(const r of refs){b.spend();if(members.has(r.id))throw Error('Overlapping retirement memberships');members.set(r.id,{...r,group:p.id});}
  }
@@ -70,7 +74,7 @@ export function planDependentRetirement(project,physical,removedRoadIds,b,{appro
   if(group&&!members.has(q.id))blocked.set(group.propertyId,{id:group.propertyId,reason:'incomplete-group',roadIds:group.roadIds});
  }
  const eligible=[...groups.values()].filter(g=>!blocked.has(g.propertyId)).sort((a,z)=>cmp(a.propertyId,z.propertyId));
- return {status:blocked.size?'protected-dependents-held':eligible.length?'retirement-planned':'nothing-to-retire',authority:'none',groups:eligible,blocked:[...blocked.values()].sort((a,z)=>cmp(a.id,z.id)),missingOwners};
+ return {status:blocked.size?'protected-dependents-held':eligible.length?'retirement-planned':'nothing-to-retire',authority:'none',groups:eligible,blocked:[...blocked.values()].sort((a,z)=>cmp(a.id,z.id)),missingOwners,...(adaptationDemolition?{failedOwners:failed.size}:{})};
 }
 export function prepareDependentRetirement(project,physical,removedRoadIds,b,options){
  const plan=planDependentRetirement(project,physical,removedRoadIds,b,options);

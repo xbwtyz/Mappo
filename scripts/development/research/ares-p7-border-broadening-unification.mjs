@@ -56,10 +56,10 @@ export function auditUnifiedDualGraph(physical,arr,extraction,virtual,g,b){
 // All original land owners must appear exactly once in the candidate.
 // Original block IDs are retained in records; a separate face map expresses
 // transient geometric ownership. This is not an allocation of persisted IDs.
-export function verifyUnifiedLand(source,land,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry=null,segmentInFace=null}={}){
+export function verifyUnifiedLand(source,land,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry=null,segmentInFace=null,collectAdaptationFailures=false}={}){
  const out={status:'land-refused',reason:null,authority:'none',landVerified:false,dualVerified:false,counts:{properties:0,plots:0,buildings:0,routes:0},blockers:{},faceOwnership:[]};
  const finish=(status,reason=null)=>{out.status=status;out.reason=reason;return out;};
- const reject=(reason,id)=>{out.blockers[reason]=(out.blockers[reason]??0)+1;if(!out.firstBlocker)out.firstBlocker={reason,id};};
+ const reject=(reason,id,owner=id)=>{out.blockers[reason]=(out.blockers[reason]??0)+1;if(!out.firstBlocker)out.firstBlocker={reason,id};if(collectAdaptationFailures&&['property-face-or-frontage','property-road-clearance','whole-inventory-route','terminal-route-outside-face'].includes(reason)){b.spend();(out.adaptationFailures??=[]).push({id:owner,reason});}};
  try{
   out.dual=auditUnifiedDualGraph(physical,arr,extraction,virtual,g,b);out.dualVerified=out.dual.valid;
   if(!out.dualVerified||!ancestry?.valid)return finish('land-refused','dual-graph-or-lineage');
@@ -144,9 +144,9 @@ export function verifyUnifiedLand(source,land,physical,arr,extraction,ancestry,v
   const routes=observeP6SameFrontageAccess(land,physicalExtraction,{status:'parcel-reshape-observed',authority:'none',rows:routeRows},{status:'cooperative-parcels-observed',authority:'none',selected,unresolved:[]},b,{terminalOwners:terminalGeometry?terminalOwners:null});
   if(routes.status!=='same-frontage-access-observed')return finish('land-refused','whole-inventory-access');
   for(const r of routes.rows){
-   b.spend();if(r.classification!=='retained'||!r.route||!urbanRouteClear(r.route,edges,b)){reject('whole-inventory-route',r.id);continue;}
+   b.spend();if(r.classification!=='retained'||!r.route||!urbanRouteClear(r.route,edges,b)){reject('whole-inventory-route',r.id,r.propertyId);continue;}
    const terminalChoice=terminalOwners.get(r.propertyId);
-   if(terminalChoice&&(!segmentInFace||!r.route.accessPath.every((p,i,path)=>i===0||segmentInFace(path[i-1],p,faces.get(terminalChoice.key).polygon,b)))){reject('terminal-route-outside-face',r.id);continue;}
+   if(terminalChoice&&(!segmentInFace||!r.route.accessPath.every((p,i,path)=>i===0||segmentInFace(path[i-1],p,faces.get(terminalChoice.key).polygon,b)))){reject('terminal-route-outside-face',r.id,r.propertyId);continue;}
    out.counts.routes++;
   }
   if(out.firstBlocker||out.counts.routes!==buildings.size)return finish('land-refused','whole-inventory-access');
@@ -155,13 +155,25 @@ export function verifyUnifiedLand(source,land,physical,arr,extraction,ancestry,v
   return finish('complete-detached-land-witness');
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
 }
-export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry=null,segmentInFace=null}={}){
+export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry=null,segmentInFace=null,collectAdaptationFailures=false}={}){
  const refuse=(reason)=>({status:'assembly-refused',reason,authority:'none',landVerified:false});
  try{
   const rows=index(w.reshapes.rows,b),fixed=index(w.fixed.rows,b),rigid=index(w.rigid.rows,b),routes=index(w.access.rows,b),sel=index(w.extended.selected,b);
   const props=[],plots=index(city.plots,b),buildings=index(city.buildings,b),faces=index(extraction.faces.filter(f=>f.kind==='block'),b,'key');
   const terminal=new Set(g.terminalRoadIds??[]);
   const physicalRoads=terminalGeometry?index(physical.roads,b):null,physicalNodes=terminalGeometry?index(physical.nodes,b):null;
+  if(collectAdaptationFailures){
+   const failures=[],baselineIds=new Set((w.baselineRechecks??[]).map(s=>s.id));charge(b,baselineIds.size);
+   for(const p of city.properties){
+    b.spend();const selected=sel.has(p.id),baseline=baselineIds.has(p.id);
+    if(!selected&&!baseline)continue;
+    for(const id of p.buildingIds){
+     b.spend();const r=routes.get(id)?.route;
+     if(!r||r.frontageRoadId!==p.frontageRoadId){failures.push({id:p.id,reason:selected?'incomplete-selected-access':'incomplete-baseline-terminal-access'});break;}
+    }
+   }
+   if(failures.length)return {...refuse(failures[0].reason),adaptationFailures:failures};
+  }
   for(const p of city.properties){
    b.spend();const s=sel.get(p.id);if(!s){props.push(p);continue;}
    const row=rows.get(p.id),o=s.kind==='ordinary'?row?.options[s.index]:row?.conditionalOptions[s.index];
@@ -232,6 +244,6 @@ export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtua
    }
   }
   const land={...city,properties:props,plots:[...plots.values()],buildings:[...buildings.values()]};
-  return verifyUnifiedLand(city,land,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry,segmentInFace});
+  return verifyUnifiedLand(city,land,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry,segmentInFace,collectAdaptationFailures});
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return {status:'budget-refused',reason:e.resource,authority:'none',landVerified:false};}
 }
