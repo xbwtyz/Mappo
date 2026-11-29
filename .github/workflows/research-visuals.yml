@@ -1,0 +1,45 @@
+name: Mappo Research Visuals
+
+# Opt-in, separate from Fast Checks and full CI; never substitutes for either.
+on:
+  push:
+    branches:
+      - feature/ares-p1-diagnostics
+
+permissions:
+  contents: read
+
+jobs:
+  atlas:
+    if: contains(github.event.head_commit.message, '[research-visuals]')
+    name: Royal Cartographer diagnostic atlas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Prepare isolated SVG rasterizer
+        run: |
+          if ! command -v rsvg-convert >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends librsvg2-bin
+          fi
+          rsvg-convert --version
+      - name: Generate four-case diagnostic atlas
+        env:
+          EXPECTED_SOURCE: ${{ github.sha }}
+        run: node scripts/development/research/visualization/export-roadkill-atlas.mjs "$RUNNER_TEMP/royal-cartographer"
+      - name: Retain exact-source diagnostic images
+        uses: actions/upload-artifact@v4
+        with:
+          name: royal-cartographer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/royal-cartographer/
+          if-no-files-found: error
+          retention-days: 14

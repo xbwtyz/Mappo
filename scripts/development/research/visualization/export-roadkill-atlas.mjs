@@ -1,0 +1,48 @@
+// RC06: isolated opt-in artifact export. No new recovery search or runtime changes.
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {performance} from 'node:perf_hooks';
+import {replayRoadkillComparison} from './roadkill-replay.mjs';
+export const PILOT_CASES=Object.freeze(['p7:strict:p6-radial-01','p7:strict:p6-organic-05','p7:strict:p6-planned-10','p7:strict:p6-linear-04']);
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const elapsed=t=>Math.round((performance.now()-t)*1000)/1000;
+export function assertAtlasPng(bytes,width,height){
+ if(!Buffer.isBuffer(bytes)||bytes.length<33||bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||bytes.readUInt32BE(8)!==13||bytes.toString('ascii',12,16)!=='IHDR'||bytes.readUInt32BE(16)!==width||bytes.readUInt32BE(20)!==height)throw Error('Invalid PNG signature or dimensions.');
+}
+export function exportRoadkillAtlas(out,{source,ids=PILOT_CASES,png=true,width=1000,height=800}={}){
+ if(!/^[a-f0-9]{40}$/.test(source??'')||!Array.isArray(ids)||!ids.length||ids.length>PILOT_CASES.length||new Set(ids).size!==ids.length||ids.some(id=>!PILOT_CASES.includes(id))||typeof png!=='boolean')throw Error('Invalid pilot export request.');
+ const start=performance.now(),cases=[],timing={replaySvgMs:0,pngMs:0};
+ mkdirSync(out,{recursive:false});
+ for(const id of ids){
+  const t=performance.now(),r=replayRoadkillComparison(id,{width,height});timing.replaySvgMs+=elapsed(t);
+  const key=id.split(':').at(-1),panels=[];
+  for(const p of r.panels){
+   const base=key+'-'+p.key,svgName=base+'.svg',svgPath=join(out,svgName),svg=Buffer.from(p.svg);
+   writeFileSync(svgPath,svg,{flag:'wx'});
+   const images=[{file:svgName,bytes:svg.length,sha256:sha(svg)}];
+   if(png){
+    const name=base+'.png',path=join(out,name),t=performance.now();
+    execFileSync('rsvg-convert',['--format=png','--output',path,svgPath],{timeout:30000,stdio:['ignore','ignore','pipe']});
+    const bytes=readFileSync(path);assertAtlasPng(bytes,width,height);timing.pngMs+=elapsed(t);
+    images.push({file:name,bytes:bytes.length,sha256:sha(bytes)});
+   }
+   panels.push({key:p.key,title:p.title,stats:p.stats,summary:p.summary,viewport:p.viewport,images});
+  }
+  cases.push({id:r.id,source:r.source,evidence:r.evidence,offset:r.offset,selectedRoadIds:r.selectedRoadIds,removedRoadIds:r.removedRoadIds,attemptStatus:r.attemptStatus,attemptReason:r.attemptReason,authority:r.authority,panels});
+ }
+ timing.totalMs=elapsed(start);
+ const manifest={version:1,rendererSource:source,researchRun:46209538230,mode:png?'svg-and-png':'svg-only',width,height,caseCount:cases.length,panelCount:cases.reduce((n,r)=>n+r.panels.length,0),timing,cases};
+ writeFileSync(join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+ writeFileSync(join(out,'README.txt'),['Royal Cartographer — RK04A diagnostic pilot','These images reconstruct archived experiment geometry, not native editor screenshots or accepted cities.','Red: implicated road/junction; green: selected road; blue: graph-classified protection; orange dashed: removed road.','Original land is contextual only after movement, not reconciled.','Manifest contains source identity, image checksums, conflict counts and export timings.'].join('\n')+'\n',{flag:'wx'});
+ return manifest;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+ if(process.argv.length!==3)throw Error('Usage: node export-roadkill-atlas.mjs OUTPUT_DIRECTORY');
+ const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+ if(source!==process.env.EXPECTED_SOURCE)throw Error('Atlas checkout differs from expected source.');
+ const m=exportRoadkillAtlas(process.argv[2],{source});
+ console.log('RC_ATLAS '+JSON.stringify({source:m.rendererSource,caseCount:m.caseCount,panelCount:m.panelCount,timing:m.timing,cases:m.cases.map(r=>({id:r.id,panels:r.panels.map(p=>({key:p.key,stats:p.stats,images:p.images}))}))}));
+}
