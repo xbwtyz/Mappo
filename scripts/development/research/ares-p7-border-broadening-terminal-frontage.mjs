@@ -14,7 +14,7 @@ const charge=(b,n)=>b.spend(Math.max(1,n));
 const eps=1e-6;
 const finite=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y);
 function index(rows,b,key='id'){const m=new Map();for(const r of rows){b.spend();if(m.has(r[key]))throw Error('Duplicate terminal inventory');m.set(r[key],r);}return m;}
-function segmentInFace(a,z,ring,b){
+export function segmentInFace(a,z,ring,b){
  if(!finite(a)||!finite(z))return false;
  charge(b,ring.length*2);
  if(!insideOrOn(a,ring)||!insideOrOn(z,ring))return false;

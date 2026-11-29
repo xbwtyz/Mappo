@@ -130,7 +130,7 @@ function observeAccess(source,extraction,reshapes,cooperative,b,placements,termi
 // D1b3c: rederive permitted rigid witnesses, then run the same route
 // observation against the entire extended arrangement. Original provenance
 // controls repair; never stamp or persist the moved building records.
-export function observeP6RelocatedAccess(source,extraction,reshapes,rigid,extension,b){
+export function observeP6RelocatedAccess(source,extraction,reshapes,rigid,extension,b,{terminalOwners=null}={}){
  if(!b?.spend||!b?.expand||!b?.snapshot)throw Error('Shared P6 budget required.');
  b.spend();
  const refuse=reason=>({status:'refused',reason,authority:'none',valid:false,landVerified:false});
@@ -172,7 +172,7 @@ export function observeP6RelocatedAccess(source,extraction,reshapes,rigid,extens
   relocatedOwners.add(s.id);rows.push({id:s.id,options:[o]});choices.push({id:s.id,key:s.key,index:0});
  }
  const access=observeAccess(source,extraction,{status:'parcel-reshape-observed',authority:'none',rows},
-  {status:'cooperative-parcels-observed',authority:'none',selected:choices,unresolved:extension.unresolved},b,placements);
+  {status:'cooperative-parcels-observed',authority:'none',selected:choices,unresolved:extension.unresolved},b,placements,terminalOwners);
  if(access.status!=='same-frontage-access-observed')return refuse('extended-access-'+access.reason);
  const counts={retained:0,repaired:0,blocked:0,protected:0,unsupported:0},relocatedCounts={...counts},propertiesWithAllRoutes=[],failedProperties=new Set(),seenProperties=new Set();
  for(const row of access.rows){
