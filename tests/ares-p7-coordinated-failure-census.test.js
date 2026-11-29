@@ -8,7 +8,7 @@ const point=(x,y)=>({x,y});
 const square=(x,y,w)=>[point(x,y),point(x+w,y),point(x+w,y+w),point(x,y+w)];
 function fixture(){
  const nodes=[{id:'a',...point(0,0)},{id:'b',...point(100,0)},{id:'c',...point(100,100)},{id:'d',...point(0,100)},{id:'e',...point(200,0)},{id:'f',...point(200,100)}];
- const roads=[['ab','a','b'],['bc','b','c'],['cd','c','d'],['da','d','a'],['be','b','e'],['ef','e','f'],['fc','f','c']].map(([id,a,b])=>({id,a,b,kind:'local'}));
+ const roads=[['ab','a','b'],['bc','b','c'],['cd','c','d'],['da','d','a'],['be','b','e'],['ef','e','f'],['fc','f','c']].map(([id,a,b])=>({id,a,b,kind:'lane'}));
  const physical={nodes,roads},arr={...physical,virtualIds:[],ring:[point(0,0),point(200,0),point(200,100),point(0,100)]};
  const extraction={valid:true,faces:[{kind:'block',key:'block',vertices:['a','b','c','d'],roadIds:['ab','bc','cd','da'],polygon:square(0,0,100),area:10000},{kind:'plaza',key:'plaza',vertices:['b','e','f','c'],roadIds:['be','ef','fc','bc'],polygon:square(100,0,100),area:10000}]};
  const ancestry={valid:true,faces:[{key:'block',predecessors:[{id:'old'}]}]},g={valid:true,components:[{}],terminalRoadIds:[]},virtual=new Set();
