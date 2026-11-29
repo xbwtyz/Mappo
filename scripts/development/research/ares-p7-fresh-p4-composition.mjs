@@ -404,10 +404,11 @@ export async function qualifyP7ClearanceTournament(id,{destruction=false,depth=1
 }
 // Rebirth is a separate, fixed pilot experiment. Seed from the least
 // destructive already qualified clearance arm, then spend only its remainder.
-export async function qualifyP7Restoration(id,{destruction=false}={}){
+export async function qualifyP7Restoration(id,{destruction=false,schedule='depth-first'}={}){
  const index=P7_ADJUSTED_CONTROLS.indexOf(id);
  if(index<0)throw Error('Fixed detached restoration case required.');
- return runRetirement(id,destruction,undefined,null,2,[16,48,52,48][index],true);
+ if(!['depth-first','conflict-guided'].includes(schedule))throw Error('Unsupported detached restoration schedule.');
+ return runRetirement(id,destruction,undefined,null,2,[16,48,52,48][index],schedule);
 }
 async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,restore=false){
  const lock=p7TournamentLock(id);
@@ -512,7 +513,7 @@ async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,res
     // on a budget refusal. Every retry starts from the original source.
     let incumbent=verified;
     if(restore){
-     restoration={baseline:{ledger:verified.ledger,counts:verified.counts,stats:root.snapshot()},attempts:[],stop:null};
+     restoration={baseline:{ledger:verified.ledger,counts:verified.counts,stats:root.snapshot()},attempts:[],stop:null,schedule:restore};
      const initial=t.refs.filter(r=>r.collection==='properties').map(r=>r.id);
      const groups=new Map(eligibility.propertyGroups.map(g=>[g.propertyId,g.refs]));
      const all=new Set(t.refs.map(spatialRefKey));
@@ -542,11 +543,14 @@ async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,res
         const retry=child(16000000,65536,true);
         const attempt={restore:batch,proposedProperties:next.length,reason:null,accepted:false,stats:null,retired:null,footprint:null};
         restoration.attempts.push(attempt);
-        let verifying=false;
+        let verifying=false,observed=[];
         try{
          const reducedAgain=sreReducedRetirementBase(project,refs,eligibility,retry);
          const resultAgain=observeP6DryPipeline(reducedAgain.city,candidateRoads,retry,{collective:true,landscape:true,sameTopology:true,efficientStrict:true,collectiveBudgetScale:multiplier});
          attempt.reason=resultAgain.reason??resultAgain.assembly?.reason??null;
+         if(restore==='conflict-guided'&&Array.isArray(resultAgain.relocationExtension?.unresolved)){
+          observed=[...new Set(resultAgain.relocationExtension.unresolved)];retry.spend(Math.max(1,observed.length));
+         }
          if(resultAgain.assembly?.status==='candidate-assembled'){
           verifying=true;
           const improved=await verifyP7Retirement(project,op,resultAgain.assembly,audit,refs,retry);
@@ -564,7 +568,17 @@ async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,res
         }finally{attempt.stats=retry.snapshot();}
         if(!attempt.accepted&&batch.length>1){
          const middle=Math.ceil(batch.length/2);
-         queue.unshift(batch.slice(0,middle),batch.slice(middle));
+         if(restore==='conflict-guided'){
+          // A reported blocker is a scheduling hint, never a proof of
+          // infeasibility. Defer, rather than discard, that subgroup.
+          const blocked=new Set(observed);
+          root.spend(Math.max(1,observed.length+batch.length));
+          const implicated=batch.filter(id=>blocked.has(id)),other=batch.filter(id=>!blocked.has(id));
+          const front=implicated.length&&other.length?other:batch.slice(0,middle);
+          const back=implicated.length&&other.length?implicated:batch.slice(middle);
+          attempt.split={observed,front,back};
+          queue.unshift(front);queue.push(back);
+         }else queue.unshift(batch.slice(0,middle),batch.slice(middle));
         }
        }
        restoration.stop??=queue.length?'trial-limit':'queue-exhausted';
