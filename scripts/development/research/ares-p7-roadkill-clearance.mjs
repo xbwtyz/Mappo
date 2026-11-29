@@ -125,12 +125,12 @@ export async function measureRoadkillClearance(id,{roadDemolition=false}={}){
     let boundaryValid=true;
     for(const road of independentRoads){
      b.spend();
-     if(!target.has(road.a)&&!target.has(road.b))return {row,graph:observedGraph};
+     if(!target.has(road.a)&&!target.has(road.b))continue;
      if(classifyRoad(road).protected)throw Error('Protected road movement.');
      if(!contained(next.get(road.a),next.get(road.b),city.survey.boundary,b)){boundaryValid=false;break;}
     }
     if(!boundaryValid){row.reason='road-boundary-escape';return {row,graph:observedGraph};}
-    row.status='verified-graph-only';row.verifiedGraph=true;row.fingerprint=sha(independent,b);row.reason=null;
+    row.fingerprint=sha(independent,b);row.status='verified-graph-only';row.verifiedGraph=true;row.reason=null;
    }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;row.reason='budget-exhausted:'+e.resource;}
    finally{row.stats=b.snapshot();}
    return {row,graph:observedGraph};
