@@ -22,5 +22,18 @@ test('Fresh structural verification runs in original shared root and trial ceili
  const r=await measureNewLands('p7:fresh:p6-linear-01',{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,schema11Screen:true,physicalDemolitionBridge:true,structuralTransport:true,structuralBlocks:true,structuralAssembly:true,structuralVerification:true,parent});
  assert.equal(r.authority,'none');assert.equal(r.delta,null);
  assert.equal(r.stats.work,parent.snapshot().work);assert.equal(r.stats.expansions,parent.snapshot().expansions);
- assert.ok(r.trials.some(t=>t.structuralBlocks));for(const t of r.trials){assert.ok(t.stats.work<=4000000&&t.stats.expansions<=16384);if(t.structuralVerification?.certificate)assert.equal(t.structuralVerification.status,'verified-detached-structural-city');}
+ assert.ok(r.trials.some(t=>t.structuralBlocks));
+ for(const t of r.trials){
+  assert.ok(t.stats,'Every attempted trial must finalize its budget before returning');
+  assert.ok(t.stats.work<=4000000&&t.stats.expansions<=16384);
+  if(t.structuralVerification?.certificate)assert.equal(t.structuralVerification.status,'verified-detached-structural-city');
+ }
+ const verified=r.trials.filter(t=>t.structuralVerification?.status==='verified-detached-structural-city');
+ assert.equal(verified.length,r.status==='verified-detached-structural-city'?1:0);
+ if(verified.length){
+  assert.equal(verified[0],r.trials.at(-1),'Stop only after the verified trial has finalized its accounting');
+  assert.ok(verified[0].structuralVerification.certificate);
+  assert.ok(Object.isFrozen(verified[0]));
+  assert.ok(Object.isFrozen(r));
+ }
 });
