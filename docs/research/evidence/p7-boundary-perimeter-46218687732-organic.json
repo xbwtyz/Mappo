@@ -1,0 +1,6774 @@
+{
+  "version": 1,
+  "source": "17467e730679fe8cc85b915341c1279493da74d1",
+  "runId": 46218687732,
+  "completenessJob": 141208770084,
+  "rows": [
+    {
+      "id": "p7:strict:p6-organic-01",
+      "source": "cadcc6ed01e5f2b3bec205d697071baac31eddc551be047873699055bbb0b2d2",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 8,
+        "perimeter": 5
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0044",
+            "RD-0045",
+            "RD-0046",
+            "RD-0047",
+            "RD-0048",
+            "RD-0049",
+            "RD-0050",
+            "RD-0051",
+            "RD-0052",
+            "RD-0053",
+            "RD-0054",
+            "RD-0055",
+            "RD-0056",
+            "RD-0057",
+            "RD-0058",
+            "RD-0059",
+            "RD-0060",
+            "RD-0061",
+            "RD-0062",
+            "RD-0063",
+            "RD-0064",
+            "RD-0065",
+            "RD-0066",
+            "RD-0067",
+            "RD-0068",
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083"
+          ],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [
+            {
+              "road": "RD-0057",
+              "collection": "plots",
+              "owner": "PLOT-00031",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0063",
+              "collection": "plots",
+              "owner": "PLOT-00036",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "plots",
+              "owner": "PLOT-00039",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0057",
+              "collection": "properties",
+              "owner": "PROP-00024",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0063",
+              "collection": "properties",
+              "owner": "PROP-00028",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "properties",
+              "owner": "PROP-00031",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0057",
+              "collection": "buildings",
+              "owner": "BLD-00024",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0063",
+              "collection": "buildings",
+              "owner": "BLD-00028",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "buildings",
+              "owner": "BLD-00031",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 88824,
+            "expansions": 1,
+            "remainingWork": 3911176,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0044",
+            "RD-0045",
+            "RD-0046",
+            "RD-0047",
+            "RD-0048",
+            "RD-0049",
+            "RD-0050",
+            "RD-0051",
+            "RD-0052",
+            "RD-0053",
+            "RD-0054",
+            "RD-0055",
+            "RD-0056",
+            "RD-0057",
+            "RD-0058",
+            "RD-0059",
+            "RD-0060",
+            "RD-0061",
+            "RD-0062",
+            "RD-0063",
+            "RD-0064",
+            "RD-0065",
+            "RD-0066",
+            "RD-0067",
+            "RD-0068",
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -262.2139802400526,
+              "y": -286.4766894054816
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": -209.15790688871664,
+              "y": -306.9753738566851
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": -205.15790688871664,
+              "y": -306.9753738566851
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0044",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "N-0084",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0044",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0097",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0057",
+              "collection": "plots",
+              "owner": "PLOT-00031",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0063",
+              "collection": "plots",
+              "owner": "PLOT-00036",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "plots",
+              "owner": "PLOT-00039",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0057",
+              "collection": "properties",
+              "owner": "PROP-00024",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0063",
+              "collection": "properties",
+              "owner": "PROP-00028",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "properties",
+              "owner": "PROP-00031",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0057",
+              "collection": "buildings",
+              "owner": "BLD-00024",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0063",
+              "collection": "buildings",
+              "owner": "BLD-00028",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "buildings",
+              "owner": "BLD-00031",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 3,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 26,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 193995,
+            "expansions": 1,
+            "remainingWork": 3806005,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 341675,
+        "expansions": 2,
+        "remainingWork": 63658325,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-02",
+      "source": "055c7cd7bf0abc141597c92c750372aa1d9394f5af86bdcdb7b07c61e221eb2d",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 17,
+        "perimeter": 10
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0071",
+              "b": "N-0126",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0126",
+              "b": "N-0125",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "N-0125",
+              "b": "N-0098",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0126",
+            "N-0125",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0103",
+            "N-0104",
+            "N-0105",
+            "N-0106",
+            "N-0107",
+            "N-0108",
+            "N-0109",
+            "N-0110",
+            "N-0111",
+            "N-0112",
+            "N-0113",
+            "N-0114",
+            "N-0115",
+            "N-0116",
+            "N-0117",
+            "N-0118",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0071",
+              "collection": "plots",
+              "owner": "PLOT-00093",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "plots",
+              "owner": "PLOT-00109",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "plots",
+              "owner": "PLOT-00110",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0071",
+              "collection": "properties",
+              "owner": "PROP-00065",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "properties",
+              "owner": "PROP-00078",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0071",
+              "collection": "buildings",
+              "owner": "BLD-00074",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "buildings",
+              "owner": "BLD-00087",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 7,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 15,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 335058,
+            "expansions": 1,
+            "remainingWork": 3664942,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -359.04799308867763,
+              "y": -358.16808072505756
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 98.79601076785445,
+              "y": -422.93218206446033
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": 102.79601076785445,
+              "y": -422.93218206446033
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0071",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "N-0098",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0103",
+            "N-0104",
+            "N-0105",
+            "N-0106",
+            "N-0107",
+            "N-0108",
+            "N-0109",
+            "N-0110",
+            "N-0111",
+            "N-0112",
+            "N-0113",
+            "N-0114",
+            "N-0115",
+            "N-0116",
+            "N-0117",
+            "N-0118",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0071",
+              "collection": "plots",
+              "owner": "PLOT-00093",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "plots",
+              "owner": "PLOT-00109",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "plots",
+              "owner": "PLOT-00110",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0071",
+              "collection": "properties",
+              "owner": "PROP-00065",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "properties",
+              "owner": "PROP-00078",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0071",
+              "collection": "buildings",
+              "owner": "BLD-00074",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "buildings",
+              "owner": "BLD-00087",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 7,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 15,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 339105,
+            "expansions": 1,
+            "remainingWork": 3660895,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 763354,
+        "expansions": 2,
+        "remainingWork": 63236646,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-03",
+      "source": "ac1376b23b1478e1a0b6e29292ba6dd24b1ea938a316831da61e8a50f8ab0cb8",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 11,
+        "perimeter": 4
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0077",
+              "b": "N-0144",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0144",
+              "b": "N-0143",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "N-0143",
+              "b": "N-0105",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0144",
+            "N-0143",
+            "N-0105",
+            "N-0106",
+            "N-0107",
+            "N-0108",
+            "N-0109",
+            "N-0110",
+            "N-0111",
+            "N-0112",
+            "N-0113",
+            "N-0114",
+            "N-0115",
+            "N-0116",
+            "N-0117",
+            "N-0118",
+            "N-0119",
+            "N-0120",
+            "N-0121",
+            "N-0122",
+            "N-0123",
+            "N-0124",
+            "N-0125",
+            "N-0126",
+            "N-0127",
+            "N-0128",
+            "N-0129",
+            "N-0130",
+            "N-0131",
+            "N-0132",
+            "N-0133",
+            "N-0134",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0079",
+              "collection": "plots",
+              "owner": "PLOT-00167",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "plots",
+              "owner": "PLOT-00168",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "plots",
+              "owner": "PLOT-00169",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0088",
+              "collection": "plots",
+              "owner": "PLOT-00174",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0088",
+              "collection": "plots",
+              "owner": "PLOT-00175",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0090",
+              "collection": "plots",
+              "owner": "PLOT-00188",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "plots",
+              "owner": "PLOT-00194",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "plots",
+              "owner": "PLOT-00195",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0079",
+              "collection": "properties",
+              "owner": "PROP-00127",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "properties",
+              "owner": "PROP-00128",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0088",
+              "collection": "properties",
+              "owner": "PROP-00132",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0090",
+              "collection": "properties",
+              "owner": "PROP-00144",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "properties",
+              "owner": "PROP-00148",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "properties",
+              "owner": "PROP-00149",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0079",
+              "collection": "buildings",
+              "owner": "BLD-00136",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "buildings",
+              "owner": "BLD-00137",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0088",
+              "collection": "buildings",
+              "owner": "BLD-00141",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0090",
+              "collection": "buildings",
+              "owner": "BLD-00153",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "buildings",
+              "owner": "BLD-00157",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "buildings",
+              "owner": "BLD-00158",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 7,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 13,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 492199,
+            "expansions": 1,
+            "remainingWork": 3507801,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -116.69385932183377,
+              "y": -543.7592016801717
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 63.70293298046394,
+              "y": -601.3707257553376
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0077",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "N-0105",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "N-0105",
+            "N-0106",
+            "N-0107",
+            "N-0108",
+            "N-0109",
+            "N-0110",
+            "N-0111",
+            "N-0112",
+            "N-0113",
+            "N-0114",
+            "N-0115",
+            "N-0116",
+            "N-0117",
+            "N-0118",
+            "N-0119",
+            "N-0120",
+            "N-0121",
+            "N-0122",
+            "N-0123",
+            "N-0124",
+            "N-0125",
+            "N-0126",
+            "N-0127",
+            "N-0128",
+            "N-0129",
+            "N-0130",
+            "N-0131",
+            "N-0132",
+            "N-0133",
+            "N-0134",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0079",
+              "collection": "plots",
+              "owner": "PLOT-00167",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "plots",
+              "owner": "PLOT-00168",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "plots",
+              "owner": "PLOT-00169",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0088",
+              "collection": "plots",
+              "owner": "PLOT-00174",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0088",
+              "collection": "plots",
+              "owner": "PLOT-00175",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0090",
+              "collection": "plots",
+              "owner": "PLOT-00188",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "plots",
+              "owner": "PLOT-00194",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "plots",
+              "owner": "PLOT-00195",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0079",
+              "collection": "properties",
+              "owner": "PROP-00127",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "properties",
+              "owner": "PROP-00128",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0088",
+              "collection": "properties",
+              "owner": "PROP-00132",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0090",
+              "collection": "properties",
+              "owner": "PROP-00144",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "properties",
+              "owner": "PROP-00148",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "properties",
+              "owner": "PROP-00149",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0079",
+              "collection": "buildings",
+              "owner": "BLD-00136",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "buildings",
+              "owner": "BLD-00137",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0088",
+              "collection": "buildings",
+              "owner": "BLD-00141",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0090",
+              "collection": "buildings",
+              "owner": "BLD-00153",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "buildings",
+              "owner": "BLD-00157",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "buildings",
+              "owner": "BLD-00158",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 7,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 13,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 491641,
+            "expansions": 1,
+            "remainingWork": 3508359,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 1107035,
+        "expansions": 2,
+        "remainingWork": 62892965,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-06",
+      "source": "d4832be8f06f5cba250ecf25f8a33c0edd5aa6aad8c305bcbb97f65495e850af",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 8,
+        "perimeter": 7
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101"
+          ],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [
+            {
+              "road": "RD-0082",
+              "collection": "plots",
+              "owner": "PLOT-00105",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0087",
+              "collection": "plots",
+              "owner": "PLOT-00116",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0087",
+              "collection": "plots",
+              "owner": "PLOT-00117",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "plots",
+              "owner": "PLOT-00119",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "plots",
+              "owner": "PLOT-00120",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "plots",
+              "owner": "PLOT-00139",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "properties",
+              "owner": "PROP-00076",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0087",
+              "collection": "properties",
+              "owner": "PROP-00084",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "properties",
+              "owner": "PROP-00086",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "properties",
+              "owner": "PROP-00101",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "buildings",
+              "owner": "BLD-00081",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0087",
+              "collection": "buildings",
+              "owner": "BLD-00090",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "buildings",
+              "owner": "BLD-00092",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "buildings",
+              "owner": "BLD-00109",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 247673,
+            "expansions": 1,
+            "remainingWork": 3752327,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104",
+            "RD-0105",
+            "RD-0106",
+            "RD-0107",
+            "RD-0108",
+            "RD-0109",
+            "RD-0110",
+            "RD-0111",
+            "RD-0112",
+            "RD-0113",
+            "RD-0114",
+            "RD-0115",
+            "RD-0116",
+            "RD-0117",
+            "RD-0118",
+            "RD-0119",
+            "RD-0120",
+            "RD-0121",
+            "RD-0122",
+            "RD-0123",
+            "RD-0124",
+            "RD-0125",
+            "RD-0126",
+            "RD-0127",
+            "RD-0128",
+            "RD-0129"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -262.6645813659902,
+              "y": -539.287161995797
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": -188.08443108099843,
+              "y": -560.3784686881093
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": -184.08443108099843,
+              "y": -560.3784686881093
+            },
+            {
+              "id": "BC-TEMP-N-4",
+              "x": -16.075926275490744,
+              "y": -538.319209308463
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0078",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "BC-TEMP-N-4",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-5",
+              "a": "BC-TEMP-N-4",
+              "b": "N-0130",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "BC-TEMP-N-4",
+            "N-0130",
+            "N-0131",
+            "N-0132",
+            "N-0133",
+            "N-0134",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0082",
+              "collection": "plots",
+              "owner": "PLOT-00105",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0087",
+              "collection": "plots",
+              "owner": "PLOT-00116",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0087",
+              "collection": "plots",
+              "owner": "PLOT-00117",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "plots",
+              "owner": "PLOT-00119",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "plots",
+              "owner": "PLOT-00120",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "plots",
+              "owner": "PLOT-00139",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0114",
+              "collection": "plots",
+              "owner": "PLOT-00155",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0114",
+              "collection": "plots",
+              "owner": "PLOT-00156",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0121",
+              "collection": "plots",
+              "owner": "PLOT-00171",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "plots",
+              "owner": "PLOT-00172",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "plots",
+              "owner": "PLOT-00173",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "plots",
+              "owner": "PLOT-00175",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "plots",
+              "owner": "PLOT-00176",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "plots",
+              "owner": "PLOT-00180",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "plots",
+              "owner": "PLOT-00181",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "properties",
+              "owner": "PROP-00076",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0087",
+              "collection": "properties",
+              "owner": "PROP-00084",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "properties",
+              "owner": "PROP-00086",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "properties",
+              "owner": "PROP-00101",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0114",
+              "collection": "properties",
+              "owner": "PROP-00114",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0121",
+              "collection": "properties",
+              "owner": "PROP-00126",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "properties",
+              "owner": "PROP-00127",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "properties",
+              "owner": "PROP-00129",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "properties",
+              "owner": "PROP-00130",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "properties",
+              "owner": "PROP-00133",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0082",
+              "collection": "buildings",
+              "owner": "BLD-00081",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0087",
+              "collection": "buildings",
+              "owner": "BLD-00090",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "buildings",
+              "owner": "BLD-00092",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "buildings",
+              "owner": "BLD-00109",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0114",
+              "collection": "buildings",
+              "owner": "BLD-00122",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0121",
+              "collection": "buildings",
+              "owner": "BLD-00135",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "buildings",
+              "owner": "BLD-00136",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "buildings",
+              "owner": "BLD-00138",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0122",
+              "collection": "buildings",
+              "owner": "BLD-00139",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "buildings",
+              "owner": "BLD-00142",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 1,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 26,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 427466,
+            "expansions": 1,
+            "remainingWork": 3572534,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 800938,
+        "expansions": 2,
+        "remainingWork": 63199062,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-07",
+      "source": "62354484077f2ee077ca9047424b2a194f568e5322dc37d8873beaa269559ee0",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 5,
+        "perimeter": 5
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0068",
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082"
+          ],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [
+            {
+              "road": "RD-0068",
+              "collection": "plots",
+              "owner": "PLOT-00045",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0070",
+              "collection": "plots",
+              "owner": "PLOT-00046",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0070",
+              "collection": "plots",
+              "owner": "PLOT-00047",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0068",
+              "collection": "properties",
+              "owner": "PROP-00033",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0070",
+              "collection": "properties",
+              "owner": "PROP-00034",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0068",
+              "collection": "buildings",
+              "owner": "BLD-00033",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0070",
+              "collection": "buildings",
+              "owner": "BLD-00034",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 136957,
+            "expansions": 1,
+            "remainingWork": 3863043,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0068",
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -161.98819020050885,
+              "y": -256.4506973410681
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": -94.43559791801084,
+              "y": -269.8341885987612
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": -90.43559791801084,
+              "y": -269.8341885987612
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0068",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "N-0083",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0097",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0103",
+            "N-0104",
+            "N-0105",
+            "N-0106",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0068",
+              "collection": "plots",
+              "owner": "PLOT-00045",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0070",
+              "collection": "plots",
+              "owner": "PLOT-00046",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0070",
+              "collection": "plots",
+              "owner": "PLOT-00047",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0068",
+              "collection": "properties",
+              "owner": "PROP-00033",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0070",
+              "collection": "properties",
+              "owner": "PROP-00034",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0068",
+              "collection": "buildings",
+              "owner": "BLD-00033",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0070",
+              "collection": "buildings",
+              "owner": "BLD-00034",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 0,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction"
+          ],
+          "components": 10,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 273840,
+            "expansions": 1,
+            "remainingWork": 3726160,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 470511,
+        "expansions": 2,
+        "remainingWork": 63529489,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-10",
+      "source": "cd09a291822be96ee8a5b647fd6865ba5b5706fd9804797b82e947e263fd9074",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 12,
+        "perimeter": 4
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0045",
+            "RD-0046",
+            "RD-0047",
+            "RD-0048",
+            "RD-0049",
+            "RD-0050",
+            "RD-0051",
+            "RD-0052",
+            "RD-0053",
+            "RD-0054",
+            "RD-0055",
+            "RD-0056",
+            "RD-0057",
+            "RD-0058",
+            "RD-0059",
+            "RD-0060",
+            "RD-0061",
+            "RD-0062",
+            "RD-0063"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0045",
+              "b": "N-0064",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0045",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0097",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 8,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 12,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 248371,
+            "expansions": 1,
+            "remainingWork": 3751629,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0045",
+            "RD-0046",
+            "RD-0047",
+            "RD-0048",
+            "RD-0049",
+            "RD-0050",
+            "RD-0051",
+            "RD-0052",
+            "RD-0053",
+            "RD-0054",
+            "RD-0055",
+            "RD-0056",
+            "RD-0057",
+            "RD-0058",
+            "RD-0059",
+            "RD-0060",
+            "RD-0061",
+            "RD-0062",
+            "RD-0063"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0045",
+              "b": "N-0064",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0045",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0097",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 8,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 12,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 248371,
+            "expansions": 1,
+            "remainingWork": 3751629,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 554987,
+        "expansions": 2,
+        "remainingWork": 63445013,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-11",
+      "source": "ed44f2862c345c511d3cead7907e7a2d0c93a77259f3a340e12dda0fe8af1b18",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 14,
+        "perimeter": 8
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104",
+            "RD-0105",
+            "RD-0106",
+            "RD-0107",
+            "RD-0108",
+            "RD-0109",
+            "RD-0110",
+            "RD-0111",
+            "RD-0112",
+            "RD-0113",
+            "RD-0114",
+            "RD-0115",
+            "RD-0116",
+            "RD-0117",
+            "RD-0118"
+          ],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [
+            {
+              "road": "RD-0073",
+              "collection": "plots",
+              "owner": "PLOT-00082",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "plots",
+              "owner": "PLOT-00107",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "plots",
+              "owner": "PLOT-00136",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "properties",
+              "owner": "PROP-00064",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "properties",
+              "owner": "PROP-00080",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "properties",
+              "owner": "PROP-00102",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "buildings",
+              "owner": "BLD-00067",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "buildings",
+              "owner": "BLD-00084",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "buildings",
+              "owner": "BLD-00107",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 132360,
+            "expansions": 1,
+            "remainingWork": 3867640,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104",
+            "RD-0105",
+            "RD-0106",
+            "RD-0107",
+            "RD-0108",
+            "RD-0109",
+            "RD-0110",
+            "RD-0111",
+            "RD-0112",
+            "RD-0113",
+            "RD-0114",
+            "RD-0115",
+            "RD-0116",
+            "RD-0117",
+            "RD-0118"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -107.79977276473095,
+              "y": -423.45092478180544
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 48.8947681007645,
+              "y": -465.21283200444805
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": 116.88946460020118,
+              "y": -468.8537133284808
+            },
+            {
+              "id": "BC-TEMP-N-4",
+              "x": 120.88946460020118,
+              "y": -468.8537133284808
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0069",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "BC-TEMP-N-4",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-5",
+              "a": "BC-TEMP-N-4",
+              "b": "N-0119",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "BC-TEMP-N-4",
+            "N-0119",
+            "N-0120",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0073",
+              "collection": "plots",
+              "owner": "PLOT-00082",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "plots",
+              "owner": "PLOT-00107",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "plots",
+              "owner": "PLOT-00136",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "properties",
+              "owner": "PROP-00064",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "properties",
+              "owner": "PROP-00080",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "properties",
+              "owner": "PROP-00102",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0073",
+              "collection": "buildings",
+              "owner": "BLD-00067",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0096",
+              "collection": "buildings",
+              "owner": "BLD-00084",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "buildings",
+              "owner": "BLD-00107",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 6,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 26,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 289833,
+            "expansions": 1,
+            "remainingWork": 3710167,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 513111,
+        "expansions": 2,
+        "remainingWork": 63486889,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-12",
+      "source": "7789ad1b27f0743687c011ecec7d6f02f0dd009b33fe54155b6e634225bb0454",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 4,
+        "perimeter": 4
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104"
+          ],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [
+            {
+              "road": "RD-0100",
+              "collection": "plots",
+              "owner": "PLOT-00193",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0100",
+              "collection": "plots",
+              "owner": "PLOT-00194",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "plots",
+              "owner": "PLOT-00198",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "plots",
+              "owner": "PLOT-00199",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "plots",
+              "owner": "PLOT-00201",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0100",
+              "collection": "properties",
+              "owner": "PROP-00142",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "properties",
+              "owner": "PROP-00146",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "properties",
+              "owner": "PROP-00148",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0100",
+              "collection": "buildings",
+              "owner": "BLD-00154",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "buildings",
+              "owner": "BLD-00158",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "buildings",
+              "owner": "BLD-00160",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 275050,
+            "expansions": 1,
+            "remainingWork": 3724950,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -269.50180457200275,
+              "y": -549.5467817154129
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": -214.79564405779527,
+              "y": -558.8748751209356
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": -160.101595885543,
+              "y": -564.207004994349
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0091",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "N-0105",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "N-0105",
+            "N-0106",
+            "N-0107",
+            "N-0108",
+            "N-0109",
+            "N-0110",
+            "N-0111",
+            "N-0112",
+            "N-0113",
+            "N-0114",
+            "N-0115",
+            "N-0116",
+            "N-0117",
+            "N-0118",
+            "N-0119",
+            "N-0120",
+            "N-0121",
+            "N-0122",
+            "N-0123",
+            "N-0124",
+            "N-0125",
+            "N-0126",
+            "N-0127",
+            "N-0128",
+            "N-0129",
+            "N-0130",
+            "N-0131",
+            "N-0132",
+            "N-0133",
+            "N-0134",
+            "N-0135",
+            "N-0136",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0100",
+              "collection": "plots",
+              "owner": "PLOT-00193",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0100",
+              "collection": "plots",
+              "owner": "PLOT-00194",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "plots",
+              "owner": "PLOT-00198",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "plots",
+              "owner": "PLOT-00199",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "plots",
+              "owner": "PLOT-00201",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0100",
+              "collection": "properties",
+              "owner": "PROP-00142",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "properties",
+              "owner": "PROP-00146",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "properties",
+              "owner": "PROP-00148",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0100",
+              "collection": "buildings",
+              "owner": "BLD-00154",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "buildings",
+              "owner": "BLD-00158",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0101",
+              "collection": "buildings",
+              "owner": "BLD-00160",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 0,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction"
+          ],
+          "components": 7,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 535098,
+            "expansions": 1,
+            "remainingWork": 3464902,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 932516,
+        "expansions": 2,
+        "remainingWork": 63067484,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-13",
+      "source": "f6718fccb7635c551994f0482f8c27a6665a61a59ce15e50262669ff676f420e",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 9,
+        "perimeter": 4
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0064",
+            "RD-0065",
+            "RD-0066",
+            "RD-0067",
+            "RD-0068",
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0064",
+              "b": "N-0075",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0097",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 5,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 8,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 264816,
+            "expansions": 1,
+            "remainingWork": 3735184,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0064",
+            "RD-0065",
+            "RD-0066",
+            "RD-0067",
+            "RD-0068",
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0064",
+              "b": "N-0075",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0097",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 5,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 8,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 264816,
+            "expansions": 1,
+            "remainingWork": 3735184,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 589253,
+        "expansions": 2,
+        "remainingWork": 63410747,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-16",
+      "source": "82334b3497ce93a8ffb29dd8494598bece7b57a4d184555e9745b103709389ea",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 4,
+        "perimeter": 4
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0059",
+            "RD-0060",
+            "RD-0061",
+            "RD-0062",
+            "RD-0063",
+            "RD-0064",
+            "RD-0065",
+            "RD-0066",
+            "RD-0067",
+            "RD-0068",
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099"
+          ],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [
+            {
+              "road": "RD-0059",
+              "collection": "plots",
+              "owner": "PLOT-00032",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0059",
+              "collection": "plots",
+              "owner": "PLOT-00033",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0059",
+              "collection": "properties",
+              "owner": "PROP-00024",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0059",
+              "collection": "buildings",
+              "owner": "BLD-00026",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 88693,
+            "expansions": 1,
+            "remainingWork": 3911307,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0059",
+            "RD-0060",
+            "RD-0061",
+            "RD-0062",
+            "RD-0063",
+            "RD-0064",
+            "RD-0065",
+            "RD-0066",
+            "RD-0067",
+            "RD-0068",
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -26.961387549470516,
+              "y": -279.72861099878014
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 41.43555587790241,
+              "y": -299.77939013691594
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": 45.43555587790241,
+              "y": -299.77939013691594
+            },
+            {
+              "id": "BC-TEMP-N-4",
+              "x": 103.18635260133847,
+              "y": -299.2227346203694
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0059",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "BC-TEMP-N-4",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-5",
+              "a": "BC-TEMP-N-4",
+              "b": "N-0100",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "BC-TEMP-N-4",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0059",
+              "collection": "plots",
+              "owner": "PLOT-00032",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0059",
+              "collection": "plots",
+              "owner": "PLOT-00033",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0059",
+              "collection": "properties",
+              "owner": "PROP-00024",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0059",
+              "collection": "buildings",
+              "owner": "BLD-00026",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 0,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction"
+          ],
+          "components": 27,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 192363,
+            "expansions": 1,
+            "remainingWork": 3807637,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 338964,
+        "expansions": 2,
+        "remainingWork": 63661036,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-17",
+      "source": "fb97499e4991497d23b88de454e6030f49da9cc39a3fb68d5f68d84f09f5ba7e",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 5,
+        "perimeter": 5
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0071",
+              "b": "N-0081",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0084",
+              "b": "N-0131",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "N-0131",
+              "b": "N-0102",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0131",
+            "N-0102",
+            "N-0103",
+            "N-0104",
+            "N-0105",
+            "N-0106",
+            "N-0107",
+            "N-0108",
+            "N-0109",
+            "N-0110",
+            "N-0111",
+            "N-0112",
+            "N-0113",
+            "N-0114",
+            "N-0115",
+            "N-0116",
+            "N-0117",
+            "N-0118",
+            "N-0119",
+            "N-0120",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 0,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction"
+          ],
+          "components": 15,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 342991,
+            "expansions": 1,
+            "remainingWork": 3657009,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 40.03446170743521,
+              "y": -388.41385431886823
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 44.03446170743521,
+              "y": -388.41385431886823
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0071",
+              "b": "N-0081",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0084",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-2",
+              "b": "N-0102",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "N-0102",
+            "N-0103",
+            "N-0104",
+            "N-0105",
+            "N-0106",
+            "N-0107",
+            "N-0108",
+            "N-0109",
+            "N-0110",
+            "N-0111",
+            "N-0112",
+            "N-0113",
+            "N-0114",
+            "N-0115",
+            "N-0116",
+            "N-0117",
+            "N-0118",
+            "N-0119",
+            "N-0120",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 0,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction"
+          ],
+          "components": 15,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 347632,
+            "expansions": 1,
+            "remainingWork": 3652368,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 781088,
+        "expansions": 2,
+        "remainingWork": 63218912,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-18",
+      "source": "97db3570630a60291fe1f5eb82e967020a8d70102c1ccbcc0d58f4adedad29a2",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 2,
+        "perimeter": 2
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0105",
+            "RD-0106",
+            "RD-0107",
+            "RD-0108",
+            "RD-0109",
+            "RD-0110",
+            "RD-0111",
+            "RD-0112",
+            "RD-0113",
+            "RD-0114",
+            "RD-0115",
+            "RD-0116",
+            "RD-0117",
+            "RD-0118",
+            "RD-0119",
+            "RD-0120",
+            "RD-0121",
+            "RD-0122",
+            "RD-0123",
+            "RD-0124",
+            "RD-0125",
+            "RD-0126",
+            "RD-0127",
+            "RD-0128",
+            "RD-0129"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0105",
+              "b": "N-0130",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0097",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0103",
+            "N-0104",
+            "N-0105",
+            "N-0130",
+            "N-0131",
+            "N-0132",
+            "N-0133",
+            "N-0134",
+            "N-0135",
+            "N-0136",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0109",
+              "collection": "plots",
+              "owner": "PLOT-00221",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "plots",
+              "owner": "PLOT-00230",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "plots",
+              "owner": "PLOT-00231",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "plots",
+              "owner": "PLOT-00251",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "plots",
+              "owner": "PLOT-00252",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "plots",
+              "owner": "PLOT-00253",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0129",
+              "collection": "plots",
+              "owner": "PLOT-00259",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0129",
+              "collection": "plots",
+              "owner": "PLOT-00260",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "properties",
+              "owner": "PROP-00170",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "properties",
+              "owner": "PROP-00176",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "properties",
+              "owner": "PROP-00177",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "properties",
+              "owner": "PROP-00194",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "properties",
+              "owner": "PROP-00195",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0129",
+              "collection": "properties",
+              "owner": "PROP-00199",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "buildings",
+              "owner": "BLD-00178",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "buildings",
+              "owner": "BLD-00186",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "buildings",
+              "owner": "BLD-00187",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "buildings",
+              "owner": "BLD-00204",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "buildings",
+              "owner": "BLD-00205",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0129",
+              "collection": "buildings",
+              "owner": "BLD-00211",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 0,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction"
+          ],
+          "components": 13,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 481839,
+            "expansions": 1,
+            "remainingWork": 3518161,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0105",
+            "RD-0106",
+            "RD-0107",
+            "RD-0108",
+            "RD-0109",
+            "RD-0110",
+            "RD-0111",
+            "RD-0112",
+            "RD-0113",
+            "RD-0114",
+            "RD-0115",
+            "RD-0116",
+            "RD-0117",
+            "RD-0118",
+            "RD-0119",
+            "RD-0120",
+            "RD-0121",
+            "RD-0122",
+            "RD-0123",
+            "RD-0124",
+            "RD-0125",
+            "RD-0126",
+            "RD-0127",
+            "RD-0128",
+            "RD-0129"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0105",
+              "b": "N-0130",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0097",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0103",
+            "N-0104",
+            "N-0105",
+            "N-0130",
+            "N-0131",
+            "N-0132",
+            "N-0133",
+            "N-0134",
+            "N-0135",
+            "N-0136",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0109",
+              "collection": "plots",
+              "owner": "PLOT-00221",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "plots",
+              "owner": "PLOT-00230",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "plots",
+              "owner": "PLOT-00231",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "plots",
+              "owner": "PLOT-00251",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "plots",
+              "owner": "PLOT-00252",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "plots",
+              "owner": "PLOT-00253",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0129",
+              "collection": "plots",
+              "owner": "PLOT-00259",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0129",
+              "collection": "plots",
+              "owner": "PLOT-00260",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "properties",
+              "owner": "PROP-00170",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "properties",
+              "owner": "PROP-00176",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "properties",
+              "owner": "PROP-00177",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "properties",
+              "owner": "PROP-00194",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "properties",
+              "owner": "PROP-00195",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0129",
+              "collection": "properties",
+              "owner": "PROP-00199",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "buildings",
+              "owner": "BLD-00178",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "buildings",
+              "owner": "BLD-00186",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0116",
+              "collection": "buildings",
+              "owner": "BLD-00187",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "buildings",
+              "owner": "BLD-00204",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0126",
+              "collection": "buildings",
+              "owner": "BLD-00205",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0129",
+              "collection": "buildings",
+              "owner": "BLD-00211",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 0,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction"
+          ],
+          "components": 13,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 481839,
+            "expansions": 1,
+            "remainingWork": 3518161,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 1084334,
+        "expansions": 2,
+        "remainingWork": 62915666,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-21",
+      "source": "e94efaf3afb5d0626c626471e1480298caf307aac35c05a13a301f9a152cc8eb",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 10,
+        "perimeter": 7
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104",
+            "RD-0105",
+            "RD-0106",
+            "RD-0107",
+            "RD-0108",
+            "RD-0109",
+            "RD-0110",
+            "RD-0111",
+            "RD-0112",
+            "RD-0113",
+            "RD-0114",
+            "RD-0115",
+            "RD-0116",
+            "RD-0117",
+            "RD-0118",
+            "RD-0119",
+            "RD-0120",
+            "RD-0121",
+            "RD-0122",
+            "RD-0123",
+            "RD-0124",
+            "RD-0125"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0096",
+              "b": "N-0148",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0148",
+              "b": "N-0145",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "N-0145",
+              "b": "N-0126",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0148",
+            "N-0145",
+            "N-0126",
+            "N-0127",
+            "N-0128",
+            "N-0129",
+            "N-0130",
+            "N-0131",
+            "N-0132",
+            "N-0133",
+            "N-0134",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0098",
+              "collection": "plots",
+              "owner": "PLOT-00176",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "plots",
+              "owner": "PLOT-00177",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "plots",
+              "owner": "PLOT-00187",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "plots",
+              "owner": "PLOT-00188",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "plots",
+              "owner": "PLOT-00189",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0104",
+              "collection": "plots",
+              "owner": "PLOT-00197",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "plots",
+              "owner": "PLOT-00204",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "plots",
+              "owner": "PLOT-00205",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "plots",
+              "owner": "PLOT-00211",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "plots",
+              "owner": "PLOT-00212",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0117",
+              "collection": "plots",
+              "owner": "PLOT-00222",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "plots",
+              "owner": "PLOT-00227",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "properties",
+              "owner": "PROP-00131",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "properties",
+              "owner": "PROP-00132",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "properties",
+              "owner": "PROP-00140",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "properties",
+              "owner": "PROP-00141",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0104",
+              "collection": "properties",
+              "owner": "PROP-00147",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "properties",
+              "owner": "PROP-00152",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "properties",
+              "owner": "PROP-00153",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "properties",
+              "owner": "PROP-00158",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0117",
+              "collection": "properties",
+              "owner": "PROP-00165",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "properties",
+              "owner": "PROP-00169",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "buildings",
+              "owner": "BLD-00139",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "buildings",
+              "owner": "BLD-00140",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "buildings",
+              "owner": "BLD-00148",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "buildings",
+              "owner": "BLD-00149",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0104",
+              "collection": "buildings",
+              "owner": "BLD-00155",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "buildings",
+              "owner": "BLD-00160",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "buildings",
+              "owner": "BLD-00161",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "buildings",
+              "owner": "BLD-00166",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0117",
+              "collection": "buildings",
+              "owner": "BLD-00173",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "buildings",
+              "owner": "BLD-00177",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 3,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 18,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 469834,
+            "expansions": 1,
+            "remainingWork": 3530166,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104",
+            "RD-0105",
+            "RD-0106",
+            "RD-0107",
+            "RD-0108",
+            "RD-0109",
+            "RD-0110",
+            "RD-0111",
+            "RD-0112",
+            "RD-0113",
+            "RD-0114",
+            "RD-0115",
+            "RD-0116",
+            "RD-0117",
+            "RD-0118",
+            "RD-0119",
+            "RD-0120",
+            "RD-0121",
+            "RD-0122",
+            "RD-0123",
+            "RD-0124",
+            "RD-0125"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -90.99485905244555,
+              "y": -581.0452319809541
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 244.8075294869865,
+              "y": -667.7668127547553
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": 248.8075294869865,
+              "y": -667.7668127547553
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0096",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "N-0126",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "N-0126",
+            "N-0127",
+            "N-0128",
+            "N-0129",
+            "N-0130",
+            "N-0131",
+            "N-0132",
+            "N-0133",
+            "N-0134",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0098",
+              "collection": "plots",
+              "owner": "PLOT-00176",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "plots",
+              "owner": "PLOT-00177",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "plots",
+              "owner": "PLOT-00187",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "plots",
+              "owner": "PLOT-00188",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "plots",
+              "owner": "PLOT-00189",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0104",
+              "collection": "plots",
+              "owner": "PLOT-00197",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "plots",
+              "owner": "PLOT-00204",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "plots",
+              "owner": "PLOT-00205",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "plots",
+              "owner": "PLOT-00211",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "plots",
+              "owner": "PLOT-00212",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0117",
+              "collection": "plots",
+              "owner": "PLOT-00222",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "plots",
+              "owner": "PLOT-00227",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "properties",
+              "owner": "PROP-00131",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "properties",
+              "owner": "PROP-00132",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "properties",
+              "owner": "PROP-00140",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "properties",
+              "owner": "PROP-00141",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0104",
+              "collection": "properties",
+              "owner": "PROP-00147",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "properties",
+              "owner": "PROP-00152",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "properties",
+              "owner": "PROP-00153",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "properties",
+              "owner": "PROP-00158",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0117",
+              "collection": "properties",
+              "owner": "PROP-00165",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "properties",
+              "owner": "PROP-00169",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "buildings",
+              "owner": "BLD-00139",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0098",
+              "collection": "buildings",
+              "owner": "BLD-00140",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0102",
+              "collection": "buildings",
+              "owner": "BLD-00148",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "buildings",
+              "owner": "BLD-00149",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0104",
+              "collection": "buildings",
+              "owner": "BLD-00155",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "buildings",
+              "owner": "BLD-00160",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0109",
+              "collection": "buildings",
+              "owner": "BLD-00161",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0115",
+              "collection": "buildings",
+              "owner": "BLD-00166",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0117",
+              "collection": "buildings",
+              "owner": "BLD-00173",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0125",
+              "collection": "buildings",
+              "owner": "BLD-00177",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 3,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 18,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 474870,
+            "expansions": 1,
+            "remainingWork": 3525130,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 1063985,
+        "expansions": 2,
+        "remainingWork": 62936015,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-22",
+      "source": "46c8c973f620154bd02d36781bbcb677330e259d6f2ff395217f315ae78202ab",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 15,
+        "perimeter": 10
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091"
+          ],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [
+            {
+              "road": "RD-0077",
+              "collection": "plots",
+              "owner": "PLOT-00052",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "plots",
+              "owner": "PLOT-00060",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0077",
+              "collection": "properties",
+              "owner": "PROP-00041",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "properties",
+              "owner": "PROP-00047",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0077",
+              "collection": "buildings",
+              "owner": "BLD-00041",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "buildings",
+              "owner": "BLD-00049",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 124928,
+            "expansions": 1,
+            "remainingWork": 3875072,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0069",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": -111.00309177934233,
+              "y": -254.0526270077595
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 22.317844092983748,
+              "y": -270.20669980649456
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": 85.82899523858057,
+              "y": -270.967116367378
+            },
+            {
+              "id": "BC-TEMP-N-4",
+              "x": 89.82899523858057,
+              "y": -270.967116367378
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0069",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "BC-TEMP-N-4",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-5",
+              "a": "BC-TEMP-N-4",
+              "b": "N-0092",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "BC-TEMP-N-4",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0095",
+            "N-0096",
+            "N-0097",
+            "N-0098",
+            "N-0099",
+            "N-0100",
+            "N-0101",
+            "N-0102",
+            "N-0103",
+            "N-0104",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0077",
+              "collection": "plots",
+              "owner": "PLOT-00052",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "plots",
+              "owner": "PLOT-00060",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0077",
+              "collection": "properties",
+              "owner": "PROP-00041",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "properties",
+              "owner": "PROP-00047",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0077",
+              "collection": "buildings",
+              "owner": "BLD-00041",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0091",
+              "collection": "buildings",
+              "owner": "BLD-00049",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 5,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 16,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 250522,
+            "expansions": 1,
+            "remainingWork": 3749478,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 435758,
+        "expansions": 2,
+        "remainingWork": 63564242,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-23",
+      "source": "399ec292720b2cad3de01b4e898c613633ade87829d4b596e97a4e78d51a3ec0",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 10,
+        "perimeter": 5
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104",
+            "RD-0105",
+            "RD-0106",
+            "RD-0107",
+            "RD-0108",
+            "RD-0109"
+          ],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0092",
+              "b": "N-0136",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0136",
+              "b": "N-0110",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0136",
+            "N-0110",
+            "N-0111",
+            "N-0112",
+            "N-0113",
+            "N-0114",
+            "N-0115",
+            "N-0116",
+            "N-0117",
+            "N-0118",
+            "N-0119",
+            "N-0120",
+            "N-0121",
+            "N-0122",
+            "N-0123",
+            "N-0124",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0103",
+              "collection": "plots",
+              "owner": "PLOT-00110",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "plots",
+              "owner": "PLOT-00111",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0107",
+              "collection": "plots",
+              "owner": "PLOT-00123",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0107",
+              "collection": "plots",
+              "owner": "PLOT-00124",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "properties",
+              "owner": "PROP-00082",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0107",
+              "collection": "properties",
+              "owner": "PROP-00090",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "buildings",
+              "owner": "BLD-00086",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0107",
+              "collection": "buildings",
+              "owner": "BLD-00096",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 5,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 11,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 365114,
+            "expansions": 1,
+            "remainingWork": 3634886,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0092",
+            "RD-0093",
+            "RD-0094",
+            "RD-0095",
+            "RD-0096",
+            "RD-0097",
+            "RD-0098",
+            "RD-0099",
+            "RD-0100",
+            "RD-0101",
+            "RD-0102",
+            "RD-0103",
+            "RD-0104",
+            "RD-0105",
+            "RD-0106",
+            "RD-0107",
+            "RD-0108",
+            "RD-0109"
+          ],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 77.84124684794925,
+              "y": -333.6014309412986
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0092",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "N-0110",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "BC-TEMP-N-1",
+            "N-0110",
+            "N-0111",
+            "N-0112",
+            "N-0113",
+            "N-0114",
+            "N-0115",
+            "N-0116",
+            "N-0117",
+            "N-0118",
+            "N-0119",
+            "N-0120",
+            "N-0121",
+            "N-0122",
+            "N-0123",
+            "N-0124",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053"
+          ],
+          "deferredRefs": [
+            {
+              "road": "RD-0103",
+              "collection": "plots",
+              "owner": "PLOT-00110",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "plots",
+              "owner": "PLOT-00111",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0107",
+              "collection": "plots",
+              "owner": "PLOT-00123",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0107",
+              "collection": "plots",
+              "owner": "PLOT-00124",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "properties",
+              "owner": "PROP-00082",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0107",
+              "collection": "properties",
+              "owner": "PROP-00090",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0103",
+              "collection": "buildings",
+              "owner": "BLD-00086",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0107",
+              "collection": "buildings",
+              "owner": "BLD-00096",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": 5,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "orphan-junction",
+            "unnormalized-crossing"
+          ],
+          "components": 11,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 364871,
+            "expansions": 1,
+            "remainingWork": 3635129,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 821632,
+        "expansions": 2,
+        "remainingWork": 63178368,
+        "remainingExpansions": 262142
+      }
+    }
+  ]
+}
