@@ -1,2 +1,2 @@
 import {registerGrandSchema11} from '../scripts/development/research/ares-p7-grand-schema11-register.mjs';
-registerGrandSchema11('organic',0,{adaptiveFixed:true,coordinatedP5:true,sreDemolition:true});
+registerGrandSchema11('organic',0,{adaptiveFixed:true,coordinatedP5:true,sreDemolition:true,demolitionAdmission:true});

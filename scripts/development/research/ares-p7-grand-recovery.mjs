@@ -3,6 +3,7 @@
 import {createHash} from 'node:crypto';
 import {materializeFreshBoundaryCase,freshStageBudget} from './ares-p7-fresh-boundary-input.mjs';
 import {measureNewLands} from './ares-p7-border-broadening-new-lands.mjs';
+import {discoverSpatialRoadScope} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {searchSpatialUnifiedRoadGroup,verifySpatialUnifiedRoadWitness} from '../../../src/core/spatial-recovery-coordinator.js';
 import {qualifyP7GrandFixedMovement,qualifyP7GrandCoordinatedMovement} from './ares-p7-fresh-p4-composition.mjs';
 import {qualifyP6RoadMovement} from './ares-p6-road-qualification.mjs';
@@ -48,13 +49,14 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
       // keep its exact operation-bound replay as the qualification authority.
       if(candidate.schemaVersion!==11)throw Error('Grand SRE schema mismatch');
       verified={delta:found.delta,counts:{modified:found.delta.modified.length,added:0,retired:0}};
-      sre.status='verified';sre.stats=b.snapshot();
-      return finish('verified-detached-road-movement',null);
+      sre.status='verified';
+     }else{
+      if(found.status!=='refused'||found.delta!==null)throw Error('Unexpected Grand SRE refusal');
+      sre.reason=found.exhausted?'budget-exhausted:'+found.exhausted:'no-verified-sre-witness';
      }
-     if(found.status!=='refused'||found.delta!==null)throw Error('Unexpected Grand SRE refusal');
-     sre.reason=found.exhausted?'budget-exhausted:'+found.exhausted:'no-verified-sre-witness';
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;sre.reason='budget-exhausted:'+e.resource;}
     finally{sre.stats=b.snapshot();}
+    if(verified)return finish('verified-detached-road-movement',null);
    }
   }
   if(adaptiveFixed){
@@ -97,6 +99,16 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
     const b=createLareBudget({work:Math.min(remaining.remainingWork,LARE_DEMOLITION_LIMITS.work),stateExpansions:Math.min(remaining.remainingExpansions,LARE_DEMOLITION_LIMITS.stateExpansions)},{parent:root,ceiling:LARE_DEMOLITION_LIMITS});
     destructive={status:'refused',reason:null,kind:null,retired:null,attempts:[],stats:null};
     try{
+     // The existing SRE retirement solver requires strict road topology.
+     // Only the specific, expected admission refusal is classified here.
+     // Unexpected search or verification errors still fail the test.
+     let eligible=true;
+     try{discoverSpatialRoadScope(project,op,b);}
+     catch(e){
+      if(e instanceof LareBudgetExceeded||e?.message!=='Unsupported or unresolved road topology.')throw e;
+      eligible=false;destructive.reason='unsupported-or-unresolved-road-topology';
+     }
+     if(eligible){
      const found=await searchSpatialUnifiedRoadGroup(project,demolitionOp,b,{quality:'standard',schedule:'baseline'});
      destructive.attempts=found.attempts.map(a=>({phase:a.phase,status:a.status,exhausted:a.exhausted??null,work:a.work??null}));
      if(aresReplayJson(found.operation,b)!==aresReplayJson(demolitionOp,b))throw Error('Grand demolition operation mismatch');
@@ -108,14 +120,16 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
       if(candidate.schemaVersion!==11)throw Error('Grand demolition schema mismatch');
       destructive.retired={properties:0,plots:0,buildings:0};
       for(const r of retired){b.spend();destructive.retired[r.collection]++;}
-      destructive.status='verified';destructive.kind=found.kind;destructive.stats=b.snapshot();
+      destructive.status='verified';destructive.kind=found.kind;
       verified={delta:found.delta,counts:{modified:found.delta.modified.length,added:0,retired:retired.length}};
-      return finish('verified-detached-road-movement',null);
+     }else{
+      if(found.status!=='refused'||found.delta!==null)throw Error('Unverified demolition result escaped');
+      destructive.reason=found.exhausted?'budget-exhausted:'+found.exhausted:'no-verified-sre-demolition-witness';
      }
-     if(found.status!=='refused'||found.delta!==null)throw Error('Unverified demolition result escaped');
-     destructive.reason=found.exhausted?'budget-exhausted:'+found.exhausted:'no-verified-sre-demolition-witness';
+     }
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;destructive.reason='budget-exhausted:'+e.resource;}
     finally{destructive.stats=b.snapshot();}
+    if(verified)return finish('verified-detached-road-movement',null);
    }
   }
   // Do not start a boundary stage with a depleted cumulative budget.

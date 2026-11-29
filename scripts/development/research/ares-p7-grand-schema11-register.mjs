@@ -8,10 +8,11 @@ import {freshBoundaryRecipes} from './ares-p7-fresh-boundary-input.mjs';
 import {qualifyGrandRecovery} from './ares-p7-grand-recovery.mjs';
 import {createLareBudget} from '../../../src/core/reconciliation-budget.js';
 const limits={work:64000000,stateExpansions:262144};
-export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition}={}){
+export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission}={}){
  assert.equal(adaptiveFixed,true,'Explicit Reunification rematch selection required.');
  assert.equal(coordinatedP5,true,'Explicit P5 arm selection required.');
  assert.equal(sreDemolition,true,'Explicit detached SRE demolition arm required.');
+ assert.equal(demolitionAdmission,true,'Explicit corrected demolition admission rematch required.');
  const recipes=freshBoundaryRecipes();
  assert.equal(recipes.length,100);assert.equal(new Set(recipes.map(r=>r.id)).size,100);
  const rows=recipes.filter(r=>r.options.morphology===morphology).slice(part*5,(part+1)*5);
@@ -22,7 +23,13 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
   assert.equal(r.id,row.id);assert.equal(r.authority,'none');assert.deepEqual(r.stats,parent.snapshot());
   assert.ok(r.stats.work<=limits.work&&r.stats.expansions<=limits.stateExpansions);
   for(const a of [r.strict,r.sre,r.adaptive,r.topology])if(a){assert.ok(a.stats.work<=8000000&&a.stats.expansions<=32768);}
-  if(r.destructive)assert.ok(r.destructive.stats.work<=32000000&&r.destructive.stats.expansions<=131072);
+  if(r.destructive){
+   assert.ok(r.destructive.stats.work<=32000000&&r.destructive.stats.expansions<=131072);
+   if(r.destructive.reason==='unsupported-or-unresolved-road-topology'){
+    assert.equal(r.destructive.status,'refused');assert.equal(r.destructive.attempts.length,0);assert.equal(r.destructive.retired,null);
+   }
+   if(r.destructive.status==='verified')assert.ok(Object.isFrozen(r.destructive)&&Object.isFrozen(r.destructive.stats));
+  }
   if(r.status==='verified-detached-road-movement'){
    assert.equal(r.landVerified,true);assert.ok(r.delta);assert.equal(r.counts.added,0);
    assert.equal(r.counts.retired,r.delta.retired.length);
