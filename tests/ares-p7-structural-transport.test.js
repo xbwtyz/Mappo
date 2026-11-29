@@ -7,7 +7,7 @@ import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {prepareP7StructuralTransport} from '../scripts/development/research/ares-p7-structural-transport.mjs';
 import {measureNewLands} from '../scripts/development/research/ares-p7-border-broadening-new-lands.mjs';
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
-const budget=()=>createLareBudget({work:8000000,stateExpansions:32768});
+const budget=()=>createLareBudget({work:4000000,stateExpansions:16384});
 function fixture(){
  const ring=[{x:0,y:0},{x:200,y:0},{x:200,y:200},{x:0,y:200}];
  const nodes=ring.map((p,i)=>({id:'n'+i,...p}));
@@ -34,16 +34,21 @@ test('Structural transport carries exact graph, boundary, allocations and retire
  assert.deepEqual(r,prepareP7StructuralTransport(f.project,f.operation,f.physical,f.witness,budget()));
 });
 test('Structural transport refuses changed witness, retirement, selected movement and shrinking boundary',()=>{
- for(const mutate of [
-  f=>{f.physical.roads.pop();},
-  f=>{f.witness.retiredRoads=[];},
-  f=>{f.physical.nodes[1].x++;f.witness.physicalFingerprint=sha(f.physical);},
-  f=>{f.witness.outline=f.witness.outline.map(p=>({...p,x:p.x/2}));},
-  f=>{f.project.city.roads.at(-1).plaza=true;},
-  f=>{f.operation.editedRefs.push({id:'retired'});}
+ for(const [mutate,expected] of [
+  [f=>{f.physical.roads.pop();},/Structural physical witness mismatch/],
+  [f=>{f.witness.retiredRoads=[];},/Structural retirement membership mismatch/],
+  [f=>{f.physical.nodes[1].x++;f.witness.physicalFingerprint=sha(f.physical);},/Structural survivor junction changed/],
+  [f=>{f.witness.outline=f.witness.outline.map(p=>({...p,x:p.x/2}));},/Structural boundary loses existing land/],
+  [f=>{f.project.city.roads.at(-1).plaza=true;},/Protected structural road retirement/],
+  [f=>{f.operation.editedRefs.push({id:'retired'});},/Protected structural road retirement/]
  ]){
-  const f=fixture();mutate(f);assert.throws(()=>prepareP7StructuralTransport(f.project,f.operation,f.physical,f.witness,budget()));
+  const f=fixture(),b=budget();mutate(f);
+  const before=sha(f.project);
+  assert.throws(()=>prepareP7StructuralTransport(f.project,f.operation,f.physical,f.witness,b),expected);
+  assert.equal(sha(f.project),before);
  }
+ const f=fixture(),b=createLareBudget({work:1,stateExpansions:1});
+ assert.throws(()=>prepareP7StructuralTransport(f.project,f.operation,f.physical,f.witness,b),{code:'lare-work-limit'});
 });
 test('Fresh physical demolition replay connects structural transport to existing land pipeline',{timeout:240000},async()=>{
  const r=await measureNewLands('p7:fresh:p6-linear-01',{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,schema11Screen:true,physicalDemolitionBridge:true,structuralTransport:true});
