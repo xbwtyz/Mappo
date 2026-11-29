@@ -1,0 +1,198 @@
+// Operation Unification: full inventory, detached dual-graph land witnesses.
+// A candidate is NOT a stored project. No virtual road may serve as frontage,
+// no new land retirement, no new block IDs, no live authority.
+import {urbanPhysicalEdges,urbanParcelClear,urbanRouteClear} from './ares-p7-border-broadening-urban-renewal.mjs';
+import {observeP6SameFrontageAccess} from './ares-p6-same-frontage-access.mjs';
+import {shapeWellFormed,shapeContained,shapesOverlapInterior} from '../../../src/core/building-validation.js';
+import {polygonSignedArea} from '../../../src/core/geometry.js';
+import {validatePlotTiling027} from '../../../src/core/plot-partition-027.js';
+import {occupiedAreaS10,occupiedPlotAreaS10,occupiedRegionsOverlapS10} from '../../../src/core/building-occupancy-s10.js';
+import {validateBuildingStructureS10} from '../../../src/core/building-components-s10.js';
+import {classifyLareProperty,classifyLareBuilding} from '../../../src/core/reconciliation-policy.js';
+import {transformLareBuilding,verifyLareRigidGeometry} from '../../../src/core/reconciliation-buildings.js';
+import {propertyLocalBounds3I} from '../../../src/core/property-geometry.js';
+import {stampRoadGenerated} from '../../../src/core/road-provenance.js';
+import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
+import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
+const charge=(b,n)=>b.spend(Math.max(1,n));
+const equal=(a,z,b)=>aresReplayJson(a,b)===aresReplayJson(z,b);
+const point=(a,z)=>a&&z&&a.x===z.x&&a.y===z.y;
+const sameIds=(a,z)=>a.length===z.length&&new Set(a).size===a.length&&new Set(z).size===z.length&&a.every(id=>z.includes(id));
+const area=p=>polygonSignedArea(p);
+const bounds=p=>[Math.min(...p.map(q=>q.x)),Math.min(...p.map(q=>q.y)),Math.max(...p.map(q=>q.x)),Math.max(...p.map(q=>q.y))];
+const separated=(a,z)=>a[0]>z[2]+1e-6||z[0]>a[2]+1e-6||a[1]>z[3]+1e-6||z[1]>a[3]+1e-6;
+function index(rows,b,key='id'){const m=new Map();for(const r of rows){b.spend();if(m.has(r[key]))throw Error('Duplicate unification inventory');m.set(r[key],r);}return m;}
+function validRing(p,b){const n=p?.length??0;charge(b,8*n*n+n);return shapeWellFormed(p);}
+function contained(p,q,b){charge(b,8*p.length*q.length+p.length);return shapeContained(p,q);}
+function overlap(p,q,b){charge(b,32*p.length*q.length+8*(p.length+q.length));return shapesOverlapInterior(p,q);}
+// Independent separation check: physical nodes/roads must be an exact
+// subset, virtual roads exactly the complement, and every directed face
+// edge must refer to a matching geometric record. No inferred connectivity.
+export function auditUnifiedDualGraph(physical,arr,extraction,virtual,g,b){
+ if(!g?.valid||g.components.length!==1||!extraction?.valid)return {valid:false,reason:'unqualified-graph'};
+ const {nodes,roads}=urbanPhysicalEdges(physical,virtual,b),an=index(arr.nodes,b),ar=index(arr.roads,b);
+ if(arr.virtualIds.length!==virtual.size||ar.size!==roads.size+virtual.size)return {valid:false,reason:'virtual-complement'};
+ for(const r of roads.values()){b.spend();if(!ar.has(r.id)||!equal(r,ar.get(r.id),b))return {valid:false,reason:'physical-road-mismatch'};}
+ for(const node of nodes.values()){b.spend();if(!an.has(node.id)||!equal(node,an.get(node.id),b))return {valid:false,reason:'physical-node-mismatch'};}
+ for(const id of virtual){b.spend();if(roads.has(id)||!ar.has(id))return {valid:false,reason:'virtual-road-mismatch'};}
+ const faceKeys=new Set(),directed=new Set();
+ let total=0,plazas=0;
+ for(const f of extraction.faces){
+  b.spend();if(faceKeys.has(f.key)||f.vertices.length!==f.roadIds.length||f.polygon.length!==f.vertices.length||new Set(f.vertices).size!==f.vertices.length)return {valid:false,reason:'invalid-face-inventory'};
+  faceKeys.add(f.key);
+  if(f.kind==='plaza')plazas++;else if(f.kind!=='block')return {valid:false,reason:'unsupported-face-kind'};
+  charge(b,f.polygon.length);
+  const a=area(f.polygon);if(a<=1||Math.abs(a-f.area)>.02)return {valid:false,reason:'invalid-face-area'};total+=a;
+  for(let i=0;i<f.vertices.length;i++){
+   b.spend();const x=f.vertices[i],z=f.vertices[(i+1)%f.vertices.length],r=ar.get(f.roadIds[i]),key=JSON.stringify([x,z]);
+   if(directed.has(key)||!point(an.get(x),f.polygon[i])||!r||!(r.a===x&&r.b===z||r.a===z&&r.b===x))return {valid:false,reason:'face-edge-mismatch'};
+   directed.add(key);
+  }
+ }
+ charge(b,arr.ring.length);
+ if(plazas!==1||Math.abs(total-Math.abs(area(arr.ring)))>.02)return {valid:false,reason:'face-coverage'};
+ return {valid:true,reason:null,physicalRoads:roads.size,virtualRoads:virtual.size,faces:faceKeys.size};
+}
+// All original land owners must appear exactly once in the candidate.
+// Original block IDs are retained in records; a separate face map expresses
+// transient geometric ownership. This is not an allocation of persisted IDs.
+export function verifyUnifiedLand(source,land,physical,arr,extraction,ancestry,virtual,g,b){
+ const out={status:'land-refused',reason:null,authority:'none',landVerified:false,dualVerified:false,counts:{properties:0,plots:0,buildings:0,routes:0},blockers:{},faceOwnership:[]};
+ const finish=(status,reason=null)=>{out.status=status;out.reason=reason;return out;};
+ const reject=(reason,id)=>{out.blockers[reason]=(out.blockers[reason]??0)+1;if(!out.firstBlocker)out.firstBlocker={reason,id};};
+ try{
+  out.dual=auditUnifiedDualGraph(physical,arr,extraction,virtual,g,b);out.dualVerified=out.dual.valid;
+  if(!out.dualVerified||!ancestry?.valid)return finish('land-refused','dual-graph-or-lineage');
+  const {nodes,roads,edges}=urbanPhysicalEdges(physical,virtual,b),terminal=new Set(g.terminalRoadIds??[]);
+  const oldP=index(source.properties,b),oldQ=index(source.plots,b),oldB=index(source.buildings,b);
+  const props=index(land.properties,b),plots=index(land.plots,b),buildings=index(land.buildings,b);
+  for(const [before,after] of [[oldP,props],[oldQ,plots],[oldB,buildings]]){
+   if(before.size!==after.size)return finish('land-refused','inventory-size');
+   for(const [id,r] of before){b.spend();const a=after.get(id);if(!a||a.blockId!==r.blockId||a.propertyId!==r.propertyId||a.frontageRoadId!==r.frontageRoadId)return finish('land-refused','identity-or-frontage-change');}
+  }
+  for(const records of [props,plots,buildings])for(const r of records.values()){
+   b.spend();if(!roads.has(r.frontageRoadId)||virtual.has(r.frontageRoadId)||terminal.has(r.frontageRoadId))reject('missing-physical-frontage',r.id);
+  }
+  if(out.firstBlocker)return finish('land-refused','missing-physical-frontage');
+  const faces=index(extraction.faces.filter(f=>f.kind==='block'),b,'key'),successors=new Map();
+  for(const l of ancestry.faces){b.spend();for(const p of l.predecessors){b.spend();if(!successors.has(p.id))successors.set(p.id,[]);successors.get(p.id).push(l.key);}}
+  const groups=new Map(),usedPlots=new Set(),usedBuildings=new Set(),routeRows=[],selected=[];
+  for(const p of props.values()){
+   b.spend();const original=oldP.get(p.id),oldPlots=original.plotIds.map(id=>oldQ.get(id));
+   charge(b,p.plotIds.length+oldPlots.length+p.buildingIds.length);
+   if(!sameIds(original.plotIds,p.plotIds)||!sameIds(original.buildingIds,p.buildingIds))return finish('land-refused','owner-inventory-change');
+   if(!validRing(p.boundary,b)||Math.abs(area(p.boundary)-p.area)>.02){reject('property-geometry',p.id);continue;}
+   const possible=[];
+   for(const key of successors.get(p.blockId)??[]){
+    b.spend();const f=faces.get(key);if(!f)throw Error('Missing successor');
+    charge(b,f.roadIds.length);
+    if(f.roadIds.includes(p.frontageRoadId)&&contained(p.boundary,f.polygon,b))possible.push(f);
+   }
+   if(possible.length!==1){reject('property-face-or-frontage',p.id);continue;}
+   const f=possible[0];
+   if(!urbanParcelClear(p.boundary,edges,b)){reject('property-road-clearance',p.id);continue;}
+   const neighbors=groups.get(f.key)??[],bb=bounds(p.boundary);
+   let collision=false;
+   for(const q of neighbors){b.spend();if(!separated(bb,q.bounds)&&overlap(p.boundary,q.ring,b)){collision=true;break;}}
+   if(collision){reject('property-overlap',p.id);continue;}
+   neighbors.push({bounds:bb,ring:p.boundary});groups.set(f.key,neighbors);
+   const own=[];
+   for(const id of p.plotIds){b.spend();const q=plots.get(id);if(!q||q.propertyId!==p.id||q.blockId!==p.blockId||q.frontageRoadId!==p.frontageRoadId||usedPlots.has(id))return finish('land-refused','plot-ownership');usedPlots.add(id);own.push(q);}
+   const corners=own.reduce((a,q)=>a+q.boundary.length,0);
+   charge(b,8*(corners+p.boundary.length)**2);
+   try{validatePlotTiling027(p.boundary,own);}catch(e){if(e instanceof LareBudgetExceeded)throw e;reject('plot-tiling',p.id);continue;}
+   if((!equal(original,p,b)||own.some((q,i)=>!equal(q,oldPlots[i],b)))&&classifyLareProperty(original,oldPlots).mode!=='adaptive')return finish('land-refused','protected-property-change');
+   out.counts.properties++;out.counts.plots+=own.length;
+   out.faceOwnership.push({id:p.id,key:f.key});
+   routeRows.push({id:p.id,options:[{key:f.key,boundary:p.boundary,frontageRoadId:p.frontageRoadId,authority:'none'}]});selected.push({id:p.id,key:f.key,index:0});
+   const members=[];
+   for(const id of p.buildingIds){
+    b.spend();const q=buildings.get(id),old=oldB.get(id);
+    if(!q||q.propertyId!==p.id||q.blockId!==p.blockId||q.frontageRoadId!==p.frontageRoadId||usedBuildings.has(id))return finish('land-refused','building-ownership');
+    usedBuildings.add(id);
+    if(p.buildingCompounds?.length||q.geometry?.courtyardAccess){reject('complex-access-held',id);continue;}
+    const changed=!equal(old,q,b);
+    if(changed){const policy=classifyLareBuilding(old,classifyLareProperty(original,oldPlots),false);if(policy.mode!=='rigid'||!verifyLareRigidGeometry(old,q,b))return finish('land-refused','protected-or-nonrigid-building-change');}
+    const regions=q.geometry?.regions;
+    if(!Array.isArray(regions)||!regions.length){reject('building-geometry',id);continue;}
+    const n=regions.reduce((a,r)=>a+r.ring.length,0);
+    charge(b,8*n*n+(q.components?.length??0)**2);
+    const geometryBudget={charge:(k=1)=>charge(b,k)};
+    try{
+     validateBuildingStructureS10(q.geometry,q.components,geometryBudget);
+     if(Math.abs(occupiedAreaS10(q.geometry,geometryBudget)-q.area)>.02||regions.filter(r=>r.parentId===null).some(r=>!contained(r.ring,p.boundary,b))){reject('building-containment',id);continue;}
+     const occupied=[];let total=0;
+     for(const plot of own){charge(b,8*(n+plot.boundary.length)**2);const a=occupiedPlotAreaS10(q.geometry,plot.boundary,geometryBudget);total+=a;if(a>1e-5)occupied.push(plot.id);}
+     charge(b,occupied.length*(q.plotIds?.length??0));
+     if(Math.abs(total-q.area)>.02||!q.plotIds?.length||!sameIds(q.plotIds,occupied)){reject('building-plot-occupancy',id);continue;}
+     let hit=false;
+     for(const other of members){b.spend();if(occupiedRegionsOverlapS10(q.geometry,other.geometry,geometryBudget)){hit=true;break;}}
+     if(hit){reject('building-overlap',id);continue;}
+     members.push(q);out.counts.buildings++;
+    }catch(e){if(e instanceof LareBudgetExceeded)throw e;reject('building-geometry-validation',id);}
+   }
+  }
+  if(out.firstBlocker)return finish('land-refused','incomplete-land-inventory');
+  if(usedPlots.size!==plots.size||usedBuildings.size!==buildings.size||out.counts.properties!==props.size||out.counts.buildings!==buildings.size)return finish('land-refused','incomplete-land-inventory');
+  // Recheck the actual assembled routes against ALL candidate parcel/roof
+  // obstacles, not the old selected subset. Only retained paths count here.
+  const physicalExtraction={...extraction,graph:{nodesById:nodes,roadsById:roads},faces:extraction.faces.map(f=>({...f,roadIds:f.roadIds.filter(id=>roads.has(id))}))};
+  const routes=observeP6SameFrontageAccess(land,physicalExtraction,{status:'parcel-reshape-observed',authority:'none',rows:routeRows},{status:'cooperative-parcels-observed',authority:'none',selected,unresolved:[]},b);
+  if(routes.status!=='same-frontage-access-observed')return finish('land-refused','whole-inventory-access');
+  for(const r of routes.rows){
+   b.spend();if(r.classification!=='retained'||!r.route||!urbanRouteClear(r.route,edges,b)){reject('whole-inventory-route',r.id);continue;}
+   out.counts.routes++;
+  }
+  if(out.firstBlocker||out.counts.routes!==buildings.size)return finish('land-refused','whole-inventory-access');
+  // Successful transient land witness, not a stored project or proof of
+  // district/open-space assignment, landscape, protection ledger or Apply.
+  return finish('complete-detached-land-witness');
+ }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
+}
+export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtual,g,w,b){
+ const refuse=(reason)=>({status:'assembly-refused',reason,authority:'none',landVerified:false});
+ try{
+  const rows=index(w.reshapes.rows,b),fixed=index(w.fixed.rows,b),rigid=index(w.rigid.rows,b),routes=index(w.access.rows,b),sel=index(w.extended.selected,b);
+  const props=[],plots=index(city.plots,b),buildings=index(city.buildings,b),faces=index(extraction.faces.filter(f=>f.kind==='block'),b,'key');
+  for(const p of city.properties){
+   b.spend();const s=sel.get(p.id);if(!s){props.push(p);continue;}
+   const row=rows.get(p.id),o=s.kind==='ordinary'?row?.options[s.index]:row?.conditionalOptions[s.index];
+   const f=faces.get(s.key);
+   if(!o||!f||o.key!==s.key||o.frontageRoadId!==p.frontageRoadId||virtual.has(o.frontageRoadId))return refuse('invalid-selected-option');
+   const own=p.plotIds.map(id=>plots.get(id));charge(b,own.length);
+   const policy=classifyLareProperty(p,own);
+   if(policy.mode!=='adaptive'||!sameIds(p.plotIds,o.plots.map(q=>q.id)))return refuse('protected-or-invalid-owner');
+   const j=f.roadIds.indexOf(p.frontageRoadId);
+   if(j<0)return refuse('missing-selected-frontage');
+   const a=f.polygon[j],z=f.polygon[(j+1)%f.polygon.length],len=Math.hypot(z.x-a.x,z.y-a.y);if(len<=1e-6)return refuse('invalid-frontage-edge');
+   const tangent={x:(z.x-a.x)/len,y:(z.y-a.y)/len};
+   const q={...p,boundary:o.boundary,frontage:o.boundary.slice(0,2),area:area(o.boundary),frame:{origin:{x:a.x,y:a.y},tangent,inward:{x:-tangent.y,y:tangent.x}}};
+   q.local=propertyLocalBounds3I(q,q.boundary);
+   const nextPlots=own.map(old=>({...old,boundary:o.plots.find(x=>x.id===old.id).boundary}));aresReplayJson([q,nextPlots],b);stampRoadGenerated(q,nextPlots);
+   props.push(q);for(const plot of nextPlots){b.spend();plots.set(plot.id,plot);}
+   const witness=rigid.get(p.id)?.witness;
+   for(const id of p.buildingIds){
+    b.spend();const old=buildings.get(id),route=routes.get(id)?.route,permission=classifyLareBuilding(old,policy,!!p.buildingCompounds?.length||!!old.geometry?.courtyardAccess);
+    if(!route||route.frontageRoadId!==p.frontageRoadId)return refuse('incomplete-selected-access');
+    let next=old,occupied;
+    if(s.kind==='relocated'){
+     const m=witness?.buildings.find(x=>x.id===id);
+     if(!m||witness.optionIndex!==s.index||witness.key!==s.key||permission.mode!=='rigid')return refuse('invalid-rigid-witness');
+     next=transformLareBuilding(old,permission,m.transform,b);
+     if(!equal(next.geometry,m.geometry,b)||!verifyLareRigidGeometry(old,next,b))return refuse('rigid-witness-mismatch');
+     occupied=m.occupiedPlotIds;
+    }else{
+     const entry=fixed.get(id);
+     if(!entry||!['fixedPreserved','plotReferenceChange'].includes(entry.classification))return refuse('incomplete-fixed-occupancy');
+     occupied=entry.occupiedPlotIds;
+    }
+    if(!occupied?.length||!equal(next.entrance,route.entrance,b))return refuse('invalid-door-or-occupancy');
+    const candidate={...next,plotIds:occupied,accessPath:route.accessPath};
+    if(!equal(old,candidate,b)){if(permission.mode!=='rigid')return refuse('protected-building-change');aresReplayJson(candidate,b);stampRoadGenerated(candidate);}
+    buildings.set(id,candidate);
+   }
+  }
+  const land={...city,properties:props,plots:[...plots.values()],buildings:[...buildings.values()]};
+  return verifyUnifiedLand(city,land,physical,arr,extraction,ancestry,virtual,g,b);
+ }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return {status:'budget-refused',reason:e.resource,authority:'none',landVerified:false};}
+}

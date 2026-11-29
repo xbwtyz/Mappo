@@ -10,6 +10,7 @@ import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../.
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {observeUrbanRenewal} from './ares-p7-border-broadening-urban-renewal.mjs';
+import {verifyUnifiedLand,assembleUnifiedLand} from './ares-p7-border-broadening-unification.mjs';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
 const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
@@ -128,7 +129,7 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false}={}){
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
@@ -161,20 +162,27 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false}={})
   const positive=combined.trials.filter(t=>t.verifiedGraph);
   if(positive.length!==incumbent.trials.length)throw Error('Historical trial count mismatch');
   for(const saved of positive){
-   const archive=incumbent.trials.find(t=>t.strategy===saved.strategy)?.projections.find(q=>q.mode==='retain-all'&&q.status==='graph-and-envelope-only');
-   if(!archive)throw Error('Missing verified retain-all candidate');
+   const projections=incumbent.trials.find(t=>t.strategy===saved.strategy)?.projections;
+   if(!projections?.some(q=>q.mode==='retain-all'&&q.status==='graph-and-envelope-only'))throw Error('Missing verified retain-all candidate');
    const prior=retention.trials.find(x=>x.strategy===saved.strategy),proposal=outline.proposals.find(x=>x.strategy===saved.strategy),anchor=base.trials.find(x=>x.strategy===saved.strategy);
    const removed=new Set([...prior.removed,...saved.removedInterior]),reclass=new Set(prior.reclassified),retired=new Set(prior.retired),offRing=new Set(proposal.perimeterRoadsOffNewOutline);
    const nodes=[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes];
    const roads=[...city.roads.filter(r=>!offRing.has(r.id)&&!removed.has(r.id)),...prior.addedRoads,...[...reclass].sort(cmp).filter(id=>!removed.has(id)).map(id=>{const {boundary,...r}=original.get(id);return r;}),...[...anchor.links,...anchor.repairLinks,...saved.additionalLinks].filter(r=>!saved.removedConnectors.includes(r.id))];
    if(sha({nodes,roads})!==saved.fingerprint)throw Error('Historical fingerprint mismatch');
-   const physical=projectPhysicalGraph(nodes,roads.map(r=>{if(classifyRoad(r).reasons.join('|')!=='boundary'||selected.has(r.id))return r;const {boundary,...rest}=r;return rest;}),root);
+   const eligible=roads.filter(r=>classifyRoad(r).reasons.join('|')==='boundary'&&!selected.has(r.id));
+   const optionalIds=new Set(eligible.map(r=>r.id));
+   const candidates=projections.filter(q=>q.status==='graph-and-envelope-only'&&(unification||q.mode==='retain-all'));
+   if(unification)candidates.sort((a,z)=>a.missingFrontageIds.length-z.missingFrontageIds.length||cmp(a.mode,z.mode));
+   for(const archive of candidates){
+   const mandatory=roads.filter(r=>!optionalIds.has(r.id)||frontage.has(r.id)),optional=eligible.filter(r=>!frontage.has(r.id));
+   const kept=new Set(archive.mode==='retain-all'?eligible.map(r=>r.id):[...eligible.filter(r=>frontage.has(r.id)).map(r=>r.id),...chooseRingConnections(nodes,mandatory,optional,root)]);
+   const physical=projectPhysicalGraph(nodes,roads.filter(r=>!optionalIds.has(r.id)||kept.has(r.id)).map(r=>{if(!kept.has(r.id))return r;const {boundary,...rest}=r;return rest;}),root);
    if(sha(physical)!==archive.fingerprint)throw Error('Physical fingerprint mismatch');
    const g=oracle(physical,root);if(!g.valid||g.components.length!==1)throw Error('Physical graph invalid');
    const ids=new Set(physical.roads.map(r=>r.id));
    for(const axis of ['x','y']){
     const b=createLareBudget({work:4000000,stateExpansions:16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
-    const t={strategy:saved.strategy,axis,status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds};trials.push(t);
+    const t={strategy:saved.strategy,axis,...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds};trials.push(t);
     try{
      b.expand();const arr=virtualArrangement(physical,archive.outline,axis,b);
      if(arr.reason){t.reason=arr.reason;continue;}
@@ -198,9 +206,17 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false}={})
      const growth=area(archive.outline)-area(city.survey.boundary);
      if(!closeArea(ancestry.newArea,growth)){t.reason='new-land-area-mismatch';continue;}
      t.status='arrangement-and-lineage-only';t.reason=null;t.newArea=growth;t.outline=archive.outline;
-     if(urbanRenewal===true)t.urbanRenewal=observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b);
+     if(unification===true){
+      t.unified=verifyUnifiedLand(city,city,physical,arr,extraction,ancestry,virtual,g,b);
+      // Missing physical references cannot be solved by the same-frontage
+      // P6 solver. Keep earlier local evidence rather than waste this arm.
+      if(t.unified.status==='land-refused'&&t.unified.reason!=='missing-physical-frontage'&&t.unified.dualVerified){
+       t.urbanRenewal=observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete:(w)=>assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtual,g,w,b)});
+      }
+     }else if(urbanRenewal===true)t.urbanRenewal=observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b);
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.reason='budget-exhausted:'+e.resource;}
     finally{t.stats=b.snapshot();}
+   }
    }
   }
   return finish('measured');

@@ -60,7 +60,7 @@ export function urbanRouteClear(route,edges,b){
 }
 // Bind BB06 ancestry to raw old ownership. This is a conservative scope
 // inventory, not the P6 exact topology identity/assembly authorization.
-export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b){
+export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete=null}={}){
  const report={status:'refused',reason:null,authority:'none',landVerified:false,stages:[],counts:{properties:city.properties.length,buildings:city.buildings.length},scope:[],selected:[],qualifiedLocalOwners:[]};
  const finish=(status,reason=null)=>{report.status=status;report.reason=reason;return report;};
  const stage=(name,fn,expected)=>{
@@ -158,6 +158,7 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b)
   // Local witnesses only, not a complete-city candidate or certified
   // unaffected inventory. No ID assignment, missing-frontage changes or Apply.
   report.activeStage=null;
+  if(complete)report.completeCandidate=complete({reshapes,fixed,rigid,extended,access});
   const serialized=aresReplayJson(report,b);charge(b,Math.ceil(Buffer.byteLength(serialized)/64));
   return finish('local-witnesses-observed');
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
