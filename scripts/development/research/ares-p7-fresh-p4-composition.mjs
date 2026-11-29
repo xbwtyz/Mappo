@@ -350,6 +350,11 @@ function retirementTrials(project,eligibility,unresolved,b,control,pressure=new 
  b.spend(Math.max(1,trials.reduce((n,t)=>n+t.refs.length,0)));
  return trials;
 }
+// U9/U10 uniform detached proposal; counts are scheduling hints only.
+export function proposedP7RematchDepth(eligible,observed){
+ if(!Number.isSafeInteger(eligible)||!Number.isSafeInteger(observed)||eligible<0||observed<0||observed>eligible)throw Error('Invalid retirement counts.');
+ return Math.min(eligible,54,Math.max(16,observed+2));
+}
 function extendedRetirementTrial(project,eligibility,unresolved,pressure,attempts,b,depth=16){
  const owners=new Set(unresolved),properties=new Map(project.city.properties.map(p=>[p.id,p]));
  // A fresh reduced-city trial starts from the original every time.
@@ -370,7 +375,14 @@ function extendedRetirementTrial(project,eligibility,unresolved,pressure,attempt
    Number(blockedBlocks.has(q))-Number(blockedBlocks.has(p))||
    (pressure.get(q)??0)-(pressure.get(p)??0)||a.refs.length-c.refs.length||riCompare(a.propertyId,c.propertyId);
  });
- const broad=groups.slice(0,depth);
+ const dynamic=depth==='observed-plus-two';
+ let chosenDepth=depth;
+ if(dynamic){
+  let observed=0;
+  for(const g of groups){b.spend();if(history.has(g.propertyId))observed++;}
+  chosenDepth=proposedP7RematchDepth(groups.length,observed);
+ }
+ const broad=groups.slice(0,chosenDepth);
  if(broad.length<=8||!broad.some(g=>!prior.has(g.propertyId)))return null;
  b.spend(1+broad.reduce((n,g)=>n+g.refs.length,0));
  const observedEligible=groups.filter(g=>{b.spend();return history.has(g.propertyId);}).map(g=>g.propertyId);
@@ -409,6 +421,15 @@ export async function qualifyP7Restoration(id,{destruction=false,schedule='depth
  if(index<0)throw Error('Fixed detached restoration case required.');
  if(!['depth-first','conflict-guided'].includes(schedule))throw Error('Unsupported detached restoration schedule.');
  return runRetirement(id,destruction,undefined,null,2,[16,48,52,48][index],schedule);
+}
+// Owner-approved frozen 100-city rematch only. No caller-supplied city,
+// arbitrary depth or budget, pilot inclusion, or editor/apply authority.
+// The initial 8M preservation stage is the matched nondestructive arm;
+// reuse its actual result rather than duplicate the same deterministic work.
+export async function qualifyP7RoyalRematch(id,{destruction=false}={}){
+ const lock=p7TournamentLock(id);
+ if(lock.control||lock.smallControl||lock.permissions.alternativeFrontage)throw Error('Royal rematch requires frozen strict corpus.');
+ return runRetirement(id,destruction,undefined,null,2,'observed-plus-two','conflict-guided');
 }
 async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,restore=false){
  const lock=p7TournamentLock(id);
