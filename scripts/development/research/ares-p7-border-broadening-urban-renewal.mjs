@@ -81,12 +81,13 @@ export function urbanRouteClear(route,edges,b){
 }
 // Bind BB06 ancestry to raw old ownership. This is a conservative scope
 // inventory, not the P6 exact topology identity/assembly authorization.
-export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete=null,terminal=null,optimize=false,clearanceMemo=null}={}){
+export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete=null,terminal=null,optimize=false,clearanceMemo=null,failedMemo=null,onStage=null}={}){
  const report={status:'refused',reason:null,authority:'none',landVerified:false,stages:[],counts:{properties:city.properties.length,buildings:city.buildings.length},scope:[],selected:[],qualifiedLocalOwners:[]};
  const finish=(status,reason=null)=>{report.status=status;report.reason=reason;return report;};
  const stage=(name,fn,expected)=>{
   const start=b.snapshot().work;report.activeStage=name;
-  const v=fn();report.stages.push({name,status:v.status,reason:v.reason??null,work:b.snapshot().work-start,...(v.counts?{counts:v.counts}:{})});
+  let v;try{v=fn();}finally{onStage?.(name,b.snapshot().work-start);}
+  report.stages.push({name,status:v.status,reason:v.reason??null,work:b.snapshot().work-start,...(v.counts?{counts:v.counts}:{})});
   if(v.status!==expected)return null;return v;
  };
  try{
@@ -143,7 +144,7 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
   // treated as clearance edges here, never as frontage candidates.
   const fit=stage('property-fit',()=>observeP6PropertyFit(city,extraction,{status:'matched',authority:'none',rows},b),'property-fit-observed');
   if(!fit)return finish('refused','property-fit');
-  const reshapes=stage('parcel-reshape',()=>observeP6ParcelReshapes(city,extraction,fit,b,{stageCharges:true}), 'parcel-reshape-observed');
+  const reshapes=stage('parcel-reshape',()=>observeP6ParcelReshapes(city,extraction,fit,b,{stageCharges:true,failedMemo}), 'parcel-reshape-observed');
   if(!reshapes)return finish('refused','parcel-reshape');
   if(terminal){
    report.counts.ordinaryProposalOwners=reshapes.rows.filter(r=>{b.spend();return r.options.length||r.conditionalOptions.length;}).length;

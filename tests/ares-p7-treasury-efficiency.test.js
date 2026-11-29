@@ -29,3 +29,37 @@ test('Identical physical geometry can be rebound on a fresh adaptation round; ch
  assert.equal(check(different),urbanParcelClear(different,edges,b));
  assert.deepEqual(m.snapshot(),{hits:1,misses:2,resets:0,entries:2});
 });
+
+import {createFailedParcelProposalMemo,observeP6ParcelReshapes} from '../scripts/development/research/ares-p6-parcel-reshapes.mjs';
+import {stampRoadGenerated} from '../src/core/road-provenance.js';
+test('LL-1 memo preserves expansions, excludes positive rows and clones failures',()=>{
+ const memo=createFailedParcelProposalMemo(),b=budget(),key=memo.key({face:1},b);
+ const row={id:'p',classification:'noCandidate',options:[],conditionalOptions:[],attempts:3,rejections:{boundary:3}};
+ assert.equal(memo.read(key,b),null);
+ memo.store(key,{...row,options:[{}]},1000,b);
+ assert.equal(memo.read(key,b),null);
+ memo.store(key,row,1000,b);
+ const before=b.snapshot(),hit=memo.read(key,b);
+ assert.deepEqual(hit,row);assert.equal(b.snapshot().expansions-before.expansions,3);
+ hit.rejections.boundary=0;assert.deepEqual(memo.read(key,b),row);
+ assert.equal(memo.read(memo.key({face:2},b),b),null);
+ const tiny=createLareBudget({work:1,stateExpansions:1});
+ assert.throws(()=>memo.read(key,tiny),/exhausted/);
+ assert.equal(memo.snapshot().hits,2);
+});
+test('LL-1 failed individual parcel replay matches fresh computation; changed face misses',()=>{
+ const ring=[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}];
+ const plot={id:'q',propertyId:'p',blockId:'b',frontageRoadId:'r',boundary:ring};
+ const p={id:'p',blockId:'b',frontageRoadId:'r',plotIds:['q'],buildingIds:[],boundary:ring};
+ stampRoadGenerated(p,[plot]);
+ const source={properties:[p],plots:[plot],buildings:[]};
+ const poly=[{x:0,y:0},{x:5,y:0},{x:5,y:20},{x:0,y:20}];
+ const roads=['r','s','t','u'],extraction={valid:true,faces:[{kind:'block',key:'f',polygon:poly,roadIds:roads}],graph:{roadsById:new Map(roads.map(id=>[id,{id,kind:'lane'}]))}};
+ const fit={status:'property-fit-observed',authority:'none',rows:[{id:'p',oldBlockId:'b',options:[{key:'f',originalFrontagePresent:true}]}]};
+ const memo=createFailedParcelProposalMemo(),run=(b,m=undefined)=>observeP6ParcelReshapes(source,extraction,fit,b,{stageCharges:true,failedMemo:m});
+ const baseline=run(budget()),first=run(budget(),memo);
+ assert.deepEqual(first,baseline);assert.equal(first.rows[0].classification,'noCandidate');assert.ok(first.rows[0].attempts>0);
+ const a=budget(),c=budget();assert.deepEqual(run(a,memo),run(c));assert.equal(a.snapshot().expansions,c.snapshot().expansions);assert.equal(memo.snapshot().hits,1);
+ extraction.faces[0].polygon=poly.map(q=>({...q,x:q.x+1}));
+ assert.deepEqual(run(budget(),memo),run(budget()));assert.equal(memo.snapshot().hits,1);
+});

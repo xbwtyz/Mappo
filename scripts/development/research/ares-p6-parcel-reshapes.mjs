@@ -8,9 +8,34 @@ import {LareBudgetExceeded,LARE_LIMITS} from '../../../src/core/reconciliation-b
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 const charge=(b,n)=>b.spend(Math.max(1,n));
 const eps=1e-6;
+// Trial-local exact, completed negative individual proposals only. Global
+// selection, retirement and final verification never consume this cache.
+export function createFailedParcelProposalMemo(){
+ const cache=new Map();let bytes=0,hits=0,misses=0,replayedAttempts=0,grossWorkAvoided=0;
+ return Object.freeze({
+  key(input,b){const key=aresReplayJson(input,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(key)/64)));return key;},
+  read(key,b){
+   b.spend();const entry=cache.get(key);if(!entry){misses++;return null;}
+   const start=b.snapshot().work;
+   for(let i=0;i<entry.attempts;i++)b.expand();
+   b.spend(Math.max(1,Math.ceil(Buffer.byteLength(entry.json)/64)));
+   const row=JSON.parse(entry.json);
+   hits++;replayedAttempts+=entry.attempts;grossWorkAvoided+=Math.max(0,entry.work-(b.snapshot().work-start));
+   return row;
+  },
+  store(key,row,work,b){
+   if(row.classification!=='noCandidate'||row.options.length||row.conditionalOptions.length||!row.attempts||cache.has(key))return;
+   const json=aresReplayJson(row,b),size=Buffer.byteLength(key)+Buffer.byteLength(json);
+   b.spend(Math.max(1,Math.ceil(size/64)));
+   if(cache.size>=4096||bytes+size>4194304)return;
+   cache.set(key,{json,attempts:row.attempts,work});bytes+=size;
+  },
+  snapshot:()=>({hits,misses,replayedAttempts,grossWorkAvoided,entries:cache.size,bytes})
+ });
+}
 const dot=(p,o,t)=>(p.x-o.x)*t.x+(p.y-o.y)*t.y;
 const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-export function observeP6ParcelReshapes(source,extraction,fit,b,{collective=false,stageCharges=false}={}){
+export function observeP6ParcelReshapes(source,extraction,fit,b,{collective=false,stageCharges=false,failedMemo=null}={}){
  if(!b?.spend||!b?.expand||!b?.snapshot)throw Error('Shared P6 budget required.');
  b.spend();
  const refuse=reason=>({status:'refused',reason,valid:false,authority:'none',landVerified:false});
@@ -37,8 +62,26 @@ export function observeP6ParcelReshapes(source,extraction,fit,b,{collective=fals
   const policy=classifyLareProperty(p,own);
   const row={id:p.id,policy,options:[],conditionalOptions:[],attempts:0,rejections:{frontage:0,boundary:0,setback:0,fixedBuilding:0,plotTiling:0},classification:'noCandidate'};
   const optionCap=collective?8:LARE_LIMITS.parcelCandidates,attemptedGeometry=new Set();
-  const finish=classification=>{row.classification=classification;counts[classification]++;rows.push(row);};
+  let memoKey=null,memoStart=0;
+  const finish=classification=>{row.classification=classification;counts[classification]++;rows.push(row);
+   if(memoKey!==null)failedMemo.store(memoKey,row,b.snapshot().work-memoStart,b);
+  };
   if(policy.mode!=='adaptive'){finish('protected');continue;}
+  if(failedMemo){
+   // Inventory checks and dependency census remain fresh. Bind all local
+   // inputs actually read by this individual proposal generator.
+   const houses=p.buildingIds.map(id=>buildings.get(id));
+   const faceInputs=item.options.map(option=>{
+    const face=faces.get(option.key);
+    return face?{key:face.key,polygon:face.polygon,roadIds:face.roadIds,roads:face.roadIds.map(id=>extraction.graph.roadsById.get(id))}:null;
+   });
+   if(houses.every(q=>q&&q.propertyId===p.id)&&faceInputs.every(f=>f&&f.roads.every(Boolean))){
+    memoKey=failedMemo.key({p,own,houses,dependent:p.buildingIds.map(id=>dependent.has(id)),item,faceInputs,collective,stageCharges},b);
+    const prior=failedMemo.read(memoKey,b);
+    if(prior){counts.noCandidate++;rows.push(prior);continue;}
+    memoStart=b.snapshot().work;
+   }
+  }
   let supported=true,allMovable=p.buildingIds.length>0&&!p.buildingCompounds?.length;
   for(const id of p.buildingIds){
    b.spend();const building=buildings.get(id);
