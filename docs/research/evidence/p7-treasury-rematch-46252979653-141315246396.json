@@ -1,0 +1,179 @@
+{
+  "source": "dcecfbf6f0ea082480c542272353deaa3a553d89",
+  "runId": 46252979653,
+  "jobId": 141315246396,
+  "completenessJob": 141316183379,
+  "wallSeconds": 245,
+  "records": [
+    {
+      "id": "p7:fresh:p6-organic-06",
+      "trialWork": 8000000,
+      "source": "05eec5769c54a6c10b08ee59b8484296af7fd22d86bedc01b50085b22cde4b7a",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 32675191,
+        "expansions": 1626,
+        "remainingWork": 31324809,
+        "remainingExpansions": 260518
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-organic-06",
+      "trialWork": 16000000,
+      "source": "05eec5769c54a6c10b08ee59b8484296af7fd22d86bedc01b50085b22cde4b7a",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 38675823,
+        "expansions": 2471,
+        "remainingWork": 25324177,
+        "remainingExpansions": 259673
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-organic-07",
+      "trialWork": 8000000,
+      "source": "b3702d6f509cbf1ab465fca67913e699ca14d97c1cc7ec3381c67a716e169988",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 23834859,
+        "expansions": 3544,
+        "remainingWork": 40165141,
+        "remainingExpansions": 258600
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-organic-07",
+      "trialWork": 16000000,
+      "source": "b3702d6f509cbf1ab465fca67913e699ca14d97c1cc7ec3381c67a716e169988",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 23834859,
+        "expansions": 3544,
+        "remainingWork": 40165141,
+        "remainingExpansions": 258600
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-organic-08",
+      "trialWork": 8000000,
+      "source": "9bcb88acae4bc3fcc7b237501700f655c6ee15f99c820819a2b7a3891fcd1738",
+      "status": "refused",
+      "reason": "boundary-land-unverified",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 25902205,
+        "expansions": 2106,
+        "remainingWork": 38097795,
+        "remainingExpansions": 260038
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-organic-08",
+      "trialWork": 16000000,
+      "source": "9bcb88acae4bc3fcc7b237501700f655c6ee15f99c820819a2b7a3891fcd1738",
+      "status": "refused",
+      "reason": "boundary-land-unverified",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 25902205,
+        "expansions": 2106,
+        "remainingWork": 38097795,
+        "remainingExpansions": 260038
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-organic-09",
+      "trialWork": 8000000,
+      "source": "ebc3e1cd6cb933a823d9a27ca57b6e0fc2312e40012e4554e00e540e5324b564",
+      "status": "refused",
+      "reason": "work",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 63999499,
+        "expansions": 10943,
+        "remainingWork": 501,
+        "remainingExpansions": 251201
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-organic-09",
+      "trialWork": 16000000,
+      "source": "ebc3e1cd6cb933a823d9a27ca57b6e0fc2312e40012e4554e00e540e5324b564",
+      "status": "refused",
+      "reason": "work",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 63999499,
+        "expansions": 10943,
+        "remainingWork": 501,
+        "remainingExpansions": 251201
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-organic-10",
+      "trialWork": 8000000,
+      "source": "facf1ade9344e9b6f0a3f89b50ac393f926e1cab1c4bbe8d3712e8f43fdbfe0b",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 30635343,
+        "expansions": 6177,
+        "remainingWork": 33364657,
+        "remainingExpansions": 255967
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-organic-10",
+      "trialWork": 16000000,
+      "source": "facf1ade9344e9b6f0a3f89b50ac393f926e1cab1c4bbe8d3712e8f43fdbfe0b",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 30635343,
+        "expansions": 6177,
+        "remainingWork": 33364657,
+        "remainingExpansions": 255967
+      },
+      "structuralTrials": []
+    }
+  ]
+}

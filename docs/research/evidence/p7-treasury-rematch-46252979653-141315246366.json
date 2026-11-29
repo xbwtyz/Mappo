@@ -1,0 +1,419 @@
+{
+  "source": "dcecfbf6f0ea082480c542272353deaa3a553d89",
+  "runId": 46252979653,
+  "jobId": 141315246366,
+  "completenessJob": 141316183379,
+  "wallSeconds": 245,
+  "records": [
+    {
+      "id": "p7:fresh:p6-linear-06",
+      "trialWork": 8000000,
+      "source": "8578ef026e6305b914d810422b3facda6ad15552c526bc141213901b1454e467",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 31688666,
+        "expansions": 944,
+        "remainingWork": 32311334,
+        "remainingExpansions": 261200
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-06",
+      "trialWork": 16000000,
+      "source": "8578ef026e6305b914d810422b3facda6ad15552c526bc141213901b1454e467",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 37688666,
+        "expansions": 1645,
+        "remainingWork": 26311334,
+        "remainingExpansions": 260499
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-07",
+      "trialWork": 8000000,
+      "source": "023825310f6ec2c8a7c72bccba6e6608fc2a67c42df118ccfc4bd74031f1db13",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 18248348,
+        "expansions": 2564,
+        "remainingWork": 45751652,
+        "remainingExpansions": 259580
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-07",
+      "trialWork": 16000000,
+      "source": "023825310f6ec2c8a7c72bccba6e6608fc2a67c42df118ccfc4bd74031f1db13",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 19767230,
+        "expansions": 3150,
+        "remainingWork": 44232770,
+        "remainingExpansions": 258994
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-08",
+      "trialWork": 8000000,
+      "source": "ab459e222ea5d4b0c324072c2bc74c2409d9a0ec162e71013aa89e4c2c8eeeb1",
+      "status": "verified-detached-road-movement",
+      "reason": null,
+      "landVerified": true,
+      "recoveryArm": "sre-demolition",
+      "counts": {
+        "modified": 48,
+        "added": 0,
+        "retired": 201
+      },
+      "stats": {
+        "work": 55124384,
+        "expansions": 17786,
+        "remainingWork": 8875616,
+        "remainingExpansions": 244358
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-08",
+      "trialWork": 16000000,
+      "source": "ab459e222ea5d4b0c324072c2bc74c2409d9a0ec162e71013aa89e4c2c8eeeb1",
+      "status": "verified-detached-road-movement",
+      "reason": null,
+      "landVerified": true,
+      "recoveryArm": "sre-demolition",
+      "counts": {
+        "modified": 48,
+        "added": 0,
+        "retired": 201
+      },
+      "stats": {
+        "work": 55124384,
+        "expansions": 17786,
+        "remainingWork": 8875616,
+        "remainingExpansions": 244358
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-09",
+      "trialWork": 8000000,
+      "source": "c313c431653abfb6548c621c3eb40c15712befcfeca782607fae4bc5b01be3f5",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 61333656,
+        "expansions": 2003,
+        "remainingWork": 2666344,
+        "remainingExpansions": 260141
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-09",
+      "trialWork": 16000000,
+      "source": "c313c431653abfb6548c621c3eb40c15712befcfeca782607fae4bc5b01be3f5",
+      "status": "refused",
+      "reason": "root",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 64000000,
+        "expansions": 2129,
+        "remainingWork": 0,
+        "remainingExpansions": 260015
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-10",
+      "trialWork": 8000000,
+      "source": "363c697369b243270f85964e9a364046c13380524f0cd96a25de13f23fd4da9c",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 8353758,
+        "expansions": 86,
+        "remainingWork": 55646242,
+        "remainingExpansions": 262058
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-10",
+      "trialWork": 16000000,
+      "source": "363c697369b243270f85964e9a364046c13380524f0cd96a25de13f23fd4da9c",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 8353758,
+        "expansions": 86,
+        "remainingWork": 55646242,
+        "remainingExpansions": 262058
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-11",
+      "trialWork": 8000000,
+      "source": "81a661ffd22aad09f52429d59632e2a1194d8d9f916629e9d36ff8bd054b9d12",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 43404072,
+        "expansions": 3765,
+        "remainingWork": 20595928,
+        "remainingExpansions": 258379
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-11",
+      "trialWork": 16000000,
+      "source": "81a661ffd22aad09f52429d59632e2a1194d8d9f916629e9d36ff8bd054b9d12",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 55403978,
+        "expansions": 6065,
+        "remainingWork": 8596022,
+        "remainingExpansions": 256079
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-12",
+      "trialWork": 8000000,
+      "source": "702d9fdece7770e589d147c281769e60b067a05031b71dadf309bc88ff15f9b0",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 39335483,
+        "expansions": 574,
+        "remainingWork": 24664517,
+        "remainingExpansions": 261570
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-12",
+      "trialWork": 16000000,
+      "source": "702d9fdece7770e589d147c281769e60b067a05031b71dadf309bc88ff15f9b0",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 39335483,
+        "expansions": 574,
+        "remainingWork": 24664517,
+        "remainingExpansions": 261570
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-13",
+      "trialWork": 8000000,
+      "source": "0d43fb4f846db641519ccd20c955b2468a05277e93d32b54866dd65ae44e60af",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 30907784,
+        "expansions": 2509,
+        "remainingWork": 33092216,
+        "remainingExpansions": 259635
+      },
+      "structuralTrials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "structural-verification-refused",
+            "reason": "stored-project:A terminal corridor cannot grant new property frontage."
+          },
+          "stats": {
+            "work": 5703490,
+            "expansions": 1195,
+            "remainingWork": 2296510,
+            "remainingExpansions": 15189
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "structural-verification-refused",
+            "reason": "stored-project:A terminal corridor cannot grant new property frontage."
+          },
+          "stats": {
+            "work": 5833363,
+            "expansions": 1195,
+            "remainingWork": 2166637,
+            "remainingExpansions": 15189
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:fresh:p6-radial-13",
+      "trialWork": 16000000,
+      "source": "0d43fb4f846db641519ccd20c955b2468a05277e93d32b54866dd65ae44e60af",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 30907784,
+        "expansions": 2509,
+        "remainingWork": 33092216,
+        "remainingExpansions": 259635
+      },
+      "structuralTrials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "structural-verification-refused",
+            "reason": "stored-project:A terminal corridor cannot grant new property frontage."
+          },
+          "stats": {
+            "work": 5703490,
+            "expansions": 1195,
+            "remainingWork": 10296510,
+            "remainingExpansions": 15189
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "structural-verification-refused",
+            "reason": "stored-project:A terminal corridor cannot grant new property frontage."
+          },
+          "stats": {
+            "work": 5833363,
+            "expansions": 1195,
+            "remainingWork": 10166637,
+            "remainingExpansions": 15189
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:fresh:p6-radial-14",
+      "trialWork": 8000000,
+      "source": "e7a4c7cd4a0db16c59c7425e2f97c99b8227ecc92eb350da8835dba2b79703f2",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 47135926,
+        "expansions": 3591,
+        "remainingWork": 16864074,
+        "remainingExpansions": 258553
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-14",
+      "trialWork": 16000000,
+      "source": "e7a4c7cd4a0db16c59c7425e2f97c99b8227ecc92eb350da8835dba2b79703f2",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 59135902,
+        "expansions": 6539,
+        "remainingWork": 4864098,
+        "remainingExpansions": 255605
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-15",
+      "trialWork": 8000000,
+      "source": "464a5d3e126e3b85ad29c8e757d8be4e79e6de9697b10d6d769ece29ea8e14cd",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 64000000,
+        "expansions": 2364,
+        "remainingWork": 0,
+        "remainingExpansions": 259780
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-15",
+      "trialWork": 16000000,
+      "source": "464a5d3e126e3b85ad29c8e757d8be4e79e6de9697b10d6d769ece29ea8e14cd",
+      "status": "refused",
+      "reason": "root",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 64000000,
+        "expansions": 2251,
+        "remainingWork": 0,
+        "remainingExpansions": 259893
+      },
+      "structuralTrials": []
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "source": "dcecfbf6f0ea082480c542272353deaa3a553d89",
+  "runId": 46252979653,
+  "jobId": 141315246421,
+  "completenessJob": 141316183379,
+  "wallSeconds": 245,
+  "records": [
+    {
+      "id": "p7:fresh:p6-planned-01",
+      "trialWork": 8000000,
+      "source": "0937256995996bc9e2e75c14ab47ff99fd1a1ff6c141d40d126c97320f14bdcd",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 5993597,
+        "expansions": 66,
+        "remainingWork": 58006403,
+        "remainingExpansions": 262078
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-planned-01",
+      "trialWork": 16000000,
+      "source": "0937256995996bc9e2e75c14ab47ff99fd1a1ff6c141d40d126c97320f14bdcd",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 5993597,
+        "expansions": 66,
+        "remainingWork": 58006403,
+        "remainingExpansions": 262078
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-planned-02",
+      "trialWork": 8000000,
+      "source": "a8a509edfebc7140ddef876a2d33425e726268a81c91fa7641e7876cd4918114",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 22988657,
+        "expansions": 2475,
+        "remainingWork": 41011343,
+        "remainingExpansions": 259669
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-planned-02",
+      "trialWork": 16000000,
+      "source": "a8a509edfebc7140ddef876a2d33425e726268a81c91fa7641e7876cd4918114",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 28988657,
+        "expansions": 3652,
+        "remainingWork": 35011343,
+        "remainingExpansions": 258492
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-planned-03",
+      "trialWork": 8000000,
+      "source": "ea52c5d9813cfe79d118e7e33ed2609bab076cd5dfd8ce4ee037d870c78e2b13",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 20725136,
+        "expansions": 79,
+        "remainingWork": 43274864,
+        "remainingExpansions": 262065
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-planned-03",
+      "trialWork": 16000000,
+      "source": "ea52c5d9813cfe79d118e7e33ed2609bab076cd5dfd8ce4ee037d870c78e2b13",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 20725136,
+        "expansions": 79,
+        "remainingWork": 43274864,
+        "remainingExpansions": 262065
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-planned-04",
+      "trialWork": 8000000,
+      "source": "a589d38d21efc11e9dd776475e6f6df2a3cd05af727d946a98bd4b75e7eaefc1",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 15613957,
+        "expansions": 1287,
+        "remainingWork": 48386043,
+        "remainingExpansions": 260857
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-planned-04",
+      "trialWork": 16000000,
+      "source": "a589d38d21efc11e9dd776475e6f6df2a3cd05af727d946a98bd4b75e7eaefc1",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 15613957,
+        "expansions": 1287,
+        "remainingWork": 48386043,
+        "remainingExpansions": 260857
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-planned-05",
+      "trialWork": 8000000,
+      "source": "aed0aa70cd2950d2f0b7b761a1b5ffabd6c3ba210925183173087845dfc3dcaf",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 22687996,
+        "expansions": 186,
+        "remainingWork": 41312004,
+        "remainingExpansions": 261958
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-planned-05",
+      "trialWork": 16000000,
+      "source": "aed0aa70cd2950d2f0b7b761a1b5ffabd6c3ba210925183173087845dfc3dcaf",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 22687996,
+        "expansions": 186,
+        "remainingWork": 41312004,
+        "remainingExpansions": 261958
+      },
+      "structuralTrials": []
+    }
+  ]
+}
