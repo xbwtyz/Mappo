@@ -1,0 +1,2857 @@
+{
+  "version": 1,
+  "source": "c9eb95364a2bce35d2212e91b509ab6f1ed67530",
+  "runId": 46219162203,
+  "completenessJob": 141210172717,
+  "rows": [
+    {
+      "id": "p7:strict:p6-radial-07",
+      "source": "c809a656476b82213b89c80f45e179b447ac7f4f47c0470912f6a1166e8cbf9f",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 21,
+        "perimeter": 2
+      },
+      "previous": [
+        {
+          "strategy": "reclaimed-envelope",
+          "conflicts": 19,
+          "perimeterConflicts": 0,
+          "components": 12,
+          "reason": "reconstructed-graph-invalid"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "conflicts": 19,
+          "perimeterConflicts": 0,
+          "components": 12,
+          "reason": "reconstructed-graph-invalid"
+        }
+      ],
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0067",
+            "RD-0069"
+          ],
+          "reclassified": [
+            "RD-0061",
+            "RD-0062",
+            "RD-0063",
+            "RD-0064",
+            "RD-0065",
+            "RD-0066",
+            "RD-0068",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074"
+          ],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0061",
+              "b": "N-0137",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0137",
+              "b": "N-0075",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0137",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 19,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "unnormalized-crossing"
+          ],
+          "components": 2,
+          "initialComponents": 12,
+          "initialConflicts": 19,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 379348,
+            "expansions": 1,
+            "remainingWork": 3620652,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0067",
+            "RD-0069"
+          ],
+          "reclassified": [
+            "RD-0061",
+            "RD-0062",
+            "RD-0063",
+            "RD-0064",
+            "RD-0065",
+            "RD-0066",
+            "RD-0068",
+            "RD-0070",
+            "RD-0071",
+            "RD-0072",
+            "RD-0073",
+            "RD-0074"
+          ],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 160.4269642217346,
+              "y": -193.47982316273925
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0061",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "N-0075",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "BC-TEMP-N-1",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 19,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "unnormalized-crossing"
+          ],
+          "components": 2,
+          "initialComponents": 12,
+          "initialConflicts": 19,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 379229,
+            "expansions": 1,
+            "remainingWork": 3620771,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 830563,
+        "expansions": 2,
+        "remainingWork": 63169437,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-13",
+      "source": "fe0010ae1fbb0c5ad8e95ae5af05709821adca584194d6cd71e08ee92d28309c",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 12,
+        "perimeter": 5
+      },
+      "previous": [
+        {
+          "strategy": "reclaimed-envelope",
+          "conflicts": null,
+          "perimeterConflicts": null,
+          "components": null,
+          "reason": "existing-nonboundary-edge-on-ring"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "conflicts": 7,
+          "perimeterConflicts": 0,
+          "components": 9,
+          "reason": "reconstructed-graph-invalid"
+        }
+      ],
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0001",
+            "RD-0002",
+            "RD-0003",
+            "RD-0004",
+            "RD-0005",
+            "RD-0006",
+            "RD-0007",
+            "RD-0008",
+            "RD-0009",
+            "RD-0081",
+            "RD-0082"
+          ],
+          "reclassified": [],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "initialComponents": null,
+          "initialConflicts": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 143242,
+            "expansions": 1,
+            "remainingWork": 3856758,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0002",
+            "RD-0007",
+            "RD-0008",
+            "RD-0009"
+          ],
+          "reclassified": [
+            "RD-0001",
+            "RD-0003",
+            "RD-0004",
+            "RD-0005",
+            "RD-0006",
+            "RD-0081",
+            "RD-0082"
+          ],
+          "retired": [
+            "N-0008",
+            "N-0009"
+          ],
+          "deferredNodeRefs": [
+            {
+              "node": "N-0008",
+              "collection": "blocks",
+              "owner": "BLK-0003",
+              "path": "vertices.4"
+            },
+            {
+              "node": "N-0009",
+              "collection": "blocks",
+              "owner": "BLK-0003",
+              "path": "vertices.5"
+            }
+          ],
+          "heldNodeRefs": [],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 284.68528505100346,
+              "y": 37.13783633279238
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 273.74052696660067,
+              "y": 68.68985362469631
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": 257.4830940457832,
+              "y": 97.86198758057668
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0081",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "N-0010",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 7,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 9,
+          "initialConflicts": 7,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 420439,
+            "expansions": 1,
+            "remainingWork": 3579561,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 634232,
+        "expansions": 2,
+        "remainingWork": 63365768,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-16",
+      "source": "b146d0e3010b0c601115faa4c09014f467022ab1d45923700d9cfc72468d8680",
+      "control": true,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 19,
+        "perimeter": 1
+      },
+      "previous": [
+        {
+          "strategy": "reclaimed-envelope",
+          "conflicts": 18,
+          "perimeterConflicts": 0,
+          "components": 6,
+          "reason": "reconstructed-graph-invalid"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "conflicts": 18,
+          "perimeterConflicts": 0,
+          "components": 6,
+          "reason": "reconstructed-graph-invalid"
+        }
+      ],
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0001"
+          ],
+          "reclassified": [
+            "RD-0002",
+            "RD-0003",
+            "RD-0004",
+            "RD-0005",
+            "RD-0081",
+            "RD-0082"
+          ],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0081",
+              "b": "N-0006",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 6,
+          "initialConflicts": 18,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 401460,
+            "expansions": 1,
+            "remainingWork": 3598540,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0001"
+          ],
+          "reclassified": [
+            "RD-0002",
+            "RD-0003",
+            "RD-0004",
+            "RD-0005",
+            "RD-0078",
+            "RD-0079",
+            "RD-0081",
+            "RD-0082"
+          ],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 279.1633870047406,
+              "y": -82.13314701219421
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0078",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "N-0080",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "N-0081",
+              "b": "N-0006",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "BC-TEMP-N-1",
+            "N-0080",
+            "N-0081",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 6,
+          "initialConflicts": 18,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 405676,
+            "expansions": 1,
+            "remainingWork": 3594324,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 879303,
+        "expansions": 2,
+        "remainingWork": 63120697,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-17",
+      "source": "e5c98822e18a8aefae00a67a9302dab90ef633f3ab7b513bc56f31673ca9e884",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 8,
+        "perimeter": 3
+      },
+      "previous": [
+        {
+          "strategy": "reclaimed-envelope",
+          "conflicts": null,
+          "perimeterConflicts": null,
+          "components": null,
+          "reason": "existing-nonboundary-edge-on-ring"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "conflicts": 5,
+          "perimeterConflicts": 0,
+          "components": 16,
+          "reason": "reconstructed-graph-invalid"
+        }
+      ],
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0001",
+            "RD-0002",
+            "RD-0003",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092"
+          ],
+          "reclassified": [],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "initialComponents": null,
+          "initialConflicts": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182701,
+            "expansions": 1,
+            "remainingWork": 3817299,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0084",
+            "RD-0085",
+            "RD-0090"
+          ],
+          "reclassified": [
+            "RD-0001",
+            "RD-0002",
+            "RD-0003",
+            "RD-0073",
+            "RD-0074",
+            "RD-0075",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0091",
+            "RD-0092"
+          ],
+          "retired": [
+            "N-0085"
+          ],
+          "deferredNodeRefs": [
+            {
+              "node": "N-0085",
+              "collection": "blocks",
+              "owner": "BLK-0025",
+              "path": "vertices.2"
+            }
+          ],
+          "heldNodeRefs": [],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 437.1045380613203,
+              "y": -230.7819529068618
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 459.0533313883674,
+              "y": -182.95738704275416
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": 474.5719912690051,
+              "y": -132.67707455254657
+            },
+            {
+              "id": "BC-TEMP-N-4",
+              "x": 483.39498913009,
+              "y": -80.80132552328328
+            },
+            {
+              "id": "BC-TEMP-N-5",
+              "x": 483.39498913009,
+              "y": -76.80132552328328
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0073",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "BC-TEMP-N-4",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-5",
+              "a": "BC-TEMP-N-4",
+              "b": "BC-TEMP-N-5",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-6",
+              "a": "BC-TEMP-N-5",
+              "b": "N-0004",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "BC-TEMP-N-4",
+            "BC-TEMP-N-5",
+            "N-0004",
+            "N-0005",
+            "N-0006",
+            "N-0007",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 5,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 16,
+          "initialConflicts": 5,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 618637,
+            "expansions": 1,
+            "remainingWork": 3381363,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 916358,
+        "expansions": 2,
+        "remainingWork": 63083642,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-19",
+      "source": "bba9f98e28d3ff63a8a3c3a603e4409f9c41c7061792e6810070824f086d2f65",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 6,
+        "perimeter": 3
+      },
+      "previous": [
+        {
+          "strategy": "reclaimed-envelope",
+          "conflicts": 3,
+          "perimeterConflicts": 0,
+          "components": 8,
+          "reason": "reconstructed-graph-invalid"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "conflicts": 3,
+          "perimeterConflicts": 0,
+          "components": 8,
+          "reason": "reconstructed-graph-invalid"
+        }
+      ],
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0007",
+            "RD-0011",
+            "RD-0012"
+          ],
+          "reclassified": [
+            "RD-0005",
+            "RD-0006",
+            "RD-0008",
+            "RD-0009",
+            "RD-0010",
+            "RD-0013",
+            "RD-0014"
+          ],
+          "retired": [
+            "N-0012"
+          ],
+          "deferredNodeRefs": [
+            {
+              "node": "N-0012",
+              "collection": "blocks",
+              "owner": "BLK-0003",
+              "path": "vertices.1"
+            }
+          ],
+          "heldNodeRefs": [],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0005",
+              "b": "N-0108",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0108",
+              "b": "N-0015",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0108",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 3,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 8,
+          "initialConflicts": 3,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 416610,
+            "expansions": 1,
+            "remainingWork": 3583390,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0007",
+            "RD-0011",
+            "RD-0012"
+          ],
+          "reclassified": [
+            "RD-0005",
+            "RD-0006",
+            "RD-0008",
+            "RD-0009",
+            "RD-0010",
+            "RD-0013",
+            "RD-0014"
+          ],
+          "retired": [
+            "N-0012"
+          ],
+          "deferredNodeRefs": [
+            {
+              "node": "N-0012",
+              "collection": "blocks",
+              "owner": "BLK-0003",
+              "path": "vertices.1"
+            }
+          ],
+          "heldNodeRefs": [],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 254.40766027846493,
+              "y": 180.03802881860253
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0005",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "N-0015",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "BC-TEMP-N-1",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 3,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 8,
+          "initialConflicts": 3,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 416354,
+            "expansions": 1,
+            "remainingWork": 3583646,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 902805,
+        "expansions": 2,
+        "remainingWork": 63097195,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-20",
+      "source": "aa7b9adf8825bf2f743bd6572e502101bfd9332a954d8897a9a39245746ac261",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 23,
+        "perimeter": 2
+      },
+      "previous": [
+        {
+          "strategy": "reclaimed-envelope",
+          "conflicts": 21,
+          "perimeterConflicts": 0,
+          "components": 16,
+          "reason": "reconstructed-graph-invalid"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "conflicts": 21,
+          "perimeterConflicts": 0,
+          "components": 17,
+          "reason": "reconstructed-graph-invalid"
+        }
+      ],
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0006",
+            "RD-0011"
+          ],
+          "reclassified": [
+            "RD-0005",
+            "RD-0007",
+            "RD-0008",
+            "RD-0009",
+            "RD-0010",
+            "RD-0012",
+            "RD-0013",
+            "RD-0014",
+            "RD-0015",
+            "RD-0016",
+            "RD-0017",
+            "RD-0018",
+            "RD-0019",
+            "RD-0020",
+            "RD-0021",
+            "RD-0022",
+            "RD-0023",
+            "RD-0024",
+            "RD-0025",
+            "RD-0026",
+            "RD-0027",
+            "RD-0028"
+          ],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0005",
+              "b": "N-0127",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0127",
+              "b": "N-0029",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "N-0005",
+            "N-0127",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 16,
+          "initialConflicts": 21,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 556932,
+            "expansions": 1,
+            "remainingWork": 3443068,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0006",
+            "RD-0011"
+          ],
+          "reclassified": [
+            "RD-0004",
+            "RD-0005",
+            "RD-0007",
+            "RD-0008",
+            "RD-0009",
+            "RD-0010",
+            "RD-0012",
+            "RD-0013",
+            "RD-0014",
+            "RD-0015",
+            "RD-0016",
+            "RD-0017",
+            "RD-0018",
+            "RD-0019",
+            "RD-0020",
+            "RD-0021",
+            "RD-0022",
+            "RD-0023",
+            "RD-0024",
+            "RD-0025",
+            "RD-0026",
+            "RD-0027",
+            "RD-0028"
+          ],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 384.3218717172331,
+              "y": 289.51887598820883
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0004",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "N-0029",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "N-0081",
+            "N-0082",
+            "N-0083",
+            "N-0084",
+            "N-0085",
+            "N-0086",
+            "N-0087",
+            "N-0088",
+            "N-0089",
+            "N-0090",
+            "N-0091",
+            "N-0092",
+            "N-0093",
+            "N-0094",
+            "N-0001",
+            "N-0002",
+            "N-0003",
+            "N-0004",
+            "BC-TEMP-N-1",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 17,
+          "initialConflicts": 21,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 551231,
+            "expansions": 1,
+            "remainingWork": 3448769,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 1227437,
+        "expansions": 2,
+        "remainingWork": 62772563,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-22",
+      "source": "50431d40bc4b49a69d1def63aad777f760ae2a4a9447f8f2ce9abf85a00a033e",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 9,
+        "perimeter": 3
+      },
+      "previous": [
+        {
+          "strategy": "reclaimed-envelope",
+          "conflicts": 6,
+          "perimeterConflicts": 0,
+          "components": 11,
+          "reason": "reconstructed-graph-invalid"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "conflicts": 6,
+          "perimeterConflicts": 0,
+          "components": 11,
+          "reason": "reconstructed-graph-invalid"
+        }
+      ],
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0003",
+            "RD-0081",
+            "RD-0082"
+          ],
+          "reclassified": [
+            "RD-0001",
+            "RD-0002",
+            "RD-0004",
+            "RD-0005",
+            "RD-0006",
+            "RD-0007",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080"
+          ],
+          "retired": [
+            "N-0082"
+          ],
+          "deferredNodeRefs": [
+            {
+              "node": "N-0082",
+              "collection": "blocks",
+              "owner": "BLK-0001",
+              "path": "vertices.11"
+            }
+          ],
+          "heldNodeRefs": [],
+          "addedNodes": [],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0076",
+              "b": "N-0101",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "N-0101",
+              "b": "N-0008",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0101",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 6,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 11,
+          "initialConflicts": 6,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 399736,
+            "expansions": 1,
+            "remainingWork": 3600264,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0003",
+            "RD-0081",
+            "RD-0082"
+          ],
+          "reclassified": [
+            "RD-0001",
+            "RD-0002",
+            "RD-0004",
+            "RD-0005",
+            "RD-0006",
+            "RD-0007",
+            "RD-0076",
+            "RD-0077",
+            "RD-0078",
+            "RD-0079",
+            "RD-0080"
+          ],
+          "retired": [
+            "N-0082"
+          ],
+          "deferredNodeRefs": [
+            {
+              "node": "N-0082",
+              "collection": "blocks",
+              "owner": "BLK-0001",
+              "path": "vertices.11"
+            }
+          ],
+          "heldNodeRefs": [],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 332.4127228341505,
+              "y": -31.214567877912103
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 332.4127228341505,
+              "y": -27.214567877912103
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0076",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "N-0008",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0042",
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "N-0008",
+            "N-0009",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 6,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 11,
+          "initialConflicts": 6,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 404248,
+            "expansions": 1,
+            "remainingWork": 3595752,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 873819,
+        "expansions": 2,
+        "remainingWork": 63126181,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-23",
+      "source": "2ba044283d1a74e6e32dcc4338375f4d724ea56a2c51c9b37add7cf17bd7346d",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 6,
+        "perimeter": 4
+      },
+      "previous": [
+        {
+          "strategy": "reclaimed-envelope",
+          "conflicts": null,
+          "perimeterConflicts": null,
+          "components": null,
+          "reason": "existing-nonboundary-edge-on-ring"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "conflicts": 2,
+          "perimeterConflicts": 0,
+          "components": 16,
+          "reason": "reconstructed-graph-invalid"
+        }
+      ],
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0001",
+            "RD-0002",
+            "RD-0003",
+            "RD-0004",
+            "RD-0005",
+            "RD-0006",
+            "RD-0007",
+            "RD-0008",
+            "RD-0009",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0090",
+            "RD-0091",
+            "RD-0092"
+          ],
+          "reclassified": [],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [
+            {
+              "road": "RD-0008",
+              "collection": "plots",
+              "owner": "PLOT-00007",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0009",
+              "collection": "plots",
+              "owner": "PLOT-00008",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0080",
+              "collection": "plots",
+              "owner": "PLOT-00094",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0084",
+              "collection": "plots",
+              "owner": "PLOT-00099",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "plots",
+              "owner": "PLOT-00100",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0008",
+              "collection": "properties",
+              "owner": "PROP-00006",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0009",
+              "collection": "properties",
+              "owner": "PROP-00007",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0080",
+              "collection": "properties",
+              "owner": "PROP-00080",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0084",
+              "collection": "properties",
+              "owner": "PROP-00084",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "properties",
+              "owner": "PROP-00085",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0008",
+              "collection": "buildings",
+              "owner": "BLD-00006",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0009",
+              "collection": "buildings",
+              "owner": "BLD-00007",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0080",
+              "collection": "buildings",
+              "owner": "BLD-00083",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0084",
+              "collection": "buildings",
+              "owner": "BLD-00087",
+              "path": "frontageRoadId"
+            },
+            {
+              "road": "RD-0085",
+              "collection": "buildings",
+              "owner": "BLD-00088",
+              "path": "frontageRoadId"
+            }
+          ],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "initialComponents": null,
+          "initialConflicts": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 170142,
+            "expansions": 1,
+            "remainingWork": 3829858,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0003",
+            "RD-0004",
+            "RD-0090"
+          ],
+          "reclassified": [
+            "RD-0001",
+            "RD-0002",
+            "RD-0005",
+            "RD-0006",
+            "RD-0007",
+            "RD-0008",
+            "RD-0009",
+            "RD-0080",
+            "RD-0081",
+            "RD-0082",
+            "RD-0083",
+            "RD-0084",
+            "RD-0085",
+            "RD-0086",
+            "RD-0087",
+            "RD-0088",
+            "RD-0089",
+            "RD-0091",
+            "RD-0092"
+          ],
+          "retired": [
+            "N-0004"
+          ],
+          "deferredNodeRefs": [
+            {
+              "node": "N-0004",
+              "collection": "blocks",
+              "owner": "BLK-0001",
+              "path": "vertices.3"
+            }
+          ],
+          "heldNodeRefs": [],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 487.13096680102353,
+              "y": -47.99366604910144
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 488.20012093973537,
+              "y": 4.6294115521086425
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": 488.20012093973537,
+              "y": 8.629411552108643
+            },
+            {
+              "id": "BC-TEMP-N-4",
+              "x": 482.39143837439167,
+              "y": 60.941844048126
+            },
+            {
+              "id": "BC-TEMP-N-5",
+              "x": 469.80430727415626,
+              "y": 112.04855121519742
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0080",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "BC-TEMP-N-4",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-5",
+              "a": "BC-TEMP-N-4",
+              "b": "BC-TEMP-N-5",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-6",
+              "a": "BC-TEMP-N-5",
+              "b": "N-0010",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0043",
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "BC-TEMP-N-4",
+            "BC-TEMP-N-5",
+            "N-0010",
+            "N-0011",
+            "N-0012",
+            "N-0013",
+            "N-0014",
+            "N-0015",
+            "N-0016",
+            "N-0017",
+            "N-0018",
+            "N-0019",
+            "N-0020",
+            "N-0021",
+            "N-0022",
+            "N-0023",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 2,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "components": 1,
+          "initialComponents": 16,
+          "initialConflicts": 2,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 625487,
+            "expansions": 1,
+            "remainingWork": 3374513,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 911281,
+        "expansions": 2,
+        "remainingWork": 63088719,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-25",
+      "source": "a7027aa616c4dc34ab1ade00ede7fc9f2d6f38af53a8fbe3a114a22c374a988f",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "baseline": {
+        "conflicts": 13,
+        "perimeter": 6
+      },
+      "previous": [
+        {
+          "strategy": "reclaimed-envelope",
+          "conflicts": null,
+          "perimeterConflicts": null,
+          "components": null,
+          "reason": "existing-nonboundary-edge-on-ring"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "conflicts": 7,
+          "perimeterConflicts": 0,
+          "components": 19,
+          "reason": "reconstructed-graph-invalid"
+        }
+      ],
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "status": "refused",
+          "reason": "existing-nonboundary-edge-on-ring",
+          "removed": [
+            "RD-0001",
+            "RD-0002",
+            "RD-0003",
+            "RD-0004",
+            "RD-0005",
+            "RD-0006",
+            "RD-0007",
+            "RD-0008",
+            "RD-0009",
+            "RD-0010",
+            "RD-0011",
+            "RD-0012",
+            "RD-0013",
+            "RD-0014",
+            "RD-0015",
+            "RD-0016",
+            "RD-0017",
+            "RD-0018",
+            "RD-0019",
+            "RD-0020",
+            "RD-0021",
+            "RD-0022",
+            "RD-0023",
+            "RD-0080"
+          ],
+          "reclassified": [],
+          "retired": [],
+          "deferredNodeRefs": [],
+          "heldNodeRefs": [],
+          "addedNodes": [],
+          "addedRoads": [],
+          "cycle": [],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": null,
+          "issues": null,
+          "components": null,
+          "initialComponents": null,
+          "initialConflicts": null,
+          "perimeterConflicts": null,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 114878,
+            "expansions": 1,
+            "remainingWork": 3885122,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "status": "refused",
+          "reason": "reconstructed-graph-invalid",
+          "removed": [
+            "RD-0004",
+            "RD-0007",
+            "RD-0011",
+            "RD-0012"
+          ],
+          "reclassified": [
+            "RD-0001",
+            "RD-0002",
+            "RD-0003",
+            "RD-0005",
+            "RD-0006",
+            "RD-0008",
+            "RD-0009",
+            "RD-0010",
+            "RD-0013",
+            "RD-0014",
+            "RD-0015",
+            "RD-0016",
+            "RD-0017",
+            "RD-0018",
+            "RD-0019",
+            "RD-0020",
+            "RD-0021",
+            "RD-0022",
+            "RD-0023",
+            "RD-0080"
+          ],
+          "retired": [
+            "N-0012"
+          ],
+          "deferredNodeRefs": [
+            {
+              "node": "N-0012",
+              "collection": "blocks",
+              "owner": "BLK-0003",
+              "path": "vertices.2"
+            }
+          ],
+          "heldNodeRefs": [],
+          "addedNodes": [
+            {
+              "id": "BC-TEMP-N-1",
+              "x": 331.0271092718626,
+              "y": 111.03934657000583
+            },
+            {
+              "id": "BC-TEMP-N-2",
+              "x": 331.0271092718626,
+              "y": 115.03934657000583
+            },
+            {
+              "id": "BC-TEMP-N-3",
+              "x": 324.46852124225995,
+              "y": 159.09044322229573
+            },
+            {
+              "id": "BC-TEMP-N-4",
+              "x": 310.36018024399436,
+              "y": 201.33341787475229
+            },
+            {
+              "id": "BC-TEMP-N-5",
+              "x": 289.130761079133,
+              "y": 240.48473911853725
+            },
+            {
+              "id": "BC-TEMP-N-6",
+              "x": 285.130761079133,
+              "y": 240.48473911853725
+            }
+          ],
+          "addedRoads": [
+            {
+              "id": "BC-TEMP-R-1",
+              "a": "N-0080",
+              "b": "BC-TEMP-N-1",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-2",
+              "a": "BC-TEMP-N-1",
+              "b": "BC-TEMP-N-2",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-3",
+              "a": "BC-TEMP-N-2",
+              "b": "BC-TEMP-N-3",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-4",
+              "a": "BC-TEMP-N-3",
+              "b": "BC-TEMP-N-4",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-5",
+              "a": "BC-TEMP-N-4",
+              "b": "BC-TEMP-N-5",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-6",
+              "a": "BC-TEMP-N-5",
+              "b": "BC-TEMP-N-6",
+              "kind": "secondary",
+              "boundary": true
+            },
+            {
+              "id": "BC-TEMP-R-7",
+              "a": "BC-TEMP-N-6",
+              "b": "N-0024",
+              "kind": "secondary",
+              "boundary": true
+            }
+          ],
+          "cycle": [
+            "N-0044",
+            "N-0045",
+            "N-0046",
+            "N-0047",
+            "N-0048",
+            "N-0049",
+            "N-0050",
+            "N-0051",
+            "N-0052",
+            "N-0053",
+            "N-0054",
+            "N-0055",
+            "N-0056",
+            "N-0057",
+            "N-0058",
+            "N-0059",
+            "N-0060",
+            "N-0061",
+            "N-0062",
+            "N-0063",
+            "N-0064",
+            "N-0065",
+            "N-0066",
+            "N-0067",
+            "N-0068",
+            "N-0069",
+            "N-0070",
+            "N-0071",
+            "N-0072",
+            "N-0073",
+            "N-0074",
+            "N-0075",
+            "N-0076",
+            "N-0077",
+            "N-0078",
+            "N-0079",
+            "N-0080",
+            "BC-TEMP-N-1",
+            "BC-TEMP-N-2",
+            "BC-TEMP-N-3",
+            "BC-TEMP-N-4",
+            "BC-TEMP-N-5",
+            "BC-TEMP-N-6",
+            "N-0024",
+            "N-0025",
+            "N-0026",
+            "N-0027",
+            "N-0028",
+            "N-0029",
+            "N-0030",
+            "N-0031",
+            "N-0032",
+            "N-0033",
+            "N-0034",
+            "N-0035",
+            "N-0036",
+            "N-0037",
+            "N-0038",
+            "N-0039",
+            "N-0040",
+            "N-0041",
+            "N-0042",
+            "N-0043"
+          ],
+          "deferredRefs": [],
+          "unknownRefs": [],
+          "conflicts": 7,
+          "issues": [
+            "dangling-junction",
+            "disconnected-graph",
+            "unnormalized-crossing"
+          ],
+          "components": 2,
+          "initialComponents": 19,
+          "initialConflicts": 7,
+          "perimeterConflicts": 0,
+          "verifiedGraph": false,
+          "stats": {
+            "work": 385208,
+            "expansions": 1,
+            "remainingWork": 3614792,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 571327,
+        "expansions": 2,
+        "remainingWork": 63428673,
+        "remainingExpansions": 262142
+      }
+    }
+  ]
+}
