@@ -397,7 +397,9 @@ export async function qualifyP7BudgetTournament(id,{destruction=false,multiplier
 // Wrecking Ball: fixed detached pilot corpus and explicit research depths.
 // No new retirement eligibility, runtime settings or production authority.
 export async function qualifyP7ClearanceTournament(id,{destruction=false,depth=16}={}){
- if(!P7_ADJUSTED_CONTROLS.includes(id)||![16,24,32,48].includes(depth))throw Error('Unsupported detached clearance case or depth.');
+ const standard=P7_ADJUSTED_CONTROLS.includes(id)&&[16,24,32,48].includes(depth);
+ const linearOnly=id===P7_ADJUSTED_CONTROLS[2]&&[50,52,54].includes(depth);
+ if(!standard&&!linearOnly)throw Error('Unsupported detached clearance case or depth.');
  return runRetirement(id,destruction,undefined,null,2,depth);
 }
 async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16){

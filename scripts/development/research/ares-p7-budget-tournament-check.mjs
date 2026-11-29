@@ -16,7 +16,15 @@ export function registerBudgetTournament(multiplier,depth=null){
   const r=await qualifyP7ClearanceTournament(P7_ADJUSTED_CONTROLS[0],{depth:48});
   assert.equal(r.stage,'permission');assert.equal(r.delta,null);assert.equal(r.attempts.length,0);
  });
- for(const id of P7_ADJUSTED_CONTROLS)test('P7 '+(depth===null?'budget '+multiplier+'x':'clearance '+depth)+' '+id,{timeout:240000},()=>{
+ if(depth===50)test('Final Conquest deeper clearance stays exclusive to linear and explicitly permission-gated',async()=>{
+  for(const id of P7_ADJUSTED_CONTROLS.filter((_,i)=>i!==2))
+   await assert.rejects(qualifyP7ClearanceTournament(id,{destruction:true,depth:50}),/Unsupported/);
+  await assert.rejects(qualifyP7ClearanceTournament(P7_ADJUSTED_CONTROLS[2],{destruction:true,depth:56}),/Unsupported/);
+  const r=await qualifyP7ClearanceTournament(P7_ADJUSTED_CONTROLS[2],{depth:54});
+  assert.equal(r.stage,'permission');assert.equal(r.delta,null);assert.equal(r.attempts.length,0);
+ });
+ const cases=depth!==null&&depth>48?[P7_ADJUSTED_CONTROLS[2]]:P7_ADJUSTED_CONTROLS;
+ for(const id of cases)test('P7 '+(depth===null?'budget '+multiplier+'x':'clearance '+depth)+' '+id,{timeout:240000},()=>{
   const path=fileURLToPath(new URL('./ares-p7-budget-tournament.mjs',import.meta.url));
   const r=JSON.parse(execFileSync(process.execPath,[path,id,String(multiplier),...(depth===null?[]:[String(depth)])],{encoding:'utf8',timeout:220000,maxBuffer:4000000}));
   assert.equal(r.id,id);assert.equal(r.multiplier,multiplier);assert.equal(r.authority,'none');
@@ -51,6 +59,14 @@ export function registerBudgetTournament(multiplier,depth=null){
    assert.equal(r.status,'refused');assert.equal(r.landVerified,false);assert.equal(r.delta,null);assert.equal(r.ledger,null);
   }
   if((multiplier===1||depth===16)&&id===P7_ADJUSTED_CONTROLS[0])assert.equal(r.status,'verified-detached-retirement');
-  console.log((depth===null?'P7_BUDGET_TOURNAMENT ':'P7_CLEARANCE_TOURNAMENT ')+JSON.stringify({id,multiplier,...(depth===null?{}:{depth}),status:r.status,reason:r.reason,stage:r.stage,counts:r.counts,ledger:r.ledger,road:r.road,stats:r.stats,elapsedMs:r.elapsedMs,peakRssKiB:r.peakRssKiB,node:r.node,platform:r.platform,attempts:r.attempts.map(a=>({tier:a.tier,reason:a.reason,allocation:a.allocation,stats:a.stats,properties:a.refs.filter(x=>x.collection==='properties').length,unresolved:a.feedback?.unresolved?.length??null,collectiveStage:a.feedback?.collectiveStage??null}))}));
+  if(depth===48&&id!==P7_ADJUSTED_CONTROLS[2])assert.equal(r.status,'verified-detached-retirement','Previously qualified hard recovery regressed: '+id);
+  if(depth!==null&&depth>48){
+   assert.equal(r.road.audit.status,'geometry-verified');
+   assert.equal(r.road.audit.sweptUnresolved,0);
+   assert.equal(r.road.audit.fingerprint,'f098e2a28fe984afd7b9bd50e29017eabd3a9eebb46e5d9eca7634b7f697ca41');
+   assert.equal(r.eligible.properties,61);
+   assert.ok(r.attempts.some(a=>a.tier==='neighborhood-deep'),'Linear clearance trial did not execute.');
+  }
+  console.log((depth===null?'P7_BUDGET_TOURNAMENT ':'P7_CLEARANCE_TOURNAMENT ')+JSON.stringify({id,multiplier,...(depth===null?{}:{depth}),status:r.status,reason:r.reason,stage:r.stage,counts:r.counts,ledger:r.ledger,road:r.road,stats:r.stats,elapsedMs:r.elapsedMs,peakRssKiB:r.peakRssKiB,node:r.node,platform:r.platform,attempts:r.attempts.map(a=>({tier:a.tier,reason:a.reason,allocation:a.allocation,stats:a.stats,properties:a.refs.filter(x=>x.collection==='properties').length,unresolved:a.feedback?.unresolved?.length??null,collectiveStage:a.feedback?.collectiveStage??null,...(depth!==null&&depth>=48&&a.tier==='neighborhood-deep'?{unresolvedIds:a.feedback?.unresolved??null,selectedProperties:a.refs.filter(x=>x.collection==='properties').map(x=>x.id),historicalEligible:a.selection?.observedEligible??null}:{})}))}));
  });
 }
