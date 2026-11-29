@@ -11,7 +11,8 @@ test('RC06 SVG-only export binds actual geometry, file checksums and case invent
   const r=exportRoadkillAtlas(out,{source,ids:[PILOT_CASES[0]],png:false});
   assert.equal(r.caseCount,1);assert.equal(r.panelCount,3);assert.equal(r.rendererSource,source);assert.equal(r.mode,'svg-only');
   assert.deepEqual(JSON.parse(readFileSync(join(out,'manifest.json'),'utf8')),r);
-  assert.equal(readdirSync(out).length,5);
+  assert.equal(readdirSync(out).length,6);
+  const html=readFileSync(join(out,r.report.file));assert.equal(html.length,r.report.bytes);assert.equal(createHash('sha256').update(html).digest('hex'),r.report.sha256);assert.match(html.toString(),/id="case-0"/);
   for(const p of r.cases[0].panels){
    const entry=p.images[0],bytes=readFileSync(join(out,entry.file));
    assert.equal(bytes.length,entry.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha256);

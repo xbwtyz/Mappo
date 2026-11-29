@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';
 import {replayRoadkillComparison} from './roadkill-replay.mjs';
+import {buildAtlasHtml} from './atlas-html.mjs';
 export const PILOT_CASES=Object.freeze(['p7:strict:p6-radial-01','p7:strict:p6-organic-05','p7:strict:p6-planned-10','p7:strict:p6-linear-04']);
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const elapsed=t=>Math.round((performance.now()-t)*1000)/1000;
@@ -33,10 +34,16 @@ export function exportRoadkillAtlas(out,{source,ids=PILOT_CASES,png=true,width=1
   }
   cases.push({id:r.id,source:r.source,evidence:r.evidence,offset:r.offset,selectedRoadIds:r.selectedRoadIds,removedRoadIds:r.removedRoadIds,attemptStatus:r.attemptStatus,attemptReason:r.attemptReason,authority:r.authority,panels});
  }
+ const reportStart=performance.now();
+ const report=Buffer.from(buildAtlasHtml({rendererSource:source,researchRun:46209538230,width,height,cases},image=>{
+  const bytes=readFileSync(join(out,image.file));if(sha(bytes)!==image.sha256)throw Error('SVG checksum mismatch.');return bytes.toString('utf8');
+ }));
+ writeFileSync(join(out,'atlas.html'),report,{flag:'wx'});
+ timing.htmlMs=elapsed(reportStart);
  timing.totalMs=elapsed(start);
- const manifest={version:1,rendererSource:source,researchRun:46209538230,mode:png?'svg-and-png':'svg-only',width,height,caseCount:cases.length,panelCount:cases.reduce((n,r)=>n+r.panels.length,0),timing,cases};
+ const manifest={version:1,rendererSource:source,researchRun:46209538230,mode:png?'svg-and-png':'svg-only',width,height,caseCount:cases.length,panelCount:cases.reduce((n,r)=>n+r.panels.length,0),timing,report:{file:'atlas.html',bytes:report.length,sha256:sha(report)},cases};
  writeFileSync(join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
- writeFileSync(join(out,'README.txt'),['Royal Cartographer — RK04A diagnostic pilot','These images reconstruct archived experiment geometry, not native editor screenshots or accepted cities.','Red: implicated road/junction; green: selected road; blue: graph-classified protection; orange dashed: removed road.','Original land is contextual only after movement, not reconciled.','Manifest contains source identity, image checksums, conflict counts and export timings.'].join('\n')+'\n',{flag:'wx'});
+ writeFileSync(join(out,'README.txt'),['Royal Cartographer — RK04A diagnostic pilot','These images reconstruct archived experiment geometry, not native editor screenshots or accepted cities.','Red: implicated road/junction; green: selected road; blue: graph-classified protection; orange dashed: removed road.','Original land is contextual only after movement, not reconciled.','Open atlas.html offline to compare the cases with synchronized zoom, pan and layer toggles.','Manifest contains source identity, image checksums, conflict counts and export timings.'].join('\n')+'\n',{flag:'wx'});
  return manifest;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
@@ -44,5 +51,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
  const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
  if(source!==process.env.EXPECTED_SOURCE)throw Error('Atlas checkout differs from expected source.');
  const m=exportRoadkillAtlas(process.argv[2],{source});
- console.log('RC_ATLAS '+JSON.stringify({source:m.rendererSource,caseCount:m.caseCount,panelCount:m.panelCount,timing:m.timing,cases:m.cases.map(r=>({id:r.id,panels:r.panels.map(p=>({key:p.key,stats:p.stats,images:p.images}))}))}));
+ console.log('RC_ATLAS '+JSON.stringify({source:m.rendererSource,caseCount:m.caseCount,panelCount:m.panelCount,timing:m.timing,report:m.report,cases:m.cases.map(r=>({id:r.id,panels:r.panels.map(p=>({key:p.key,stats:p.stats,images:p.images}))}))}));
 }
