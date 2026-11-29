@@ -3,6 +3,11 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
+import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
+import {measureBoundaryAnchorRelaxation} from './ares-p7-boundary-anchor-relax.mjs';
+import {measureHistoricalEnvelope} from './ares-p7-border-broadening-historical.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
@@ -133,11 +138,12 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,parent=null}={}){
+ const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
- if(!m)throw Error('Frozen boundary recipe required.');
- const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
- if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
+ if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
+ const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
+ if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
  if(wholeLand===true&&optimizedFrontage!==true)throw Error('Whole land requires optimized combined frontage');
  if(optimizedFrontage===true&&combinedFrontage!==true)throw Error('Optimization requires combined frontage');
@@ -145,19 +151,33 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  if(terminalBuildingAdaptation===true&&terminalAdaptation!==true)throw Error('Terminal building adaptation requires parcel proposals');
  if(terminalAdaptation===true&&terminalFrontage!==true)throw Error('Terminal adaptation requires baseline frontage');
  if((frontageContinuity===true||terminalFrontage===true)&&unification!==true)throw Error('Frontage continuity requires the unified portfolio');
- const lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id),city=project.city,source=sha(project);
+ const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const {project,context}=input,city=project.city,source=sha(project),lock=fresh?input:p7TournamentLock(id);
+ if(fresh&&!context)return {id,source,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');
- const root=createLareBudget(limits,{ceiling:limits}),trials=[];
+ const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];
  const finish=(status,reason=null)=>{if(sha(project)!==source)throw Error('Source mutated');return riFreeze({id,source,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
  try{
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
+  let retention,outline,base,combined;
+  if(fresh){
+   retention=await freshPrior(root,id,measurePerimeterRetention);
+   outline=await freshPrior(root,id,measureBoundaryReclaim);
+   base=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true});
+   combined=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true,looseyGooseyMode:'combined',relaxAdditionalProtections:true});
+   for(const r of [retention,outline,base,combined]){
+    if(r.source!==source||r.authority!=='none'||r.delta!==null)throw Error('Fresh road source mismatch');
+    if(r.status!=='measured')return finish(r.status,r.reason);
+   }
+  }else{
   const readRow=(kind,identity)=>{const r=read(m,kind,identity).rows.find(x=>x.id===id);if(!r||r.source!==source)throw Error('Archived row source mismatch');return r;};
-  const retention=readRow('retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717});
-  const outline=readRow('reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663});
-  const base=readRow('anchor-relax',{source:'e1d2c6867ab59594177cff705da6c3aabc85b88d',run:46222381063,job:141220112185});
+  retention=readRow('retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717});
+  outline=readRow('reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663});
+  base=readRow('anchor-relax',{source:'e1d2c6867ab59594177cff705da6c3aabc85b88d',run:46222381063,job:141220112185});
   const final=readRow('loosey-goosey',{source:'2dc4523f800f36fd28a50da2b025444c594de7af',run:46223135323,job:141222505004});
   if([retention,outline,base].some(r=>r.authority!=='none'||r.delta!==null||r.status!=='measured'))throw Error('Historical authority mismatch');
-  const combined=final.results.find(r=>r.mode==='combined');if(combined?.status!=='measured')throw Error('Combined archive missing');
+  combined=final.results.find(r=>r.mode==='combined');if(combined?.status!=='measured')throw Error('Combined archive missing');
+  }
   const selected=new Set(context.operation.editedRefs.map(r=>r.id)),moved=new Set(),original=new Map(city.roads.map(r=>[r.id,r]));
   root.spend(city.roads.length+city.nodes.length);
   for(const r of city.roads){root.spend();if(selected.has(r.id)){moved.add(r.a);moved.add(r.b);}}
@@ -165,15 +185,26 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
   const frontage=new Set();for(const k of ['plots','properties','buildings'])for(const r of city[k]??[]){root.spend();if(r.frontageRoadId)frontage.add(r.frontageRoadId);}
   const footprints=city.buildings.flatMap(buildingExteriorRingsS10);
 
+  let incumbent;
+  if(fresh){
+   incumbent=await freshPrior(root,id,measureHistoricalEnvelope);
+   if(incumbent.source!==source||incumbent.authority!=='none'||incumbent.delta!==null)throw Error('Fresh physical source mismatch');
+   if(incumbent.status!=='measured')return finish(incumbent.status,incumbent.reason);
+  }else{
   const ev=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-historical-envelope-46227844590-'+m+'.json',import.meta.url),'utf8'));
   if(ev.version!==1||ev.source!=='b1dad3252885daddc373a91ff88b484c2cf42756'||ev.runId!==46227844590||ev.completenessJob!==141237142211)throw Error('BB05B archive identity mismatch');
-  const incumbent=ev.rows.find(r=>r.id===id);
+  incumbent=ev.rows.find(r=>r.id===id);
   if(!incumbent||incumbent.source!==source||incumbent.status!=='measured'||incumbent.authority!=='none'||incumbent.delta!==null)throw Error('BB05B case mismatch');
+  }
   const positive=combined.trials.filter(t=>t.verifiedGraph);
+  if(fresh&&!positive.length)return finish('road-refused','no-verified-road-candidate');
   if(positive.length!==incumbent.trials.length)throw Error('Historical trial count mismatch');
   for(const saved of positive){
    const projections=incumbent.trials.find(t=>t.strategy===saved.strategy)?.projections;
-   if(!projections?.some(q=>q.mode==='retain-all'&&q.status==='graph-and-envelope-only'))throw Error('Missing verified retain-all candidate');
+   if(!fresh&&!projections?.some(q=>q.mode==='retain-all'&&q.status==='graph-and-envelope-only'))throw Error('Missing verified retain-all candidate');
+   if(fresh&&!projections?.some(q=>q.status==='graph-and-envelope-only')){
+    trials.push({strategy:saved.strategy,status:'refused',reason:'physical-envelope-unavailable',projectionRefusals:(projections??[]).map(q=>({mode:q.mode,reason:q.reason}))});continue;
+   }
    const prior=retention.trials.find(x=>x.strategy===saved.strategy),proposal=outline.proposals.find(x=>x.strategy===saved.strategy),anchor=base.trials.find(x=>x.strategy===saved.strategy);
    const removed=new Set([...prior.removed,...saved.removedInterior]),reclass=new Set(prior.reclassified),retired=new Set(prior.retired),offRing=new Set(proposal.perimeterRoadsOffNewOutline);
    const nodes=[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes];
@@ -191,7 +222,8 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
    const g=oracle(physical,root);if(!g.valid||g.components.length!==1)throw Error('Physical graph invalid');
    const ids=new Set(physical.roads.map(r=>r.id));
    for(const axis of ['x','y']){
-    const b=createLareBudget({work:4000000,stateExpansions:16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+    const remaining=root.snapshot();if(fresh&&(!remaining.remainingWork||!remaining.remainingExpansions))return finish('budget-refused','root');
+    const b=createLareBudget({work:fresh?Math.min(4000000,remaining.remainingWork):4000000,stateExpansions:fresh?Math.min(16384,remaining.remainingExpansions):16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
     const t={strategy:saved.strategy,axis,...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds};trials.push(t);
     try{
      b.expand();const arr=virtualArrangement(physical,archive.outline,axis,b);

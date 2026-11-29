@@ -3,6 +3,10 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
+import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
+import {measureBoundaryAnchorRelaxation} from './ares-p7-boundary-anchor-relax.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
@@ -67,25 +71,40 @@ export function recordHistoricalBudgetRefusal(trial,error){
   if(q.status==='refused'&&q.reason===null){q.reason=reason;q.budgetInterrupted=true;}
  }
 }
-export async function measureHistoricalEnvelope(id,{research=false}={}){
+export async function measureHistoricalEnvelope(id,{research=false,parent=null}={}){
+ const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
- if(!m)throw Error('Frozen boundary recipe required.');
- const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
- if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
+ if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
+ const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
+ if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id),city=project.city,source=sha(project);
+ const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const {project,context}=input,city=project.city,source=sha(project),lock=fresh?input:p7TournamentLock(id);
+ if(fresh&&!context)return {id,source,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');
- const root=createLareBudget(limits,{ceiling:limits}),trials=[];
+ const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];
  const finish=(status,reason=null)=>{if(sha(project)!==source)throw Error('Source mutated');return riFreeze({id,source,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
  try{
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
+  let retention,outline,base,combined;
+  if(fresh){
+   retention=await freshPrior(root,id,measurePerimeterRetention);
+   outline=await freshPrior(root,id,measureBoundaryReclaim);
+   base=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true});
+   combined=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true,looseyGooseyMode:'combined',relaxAdditionalProtections:true});
+   for(const r of [retention,outline,base,combined]){
+    if(r.source!==source||r.authority!=='none'||r.delta!==null)throw Error('Fresh road source mismatch');
+    if(r.status!=='measured')return finish(r.status,r.reason);
+   }
+  }else{
   const readRow=(kind,identity)=>{const r=read(m,kind,identity).rows.find(x=>x.id===id);if(!r||r.source!==source)throw Error('Archived row source mismatch');return r;};
-  const retention=readRow('retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717});
-  const outline=readRow('reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663});
-  const base=readRow('anchor-relax',{source:'e1d2c6867ab59594177cff705da6c3aabc85b88d',run:46222381063,job:141220112185});
+  retention=readRow('retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717});
+  outline=readRow('reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663});
+  base=readRow('anchor-relax',{source:'e1d2c6867ab59594177cff705da6c3aabc85b88d',run:46222381063,job:141220112185});
   const final=readRow('loosey-goosey',{source:'2dc4523f800f36fd28a50da2b025444c594de7af',run:46223135323,job:141222505004});
   if([retention,outline,base].some(r=>r.authority!=='none'||r.delta!==null||r.status!=='measured'))throw Error('Historical authority mismatch');
-  const combined=final.results.find(r=>r.mode==='combined');if(combined?.status!=='measured')throw Error('Combined archive missing');
+  combined=final.results.find(r=>r.mode==='combined');if(combined?.status!=='measured')throw Error('Combined archive missing');
+  }
   const selected=new Set(context.operation.editedRefs.map(r=>r.id)),moved=new Set(),original=new Map(city.roads.map(r=>[r.id,r]));
   root.spend(city.roads.length+city.nodes.length);
   for(const r of city.roads){root.spend();if(selected.has(r.id)){moved.add(r.a);moved.add(r.b);}}
@@ -93,7 +112,8 @@ export async function measureHistoricalEnvelope(id,{research=false}={}){
   const frontage=new Set();for(const k of ['plots','properties','buildings'])for(const r of city[k]??[]){root.spend();if(r.frontageRoadId)frontage.add(r.frontageRoadId);}
   const footprints=city.buildings.flatMap(buildingExteriorRingsS10);
   for(const saved of combined.trials.filter(t=>t.verifiedGraph)){
-   const b=createLareBudget({work:4000000,stateExpansions:16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+   const remaining=root.snapshot();if(fresh&&(!remaining.remainingWork||!remaining.remainingExpansions))return finish('budget-refused','root');
+    const b=createLareBudget({work:fresh?Math.min(4000000,remaining.remainingWork):4000000,stateExpansions:fresh?Math.min(16384,remaining.remainingExpansions):16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
    const t={strategy:saved.strategy,status:'refused',reason:null,historicalFingerprint:saved.fingerprint,projections:[]};trials.push(t);
    try{
     b.expand();const prior=retention.trials.find(x=>x.strategy===saved.strategy),proposal=outline.proposals.find(x=>x.strategy===saved.strategy),anchor=base.trials.find(x=>x.strategy===saved.strategy);
