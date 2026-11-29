@@ -402,16 +402,23 @@ export async function qualifyP7ClearanceTournament(id,{destruction=false,depth=1
  if(!standard&&!linearOnly)throw Error('Unsupported detached clearance case or depth.');
  return runRetirement(id,destruction,undefined,null,2,depth);
 }
-async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16){
+// Rebirth is a separate, fixed pilot experiment. Seed from the least
+// destructive already qualified clearance arm, then spend only its remainder.
+export async function qualifyP7Restoration(id,{destruction=false}={}){
+ const index=P7_ADJUSTED_CONTROLS.indexOf(id);
+ if(index<0)throw Error('Fixed detached restoration case required.');
+ return runRetirement(id,destruction,undefined,null,2,[16,48,52,48][index],true);
+}
+async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,restore=false){
  const lock=p7TournamentLock(id);
  if(lock.permissions.alternativeFrontage)throw Error('Strict retirement only.');
  if(allowed!==true)return {id,status:'refused',stage:'permission',reason:'explicit-destruction-required',authority:'none',landVerified:false,delta:null,ledger:null,attempts:[]};
  const experimental=multiplier!==1;
  const rootCeiling={work:32000000*multiplier,stateExpansions:131072*multiplier};
  const root=experimental?createLareBudget(rootCeiling,{ceiling:rootCeiling}):createSpatialDestructionBudget(limits),attempts=[];
- let stage='preservation',preservation=null,road=null,eligible=null;
+ let stage='preservation',preservation=null,road=null,eligible=null,restoration=null;
  const finish=(reason,verified=null)=>({id,control,status:verified?.status??'refused',stage,reason,authority:'none',landVerified:!!verified,
-  delta:verified?.delta??null,ledger:verified?.ledger??null,counts:verified?.counts??null,preservation,road,eligible,attempts,stats:root.snapshot()});
+  delta:verified?.delta??null,ledger:verified?.ledger??null,counts:verified?.counts??null,preservation,road,eligible,attempts,...(restore?{restoration}:{}),stats:root.snapshot()});
  const child=(work=8000000,states=32768,retirement=false)=>{
   const r=root.snapshot();
   if(r.remainingWork<1||r.remainingExpansions<1)throw new LareBudgetExceeded('work');
@@ -501,7 +508,73 @@ async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16){
     stage='independent-retirement-verification';
     const verified=await verifyP7Retirement(project,op,result.assembly,audit,t.refs,trial);
     need(hash(project,trial)===before,'Retirement source mutated.');
-    stage='complete';return finish(null,verified);
+    // Do not expose an incomplete restoration or discard the verified seed
+    // on a budget refusal. Every retry starts from the original source.
+    let incumbent=verified;
+    if(restore){
+     restoration={baseline:{ledger:verified.ledger,counts:verified.counts,stats:root.snapshot()},attempts:[],stop:null};
+     const initial=t.refs.filter(r=>r.collection==='properties').map(r=>r.id);
+     const groups=new Map(eligibility.propertyGroups.map(g=>[g.propertyId,g.refs]));
+     const all=new Set(t.refs.map(spatialRefKey));
+     const groupKeys=initial.flatMap(id=>(groups.get(id)??[]).map(spatialRefKey));
+     if(!initial.length||groupKeys.length!==all.size||new Set(groupKeys).size!==all.size||groupKeys.some(k=>!all.has(k))){
+      restoration.stop='not-complete-property-groups';
+     }else{
+      // Low-ranked tail first, with groups absent from historical blocker
+      // observations ahead of previously unresolved groups. No new retirement.
+      const historical=new Set(t.selection?.observedEligible??[]);
+      const order=[...initial].reverse().sort((a,b)=>Number(historical.has(a))-Number(historical.has(b)));
+      const queue=[];
+      for(let j=0;j<order.length;j+=4)queue.push(order.slice(j,j+4));
+      let remaining=initial;
+      try{
+       root.spend(Math.max(1,groups.size+all.size+order.length*order.length));
+       while(queue.length&&restoration.attempts.length<8){
+        if(root.snapshot().remainingWork<4000000||root.snapshot().remainingExpansions<512){restoration.stop='remaining-budget';break;}
+        const batch=queue.shift(),remove=new Set(batch),next=remaining.filter(id=>!remove.has(id));
+        root.spend(Math.max(1,remaining.length+batch.length));
+        if(next.length===remaining.length)continue;
+        // Zero demolition is reserved for the already attempted preservation
+        // arm in this initial experiment.
+        if(!next.length){restoration.stop='zero-retirement-not-retried';continue;}
+        const refs=next.flatMap(id=>groups.get(id));
+        root.spend(Math.max(1,refs.length));
+        const retry=child(16000000,65536,true);
+        const attempt={restore:batch,proposedProperties:next.length,reason:null,accepted:false,stats:null,retired:null,footprint:null};
+        restoration.attempts.push(attempt);
+        let verifying=false;
+        try{
+         const reducedAgain=sreReducedRetirementBase(project,refs,eligibility,retry);
+         const resultAgain=observeP6DryPipeline(reducedAgain.city,candidateRoads,retry,{collective:true,landscape:true,sameTopology:true,efficientStrict:true,collectiveBudgetScale:multiplier});
+         attempt.reason=resultAgain.reason??resultAgain.assembly?.reason??null;
+         if(resultAgain.assembly?.status==='candidate-assembled'){
+          verifying=true;
+          const improved=await verifyP7Retirement(project,op,resultAgain.assembly,audit,refs,retry);
+          need(hash(project,retry)===before,'Restoration source mutated.');
+          const old=new Set(incumbent.ledger.retired.map(spatialRefKey)),fresh=improved.ledger.retired.map(spatialRefKey);
+          retry.spend(Math.max(1,old.size+fresh.length));
+          need(fresh.length<old.size&&fresh.every(k=>old.has(k))&&improved.ledger.demolishedFootprint<=incumbent.ledger.demolishedFootprint,'Restoration is not a strict retirement subset.');
+          incumbent=improved;remaining=next;attempt.accepted=true;attempt.reason=null;
+          attempt.retired=improved.ledger.retired;attempt.footprint=improved.ledger.demolishedFootprint;
+         }
+        }catch(error){
+         if(error instanceof LareBudgetExceeded)attempt.reason='budget-exhausted:'+error.resource;
+         else if(verifying)attempt.reason=error.message;
+         else throw error;
+        }finally{attempt.stats=retry.snapshot();}
+        if(!attempt.accepted&&batch.length>1){
+         const middle=Math.ceil(batch.length/2);
+         queue.unshift(batch.slice(0,middle),batch.slice(middle));
+        }
+       }
+       restoration.stop??=queue.length?'trial-limit':'queue-exhausted';
+      }catch(error){
+       if(!(error instanceof LareBudgetExceeded))throw error;
+       restoration.stop='budget-exhausted:'+error.resource;
+      }
+     }
+    }
+    stage='complete';return finish(null,incumbent);
    }catch(error){
     if(error instanceof LareBudgetExceeded){row.reason='budget-exhausted:'+error.resource;continue;}
     if(stage==='independent-retirement-verification'){row.reason=error.message;continue;}
