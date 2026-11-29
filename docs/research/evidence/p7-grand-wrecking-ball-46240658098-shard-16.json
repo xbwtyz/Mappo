@@ -1,0 +1,607 @@
+{
+  "source": "a3f6a11c17613055e168aeb3a1fba7ec7aeab0bc",
+  "runId": 46240658098,
+  "attempt": 1,
+  "shard": 16,
+  "job": 141276529665,
+  "rows": [
+    {
+      "id": "p7:fresh:p6-radial-01",
+      "source": "58556029706a0204921e004cdf97c70e45be6a466bb3ffa71fae90c50e30ea0d",
+      "morphology": "radial",
+      "group": "eight-chain",
+      "offset": {
+        "x": -100,
+        "y": -100
+      },
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "counts": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 24864,
+          "expansions": 0,
+          "remainingWork": 7975136,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 15000,
+          "expansions": 0,
+          "remainingWork": 7985000,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 14918
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "roadSearch": {
+          "status": "preflight-refused",
+          "termination": "preflight",
+          "attempts": 0
+        },
+        "attempts": [],
+        "stats": {
+          "work": 241029,
+          "expansions": 0,
+          "remainingWork": 7758971,
+          "remainingExpansions": 32768
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-radial-01",
+        "source": "58556029706a0204921e004cdf97c70e45be6a466bb3ffa71fae90c50e30ea0d",
+        "authority": "none",
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "fixed-boundary",
+        "road": {
+          "status": "boundary-refused",
+          "reason": "fixed-boundary",
+          "attempts": 0,
+          "localProbes": 0,
+          "contacts": null,
+          "stats": {
+            "work": 266921,
+            "expansions": 0,
+            "remainingWork": 3733079,
+            "remainingExpansions": 16384
+          }
+        },
+        "land": null,
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 266921,
+          "expansions": 0,
+          "remainingWork": 7733079,
+          "remainingExpansions": 32768
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 2278,
+          "expansions": 0,
+          "remainingWork": 31997722,
+          "remainingExpansions": 131072
+        }
+      },
+      "boundary": {
+        "status": "measured",
+        "reason": null,
+        "trials": 8,
+        "schemaBlocked": 8,
+        "otherReasons": []
+      },
+      "stats": {
+        "work": 21244627,
+        "expansions": 143,
+        "remainingWork": 42755373,
+        "remainingExpansions": 262001
+      },
+      "deltaHash": null
+    },
+    {
+      "id": "p7:fresh:p6-radial-02",
+      "source": "6d74bf4fb758dc9aa9d8bbde9c2b5f7ba60d7ec57f1efefb43220df8ad53343d",
+      "morphology": "radial",
+      "group": "eight-chain",
+      "offset": {
+        "x": -100,
+        "y": -50
+      },
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "counts": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 59369,
+          "expansions": 0,
+          "remainingWork": 7940631,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 35647,
+          "expansions": 0,
+          "remainingWork": 7964353,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 35565
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "candidate-limit",
+        "counts": null,
+        "roadSearch": {
+          "status": "search-refused",
+          "termination": "candidate-limit",
+          "attempts": 256
+        },
+        "attempts": [],
+        "stats": {
+          "work": 2764392,
+          "expansions": 256,
+          "remainingWork": 5235608,
+          "remainingExpansions": 32512
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-radial-02",
+        "source": "6d74bf4fb758dc9aa9d8bbde9c2b5f7ba60d7ec57f1efefb43220df8ad53343d",
+        "authority": "none",
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "necessary-cover-not-established",
+        "road": {
+          "status": "refused",
+          "reason": "necessary-cover-not-established",
+          "attempts": 0,
+          "localProbes": 0,
+          "contacts": null,
+          "stats": {
+            "work": 574347,
+            "expansions": 0,
+            "remainingWork": 3425653,
+            "remainingExpansions": 16384
+          }
+        },
+        "land": null,
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 574347,
+          "expansions": 0,
+          "remainingWork": 7425653,
+          "remainingExpansions": 32768
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 4718,
+          "expansions": 0,
+          "remainingWork": 31995282,
+          "remainingExpansions": 131072
+        }
+      },
+      "boundary": {
+        "status": "measured",
+        "reason": null,
+        "trials": 8,
+        "schemaBlocked": 6,
+        "otherReasons": [
+          "face-extraction-refused",
+          "face-extraction-refused"
+        ]
+      },
+      "stats": {
+        "work": 36879270,
+        "expansions": 415,
+        "remainingWork": 27120730,
+        "remainingExpansions": 261729
+      },
+      "deltaHash": null
+    },
+    {
+      "id": "p7:fresh:p6-radial-03",
+      "source": "738336ca1d484b2b7eaed92bb5c751dbd64813558a17e8da5f782efa95fec5dc",
+      "morphology": "radial",
+      "group": "five-chain",
+      "offset": {
+        "x": -100,
+        "y": 0
+      },
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "counts": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 116839,
+          "expansions": 0,
+          "remainingWork": 7883161,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 69974,
+          "expansions": 0,
+          "remainingWork": 7930026,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 69910
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "work-limit",
+        "counts": null,
+        "roadSearch": {
+          "status": "work-limit",
+          "termination": "work-limit",
+          "attempts": 173
+        },
+        "attempts": [],
+        "stats": {
+          "work": 3999994,
+          "expansions": 173,
+          "remainingWork": 4000006,
+          "remainingExpansions": 32595
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-radial-03",
+        "source": "738336ca1d484b2b7eaed92bb5c751dbd64813558a17e8da5f782efa95fec5dc",
+        "authority": "none",
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "necessary-cover-not-established",
+        "road": {
+          "status": "refused",
+          "reason": "necessary-cover-not-established",
+          "attempts": 0,
+          "localProbes": 0,
+          "contacts": null,
+          "stats": {
+            "work": 1086027,
+            "expansions": 0,
+            "remainingWork": 2913973,
+            "remainingExpansions": 16384
+          }
+        },
+        "land": null,
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 1086027,
+          "expansions": 0,
+          "remainingWork": 6913973,
+          "remainingExpansions": 32768
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 8820,
+          "expansions": 0,
+          "remainingWork": 31991180,
+          "remainingExpansions": 131072
+        }
+      },
+      "boundary": {
+        "status": "road-refused",
+        "reason": "no-verified-road-candidate",
+        "trials": 0,
+        "schemaBlocked": 0,
+        "otherReasons": []
+      },
+      "stats": {
+        "work": 30852359,
+        "expansions": 265,
+        "remainingWork": 33147641,
+        "remainingExpansions": 261879
+      },
+      "deltaHash": null
+    },
+    {
+      "id": "p7:fresh:p6-radial-04",
+      "source": "2128e21f63d5346e5566c9d810ac724d08239d4b499b6ca5bc36836841677704",
+      "morphology": "radial",
+      "group": "five-branch",
+      "offset": {
+        "x": -100,
+        "y": 50
+      },
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "counts": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 25252,
+          "expansions": 0,
+          "remainingWork": 7974748,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 15205,
+          "expansions": 0,
+          "remainingWork": 7984795,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 15141
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "candidate-limit",
+        "counts": null,
+        "roadSearch": {
+          "status": "search-refused",
+          "termination": "candidate-limit",
+          "attempts": 256
+        },
+        "attempts": [],
+        "stats": {
+          "work": 1348769,
+          "expansions": 256,
+          "remainingWork": 6651231,
+          "remainingExpansions": 32512
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-radial-04",
+        "source": "2128e21f63d5346e5566c9d810ac724d08239d4b499b6ca5bc36836841677704",
+        "authority": "none",
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "necessary-cover-not-established",
+        "road": {
+          "status": "refused",
+          "reason": "necessary-cover-not-established",
+          "attempts": 0,
+          "localProbes": 0,
+          "contacts": null,
+          "stats": {
+            "work": 256490,
+            "expansions": 0,
+            "remainingWork": 3743510,
+            "remainingExpansions": 16384
+          }
+        },
+        "land": null,
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 256490,
+          "expansions": 0,
+          "remainingWork": 7743510,
+          "remainingExpansions": 32768
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 2288,
+          "expansions": 0,
+          "remainingWork": 31997712,
+          "remainingExpansions": 131072
+        }
+      },
+      "boundary": {
+        "status": "road-refused",
+        "reason": "no-verified-road-candidate",
+        "trials": 0,
+        "schemaBlocked": 0,
+        "otherReasons": []
+      },
+      "stats": {
+        "work": 13257147,
+        "expansions": 352,
+        "remainingWork": 50742853,
+        "remainingExpansions": 261792
+      },
+      "deltaHash": null
+    },
+    {
+      "id": "p7:fresh:p6-radial-05",
+      "source": "fdff4e9f96415f49bdb167c84786597250a7c416c0ca94ebd0ade4daaabee89b",
+      "morphology": "radial",
+      "group": "eight-chain",
+      "offset": {
+        "x": -100,
+        "y": 100
+      },
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "counts": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 57939,
+          "expansions": 0,
+          "remainingWork": 7942061,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 34787,
+          "expansions": 0,
+          "remainingWork": 7965213,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 34705
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "roadSearch": {
+          "status": "preflight-refused",
+          "termination": "preflight",
+          "attempts": 0
+        },
+        "attempts": [],
+        "stats": {
+          "work": 536432,
+          "expansions": 0,
+          "remainingWork": 7463568,
+          "remainingExpansions": 32768
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-radial-05",
+        "source": "fdff4e9f96415f49bdb167c84786597250a7c416c0ca94ebd0ade4daaabee89b",
+        "authority": "none",
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "fixed-boundary",
+        "road": {
+          "status": "boundary-refused",
+          "reason": "fixed-boundary",
+          "attempts": 0,
+          "localProbes": 0,
+          "contacts": null,
+          "stats": {
+            "work": 595720,
+            "expansions": 0,
+            "remainingWork": 3404280,
+            "remainingExpansions": 16384
+          }
+        },
+        "land": null,
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 595720,
+          "expansions": 0,
+          "remainingWork": 7404280,
+          "remainingExpansions": 32768
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 4668,
+          "expansions": 0,
+          "remainingWork": 31995332,
+          "remainingExpansions": 131072
+        }
+      },
+      "boundary": {
+        "status": "measured",
+        "reason": null,
+        "trials": 8,
+        "schemaBlocked": 8,
+        "otherReasons": []
+      },
+      "stats": {
+        "work": 33539380,
+        "expansions": 153,
+        "remainingWork": 30460620,
+        "remainingExpansions": 261991
+      },
+      "deltaHash": null
+    }
+  ]
+}
