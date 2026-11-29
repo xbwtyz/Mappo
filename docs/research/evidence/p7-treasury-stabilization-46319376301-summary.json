@@ -1,0 +1,68 @@
+{
+  "source": "9b0c341501d5ceb12c6d61cbe10e37b6d8e6f8fa",
+  "run": 46319376301,
+  "durationSeconds": 297,
+  "jobs": 18,
+  "focusedShards": 16,
+  "compactScores": 200,
+  "compactCensus": 200,
+  "completeDetails": 198,
+  "missingDetail": [
+    {
+      "id": "p7:fresh:p6-organic-24",
+      "trialWork": 16000000,
+      "job": 141523755280
+    },
+    {
+      "id": "p7:fresh:p6-planned-20",
+      "trialWork": 16000000,
+      "job": 141523755334
+    }
+  ],
+  "totals": [
+    {
+      "trialWork": 8000000,
+      "n": 100,
+      "recoveries": 14,
+      "work": 3161140139,
+      "reasons": {
+        "schema11-virtual-face-edges": 49,
+        "boundary-land-unverified": 4,
+        "no-verified-road-candidate": 28,
+        "root": 3,
+        "work": 2
+      }
+    },
+    {
+      "trialWork": 16000000,
+      "n": 100,
+      "recoveries": 16,
+      "work": 3309556095,
+      "reasons": {
+        "schema11-virtual-face-edges": 40,
+        "boundary-land-unverified": 4,
+        "no-verified-road-candidate": 28,
+        "work": 8,
+        "root": 4
+      }
+    }
+  ],
+  "jobsWithEvidence": [
+    141523755250,
+    141523755265,
+    141523755271,
+    141523755273,
+    141523755280,
+    141523755295,
+    141523755302,
+    141523755303,
+    141523755307,
+    141523755308,
+    141523755310,
+    141523755315,
+    141523755317,
+    141523755321,
+    141523755334,
+    141523755336
+  ]
+}

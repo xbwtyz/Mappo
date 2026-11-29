@@ -56,12 +56,24 @@ function intersects(p,q,index,b){
  const ab=segmentCuts(a,z,c,d),ba=segmentCuts(c,d,a,z);
  return !!(ab.length||ba.length)&&(!shared.length||[...ab,...ba].some(t=>t>1e-9&&t<1-1e-9));
 }
+// Bounded deterministic fallback: only individually eligible conflicting roads.
+export function searchRoadPair(ranked,{remaining,charge,tryPair}){
+ const ids=[...new Set(ranked)].slice(0,8);
+ for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+  if(remaining()<=0)return null;
+  charge();
+  const pair=[ids[i],ids[j]],result=tryPair(pair);
+  if(result)return {pair,result};
+ }
+ return null;
+}
 export const looseyGooseyModes=Object.freeze(['major','plaza','terminal','replacement','combined']);
-export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBoundaryAnchors=false,looseyGooseyMode=null,relaxAdditionalProtections=false,parent=null}={}){
+export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBoundaryAnchors=false,looseyGooseyMode=null,relaxAdditionalProtections=false,roadLiberation=false,parent=null}={}){
  if(looseyGooseyMode!==null&&(!looseyGooseyModes.includes(looseyGooseyMode)||relaxAdditionalProtections!==true))return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
  const extra=looseyGooseyMode!==null;
  const enabled=k=>looseyGooseyMode===k||looseyGooseyMode==='combined';
  const fresh=isFreshBoundaryId(id);
+ if(roadLiberation&&(!fresh||!extra||looseyGooseyMode!=='combined'||!research))throw Error('Road Liberation requires fresh combined detached research.');
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
@@ -359,7 +371,30 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
       if(link)t.additionalLinks.push(link);
       improved=true;break;
      }
-     if(!improved)break;
+     // Only the final opt-in pass may try a coordinated pair.
+      if(!improved&&roadLiberation&&pass===1&&t.additionalRemoved.length<=14){
+       const found=searchRoadPair(ranked.map(([rid])=>rid),{
+        remaining:()=>24-t.screen.graphTrials,charge:()=>b.spend(),
+        tryPair:pair=>{
+         if(pair.some(rid=>!eligible.has(rid)))throw Error('Pair eligibility changed');
+         b.expand();t.screen.graphTrials++;t.screen.pairTrials=(t.screen.pairTrials??0)+1;
+         const attempt=roads.filter(r=>!pair.includes(r.id));
+         const next=buildP6BudgetedRoadGraph({nodes,roads:attempt},b);
+         return legal(next,current,oldTopo)?{attempt,next}:null;
+        }
+       });
+       if(found){
+        roads=found.result.attempt;g=found.result.next;
+        for(const rid of found.pair){
+         eligible.delete(rid);
+         if(originalRoads.has(rid)){t.removedInterior.push(rid);t.deferredRefs.push(...(refs.get(rid)??[]));}
+         else {if(!enabled('replacement'))throw Error('Unexpected pair connector removal');t.removedConnectors.push(rid);}
+         t.additionalRemoved.push(rid);t.extraRemoved.push(rid);
+        }
+        (t.coordinatedPairs??=[]).push(found.pair);improved=true;
+       }
+      }
+      if(!improved)break;
     }
     }
     if(t.reason==='prior-anchor-unavailable')continue;

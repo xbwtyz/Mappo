@@ -166,8 +166,9 @@ export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical
  const preparation=verificationReserve?createLareBudget({work:preparationWork,stateExpansions},{parent:trial,ceiling}):trial;
  return {trial,preparation,allocation:{requestedWork:ceiling.work,work,stateExpansions,preparationWork,verificationReserve}};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,roadLiberation=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
+ if(roadLiberation&&(!fresh||!schema11Screen||!structuralVerification||!physicalDemolitionBridge))throw Error('Road Liberation requires detached Schema 11 verification');
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
@@ -202,8 +203,8 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  const {project,context}=input,city=project.city,source=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');
- const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];
- const finish=(status,reason=null)=>{if(sha(project)!==source)throw Error('Source mutated');return riFreeze({id,source,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
+ const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];let roadCensus=null;
+ const finish=(status,reason=null)=>{if(sha(project)!==source)throw Error('Source mutated');return riFreeze({id,source,control,status,reason,authority:'none',delta:null,trials,...(roadLiberation?{roadCensus}:{}),stats:root.snapshot()});};
  try{
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
   let retention,outline,base,combined;
@@ -211,7 +212,8 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
    retention=await freshPrior(root,id,measurePerimeterRetention);
    outline=await freshPrior(root,id,measureBoundaryReclaim);
    base=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true});
-   combined=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true,looseyGooseyMode:'combined',relaxAdditionalProtections:true});
+   combined=await freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true,looseyGooseyMode:'combined',relaxAdditionalProtections:true,...(roadLiberation?{roadLiberation:true}:{})});
+   if(roadLiberation)roadCensus={stages:[retention,outline,base,combined].map(r=>({status:r.status,reason:r.reason??null})),strategies:combined.trials.map(t=>({strategy:t.strategy,reason:t.reason??null,verifiedGraph:t.verifiedGraph??false,conflicts:t.conflicts??null,components:t.components??null,issues:t.issues??null,graphTrials:t.screen?.graphTrials??0,pairTrials:t.screen?.pairTrials??0,pairs:t.coordinatedPairs??[],residual:t.residual??[],held:t.extraHeld??[]}))};
    for(const r of [retention,outline,base,combined]){
     if(r.source!==source||r.authority!=='none'||r.delta!==null)throw Error('Fresh road source mismatch');
     if(r.status!=='measured')return finish(r.status,r.reason);
@@ -234,7 +236,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
 
   let incumbent;
   if(fresh){
-   incumbent=await freshPrior(root,id,measureHistoricalEnvelope);
+   incumbent=await freshPrior(root,id,measureHistoricalEnvelope,roadLiberation?{roadLiberation:true}:{});
    if(incumbent.source!==source||incumbent.authority!=='none'||incumbent.delta!==null)throw Error('Fresh physical source mismatch');
    if(incumbent.status!=='measured')return finish(incumbent.status,incumbent.reason);
   }else{
