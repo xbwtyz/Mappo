@@ -9,7 +9,7 @@ import {verifyFullAtlas} from './verify-atlas.mjs';
 import {atlasViewBox,ATLAS_LAYERS} from './atlas-html.mjs';
 const out=resolve(process.argv[2]??''),shots=resolve(process.argv[3]??'');
 if(process.argv.length!==4)throw Error('Expected atlas and browser evidence directories.');
-const source=process.env.EXPECTED_SOURCE;verifyFullAtlas(out,source);
+const source=process.env.EXPECTED_SOURCE;verifyFullAtlas(out,source,process.env.ATLAS_CAMPAIGN||'groups');
 const m=JSON.parse(readFileSync(join(out,'manifest.json'),'utf8'));
 mkdirSync(shots,{recursive:false});
 const results=[];

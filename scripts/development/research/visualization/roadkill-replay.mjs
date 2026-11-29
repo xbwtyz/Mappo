@@ -9,11 +9,19 @@ const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const hash=x=>createHash('sha256').update(aresReplayJson(x),'utf8').digest('hex');
 const stats=g=>({valid:g.valid,conflicts:g.issues.filter(i=>['unnormalized-crossing','overlapping-roads'].includes(i.code)).length,issues:[...new Set(g.issues.map(i=>i.code))].sort(cmp)});
-const read=m=>JSON.parse(readFileSync(new URL('../../../../docs/research/evidence/p7-roadkill-groups-46209538230-'+m+'.json',import.meta.url),'utf8'));
-export function replayRoadkillComparison(id,{width=1000,height=800,includeLand=true}={}){
+export const ROADKILL_ATLAS_CAMPAIGNS=Object.freeze({
+ groups:Object.freeze({file:'groups-46209538230',source:'b3725cbebdb8c52d9373640788a264b40a0b3369',runId:46209538230,completenessJob:141180247200,total:488}),
+ clearance:Object.freeze({file:'clearance-46214093291',source:'b03d7137b96c788be8235ee5f78fb8fe50cda9da',runId:46214093291,completenessJob:141194449600,total:135})
+});
+export function readRoadkillAtlasEvidence(m,campaign='groups'){
+ if(!['radial','organic','planned','linear'].includes(m)||!Object.hasOwn(ROADKILL_ATLAS_CAMPAIGNS,campaign))throw Error('Unknown atlas campaign.');
+ const spec=ROADKILL_ATLAS_CAMPAIGNS[campaign],e=JSON.parse(readFileSync(new URL('../../../../docs/research/evidence/p7-roadkill-'+spec.file+'-'+m+'.json',import.meta.url),'utf8'));
+ if(e.version!==1||e.source!==spec.source||e.runId!==spec.runId||e.completenessJob!==spec.completenessJob)throw Error('Roadkill replay evidence identity mismatch.');
+ return e;
+}
+export function replayRoadkillComparison(id,{width=1000,height=800,includeLand=true,campaign='groups'}={}){
  if(typeof id!=='string'||!/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/.test(id))throw Error('Frozen Roadkill replay ID required.');
- const morphology=id.match(/p6-(radial|organic|planned|linear)-/)[1],e=read(morphology);
- if(e.version!==1||e.source!=='b3725cbebdb8c52d9373640788a264b40a0b3369'||e.runId!==46209538230||e.completenessJob!==141180247200)throw Error('Roadkill replay evidence identity mismatch.');
+ const morphology=id.match(/p6-(radial|organic|planned|linear)-/)[1],e=readRoadkillAtlasEvidence(morphology,campaign);
  const matches=e.rows.filter(r=>r.id===id);
  if(matches.length!==1)throw Error('Roadkill case is outside archived experiment.');
  const row=matches[0],lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id);
@@ -54,7 +62,7 @@ export function replayRoadkillComparison(id,{width=1000,height=800,includeLand=t
   return {key,title,stats:stats(graph),...renderResearchCitySvg(geometry,{title,issues:graph.issues,width,height,bounds,selectedRoadIds:[...selected].filter(id=>retained.has(id)),protectedRoadIds:protectedIds,removedRoads:ghosts,land:includeLand?city:null,landStatus:includeLand?(key==='original'?'original':'original-context-only'):null})};
  };
  const panels=[panel('original','Original city road graph',original,originalGraph),panel('requested','Exact requested road movement',requested,requestedGraph)];
- if(attempt)panels.push(panel('attempt','Best recorded removal attempt — '+(best.verifiedGraph?'graph only':'refused'),attempt,attemptGraph,removed));
+ if(attempt)panels.push(panel('attempt','Best recorded removal attempt — '+(best.verifiedGraph?'graph only':'refused')+(best.strategy?' · '+best.strategy:''),attempt,attemptGraph,removed));
  if(hash(project)!==before)throw Error('Replay mutated original project.');
- return {id,source:before,evidence:{source:e.source,runId:e.runId,baselineArchived:!!row.baseline},offset:{...offset},selectedRoadIds:[...selected].sort(cmp),removedRoadIds:removed.map(r=>r.id).sort(cmp),attemptStatus:best?.status??'no-recorded-attempt',attemptReason:best?.reason??null,authority:'none',panels};
+ return {id,source:before,evidence:{source:e.source,runId:e.runId,baselineArchived:!!row.baseline},offset:{...offset},selectedRoadIds:[...selected].sort(cmp),removedRoadIds:removed.map(r=>r.id).sort(cmp),attemptStatus:best?.status??'no-recorded-attempt',attemptReason:best?.reason??null,attemptStrategy:best?.strategy??null,authority:'none',panels};
 }
