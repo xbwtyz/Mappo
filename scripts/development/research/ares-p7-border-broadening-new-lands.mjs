@@ -11,6 +11,7 @@ import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {observeUrbanRenewal} from './ares-p7-border-broadening-urban-renewal.mjs';
 import {verifyUnifiedLand,assembleUnifiedLand} from './ares-p7-border-broadening-unification.mjs';
+import {measureFrontageContinuity} from './ares-p7-border-broadening-frontage-continuity.mjs';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
 const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
@@ -129,12 +130,13 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false}={}){
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
  if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ if(frontageContinuity===true&&unification!==true)throw Error('Frontage continuity requires the unified portfolio');
  const lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id),city=project.city,source=sha(project);
  if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');
  const root=createLareBudget(limits,{ceiling:limits}),trials=[];
@@ -206,7 +208,9 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      const growth=area(archive.outline)-area(city.survey.boundary);
      if(!closeArea(ancestry.newArea,growth)){t.reason='new-land-area-mismatch';continue;}
      t.status='arrangement-and-lineage-only';t.reason=null;t.newArea=growth;t.outline=archive.outline;
-     if(unification===true){
+     if(frontageContinuity===true){
+      t.frontageContinuity=measureFrontageContinuity(city,physical,extraction,ancestry,virtual,g,context.operation,b);
+     }else if(unification===true){
       t.unified=verifyUnifiedLand(city,city,physical,arr,extraction,ancestry,virtual,g,b);
       // Missing physical references cannot be solved by the same-frontage
       // P6 solver. Keep earlier local evidence rather than waste this arm.
