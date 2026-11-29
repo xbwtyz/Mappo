@@ -1,3 +1,3 @@
-// Explicit coordinated failure census rematch; preserve LL-4/5 and shared limits.
+// CD-3 exact-head qualification after fixture correction cancelled the original tournament.
 import {registerGrandSchema11} from '../scripts/development/research/ares-p7-grand-schema11-register.mjs';
 registerGrandSchema11('planned',4,{adaptiveFixed:true,coordinatedP5:true,sreDemolition:true,demolitionAdmission:true,p4Demolition:true,p4FaceAdmission:true,physicalDemolitionBridge:true,structuralTransport:true,structuralBlocks:true,structuralAssembly:true,structuralVerification:true,generatedRedistricting:true,repeatedAdaptationDemolition:true,treasuryRematch:true,retainedTerminalFrontage:true,treasuryReform:true,treasuryEfficiency:true,landLiberation:true,landAllocation:false,wholeLandReuse:true,coordinatedFailureCensus:true});
