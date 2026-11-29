@@ -19,6 +19,7 @@ import {verifyUnifiedLand,assembleUnifiedLand} from './ares-p7-border-broadening
 import {prepareDependentRetirement} from './ares-p7-dependent-retirement.mjs';
 import {prepareP7StructuralTransport} from './ares-p7-structural-transport.mjs';
 import {reconstructP7Blocks,reassignP7Land} from './ares-p7-structural-blocks.mjs';
+import {assembleP7StructuralCity} from './ares-p7-structural-assembly.mjs';
 import {measureFrontageContinuity} from './ares-p7-border-broadening-frontage-continuity.mjs';
 import {observeTerminalBuildingAdaptation} from './ares-p7-border-broadening-terminal-building-adaptation.mjs';
 import {observeTerminalParcelAdaptation} from './ares-p7-border-broadening-terminal-adaptation.mjs';
@@ -141,7 +142,7 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
@@ -149,6 +150,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
  if(physicalDemolitionBridge===true&&(!fresh||!schema11Screen||!dependentDemolition||!adaptationDemolition||!wholeLand||!combinedFrontage))throw Error('Physical demolition bridge requires cumulative fresh Schema 11 land recovery');
+ if(structuralAssembly===true&&structuralBlocks!==true)throw Error('Structural assembly requires block reconstruction');
  if(structuralBlocks===true&&structuralTransport!==true)throw Error('Structural blocks require structural transport');
  if(structuralTransport===true&&physicalDemolitionBridge!==true)throw Error('Structural transport requires verified fresh physical demolition');
  if(schema11Screen===true&&!fresh)throw Error('Schema 11 screen requires a fresh case');
@@ -280,12 +282,12 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       t.structuralTransport=prepareP7StructuralTransport(project,context.operation,physical,{physicalFingerprint:archive.fingerprint,outline:archive.outline,retiredRoads:archive.actualRemoved,retiredNodes:[...retired],reclassified:[...reclass]},b);
      }
      if(real&&structuralBlocks===true)t.structuralBlocks=reconstructP7Blocks(project,t.structuralTransport,extraction,ancestry,b);
-     let landSource=city;
+     let landSource=city;const acceptedRetirements=[];
      if(dependentDemolition===true){
       const retirement=prepareDependentRetirement(project,physical,real?archive.actualRemoved:[...removed],b,{approved:true});
       t.dependentRetirement=retirement.plan;
       if(!retirement.city){t.reason=retirement.plan.status;continue;}
-      landSource=retirement.city;
+      landSource=retirement.city;acceptedRetirements.push(retirement.plan);
      }
      if(terminalFrontage===true){
       const adapt=(sourceCity,target,collect=false)=>{
@@ -307,13 +309,16 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
          t.adaptationRetry.status=complete?.status==='complete-detached-land-witness'?'complete-detached-land-witness':'retry-refused';
          t.adaptationRetry.result={status:retry.combinedFrontage?.status??null,reason:retry.combinedFrontage?.reason??null,complete:complete??null};
          if(complete?.status==='complete-detached-land-witness'){
+          acceptedRetirements.push(reduction.plan);
           t.combinedFrontage=retry.combinedFrontage;t.terminalFrontage=retry.terminalFrontage;t.terminalAdaptation=retry.terminalAdaptation;
           if(terminalBuildingAdaptation===true)t.terminalBuildingAdaptation=retry.terminalBuildingAdaptation;
          }
         }else t.adaptationRetry.status=reduction.plan.status;
        }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.adaptationRetry.status='budget-refused';t.adaptationRetry.reason=e.resource;}
       }
-      if(real&&structuralBlocks===true){const complete=t.combinedFrontage?.completeCandidate;t.structuralLand=reassignP7Land(t.structuralBlocks,complete?.detachedLand,complete,b);}
+      if(real&&structuralBlocks===true){const complete=t.combinedFrontage?.completeCandidate;t.structuralLand=reassignP7Land(t.structuralBlocks,complete?.detachedLand,complete,b);
+       if(structuralAssembly===true)t.structuralAssembly=assembleP7StructuralCity(project,t.structuralTransport,t.structuralBlocks,t.structuralLand,acceptedRetirements,b);
+      }
      }else if(frontageContinuity===true){
       t.frontageContinuity=measureFrontageContinuity(city,physical,extraction,ancestry,virtual,g,context.operation,b);
      }else if(unification===true){
