@@ -166,8 +166,9 @@ export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical
  const preparation=verificationReserve?createLareBudget({work:preparationWork,stateExpansions},{parent:trial,ceiling}):trial;
  return {trial,preparation,allocation:{requestedWork:ceiling.work,work,stateExpansions,preparationWork,verificationReserve}};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,roadLiberation=false,royalReconstruction=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
+ if(regionalLandClearance&&!royalReconstruction)throw Error('Regional land clearance requires approved road reconstruction');
  if(royalReconstruction&&!roadLiberation)throw Error('Regional reconstruction requires Road Liberation');
  if(roadLiberation&&(!fresh||!schema11Screen||!structuralVerification||!physicalDemolitionBridge))throw Error('Road Liberation requires detached Schema 11 verification');
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
@@ -378,6 +379,23 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
          }
         }else t.adaptationRetry.status=reduction.plan.status;
        }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.adaptationRetry.status='budget-refused';t.adaptationRetry.reason=e.resource;}
+      }
+      // Keep qualified preservation/retry paths first. Only a failed land
+      // witness on independently verified physical demolition may clear a region.
+      if(regionalLandClearance&&real&&t.structuralBlocks?.status==='blocks-reconstructed'&&t.combinedFrontage?.completeCandidate?.status!=='complete-detached-land-witness'&&t.adaptationRetry?.status!=='budget-refused'&&b.snapshot().remainingWork&&b.snapshot().remainingExpansions){
+       const regional=prepareDependentRetirement({...project,city:landSource},physical,archive.actualRemoved,b,{approved:true,regionalClearance:true});
+       t.regionalClearance={status:regional.plan.status,blocks:regional.plan.regionalBlocks??[],groups:regional.plan.groups.length,held:regional.plan.held??[],result:null};
+       if(regional.plan.status==='retirement-verified-on-source'){
+        const retry={};adapt(regional.city,retry,true);
+        const complete=retry.combinedFrontage?.completeCandidate;
+        t.regionalClearance.result={status:complete?.status??null,reason:complete?.reason??retry.combinedFrontage?.reason??null};
+        if(complete?.status==='complete-detached-land-witness'){
+         acceptedRetirements.push(regional.plan);
+         t.combinedFrontage=retry.combinedFrontage;t.terminalFrontage=retry.terminalFrontage;t.terminalAdaptation=retry.terminalAdaptation;
+         if(terminalBuildingAdaptation===true)t.terminalBuildingAdaptation=retry.terminalBuildingAdaptation;
+         t.reason=null;
+        }
+       }
       }
       if(real&&structuralBlocks===true){const complete=t.combinedFrontage?.completeCandidate;t.structuralLand=reassignP7Land(t.structuralBlocks,complete?.detachedLand,complete,b,project);
        if(structuralAssembly===true)t.structuralAssembly=assembleP7StructuralCity(project,t.structuralTransport,t.structuralBlocks,t.structuralLand,acceptedRetirements,b);

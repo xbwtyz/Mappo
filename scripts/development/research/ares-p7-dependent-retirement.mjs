@@ -8,14 +8,27 @@ import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
 const collections=['properties','plots','buildings'];
 function index(rows,b){const m=new Map();for(const r of rows){b.spend();if(m.has(r.id))throw Error('Duplicate retirement inventory');m.set(r.id,r);}return m;}
+// Regional clearance is tied to original block edges actually removed by the
+// already verified physical graph. No arbitrary property or block IDs are inputs.
+export function regionalDemolitionBlocks(city,physical,removedRoadIds,b){
+ const surviving=new Set(physical.roads.map(r=>r.id)),removed=new Set(removedRoadIds),edges=new Set();
+ b.spend(Math.max(1,surviving.size+removed.size));
+ const edge=(a,z)=>JSON.stringify([a,z].sort(cmp));
+ for(const r of city.roads){b.spend();if(removed.has(r.id)&&!surviving.has(r.id)&&!classifyRoad(r).reasons.some(x=>x!=='boundary'))edges.add(edge(r.a,r.b));}
+ const region=new Set();
+ for(const block of city.blocks){b.spend(Math.max(1,block.vertices.length));if(block.vertices.some((id,i)=>edges.has(edge(id,block.vertices[(i+1)%block.vertices.length]))))region.add(block.id);}
+ return region;
+}
 // The source project must be the unmodified internally generated project.
 // The removal set comes from the already fingerprint-verified road arm.
-export function planDependentRetirement(project,physical,removedRoadIds,b,{approved=false,adaptationDemolition=false,adaptationFailures=[]}={}){
+export function planDependentRetirement(project,physical,removedRoadIds,b,{approved=false,adaptationDemolition=false,adaptationFailures=[],regionalClearance=false}={}){
  const empty={authority:'none',groups:[],blocked:[],missingOwners:0};
  if(!approved)return {...empty,status:'permission-refused'};
  const city=project.city,oldRoads=index(city.roads,b),roads=index(physical.roads,b),removed=new Set(removedRoadIds);
  const props=index(city.properties,b),plots=index(city.plots,b),buildings=index(city.buildings,b);
- const groups=new Map(),members=new Map(),blocked=new Map();let missingOwners=0;
+ const groups=new Map(),members=new Map(),blocked=new Map(),held=new Map(),optional=new Set();let missingOwners=0;
+ const region=regionalClearance?regionalDemolitionBlocks(city,physical,removedRoadIds,b):new Set();
+ const holdGroup=(id,reason,roadIds)=>{(optional.has(id)?held:blocked).set(id,{id,reason,roadIds});};
  const failureReasons=new Set(['property-face-or-frontage','property-road-clearance','incomplete-selected-access','incomplete-baseline-terminal-access','whole-inventory-route','terminal-route-outside-face']);
  const failed=new Map();
  if(adaptationDemolition===true)for(const row of adaptationFailures){b.spend();if(!props.has(row.id)||!failureReasons.has(row.reason))throw Error('Invalid adaptation retirement evidence');if(!failed.has(row.id))failed.set(row.id,[]);failed.get(row.id).push(row.reason);}
@@ -26,9 +39,11 @@ export function planDependentRetirement(project,physical,removedRoadIds,b,{appro
   if(own.some(q=>!q||q.propertyId!==p.id)||houses.some(q=>!q||q.propertyId!==p.id))throw Error('Invalid retirement ownership');
   const missing=[...new Set([p,...own,...houses].map(q=>q.frontageRoadId).filter(id=>!roads.has(id)))].sort(cmp);
   const failures=failed.get(p.id)??[];
-  if(!missing.length&&!failures.length)continue;
+  const regionalOnly=!missing.length&&!failures.length&&region.has(p.blockId);
+  if(!missing.length&&!failures.length&&!regionalOnly)continue;
+  if(regionalOnly)optional.add(p.id);
   if(missing.length)missingOwners++;
-  const hold=reason=>blocked.set(p.id,{id:p.id,reason,roadIds:missing});
+  const hold=reason=>holdGroup(p.id,reason,missing);
   // Only road IDs already removed by the verified original road strategy;
   // never treat a virtual seam, projected road, or unknown ID as a demolition.
   if(missing.some(id=>!removed.has(id)||!oldRoads.has(id)||classifyRoad(oldRoads.get(id)).reasons.some(x=>x!=='boundary'))){hold('unverified-road-retirement');continue;}
@@ -38,7 +53,7 @@ export function planDependentRetirement(project,physical,removedRoadIds,b,{appro
   if(!Number.isFinite(p.area)||p.area<=0){hold('invalid-property-area');continue;}
   if(new Set(p.plotIds).size!==own.length||new Set(p.buildingIds).size!==houses.length)throw Error('Duplicate retirement membership');
   const refs=[{collection:'properties',id:p.id},...own.map(q=>({collection:'plots',id:q.id})),...houses.map(q=>({collection:'buildings',id:q.id}))];
-  const group={propertyId:p.id,refs,roadIds:missing,...(failures.length?{adaptationFailures:[...new Set(failures)]}:{}),area:p.area,buildingArea:houses.reduce((n,q)=>n+q.area,0)};
+  const group={propertyId:p.id,refs,roadIds:missing,...(failures.length?{adaptationFailures:[...new Set(failures)]}:{}),...(regionalOnly?{regionalBlockId:p.blockId}:{}),area:p.area,buildingArea:houses.reduce((n,q)=>n+q.area,0)};
   groups.set(p.id,group);
   for(const r of refs){b.spend();if(members.has(r.id))throw Error('Overlapping retirement memberships');members.set(r.id,{...r,group:p.id});}
  }
@@ -51,7 +66,7 @@ export function planDependentRetirement(project,physical,removedRoadIds,b,{appro
    (owner.collection==='properties'&&((field==='plotIds'&&member.collection==='plots')||(field==='buildingIds'&&member.collection==='buildings')))||
    (['plots','buildings'].includes(owner.collection)&&field==='propertyId'&&member.collection==='properties')||
    (owner.collection==='buildings'&&field==='plotIds'&&member.collection==='plots'));
-  if(!internal)blocked.set(member.group,{id:member.group,reason:'external-or-opaque-reference',roadIds:groups.get(member.group).roadIds});
+  if(!internal)holdGroup(member.group,'external-or-opaque-reference',groups.get(member.group).roadIds);
  };
  const walk=(root,owner=null)=>{
   const stack=[{value:root,field:null}];
@@ -72,10 +87,10 @@ export function planDependentRetirement(project,physical,removedRoadIds,b,{appro
  // Catch unlisted members even if their owner field is malformed.
  for(const c of ['plots','buildings'])for(const q of city[c]){
   b.spend();const group=groups.get(q.propertyId);
-  if(group&&!members.has(q.id))blocked.set(group.propertyId,{id:group.propertyId,reason:'incomplete-group',roadIds:group.roadIds});
+  if(group&&!members.has(q.id))holdGroup(group.propertyId,'incomplete-group',group.roadIds);
  }
- const eligible=[...groups.values()].filter(g=>!blocked.has(g.propertyId)).sort((a,z)=>cmp(a.propertyId,z.propertyId));
- return {status:blocked.size?'protected-dependents-held':eligible.length?'retirement-planned':'nothing-to-retire',authority:'none',groups:eligible,blocked:[...blocked.values()].sort((a,z)=>cmp(a.id,z.id)),missingOwners,...(adaptationDemolition?{failedOwners:failed.size}:{})};
+ const eligible=[...groups.values()].filter(g=>!blocked.has(g.propertyId)&&!held.has(g.propertyId)).sort((a,z)=>cmp(a.propertyId,z.propertyId));
+ return {status:blocked.size?'protected-dependents-held':eligible.length?'retirement-planned':'nothing-to-retire',authority:'none',groups:eligible,blocked:[...blocked.values()].sort((a,z)=>cmp(a.id,z.id)),missingOwners,...(adaptationDemolition?{failedOwners:failed.size}:{}),...(regionalClearance?{regionalClearance:true,regionalBlocks:[...region].sort(cmp),held:[...held.values()].sort((a,z)=>cmp(a.id,z.id))}:{})};
 }
 export function prepareDependentRetirement(project,physical,removedRoadIds,b,options){
  const plan=planDependentRetirement(project,physical,removedRoadIds,b,options);

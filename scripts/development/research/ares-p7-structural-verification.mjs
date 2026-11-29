@@ -143,6 +143,17 @@ export function verifyP7StructuralCity(project,operation,transport,blocks,land,a
  for(const p of plans){
   b.spend();if(p.status==='nothing-to-retire')continue;
   if(p.status!=='retirement-verified-on-source'||p.blocked?.length)return refuse('unverified-retirement-plan');
+  // Independently derive each optional regional owner's original boundary
+  // adjacency from the final retired road ledger, rather than trusting its label.
+  if(p.regionalClearance===true){
+   const removedEdges=new Set(),edge=(a,z)=>JSON.stringify([a,z].sort(cmp));
+   for(const id of transport.retired.roads){b.spend();const road=before.get('roads').get(id);if(!road||after.get('roads').has(id)||classifyRoad(road).reasons.some(x=>x!=='boundary'))return refuse('regional-road-retirement-mismatch');removedEdges.add(edge(road.a,road.b));}
+   const region=new Set();
+   for(const block of before.get('blocks').values()){b.spend(Math.max(1,block.vertices.length));if(block.vertices.some((id,i)=>removedEdges.has(edge(id,block.vertices[(i+1)%block.vertices.length]))))region.add(block.id);}
+   if(!sameIds(p.regionalBlocks??[],[...region],b))return refuse('regional-block-census-mismatch');
+   for(const g of p.groups??[]){b.spend();const owner=before.get('properties').get(g.propertyId);if(!owner||!region.has(owner.blockId)||g.regionalBlockId!==owner.blockId)return refuse('regional-owner-outside-cleared-block');}
+   if(!sameIds((p.groups??[]).map(g=>g.propertyId),p.retired.filter(r=>r.collection==='properties').map(r=>r.id),b))return refuse('regional-owner-census-mismatch');
+  }
   for(const r of p.retired){b.spend();if(!landRetired.has(r.collection))return refuse('retirement-plan-scope');landRetired.get(r.collection).push(r.id);}
  }
  for(const [c,ids] of landRetired)if(!sameIds(ids,[...expectedRetirement.get(c)],b))return refuse('retirement-plan-mismatch');

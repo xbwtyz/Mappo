@@ -43,3 +43,39 @@ test('Source junction eligibility holds protected, custom and externally referen
  p.extensions={'N-0001':'opaque-key'};
  assert.equal(regionalRetirableJunctions(p,new Set(['N-0001']),new Set(),budget()).size,0);
 });
+
+import {planDependentRetirement,prepareDependentRetirement,regionalDemolitionBlocks} from '../scripts/development/research/ares-p7-dependent-retirement.mjs';
+import {materializeFreshBoundaryCase} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
+import {classifyRoad} from '../src/core/road-graph.js';
+test('RR-2 clears optional generated neighbors only along verified removed block edges',()=>{
+ const {project}=materializeFreshBoundaryCase('p7:fresh:p6-organic-01');
+ const before=JSON.stringify(project);
+ const limits={work:64000000,stateExpansions:262144};
+ const fresh=()=>createLareBudget(limits,{ceiling:limits});
+ let found;
+ for(const road of project.city.roads){
+  if(classifyRoad(road).protected)continue;
+  const physical={roads:project.city.roads.filter(r=>r.id!==road.id)};
+  const region=regionalDemolitionBlocks(project.city,physical,[road.id],fresh());
+  if(!region.size||!project.city.properties.some(p=>region.has(p.blockId)&&p.frontageRoadId!==road.id))continue;
+  const plan=planDependentRetirement(project,physical,[road.id],fresh(),{approved:true,regionalClearance:true});
+  const optional=plan.groups.find(g=>g.regionalBlockId);
+  if(plan.status==='retirement-planned'&&optional){found={road,physical,region,plan,optional};break;}
+ }
+ assert.ok(found,'positive generated regional clearance control required');
+ const {road,physical,region,plan,optional}=found;
+ assert.equal(planDependentRetirement(project,physical,[road.id],fresh(),{regionalClearance:true}).status,'permission-refused');
+ assert.equal(regionalDemolitionBlocks(project.city,{roads:project.city.roads},[road.id],fresh()).size,0);
+ assert.ok(plan.groups.filter(g=>g.regionalBlockId).every(g=>region.has(g.regionalBlockId)));
+ const reduced=prepareDependentRetirement(project,physical,[road.id],fresh(),{approved:true,regionalClearance:true});
+ assert.equal(reduced.plan.status,'retirement-verified-on-source');
+ for(const g of plan.groups)for(const r of g.refs)assert.ok(!reduced.city[r.collection].some(q=>q.id===r.id));
+ const custom=JSON.parse(before);custom.city.properties.find(p=>p.id===optional.propertyId).customName='Protected neighbor';
+ const held=planDependentRetirement(custom,physical,[road.id],fresh(),{approved:true,regionalClearance:true});
+ assert.ok(held.held.some(g=>g.id===optional.propertyId));
+ assert.ok(!held.groups.some(g=>g.propertyId===optional.propertyId));
+ const referenced={...project,customReference:optional.refs.at(-1).id};
+ const heldRef=planDependentRetirement(referenced,physical,[road.id],fresh(),{approved:true,regionalClearance:true});
+ assert.ok(heldRef.held.some(g=>g.id===optional.propertyId));
+ assert.equal(JSON.stringify(project),before);
+});
