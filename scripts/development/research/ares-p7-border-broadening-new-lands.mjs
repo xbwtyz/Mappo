@@ -1,0 +1,206 @@
+// Operation New Lands: detached virtual arrangement and block ancestry pilot.
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
+import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
+import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
+import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
+import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
+import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
+import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
+import {riFreeze} from '../../../src/core/road-impact-model.js';
+const limits={work:64000000,stateExpansions:262144};
+const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
+const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
+const cmp=(a,z)=>a<z?-1:a>z?1:0;
+const charge=(b,n)=>b.spend(Math.max(1,n));
+const shape=g=>({valid:g.valid,issues:g.issues.map(i=>({code:i.code,roadIds:i.roadIds,nodeIds:i.nodeIds})),nodes:g.nodesById.size,roads:g.roadsById.size,components:g.components.length});
+const edge=(a,z)=>a<z?a+'|'+z:z+'|'+a;
+const conflict=i=>['unnormalized-crossing','overlapping-roads'].includes(i.code);
+function oracle(city,b){
+ charge(b,city.nodes.length+city.roads.length);const it=iterateRoadGraph(city);let charged=0;
+ try{for(;;){const s=it.next();if(s.done){if(s.value.work>charged)b.spend(s.value.work-charged);return s.value;}
+ if(s.value.stage==='road-graph-intersections'){b.spend(64);charged+=64;}else b.spend();}}finally{it.return();}
+}
+function onRing(p,ring,b){charge(b,ring.length);return ring.some((a,i)=>distanceToSegment(p,a,ring[(i+1)%ring.length])<1e-6);}
+function segmentOnRing(a,z,ring,b){
+ if(!onRing(a,ring,b)||!onRing(z,ring,b))return false;
+ const cuts=[0,1];
+ for(let i=0;i<ring.length;i++){b.spend();cuts.push(...segmentCuts(a,z,ring[i],ring[(i+1)%ring.length]));}
+ charge(b,cuts.length*Math.ceil(Math.log2(cuts.length+1))*8);cuts.sort((x,y)=>x-y);
+ for(let i=1;i<cuts.length;i++)if(!onRing(lerpPoint(a,z,(cuts[i-1]+cuts[i])/2),ring,b))return false;
+ return true;
+}
+
+
+const topology=i=>['orphan-junction','dangling-junction','disconnected-graph','protected-terminal-corridor'].includes(i.code);
+const penalty=g=>Math.max(0,g.components.length-1)*4+g.issues.filter(topology).length;
+const keys=g=>new Set(g.issues.filter(conflict).map(i=>i.code+':'+[...i.roadIds].sort(cmp).join('|')));
+function read(m,kind,identity){
+ const e=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-boundary-'+kind+'-'+identity.run+'-'+m+'.json',import.meta.url),'utf8'));
+ if(e.version!==1||e.source!==identity.source||e.runId!==identity.run||e.completenessJob!==identity.job)throw Error('Connector archive identity mismatch.');
+ return e;
+}
+function intersects(p,q,index,b){
+ b.spend(8);const a=index.get(p.a),z=index.get(p.b),c=index.get(q.a),d=index.get(q.b);
+ const shared=[p.a,p.b].filter(id=>id===q.a||id===q.b);
+ if(shared.length===2)return true;
+ if(Math.max(a.x,z.x)+1e-6<Math.min(c.x,d.x)||Math.max(c.x,d.x)+1e-6<Math.min(a.x,z.x)||Math.max(a.y,z.y)+1e-6<Math.min(c.y,d.y)||Math.max(c.y,d.y)+1e-6<Math.min(a.y,z.y))return false;
+ const ab=segmentCuts(a,z,c,d),ba=segmentCuts(c,d,a,z);
+ return !!(ab.length||ba.length)&&(!shared.length||[...ab,...ba].some(t=>t>1e-9&&t<1-1e-9));
+}
+import {envelope} from './ares-p7-boundary-expansion.mjs';
+import {projectPhysicalGraph} from './ares-p7-border-broadening.mjs';
+import {chooseRingConnections} from './ares-p7-border-broadening-topology.mjs';
+import {strokeFits,strokeSupport} from './ares-p7-border-broadening-clearance.mjs';
+import {buildingExteriorRingsS10} from '../../../src/core/building-geometry-adapter-s10.js';
+import {STREET_WIDTHS,STREET_EDGE_WIDTH} from '../../../src/core/placement.js';
+import {polygonSignedArea} from '../../../src/core/geometry.js';
+const area=p=>Math.abs(polygonSignedArea(p));
+import {extractP6BudgetedDryFaces} from './ares-p6-budgeted-dry-faces.mjs';
+import {roadFaceOverlapArea} from '../../../src/core/road-face-geometry.js';
+import {boundsOf} from '../../../src/core/geometry.js';
+
+const closeArea=(a,z)=>Math.abs(a-z)<=Math.max(0.02,Math.max(Math.abs(a),Math.abs(z))*1e-8);
+const newId=(prefix,i)=>'BB-VIRTUAL-'+prefix+'-'+i;
+function rayHit(p,ring,axis,sign,b){
+ const other=axis==='x'?'y':'x';let best=null;
+ for(let i=0;i<ring.length;i++){
+  b.spend();const a=ring[i],z=ring[(i+1)%ring.length],d=z[other]-a[other];
+  if(Math.abs(d)<1e-10)continue;
+  const t=(p[other]-a[other])/d;
+  if(t< -1e-9||t>1+1e-9)continue;
+  const v=t<1e-9?{...a}:t>1-1e-9?{...z}:lerpPoint(a,z,t);
+  const distance=sign*(v[axis]-p[axis]);if(distance<=1e-6)continue;
+  if(!best||distance<best.distance)best={i,t:Math.max(0,Math.min(1,t)),p:v,distance};
+ }
+ return best;
+}
+// The padded convex domain is outside all physical strokes. Two opposite
+// non-traversable partition seams can open the annulus into simple polygons.
+// Reject an unsuccessful arrangement; never repair the physical network here.
+export function virtualArrangement(physical,ring,axis,b){
+ if(!['x','y'].includes(axis))throw Error('Unsupported partition axis');
+ b.spend(Math.max(1,physical.nodes.length+physical.roads.length+ring.length));
+ let low=null,high=null;
+ for(const n of physical.nodes){
+  b.spend();
+  if(!low||n[axis]<low[axis]||n[axis]===low[axis]&&cmp(n.id,low.id)<0)low=n;
+  if(!high||n[axis]>high[axis]||n[axis]===high[axis]&&cmp(n.id,high.id)<0)high=n;
+ }
+ if(!low||!high||low.id===high.id)return {reason:'no-distinct-extremes'};
+ const hits=[rayHit(low,ring,axis,-1,b),rayHit(high,ring,axis,1,b)];
+ if(hits.some(x=>!x))return {reason:'no-envelope-intersection'};
+ const vertices=ring.map((p,i)=>({...p,id:newId('N',i)})),insertions=new Map(),links=[];
+ for(let i=0;i<2;i++){
+  const hit=hits[i],node=i?high:low;let target;
+  if(hit.t<=1e-9)target=vertices[hit.i];
+  else if(hit.t>=1-1e-9)target=vertices[(hit.i+1)%vertices.length];
+  else{target={...hit.p,id:newId('H',i)};if(!insertions.has(hit.i))insertions.set(hit.i,[]);insertions.get(hit.i).push({t:hit.t,node:target});}
+  links.push({id:newId('S',i),a:node.id,b:target.id,kind:'lane'});
+ }
+ if(links[0].b===links[1].b)return {reason:'same-envelope-attachment'};
+ const expanded=[];for(let i=0;i<vertices.length;i++){b.spend();expanded.push(vertices[i],...(insertions.get(i)??[]).sort((a,z)=>a.t-z.t).map(x=>x.node));}
+ const closure=expanded.map((a,i)=>({id:newId('R',i),a:a.id,b:expanded[(i+1)%expanded.length].id,kind:'lane',boundary:true}));
+ const ids=new Set([...physical.nodes,...expanded].map(n=>n.id)),roadIds=new Set([...physical.roads,...closure,...links].map(r=>r.id));
+ if(ids.size!==physical.nodes.length+expanded.length||roadIds.size!==physical.roads.length+closure.length+links.length)throw Error('Virtual identity collision');
+ return {nodes:[...physical.nodes,...expanded],roads:[...physical.roads,...closure,...links],virtualIds:[...closure,...links].map(r=>r.id),seams:links,ring:expanded.map(({x,y})=>({x,y}))};
+}
+function overlapBounds(a,z){return a.minX<=z.maxX&&z.minX<=a.maxX&&a.minY<=z.maxY&&z.minY<=a.maxY;}
+export function measureBlockAncestry(city,faces,b){
+ const nodes=new Map(city.nodes.map(n=>[n.id,n]));
+ const old=city.blocks.map(r=>{b.spend(Math.max(1,r.vertices.length));const polygon=r.vertices.map(id=>nodes.get(id));return {id:r.id,polygon,area:area(polygon),bounds:boundsOf(polygon),usage:r.usage,districtId:r.districtId??null};});
+ const totals=new Map(old.map(r=>[r.id,0])),out=[];
+ for(const f of faces.filter(f=>f.kind==='block')){
+  b.spend(Math.max(1,f.polygon.length));const bounds=boundsOf(f.polygon),predecessors=[];let covered=0;
+  for(const r of old){
+   b.spend();if(!overlapBounds(bounds,r.bounds))continue;
+   const overlap=roadFaceOverlapArea(r.polygon,f.polygon,n=>b.spend(n??1));
+   if(overlap<=1e-6)continue;
+   covered+=overlap;totals.set(r.id,totals.get(r.id)+overlap);predecessors.push({id:r.id,overlap,usage:r.usage,districtId:r.districtId});
+  }
+  if(covered>f.area+Math.max(0.02,f.area*1e-8))return {valid:false,reason:'overlapping-ancestry'};
+  out.push({key:f.key,area:f.area,predecessors,newArea:Math.max(0,f.area-covered)});
+ }
+ const missing=old.filter(r=>!closeArea(totals.get(r.id),r.area)).map(r=>({id:r.id,area:r.area,covered:totals.get(r.id)}));
+ const counts=new Map();for(const f of out)for(const r of f.predecessors){b.spend();counts.set(r.id,(counts.get(r.id)??0)+1);}
+ for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
+ return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
+}
+export async function measureNewLands(id,{research=false}={}){
+ const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
+ if(!m)throw Error('Frozen boundary recipe required.');
+ const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
+ if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
+ if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ const lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id),city=project.city,source=sha(project);
+ if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');
+ const root=createLareBudget(limits,{ceiling:limits}),trials=[];
+ const finish=(status,reason=null)=>{if(sha(project)!==source)throw Error('Source mutated');return riFreeze({id,source,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
+ try{
+  if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
+  const readRow=(kind,identity)=>{const r=read(m,kind,identity).rows.find(x=>x.id===id);if(!r||r.source!==source)throw Error('Archived row source mismatch');return r;};
+  const retention=readRow('retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717});
+  const outline=readRow('reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663});
+  const base=readRow('anchor-relax',{source:'e1d2c6867ab59594177cff705da6c3aabc85b88d',run:46222381063,job:141220112185});
+  const final=readRow('loosey-goosey',{source:'2dc4523f800f36fd28a50da2b025444c594de7af',run:46223135323,job:141222505004});
+  if([retention,outline,base].some(r=>r.authority!=='none'||r.delta!==null||r.status!=='measured'))throw Error('Historical authority mismatch');
+  const combined=final.results.find(r=>r.mode==='combined');if(combined?.status!=='measured')throw Error('Combined archive missing');
+  const selected=new Set(context.operation.editedRefs.map(r=>r.id)),moved=new Set(),original=new Map(city.roads.map(r=>[r.id,r]));
+  root.spend(city.roads.length+city.nodes.length);
+  for(const r of city.roads){root.spend();if(selected.has(r.id)){moved.add(r.a);moved.add(r.b);}}
+  const off=context.operation.geometry.offset,translated=city.nodes.map(n=>moved.has(n.id)?{...n,x:off.x===0?n.x:n.x+off.x,y:off.y===0?n.y:n.y+off.y}:n);
+  const frontage=new Set();for(const k of ['plots','properties','buildings'])for(const r of city[k]??[]){root.spend();if(r.frontageRoadId)frontage.add(r.frontageRoadId);}
+  const footprints=city.buildings.flatMap(buildingExteriorRingsS10);
+
+  const ev=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-historical-envelope-46227844590-'+m+'.json',import.meta.url),'utf8'));
+  if(ev.version!==1||ev.source!=='b1dad3252885daddc373a91ff88b484c2cf42756'||ev.runId!==46227844590||ev.completenessJob!==141237142211)throw Error('BB05B archive identity mismatch');
+  const incumbent=ev.rows.find(r=>r.id===id);
+  if(!incumbent||incumbent.source!==source||incumbent.status!=='measured'||incumbent.authority!=='none'||incumbent.delta!==null)throw Error('BB05B case mismatch');
+  const positive=combined.trials.filter(t=>t.verifiedGraph);
+  if(positive.length!==incumbent.trials.length)throw Error('Historical trial count mismatch');
+  for(const saved of positive){
+   const archive=incumbent.trials.find(t=>t.strategy===saved.strategy)?.projections.find(q=>q.mode==='retain-all'&&q.status==='graph-and-envelope-only');
+   if(!archive)throw Error('Missing verified retain-all candidate');
+   const prior=retention.trials.find(x=>x.strategy===saved.strategy),proposal=outline.proposals.find(x=>x.strategy===saved.strategy),anchor=base.trials.find(x=>x.strategy===saved.strategy);
+   const removed=new Set([...prior.removed,...saved.removedInterior]),reclass=new Set(prior.reclassified),retired=new Set(prior.retired),offRing=new Set(proposal.perimeterRoadsOffNewOutline);
+   const nodes=[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes];
+   const roads=[...city.roads.filter(r=>!offRing.has(r.id)&&!removed.has(r.id)),...prior.addedRoads,...[...reclass].sort(cmp).filter(id=>!removed.has(id)).map(id=>{const {boundary,...r}=original.get(id);return r;}),...[...anchor.links,...anchor.repairLinks,...saved.additionalLinks].filter(r=>!saved.removedConnectors.includes(r.id))];
+   if(sha({nodes,roads})!==saved.fingerprint)throw Error('Historical fingerprint mismatch');
+   const physical=projectPhysicalGraph(nodes,roads.map(r=>{if(classifyRoad(r).reasons.join('|')!=='boundary'||selected.has(r.id))return r;const {boundary,...rest}=r;return rest;}),root);
+   if(sha(physical)!==archive.fingerprint)throw Error('Physical fingerprint mismatch');
+   const g=oracle(physical,root);if(!g.valid||g.components.length!==1)throw Error('Physical graph invalid');
+   const ids=new Set(physical.roads.map(r=>r.id));
+   for(const axis of ['x','y']){
+    const b=createLareBudget({work:4000000,stateExpansions:16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+    const t={strategy:saved.strategy,axis,status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds};trials.push(t);
+    try{
+     b.expand();const arr=virtualArrangement(physical,archive.outline,axis,b);
+     if(arr.reason){t.reason=arr.reason;continue;}
+     const vg=buildP6BudgetedRoadGraph({nodes:arr.nodes,roads:arr.roads},b),independent=oracle({nodes:arr.nodes,roads:arr.roads},b);
+     if(!equal(shape(vg),shape(independent)))throw Error('Arrangement verifier mismatch');
+     t.virtualEdges=arr.virtualIds.length;t.seams=arr.seams;t.arrangementFingerprint=sha({nodes:arr.nodes,roads:arr.roads});
+     if(!vg.valid){t.reason='arrangement-graph-invalid';t.issues=vg.issues.map(i=>i.code);continue;}
+     const extraction=extractP6BudgetedDryFaces(vg,{...city,survey:{...city.survey,boundary:archive.outline}},b);
+     t.coverage=extraction.coverage;t.faceCount=extraction.faces.length;
+     if(!extraction.valid){t.reason='face-extraction-refused';t.issues=extraction.issues.map(i=>i.code);continue;}
+     const virtual=new Set(arr.virtualIds),oldNodes=new Map(city.nodes.map(n=>[n.id,n]));
+     if(arr.virtualIds.some(id=>ids.has(id))||physical.roads.some(r=>virtual.has(r.id)))throw Error('Virtual physical identity overlap');
+     const plaza=extraction.faces.find(f=>f.kind==='plaza'),oldPlaza=city.plaza.vertices.map(id=>oldNodes.get(id));
+     if(!plaza||!closeArea(plaza.area,area(oldPlaza))||!closeArea(roadFaceOverlapArea(oldPlaza,plaza.polygon,n=>b.spend(n??1)),area(oldPlaza))){t.reason='plaza-change-held';continue;}
+     t.faces=extraction.faces.filter(f=>f.kind==='block').map(f=>({key:f.key,area:f.area,physicalRoadIds:f.roadIds.filter(id=>ids.has(id)),virtualEdgeIds:f.roadIds.filter(id=>virtual.has(id))}));
+     if(t.faces.some(f=>f.physicalRoadIds.some(id=>virtual.has(id))))throw Error('Virtual frontage leak');
+     t.noPhysicalFrontage=t.faces.filter(f=>!f.physicalRoadIds.length).length;
+     const ancestry=measureBlockAncestry(city,extraction.faces,b);
+     t.lineage=ancestry;
+     if(!ancestry.valid){t.reason=ancestry.reason;continue;}
+     const growth=area(archive.outline)-area(city.survey.boundary);
+     if(!closeArea(ancestry.newArea,growth)){t.reason='new-land-area-mismatch';continue;}
+     t.status='arrangement-and-lineage-only';t.reason=null;t.newArea=growth;t.outline=archive.outline;
+    }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.reason='budget-exhausted:'+e.resource;}
+    finally{t.stats=b.snapshot();}
+   }
+  }
+  return finish('measured');
+ }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
+}
