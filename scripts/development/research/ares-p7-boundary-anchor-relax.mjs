@@ -49,7 +49,11 @@ function intersects(p,q,index,b){
  const ab=segmentCuts(a,z,c,d),ba=segmentCuts(c,d,a,z);
  return !!(ab.length||ba.length)&&(!shared.length||[...ab,...ba].some(t=>t>1e-9&&t<1-1e-9));
 }
-export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBoundaryAnchors=false}={}){
+export const looseyGooseyModes=Object.freeze(['major','plaza','terminal','replacement','combined']);
+export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBoundaryAnchors=false,looseyGooseyMode=null,relaxAdditionalProtections=false}={}){
+ if(looseyGooseyMode!==null&&(!looseyGooseyModes.includes(looseyGooseyMode)||relaxAdditionalProtections!==true))return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ const extra=looseyGooseyMode!==null;
+ const enabled=k=>looseyGooseyMode===k||looseyGooseyMode==='combined';
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
@@ -60,6 +64,8 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
  const root=createLareBudget(limits,{ceiling:limits}),trials=[];
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Connector source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
  try{
+  const baseline=extra?read(m,'anchor-relax',{source:'e1d2c6867ab59594177cff705da6c3aabc85b88d',run:46222381063,job:141220112185}).rows.find(r=>r.id===id):null;
+  if(extra&&(!baseline||baseline.source!==before||baseline.authority!=='none'||baseline.delta!==null||baseline.status!=='measured'))throw Error('BC03I baseline mismatch.');
   const old=read(m,'retention',{source:'c9eb95364a2bce35d2212e91b509ab6f1ed67530',run:46219162203,job:141210172717}).rows.find(r=>r.id===id);
   const outlineEvidence=read(m,'reclaim',{source:'bc14912f739c35578f9a3cab20b4b57586e2f7c1',run:46218274902,job:141207582663}).rows.find(r=>r.id===id);
   const reconnect=read(m,'reconnect',{source:'8e14a4bfdb7cb803c2af551a38a60a2f4a9ce90f',run:46220382852,job:141213835694}).rows.find(r=>r.id===id);
@@ -227,7 +233,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     // junction. Do not remove any actual protected road, original major
     // road, terminal corridor, selected road or road with opaque data.
     // All junction coordinates and the new perimeter cycle stay fixed.
-    const fixedAnchors=new Set([...anchorDetails].filter(([id,reasons])=>[...reasons].some(x=>x!=='boundary')).map(([id])=>id));
+    let fixedAnchors=new Set([...anchorDetails].filter(([id,reasons])=>[...reasons].some(x=>x!=='boundary')).map(([id])=>id));
     const newEligible=new Set();
     for(const rid of [...new Set(t.census.flatMap(i=>i.roads.filter(r=>r.category==='boundary-anchor-only').map(r=>r.id)))].sort(cmp)){
      b.spend();const r=originalRoads.get(rid);let reason=null;
@@ -241,6 +247,33 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     }
     const topologyKeys=g=>new Set(g.issues.filter(i=>!conflict(i)).map(i=>i.code+':'+i.nodeIds.join('|')+':'+i.roadIds.join('|')));
     const legal=(next,current,oldTopo)=>{const k=keys(next);return next.components.length===1&&![...topologyKeys(next)].some(x=>!oldTopo.has(x))&&k.size<current.size&&[...k].every(x=>current.has(x));};
+    // BC03I first, unchanged. BC03J shares its existing limits and
+    // extends only an exactly replayed, still-invalid incumbent.
+    if(extra){t.mode=looseyGooseyMode;t.extraEligible=[];t.extraHeld=[];t.extraRemoved=[];t.removedConnectors=[];}
+    for(let pass=0;pass<(extra?2:1);pass++){
+     if(pass===1){
+      const archived=baseline.trials.find(x=>x.strategy===t.strategy);
+      if(!archived||g.issues.filter(conflict).length!==archived.conflicts||g.components.length!==archived.components||!equal(t.additionalRemoved,archived.additionalRemoved)||!equal(t.additionalLinks,archived.additionalLinks)||!equal([...new Set(g.issues.map(i=>i.code))].sort(cmp),archived.issues))throw Error('BC03I exact incumbent replay mismatch.');
+      t.baselineConflicts=archived.conflicts;t.baselineVerified=archived.verifiedGraph;
+      if(archived.verifiedGraph){if(!g.valid||sha({nodes,roads})!==archived.fingerprint)throw Error('BC03I positive lost.');break;}
+      const allowedAnchor=reason=>reason==='boundary'||reason==='plaza'&&enabled('plaza')||reason==='terminal'&&enabled('terminal');
+      fixedAnchors=new Set([...anchorDetails].filter(([id,reasons])=>[...reasons].some(x=>!allowedAnchor(x))).map(([id])=>id));
+      const generatedLinks=new Set([...t.links,...t.repairLinks,...t.additionalLinks].map(r=>r.id));
+      for(const rid of [...new Set(g.issues.filter(conflict).flatMap(i=>i.roadIds))].sort(cmp)){
+       b.spend();if(eligible.has(rid))continue;
+       const candidate=roads.find(r=>r.id===rid),original=originalRoads.get(rid);let reason=null;
+       if(!candidate||selected.has(rid)||classifyRoad(candidate).protected||original&&classifyRoad(original).protected)reason='hard-protected';
+       else if(!original&&(!enabled('replacement')||!generatedLinks.has(rid)))reason='replacement-held';
+       else if(candidate.kind==='primary'&&!enabled('major'))reason='major-held';
+       else if(terminal.has(rid)&&!enabled('terminal'))reason='terminal-held';
+       else if(fixedAnchors.has(candidate.a)||fixedAnchors.has(candidate.b))reason='anchor-held';
+       else if(Object.keys(candidate).some(k=>!knownFields.has(k))||[candidate.a,candidate.b].some(id=>Object.keys(index.get(id)).some(k=>!['id','x','y'].includes(k))))reason='opaque-record';
+       else if((refs.get(rid)??[]).some(x=>!x.known))reason='unclassified-reference';
+       else if(original&&blockEdges.get(edge(original.a,original.b))!==2)reason='block-edge-ambiguity';
+       if(reason)t.extraHeld.push({id:rid,reason});
+       else{eligible.add(rid);newEligible.add(rid);why.delete(rid);t.extraEligible.push(rid);}
+      }
+     }
     while(g.issues.some(conflict)&&t.screen.graphTrials<24&&t.additionalRemoved.length<16){
      const counts=new Map();
      for(const i of g.issues.filter(conflict))for(const rid of i.roadIds){b.spend();if(eligible.has(rid))counts.set(rid,(counts.get(rid)??0)+1);}
@@ -249,7 +282,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
      for(const [rid] of ranked){
       if(t.screen.graphTrials>=24)break;
       b.expand();t.screen.graphTrials++;
-      const original=originalRoads.get(rid),attempt=roads.filter(r=>r.id!==rid);
+      const original=originalRoads.get(rid)??roads.find(r=>r.id===rid),attempt=roads.filter(r=>r.id!==rid);
       let next=buildP6BudgetedRoadGraph({nodes,roads:attempt},b),acceptedRoads=attempt,link=null;
       if(!legal(next,current,oldTopo)){
        t.screen.topologyHeld++;
@@ -281,11 +314,16 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
        }
        if(!link)continue;
       }
-      roads=acceptedRoads;g=next;eligible.delete(rid);t.removedInterior.push(rid);t.additionalRemoved.push(rid);t.deferredRefs.push(...(refs.get(rid)??[]));
+      roads=acceptedRoads;g=next;eligible.delete(rid);
+      if(originalRoads.has(rid)){t.removedInterior.push(rid);t.deferredRefs.push(...(refs.get(rid)??[]));}
+      else {if(!extra||pass!==1||!enabled('replacement'))throw Error('Unexpected connector removal.');t.removedConnectors.push(rid);}
+      t.additionalRemoved.push(rid);
+      if(pass===1)t.extraRemoved.push(rid);
       if(link)t.additionalLinks.push(link);
       improved=true;break;
      }
      if(!improved)break;
+    }
     }
     t.residual=g.issues.filter(conflict).map(i=>({code:i.code,roads:i.roadIds.map(id=>({id,reason:why.get(id)??(eligible.has(id)?'eligible-survivor':'held')}))}));
     const priorRoads=new Map([...city.roads.filter(r=>!off.has(r.id)),...prior.addedRoads].map(r=>[r.id,r]));
@@ -297,7 +335,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     t.perimeterConflicts=g.issues.filter(i=>conflict(i)&&i.roadIds.some(id=>boundaryIds.has(id))).length;
     if(t.conflicts>repaired.conflicts||t.perimeterConflicts!==0||t.components!==1)throw Error('Connector regression.');
     if(!g.valid){t.reason='graph-invalid';continue;}
-    const independent={nodes:[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes],roads:[...city.roads.filter(r=>!removed.has(r.id)&&!t.removedInterior.includes(r.id)).map(r=>{if(!reclass.has(r.id))return r;const {boundary,...rest}=r;return rest;}),...prior.addedRoads,...t.links,...t.repairLinks,...t.additionalLinks]};
+    const independent={nodes:[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes],roads:[...city.roads.filter(r=>!removed.has(r.id)&&!t.removedInterior.includes(r.id)).map(r=>{if(!reclass.has(r.id))return r;const {boundary,...rest}=r;return rest;}),...prior.addedRoads,...[...t.links,...t.repairLinks,...t.additionalLinks].filter(r=>!t.removedConnectors?.includes(r.id))]};
     const order=new Map(roads.map((r,i)=>[r.id,i]));charge(b,roads.length*Math.ceil(Math.log2(roads.length+1))*8);independent.roads.sort((a,z)=>order.get(a.id)-order.get(z.id));
     if(!equal(independent,{nodes,roads}))throw Error('Connector reconstruction mismatch.');
     const verify=oracle(independent,b);
