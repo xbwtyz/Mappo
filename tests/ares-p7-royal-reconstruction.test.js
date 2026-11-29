@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {buildP6BudgetedRoadGraph} from '../scripts/development/research/ares-p6-budgeted-graph.mjs';
-import {reconstructConflictRegion} from '../scripts/development/research/ares-p7-boundary-anchor-relax.mjs';
+import {reconstructConflictRegion,regionalRetirableJunctions} from '../scripts/development/research/ares-p7-boundary-anchor-relax.mjs';
 const budget=()=>createLareBudget({work:4000000,stateExpansions:16384});
 const fixture=()=>{
  const nodes=[{id:'a',x:0,y:0},{id:'b',x:100,y:0},{id:'c',x:100,y:100},{id:'d',x:0,y:100}];
@@ -23,4 +23,22 @@ test('Regional clearance refuses when neither road is eligible',()=>{
 test('Regional clearance keeps the selected conflicting road when only its obstruction is eligible',()=>{
  const f=fixture();f.eligible=new Set(['bd']);const r=reconstructConflictRegion(f,budget());
  assert.equal(r.status,'reconstructed-graph-only');assert.deepEqual(r.removed,['bd']);assert.ok(r.roads.some(q=>q.id==='ac'));
+});
+
+test('Cleared ordinary orphan junction may be retired without forcing a replacement street',()=>{
+ const f=fixture(),e={id:'e',x:25,y:75};
+ f.nodes.push(e);f.roads=f.roads.filter(r=>r.id!=='bd').concat({id:'be',a:'b',b:'e',kind:'secondary'});
+ f.graph=buildP6BudgetedRoadGraph({nodes:f.nodes,roads:f.roads},budget());
+ f.eligible=new Set(['be']);f.retirableNodes=new Set(['e']);f.originalIds=f.roads.map(r=>r.id);
+ const before=JSON.stringify(f.nodes),r=reconstructConflictRegion(f,budget());
+ assert.equal(r.status,'reconstructed-graph-only',r.reason);
+ assert.deepEqual(r.retiredNodes,['e']);assert.deepEqual(r.removed,['be']);assert.equal(r.graph.valid,true);
+ assert.ok(!r.nodes.some(n=>n.id==='e'));assert.equal(JSON.stringify(f.nodes),before);
+});
+test('Source junction eligibility holds protected, custom and externally referenced identities',()=>{
+ const p={city:{nodes:[{id:'a',x:0,y:0},{id:'b',x:1,y:0},{id:'c',x:2,y:0,name:'custom'},{id:'d',x:3,y:0}],roads:[{id:'r',a:'a',b:'b'}],blocks:[{id:'block',vertices:['a','b','c']}],properties:[{id:'p',customRef:'d'}]}};
+ const allowed=regionalRetirableJunctions(p,new Set(['a','b','c','d']),new Set(['b']),budget());
+ assert.deepEqual([...allowed],['a']);
+ p.extensions={a:'opaque-key'};
+ assert.equal(regionalRetirableJunctions(p,new Set(['a']),new Set(),budget()).size,0);
 });

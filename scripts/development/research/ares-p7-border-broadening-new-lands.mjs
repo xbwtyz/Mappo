@@ -257,7 +257,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
     trials.push({strategy:saved.strategy,status:'refused',reason:'physical-envelope-unavailable',projectionRefusals:(projections??[]).map(q=>({mode:q.mode,reason:q.reason}))});continue;
    }
    const prior=retention.trials.find(x=>x.strategy===saved.strategy),proposal=outline.proposals.find(x=>x.strategy===saved.strategy),anchor=base.trials.find(x=>x.strategy===saved.strategy);
-   const removed=new Set([...prior.removed,...saved.removedInterior]),reclass=new Set(prior.reclassified),retired=new Set(prior.retired),offRing=new Set(proposal.perimeterRoadsOffNewOutline);
+   const removed=new Set([...prior.removed,...saved.removedInterior]),reclass=new Set(prior.reclassified),retired=new Set([...prior.retired,...(saved.regionalRetiredNodes??[])]),offRing=new Set(proposal.perimeterRoadsOffNewOutline);
    const nodes=[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes];
    const roads=[...city.roads.filter(r=>!offRing.has(r.id)&&!removed.has(r.id)),...prior.addedRoads,...[...reclass].sort(cmp).filter(id=>!removed.has(id)).map(id=>{const {boundary,...r}=original.get(id);return r;}),...[...anchor.links,...anchor.repairLinks,...saved.additionalLinks].filter(r=>!saved.removedConnectors.includes(r.id))];
    if(sha({nodes,roads})!==saved.fingerprint)throw Error('Historical fingerprint mismatch');

@@ -69,7 +69,32 @@ export function searchRoadPair(ranked,{remaining,charge,tryPair}){
 }
 // The temporary cleared graph may be disconnected. Only a fully valid final
 // graph is returned; failed or interrupted proposals never change the incumbent.
-export function reconstructConflictRegion({nodes,roads,graph,eligible,heldNodes,ring,originalIds},b){
+// Original junctions may disappear only when their entire remaining road
+// incidence is gone. Known road endpoint/block vertex references are rebuilt
+// by the structural path; all other references (including opaque keys) hold.
+export function regionalRetirableJunctions(project,ids,held,b){
+ const allowed=new Set();
+ for(const n of project.city.nodes){b.spend();if(ids.has(n.id)&&!held.has(n.id)&&Object.keys(n).every(k=>['id','x','y'].includes(k)))allowed.add(n.id);}
+ function walk(value,skip=false){
+  b.spend();if(typeof value==='string'){if(!skip)allowed.delete(value);return;}
+  if(!value||typeof value!=='object')return;
+  for(const [k,v] of Object.entries(value)){b.spend();allowed.delete(k);walk(v,skip);}
+ }
+ for(const [key,value] of Object.entries(project)){
+  b.spend();allowed.delete(key);
+  if(key!=='city'){walk(value);continue;}
+  for(const [collection,rows] of Object.entries(value)){
+   b.spend();allowed.delete(collection);
+   if(!['nodes','roads','blocks'].includes(collection)){walk(rows);continue;}
+   for(const row of rows)for(const [k,v] of Object.entries(row)){
+    b.spend();allowed.delete(k);
+    walk(v,(collection==='nodes'&&k==='id')||(collection==='roads'&&['a','b'].includes(k))||(collection==='blocks'&&k==='vertices'));
+   }
+  }
+ }
+ return allowed;
+}
+export function reconstructConflictRegion({nodes,roads,graph,eligible,heldNodes,attachmentHeld=heldNodes,retirableNodes=new Set(),ring,originalIds},b){
  const conflictIds=new Set();
  for(const issue of graph.issues.filter(conflict)){
   b.spend();const allowed=issue.roadIds.filter(id=>eligible.has(id));
@@ -82,8 +107,12 @@ export function reconstructConflictRegion({nodes,roads,graph,eligible,heldNodes,
  charge(b,nodes.length+roads.length+removed.length);
  let proposed=roads.filter(r=>!conflictIds.has(r.id)),graphTrials=0;
  const links=[],used=new Set([...originalIds,...roads.map(r=>r.id)]),removedPairs=new Set(removed.map(r=>edge(r.a,r.b)));
- const finish=(reason)=>({status:'refused',reason,removed:removed.map(r=>r.id),links:[],graphTrials});
- const build=rs=>{b.expand();graphTrials++;return buildP6BudgetedRoadGraph({nodes,roads:rs},b);};
+ const incidence=new Set(proposed.flatMap(r=>[r.a,r.b]));
+ charge(b,proposed.length+nodes.length);
+ const retiredNodes=nodes.filter(n=>affected.has(n.id)&&!incidence.has(n.id)&&retirableNodes.has(n.id)&&!heldNodes.has(n.id)).map(n=>n.id);
+ const retiredSet=new Set(retiredNodes),workingNodes=nodes.filter(n=>!retiredSet.has(n.id));
+ const finish=(reason,current=null)=>({status:'refused',reason,removed:removed.map(r=>r.id),retiredNodes:[],links:[],graphTrials,remaining:current?{components:current.components.length,issues:current.issues.map(i=>i.code)}:null});
+ const build=rs=>{b.expand();graphTrials++;return buildP6BudgetedRoadGraph({nodes:workingNodes,roads:rs},b);};
  let current=build(proposed);
  if(current.issues.some(i=>!topology(i)))return finish('uncleared-geometry');
  let maxLength=0;
@@ -93,17 +122,17 @@ export function reconstructConflictRegion({nodes,roads,graph,eligible,heldNodes,
   const needs=new Set(current.issues.filter(i=>['orphan-junction','dangling-junction'].includes(i.code)).flatMap(i=>i.nodeIds));
   const existing=new Set(proposed.map(r=>edge(r.a,r.b))),pairs=new Map();
   charge(b,proposed.length);
-  for(const a of affected)for(const z of nodes){
+  for(const a of affected)for(const z of workingNodes){
    b.spend();const k=edge(a,z.id);
-   if(a===z.id||heldNodes.has(a)||heldNodes.has(z.id)||existing.has(k)||removedPairs.has(k))continue;
+   if(retiredSet.has(a)||a===z.id||attachmentHeld.has(a)||attachmentHeld.has(z.id)||existing.has(k)||removedPairs.has(k))continue;
    const bridge=components.get(a)!==components.get(z.id);
    if(!bridge&&!needs.has(a)&&!needs.has(z.id))continue;
    const p=index.get(a),len=Math.hypot(p.x-z.x,p.y-z.y);
-   if(len<1e-6||len>maxLength)continue;
-   pairs.set(k,{a,b:z.id,len,score:Number(bridge)*4+Number(needs.has(a))+Number(needs.has(z.id))});
+   if(len<1e-6)continue;
+   pairs.set(k,{a,b:z.id,len,local:len<=maxLength,score:Number(bridge)*4+Number(needs.has(a))+Number(needs.has(z.id))});
   }
   const ranked=[...pairs.values()];charge(b,ranked.length*Math.ceil(Math.log2(ranked.length+1))*8);
-  ranked.sort((a,z)=>z.score-a.score||a.len-z.len||cmp(edge(a.a,a.b),edge(z.a,z.b)));
+  ranked.sort((a,z)=>Number(z.local)-Number(a.local)||z.score-a.score||a.len-z.len||cmp(edge(a.a,a.b),edge(z.a,z.b)));
   let accepted=false;
   for(const q of ranked){
    b.spend();
@@ -114,9 +143,9 @@ export function reconstructConflictRegion({nodes,roads,graph,eligible,heldNodes,
    if(next.issues.some(i=>!topology(i))||penalty(next)>=penalty(current))continue;
    proposed=attempt;current=next;links.push(road);used.add(id);accepted=true;break;
   }
-  if(!accepted)return finish('regional-reconnection-unavailable');
+  if(!accepted)return finish('regional-reconnection-unavailable',current);
  }
- return {status:'reconstructed-graph-only',reason:null,roads:proposed,graph:current,removed:removed.map(r=>r.id),links,graphTrials};
+ return {status:'reconstructed-graph-only',reason:null,nodes:workingNodes,roads:proposed,graph:current,removed:removed.map(r=>r.id),retiredNodes,links,graphTrials};
 }
 export const looseyGooseyModes=Object.freeze(['major','plaza','terminal','replacement','combined']);
 export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBoundaryAnchors=false,looseyGooseyMode=null,relaxAdditionalProtections=false,roadLiberation=false,royalReconstruction=false,parent=null}={}){
@@ -212,7 +241,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
      charge(b,city.roads.length);
      if(city.roads.some(r=>(r.a===nid||r.b===nid)&&!removed.has(r.id)))throw Error('Retired node still referenced.');
     }
-    const nodes=[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes],index=new Map(nodes.map(n=>[n.id,n]));
+    let nodes=[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes];const index=new Map(nodes.map(n=>[n.id,n]));
     if(index.size!==nodes.length||prior.addedNodes.some(n=>originalNodes.has(n.id)))throw Error('Temporary node collision.');
     // Reproduce the exact old construction ordering.
     let roads=[...city.roads.filter(r=>!off.has(r.id)),...prior.addedRoads,...proposal.perimeterRoadsOffNewOutline.slice().sort(cmp).filter(id=>reclass.has(id)).map(id=>{const {boundary,...r}=originalRoads.get(id);return r;})];
@@ -451,10 +480,18 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     }
     if(t.reason==='prior-anchor-unavailable')continue;
     if(royalReconstruction&&!g.valid&&g.issues.some(conflict)){
-     const rebuild=reconstructConflictRegion({nodes,roads,graph:g,eligible,heldNodes:new Set([...fixedAnchors,...moved]),ring,originalIds:originalRoads.keys()},b);
-     t.regionalReconstruction={status:rebuild.status,reason:rebuild.reason,removed:rebuild.removed,links:rebuild.links.map(r=>r.id),graphTrials:rebuild.graphTrials};
+     const heldNodes=new Set([...fixedAnchors,...moved,...protectedAnchors]);
+     // Only endpoints of currently eligible conflicting roads can enter
+     // the source retirement scan. Attachment does not move a selected node.
+     const possible=new Set();
+     for(const issue of g.issues.filter(conflict))for(const rid of issue.roadIds){b.spend();if(eligible.has(rid)){const r=roads.find(r=>r.id===rid);if(r){possible.add(r.a);possible.add(r.b);}}}
+     const retirableNodes=regionalRetirableJunctions(project,possible,heldNodes,b);
+     const rebuild=reconstructConflictRegion({nodes,roads,graph:g,eligible,heldNodes,attachmentHeld:new Set([...fixedAnchors,...protectedAnchors]),retirableNodes,ring,originalIds:originalRoads.keys()},b);
+     t.regionalReconstruction={status:rebuild.status,reason:rebuild.reason,removed:rebuild.removed,retiredNodes:rebuild.retiredNodes??[],links:rebuild.links.map(r=>r.id),graphTrials:rebuild.graphTrials,remaining:rebuild.remaining??null};
      if(rebuild.status==='reconstructed-graph-only'){
-      roads=rebuild.roads;g=rebuild.graph;
+      nodes=rebuild.nodes;roads=rebuild.roads;g=rebuild.graph;
+      t.regionalRetiredNodes=rebuild.retiredNodes;
+      for(const nid of rebuild.retiredNodes){if(!retirableNodes.has(nid))throw Error('Regional node retirement escaped eligibility');retired.add(nid);}
       for(const rid of rebuild.removed){
        if(!eligible.has(rid))throw Error('Regional retirement escaped eligible inventory');
        eligible.delete(rid);
