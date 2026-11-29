@@ -546,7 +546,15 @@ async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,res
   for(const n of search.adjustedWitness?.neighbors??[]){root.spend();positions.set(n.id,n.point);}
   const candidateRoads={nodes:project.city.nodes.map(n=>{root.spend();return positions.has(n.id)?{...n,...positions.get(n.id)}:{...n};}),roads:project.city.roads};
   stage='retirement-eligibility';
-  const {draft}=deriveAdaptiveDraft(project,preserving,candidateRoads,audit,root);
+  let draft;
+  try{({draft}=deriveAdaptiveDraft(project,preserving,candidateRoads,audit,root));}
+  catch(error){
+   // The road-only audit does not guarantee a same-topology land face
+   // census. Reject that exact admission failure before retirement.
+   // Keep all other errors and downstream verification gates unchanged.
+   if(shared&&error?.message==='Adaptive independent face census invalid.')return finish('adaptive-face-census-refused');
+   throw error;
+  }
   const eligibility=finishMetered(iterateLareSpatialRetirementEligibility(project,draft,root,{sameTopology:true}),root);
   eligible={buildings:eligibility.buildingRefs.length,properties:eligibility.propertyGroups.length};
   const pressure=control?new Map():retirementPressure(project.city,candidateRoads,root);

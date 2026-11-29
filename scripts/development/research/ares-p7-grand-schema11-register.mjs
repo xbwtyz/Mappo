@@ -8,12 +8,13 @@ import {freshBoundaryRecipes} from './ares-p7-fresh-boundary-input.mjs';
 import {qualifyGrandRecovery} from './ares-p7-grand-recovery.mjs';
 import {createLareBudget} from '../../../src/core/reconciliation-budget.js';
 const limits={work:64000000,stateExpansions:262144};
-export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission,p4Demolition}={}){
+export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission,p4Demolition,p4FaceAdmission}={}){
  assert.equal(adaptiveFixed,true,'Explicit Reunification rematch selection required.');
  assert.equal(coordinatedP5,true,'Explicit P5 arm selection required.');
  assert.equal(sreDemolition,true,'Explicit detached SRE demolition arm required.');
  assert.equal(demolitionAdmission,true,'Explicit corrected demolition admission rematch required.');
  assert.equal(p4Demolition,true,'Explicit P4 demolition rematch selection required.');
+ assert.equal(p4FaceAdmission,true,'Explicit corrected P4 face admission rematch required.');
  const recipes=freshBoundaryRecipes();
  assert.equal(recipes.length,100);assert.equal(new Set(recipes.map(r=>r.id)).size,100);
  const rows=recipes.filter(r=>r.options.morphology===morphology).slice(part*5,(part+1)*5);
@@ -36,6 +37,7 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
    assert.ok(r.p4Destructive.stats.expansions+(r.destructive?.stats.expansions??0)<=131072);
    assert.ok(Object.isFrozen(r.p4Destructive)&&Object.isFrozen(r.p4Destructive.stats));
    if(r.p4Destructive.status==='refused')assert.equal(r.p4Destructive.retired,null);
+   if(r.p4Destructive.reason==='adaptive-face-census-refused'){assert.equal(r.p4Destructive.status,'refused');assert.equal(r.p4Destructive.attempts.length,0);assert.equal(r.p4Destructive.eligible,null);assert.equal(r.p4Destructive.stage,'retirement-eligibility');}
   }
   if(r.status==='verified-detached-road-movement'){
    assert.equal(r.landVerified,true);assert.ok(r.delta);assert.equal(r.counts.added,0);
