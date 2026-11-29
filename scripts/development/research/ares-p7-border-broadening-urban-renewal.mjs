@@ -60,7 +60,7 @@ export function urbanRouteClear(route,edges,b){
 }
 // Bind BB06 ancestry to raw old ownership. This is a conservative scope
 // inventory, not the P6 exact topology identity/assembly authorization.
-export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete=null,terminal=null}={}){
+export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,{complete=null,terminal=null,optimize=false}={}){
  const report={status:'refused',reason:null,authority:'none',landVerified:false,stages:[],counts:{properties:city.properties.length,buildings:city.buildings.length},scope:[],selected:[],qualifiedLocalOwners:[]};
  const finish=(status,reason=null)=>{report.status=status;report.reason=reason;return report;};
  const stage=(name,fn,expected)=>{
@@ -156,8 +156,9 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
   if(!cooperative)return finish('refused','cooperative-parcels');
   const fixed=stage('fixed-buildings',()=>observeP6FixedBuildings(city,reshapes,cooperative,b),'fixed-buildings-observed');
   if(!fixed)return finish('refused','fixed-buildings');
-  const rigid=stage('rigid-buildings',()=>observeP6RigidTranslations(city,reshapes,fixed,b),'rigid-translations-observed');
+  const rigid=stage('rigid-buildings',()=>observeP6RigidTranslations(city,reshapes,fixed,b,{reuseTransforms:optimize}),'rigid-translations-observed');
   if(!rigid)return finish('refused','rigid-buildings');
+  if(optimize)report.transformMemo=rigid.memoStats;
   const compatibility=stage('relocation-compatibility',()=>observeP6RelocationCompatibility(city,reshapes,rigid,b),'relocation-compatibility-observed');
   if(!compatibility)return finish('refused','relocation-compatibility');
   const extended=stage('relocation-extension',()=>{
@@ -195,7 +196,24 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
    }
    // Combined selector may choose a different ordinary parcel option;
    // independently recheck building occupancy for the actual selection.
-   finalFixed=stage('combined-fixed-occupancy',()=>observeP6FixedBuildings(city,reshapes,{status:'cooperative-parcels-observed',authority:'none',selected:extended.selected.filter(s=>{b.spend();return s.kind==='ordinary';})},b),'fixed-buildings-observed');
+   finalFixed=stage('combined-fixed-occupancy',()=>{
+    const ordinary=extended.selected.filter(s=>{b.spend();return s.kind==='ordinary';});
+    if(!optimize)return observeP6FixedBuildings(city,reshapes,{status:'cooperative-parcels-observed',authority:'none',selected:ordinary},b);
+    const prior=index(cooperative.selected,b),same=new Set(),changedChoices=[];
+    for(const s of ordinary){
+     b.spend();const old=prior.get(s.id);
+     if(old&&old.key===s.key&&old.index===s.index)same.add(s.id);else changedChoices.push(s);
+    }
+    report.counts.fixedOccupancyReused=same.size;
+    report.counts.fixedOccupancyRechecked=changedChoices.length;
+    const reused=fixed.rows.filter(q=>{b.spend();return same.has(q.propertyId);});
+    if(!changedChoices.length)return {status:'fixed-buildings-observed',authority:'none',rows:reused};
+    const changedIds=new Set(changedChoices.map(s=>s.id));charge(b,changedChoices.length);
+    const subset={...reshapes,rows:reshapes.rows.filter(q=>{b.spend();return changedIds.has(q.id);})};
+    const checked=observeP6FixedBuildings(city,subset,{status:'cooperative-parcels-observed',authority:'none',selected:changedChoices},b);
+    if(checked.status!=='fixed-buildings-observed')return checked;
+    return {...checked,rows:[...reused,...checked.rows]};
+   },'fixed-buildings-observed');
    if(!finalFixed)return finish('refused','combined-fixed-occupancy');
    const baselineRows=[];
    for(const prior of terminal.baseline.rows){

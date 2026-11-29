@@ -10,7 +10,7 @@ import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 const charge=(b,n)=>b.spend(Math.max(1,n));
 const center=(r,b)=>{let x=0,y=0;for(const p of r){b.spend();x+=p.x;y+=p.y;}return {x:x/r.length,y:y/r.length};};
 const ringOK=(r,b)=>{const n=Array.isArray(r)?r.length:0;charge(b,8*n*n+n);return shapeWellFormed(r);};
-export function observeP6RigidTranslations(source,reshapes,fixed,b,{collective=false}={}){
+export function observeP6RigidTranslations(source,reshapes,fixed,b,{collective=false,reuseTransforms=false}={}){
  if(!b?.spend||!b?.expand||!b?.snapshot)throw Error('Shared P6 budget required.');
  b.spend();
  const refuse=reason=>({status:'refused',reason,authority:'none',valid:false,landVerified:false});
@@ -23,6 +23,7 @@ export function observeP6RigidTranslations(source,reshapes,fixed,b,{collective=f
  for(const building of buildings.values()){b.spend();const g=building.geometry?.courtyardAccess;if(g){dependent.add(building.id);for(const o of g.occupants??[]){b.spend();dependent.add(o.buildingId);}}}
  const rows=[],counts={notNeeded:0,noConditional:0,protected:0,noPlacement:0,placementObserved:0};
  const geometryBudget={charge:(n=1)=>charge(b,n)};
+ const memoStats={hits:0,misses:0,stored:0};
  for(const row of reshapes.rows){
   b.spend();const p=props.get(row.id);if(!p||!Array.isArray(row.conditionalOptions)||row.conditionalOptions.length>LARE_LIMITS.parcelCandidates)return refuse('invalid-parcel-census');
   const out={id:p.id,classification:null,attempts:0,rotationAttempts:0,conditionalCount:row.conditionalOptions.length,witness:null};
@@ -38,7 +39,7 @@ export function observeP6RigidTranslations(source,reshapes,fixed,b,{collective=f
    aresReplayJson(s,b);const permission=classifyLareBuilding(s,policy,dependent.has(id));
    const rr=s.geometry?.regions;
    if(permission.mode!=='rigid'||permission.provenance!=='generated'||e.permission.mode!=='rigid'||rr?.length!==1||rr[0].kind!=='solid'||rr[0].parentId!==null||s.components?.length!==1||!ringOK(rr[0].ring,b))eligible=false;
-   members.push({source:s,permission});
+   members.push({source:s,permission,...(reuseTransforms?{memo:new Map()}: {})});
   }
   if(!eligible){finish('protected');continue;}
   const oldCenter=center(p.boundary,b);
@@ -70,9 +71,24 @@ export function observeP6RigidTranslations(source,reshapes,fixed,b,{collective=f
      try{
       // Existing LARE/SRE rigid transform; prepay bounded simple-ring validation.
       const n=s.geometry.regions[0].ring.length;
-      charge(b,64*n*n+n+s.accessPath.length);
-      const next=transformLareBuilding(s,member.permission,t,b);
-      if(!verifyLareRigidGeometry(s,next,b))continue;
+      let next;
+      // Only reuse pure transform/rigidity evidence for this exact source,
+      // permission and transform. Parcel, collision and plot checks still
+      // execute per option; final access independently rederives the witness.
+      if(reuseTransforms&&member.memo.has(key)){
+       charge(b,Math.ceil(key.length/64));next=member.memo.get(key);memoStats.hits++;
+      }else{
+       charge(b,64*n*n+n+s.accessPath.length);
+       next=transformLareBuilding(s,member.permission,t,b);
+       if(!verifyLareRigidGeometry(s,next,b))continue;
+       if(reuseTransforms){
+        memoStats.misses++;
+        if(member.memo.size<LARE_LIMITS.buildingCandidates){
+         charge(b,n+s.accessPath.length+Math.ceil(key.length/64));
+         member.memo.set(key,next);memoStats.stored++;
+        }
+       }
+      }
       const ring=next.geometry.regions[0].ring;
       charge(b,8*ring.length*o.boundary.length);
       if(!shapeContained(ring,o.boundary)||polygonRingsProperlyCross(ring,o.boundary,b.spend))continue;
@@ -104,6 +120,6 @@ export function observeP6RigidTranslations(source,reshapes,fixed,b,{collective=f
   finish(out.witness?'placementObserved':'noPlacement');
  }
  const result={status:'rigid-translations-observed',authority:'none',valid:false,landVerified:false,rows,counts,
-  coverage:'conditional-same-frontage-individual-parcel-simple-rigid-placement',selection:'not-performed',access:'not-verified'};
+  ...(reuseTransforms?{memoStats}:{}),coverage:'conditional-same-frontage-individual-parcel-simple-rigid-placement',selection:'not-performed',access:'not-verified'};
  const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
 }
