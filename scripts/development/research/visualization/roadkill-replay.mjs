@@ -4,13 +4,13 @@ import {createHash} from 'node:crypto';
 import {materializeP7TournamentCase,p7TournamentLock} from '../ares-p7-tournament-lock.mjs';
 import {buildRoadGraph,classifyRoad} from '../../../../src/core/road-graph.js';
 import {aresReplayJson} from '../../../../src/core/ares-diagnostic-replay.js';
-import {renderResearchCitySvg} from './city-svg.mjs';
+import {renderResearchCitySvg,researchLandGeometry} from './city-svg.mjs';
 const cmp=(a,b)=>a<b?-1:a>b?1:0;
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const hash=x=>createHash('sha256').update(aresReplayJson(x),'utf8').digest('hex');
 const stats=g=>({valid:g.valid,conflicts:g.issues.filter(i=>['unnormalized-crossing','overlapping-roads'].includes(i.code)).length,issues:[...new Set(g.issues.map(i=>i.code))].sort(cmp)});
 const read=m=>JSON.parse(readFileSync(new URL('../../../../docs/research/evidence/p7-roadkill-groups-46209538230-'+m+'.json',import.meta.url),'utf8'));
-export function replayRoadkillComparison(id,{width=1000,height=800}={}){
+export function replayRoadkillComparison(id,{width=1000,height=800,includeLand=true}={}){
  if(typeof id!=='string'||!/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/.test(id))throw Error('Frozen Roadkill replay ID required.');
  const morphology=id.match(/p6-(radial|organic|planned|linear)-/)[1],e=read(morphology);
  if(e.version!==1||e.source!=='b3725cbebdb8c52d9373640788a264b40a0b3369'||e.runId!==46209538230||e.completenessJob!==141180247200)throw Error('Roadkill replay evidence identity mismatch.');
@@ -44,10 +44,14 @@ export function replayRoadkillComparison(id,{width=1000,height=800}={}){
  }
  const bounds={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
  for(const p of [...city.nodes,...translatedNodes,...(city.survey?.boundary??[])]){bounds.minX=Math.min(bounds.minX,p.x);bounds.minY=Math.min(bounds.minY,p.y);bounds.maxX=Math.max(bounds.maxX,p.x);bounds.maxY=Math.max(bounds.maxY,p.y);}
+ if(typeof includeLand!=='boolean')throw Error('Invalid land layer selection.');
+ if(includeLand)for(const records of Object.values(researchLandGeometry(city)))for(const record of records)for(const ring of record.rings)for(const p of ring){
+  bounds.minX=Math.min(bounds.minX,p.x);bounds.maxX=Math.max(bounds.maxX,p.x);bounds.minY=Math.min(bounds.minY,p.y);bounds.maxY=Math.max(bounds.maxY,p.y);
+ }
  const panel=(key,title,geometry,graph,ghosts=[])=>{
   const retained=new Set(geometry.roads.map(r=>r.id));
   const protectedIds=geometry.roads.filter(r=>classifyRoad(r).protected).map(r=>r.id);
-  return {key,title,stats:stats(graph),...renderResearchCitySvg(geometry,{title,issues:graph.issues,width,height,bounds,selectedRoadIds:[...selected].filter(id=>retained.has(id)),protectedRoadIds:protectedIds,removedRoads:ghosts})};
+  return {key,title,stats:stats(graph),...renderResearchCitySvg(geometry,{title,issues:graph.issues,width,height,bounds,selectedRoadIds:[...selected].filter(id=>retained.has(id)),protectedRoadIds:protectedIds,removedRoads:ghosts,land:includeLand?city:null,landStatus:includeLand?(key==='original'?'original':'original-context-only'):null})};
  };
  const panels=[panel('original','Original city road graph',original,originalGraph),panel('requested','Exact requested road movement',requested,requestedGraph)];
  if(attempt)panels.push(panel('attempt','Best recorded removal attempt — '+(best.verifiedGraph?'graph only':'refused'),attempt,attemptGraph,removed));

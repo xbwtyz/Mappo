@@ -11,7 +11,38 @@ function index(records,kind){
  for(const r of records){if(!r||!validId(r.id)||map.has(r.id))throw Error('Invalid or duplicate '+kind+' ID.');map.set(r.id,r);}
  return map;
 }
-export function renderResearchCitySvg(city,{title='Research road geometry',issues=[],width=1000,height=800,padding=32,bounds=null,selectedRoadIds=[],protectedRoadIds=[],removedRoads=[]}={}){
+// Normalize only the geometry fields used by the existing city renderer.
+// Canonical S10 regions take precedence over legacy footprint/holes.
+export function researchLandGeometry(city){
+ const layers={properties:[],plots:[],buildings:[]};
+ let pointCount=0;
+ const ring=points=>{
+  if(!Array.isArray(points)||points.length<3||points.some(p=>!finitePoint(p)))throw Error('Invalid research land ring.');
+  pointCount+=points.length;if(pointCount>500000)throw Error('Research land point limit exceeded.');
+  return points;
+ };
+ for(const kind of Object.keys(layers)){
+  const records=index(city[kind],kind);
+  if(records.size>40000)throw Error('Research land record limit exceeded.');
+  for(const item of records.values()){
+   let rings;
+   if(kind==='buildings'){
+    const regions=item.geometry?.regions;
+    if(regions!==undefined){
+     if(!Array.isArray(regions)||!regions.length||regions.some(r=>!r||!['solid','void'].includes(r.kind)))throw Error('Invalid research building regions.');
+     rings=regions.map(r=>ring(r.ring));
+    }else{
+     if(item.holes!==undefined&&!Array.isArray(item.holes))throw Error('Invalid research building holes.');
+     rings=[ring(item.footprint),...(item.holes??[]).map(ring)];
+    }
+   }else rings=[ring(item.boundary)];
+   layers[kind].push({id:item.id,rings});
+  }
+  layers[kind].sort((a,b)=>cmp(a.id,b.id));
+ }
+ return layers;
+}
+export function renderResearchCitySvg(city,{title='Research road geometry',issues=[],width=1000,height=800,padding=32,bounds=null,selectedRoadIds=[],protectedRoadIds=[],removedRoads=[],land=null,landStatus=null}={}){
  if(!city||!Number.isInteger(width)||!Number.isInteger(height)||width<200||height<160||width>4096||height>4096||!Number.isFinite(padding)||padding<8||padding>Math.min(width,height)/4)throw Error('Invalid research viewport.');
  const nodes=index(city.nodes,'junction'),roads=index(city.roads,'road');
  if(!nodes.size||nodes.size>20000||roads.size>40000)throw Error('Research graph outside renderer limits.');
@@ -33,13 +64,18 @@ export function renderResearchCitySvg(city,{title='Research road geometry',issue
  const selected=overlayIds(selectedRoadIds,'selected'),protectedSet=overlayIds(protectedRoadIds,'protected');
  const removed=index(removedRoads,'removed road');
  for(const r of removed.values())if(roads.has(r.id)||!nodes.has(r.a)||!nodes.has(r.b))throw Error('Invalid removed road overlay.');
+ if((land===null&&landStatus!==null)||(land!==null&&!['original','original-context-only'].includes(landStatus)))throw Error('Explicit research land status required.');
+ const landLayers=land===null?null:researchLandGeometry(land);
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  for(const p of [...nodes.values(),...boundary]){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
+ if(landLayers)for(const records of Object.values(landLayers))for(const record of records)for(const ring of record.rings)for(const p of ring){
+  minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);
+ }
  if(bounds!==null){
   if(!bounds||![bounds.minX,bounds.minY,bounds.maxX,bounds.maxY].every(Number.isFinite)||bounds.minX>minX||bounds.minY>minY||bounds.maxX<maxX||bounds.maxY<maxY)throw Error('Comparison bounds exclude geometry.');
   ({minX,minY,maxX,maxY}=bounds);
  }
- const spanX=Math.max(1,maxX-minX),spanY=Math.max(1,maxY-minY),top=44,bottom=52;
+ const spanX=Math.max(1,maxX-minX),spanY=Math.max(1,maxY-minY),top=44,bottom=landLayers?70:52;
  const scale=Math.min((width-2*padding)/spanX,(height-top-bottom-2*padding)/spanY);
  if(!(scale>0))throw Error('Research viewport has no drawable area.');
  const x=p=>width/2+(p.x-(minX+maxX)/2)*scale;
@@ -49,6 +85,16 @@ export function renderResearchCitySvg(city,{title='Research road geometry',issue
  const colors={primary:'#f3e1b7',secondary:'#c0ccd3',lane:'#8196a4'};
  const lines=['<svg xmlns="http://www.w3.org/2000/svg" role="img" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'">','<title>'+escapeXml(title)+'</title>','<rect width="100%" height="100%" fill="#14212a"/>','<text x="16" y="27" fill="#f4f6f7" font-family="sans-serif" font-size="17">'+escapeXml(title)+'</text>'];
  if(boundary.length)lines.push('<polygon data-layer="boundary" points="'+boundary.map(coords).join(' ')+'" fill="#20343b" stroke="#83a6a2" stroke-width="1.5"/>');
+ if(landLayers){
+  const pathRing=ring=>'M'+ring.map(coords).join(' L')+' Z';
+  const palette={properties:{fill:'#58634b',stroke:'#b5b688',dash:'5 3'},plots:{fill:'none',stroke:'#819fa8',dash:'2 3'},buildings:{fill:'#b5947e',stroke:'#6e5648',dash:''}};
+  for(const kind of ['properties','plots','buildings']){
+   const style=palette[kind];
+   lines.push('<g'+attr('data-layer',kind)+attr('data-land-status',landStatus)+attr('opacity',landStatus==='original'?0.9:0.48)+'>');
+   for(const record of landLayers[kind])lines.push('<path'+attr('data-land-id',record.id)+attr('d',record.rings.map(pathRing).join(' '))+attr('fill',style.fill)+attr('stroke',style.stroke)+' fill-rule="evenodd" stroke-width="0.75"'+(style.dash?attr('stroke-dasharray',style.dash):'')+'><title>'+escapeXml(record.id+' — '+landStatus)+'</title></path>');
+   lines.push('</g>');
+  }
+ }
  const sortedRoads=[...roads.values()].sort((a,b)=>cmp(a.id,b.id));
  const line=(r,layer,stroke,sw,codes,dashed=false)=>'<line'+attr('data-layer',layer)+attr('data-road-id',r.id)+(codes?attr('data-issues',codes):'')+attr('x1',num(x(nodes.get(r.a))))+attr('y1',num(y(nodes.get(r.a))))+attr('x2',num(x(nodes.get(r.b))))+attr('y2',num(y(nodes.get(r.b))))+attr('stroke',stroke)+attr('stroke-width',sw)+(dashed?' stroke-dasharray="7 5"':'')+' stroke-linecap="round"><title>'+escapeXml(r.id+(codes?' — '+codes:''))+'</title></line>';
  lines.push('<g data-layer="roads">');
@@ -68,7 +114,8 @@ export function renderResearchCitySvg(city,{title='Research road geometry',issue
  }
  lines.push('</g>');
  lines.push('<rect x="0" y="'+(height-bottom)+'" width="'+width+'" height="'+bottom+'" fill="#14212a"/>');
+ if(landLayers)lines.push('<text x="16" y="'+(height-48)+'" fill="#f4d5a2" font-family="sans-serif" font-size="12">'+escapeXml(landStatus==='original'?'Land: original source geometry':'Land: ORIGINAL CONTEXT ONLY — not reconciled with moved roads')+'</text>');
  lines.push('<text x="16" y="'+(height-30)+'" fill="#f4f6f7" font-family="sans-serif" font-size="12">'+escapeXml('Red = implicated road or junction; '+issues.length+' reported issues; '+roadIssues.size+' roads; '+nodeIssues.size+' junctions')+'</text>');
  lines.push('<text x="16" y="'+(height-12)+'" fill="#a8bdc9" font-family="sans-serif" font-size="11">'+escapeXml(unlocated.length+' issues lack a complete location; graph diagnostic only, not land or city verification')+'</text>','</svg>');
- return {svg:lines.join('\n')+'\n',summary:{nodes:nodes.size,roads:roads.size,issues:issues.length,highlightedRoadIds:[...roadIssues.keys()].sort(cmp),highlightedNodeIds:[...nodeIssues.keys()].sort(cmp),unlocatedIssueCount:unlocated.length,selectedRoadIds:[...selected].sort(cmp),protectedRoadIds:[...protectedSet].sort(cmp),removedRoadIds:[...removed.keys()].sort(cmp)},viewport:{width,height,scale,minX,minY,maxX,maxY}};
+ return {svg:lines.join('\n')+'\n',summary:{nodes:nodes.size,roads:roads.size,issues:issues.length,highlightedRoadIds:[...roadIssues.keys()].sort(cmp),highlightedNodeIds:[...nodeIssues.keys()].sort(cmp),unlocatedIssueCount:unlocated.length,selectedRoadIds:[...selected].sort(cmp),protectedRoadIds:[...protectedSet].sort(cmp),removedRoadIds:[...removed.keys()].sort(cmp),land:landLayers?{status:landStatus,properties:landLayers.properties.length,plots:landLayers.plots.length,buildings:landLayers.buildings.length}:null},viewport:{width,height,scale,minX,minY,maxX,maxY}};
 }
