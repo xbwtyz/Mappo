@@ -2,8 +2,13 @@
 import {createLareBudget,LareBudgetExceeded,LARE_DEMOLITION_LIMITS} from '../../../src/core/reconciliation-budget.js';
 export const TREASURY_BOUNDARY_RESERVE=8000000;
 export const TREASURY_REPLAY_RESERVE=2000000;
-export function treasuryDemolitionWork(remaining,armRemaining,enabled=false){
- return Math.max(0,Math.min(armRemaining,remaining-(enabled?TREASURY_BOUNDARY_RESERVE:0)));
+export function treasuryPhysicalReserve(trialWork,enabled=false){
+ if(!enabled)return TREASURY_BOUNDARY_RESERVE;
+ if(![8000000,16000000].includes(trialWork))throw Error('Unsupported physical scheduling allowance');
+ return 2*trialWork;
+}
+export function treasuryDemolitionWork(remaining,armRemaining,enabled=false,boundaryReserve=TREASURY_BOUNDARY_RESERVE){
+ return Math.max(0,Math.min(armRemaining,remaining-(enabled?boundaryReserve:0)));
 }
 export function treasurySearchBudget(parent){
  const s=parent.snapshot(),work=s.remainingWork-TREASURY_REPLAY_RESERVE;

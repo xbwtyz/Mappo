@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createLareBudget,LareBudgetExceeded} from '../src/core/reconciliation-budget.js';
-import {treasuryDemolitionWork,treasurySearchBudget,treasuryStopOptional,treasuryPhases,treasuryAllowsProjection,treasuryOrder} from '../scripts/development/research/ares-p7-treasury-reform.mjs';
+import {treasuryDemolitionWork,treasuryPhysicalReserve,treasurySearchBudget,treasuryStopOptional,treasuryPhases,treasuryAllowsProjection,treasuryOrder} from '../scripts/development/research/ares-p7-treasury-reform.mjs';
 test('Treasury protects shared boundary work without raising an arm ceiling',()=>{
  assert.equal(treasuryDemolitionWork(40000000,32000000,true),32000000);
  assert.equal(treasuryDemolitionWork(30000000,32000000,true),22000000);
@@ -72,4 +72,19 @@ test('LL-2 default-off retains old 25 percent reserve; verifier can use unused p
  preparation.spend(1000000);trial.spend(3000000);
  assert.equal(root.snapshot().work,4000000);assert.equal(trial.snapshot().work,4000000);
  assert.equal(allocation.verificationReserve,2000000);
+});
+
+test('CD-4 preserves two requested physical trial allowances without expanding earlier demolition or root limits',()=>{
+ for(const [trial,reserve] of [[8000000,16000000],[16000000,32000000]]){
+  assert.equal(treasuryPhysicalReserve(trial,true),reserve);
+  assert.equal(treasuryPhysicalReserve(trial,false),8000000);
+  for(const remaining of [0,8000000,16000000,24000000,32000000,40000000,64000000])for(const arm of [0,5000000,32000000]){
+   const allowance=treasuryDemolitionWork(remaining,arm,true,reserve);
+   assert.equal(allowance,Math.max(0,Math.min(arm,remaining-reserve)));
+   assert.ok(allowance<=treasuryDemolitionWork(remaining,arm,true));
+   if(remaining>=reserve)assert.ok(remaining-allowance>=reserve);
+  }
+ }
+ assert.throws(()=>treasuryPhysicalReserve(4000000,true),/Unsupported/);
+ assert.equal(treasuryDemolitionWork(40000000,32000000,false,32000000),32000000);
 });
