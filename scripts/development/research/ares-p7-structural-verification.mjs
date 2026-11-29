@@ -1,0 +1,135 @@
+// Independent detached verification of the composed structural project.
+// Not SRE delta v2, not a live transaction or an authorization receipt.
+import {createHash} from 'node:crypto';
+import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
+import {verifyIdentityAdditions} from '../../../src/core/identity-verification.js';
+import {classifyRoad,iterateRoadGraph} from '../../../src/core/road-graph.js';
+import {iterateRoadFaces} from '../../../src/core/road-faces.js';
+import {classifyLareProperty,classifyLareBuilding} from '../../../src/core/reconciliation-policy.js';
+import {verifyLareRigidGeometry} from '../../../src/core/reconciliation-buildings.js';
+import {classifyRoadProvenance} from '../../../src/core/road-provenance.js';
+import {iterateJsonTreeValidation,iterateStoredProjectValidation} from '../../../src/data/project-validation.js';
+import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
+import {fixedOutlineSegment} from './ares-p7-boundary-fixed.mjs';
+import {equalP6BlockRecord as equal} from './ares-p6-block-record-plan.mjs';
+import {riFreeze} from '../../../src/core/road-impact-model.js';
+const cmp=(a,z)=>a<z?-1:a>z?1:0;
+const collections=['nodes','roads','blocks','properties','plots','buildings','districts','openSpaces'];
+const refuse=reason=>({status:'structural-verification-refused',reason,authority:'none',landVerified:false,certificate:null});
+const hash=(v,b)=>createHash('sha256').update(aresReplayJson(v,b)).digest('hex');
+function index(rows,b){const out=new Map();for(const r of rows){b.spend();if(typeof r.id!=='string'||out.has(r.id))throw Error('Invalid verification inventory');out.set(r.id,r);}return out;}
+function without(record,keys){return Object.fromEntries(Object.entries(record).filter(([k])=>!keys.includes(k)));}
+function sameIds(a,z,b){b.spend(Math.max(1,a.length+z.length));const s=new Set(a);return s.size===a.length&&z.length===s.size&&new Set(z).size===z.length&&z.every(id=>s.has(id));}
+function run(it,b){try{for(let s=it.next();;s=it.next()){b.spend();if(s.done)return s.value;}}finally{it.return();}}
+function graph(city,b){
+ const it=iterateRoadGraph(city);let charged=0;
+ try{for(let s=it.next();;s=it.next()){
+  if(s.done){if(s.value.work>charged)b.spend(s.value.work-charged);return s.value;}
+  const n=s.value.stage==='road-graph-intersections'?64:1;b.spend(n);charged+=n;
+ }}finally{it.return();}
+}
+function cycle(ids,b){b.spend(Math.max(1,ids.length));if(ids.length<3||new Set(ids).size!==ids.length)return null;let i=0;for(let j=1;j<ids.length;j++)if(ids[j]<ids[i])i=j;return JSON.stringify([...ids.slice(i),...ids.slice(0,i)]);}
+// The existing full storage validator and independent face census run on the
+// actual detached project, never an unverified partial city or virtual graph.
+export function verifyP7StoredStructuralProject(project,b){
+ try{
+  const text=aresReplayJson(project,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(text)/64)));
+  const detached=JSON.parse(text);
+  for(const _ of iterateJsonTreeValidation(detached))b.spend(256);
+  b.spend();
+  run(iterateStoredProjectValidation(detached),b);
+  const g=graph(detached.city,b);
+  if(!g.valid||g.components.length!==1)return refuse('stored-road-graph');
+  const f=run(iterateRoadFaces(g,detached.city),b);
+  if(!f.valid)return refuse('stored-face-census');
+  const stored=new Map();
+  for(const row of detached.city.blocks){const key=cycle(row.vertices,b);if(!key||stored.has(key))return refuse('stored-block-cycle');stored.set(key,row);}
+  const actual=f.faces.filter(r=>r.kind==='block');
+  if(actual.length!==stored.size||actual.some(r=>{b.spend();const row=stored.get(cycle(r.vertices,b));return !row||Math.abs(row.area-r.area)>.02;}))return refuse('stored-block-census');
+  return {status:'stored-structural-project-verified',authority:'none',landVerified:false,fingerprint:hash(detached,b)};
+ }catch(e){
+  if(e instanceof LareBudgetExceeded)throw e;
+  return refuse('stored-project:'+e.message);
+ }
+}
+export function verifyP7StructuralCity(project,operation,transport,blocks,land,assembly,plans,b){
+ if(assembly?.status!=='structural-city-assembled'||!assembly.candidate||transport?.status!=='structural-transport-prepared'||blocks?.status!=='blocks-reconstructed'||land?.status!=='land-reassigned')return refuse('incomplete-structural-assembly');
+ const candidate=assembly.candidate,old=project.city,next=candidate.city;
+ if(project.schemaVersion!==11||operation.projectId!==(project.id??old.id)||operation.family!=='road'||operation.operation!=='translate-road-group'||operation.permissions?.uniformScaling||operation.permissions?.regeneration||operation.permissions?.alternativeFrontage)return refuse('structural-intent');
+ if(!equal(without(project,['city','identityAllocation']),without(candidate,['city','identityAllocation']),b)||!equal(without(old,[...collections,'survey']),without(next,[...collections,'survey']),b)||!equal(without(old.survey,['boundary']),without(next.survey,['boundary']),b))return refuse('protected-context-change');
+ for(const [k,v] of Object.entries({nodes:transport.nodes,roads:transport.roads,survey:transport.survey,blocks:blocks.blocks,properties:land.properties,plots:land.plots,buildings:land.buildings})){
+  if(!equal(next[k],v,b))return refuse('structural-component-mismatch:'+k);
+ }
+ const staged={...old,nodes:transport.nodes,roads:transport.roads};
+ for(const city of [old,staged,next])for(const rows of Object.values(city)){b.spend();if(Array.isArray(rows)&&rows.length)b.spend(8*rows.length);}
+ const a=verifyIdentityAdditions(project.identityAllocation,old,transport.binding,transport.requests,transport.receipt,staged,{structural:true});
+ const z=verifyIdentityAdditions(a,staged,transport.binding,blocks.requests,blocks.receipt,{...staged,blocks:next.blocks},{structural:true});
+ if(transport.binding.projectId!==operation.projectId||transport.binding.revision!==operation.revision||!equal(z,candidate.identityAllocation,b)||!equal(a,transport.identityAllocation,b))return refuse('structural-allocation-mismatch');
+ const before=new Map(),after=new Map(),retired=[],added=[],modified=[];
+ for(const c of collections){
+  const o=index(old[c],b),n=index(next[c],b);before.set(c,o);after.set(c,n);
+  for(const [id,r] of o){b.spend();if(!n.has(id))retired.push({collection:c,id});else if(!equal(r,n.get(id),b))modified.push({collection:c,id});}
+  for(const id of n.keys()){b.spend();if(!o.has(id))added.push({collection:c,id});}
+ }
+ const expectedRetirement=new Map(['nodes','roads','blocks','properties','plots','buildings'].map(c=>[c,new Set()]));
+ for(const [c,ids] of Object.entries(assembly.retired)){
+  const set=expectedRetirement.get(c);if(!set||!Array.isArray(ids))return refuse('retirement-ledger-scope');
+  for(const id of ids){b.spend();if(set.has(id))return refuse('retirement-ledger-duplicate');set.add(id);}
+ }
+ for(const [c,ids] of expectedRetirement)if(!sameIds(retired.filter(r=>r.collection===c).map(r=>r.id),[...ids],b))return refuse('retirement-ledger-mismatch');
+ if(!sameIds([...expectedRetirement.get('nodes')],transport.retired.nodes,b)||!sameIds([...expectedRetirement.get('roads')],transport.retired.roads,b)||!sameIds([...expectedRetirement.get('blocks')],blocks.retired,b))return refuse('structural-retirement-mismatch');
+ const landRetired=new Map(['properties','plots','buildings'].map(c=>[c,[]]));
+ for(const p of plans){
+  b.spend();if(p.status==='nothing-to-retire')continue;
+  if(p.status!=='retirement-verified-on-source'||p.blocked?.length)return refuse('unverified-retirement-plan');
+  for(const r of p.retired){b.spend();if(!landRetired.has(r.collection))return refuse('retirement-plan-scope');landRetired.get(r.collection).push(r.id);}
+ }
+ for(const [c,ids] of landRetired)if(!sameIds(ids,[...expectedRetirement.get(c)],b))return refuse('retirement-plan-mismatch');
+ if(added.some(r=>!['nodes','roads','blocks','openSpaces'].includes(r.collection))||retired.some(r=>r.collection==='districts'))return refuse('unapproved-membership-change');
+ const selected=new Set(operation.editedRefs.map(r=>r.id)),moved=new Set(),protectedNodes=new Set(old.plaza.vertices);
+ for(const [id,r] of before.get('roads')){
+  b.spend();const n=after.get('roads').get(id),hard=classifyRoad(r).reasons.some(x=>x!=='boundary');
+  if(selected.has(id)){moved.add(r.a);moved.add(r.b);if(!n||!equal(r,n,b))return refuse('selected-road-change');}
+  if(hard){protectedNodes.add(r.a);protectedNodes.add(r.b);if(!n||!equal(r,n,b))return refuse('protected-road-change');}
+  if(n&&!equal(r,n,b)&&(!r.boundary||!equal(without(r,['boundary']),n,b)))return refuse('surviving-road-change');
+ }
+ for(const id of selected)if(!before.get('roads').has(id))return refuse('unknown-selected-road');
+ if(!selected.size)return refuse('empty-selected-road-group');
+ const {x,y}=operation.geometry.offset;
+ for(const [id,r] of before.get('nodes')){
+  b.spend();const n=after.get('nodes').get(id);
+  if(!n){if(moved.has(id)||protectedNodes.has(id))return refuse('protected-junction-retirement');continue;}
+  const expected=moved.has(id)?{...r,x:x===0?r.x:r.x+x,y:y===0?r.y:r.y+y}:r;
+  if(moved.has(id)&&protectedNodes.has(id)||!equal(n,expected,b))return refuse('exact-movement-mismatch');
+ }
+ const outline=old.survey.boundary;
+ for(let i=0;i<outline.length;i++)if(!fixedOutlineSegment(outline[i],outline[(i+1)%outline.length],next.survey.boundary,b))return refuse('original-boundary-loss');
+ // Independently compare the original generated groups with the final
+ // project, including ownership, provenance and no-scale rigid geometry.
+ for(const p of before.get('properties').values()){
+  b.spend();const own=p.plotIds.map(id=>before.get('plots').get(id)),members=p.buildingIds.map(id=>before.get('buildings').get(id));
+  if(own.some(q=>!q)||members.some(q=>!q))return refuse('invalid-original-ownership');
+  const policy=classifyLareProperty(p,own),q=after.get('properties').get(p.id);
+  const dependent=!!p.buildingCompounds?.length||members.some(h=>h.geometry?.courtyardAccess);
+  if(!q){
+   if(policy.mode!=='adaptive'||policy.provenance!=='generated'||dependent||own.some(r=>after.get('plots').has(r.id))||members.some(r=>after.get('buildings').has(r.id)||classifyLareBuilding(r,policy,false).mode!=='rigid'))return refuse('protected-land-retirement');
+   continue;
+  }
+  if(!equal(without(p,['blockId','boundary','frontage','area','frame','local','roadProvenance']),without(q,['blockId','boundary','frontage','area','frame','local','roadProvenance']),b))return refuse('property-metadata-change');
+  const qs=q.plotIds.map(id=>after.get('plots').get(id));if(qs.some(r=>!r))return refuse('missing-surviving-plot');
+  const changed=!equal(p,q,b)||own.some((r,i)=>!equal(r,qs[i],b));
+  if(changed&&(policy.mode!=='adaptive'||policy.provenance!=='generated'||dependent||classifyRoadProvenance(q,qs)!=='generated'))return refuse('protected-property-change');
+  for(let i=0;i<own.length;i++){
+   b.spend();if(qs[i].blockId!==q.blockId||!equal(without(own[i],['blockId','boundary']),without(qs[i],['blockId','boundary']),b))return refuse('plot-metadata-change');
+  }
+  for(const h of members){
+   b.spend();const n=after.get('buildings').get(h.id);
+   if(!n||n.blockId!==q.blockId)return refuse('missing-surviving-building');
+   if(!equal(h,n,b)&&(classifyLareBuilding(h,policy,dependent).mode!=='rigid'||classifyRoadProvenance(n)!=='generated'||!verifyLareRigidGeometry(h,{...n,blockId:h.blockId},b)))return refuse('protected-or-nonrigid-building-change');
+  }
+ }
+ for(const [id,d] of before.get('districts'))if(!after.get('districts').has(id)||!equal(without(d,['blockIds']),without(after.get('districts').get(id),['blockIds']),b))return refuse('district-metadata-change');
+ const checked=verifyP7StoredStructuralProject(candidate,b);
+ if(checked.status!=='stored-structural-project-verified')return checked;
+ return riFreeze({status:'verified-detached-structural-city',authority:'none',landVerified:true,certificate:{version:1,kind:'detached-structural-project',sourceFingerprint:hash(project,b),operationFingerprint:hash(operation,b),candidateFingerprint:checked.fingerprint,modified,retired,added},counts:{modified:modified.length,retired:retired.length,added:added.length}});
+}
