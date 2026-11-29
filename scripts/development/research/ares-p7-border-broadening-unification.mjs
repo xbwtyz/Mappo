@@ -186,7 +186,7 @@ export function composeUnifiedRouteRepairs(source,land,proposals,b){
  if(!changed.size)return null;
  return {...land,buildings:land.buildings.map(q=>{b.spend();return changed.get(q.id)??q;})};
 }
-export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry=null,segmentInFace=null,collectAdaptationFailures=false,repairWholeRoutes=false}={}){
+export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtual,g,w,b,{terminalGeometry=null,segmentInFace=null,collectAdaptationFailures=false,repairWholeRoutes=false,retainLand=false}={}){
  const refuse=(reason)=>({status:'assembly-refused',reason,authority:'none',landVerified:false});
  try{
   const rows=index(w.reshapes.rows,b),fixed=index(w.fixed.rows,b),rigid=index(w.rigid.rows,b),routes=index(w.access.rows,b),sel=index(w.extended.selected,b);
@@ -276,6 +276,7 @@ export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtua
   }
   const land={...city,properties:props,plots:[...plots.values()],buildings:[...buildings.values()]};
   const initial=verifyUnifiedLand(city,land,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry,segmentInFace,collectAdaptationFailures,collectWholeRouteRepairs:repairWholeRoutes});
+  if(retainLand&&initial.status==='complete-detached-land-witness')initial.detachedLand=JSON.parse(aresReplayJson({properties:land.properties,plots:land.plots,buildings:land.buildings},b));
   if(!repairWholeRoutes||initial.reason!=='whole-inventory-access'||!initial.routeRepairProposals?.length||Object.keys(initial.blockers).some(k=>k!=='whole-inventory-route-repair-required'))return initial;
   const composition={status:'composition-refused',proposals:initial.routeRepairProposals.length};
   try{
@@ -283,6 +284,7 @@ export function assembleUnifiedLand(city,physical,arr,extraction,ancestry,virtua
    if(!repaired)return {...initial,routeComposition:composition};
    const checked=verifyUnifiedLand(city,repaired,physical,arr,extraction,ancestry,virtual,g,b,{terminalGeometry,segmentInFace,collectAdaptationFailures,collectWholeRouteRepairs:true});
    const success=checked.status==='complete-detached-land-witness';
+   if(retainLand&&success)checked.detachedLand=JSON.parse(aresReplayJson({properties:repaired.properties,plots:repaired.plots,buildings:repaired.buildings},b));
    const evidence={...composition,status:success?'reverified':'recheck-refused',reason:checked.reason,blockers:checked.blockers,routeClassifications:checked.routeClassifications??null};
    return success?{...checked,routeComposition:evidence}:{...initial,routeComposition:evidence};
   }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return {...initial,routeComposition:{...composition,status:'budget-refused',reason:e.resource}};}
