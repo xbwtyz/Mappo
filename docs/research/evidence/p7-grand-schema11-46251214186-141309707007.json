@@ -1,0 +1,5177 @@
+{
+  "source": "13b7fbe9ed331286fec3fbb5486519fb0dbc1ee7",
+  "runId": 46251214186,
+  "attempt": 1,
+  "jobId": 141309707007,
+  "completenessJob": 141310345456,
+  "wallSeconds": 180,
+  "records": [
+    {
+      "id": "p7:fresh:p6-organic-06",
+      "source": "05eec5769c54a6c10b08ee59b8484296af7fd22d86bedc01b50085b22cde4b7a",
+      "morphology": "organic",
+      "group": "eight-loop",
+      "offset": {
+        "x": -50,
+        "y": -100
+      },
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "counts": null,
+      "recoveryArm": null,
+      "byCollection": null,
+      "structuralCertificate": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 129239,
+          "expansions": 0,
+          "remainingWork": 7870761,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 76650,
+          "expansions": 0,
+          "remainingWork": 7923350,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 76568
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "roadSearch": {
+          "status": "preflight-refused",
+          "termination": "preflight",
+          "attempts": 0
+        },
+        "attempts": [],
+        "stats": {
+          "work": 1120202,
+          "expansions": 0,
+          "remainingWork": 6879798,
+          "remainingExpansions": 32768
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-organic-06",
+        "source": "05eec5769c54a6c10b08ee59b8484296af7fd22d86bedc01b50085b22cde4b7a",
+        "authority": "none",
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "fixed-boundary",
+        "road": {
+          "status": "boundary-refused",
+          "reason": "fixed-boundary",
+          "attempts": 0,
+          "localProbes": 0,
+          "contacts": null,
+          "stats": {
+            "work": 1250789,
+            "expansions": 0,
+            "remainingWork": 2749211,
+            "remainingExpansions": 16384
+          }
+        },
+        "land": null,
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 1250789,
+          "expansions": 0,
+          "remainingWork": 6749211,
+          "remainingExpansions": 32768
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 8904,
+          "expansions": 0,
+          "remainingWork": 31991096,
+          "remainingExpansions": 131072
+        }
+      },
+      "p4Destructive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "attempts": 0,
+          "termination": "preflight"
+        },
+        "eligible": null,
+        "attempts": [],
+        "retired": null,
+        "stats": {
+          "work": 1120203,
+          "expansions": 0,
+          "remainingWork": 30870893,
+          "remainingExpansions": 131072
+        }
+      },
+      "boundary": {
+        "status": "measured",
+        "reason": null,
+        "trials": 5,
+        "schemaBlocked": 4,
+        "otherReasons": [
+          "budget-exhausted:work"
+        ],
+        "structuralTrials": [
+          {
+            "strategy": "padded-reclaimed-envelope",
+            "projection": "physical-perimeter",
+            "reason": "budget-exhausted:work",
+            "landStatus": null,
+            "stages": {
+              "structuralTransport": {
+                "status": "structural-transport-prepared",
+                "reason": null
+              },
+              "structuralBlocks": {
+                "status": "blocks-reconstructed",
+                "reason": null
+              },
+              "structuralLand": {
+                "status": "structural-refused",
+                "reason": "incomplete-land-witness"
+              },
+              "structuralAssembly": {
+                "status": "structural-assembly-refused",
+                "reason": "incomplete-structural-witness"
+              },
+              "structuralVerification": {
+                "status": "structural-verification-refused",
+                "reason": "incomplete-structural-assembly"
+              }
+            },
+            "stats": {
+              "work": 4000000,
+              "expansions": 805,
+              "remainingWork": 0,
+              "remainingExpansions": 15579
+            }
+          }
+        ],
+        "physicalDemolition": [
+          {
+            "roadDemolition": {
+              "status": "independently-verified-graph-only",
+              "retired": [
+                "RD-0091",
+                "RD-0094",
+                "RD-0097",
+                "RD-0099",
+                "RD-0101",
+                "RD-0145"
+              ],
+              "added": [
+                "BC-TEMP-R-1",
+                "BC-TEMP-R-2",
+                "BC-TEMP-R-3",
+                "BC-TEMP-R-4",
+                "BC-TEMP-R-5",
+                "BC-TEMP-R-6",
+                "BC-RELAX-LINK-1"
+              ]
+            },
+            "reason": "budget-exhausted:work",
+            "landStatus": null,
+            "landBlockers": null,
+            "retirement": {
+              "status": "retirement-verified-on-source",
+              "groups": 2,
+              "blocked": 0
+            },
+            "adaptationRetry": {
+              "status": "budget-refused",
+              "groups": 0,
+              "reason": "work",
+              "stopReason": "work",
+              "rounds": []
+            },
+            "storageGate": null
+          }
+        ]
+      },
+      "stats": {
+        "work": 30675823,
+        "expansions": 890,
+        "remainingWork": 33324177,
+        "remainingExpansions": 261254
+      },
+      "deltaHash": null
+    },
+    {
+      "id": "p7:fresh:p6-organic-07",
+      "source": "b3702d6f509cbf1ab465fca67913e699ca14d97c1cc7ec3381c67a716e169988",
+      "morphology": "organic",
+      "group": "quad",
+      "offset": {
+        "x": -50,
+        "y": -50
+      },
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "counts": null,
+      "recoveryArm": null,
+      "byCollection": null,
+      "structuralCertificate": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 25722,
+          "expansions": 0,
+          "remainingWork": 7974278,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 15359,
+          "expansions": 0,
+          "remainingWork": 7984641,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 15301
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "roadSearch": {
+          "status": "preflight-refused",
+          "termination": "preflight",
+          "attempts": 0
+        },
+        "attempts": [],
+        "stats": {
+          "work": 232169,
+          "expansions": 0,
+          "remainingWork": 7767831,
+          "remainingExpansions": 32768
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-organic-07",
+        "source": "b3702d6f509cbf1ab465fca67913e699ca14d97c1cc7ec3381c67a716e169988",
+        "authority": "none",
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "fixed-boundary",
+        "road": {
+          "status": "boundary-refused",
+          "reason": "fixed-boundary",
+          "attempts": 0,
+          "localProbes": 0,
+          "contacts": null,
+          "stats": {
+            "work": 258491,
+            "expansions": 0,
+            "remainingWork": 3741509,
+            "remainingExpansions": 16384
+          }
+        },
+        "land": null,
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 258491,
+          "expansions": 0,
+          "remainingWork": 7741509,
+          "remainingExpansions": 32768
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 2196,
+          "expansions": 0,
+          "remainingWork": 31997804,
+          "remainingExpansions": 131072
+        }
+      },
+      "p4Destructive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "attempts": 0,
+          "termination": "preflight"
+        },
+        "eligible": null,
+        "attempts": [],
+        "retired": null,
+        "stats": {
+          "work": 232170,
+          "expansions": 0,
+          "remainingWork": 31765634,
+          "remainingExpansions": 131072
+        }
+      },
+      "boundary": {
+        "status": "measured",
+        "reason": null,
+        "trials": 10,
+        "schemaBlocked": 8,
+        "otherReasons": [
+          "whole-inventory-access",
+          "budget-exhausted:work"
+        ],
+        "structuralTrials": [
+          {
+            "strategy": "reclaimed-envelope",
+            "projection": "physical-perimeter",
+            "reason": "whole-inventory-access",
+            "landStatus": "assembly-refused",
+            "stages": {
+              "structuralTransport": {
+                "status": "structural-transport-prepared",
+                "reason": null
+              },
+              "structuralBlocks": {
+                "status": "blocks-reconstructed",
+                "reason": null
+              },
+              "structuralLand": {
+                "status": "structural-refused",
+                "reason": "incomplete-land-witness"
+              },
+              "structuralAssembly": {
+                "status": "structural-assembly-refused",
+                "reason": "incomplete-structural-witness"
+              },
+              "structuralVerification": {
+                "status": "structural-verification-refused",
+                "reason": "incomplete-structural-assembly"
+              }
+            },
+            "stats": {
+              "work": 3907684,
+              "expansions": 1677,
+              "remainingWork": 92316,
+              "remainingExpansions": 14707
+            }
+          },
+          {
+            "strategy": "padded-reclaimed-envelope",
+            "projection": "physical-perimeter",
+            "reason": "budget-exhausted:work",
+            "landStatus": "assembly-refused",
+            "stages": {
+              "structuralTransport": {
+                "status": "structural-transport-prepared",
+                "reason": null
+              },
+              "structuralBlocks": {
+                "status": "blocks-reconstructed",
+                "reason": null
+              },
+              "structuralLand": {
+                "status": "structural-refused",
+                "reason": "incomplete-land-witness"
+              },
+              "structuralAssembly": {
+                "status": "structural-assembly-refused",
+                "reason": "incomplete-structural-witness"
+              },
+              "structuralVerification": {
+                "status": "structural-verification-refused",
+                "reason": "incomplete-structural-assembly"
+              }
+            },
+            "stats": {
+              "work": 4000000,
+              "expansions": 1642,
+              "remainingWork": 0,
+              "remainingExpansions": 14742
+            }
+          }
+        ],
+        "physicalDemolition": [
+          {
+            "roadDemolition": {
+              "status": "independently-verified-graph-only",
+              "retired": [
+                "RD-0063",
+                "RD-0064"
+              ],
+              "added": [
+                "BC-TEMP-R-1",
+                "BC-TEMP-R-2",
+                "BC-LINK-1"
+              ]
+            },
+            "reason": "whole-inventory-access",
+            "landStatus": "assembly-refused",
+            "landBlockers": null,
+            "retirement": {
+              "status": "retirement-verified-on-source",
+              "groups": 1,
+              "blocked": 0
+            },
+            "adaptationRetry": {
+              "status": "retry-refused",
+              "groups": 19,
+              "reason": "whole-inventory-access",
+              "stopReason": "no-new-adaptation-failure",
+              "rounds": [
+                {
+                  "index": 1,
+                  "initialReason": "incomplete-selected-access",
+                  "failures": [
+                    {
+                      "id": "PROP-00031",
+                      "reason": "incomplete-selected-access"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00031",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00031"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00042"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00033"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "incomplete-selected-access"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00031"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00042"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00033"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "local-witnesses-observed",
+                    "landStatus": "assembly-refused",
+                    "reason": "incomplete-selected-access",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 1783450,
+                    "expansions": 910,
+                    "remainingWork": 2216550,
+                    "remainingExpansions": 15474
+                  }
+                },
+                {
+                  "index": 2,
+                  "initialReason": "incomplete-selected-access",
+                  "failures": [
+                    {
+                      "id": "PROP-00032",
+                      "reason": "incomplete-selected-access"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00032",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00032"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00043"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00034"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "incomplete-selected-access"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00032"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00043"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00034"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "local-witnesses-observed",
+                    "landStatus": "land-refused",
+                    "reason": "incomplete-land-inventory",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 2865670,
+                    "expansions": 1337,
+                    "remainingWork": 1134330,
+                    "remainingExpansions": 15047
+                  }
+                },
+                {
+                  "index": 3,
+                  "initialReason": "incomplete-land-inventory",
+                  "failures": [
+                    {
+                      "id": "PROP-00030",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00033",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00034",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00035",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00036",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00037",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00039",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00040",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00042",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00072",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00073",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00074",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00075",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00076",
+                      "reason": "property-road-clearance"
+                    },
+                    {
+                      "id": "PROP-00077",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00078",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00080",
+                      "reason": "property-face-or-frontage"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00030",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00030"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00040"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00041"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00032"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00033",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00033"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00044"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00045"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00046"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00035"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00036"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00037"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00034",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00034"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00047"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00038"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00035",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00035"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00048"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00039"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00036",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00036"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00049"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00040"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00037",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00037"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00050"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00041"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00039",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00039"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00052"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00053"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00054"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00043"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00040",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00040"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00055"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00056"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00044"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00042",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00042"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00058"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00046"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00072",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00072"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00100"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00101"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00081"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00073",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00073"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00102"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00082"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00074",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00074"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00103"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00083"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00075",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00075"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00104"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00084"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00076",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00076"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00105"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00085"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-road-clearance"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00077",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00077"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00106"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00086"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00078",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00078"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00107"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00108"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00087"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00088"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00089"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00080",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00080"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00110"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00091"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00030"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00040"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00041"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00032"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00033"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00044"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00045"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00046"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00035"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00036"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00037"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00034"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00047"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00038"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00035"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00048"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00039"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00036"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00049"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00040"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00037"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00050"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00041"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00039"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00052"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00053"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00054"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00043"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00040"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00055"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00056"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00044"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00042"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00058"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00046"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00072"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00100"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00101"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00081"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00073"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00102"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00082"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00074"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00103"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00083"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00075"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00104"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00084"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00076"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00105"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00085"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00077"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00106"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00086"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00078"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00107"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00108"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00087"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00088"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00089"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00080"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00110"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00091"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "local-witnesses-observed",
+                    "landStatus": "land-refused",
+                    "reason": "whole-inventory-access",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 3907684,
+                    "expansions": 1677,
+                    "remainingWork": 92316,
+                    "remainingExpansions": 14707
+                  }
+                }
+              ]
+            },
+            "storageGate": null
+          },
+          {
+            "roadDemolition": {
+              "status": "independently-verified-graph-only",
+              "retired": [
+                "RD-0063",
+                "RD-0064"
+              ],
+              "added": [
+                "BC-TEMP-R-1",
+                "BC-TEMP-R-2",
+                "BC-LINK-1"
+              ]
+            },
+            "reason": "budget-exhausted:work",
+            "landStatus": "assembly-refused",
+            "landBlockers": null,
+            "retirement": {
+              "status": "retirement-verified-on-source",
+              "groups": 1,
+              "blocked": 0
+            },
+            "adaptationRetry": {
+              "status": "budget-refused",
+              "groups": 19,
+              "reason": "work",
+              "stopReason": "work",
+              "rounds": [
+                {
+                  "index": 1,
+                  "initialReason": "incomplete-selected-access",
+                  "failures": [
+                    {
+                      "id": "PROP-00031",
+                      "reason": "incomplete-selected-access"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00031",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00031"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00042"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00033"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "incomplete-selected-access"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00031"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00042"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00033"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "local-witnesses-observed",
+                    "landStatus": "assembly-refused",
+                    "reason": "incomplete-selected-access",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 1897350,
+                    "expansions": 956,
+                    "remainingWork": 2102650,
+                    "remainingExpansions": 15428
+                  }
+                },
+                {
+                  "index": 2,
+                  "initialReason": "incomplete-selected-access",
+                  "failures": [
+                    {
+                      "id": "PROP-00032",
+                      "reason": "incomplete-selected-access"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00032",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00032"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00043"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00034"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "incomplete-selected-access"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00032"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00043"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00034"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "local-witnesses-observed",
+                    "landStatus": "land-refused",
+                    "reason": "incomplete-land-inventory",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 3067468,
+                    "expansions": 1408,
+                    "remainingWork": 932532,
+                    "remainingExpansions": 14976
+                  }
+                },
+                {
+                  "index": 3,
+                  "initialReason": "incomplete-land-inventory",
+                  "failures": [
+                    {
+                      "id": "PROP-00030",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00033",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00034",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00035",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00036",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00037",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00039",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00040",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00042",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00072",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00073",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00074",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00075",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00076",
+                      "reason": "property-road-clearance"
+                    },
+                    {
+                      "id": "PROP-00077",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00078",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00080",
+                      "reason": "property-face-or-frontage"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00030",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00030"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00040"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00041"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00032"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00033",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00033"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00044"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00045"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00046"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00035"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00036"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00037"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00034",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00034"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00047"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00038"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00035",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00035"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00048"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00039"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00036",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00036"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00049"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00040"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00037",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00037"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00050"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00041"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00039",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00039"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00052"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00053"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00054"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00043"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00040",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00040"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00055"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00056"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00044"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00042",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00042"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00058"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00046"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00072",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00072"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00100"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00101"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00081"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00073",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00073"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00102"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00082"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00074",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00074"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00103"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00083"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00075",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00075"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00104"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00084"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00076",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00076"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00105"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00085"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-road-clearance"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00077",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00077"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00106"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00086"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00078",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00078"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00107"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00108"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00087"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00088"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00089"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00080",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00080"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00110"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00091"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00030"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00040"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00041"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00032"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00033"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00044"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00045"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00046"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00035"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00036"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00037"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00034"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00047"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00038"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00035"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00048"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00039"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00036"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00049"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00040"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00037"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00050"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00041"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00039"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00052"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00053"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00054"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00043"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00040"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00055"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00056"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00044"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00042"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00058"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00046"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00072"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00100"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00101"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00081"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00073"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00102"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00082"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00074"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00103"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00083"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00075"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00104"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00084"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00076"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00105"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00085"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00077"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00106"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00086"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00078"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00107"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00108"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00087"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00088"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00089"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00080"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00110"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00091"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "budget-refused",
+                    "landStatus": "budget-refused",
+                    "reason": "work",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 4000000,
+                    "expansions": 1642,
+                    "remainingWork": 0,
+                    "remainingExpansions": 14742
+                  }
+                }
+              ]
+            },
+            "storageGate": null
+          }
+        ]
+      },
+      "stats": {
+        "work": 23687039,
+        "expansions": 3420,
+        "remainingWork": 40312961,
+        "remainingExpansions": 258724
+      },
+      "deltaHash": null
+    },
+    {
+      "id": "p7:fresh:p6-organic-08",
+      "source": "9bcb88acae4bc3fcc7b237501700f655c6ee15f99c820819a2b7a3891fcd1738",
+      "morphology": "organic",
+      "group": "pentagon",
+      "offset": {
+        "x": -50,
+        "y": 0
+      },
+      "status": "refused",
+      "reason": "boundary-land-unverified",
+      "landVerified": false,
+      "counts": null,
+      "recoveryArm": null,
+      "byCollection": null,
+      "structuralCertificate": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 62912,
+          "expansions": 0,
+          "remainingWork": 7937088,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 38066,
+          "expansions": 0,
+          "remainingWork": 7961934,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 38002
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "land-reconstruction",
+        "reason": "blocked-owner",
+        "counts": null,
+        "roadSearch": {
+          "status": "geometry-recovered",
+          "termination": "portfolio-retained",
+          "attempts": 2
+        },
+        "attempts": [
+          {
+            "stage": "land-reconstruction",
+            "reason": "blocked-owner",
+            "status": "refused",
+            "audit": {
+              "status": "geometry-verified",
+              "reason": null,
+              "sweptUnresolved": 0,
+              "fingerprint": "b5d07b5bdf7b55c6449c75c86698578f2c87a02b61ddbcf351d5bc0592c77d4a"
+            },
+            "assembly": {
+              "status": "assembly-refused",
+              "reason": "blocked-owner",
+              "counts": null
+            }
+          }
+        ],
+        "stats": {
+          "work": 4655768,
+          "expansions": 2046,
+          "remainingWork": 3344232,
+          "remainingExpansions": 30722
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-organic-08",
+        "source": "9bcb88acae4bc3fcc7b237501700f655c6ee15f99c820819a2b7a3891fcd1738",
+        "authority": "none",
+        "status": "refused",
+        "stage": "land-reconstruction",
+        "reason": "invalid-candidate-extraction",
+        "road": {
+          "status": "verified",
+          "reason": null,
+          "attempts": 1,
+          "localProbes": 0,
+          "contacts": 0,
+          "stats": {
+            "work": 2107339,
+            "expansions": 2,
+            "remainingWork": 1892661,
+            "remainingExpansions": 16382
+          }
+        },
+        "land": {
+          "diagnosticsComplete": false,
+          "reason": "invalid-candidate-extraction",
+          "assembly": null,
+          "assemblyReason": null
+        },
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 2503598,
+          "expansions": 2,
+          "remainingWork": 5496402,
+          "remainingExpansions": 32766
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 4682,
+          "expansions": 0,
+          "remainingWork": 31995318,
+          "remainingExpansions": 131072
+        }
+      },
+      "p4Destructive": {
+        "status": "refused",
+        "stage": "retirement-eligibility",
+        "reason": "adaptive-face-census-refused",
+        "road": {
+          "status": "baseline-valid",
+          "neighbors": 0,
+          "attempts": 0,
+          "termination": "baseline-preferred",
+          "audit": {
+            "status": "geometry-verified",
+            "reason": null,
+            "sweptUnresolved": 0,
+            "fingerprint": "f911a6252fbc50b91edfc1a804d0dc0a72265e928da56990f9cd882b2df09edd"
+          }
+        },
+        "eligible": null,
+        "attempts": [],
+        "retired": null,
+        "stats": {
+          "work": 1332531,
+          "expansions": 0,
+          "remainingWork": 30662787,
+          "remainingExpansions": 131072
+        }
+      },
+      "boundary": {
+        "status": "measured",
+        "reason": null,
+        "trials": 8,
+        "schemaBlocked": 0,
+        "otherReasons": [
+          "face-extraction-refused",
+          "face-extraction-refused",
+          "face-extraction-refused",
+          "face-extraction-refused",
+          "face-extraction-refused",
+          "face-extraction-refused",
+          "face-extraction-refused",
+          "face-extraction-refused"
+        ],
+        "structuralTrials": [],
+        "physicalDemolition": []
+      },
+      "stats": {
+        "work": 25902205,
+        "expansions": 2106,
+        "remainingWork": 38097795,
+        "remainingExpansions": 260038
+      },
+      "deltaHash": null
+    },
+    {
+      "id": "p7:fresh:p6-organic-09",
+      "source": "ebc3e1cd6cb933a823d9a27ca57b6e0fc2312e40012e4554e00e540e5324b564",
+      "morphology": "organic",
+      "group": "five-chain",
+      "offset": {
+        "x": -50,
+        "y": 50
+      },
+      "status": "refused",
+      "reason": "work",
+      "landVerified": false,
+      "counts": null,
+      "recoveryArm": null,
+      "byCollection": null,
+      "structuralCertificate": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 136538,
+          "expansions": 0,
+          "remainingWork": 7863462,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 83248,
+          "expansions": 0,
+          "remainingWork": 7916752,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 83184
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "land-reconstruction",
+        "reason": "collective-budget-exhausted",
+        "counts": null,
+        "roadSearch": {
+          "status": "baseline-valid",
+          "termination": "portfolio-retained",
+          "attempts": 1
+        },
+        "attempts": [
+          {
+            "stage": "land-reconstruction",
+            "reason": "collective-budget-exhausted",
+            "status": "refused",
+            "audit": {
+              "status": "geometry-verified",
+              "reason": null,
+              "sweptUnresolved": 0,
+              "fingerprint": "faa1e8777e66bd647e6dee16cbe26478a41bcb69d90050bbeb6d60eea03f0323"
+            },
+            "assembly": {
+              "status": "assembly-refused",
+              "reason": "collective-budget-exhausted",
+              "counts": null
+            }
+          }
+        ],
+        "stats": {
+          "work": 6512919,
+          "expansions": 1045,
+          "remainingWork": 1487081,
+          "remainingExpansions": 31723
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-organic-09",
+        "source": "ebc3e1cd6cb933a823d9a27ca57b6e0fc2312e40012e4554e00e540e5324b564",
+        "authority": "none",
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "work-limit",
+        "road": {
+          "status": "unverified",
+          "reason": "work-limit",
+          "attempts": 1,
+          "localProbes": 0,
+          "contacts": 0,
+          "stats": {
+            "work": 4000000,
+            "expansions": 2,
+            "remainingWork": 0,
+            "remainingExpansions": 16382
+          }
+        },
+        "land": null,
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 4000000,
+          "expansions": 2,
+          "remainingWork": 4000000,
+          "remainingExpansions": 32766
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 9312,
+          "expansions": 0,
+          "remainingWork": 31990688,
+          "remainingExpansions": 131072
+        }
+      },
+      "p4Destructive": {
+        "status": "refused",
+        "stage": "retirement-trial",
+        "reason": "blocked-owner",
+        "road": {
+          "status": "baseline-valid",
+          "neighbors": 0,
+          "attempts": 0,
+          "termination": "baseline-preferred",
+          "audit": {
+            "status": "geometry-verified",
+            "reason": null,
+            "sweptUnresolved": 0,
+            "fingerprint": "faa1e8777e66bd647e6dee16cbe26478a41bcb69d90050bbeb6d60eea03f0323"
+          }
+        },
+        "eligible": {
+          "buildings": 63,
+          "properties": 57
+        },
+        "attempts": [
+          {
+            "tier": "building",
+            "reason": "budget-exhausted:work",
+            "stats": {
+              "work": 2999957,
+              "expansions": 877,
+              "remainingWork": 43,
+              "remainingExpansions": 31891
+            },
+            "allocation": 3000000
+          },
+          {
+            "tier": "property",
+            "reason": "collective-budget-exhausted",
+            "stats": {
+              "work": 3512804,
+              "expansions": 1062,
+              "remainingWork": 1487196,
+              "remainingExpansions": 31706
+            },
+            "allocation": 5000000
+          },
+          {
+            "tier": "neighborhood",
+            "reason": "collective-budget-exhausted",
+            "stats": {
+              "work": 6513186,
+              "expansions": 4535,
+              "remainingWork": 1486814,
+              "remainingExpansions": 28233
+            },
+            "allocation": 8000000
+          },
+          {
+            "tier": "neighborhood-deep",
+            "reason": "blocked-owner",
+            "stats": {
+              "work": 5612718,
+              "expansions": 3368,
+              "remainingWork": 2387282,
+              "remainingExpansions": 29400
+            },
+            "allocation": 8000000
+          }
+        ],
+        "retired": null,
+        "stats": {
+          "work": 22016639,
+          "expansions": 9842,
+          "remainingWork": 9974049,
+          "remainingExpansions": 121230
+        }
+      },
+      "boundary": {
+        "status": "budget-refused",
+        "reason": "work",
+        "trials": 4,
+        "schemaBlocked": 3,
+        "otherReasons": [
+          "budget-exhausted:work"
+        ],
+        "structuralTrials": [],
+        "physicalDemolition": []
+      },
+      "stats": {
+        "work": 63999499,
+        "expansions": 10943,
+        "remainingWork": 501,
+        "remainingExpansions": 251201
+      },
+      "deltaHash": null
+    },
+    {
+      "id": "p7:fresh:p6-organic-10",
+      "source": "facf1ade9344e9b6f0a3f89b50ac393f926e1cab1c4bbe8d3712e8f43fdbfe0b",
+      "morphology": "organic",
+      "group": "five-branch",
+      "offset": {
+        "x": -50,
+        "y": 100
+      },
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "counts": null,
+      "recoveryArm": null,
+      "byCollection": null,
+      "structuralCertificate": null,
+      "strict": {
+        "status": "refused",
+        "stage": "road-intent",
+        "reason": "unresolved-road-intent",
+        "counts": null,
+        "stats": {
+          "work": 25481,
+          "expansions": 0,
+          "remainingWork": 7974519,
+          "remainingExpansions": 32768
+        }
+      },
+      "sre": {
+        "status": "refused",
+        "reason": "no-verified-sre-witness",
+        "stats": {
+          "work": 15244,
+          "expansions": 0,
+          "remainingWork": 7984756,
+          "remainingExpansions": 32768
+        },
+        "attempts": [
+          {
+            "phase": "nondestructive",
+            "status": "refused",
+            "exhausted": null,
+            "work": 15180
+          }
+        ]
+      },
+      "adaptive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "candidate-limit",
+        "counts": null,
+        "roadSearch": {
+          "status": "search-refused",
+          "termination": "candidate-limit",
+          "attempts": 256
+        },
+        "attempts": [],
+        "stats": {
+          "work": 1204806,
+          "expansions": 256,
+          "remainingWork": 6795194,
+          "remainingExpansions": 32512
+        }
+      },
+      "topology": {
+        "id": "p7:fresh:p6-organic-10",
+        "source": "facf1ade9344e9b6f0a3f89b50ac393f926e1cab1c4bbe8d3712e8f43fdbfe0b",
+        "authority": "none",
+        "status": "refused",
+        "stage": "land-reconstruction",
+        "reason": "collective-budget-exhausted",
+        "road": {
+          "status": "verified",
+          "reason": null,
+          "attempts": 28,
+          "localProbes": 56,
+          "contacts": 0,
+          "stats": {
+            "work": 1398062,
+            "expansions": 128,
+            "remainingWork": 2601938,
+            "remainingExpansions": 16256
+          }
+        },
+        "land": {
+          "diagnosticsComplete": true,
+          "reason": null,
+          "assembly": "assembly-refused",
+          "assemblyReason": "collective-budget-exhausted"
+        },
+        "landVerified": false,
+        "counts": null,
+        "stats": {
+          "work": 6504316,
+          "expansions": 4376,
+          "remainingWork": 1495684,
+          "remainingExpansions": 28392
+        }
+      },
+      "destructive": {
+        "status": "refused",
+        "reason": "unsupported-or-unresolved-road-topology",
+        "kind": null,
+        "retired": null,
+        "attempts": [],
+        "stats": {
+          "work": 2326,
+          "expansions": 0,
+          "remainingWork": 31997674,
+          "remainingExpansions": 131072
+        }
+      },
+      "p4Destructive": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "road": {
+          "status": "search-refused",
+          "neighbors": 0,
+          "attempts": 256,
+          "termination": "candidate-limit"
+        },
+        "eligible": null,
+        "attempts": [],
+        "retired": null,
+        "stats": {
+          "work": 1171386,
+          "expansions": 256,
+          "remainingWork": 30826288,
+          "remainingExpansions": 130816
+        }
+      },
+      "boundary": {
+        "status": "measured",
+        "reason": null,
+        "trials": 10,
+        "schemaBlocked": 8,
+        "otherReasons": [
+          "whole-inventory-access",
+          "whole-inventory-access"
+        ],
+        "structuralTrials": [
+          {
+            "strategy": "reclaimed-envelope",
+            "projection": "physical-perimeter",
+            "reason": "whole-inventory-access",
+            "landStatus": "land-refused",
+            "stages": {
+              "structuralTransport": {
+                "status": "structural-transport-prepared",
+                "reason": null
+              },
+              "structuralBlocks": {
+                "status": "blocks-reconstructed",
+                "reason": null
+              },
+              "structuralLand": {
+                "status": "structural-refused",
+                "reason": "incomplete-land-witness"
+              },
+              "structuralAssembly": {
+                "status": "structural-assembly-refused",
+                "reason": "incomplete-structural-witness"
+              },
+              "structuralVerification": {
+                "status": "structural-verification-refused",
+                "reason": "incomplete-structural-assembly"
+              }
+            },
+            "stats": {
+              "work": 3106826,
+              "expansions": 609,
+              "remainingWork": 893174,
+              "remainingExpansions": 15775
+            }
+          },
+          {
+            "strategy": "padded-reclaimed-envelope",
+            "projection": "physical-perimeter",
+            "reason": "whole-inventory-access",
+            "landStatus": "land-refused",
+            "stages": {
+              "structuralTransport": {
+                "status": "structural-transport-prepared",
+                "reason": null
+              },
+              "structuralBlocks": {
+                "status": "blocks-reconstructed",
+                "reason": null
+              },
+              "structuralLand": {
+                "status": "structural-refused",
+                "reason": "incomplete-land-witness"
+              },
+              "structuralAssembly": {
+                "status": "structural-assembly-refused",
+                "reason": "incomplete-structural-witness"
+              },
+              "structuralVerification": {
+                "status": "structural-verification-refused",
+                "reason": "incomplete-structural-assembly"
+              }
+            },
+            "stats": {
+              "work": 3106826,
+              "expansions": 609,
+              "remainingWork": 893174,
+              "remainingExpansions": 15775
+            }
+          }
+        ],
+        "physicalDemolition": [
+          {
+            "roadDemolition": {
+              "status": "independently-verified-graph-only",
+              "retired": [
+                "RD-0146",
+                "RD-0161",
+                "RD-0163",
+                "RD-0164"
+              ],
+              "added": []
+            },
+            "reason": "whole-inventory-access",
+            "landStatus": "land-refused",
+            "landBlockers": {
+              "property-face-or-frontage": 18,
+              "property-road-clearance": 3
+            },
+            "retirement": {
+              "status": "retirement-verified-on-source",
+              "groups": 6,
+              "blocked": 0
+            },
+            "adaptationRetry": {
+              "status": "retry-refused",
+              "groups": 28,
+              "reason": "whole-inventory-access",
+              "stopReason": "no-new-adaptation-failure",
+              "rounds": [
+                {
+                  "index": 1,
+                  "initialReason": "incomplete-land-inventory",
+                  "failures": [
+                    {
+                      "id": "PROP-00039",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00042",
+                      "reason": "property-road-clearance"
+                    },
+                    {
+                      "id": "PROP-00043",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00044",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00045",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00046",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00061",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00062",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00063",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00066",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00067",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00068",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00070",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00079",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00080",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00081",
+                      "reason": "property-road-clearance"
+                    },
+                    {
+                      "id": "PROP-00082",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00083",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00085",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00089",
+                      "reason": "property-road-clearance"
+                    },
+                    {
+                      "id": "PROP-00103",
+                      "reason": "property-face-or-frontage"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00039",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00039"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00055"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00056"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00042"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00042",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00042"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00059"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00045"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-road-clearance"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00043",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00043"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00060"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00061"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00046"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00044",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00044"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00062"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00047"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00045",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00045"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00063"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00048"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00046",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00046"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00064"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00049"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00061",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00061"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00086"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00087"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00067"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00062",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00062"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00088"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00068"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00063",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00063"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00089"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00090"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00069"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00066",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00066"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00095"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00074"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00067",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00067"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00096"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00075"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00068",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00068"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00097"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00098"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00076"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00070",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00070"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00100"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00078"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00079",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00079"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00114"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00090"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00080",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00080"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00115"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00091"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00081",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00081"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00116"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00092"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-road-clearance"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00082",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00082"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00117"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00118"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00119"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00093"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00083",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00083"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00120"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00121"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00094"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00085",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00085"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00123"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00096"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00089",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00089"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00128"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00100"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-road-clearance"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00103",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00103"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00150"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00120"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00039"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00055"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00056"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00042"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00042"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00059"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00045"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00043"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00060"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00061"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00046"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00044"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00062"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00047"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00045"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00063"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00048"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00046"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00064"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00049"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00061"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00086"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00087"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00067"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00062"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00088"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00068"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00063"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00089"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00090"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00069"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00066"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00095"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00074"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00067"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00096"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00075"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00068"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00097"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00098"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00076"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00070"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00100"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00078"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00079"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00114"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00090"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00080"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00115"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00091"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00081"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00116"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00092"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00082"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00117"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00118"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00119"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00093"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00083"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00120"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00121"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00094"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00085"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00123"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00096"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00089"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00128"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00100"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00103"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00150"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00120"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "local-witnesses-observed",
+                    "landStatus": "land-refused",
+                    "reason": "whole-inventory-access",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 2282363,
+                    "expansions": 421,
+                    "remainingWork": 1717637,
+                    "remainingExpansions": 15963
+                  }
+                },
+                {
+                  "index": 2,
+                  "initialReason": "whole-inventory-access",
+                  "failures": [
+                    {
+                      "id": "PROP-00003",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00004",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00005",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00052",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00052",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00064",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00115",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00145",
+                      "reason": "whole-inventory-route"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00003",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00003"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00005"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00003"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00004",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00004"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00006"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00004"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00005",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00005"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00007"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00005"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00052",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00052"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00071"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00072"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00055"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00056"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00064",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00064"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00091"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00070"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00115",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00115"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00166"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00134"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00145",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00145"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00213"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00168"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00003"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00005"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00003"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00004"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00006"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00004"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00005"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00007"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00005"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00052"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00071"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00072"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00055"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00056"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00064"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00091"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00070"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00115"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00166"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00134"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00145"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00213"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00168"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "local-witnesses-observed",
+                    "landStatus": "land-refused",
+                    "reason": "whole-inventory-access",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 3106826,
+                    "expansions": 609,
+                    "remainingWork": 893174,
+                    "remainingExpansions": 15775
+                  }
+                }
+              ]
+            },
+            "storageGate": null
+          },
+          {
+            "roadDemolition": {
+              "status": "independently-verified-graph-only",
+              "retired": [
+                "RD-0146",
+                "RD-0161",
+                "RD-0163",
+                "RD-0164"
+              ],
+              "added": []
+            },
+            "reason": "whole-inventory-access",
+            "landStatus": "land-refused",
+            "landBlockers": {
+              "property-face-or-frontage": 18,
+              "property-road-clearance": 3
+            },
+            "retirement": {
+              "status": "retirement-verified-on-source",
+              "groups": 6,
+              "blocked": 0
+            },
+            "adaptationRetry": {
+              "status": "retry-refused",
+              "groups": 28,
+              "reason": "whole-inventory-access",
+              "stopReason": "no-new-adaptation-failure",
+              "rounds": [
+                {
+                  "index": 1,
+                  "initialReason": "incomplete-land-inventory",
+                  "failures": [
+                    {
+                      "id": "PROP-00039",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00042",
+                      "reason": "property-road-clearance"
+                    },
+                    {
+                      "id": "PROP-00043",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00044",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00045",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00046",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00061",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00062",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00063",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00066",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00067",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00068",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00070",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00079",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00080",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00081",
+                      "reason": "property-road-clearance"
+                    },
+                    {
+                      "id": "PROP-00082",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00083",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00085",
+                      "reason": "property-face-or-frontage"
+                    },
+                    {
+                      "id": "PROP-00089",
+                      "reason": "property-road-clearance"
+                    },
+                    {
+                      "id": "PROP-00103",
+                      "reason": "property-face-or-frontage"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00039",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00039"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00055"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00056"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00042"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00042",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00042"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00059"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00045"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-road-clearance"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00043",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00043"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00060"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00061"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00046"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00044",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00044"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00062"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00047"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00045",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00045"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00063"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00048"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00046",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00046"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00064"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00049"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00061",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00061"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00086"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00087"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00067"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00062",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00062"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00088"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00068"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00063",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00063"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00089"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00090"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00069"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00066",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00066"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00095"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00074"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00067",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00067"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00096"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00075"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00068",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00068"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00097"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00098"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00076"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00070",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00070"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00100"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00078"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00079",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00079"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00114"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00090"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00080",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00080"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00115"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00091"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00081",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00081"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00116"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00092"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-road-clearance"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00082",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00082"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00117"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00118"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00119"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00093"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00083",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00083"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00120"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00121"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00094"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00085",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00085"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00123"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00096"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00089",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00089"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00128"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00100"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-road-clearance"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00103",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00103"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00150"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00120"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "property-face-or-frontage"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00039"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00055"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00056"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00042"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00042"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00059"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00045"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00043"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00060"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00061"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00046"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00044"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00062"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00047"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00045"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00063"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00048"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00046"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00064"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00049"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00061"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00086"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00087"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00067"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00062"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00088"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00068"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00063"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00089"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00090"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00069"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00066"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00095"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00074"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00067"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00096"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00075"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00068"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00097"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00098"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00076"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00070"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00100"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00078"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00079"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00114"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00090"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00080"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00115"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00091"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00081"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00116"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00092"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00082"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00117"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00118"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00119"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00093"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00083"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00120"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00121"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00094"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00085"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00123"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00096"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00089"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00128"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00100"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00103"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00150"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00120"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "local-witnesses-observed",
+                    "landStatus": "land-refused",
+                    "reason": "whole-inventory-access",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 2282363,
+                    "expansions": 421,
+                    "remainingWork": 1717637,
+                    "remainingExpansions": 15963
+                  }
+                },
+                {
+                  "index": 2,
+                  "initialReason": "whole-inventory-access",
+                  "failures": [
+                    {
+                      "id": "PROP-00003",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00004",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00005",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00052",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00052",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00064",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00115",
+                      "reason": "whole-inventory-route"
+                    },
+                    {
+                      "id": "PROP-00145",
+                      "reason": "whole-inventory-route"
+                    }
+                  ],
+                  "planStatus": "retirement-verified-on-source",
+                  "groups": [
+                    {
+                      "propertyId": "PROP-00003",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00003"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00005"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00003"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00004",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00004"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00006"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00004"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00005",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00005"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00007"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00005"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00052",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00052"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00071"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00072"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00055"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00056"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00064",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00064"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00091"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00070"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00115",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00115"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00166"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00134"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    },
+                    {
+                      "propertyId": "PROP-00145",
+                      "refs": [
+                        {
+                          "collection": "properties",
+                          "id": "PROP-00145"
+                        },
+                        {
+                          "collection": "plots",
+                          "id": "PLOT-00213"
+                        },
+                        {
+                          "collection": "buildings",
+                          "id": "BLD-00168"
+                        }
+                      ],
+                      "adaptationFailures": [
+                        "whole-inventory-route"
+                      ]
+                    }
+                  ],
+                  "retired": [
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00003"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00005"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00003"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00004"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00006"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00004"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00005"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00007"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00005"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00052"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00071"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00072"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00055"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00056"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00064"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00091"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00070"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00115"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00166"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00134"
+                    },
+                    {
+                      "collection": "properties",
+                      "id": "PROP-00145"
+                    },
+                    {
+                      "collection": "plots",
+                      "id": "PLOT-00213"
+                    },
+                    {
+                      "collection": "buildings",
+                      "id": "BLD-00168"
+                    }
+                  ],
+                  "blocked": [],
+                  "result": {
+                    "status": "local-witnesses-observed",
+                    "landStatus": "land-refused",
+                    "reason": "whole-inventory-access",
+                    "routeComposition": null
+                  },
+                  "stats": {
+                    "work": 3106826,
+                    "expansions": 609,
+                    "remainingWork": 893174,
+                    "remainingExpansions": 15775
+                  }
+                }
+              ]
+            },
+            "storageGate": null
+          }
+        ]
+      },
+      "stats": {
+        "work": 30635343,
+        "expansions": 6177,
+        "remainingWork": 33364657,
+        "remainingExpansions": 255967
+      },
+      "deltaHash": null
+    }
+  ]
+}
