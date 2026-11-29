@@ -97,7 +97,8 @@ function verify(source,candidate,legacy,extraction,label){
  assert.equal(ownership.valid,false);assert.equal(ownership.authority,'none');assert.equal(ownership.landVerified,false);
  assert.equal(ownership.retained,plan.retained);
  assert.equal(ownership.allocation,'not-performed');assert.equal(ownership.retirement,'not-authorized');
- assert.equal(ownership.allocationTypeRegistered,false);
+ // Registration is now available; this dry observer still cannot allocate or retire.
+ assert.equal(ownership.allocationTypeRegistered,true);
  assert.deepEqual(ownership.ledger.map(r=>({oldId:r.oldId,candidateKeys:r.candidateKeys})),old.reverse);
  const expectedRefs=source.blocks.map(block=>({oldId:block.id,references:['properties','plots','buildings','openSpaces'].flatMap(collection=>source[collection].filter(r=>r.blockId===block.id).map(r=>({collection,id:r.id}))).sort((a,b)=>a.collection<b.collection?-1:a.collection>b.collection?1:a.id<b.id?-1:a.id>b.id?1:0)})).sort((a,b)=>a.oldId<b.oldId?-1:a.oldId>b.oldId?1:0);
  assert.deepEqual(ownership.ledger.map(({oldId,references})=>({oldId,references})),expectedRefs);

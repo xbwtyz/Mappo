@@ -39,8 +39,9 @@ function* idaIterateInventory(state,city,spend=()=>{}){
       spend(1);
       if(++scanned%256===0)yield {stage:'project-identity-inventory'};
       const id=row?.id;
-      if(typeof id!=='string'||!id.trim()||id.length>128||ids.has(id))
-        throw Error('Invalid or duplicate active identity');
+      if(typeof id!=='string'||!id.trim()||id.length>128)
+        throw Error('Invalid active identity');
+      if(ids.has(id))throw Error('Duplicate active identity');
       ids.add(id);
       if(idaReservedPattern.test(id)){
         const parsed=parseAllocatedIdentity(id);
