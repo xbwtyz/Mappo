@@ -2,6 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase} from './ares-p7-fresh-boundary-input.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,insideOrOn,lerpPoint} from '../../../src/core/boundary.js';
@@ -75,16 +76,19 @@ export function perimeterViolations(original,candidate,b){
  // No road identity or boundary topology edits are permitted in this pilot.
  return issues;
 }
-export async function measureFixedBoundary(id,{research=false}={}){
+export async function measureFixedBoundary(id,{research=false,parent=null}={}){
+ const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
- if(!m)throw Error('Frozen boundary recipe required.');
- const historical=boundaryCorpus(m).find(r=>r.id===id);
+ if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
+ const historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  const control=id==='p7:strict:p6-radial-16';
- if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
+ if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id),city=project.city,before=sha(project);
+ const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
+ if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&before!==historical.source)throw Error('Boundary source mismatch.');
- const root=createLareBudget(limit,{ceiling:limit}),trials=[];
+ const root=createLareBudget(limit,{ceiling:limit,parent:fresh?parent:null}),trials=[];
  let exact=null,geometry=null;
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Boundary source mutated.');return riFreeze({id,source:before,status,reason,authority:'none',delta:null,control,exact,geometry,trials,stats:root.snapshot()});};
  try{

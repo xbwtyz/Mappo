@@ -3,6 +3,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase} from './ares-p7-fresh-boundary-input.mjs';
+import {measureFixedBoundary} from './ares-p7-boundary-fixed.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,insideOrOn,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
@@ -60,23 +62,33 @@ function exteriorSample(a,z,ring,b){
  return null;
 }
 function onRing(p,ring,b){charge(b,ring.length);return ring.some((a,i)=>distanceToSegment(p,a,ring[(i+1)%ring.length])<1e-6);}
-export async function measureBoundaryExpansion(id,{research=false}={}){
+export async function measureBoundaryExpansion(id,{research=false,parent=null}={}){
+ const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
- if(!m)throw Error('Frozen boundary recipe required.');
- const control=id==='p7:strict:p6-radial-16',historical=boundaryCorpus(m).find(r=>r.id===id);
- if(!historical&&!control)throw Error('Outside frozen boundary corpus.');
+ if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
+ const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
+ if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,proposals:[]};
- const lock=p7TournamentLock(id),{project,context}=materializeP7TournamentCase(id),city=project.city,before=sha(project);
+ const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
+ if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,proposals:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Expansion source mismatch.');
- const root=createLareBudget(limits,{ceiling:limits}),proposals=[];
+ const root=createLareBudget(limits,{ceiling:limits,parent:fresh?parent:null}),proposals=[];
  let exact=null,prior=null;
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Expansion source mutated.');return riFreeze({id,source:before,status,reason,control,authority:'none',delta:null,exact,prior,proposals,stats:root.snapshot()});};
  try{
+  if(fresh){
+   const row=await measureFixedBoundary(id,{research:true,parent:root});
+   if(row.source!==before||row.authority!=='none'||row.delta!==null)throw Error('Fresh fixed-boundary source mismatch.');
+   if(row.status!=='measured')return finish(row.status,row.reason);
+   prior={fraction:row.trials.find(t=>t.verifiedGraph)?.fraction??0,geometryFraction:row.geometry.maxTestedFraction};
+  }else{
   const evidence=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-boundary-fixed-46217372285-'+m+'.json',import.meta.url),'utf8'));
   if(evidence.version!==1||evidence.source!=='cec8ddc461286ef5f843c4578729edf4c20a7cac'||evidence.runId!==46217372285||evidence.completenessJob!==141204745169)throw Error('Fixed-boundary evidence mismatch.');
   const row=evidence.rows.find(r=>r.id===id);
   if(!row||row.source!==before||row.authority!=='none'||row.delta!==null||row.status!=='measured')throw Error('Fixed-boundary source evidence mismatch.');
   prior={fraction:row.trials.find(t=>t.verifiedGraph)?.fraction??0,geometryFraction:row.geometry.maxTestedFraction};
+  }
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
   const selected=new Set(context.operation.editedRefs.map(r=>r.id)),offset=context.operation.geometry.offset,moved=new Set();
   charge(root,city.nodes.length+city.roads.length+selected.size);
