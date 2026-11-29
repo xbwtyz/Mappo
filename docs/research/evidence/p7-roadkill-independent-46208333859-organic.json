@@ -1,0 +1,5732 @@
+{
+  "version": 1,
+  "source": "336739014f05650c333855bde6e3c10ea84ff978",
+  "runId": 46208333859,
+  "completenessJob": 141176487902,
+  "reportedTests": 224,
+  "files": 25,
+  "wallSeconds": 112,
+  "rows": [
+    {
+      "id": "p7:strict:p6-organic-01",
+      "source": "cadcc6ed01e5f2b3bec205d697071baac31eddc551be047873699055bbb0b2d2",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 186469,
+        "expansions": 0,
+        "remainingWork": 7813531,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-02",
+      "source": "055c7cd7bf0abc141597c92c750372aa1d9394f5af86bdcdb7b07c61e221eb2d",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 469641,
+        "expansions": 0,
+        "remainingWork": 7530359,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-03",
+      "source": "ac1376b23b1478e1a0b6e29292ba6dd24b1ea938a316831da61e8a50f8ab0cb8",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 968094,
+        "expansions": 0,
+        "remainingWork": 7031906,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-05",
+      "source": "7aa6169839ea43758361bb1f09f3921e02c83c81b9a534f214d81c35f4b44be3",
+      "status": "observed",
+      "authority": "none",
+      "roads": [
+        {
+          "id": "RD-0132",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0036",
+              "BLK-0037"
+            ],
+            "affectedCount": 19
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0134",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0038",
+              "BLK-0039"
+            ],
+            "affectedCount": 2
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0135",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0039",
+              "BLK-0040"
+            ],
+            "affectedCount": 18
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0137",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00118"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00122"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00089"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00092"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00094"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00097"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0040",
+              "BLK-0041"
+            ],
+            "affectedCount": 28
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0139",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00119"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00120"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00123"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00124"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00125"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00126"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00090"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00093"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00094"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00095"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00095"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00098"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00099"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00100"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0041",
+              "BLK-0042"
+            ],
+            "affectedCount": 31
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0141",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00129"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00098"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00103"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0042",
+              "BLK-0044"
+            ],
+            "affectedCount": 25
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0142",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00100"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00101"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00102"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00108"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00109"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00110"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00075"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00076"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00081"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00082"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00083"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00080"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00081"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00086"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00087"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00088"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0035",
+              "BLK-0036"
+            ],
+            "affectedCount": 36
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0143",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00095"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00096"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00103"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00104"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00105"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00072"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00073"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00077"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00078"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00079"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00077"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00078"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00082"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00083"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00084"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0034",
+              "BLK-0035"
+            ],
+            "affectedCount": 29
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0144",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00111"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00112"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00084"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00089"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0037",
+              "BLK-0057"
+            ],
+            "affectedCount": 16
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0145",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0035",
+              "BLK-0057"
+            ],
+            "affectedCount": 33
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0146",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00189"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00190"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00191"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00145"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00146"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00147"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00154"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00155"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00156"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0038",
+              "BLK-0058"
+            ],
+            "affectedCount": 26
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0147",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00182"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00183"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00184"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00193"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00139"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00140"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00149"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00148"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00149"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00158"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0057",
+              "BLK-0058"
+            ],
+            "affectedCount": 36
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0148",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0039",
+              "BLK-0059"
+            ],
+            "affectedCount": 16
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0149",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00192"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00194"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00195"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00196"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00197"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00148"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00150"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00151"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00157"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00159"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00160"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0058",
+              "BLK-0059"
+            ],
+            "affectedCount": 40
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0150",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00115"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00116"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00117"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00200"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00201"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00202"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00203"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00204"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00086"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00087"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00088"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00154"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00155"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00156"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00157"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00091"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00092"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00093"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00163"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00164"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00165"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00166"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0040",
+              "BLK-0060"
+            ],
+            "affectedCount": 34
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0151",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00199"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00153"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00162"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0059",
+              "BLK-0060"
+            ],
+            "affectedCount": 32
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0152",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00121"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00091"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00096"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0041",
+              "BLK-0061"
+            ],
+            "affectedCount": 34
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0153",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00206"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00207"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00208"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00213"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00159"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00164"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00168"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00169"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00170"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00175"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0060",
+              "BLK-0061"
+            ],
+            "affectedCount": 40
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0154",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0042",
+              "BLK-0062"
+            ],
+            "affectedCount": 38
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0155",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00209"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00210"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00211"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00212"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00214"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00215"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00216"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00217"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00160"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00161"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00162"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00163"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00165"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00166"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00171"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00172"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00173"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00174"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00176"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00177"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0061",
+              "BLK-0062"
+            ],
+            "affectedCount": 41
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0156",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00140"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00105"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00112"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0044",
+              "BLK-0045"
+            ],
+            "affectedCount": 32
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0157",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00132"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00133"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00134"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00139"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00219"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00220"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00100"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00104"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00168"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00169"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00105"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00106"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00107"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00111"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00179"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00180"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0045",
+              "BLK-0062"
+            ],
+            "affectedCount": 45
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0159",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00093"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00070"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00075"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0033",
+              "BLK-0034"
+            ],
+            "affectedCount": 20
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0160",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00097"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00098"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00099"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00225"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00226"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00227"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00228"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00229"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00074"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00173"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00174"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00175"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00079"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00184"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00185"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00186"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0035",
+              "BLK-0063"
+            ],
+            "affectedCount": 50
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0161",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00091"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00221"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00222"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00223"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00224"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00068"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00170"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00171"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00172"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00073"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00181"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00182"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00183"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0033",
+              "BLK-0063"
+            ],
+            "affectedCount": 41
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0162",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00185"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00141"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00150"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0057",
+              "BLK-0064"
+            ],
+            "affectedCount": 17
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0163",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00230"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00231"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00232"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00233"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00234"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00176"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00177"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00178"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00187"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00188"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00189"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0063",
+              "BLK-0064"
+            ],
+            "affectedCount": 34
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0164",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00186"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00187"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00188"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00235"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00236"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00142"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00143"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00144"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00179"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00151"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00152"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00153"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00190"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0058",
+              "BLK-0065"
+            ],
+            "affectedCount": 48
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0165",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00237"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00238"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00239"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00180"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00181"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00182"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00191"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00192"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00193"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0064",
+              "BLK-0065"
+            ],
+            "affectedCount": 29
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0167",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00242"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00243"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00244"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00247"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00185"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00186"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00188"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00196"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00197"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00199"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0065",
+              "BLK-0066"
+            ],
+            "affectedCount": 38
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0168",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00205"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00257"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00158"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00196"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00167"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00207"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0060",
+              "BLK-0067"
+            ],
+            "affectedCount": 41
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0169",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00245"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00246"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00253"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00254"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00255"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00256"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00187"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00193"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00194"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00195"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00198"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00204"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00205"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00206"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0066",
+              "BLK-0067"
+            ],
+            "affectedCount": 39
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0170",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0061",
+              "BLK-0068"
+            ],
+            "affectedCount": 40
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0171",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00249"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00250"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00251"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00252"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00260"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00261"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00190"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00191"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00192"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00198"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00199"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00201"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00202"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00203"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00209"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00210"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0067",
+              "BLK-0068"
+            ],
+            "affectedCount": 41
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0172",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00218"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00268"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00269"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00270"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00167"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00204"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00205"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00206"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00178"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00217"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00218"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00219"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0062",
+              "BLK-0069"
+            ],
+            "affectedCount": 38
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0173",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00263"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00201"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00212"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0068",
+              "BLK-0069"
+            ],
+            "affectedCount": 37
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 240,
+            "nodes": 240
+          }
+        },
+        {
+          "id": "RD-0180",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00089"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00090"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00092"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00067"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00069"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00070"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00071"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00072"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00074"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0032",
+              "BLK-0033"
+            ],
+            "affectedCount": 20
+          },
+          "connectivity": null
+        }
+      ],
+      "delta": null,
+      "coverage": "known-and-exact-string-road-references-plus-adjacent-block-land; no geometric or write authority",
+      "stats": {
+        "work": 567916,
+        "expansions": 0,
+        "remainingWork": 7432084,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-06",
+      "source": "d4832be8f06f5cba250ecf25f8a33c0edd5aa6aad8c305bcbb97f65495e850af",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 912426,
+        "expansions": 0,
+        "remainingWork": 7087574,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-07",
+      "source": "62354484077f2ee077ca9047424b2a194f568e5322dc37d8873beaa269559ee0",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 198019,
+        "expansions": 0,
+        "remainingWork": 7801981,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-08",
+      "source": "f46e935cc99f03ebb7acc5c321b2b1766de5e6082e04a647fdc36b7471fac401",
+      "status": "observed",
+      "authority": "none",
+      "roads": [
+        {
+          "id": "RD-0123",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0057"
+            ],
+            "affectedCount": 5
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0124",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0057"
+            ],
+            "affectedCount": 5
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0125",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0058"
+            ],
+            "affectedCount": 18
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0126",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0058"
+            ],
+            "affectedCount": 18
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0127",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0058"
+            ],
+            "affectedCount": 18
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0247",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0057",
+              "BLK-0102"
+            ],
+            "affectedCount": 23
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0283",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0103",
+              "BLK-0118"
+            ],
+            "affectedCount": 16
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0284",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00165"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00166"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00167"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00463"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00464"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00465"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00466"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00119"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00120"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00336"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00337"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00135"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00136"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00365"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00366"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0058",
+              "BLK-0118"
+            ],
+            "affectedCount": 33
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0367",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0057",
+              "BLK-0058"
+            ],
+            "affectedCount": 23
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0368",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00391"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00392"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00393"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00397"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00282"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00285"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00309"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00310"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00311"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00314"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0102",
+              "BLK-0103"
+            ],
+            "affectedCount": 19
+          },
+          "connectivity": null
+        }
+      ],
+      "delta": null,
+      "coverage": "known-and-exact-string-road-references-plus-adjacent-block-land; no geometric or write authority",
+      "stats": {
+        "work": 519753,
+        "expansions": 0,
+        "remainingWork": 7480247,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-10",
+      "source": "cd09a291822be96ee8a5b647fd6865ba5b5706fd9804797b82e947e263fd9074",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 226631,
+        "expansions": 0,
+        "remainingWork": 7773369,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-11",
+      "source": "ed44f2862c345c511d3cead7907e7a2d0c93a77259f3a340e12dda0fe8af1b18",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 452836,
+        "expansions": 0,
+        "remainingWork": 7547164,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-12",
+      "source": "7789ad1b27f0743687c011ecec7d6f02f0dd009b33fe54155b6e634225bb0454",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 948290,
+        "expansions": 0,
+        "remainingWork": 7051710,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-13",
+      "source": "f6718fccb7635c551994f0482f8c27a6665a61a59ce15e50262669ff676f420e",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 199349,
+        "expansions": 0,
+        "remainingWork": 7800651,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-15",
+      "source": "d339d72ae89ef5be12fc97729b62c55d7cb06fd000f96ab05ae2faca7c0cf953",
+      "status": "observed",
+      "authority": "none",
+      "roads": [
+        {
+          "id": "RD-0141",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0046",
+              "BLK-0047"
+            ],
+            "affectedCount": 11
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0142",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0047",
+              "BLK-0048"
+            ],
+            "affectedCount": 12
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0143",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00154"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00155"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00162"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00111"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00117"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00122"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00128"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0048",
+              "BLK-0049"
+            ],
+            "affectedCount": 28
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0144",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00156"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00157"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00164"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00165"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00166"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00167"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00112"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00119"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00120"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00123"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00130"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00131"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0049",
+              "BLK-0050"
+            ],
+            "affectedCount": 41
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0145",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00168"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00169"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00170"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00175"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00176"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00121"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00122"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00123"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00127"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00128"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00132"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00133"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00134"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00138"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00139"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0050",
+              "BLK-0051"
+            ],
+            "affectedCount": 38
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0146",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00174"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00126"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00137"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0051",
+              "BLK-0052"
+            ],
+            "affectedCount": 29
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0151",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00152"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00153"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00241"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00242"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00109"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00110"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00178"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00120"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00121"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00194"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0047",
+              "BLK-0068"
+            ],
+            "affectedCount": 33
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0155",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00158"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00159"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00160"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00161"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00260"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00261"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00262"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00263"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00113"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00114"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00115"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00116"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00195"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00196"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00124"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00125"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00126"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00127"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00211"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00212"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0049",
+              "BLK-0070"
+            ],
+            "affectedCount": 38
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0157",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0050",
+              "BLK-0071"
+            ],
+            "affectedCount": 39
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0159",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00171"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00172"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00173"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00274"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00275"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00276"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00277"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00278"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00124"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00125"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00205"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00206"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00207"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00208"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00135"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00136"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00221"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00222"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00223"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00224"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0051",
+              "BLK-0072"
+            ],
+            "affectedCount": 57
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0161",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00178"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00179"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00180"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00292"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00293"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00130"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00219"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00220"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00141"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00235"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00236"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0052",
+              "BLK-0073"
+            ],
+            "affectedCount": 29
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0172",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00247"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00248"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00311"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00312"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00183"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00184"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00233"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00199"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00200"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00249"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00250"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00251"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0068",
+              "BLK-0076"
+            ],
+            "affectedCount": 48
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0174",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00250"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00251"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00318"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00319"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00323"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00324"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00186"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00239"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00243"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00244"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00202"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00257"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00261"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00262"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0069",
+              "BLK-0077"
+            ],
+            "affectedCount": 70
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0175",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00316"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00317"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00320"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00321"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00322"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00237"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00238"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00240"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00241"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00242"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00255"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00256"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00258"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00259"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00260"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0076",
+              "BLK-0077"
+            ],
+            "affectedCount": 63
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0177",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00330"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00331"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00332"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00333"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00337"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00250"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00251"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00252"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00256"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00268"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00269"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00270"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00274"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0077",
+              "BLK-0078"
+            ],
+            "affectedCount": 58
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0178",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00266"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00267"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00343"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00199"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00260"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00215"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00280"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0071",
+              "BLK-0079"
+            ],
+            "affectedCount": 38
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0179",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00334"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00335"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00336"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00341"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00253"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00254"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00255"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00258"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00271"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00272"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00273"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00278"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0078",
+              "BLK-0079"
+            ],
+            "affectedCount": 34
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0180",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00282"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00283"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00284"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00285"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00344"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00345"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00349"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00350"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00212"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00213"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00261"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00265"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00266"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00228"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00229"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00281"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00282"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00286"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00287"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0072",
+              "BLK-0080"
+            ],
+            "affectedCount": 67
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0181",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00351"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00267"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00288"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0079",
+              "BLK-0080"
+            ],
+            "affectedCount": 47
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0182",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00291"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00218"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00234"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0073",
+              "BLK-0081"
+            ],
+            "affectedCount": 35
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 319,
+            "nodes": 319
+          }
+        },
+        {
+          "id": "RD-0183",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00352"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00353"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00358"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00359"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00268"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00271"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00272"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00289"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00290"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00291"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00294"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00295"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0080",
+              "BLK-0081"
+            ],
+            "affectedCount": 45
+          },
+          "connectivity": null
+        }
+      ],
+      "delta": null,
+      "coverage": "known-and-exact-string-road-references-plus-adjacent-block-land; no geometric or write authority",
+      "stats": {
+        "work": 1142969,
+        "expansions": 0,
+        "remainingWork": 6857031,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-16",
+      "source": "82334b3497ce93a8ffb29dd8494598bece7b57a4d184555e9745b103709389ea",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 195693,
+        "expansions": 0,
+        "remainingWork": 7804307,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-17",
+      "source": "fb97499e4991497d23b88de454e6030f49da9cc39a3fb68d5f68d84f09f5ba7e",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 462062,
+        "expansions": 0,
+        "remainingWork": 7537938,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-18",
+      "source": "97db3570630a60291fe1f5eb82e967020a8d70102c1ccbcc0d58f4adedad29a2",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 962215,
+        "expansions": 0,
+        "remainingWork": 7037785,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-20",
+      "source": "1b28aa88d47720d236682c422109c9e5ae2ec5dbcf4787992bb9382a5e9743f0",
+      "status": "observed",
+      "authority": "none",
+      "roads": [
+        {
+          "id": "RD-0125",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0055"
+            ],
+            "affectedCount": 14
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0199",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00317"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00318"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00319"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00321"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00322"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00235"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00236"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00237"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00239"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00240"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00265"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00266"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00267"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00269"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00270"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0078",
+              "BLK-0079"
+            ],
+            "affectedCount": 45
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 227,
+            "nodes": 227
+          }
+        },
+        {
+          "id": "RD-0216",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00320"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00357"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00358"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00238"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00267"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00268"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00299"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00300"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0078",
+              "BLK-0085"
+            ],
+            "affectedCount": 50
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0217",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00354"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00359"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00360"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00264"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00268"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00269"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00296"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00301"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00302"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0083",
+              "BLK-0085"
+            ],
+            "affectedCount": 38
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0218",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0084",
+              "BLK-0086"
+            ],
+            "affectedCount": 2
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 227,
+            "nodes": 227
+          }
+        },
+        {
+          "id": "RD-0219",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00157"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00117"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00125"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0052",
+              "BLK-0079"
+            ],
+            "affectedCount": 27
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 227,
+            "nodes": 227
+          }
+        },
+        {
+          "id": "RD-0220",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00155"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00156"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00116"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00124"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0052",
+              "BLK-0085"
+            ],
+            "affectedCount": 32
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0240",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00381"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00382"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00287"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00323"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0084",
+              "BLK-0094"
+            ],
+            "affectedCount": 15
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0242",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00390"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00293"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00331"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0086",
+              "BLK-0095"
+            ],
+            "affectedCount": 27
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0244",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00389"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00292"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00330"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0094",
+              "BLK-0095"
+            ],
+            "affectedCount": 40
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 227,
+            "nodes": 227
+          }
+        },
+        {
+          "id": "RD-0245",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0052",
+              "BLK-0056"
+            ],
+            "affectedCount": 9
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0246",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0056",
+              "BLK-0096"
+            ],
+            "affectedCount": 2
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 227,
+            "nodes": 227
+          }
+        },
+        {
+          "id": "RD-0247",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00172"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00383"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00384"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00385"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00128"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00288"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00136"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00324"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00325"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00326"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0055",
+              "BLK-0095"
+            ],
+            "affectedCount": 40
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 227,
+            "nodes": 227
+          }
+        },
+        {
+          "id": "RD-0268",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00386"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00387"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00388"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00444"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00445"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00446"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00447"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00448"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00449"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00289"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00290"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00291"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00334"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00335"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00336"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00327"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00328"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00329"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00376"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00377"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00378"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0095",
+              "BLK-0104"
+            ],
+            "affectedCount": 57
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 227,
+            "nodes": 227
+          }
+        },
+        {
+          "id": "RD-0270",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0055",
+              "BLK-0105"
+            ],
+            "affectedCount": 36
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 227,
+            "nodes": 227
+          }
+        },
+        {
+          "id": "RD-0271",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00453"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00454"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00455"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00460"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00461"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00462"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00340"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00341"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00342"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00345"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00346"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00347"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00382"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00383"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00384"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00387"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00388"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00389"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0104",
+              "BLK-0105"
+            ],
+            "affectedCount": 53
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 227,
+            "nodes": 227
+          }
+        },
+        {
+          "id": "RD-0346",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00352"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00353"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00356"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00263"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00266"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00295"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00298"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0083",
+              "BLK-0084"
+            ],
+            "affectedCount": 15
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0347",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00361"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00362"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00363"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00270"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00271"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00272"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00303"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00304"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00305"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0085",
+              "BLK-0086"
+            ],
+            "affectedCount": 25
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0348",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00391"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00294"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00332"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0095",
+              "BLK-0096"
+            ],
+            "affectedCount": 27
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0349",
+          "kind": "primary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00170"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00171"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00127"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00135"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0055",
+              "BLK-0056"
+            ],
+            "affectedCount": 15
+          },
+          "connectivity": null
+        }
+      ],
+      "delta": null,
+      "coverage": "known-and-exact-string-road-references-plus-adjacent-block-land; no geometric or write authority",
+      "stats": {
+        "work": 573884,
+        "expansions": 0,
+        "remainingWork": 7426116,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-21",
+      "source": "e94efaf3afb5d0626c626471e1480298caf307aac35c05a13a301f9a152cc8eb",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 949644,
+        "expansions": 0,
+        "remainingWork": 7050356,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-22",
+      "source": "46c8c973f620154bd02d36781bbcb677330e259d6f2ff395217f315ae78202ab",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 210604,
+        "expansions": 0,
+        "remainingWork": 7789396,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-23",
+      "source": "399ec292720b2cad3de01b4e898c613633ade87829d4b596e97a4e78d51a3ec0",
+      "status": "preflight-held",
+      "authority": "none",
+      "roads": [],
+      "delta": null,
+      "codes": [
+        "boundary-escape",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing",
+        "unnormalized-crossing"
+      ],
+      "stats": {
+        "work": 437313,
+        "expansions": 0,
+        "remainingWork": 7562687,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    },
+    {
+      "id": "p7:strict:p6-organic-25",
+      "source": "4f0044a257395c6ed34c60134efab598f59b6a59152b9af583a02c6a4d6e0a0c",
+      "status": "observed",
+      "authority": "none",
+      "roads": [
+        {
+          "id": "RD-0112",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0025",
+              "BLK-0026"
+            ],
+            "affectedCount": 9
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0118",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00048"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00074"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00075"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00076"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00077"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00037"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00057"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00058"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00040"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00062"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00063"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0025",
+              "BLK-0041"
+            ],
+            "affectedCount": 17
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0119",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00078"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00079"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00059"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00064"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0024",
+              "BLK-0041"
+            ],
+            "affectedCount": 14
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0120",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00049"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00050"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00038"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00041"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0026",
+              "BLK-0042"
+            ],
+            "affectedCount": 11
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0121",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00080"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00081"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00082"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00060"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00065"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0041",
+              "BLK-0042"
+            ],
+            "affectedCount": 19
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0123",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00086"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00062"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00069"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0042",
+              "BLK-0043"
+            ],
+            "affectedCount": 20
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0132",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0023",
+              "BLK-0024"
+            ],
+            "affectedCount": 2
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0133",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00046"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00047"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00036"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00039"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0022",
+              "BLK-0041"
+            ],
+            "affectedCount": 18
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0134",
+          "kind": "lane",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0022",
+              "BLK-0023"
+            ],
+            "affectedCount": 6
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0135",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0042",
+              "BLK-0046"
+            ],
+            "affectedCount": 18
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0136",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0022",
+              "BLK-0046"
+            ],
+            "affectedCount": 17
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0137",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00087"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00098"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00099"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00100"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00101"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00063"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00071"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00072"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00073"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00070"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00080"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00081"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00082"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0043",
+              "BLK-0047"
+            ],
+            "affectedCount": 40
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0138",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00094"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00095"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00105"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00106"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00068"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00077"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00078"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00076"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00077"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00086"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00087"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0046",
+              "BLK-0047"
+            ],
+            "affectedCount": 38
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0149",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0021",
+              "BLK-0022"
+            ],
+            "affectedCount": 6
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0150",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00096"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00097"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00069"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00070"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00078"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00079"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0046",
+              "BLK-0052"
+            ],
+            "affectedCount": 13
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0151",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0021",
+              "BLK-0052"
+            ],
+            "affectedCount": 2
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0153",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00103"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00104"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00075"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00076"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00084"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00085"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0047",
+              "BLK-0053"
+            ],
+            "affectedCount": 27
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0155",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0019",
+              "BLK-0054"
+            ],
+            "affectedCount": 11
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0172",
+          "kind": "secondary",
+          "preliminaryReason": "hard-protection",
+          "status": "held",
+          "reason": "hard-protection",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00042"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00043"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00044"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00032"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00033"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00034"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00035"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00036"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00037"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0018",
+              "BLK-0019"
+            ],
+            "affectedCount": 24
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0174",
+          "kind": "secondary",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00128"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00129"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00137"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00138"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00139"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00140"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00094"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00095"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00101"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00102"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00105"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00106"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00112"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00113"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00114"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00115"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0054",
+              "BLK-0059"
+            ],
+            "affectedCount": 27
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0175",
+          "kind": "lane",
+          "preliminaryReason": null,
+          "status": "single-edge-review",
+          "reason": null,
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00040"
+              },
+              {
+                "collection": "plots",
+                "id": "PLOT-00141"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00030"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00103"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00033"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00116"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0018",
+              "BLK-0059"
+            ],
+            "affectedCount": 40
+          },
+          "connectivity": {
+            "connected": true,
+            "endpointsRetainRoads": true,
+            "reached": 169,
+            "nodes": 169
+          }
+        },
+        {
+          "id": "RD-0243",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [
+              {
+                "collection": "plots",
+                "id": "PLOT-00045"
+              },
+              {
+                "collection": "properties",
+                "id": "PROP-00035"
+              },
+              {
+                "collection": "buildings",
+                "id": "BLD-00038"
+              }
+            ],
+            "unknown": [],
+            "blocks": [
+              "BLK-0019",
+              "BLK-0052"
+            ],
+            "affectedCount": 5
+          },
+          "connectivity": null
+        },
+        {
+          "id": "RD-0244",
+          "kind": "primary",
+          "preliminaryReason": "major-road-held",
+          "status": "held",
+          "reason": "major-road-held",
+          "dependencies": {
+            "direct": [],
+            "unknown": [],
+            "blocks": [
+              "BLK-0053",
+              "BLK-0054"
+            ],
+            "affectedCount": 8
+          },
+          "connectivity": null
+        }
+      ],
+      "delta": null,
+      "coverage": "known-and-exact-string-road-references-plus-adjacent-block-land; no geometric or write authority",
+      "stats": {
+        "work": 259599,
+        "expansions": 0,
+        "remainingWork": 7740401,
+        "remainingExpansions": 32768
+      },
+      "jobId": 141176113890
+    }
+  ]
+}

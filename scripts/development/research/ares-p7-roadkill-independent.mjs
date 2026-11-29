@@ -11,13 +11,14 @@ const roadFields=new Set('id a b kind boundary plaza bank bridgeId waterBoundary
 const protection=['boundary','plaza','bank','waterBoundary','foothill','terrainBoundary','bridgeId','passId'];
 const land=['properties','plots','buildings','openSpaces'];
 const compare=(a,b)=>a<b?-1:a>b?1:0;
-export async function auditRoadkillSource(id,{roadDemolition=false}={}){
+export async function auditRoadkillSource(id,{roadDemolition=false}={},shared=null){
  const lock=p7TournamentLock(id);
  if(lock.control||lock.smallControl||lock.permissions.alternativeFrontage)throw Error('Frozen strict roadkill corpus required.');
  if(roadDemolition!==true)return {id,status:'permission-refused',authority:'none',roads:[],delta:null};
  const {project,context}=materializeP7TournamentCase(id),before=sha(project),city=project.city;
  if(before!==lock.source)throw Error('Independent roadkill source mismatch.');
- const b=createLareBudget(LARE_PRESERVATION_LIMITS,{ceiling:LARE_PRESERVATION_LIMITS});
+ const b=shared??createLareBudget(LARE_PRESERVATION_LIMITS,{ceiling:LARE_PRESERVATION_LIMITS});
+ const cap=b.snapshot();if(cap.work+cap.remainingWork>8000000||cap.expansions+cap.remainingExpansions>32768)throw Error('Independent roadkill observation exceeds allowance.');
  const finish=(status,roads=[],extra={})=>{
   if(sha(project)!==before)throw Error('Independent roadkill source mutated.');
   return riFreeze({id,source:before,status,authority:'none',roads,delta:null,...extra,stats:b.snapshot()});
