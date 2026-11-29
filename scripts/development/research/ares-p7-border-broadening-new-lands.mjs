@@ -139,13 +139,14 @@ export function measureBlockAncestry(city,faces,b){
  for(const f of out){b.spend();f.identityCandidate=f.predecessors.length===1&&counts.get(f.predecessors[0].id)===1?f.predecessors[0].id:null;}
  return {valid:missing.length===0,reason:missing.length?'incomplete-old-block-coverage':null,faces:out,missing,newArea:out.reduce((n,f)=>n+f.newArea,0)};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ if(physicalDemolitionBridge===true&&(!fresh||!schema11Screen||!dependentDemolition||!adaptationDemolition||!wholeLand||!combinedFrontage))throw Error('Physical demolition bridge requires cumulative fresh Schema 11 land recovery');
  if(schema11Screen===true&&!fresh)throw Error('Schema 11 screen requires a fresh case');
  if(adaptationDemolition===true&&(!dependentDemolition||!fresh||!wholeLand||!combinedFrontage))throw Error('Adaptation demolition requires fresh dependent demolition and combined whole land');
  if(dependentDemolition===true&&(!fresh||!wholeLand))throw Error('Dependent demolition requires opt-in fresh whole-land research');
@@ -206,7 +207,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
   for(const saved of positive){
    const projections=incumbent.trials.find(t=>t.strategy===saved.strategy)?.projections;
    if(!fresh&&!projections?.some(q=>q.mode==='retain-all'&&q.status==='graph-and-envelope-only'))throw Error('Missing verified retain-all candidate');
-   if(fresh&&!projections?.some(q=>q.status==='graph-and-envelope-only')){
+   if(fresh&&!physicalDemolitionBridge&&!projections?.some(q=>q.status==='graph-and-envelope-only')){
     trials.push({strategy:saved.strategy,status:'refused',reason:'physical-envelope-unavailable',projectionRefusals:(projections??[]).map(q=>({mode:q.mode,reason:q.reason}))});continue;
    }
    const prior=retention.trials.find(x=>x.strategy===saved.strategy),proposal=outline.proposals.find(x=>x.strategy===saved.strategy),anchor=base.trials.find(x=>x.strategy===saved.strategy);
@@ -216,21 +217,34 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
    if(sha({nodes,roads})!==saved.fingerprint)throw Error('Historical fingerprint mismatch');
    const eligible=roads.filter(r=>classifyRoad(r).reasons.join('|')==='boundary'&&!selected.has(r.id));
    const optionalIds=new Set(eligible.map(r=>r.id));
-   const candidates=projections.filter(q=>q.status==='graph-and-envelope-only'&&(unification||q.mode==='retain-all'));
+   const candidates=(projections??[]).filter(q=>q.status==='graph-and-envelope-only'&&(unification||q.mode==='retain-all'));
    if(unification)candidates.sort((a,z)=>a.missingFrontageIds.length-z.missingFrontageIds.length||cmp(a.mode,z.mode));
+   // Replay the existing independently verified road-demolition result
+   // WITH its actual physical perimeter before any virtual projection.
+   // No synthetic streets or extra road-search permissions are introduced.
+   if(physicalDemolitionBridge){
+    const physicalIds=new Set(roads.map(r=>r.id));
+    const actualRemoved=city.roads.filter(r=>!physicalIds.has(r.id)).map(r=>r.id);
+    charge(root,city.roads.length+roads.length+actualRemoved.length);
+    if(actualRemoved.some(id=>!removed.has(id)||selected.has(id)))throw Error('Physical demolition membership mismatch');
+    if(actualRemoved.length)candidates.unshift({mode:'physical-perimeter',outline:proposal.outline,fingerprint:saved.fingerprint,missingFrontageIds:[...frontage].filter(id=>!physicalIds.has(id)),actualRemoved});
+   }
    for(const archive of candidates){
    const mandatory=roads.filter(r=>!optionalIds.has(r.id)||frontage.has(r.id)),optional=eligible.filter(r=>!frontage.has(r.id));
-   const kept=new Set(archive.mode==='retain-all'?eligible.map(r=>r.id):[...eligible.filter(r=>frontage.has(r.id)).map(r=>r.id),...chooseRingConnections(nodes,mandatory,optional,root)]);
-   const physical=projectPhysicalGraph(nodes,roads.filter(r=>!optionalIds.has(r.id)||kept.has(r.id)).map(r=>{if(!kept.has(r.id))return r;const {boundary,...rest}=r;return rest;}),root);
+   const kept=new Set(archive.mode==='physical-perimeter'?[]:archive.mode==='retain-all'?eligible.map(r=>r.id):[...eligible.filter(r=>frontage.has(r.id)).map(r=>r.id),...chooseRingConnections(nodes,mandatory,optional,root)]);
+   const real=archive.mode==='physical-perimeter';
+   const physical=real?{nodes,roads}:projectPhysicalGraph(nodes,roads.filter(r=>!optionalIds.has(r.id)||kept.has(r.id)).map(r=>{if(!kept.has(r.id))return r;const {boundary,...rest}=r;return rest;}),root);
    if(sha(physical)!==archive.fingerprint)throw Error('Physical fingerprint mismatch');
    const g=oracle(physical,root);if(!g.valid||g.components.length!==1)throw Error('Physical graph invalid');
    const ids=new Set(physical.roads.map(r=>r.id));
-   for(const axis of ['x','y']){
+   for(const axis of (real?['physical']:['x','y'])){
     const remaining=root.snapshot();if(fresh&&(!remaining.remainingWork||!remaining.remainingExpansions))return finish('budget-refused','root');
     const b=createLareBudget({work:fresh?Math.min(4000000,remaining.remainingWork):4000000,stateExpansions:fresh?Math.min(16384,remaining.remainingExpansions):16384},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
     const t={strategy:saved.strategy,axis,...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds};trials.push(t);
     try{
-     b.expand();const arr=virtualArrangement(physical,archive.outline,axis,b);
+     b.expand();
+     if(real)t.roadDemolition={status:'independently-verified-graph-only',retired:archive.actualRemoved,added:physical.roads.filter(r=>!original.has(r.id)).map(r=>r.id)};
+     const arr=real?{...physical,virtualIds:[],seams:[],ring:archive.outline}:virtualArrangement(physical,archive.outline,axis,b);
      if(arr.reason){t.reason=arr.reason;continue;}
      const vg=buildP6BudgetedRoadGraph({nodes:arr.nodes,roads:arr.roads},b),independent=oracle({nodes:arr.nodes,roads:arr.roads},b);
      if(!equal(shape(vg),shape(independent)))throw Error('Arrangement verifier mismatch');
@@ -260,7 +274,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      }
      let landSource=city;
      if(dependentDemolition===true){
-      const retirement=prepareDependentRetirement(project,physical,[...removed],b,{approved:true});
+      const retirement=prepareDependentRetirement(project,physical,real?archive.actualRemoved:[...removed],b,{approved:true});
       t.dependentRetirement=retirement.plan;
       if(!retirement.city){t.reason=retirement.plan.status;continue;}
       landSource=retirement.city;
@@ -277,7 +291,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       if(adaptationDemolition===true&&t.combinedFrontage?.status==='local-witnesses-observed'&&['land-refused','assembly-refused'].includes(initial?.status)&&initial.adaptationFailures?.length){
        t.adaptationRetry={status:'started',initialStatus:initial.status,initialReason:initial.reason,failures:initial.adaptationFailures};
        try{
-        const reduction=prepareDependentRetirement({...project,city:landSource},physical,[...removed],b,{approved:true,adaptationDemolition:true,adaptationFailures:initial.adaptationFailures});
+        const reduction=prepareDependentRetirement({...project,city:landSource},physical,real?archive.actualRemoved:[...removed],b,{approved:true,adaptationDemolition:true,adaptationFailures:initial.adaptationFailures});
         t.adaptationRetry.plan=reduction.plan;
         if(reduction.plan.status==='retirement-verified-on-source'){
          const retry={};adapt(reduction.city,retry,true);

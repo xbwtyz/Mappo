@@ -13,7 +13,8 @@ import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 const limits={work:64000000,stateExpansions:262144};
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
-export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,parent=null}={}){
+export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,physicalDemolitionBridge=false,parent=null}={}){
+ if(physicalDemolitionBridge===true&&(!p4Demolition||!dependentDemolition||!adaptationDemolition))throw Error('Physical road demolition requires cumulative demolition arms');
  if(p4Demolition===true&&!sreDemolition)throw Error('P4 demolition requires cumulative SRE demolition arm.');
  if(sreDemolition===true&&(!schema11Tournament||!adaptiveFixed||!coordinatedP5))throw Error('SRE demolition requires cumulative Grand tournament.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',landVerified:false,delta:null};
@@ -157,11 +158,11 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
   }
   // Do not start a boundary stage with a depleted cumulative budget.
   if(sreDemolition&&(!root.snapshot().remainingWork||!root.snapshot().remainingExpansions))return finish('refused','cumulative-budget-exhausted');
-  const r=await measureNewLands(id,{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen:schema11Tournament,parent:root});
+  const r=await measureNewLands(id,{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen:schema11Tournament,physicalDemolitionBridge,parent:root});
   if(r.source!==source||r.authority!=='none'||r.delta!==null)throw Error('Grand boundary source mismatch');
   boundary={status:r.status,reason:r.reason,trials:r.trials.map(t=>{
    const complete=t.combinedFrontage?.completeCandidate;
-   return {strategy:t.strategy,projection:t.projection,axis:t.axis,status:t.status,reason:t.reason??complete?.reason??null,virtualEdges:t.virtualEdges??null,landStatus:complete?.status??null,landBlockers:complete?.blockers??null,firstBlocker:complete?.firstBlocker??null,retirement:t.dependentRetirement?{status:t.dependentRetirement.status,groups:t.dependentRetirement.groups.length,blocked:t.dependentRetirement.blocked.length}:null,adaptationRetry:t.adaptationRetry?{status:t.adaptationRetry.status,groups:t.adaptationRetry.plan?.groups.length??0,reason:t.adaptationRetry.result?.complete?.reason??t.adaptationRetry.reason??null}:null,routeComposition:complete?.routeComposition??null,...(schema11Tournament?{schema11Gate:t.schema11Gate??null}:{}),storageGate:complete?.status==='complete-detached-land-witness'?'independent-stored-city-verification-required':null};
+   return {strategy:t.strategy,projection:t.projection,axis:t.axis,status:t.status,reason:t.reason??complete?.reason??null,virtualEdges:t.virtualEdges??null,landStatus:complete?.status??null,landBlockers:complete?.blockers??null,firstBlocker:complete?.firstBlocker??null,retirement:t.dependentRetirement?{status:t.dependentRetirement.status,groups:t.dependentRetirement.groups.length,blocked:t.dependentRetirement.blocked.length}:null,adaptationRetry:t.adaptationRetry?{status:t.adaptationRetry.status,groups:t.adaptationRetry.plan?.groups.length??0,reason:t.adaptationRetry.result?.complete?.reason??t.adaptationRetry.reason??null}:null,routeComposition:complete?.routeComposition??null,roadDemolition:t.roadDemolition??null,...(schema11Tournament?{schema11Gate:t.schema11Gate??null}:{}),storageGate:complete?.status==='complete-detached-land-witness'?'independent-stored-city-verification-required':null};
   })};
   // A dual-graph land witness is not a persisted city. Existing Schema 11
   // requires physical face edges and rejects terminal frontage. Do not score
