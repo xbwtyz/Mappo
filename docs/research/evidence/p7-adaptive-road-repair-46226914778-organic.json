@@ -1,0 +1,2260 @@
+{
+  "version": 1,
+  "source": "8530fbbcd8a897a3fc9459b0b09ceada316520bf",
+  "runId": 46226914778,
+  "completenessJob": 141234235157,
+  "rows": [
+    {
+      "id": "p7:strict:p6-organic-01",
+      "source": "cadcc6ed01e5f2b3bec205d697071baac31eddc551be047873699055bbb0b2d2",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0111",
+          "RD-0118"
+        ],
+        "held": [
+          {
+            "id": "RD-0063",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0137",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0138",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0140",
+            "reason": "recorded-reference-held"
+          }
+        ],
+        "initialConflicts": 4
+      },
+      "inventory": {
+        "physicalRoads": 151,
+        "buildings": 155,
+        "exteriors": 155,
+        "physicalFingerprint": "ce036ed8e9b5c4d5880542346e32a25a47627b5c1bb60e1bf081de2c07d800dd",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 4
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 2,
+          "geometryHeld": 0,
+          "initialConflicts": 4,
+          "conflicts": 4,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "ce036ed8e9b5c4d5880542346e32a25a47627b5c1bb60e1bf081de2c07d800dd",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0063",
+                "RD-0138"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0111",
+                "RD-0137"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0111",
+                "RD-0140"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0118",
+                "RD-0137"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 90436,
+            "expansions": 2,
+            "remainingWork": 3909564,
+            "remainingExpansions": 16382
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0118"
+          ],
+          "links": [
+            {
+              "id": "BB-REPAIR-1",
+              "a": "N-0066",
+              "b": "N-0064",
+              "kind": "secondary"
+            }
+          ],
+          "graphTrials": 21,
+          "geometryHeld": 0,
+          "initialConflicts": 4,
+          "conflicts": 3,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "ea0eca1d6498a72c99d1777ad589b584dd4a52c9c37b9f828abc5950532a4aba",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0063",
+                "RD-0138"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0111",
+                "RD-0137"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0111",
+                "RD-0140"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 637668,
+            "expansions": 21,
+            "remainingWork": 3362332,
+            "remainingExpansions": 16363
+          }
+        }
+      ],
+      "stats": {
+        "work": 786357,
+        "expansions": 23,
+        "remainingWork": 63213643,
+        "remainingExpansions": 262121
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-02",
+      "source": "055c7cd7bf0abc141597c92c750372aa1d9394f5af86bdcdb7b07c61e221eb2d",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0126",
+          "RD-0128",
+          "RD-0129",
+          "RD-0131"
+        ],
+        "held": [
+          {
+            "id": "RD-0085",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0130",
+            "reason": "major-held"
+          },
+          {
+            "id": "RD-0133",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0135",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0143",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0147",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0149",
+            "reason": "major-held"
+          },
+          {
+            "id": "RD-0151",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0152",
+            "reason": "protected-selected-or-perimeter"
+          }
+        ],
+        "initialConflicts": 8
+      },
+      "inventory": {
+        "physicalRoads": 263,
+        "buildings": 468,
+        "exteriors": 468,
+        "physicalFingerprint": "1039447d8a55341c3e9c9f1973909f5d0e756fab48160e1e8802cdaea4db1fa4",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 8
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 4,
+          "geometryHeld": 0,
+          "initialConflicts": 8,
+          "conflicts": 8,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "1039447d8a55341c3e9c9f1973909f5d0e756fab48160e1e8802cdaea4db1fa4",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0085",
+                "RD-0149"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0126",
+                "RD-0143"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0128",
+                "RD-0147"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0129",
+                "RD-0149"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0130",
+                "RD-0151"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0131",
+                "RD-0133"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0131",
+                "RD-0152"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0133",
+                "RD-0135"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 289985,
+            "expansions": 4,
+            "remainingWork": 3710015,
+            "remainingExpansions": 16380
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0126"
+          ],
+          "links": [
+            {
+              "id": "BB-REPAIR-1",
+              "a": "N-0079",
+              "b": "N-0081",
+              "kind": "lane"
+            }
+          ],
+          "graphTrials": 24,
+          "geometryHeld": 0,
+          "initialConflicts": 8,
+          "conflicts": 7,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "2fcaf317390aa46d11c026eae7c1b16d2469cfb211a116a82323791c413f35e7",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0085",
+                "RD-0149"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0128",
+                "RD-0147"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0129",
+                "RD-0149"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0130",
+                "RD-0151"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0131",
+                "RD-0133"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0131",
+                "RD-0152"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0133",
+                "RD-0135"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 1309922,
+            "expansions": 24,
+            "remainingWork": 2690078,
+            "remainingExpansions": 16360
+          }
+        }
+      ],
+      "stats": {
+        "work": 1727586,
+        "expansions": 28,
+        "remainingWork": 62272414,
+        "remainingExpansions": 262116
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-03",
+      "source": "ac1376b23b1478e1a0b6e29292ba6dd24b1ea938a316831da61e8a50f8ab0cb8",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0146",
+          "RD-0150",
+          "RD-0151",
+          "RD-0152"
+        ],
+        "held": [
+          {
+            "id": "RD-0144",
+            "reason": "major-held"
+          },
+          {
+            "id": "RD-0148",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0154",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0156",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0167",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0168",
+            "reason": "recorded-reference-held"
+          }
+        ],
+        "initialConflicts": 7
+      },
+      "inventory": {
+        "physicalRoads": 416,
+        "buildings": 1037,
+        "exteriors": 1037,
+        "physicalFingerprint": "3260dc04c638134dbdbabc22caf813d5a8812dacc810090178896c23eccccfd9",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 7
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 4,
+          "geometryHeld": 0,
+          "initialConflicts": 7,
+          "conflicts": 7,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "3260dc04c638134dbdbabc22caf813d5a8812dacc810090178896c23eccccfd9",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0144",
+                "RD-0146"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0146",
+                "RD-0148"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0150",
+                "RD-0152"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0150",
+                "RD-0167"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0150",
+                "RD-0168"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0151",
+                "RD-0156"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0152",
+                "RD-0154"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 461660,
+            "expansions": 4,
+            "remainingWork": 3538340,
+            "remainingExpansions": 16380
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0146",
+            "RD-0151"
+          ],
+          "links": [
+            {
+              "id": "BB-REPAIR-1",
+              "a": "N-0101",
+              "b": "N-0103",
+              "kind": "lane"
+            },
+            {
+              "id": "BB-REPAIR-2",
+              "a": "N-0098",
+              "b": "N-0151",
+              "kind": "secondary"
+            }
+          ],
+          "graphTrials": 24,
+          "geometryHeld": 0,
+          "initialConflicts": 7,
+          "conflicts": 4,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "73ee22ec488046ec1ebe88ae47414296265146ed8b55a5f4bd0b7074b68b00fc",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0150",
+                "RD-0152"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0150",
+                "RD-0167"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0150",
+                "RD-0168"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0152",
+                "RD-0154"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 2093669,
+            "expansions": 24,
+            "remainingWork": 1906331,
+            "remainingExpansions": 16360
+          }
+        }
+      ],
+      "stats": {
+        "work": 2795452,
+        "expansions": 28,
+        "remainingWork": 61204548,
+        "remainingExpansions": 262116
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-06",
+      "source": "d4832be8f06f5cba250ecf25f8a33c0edd5aa6aad8c305bcbb97f65495e850af",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0143",
+          "RD-0165"
+        ],
+        "held": [
+          {
+            "id": "RD-0090",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0091",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0167",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0168",
+            "reason": "recorded-reference-held"
+          }
+        ],
+        "initialConflicts": 3
+      },
+      "inventory": {
+        "physicalRoads": 430,
+        "buildings": 977,
+        "exteriors": 977,
+        "physicalFingerprint": "87bf30baf0e4acf38fdc957211217b2863afd9f0c064e0712b545f7466413d7d",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 3
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0165"
+          ],
+          "links": [],
+          "graphTrials": 3,
+          "geometryHeld": 0,
+          "initialConflicts": 3,
+          "conflicts": 2,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "bfc01deaffed185850ce1ca49706e7f32a492aba2447f447a6e8b8c13671870f",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0091",
+                "RD-0168"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0143",
+                "RD-0167"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 341687,
+            "expansions": 3,
+            "remainingWork": 3658313,
+            "remainingExpansions": 16381
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0143",
+            "RD-0165"
+          ],
+          "links": [
+            {
+              "id": "BB-REPAIR-1",
+              "a": "N-0094",
+              "b": "N-0092",
+              "kind": "lane"
+            }
+          ],
+          "graphTrials": 3,
+          "geometryHeld": 0,
+          "initialConflicts": 3,
+          "conflicts": 1,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "24613e9aed9b04589350141d07dd64cb87de666b168d89baff4d80d48ce62eef",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0091",
+                "RD-0168"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 329080,
+            "expansions": 3,
+            "remainingWork": 3670920,
+            "remainingExpansions": 16381
+          }
+        }
+      ],
+      "stats": {
+        "work": 901734,
+        "expansions": 6,
+        "remainingWork": 63098266,
+        "remainingExpansions": 262138
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-07",
+      "source": "62354484077f2ee077ca9047424b2a194f568e5322dc37d8873beaa269559ee0",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [],
+        "held": [],
+        "initialConflicts": 0
+      },
+      "inventory": {
+        "physicalRoads": 151,
+        "buildings": 171,
+        "exteriors": 171,
+        "physicalFingerprint": "dc5fa48c002dcfb40493482798b12fbaef8f616d25bbd324db16a7c22206e044",
+        "connected": true,
+        "graphOnly": true,
+        "conflicts": 0
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 0,
+          "conflicts": 0,
+          "components": 1,
+          "verifiedGraph": true,
+          "fingerprint": "dc5fa48c002dcfb40493482798b12fbaef8f616d25bbd324db16a7c22206e044",
+          "residual": [],
+          "stats": {
+            "work": 20812,
+            "expansions": 0,
+            "remainingWork": 3979188,
+            "remainingExpansions": 16384
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 0,
+          "conflicts": 0,
+          "components": 1,
+          "verifiedGraph": true,
+          "fingerprint": "dc5fa48c002dcfb40493482798b12fbaef8f616d25bbd324db16a7c22206e044",
+          "residual": [],
+          "stats": {
+            "work": 20812,
+            "expansions": 0,
+            "remainingWork": 3979188,
+            "remainingExpansions": 16384
+          }
+        }
+      ],
+      "stats": {
+        "work": 100812,
+        "expansions": 0,
+        "remainingWork": 63899188,
+        "remainingExpansions": 262144
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-10",
+      "source": "cd09a291822be96ee8a5b647fd6865ba5b5706fd9804797b82e947e263fd9074",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0137"
+        ],
+        "held": [
+          {
+            "id": "RD-0114",
+            "reason": "major-held"
+          },
+          {
+            "id": "RD-0121",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0122",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0124",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0132",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0134",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0136",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0145",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0146",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0147",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0148",
+            "reason": "recorded-reference-held"
+          }
+        ],
+        "initialConflicts": 8
+      },
+      "inventory": {
+        "physicalRoads": 143,
+        "buildings": 210,
+        "exteriors": 210,
+        "physicalFingerprint": "6f603087427b5bd56b5e692b2bada5689dfcb0e970a03322b380e28613141d3d",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 8
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0137"
+          ],
+          "links": [],
+          "graphTrials": 1,
+          "geometryHeld": 0,
+          "initialConflicts": 8,
+          "conflicts": 7,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "38561909fc362e3fb9cf8123020ec55e731d24126e902aa7e060b0bae1557cc0",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0114",
+                "RD-0136"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0121",
+                "RD-0145"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0122",
+                "RD-0134"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0124",
+                "RD-0136"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0132",
+                "RD-0146"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0134",
+                "RD-0147"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0134",
+                "RD-0148"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 46954,
+            "expansions": 1,
+            "remainingWork": 3953046,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0137"
+          ],
+          "links": [],
+          "graphTrials": 1,
+          "geometryHeld": 0,
+          "initialConflicts": 8,
+          "conflicts": 7,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "38561909fc362e3fb9cf8123020ec55e731d24126e902aa7e060b0bae1557cc0",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0114",
+                "RD-0136"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0121",
+                "RD-0145"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0122",
+                "RD-0134"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0124",
+                "RD-0136"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0132",
+                "RD-0146"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0134",
+                "RD-0147"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0134",
+                "RD-0148"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 46954,
+            "expansions": 1,
+            "remainingWork": 3953046,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "stats": {
+        "work": 157874,
+        "expansions": 2,
+        "remainingWork": 63842126,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-11",
+      "source": "ed44f2862c345c511d3cead7907e7a2d0c93a77259f3a340e12dda0fe8af1b18",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0132",
+          "RD-0134",
+          "RD-0141"
+        ],
+        "held": [
+          {
+            "id": "RD-0096",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0131",
+            "reason": "major-held"
+          },
+          {
+            "id": "RD-0138",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0145",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0146",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0147",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0149",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0158",
+            "reason": "protected-selected-or-perimeter"
+          }
+        ],
+        "initialConflicts": 7
+      },
+      "inventory": {
+        "physicalRoads": 274,
+        "buildings": 449,
+        "exteriors": 449,
+        "physicalFingerprint": "4676b47c8f1eade5eab8e679e72e569caea42b46ff39f272660bc83a76052174",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 7
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 3,
+          "geometryHeld": 0,
+          "initialConflicts": 7,
+          "conflicts": 7,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "4676b47c8f1eade5eab8e679e72e569caea42b46ff39f272660bc83a76052174",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0096",
+                "RD-0149"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0131",
+                "RD-0147"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0132",
+                "RD-0147"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0134",
+                "RD-0145"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0134",
+                "RD-0146"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0138",
+                "RD-0149"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0141",
+                "RD-0158"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 240202,
+            "expansions": 3,
+            "remainingWork": 3759798,
+            "remainingExpansions": 16381
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0134",
+            "RD-0132",
+            "RD-0141"
+          ],
+          "links": [
+            {
+              "id": "BB-REPAIR-1",
+              "a": "N-0089",
+              "b": "N-0088",
+              "kind": "secondary"
+            },
+            {
+              "id": "BB-REPAIR-2",
+              "a": "N-0094",
+              "b": "N-0091",
+              "kind": "lane"
+            },
+            {
+              "id": "BB-REPAIR-3",
+              "a": "N-0083",
+              "b": "N-0149",
+              "kind": "secondary"
+            }
+          ],
+          "graphTrials": 12,
+          "geometryHeld": 0,
+          "initialConflicts": 7,
+          "conflicts": 3,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "caafbf7cad3f45587a95e1b70fcee91a2b8a8226c438886c9a157a44f8b2972c",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0096",
+                "RD-0149"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0131",
+                "RD-0147"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0138",
+                "RD-0149"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 704040,
+            "expansions": 12,
+            "remainingWork": 3295960,
+            "remainingExpansions": 16372
+          }
+        }
+      ],
+      "stats": {
+        "work": 1070282,
+        "expansions": 15,
+        "remainingWork": 62929718,
+        "remainingExpansions": 262129
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-12",
+      "source": "7789ad1b27f0743687c011ecec7d6f02f0dd009b33fe54155b6e634225bb0454",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [],
+        "held": [
+          {
+            "id": "RD-0100",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0156",
+            "reason": "protected-selected-or-perimeter"
+          }
+        ],
+        "initialConflicts": 1
+      },
+      "inventory": {
+        "physicalRoads": 408,
+        "buildings": 1024,
+        "exteriors": 1024,
+        "physicalFingerprint": "e080198053f538ab0a09c3bee52dec73f869cbf8a92d7079a764ec2bdd12c4f4",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 1
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 1,
+          "conflicts": 1,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "e080198053f538ab0a09c3bee52dec73f869cbf8a92d7079a764ec2bdd12c4f4",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0100",
+                "RD-0156"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 73653,
+            "expansions": 0,
+            "remainingWork": 3926347,
+            "remainingExpansions": 16384
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 1,
+          "conflicts": 1,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "e080198053f538ab0a09c3bee52dec73f869cbf8a92d7079a764ec2bdd12c4f4",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0100",
+                "RD-0156"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 73653,
+            "expansions": 0,
+            "remainingWork": 3926347,
+            "remainingExpansions": 16384
+          }
+        }
+      ],
+      "stats": {
+        "work": 381532,
+        "expansions": 0,
+        "remainingWork": 63618468,
+        "remainingExpansions": 262144
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-13",
+      "source": "f6718fccb7635c551994f0482f8c27a6665a61a59ce15e50262669ff676f420e",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0114"
+        ],
+        "held": [
+          {
+            "id": "RD-0123",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0125",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0126",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0127",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0139",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0142",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0144",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0145",
+            "reason": "recorded-reference-held"
+          }
+        ],
+        "initialConflicts": 5
+      },
+      "inventory": {
+        "physicalRoads": 153,
+        "buildings": 178,
+        "exteriors": 178,
+        "physicalFingerprint": "cc6ff72ded105e6c5d266b5c49b8e2e2ea9be582c644be18ca2d9f31f7c3333b",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 5
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 1,
+          "geometryHeld": 0,
+          "initialConflicts": 5,
+          "conflicts": 5,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "cc6ff72ded105e6c5d266b5c49b8e2e2ea9be582c644be18ca2d9f31f7c3333b",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0114",
+                "RD-0123"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0125",
+                "RD-0126"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0127",
+                "RD-0139"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0142",
+                "RD-0144"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0142",
+                "RD-0145"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 62652,
+            "expansions": 1,
+            "remainingWork": 3937348,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0114"
+          ],
+          "links": [
+            {
+              "id": "BB-REPAIR-1",
+              "a": "N-0066",
+              "b": "N-0063",
+              "kind": "lane"
+            }
+          ],
+          "graphTrials": 3,
+          "geometryHeld": 0,
+          "initialConflicts": 5,
+          "conflicts": 4,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "3001df1bc9e91cd89acc4c99ceeb270da4b72f3accc2530e87f87033833deafd",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0125",
+                "RD-0126"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0127",
+                "RD-0139"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0142",
+                "RD-0144"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0142",
+                "RD-0145"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 120480,
+            "expansions": 3,
+            "remainingWork": 3879520,
+            "remainingExpansions": 16381
+          }
+        }
+      ],
+      "stats": {
+        "work": 243955,
+        "expansions": 4,
+        "remainingWork": 63756045,
+        "remainingExpansions": 262140
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-16",
+      "source": "82334b3497ce93a8ffb29dd8494598bece7b57a4d184555e9745b103709389ea",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [],
+        "held": [],
+        "initialConflicts": 0
+      },
+      "inventory": {
+        "physicalRoads": 152,
+        "buildings": 169,
+        "exteriors": 169,
+        "physicalFingerprint": "8b4637f5f5c7602db9e1611efabefc2d3b12a098489d7bc5a258823abc50a57b",
+        "connected": true,
+        "graphOnly": true,
+        "conflicts": 0
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 0,
+          "conflicts": 0,
+          "components": 1,
+          "verifiedGraph": true,
+          "fingerprint": "8b4637f5f5c7602db9e1611efabefc2d3b12a098489d7bc5a258823abc50a57b",
+          "residual": [],
+          "stats": {
+            "work": 19193,
+            "expansions": 0,
+            "remainingWork": 3980807,
+            "remainingExpansions": 16384
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 0,
+          "conflicts": 0,
+          "components": 1,
+          "verifiedGraph": true,
+          "fingerprint": "8b4637f5f5c7602db9e1611efabefc2d3b12a098489d7bc5a258823abc50a57b",
+          "residual": [],
+          "stats": {
+            "work": 19193,
+            "expansions": 0,
+            "remainingWork": 3980807,
+            "remainingExpansions": 16384
+          }
+        }
+      ],
+      "stats": {
+        "work": 97085,
+        "expansions": 0,
+        "remainingWork": 63902915,
+        "remainingExpansions": 262144
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-17",
+      "source": "fb97499e4991497d23b88de454e6030f49da9cc39a3fb68d5f68d84f09f5ba7e",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [],
+        "held": [],
+        "initialConflicts": 0
+      },
+      "inventory": {
+        "physicalRoads": 285,
+        "buildings": 459,
+        "exteriors": 459,
+        "physicalFingerprint": "7094d7fed98c21dab89c5b653d80089f64204ad00cd2099839823d95582411ea",
+        "connected": true,
+        "graphOnly": true,
+        "conflicts": 0
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 0,
+          "conflicts": 0,
+          "components": 1,
+          "verifiedGraph": true,
+          "fingerprint": "7094d7fed98c21dab89c5b653d80089f64204ad00cd2099839823d95582411ea",
+          "residual": [],
+          "stats": {
+            "work": 46662,
+            "expansions": 0,
+            "remainingWork": 3953338,
+            "remainingExpansions": 16384
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 0,
+          "conflicts": 0,
+          "components": 1,
+          "verifiedGraph": true,
+          "fingerprint": "7094d7fed98c21dab89c5b653d80089f64204ad00cd2099839823d95582411ea",
+          "residual": [],
+          "stats": {
+            "work": 46662,
+            "expansions": 0,
+            "remainingWork": 3953338,
+            "remainingExpansions": 16384
+          }
+        }
+      ],
+      "stats": {
+        "work": 221323,
+        "expansions": 0,
+        "remainingWork": 63778677,
+        "remainingExpansions": 262144
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-18",
+      "source": "97db3570630a60291fe1f5eb82e967020a8d70102c1ccbcc0d58f4adedad29a2",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [],
+        "held": [
+          {
+            "id": "RD-0109",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0162",
+            "reason": "protected-selected-or-perimeter"
+          }
+        ],
+        "initialConflicts": 1
+      },
+      "inventory": {
+        "physicalRoads": 412,
+        "buildings": 1038,
+        "exteriors": 1038,
+        "physicalFingerprint": "477dfa4b33a26aadd05541b3b78b032eb353f2281c73608fa656f67986e1c0e4",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 1
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 1,
+          "conflicts": 1,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "477dfa4b33a26aadd05541b3b78b032eb353f2281c73608fa656f67986e1c0e4",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0109",
+                "RD-0162"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 84916,
+            "expansions": 0,
+            "remainingWork": 3915084,
+            "remainingExpansions": 16384
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 0,
+          "geometryHeld": 0,
+          "initialConflicts": 1,
+          "conflicts": 1,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "477dfa4b33a26aadd05541b3b78b032eb353f2281c73608fa656f67986e1c0e4",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0109",
+                "RD-0162"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 84916,
+            "expansions": 0,
+            "remainingWork": 3915084,
+            "remainingExpansions": 16384
+          }
+        }
+      ],
+      "stats": {
+        "work": 404783,
+        "expansions": 0,
+        "remainingWork": 63595217,
+        "remainingExpansions": 262144
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-21",
+      "source": "e94efaf3afb5d0626c626471e1480298caf307aac35c05a13a301f9a152cc8eb",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0145",
+          "RD-0160"
+        ],
+        "held": [
+          {
+            "id": "RD-0098",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0102",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0104",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0150",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0152",
+            "reason": "major-held"
+          },
+          {
+            "id": "RD-0165",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0167",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0168",
+            "reason": "protected-selected-or-perimeter"
+          }
+        ],
+        "initialConflicts": 6
+      },
+      "inventory": {
+        "physicalRoads": 400,
+        "buildings": 1030,
+        "exteriors": 1030,
+        "physicalFingerprint": "736b800ea69b564f0b2c2d225ef9d9bba75c057840498fcf1d864a373ae5f835",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 6
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0160"
+          ],
+          "links": [],
+          "graphTrials": 3,
+          "geometryHeld": 0,
+          "initialConflicts": 6,
+          "conflicts": 5,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "de8b0f49487139858fb254a8771cbadf6a5b4205df63ca3f5d1c15435d6e4321",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0102",
+                "RD-0165"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0104",
+                "RD-0167"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0145",
+                "RD-0168"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0150",
+                "RD-0165"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0152",
+                "RD-0167"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 326300,
+            "expansions": 3,
+            "remainingWork": 3673700,
+            "remainingExpansions": 16381
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0160"
+          ],
+          "links": [],
+          "graphTrials": 19,
+          "geometryHeld": 0,
+          "initialConflicts": 6,
+          "conflicts": 5,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "de8b0f49487139858fb254a8771cbadf6a5b4205df63ca3f5d1c15435d6e4321",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0102",
+                "RD-0165"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0104",
+                "RD-0167"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0145",
+                "RD-0168"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0150",
+                "RD-0165"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0152",
+                "RD-0167"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 1567121,
+            "expansions": 19,
+            "remainingWork": 2432879,
+            "remainingExpansions": 16365
+          }
+        }
+      ],
+      "stats": {
+        "work": 2127520,
+        "expansions": 22,
+        "remainingWork": 61872480,
+        "remainingExpansions": 262122
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-22",
+      "source": "46c8c973f620154bd02d36781bbcb677330e259d6f2ff395217f315ae78202ab",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0113",
+          "RD-0115",
+          "RD-0117",
+          "RD-0119"
+        ],
+        "held": [
+          {
+            "id": "RD-0077",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0120",
+            "reason": "major-held"
+          },
+          {
+            "id": "RD-0125",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0127",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0129",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0131",
+            "reason": "recorded-reference-held"
+          }
+        ],
+        "initialConflicts": 6
+      },
+      "inventory": {
+        "physicalRoads": 146,
+        "buildings": 185,
+        "exteriors": 185,
+        "physicalFingerprint": "e25d49ac3a914bc6c91c71cc96c485f8db6e096ec1080ede0781eaf881698b10",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 6
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [],
+          "links": [],
+          "graphTrials": 4,
+          "geometryHeld": 0,
+          "initialConflicts": 6,
+          "conflicts": 6,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "e25d49ac3a914bc6c91c71cc96c485f8db6e096ec1080ede0781eaf881698b10",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0077",
+                "RD-0127"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0113",
+                "RD-0117"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0115",
+                "RD-0125"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0117",
+                "RD-0127"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0119",
+                "RD-0129"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0120",
+                "RD-0131"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 168141,
+            "expansions": 4,
+            "remainingWork": 3831859,
+            "remainingExpansions": 16380
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0117",
+            "RD-0115",
+            "RD-0119"
+          ],
+          "links": [
+            {
+              "id": "BB-REPAIR-1",
+              "a": "N-0116",
+              "b": "N-0078",
+              "kind": "lane"
+            },
+            {
+              "id": "BB-REPAIR-2",
+              "a": "N-0072",
+              "b": "N-0067",
+              "kind": "lane"
+            },
+            {
+              "id": "BB-REPAIR-3",
+              "a": "N-0113",
+              "b": "N-0078",
+              "kind": "lane"
+            }
+          ],
+          "graphTrials": 19,
+          "geometryHeld": 0,
+          "initialConflicts": 6,
+          "conflicts": 2,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "f6af2b7c8e19f7b51ce6aaee51041f2fcb0e48e92ab737bbb61f6e918f29a0c0",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0077",
+                "RD-0127"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0120",
+                "RD-0131"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 579543,
+            "expansions": 19,
+            "remainingWork": 3420457,
+            "remainingExpansions": 16365
+          }
+        }
+      ],
+      "stats": {
+        "work": 809589,
+        "expansions": 23,
+        "remainingWork": 63190411,
+        "remainingExpansions": 262121
+      }
+    },
+    {
+      "id": "p7:strict:p6-organic-23",
+      "source": "399ec292720b2cad3de01b4e898c613633ade87829d4b596e97a4e78d51a3ec0",
+      "control": false,
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "diagnostic": {
+        "eligible": [
+          "RD-0136",
+          "RD-0168",
+          "RD-0170"
+        ],
+        "held": [
+          {
+            "id": "RD-0141",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0151",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0153",
+            "reason": "recorded-reference-held"
+          },
+          {
+            "id": "RD-0165",
+            "reason": "protected-selected-or-perimeter"
+          },
+          {
+            "id": "RD-0169",
+            "reason": "recorded-reference-held"
+          }
+        ],
+        "initialConflicts": 5
+      },
+      "inventory": {
+        "physicalRoads": 278,
+        "buildings": 434,
+        "exteriors": 434,
+        "physicalFingerprint": "af5dbabfb725840b138c495458088ca1ab5936154ea8e42e5622d2a087b183d5",
+        "connected": true,
+        "graphOnly": false,
+        "conflicts": 5
+      },
+      "trials": [
+        {
+          "mode": "remove-only",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0168"
+          ],
+          "links": [],
+          "graphTrials": 2,
+          "geometryHeld": 0,
+          "initialConflicts": 5,
+          "conflicts": 3,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "6e809be8413cdf25fe0e97e8370e31c040f4479dc9c70ca072df34d86d88964f",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0136",
+                "RD-0141"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0151",
+                "RD-0153"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0153",
+                "RD-0165"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 161744,
+            "expansions": 2,
+            "remainingWork": 3838256,
+            "remainingExpansions": 16382
+          }
+        },
+        {
+          "mode": "remove-and-reconnect",
+          "status": "measured",
+          "reason": null,
+          "removed": [
+            "RD-0168",
+            "RD-0136"
+          ],
+          "links": [
+            {
+              "id": "BB-REPAIR-1",
+              "a": "N-0094",
+              "b": "N-0089",
+              "kind": "lane"
+            }
+          ],
+          "graphTrials": 6,
+          "geometryHeld": 0,
+          "initialConflicts": 5,
+          "conflicts": 2,
+          "components": 1,
+          "verifiedGraph": false,
+          "fingerprint": "b33a720af4be6f05dde598c220df13adbe58f2abfc2b542a205fcdc779aff9ce",
+          "residual": [
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0151",
+                "RD-0153"
+              ]
+            },
+            {
+              "code": "unnormalized-crossing",
+              "roadIds": [
+                "RD-0153",
+                "RD-0165"
+              ]
+            }
+          ],
+          "stats": {
+            "work": 370181,
+            "expansions": 6,
+            "remainingWork": 3629819,
+            "remainingExpansions": 16378
+          }
+        }
+      ],
+      "stats": {
+        "work": 656315,
+        "expansions": 8,
+        "remainingWork": 63343685,
+        "remainingExpansions": 262136
+      }
+    }
+  ]
+}
