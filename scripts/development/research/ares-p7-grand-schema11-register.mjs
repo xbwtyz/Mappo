@@ -8,14 +8,15 @@ import {freshBoundaryRecipes} from './ares-p7-fresh-boundary-input.mjs';
 import {qualifyGrandRecovery} from './ares-p7-grand-recovery.mjs';
 import {createLareBudget} from '../../../src/core/reconciliation-budget.js';
 const limits={work:64000000,stateExpansions:262144};
-export function registerGrandSchema11(morphology,part){
+export function registerGrandSchema11(morphology,part,{adaptiveFixed}={}){
+ assert.equal(adaptiveFixed,true,'Explicit Reunification rematch selection required.');
  const recipes=freshBoundaryRecipes();
  assert.equal(recipes.length,100);assert.equal(new Set(recipes.map(r=>r.id)).size,100);
  const rows=recipes.filter(r=>r.options.morphology===morphology).slice(part*5,(part+1)*5);
  assert.equal(rows.length,5);
  for(const row of rows)test('Schema 11 Royal Grand Tournament '+row.id,{timeout:240000},async()=>{
   const parent=createLareBudget(limits,{ceiling:limits});
-  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed:true,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
+  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
   assert.equal(r.id,row.id);assert.equal(r.authority,'none');assert.deepEqual(r.stats,parent.snapshot());
   assert.ok(r.stats.work<=limits.work&&r.stats.expansions<=limits.stateExpansions);
   for(const a of [r.strict,r.sre,r.adaptive])if(a){assert.ok(a.stats.work<=8000000&&a.stats.expansions<=32768);}
