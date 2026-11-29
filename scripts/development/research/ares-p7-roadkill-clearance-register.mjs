@@ -6,6 +6,10 @@ import {materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
 const read=m=>JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-roadkill-single-46208814173-'+m+'.json',import.meta.url),'utf8'));
 export function registerRoadkillClearance(m){
  const e=read(m);assert.equal(e.runId,46208814173);
+ const expected={radial:16,organic:5,planned:4,linear:3}[m];
+ assert.ok(expected);assert.equal(e.rows.length,expected);
+ assert.equal(new Set(e.rows.map(r=>r.id)).size,expected);
+ assert.ok(e.rows.every(r=>r.id.startsWith('p7:strict:p6-'+m+'-')));
  if(m==='radial')test('Total Clearance permission and frozen-source refusal',async()=>{
   const r=await measureRoadkillClearance(e.rows[0].id);assert.equal(r.status,'permission-refused');assert.deepEqual(r.trials,[]);
   await assert.rejects(measureRoadkillClearance('arbitrary',{roadDemolition:true}),/Frozen/);
