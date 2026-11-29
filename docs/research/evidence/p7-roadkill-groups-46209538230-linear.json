@@ -1,0 +1,7052 @@
+{
+  "version": 1,
+  "source": "b3725cbebdb8c52d9373640788a264b40a0b3369",
+  "runId": 46209538230,
+  "completenessJob": 141180247200,
+  "reportedTests": 168,
+  "files": 25,
+  "wallSeconds": 97,
+  "rows": [
+    {
+      "id": "p7:strict:p6-linear-04",
+      "source": "94516373fa9868f04fb3e9fcd031605249a885f0666abcef7332ad79c7a7f262",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 11,
+      "potentialGroups": {
+        "pairs": 17,
+        "triples": 30
+      },
+      "baseline": {
+        "conflicts": 13,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0164"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92278,
+            "expansions": 1,
+            "remainingWork": 3907722,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0162"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92247,
+            "expansions": 1,
+            "remainingWork": 3907753,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0142",
+            "RD-0145"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92494,
+            "expansions": 1,
+            "remainingWork": 3907506,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0145"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92486,
+            "expansions": 1,
+            "remainingWork": 3907514,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0146"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92461,
+            "expansions": 1,
+            "remainingWork": 3907539,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0161"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92478,
+            "expansions": 1,
+            "remainingWork": 3907522,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0163"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92487,
+            "expansions": 1,
+            "remainingWork": 3907513,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0146",
+            "RD-0147"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92488,
+            "expansions": 1,
+            "remainingWork": 3907512,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0161"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92449,
+            "expansions": 1,
+            "remainingWork": 3907551,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0162"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92500,
+            "expansions": 1,
+            "remainingWork": 3907500,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0164"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92502,
+            "expansions": 1,
+            "remainingWork": 3907498,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0163",
+            "RD-0164"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92511,
+            "expansions": 1,
+            "remainingWork": 3907489,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0140",
+            "RD-0142"
+          ],
+          "score": 2,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 11,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92714,
+            "expansions": 1,
+            "remainingWork": 3907286,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0142",
+            "RD-0144"
+          ],
+          "score": 2,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 11,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92726,
+            "expansions": 1,
+            "remainingWork": 3907274,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0147"
+          ],
+          "score": 2,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 11,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92745,
+            "expansions": 1,
+            "remainingWork": 3907255,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0163"
+          ],
+          "score": 2,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 11,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92746,
+            "expansions": 1,
+            "remainingWork": 3907254,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0163"
+          ],
+          "score": 2,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 11,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92711,
+            "expansions": 1,
+            "remainingWork": 3907289,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0142",
+            "RD-0145",
+            "RD-0164"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91681,
+            "expansions": 1,
+            "remainingWork": 3908319,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0145",
+            "RD-0146"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91624,
+            "expansions": 1,
+            "remainingWork": 3908376,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0145",
+            "RD-0164"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91673,
+            "expansions": 1,
+            "remainingWork": 3908327,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0159",
+            "RD-0161"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91612,
+            "expansions": 1,
+            "remainingWork": 3908388,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0161",
+            "RD-0162"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91912,
+            "expansions": 1,
+            "remainingWork": 3908088,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0161",
+            "RD-0164"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91666,
+            "expansions": 1,
+            "remainingWork": 3908334,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0163",
+            "RD-0164"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91675,
+            "expansions": 1,
+            "remainingWork": 3908325,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0161",
+            "RD-0162"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91635,
+            "expansions": 1,
+            "remainingWork": 3908365,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0161",
+            "RD-0164"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91635,
+            "expansions": 1,
+            "remainingWork": 3908365,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0162",
+            "RD-0164"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91686,
+            "expansions": 1,
+            "remainingWork": 3908314,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0140",
+            "RD-0142",
+            "RD-0145"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91877,
+            "expansions": 1,
+            "remainingWork": 3908123,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0142",
+            "RD-0144",
+            "RD-0145"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91890,
+            "expansions": 1,
+            "remainingWork": 3908110,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0142",
+            "RD-0144",
+            "RD-0146"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91863,
+            "expansions": 1,
+            "remainingWork": 3908137,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0142",
+            "RD-0145",
+            "RD-0161"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91882,
+            "expansions": 1,
+            "remainingWork": 3908118,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0142",
+            "RD-0145",
+            "RD-0163"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91890,
+            "expansions": 1,
+            "remainingWork": 3908110,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0145",
+            "RD-0147"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91908,
+            "expansions": 1,
+            "remainingWork": 3908092,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0145",
+            "RD-0161"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91874,
+            "expansions": 1,
+            "remainingWork": 3908126,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0145",
+            "RD-0163"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91882,
+            "expansions": 1,
+            "remainingWork": 3908118,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0146",
+            "RD-0147"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91884,
+            "expansions": 1,
+            "remainingWork": 3908116,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0147",
+            "RD-0163"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91909,
+            "expansions": 1,
+            "remainingWork": 3908091,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0161",
+            "RD-0163"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91875,
+            "expansions": 1,
+            "remainingWork": 3908125,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0146",
+            "RD-0147",
+            "RD-0163"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92134,
+            "expansions": 1,
+            "remainingWork": 3907866,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0163",
+            "RD-0164"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92182,
+            "expansions": 1,
+            "remainingWork": 3907818,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0161",
+            "RD-0163"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91844,
+            "expansions": 1,
+            "remainingWork": 3908156,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0162",
+            "RD-0163"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91895,
+            "expansions": 1,
+            "remainingWork": 3908105,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0163",
+            "RD-0164"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 9,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 91899,
+            "expansions": 1,
+            "remainingWork": 3908101,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0140",
+            "RD-0142",
+            "RD-0144"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92109,
+            "expansions": 1,
+            "remainingWork": 3907891,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0142",
+            "RD-0144",
+            "RD-0147"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92147,
+            "expansions": 1,
+            "remainingWork": 3907853,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0144",
+            "RD-0147",
+            "RD-0163"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92141,
+            "expansions": 1,
+            "remainingWork": 3907859,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0161",
+            "RD-0163"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 10,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 92133,
+            "expansions": 1,
+            "remainingWork": 3907867,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 249362,
+          "expansions": 0,
+          "remainingWork": 7750638,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 4630978,
+        "expansions": 47,
+        "remainingWork": 59369022,
+        "remainingExpansions": 262097
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-14",
+      "source": "372ce07188252c55d58c1eea91fffce74ab356a7b692845224ac4e1d1a957375",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 29,
+      "potentialGroups": {
+        "pairs": 55,
+        "triples": 111
+      },
+      "baseline": {
+        "conflicts": 63,
+        "issues": [
+          "overlapping-roads",
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0170"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163456,
+            "expansions": 1,
+            "remainingWork": 3836544,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0172"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163456,
+            "expansions": 1,
+            "remainingWork": 3836544,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0174"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163456,
+            "expansions": 1,
+            "remainingWork": 3836544,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0176"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163456,
+            "expansions": 1,
+            "remainingWork": 3836544,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0178"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163456,
+            "expansions": 1,
+            "remainingWork": 3836544,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0180"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163448,
+            "expansions": 1,
+            "remainingWork": 3836552,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0182"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163444,
+            "expansions": 1,
+            "remainingWork": 3836556,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0184"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163444,
+            "expansions": 1,
+            "remainingWork": 3836556,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0167",
+            "RD-0170"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163139,
+            "expansions": 1,
+            "remainingWork": 3836861,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0169",
+            "RD-0170"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163137,
+            "expansions": 1,
+            "remainingWork": 3836863,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0169",
+            "RD-0172"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163137,
+            "expansions": 1,
+            "remainingWork": 3836863,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0171",
+            "RD-0172"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163135,
+            "expansions": 1,
+            "remainingWork": 3836865,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0171",
+            "RD-0174"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163135,
+            "expansions": 1,
+            "remainingWork": 3836865,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0173",
+            "RD-0174"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163137,
+            "expansions": 1,
+            "remainingWork": 3836863,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0173",
+            "RD-0176"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163137,
+            "expansions": 1,
+            "remainingWork": 3836863,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0175",
+            "RD-0176"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163137,
+            "expansions": 1,
+            "remainingWork": 3836863,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0175",
+            "RD-0178"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163137,
+            "expansions": 1,
+            "remainingWork": 3836863,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0178"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163131,
+            "expansions": 1,
+            "remainingWork": 3836869,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0180"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163127,
+            "expansions": 1,
+            "remainingWork": 3836873,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0180"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163105,
+            "expansions": 1,
+            "remainingWork": 3836895,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0182"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163103,
+            "expansions": 1,
+            "remainingWork": 3836897,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0182"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163121,
+            "expansions": 1,
+            "remainingWork": 3836879,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0184"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163121,
+            "expansions": 1,
+            "remainingWork": 3836879,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0183",
+            "RD-0184"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163121,
+            "expansions": 1,
+            "remainingWork": 3836879,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0139",
+            "RD-0168"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163727,
+            "expansions": 1,
+            "remainingWork": 3836273,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0167",
+            "RD-0168"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163392,
+            "expansions": 1,
+            "remainingWork": 3836608,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0139",
+            "RD-0167"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163675,
+            "expansions": 1,
+            "remainingWork": 3836325,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0167"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163657,
+            "expansions": 1,
+            "remainingWork": 3836343,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0169"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163655,
+            "expansions": 1,
+            "remainingWork": 3836345,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0169"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163655,
+            "expansions": 1,
+            "remainingWork": 3836345,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0171"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163653,
+            "expansions": 1,
+            "remainingWork": 3836347,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0171"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163653,
+            "expansions": 1,
+            "remainingWork": 3836347,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0173"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163655,
+            "expansions": 1,
+            "remainingWork": 3836345,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0173"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163655,
+            "expansions": 1,
+            "remainingWork": 3836345,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0175"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163655,
+            "expansions": 1,
+            "remainingWork": 3836345,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0175"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163655,
+            "expansions": 1,
+            "remainingWork": 3836345,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0177"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163649,
+            "expansions": 1,
+            "remainingWork": 3836351,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0177"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163645,
+            "expansions": 1,
+            "remainingWork": 3836355,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0179"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163623,
+            "expansions": 1,
+            "remainingWork": 3836377,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0179"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163621,
+            "expansions": 1,
+            "remainingWork": 3836379,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0181"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163639,
+            "expansions": 1,
+            "remainingWork": 3836361,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0154",
+            "RD-0155"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163639,
+            "expansions": 1,
+            "remainingWork": 3836361,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0181"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163639,
+            "expansions": 1,
+            "remainingWork": 3836361,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0183"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163639,
+            "expansions": 1,
+            "remainingWork": 3836361,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0165",
+            "RD-0168"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163645,
+            "expansions": 1,
+            "remainingWork": 3836355,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0167",
+            "RD-0169"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163573,
+            "expansions": 1,
+            "remainingWork": 3836427,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0169",
+            "RD-0171"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163569,
+            "expansions": 1,
+            "remainingWork": 3836431,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0171",
+            "RD-0173"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163569,
+            "expansions": 1,
+            "remainingWork": 3836431,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0173",
+            "RD-0175"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163571,
+            "expansions": 1,
+            "remainingWork": 3836429,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0175",
+            "RD-0177"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163565,
+            "expansions": 1,
+            "remainingWork": 3836435,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0179"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163537,
+            "expansions": 1,
+            "remainingWork": 3836463,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163533,
+            "expansions": 1,
+            "remainingWork": 3836467,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0183"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 59,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163551,
+            "expansions": 1,
+            "remainingWork": 3836449,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0139",
+            "RD-0165"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 60,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163928,
+            "expansions": 1,
+            "remainingWork": 3836072,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0165",
+            "RD-0167"
+          ],
+          "score": 3,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 60,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163828,
+            "expansions": 1,
+            "remainingWork": 3836172,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0169",
+            "RD-0170",
+            "RD-0172"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 53,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 161814,
+            "expansions": 1,
+            "remainingWork": 3838186,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0171",
+            "RD-0172",
+            "RD-0174"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 53,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 161812,
+            "expansions": 1,
+            "remainingWork": 3838188,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0173",
+            "RD-0174",
+            "RD-0176"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 53,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 161814,
+            "expansions": 1,
+            "remainingWork": 3838186,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0175",
+            "RD-0176",
+            "RD-0178"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 53,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 161814,
+            "expansions": 1,
+            "remainingWork": 3838186,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0178",
+            "RD-0180"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 53,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 161804,
+            "expansions": 1,
+            "remainingWork": 3838196,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0180",
+            "RD-0182"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 53,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 161776,
+            "expansions": 1,
+            "remainingWork": 3838224,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0182",
+            "RD-0184"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 53,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 161792,
+            "expansions": 1,
+            "remainingWork": 3838208,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0167",
+            "RD-0168",
+            "RD-0170"
+          ],
+          "score": 9,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 54,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162069,
+            "expansions": 1,
+            "remainingWork": 3837931,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0139",
+            "RD-0167",
+            "RD-0170"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162352,
+            "expansions": 1,
+            "remainingWork": 3837648,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0167",
+            "RD-0170"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162571,
+            "expansions": 1,
+            "remainingWork": 3837429,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0169",
+            "RD-0170"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162569,
+            "expansions": 1,
+            "remainingWork": 3837431,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0169",
+            "RD-0172"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162332,
+            "expansions": 1,
+            "remainingWork": 3837668,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0169",
+            "RD-0170"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162332,
+            "expansions": 1,
+            "remainingWork": 3837668,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0169",
+            "RD-0172"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162569,
+            "expansions": 1,
+            "remainingWork": 3837431,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0171",
+            "RD-0172"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162567,
+            "expansions": 1,
+            "remainingWork": 3837433,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0171",
+            "RD-0174"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162330,
+            "expansions": 1,
+            "remainingWork": 3837670,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0171",
+            "RD-0172"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162330,
+            "expansions": 1,
+            "remainingWork": 3837670,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0171",
+            "RD-0174"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162567,
+            "expansions": 1,
+            "remainingWork": 3837433,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0173",
+            "RD-0174"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162569,
+            "expansions": 1,
+            "remainingWork": 3837431,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0173",
+            "RD-0176"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162332,
+            "expansions": 1,
+            "remainingWork": 3837668,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0173",
+            "RD-0174"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162332,
+            "expansions": 1,
+            "remainingWork": 3837668,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0173",
+            "RD-0176"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162569,
+            "expansions": 1,
+            "remainingWork": 3837431,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0175",
+            "RD-0176"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162569,
+            "expansions": 1,
+            "remainingWork": 3837431,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0175",
+            "RD-0178"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162332,
+            "expansions": 1,
+            "remainingWork": 3837668,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0175",
+            "RD-0176"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162332,
+            "expansions": 1,
+            "remainingWork": 3837668,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0175",
+            "RD-0178"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162569,
+            "expansions": 1,
+            "remainingWork": 3837431,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0177",
+            "RD-0178"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162563,
+            "expansions": 1,
+            "remainingWork": 3837437,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0177",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162322,
+            "expansions": 1,
+            "remainingWork": 3837678,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0177",
+            "RD-0178"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162322,
+            "expansions": 1,
+            "remainingWork": 3837678,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0177",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162555,
+            "expansions": 1,
+            "remainingWork": 3837445,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0179",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162533,
+            "expansions": 1,
+            "remainingWork": 3837467,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0179",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162294,
+            "expansions": 1,
+            "remainingWork": 3837706,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0179",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162294,
+            "expansions": 1,
+            "remainingWork": 3837706,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0179",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162529,
+            "expansions": 1,
+            "remainingWork": 3837471,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0181",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162547,
+            "expansions": 1,
+            "remainingWork": 3837453,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0181",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162310,
+            "expansions": 1,
+            "remainingWork": 3837690,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0154",
+            "RD-0155",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162798,
+            "expansions": 1,
+            "remainingWork": 3837202,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0181",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162310,
+            "expansions": 1,
+            "remainingWork": 3837690,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0181",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162547,
+            "expansions": 1,
+            "remainingWork": 3837453,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0183",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162547,
+            "expansions": 1,
+            "remainingWork": 3837453,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0167",
+            "RD-0169",
+            "RD-0170"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162252,
+            "expansions": 1,
+            "remainingWork": 3837748,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0167",
+            "RD-0169",
+            "RD-0172"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162250,
+            "expansions": 1,
+            "remainingWork": 3837750,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0169",
+            "RD-0170",
+            "RD-0171"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162246,
+            "expansions": 1,
+            "remainingWork": 3837754,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0169",
+            "RD-0171",
+            "RD-0172"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162248,
+            "expansions": 1,
+            "remainingWork": 3837752,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0169",
+            "RD-0171",
+            "RD-0174"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162246,
+            "expansions": 1,
+            "remainingWork": 3837754,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0171",
+            "RD-0172",
+            "RD-0173"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162246,
+            "expansions": 1,
+            "remainingWork": 3837754,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0171",
+            "RD-0173",
+            "RD-0174"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162248,
+            "expansions": 1,
+            "remainingWork": 3837752,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0171",
+            "RD-0173",
+            "RD-0176"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162246,
+            "expansions": 1,
+            "remainingWork": 3837754,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0173",
+            "RD-0174",
+            "RD-0175"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162248,
+            "expansions": 1,
+            "remainingWork": 3837752,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0173",
+            "RD-0175",
+            "RD-0176"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162250,
+            "expansions": 1,
+            "remainingWork": 3837750,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0173",
+            "RD-0175",
+            "RD-0178"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162248,
+            "expansions": 1,
+            "remainingWork": 3837752,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0175",
+            "RD-0176",
+            "RD-0177"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162242,
+            "expansions": 1,
+            "remainingWork": 3837758,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0175",
+            "RD-0177",
+            "RD-0178"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162244,
+            "expansions": 1,
+            "remainingWork": 3837756,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0175",
+            "RD-0177",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162238,
+            "expansions": 1,
+            "remainingWork": 3837762,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0178",
+            "RD-0179"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162214,
+            "expansions": 1,
+            "remainingWork": 3837786,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0179",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162212,
+            "expansions": 1,
+            "remainingWork": 3837788,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0179",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162208,
+            "expansions": 1,
+            "remainingWork": 3837792,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0180",
+            "RD-0181"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162206,
+            "expansions": 1,
+            "remainingWork": 3837794,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0181",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162206,
+            "expansions": 1,
+            "remainingWork": 3837794,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0181",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162204,
+            "expansions": 1,
+            "remainingWork": 3837796,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0182",
+            "RD-0183"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162222,
+            "expansions": 1,
+            "remainingWork": 3837778,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0183",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 55,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162224,
+            "expansions": 1,
+            "remainingWork": 3837776,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0139",
+            "RD-0167",
+            "RD-0168"
+          ],
+          "score": 7,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162842,
+            "expansions": 1,
+            "remainingWork": 3837158,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0167",
+            "RD-0168"
+          ],
+          "score": 7,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162587,
+            "expansions": 1,
+            "remainingWork": 3837413,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0165",
+            "RD-0167",
+            "RD-0170"
+          ],
+          "score": 7,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162505,
+            "expansions": 1,
+            "remainingWork": 3837495,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0167",
+            "RD-0168",
+            "RD-0169"
+          ],
+          "score": 7,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 56,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162503,
+            "expansions": 1,
+            "remainingWork": 3837497,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0139",
+            "RD-0141",
+            "RD-0167"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162870,
+            "expansions": 1,
+            "remainingWork": 3837130,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0139",
+            "RD-0165",
+            "RD-0168"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163095,
+            "expansions": 1,
+            "remainingWork": 3836905,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0139",
+            "RD-0167",
+            "RD-0169"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162786,
+            "expansions": 1,
+            "remainingWork": 3837214,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0143",
+            "RD-0169"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162850,
+            "expansions": 1,
+            "remainingWork": 3837150,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0167",
+            "RD-0169"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162770,
+            "expansions": 1,
+            "remainingWork": 3837230,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0169",
+            "RD-0171"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162764,
+            "expansions": 1,
+            "remainingWork": 3837236,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0145",
+            "RD-0171"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162848,
+            "expansions": 1,
+            "remainingWork": 3837152,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0167",
+            "RD-0169"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162768,
+            "expansions": 1,
+            "remainingWork": 3837232,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0169",
+            "RD-0171"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162766,
+            "expansions": 1,
+            "remainingWork": 3837234,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0143",
+            "RD-0171",
+            "RD-0173"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162764,
+            "expansions": 1,
+            "remainingWork": 3837236,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0147",
+            "RD-0173"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162850,
+            "expansions": 1,
+            "remainingWork": 3837150,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0169",
+            "RD-0171"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162764,
+            "expansions": 1,
+            "remainingWork": 3837236,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0171",
+            "RD-0173"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162766,
+            "expansions": 1,
+            "remainingWork": 3837234,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0145",
+            "RD-0173",
+            "RD-0175"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162766,
+            "expansions": 1,
+            "remainingWork": 3837234,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0149",
+            "RD-0175"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162850,
+            "expansions": 1,
+            "remainingWork": 3837150,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0171",
+            "RD-0173"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162764,
+            "expansions": 1,
+            "remainingWork": 3837236,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0173",
+            "RD-0175"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162768,
+            "expansions": 1,
+            "remainingWork": 3837232,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0147",
+            "RD-0175",
+            "RD-0177"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162760,
+            "expansions": 1,
+            "remainingWork": 3837240,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0151",
+            "RD-0177"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162840,
+            "expansions": 1,
+            "remainingWork": 3837160,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0173",
+            "RD-0175"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162766,
+            "expansions": 1,
+            "remainingWork": 3837234,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0175",
+            "RD-0177"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162762,
+            "expansions": 1,
+            "remainingWork": 3837238,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0149",
+            "RD-0177",
+            "RD-0179"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162732,
+            "expansions": 1,
+            "remainingWork": 3837268,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0153",
+            "RD-0179"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162812,
+            "expansions": 1,
+            "remainingWork": 3837188,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0175",
+            "RD-0177"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162756,
+            "expansions": 1,
+            "remainingWork": 3837244,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0177",
+            "RD-0179"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162730,
+            "expansions": 1,
+            "remainingWork": 3837270,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0151",
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162724,
+            "expansions": 1,
+            "remainingWork": 3837276,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0155",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162828,
+            "expansions": 1,
+            "remainingWork": 3837172,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0177",
+            "RD-0179"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162726,
+            "expansions": 1,
+            "remainingWork": 3837274,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162724,
+            "expansions": 1,
+            "remainingWork": 3837276,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0181",
+            "RD-0183"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162740,
+            "expansions": 1,
+            "remainingWork": 3837260,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0154",
+            "RD-0155",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162742,
+            "expansions": 1,
+            "remainingWork": 3837258,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0154",
+            "RD-0155",
+            "RD-0183"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162993,
+            "expansions": 1,
+            "remainingWork": 3837007,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162722,
+            "expansions": 1,
+            "remainingWork": 3837278,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0181",
+            "RD-0183"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162742,
+            "expansions": 1,
+            "remainingWork": 3837258,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0165",
+            "RD-0167",
+            "RD-0168"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162760,
+            "expansions": 1,
+            "remainingWork": 3837240,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0167",
+            "RD-0169",
+            "RD-0171"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162682,
+            "expansions": 1,
+            "remainingWork": 3837318,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0169",
+            "RD-0171",
+            "RD-0173"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162680,
+            "expansions": 1,
+            "remainingWork": 3837320,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0171",
+            "RD-0173",
+            "RD-0175"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162680,
+            "expansions": 1,
+            "remainingWork": 3837320,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0173",
+            "RD-0175",
+            "RD-0177"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162676,
+            "expansions": 1,
+            "remainingWork": 3837324,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0175",
+            "RD-0177",
+            "RD-0179"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162648,
+            "expansions": 1,
+            "remainingWork": 3837352,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162638,
+            "expansions": 1,
+            "remainingWork": 3837362,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0181",
+            "RD-0183"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 57,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162634,
+            "expansions": 1,
+            "remainingWork": 3837366,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0139",
+            "RD-0165",
+            "RD-0167"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163043,
+            "expansions": 1,
+            "remainingWork": 3836957,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0141",
+            "RD-0165",
+            "RD-0167"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 163023,
+            "expansions": 1,
+            "remainingWork": 3836977,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0165",
+            "RD-0167",
+            "RD-0169"
+          ],
+          "score": 5,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 58,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 162939,
+            "expansions": 1,
+            "remainingWork": 3837061,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 597109,
+          "expansions": 0,
+          "remainingWork": 7402891,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 27734212,
+        "expansions": 166,
+        "remainingWork": 36265788,
+        "remainingExpansions": 261978
+      }
+    },
+    {
+      "id": "p7:strict:p6-linear-15",
+      "source": "c3e150a0d3f77cde18df01447ca28435213ac3246cec1411547f92fd29d4436e",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 20,
+      "potentialGroups": {
+        "pairs": 37,
+        "triples": 72
+      },
+      "baseline": {
+        "conflicts": 44,
+        "issues": [
+          "overlapping-roads",
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0180"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228267,
+            "expansions": 1,
+            "remainingWork": 3771733,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0182"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228267,
+            "expansions": 1,
+            "remainingWork": 3771733,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0184"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228255,
+            "expansions": 1,
+            "remainingWork": 3771745,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0186"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228255,
+            "expansions": 1,
+            "remainingWork": 3771745,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0188"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228255,
+            "expansions": 1,
+            "remainingWork": 3771745,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0163",
+            "RD-0190"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228255,
+            "expansions": 1,
+            "remainingWork": 3771745,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0180"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227942,
+            "expansions": 1,
+            "remainingWork": 3772058,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0180"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227940,
+            "expansions": 1,
+            "remainingWork": 3772060,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0182"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227940,
+            "expansions": 1,
+            "remainingWork": 3772060,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0182"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227932,
+            "expansions": 1,
+            "remainingWork": 3772068,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0184"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227926,
+            "expansions": 1,
+            "remainingWork": 3772074,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0183",
+            "RD-0184"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227926,
+            "expansions": 1,
+            "remainingWork": 3772074,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0183",
+            "RD-0186"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227926,
+            "expansions": 1,
+            "remainingWork": 3772074,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0185",
+            "RD-0186"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227926,
+            "expansions": 1,
+            "remainingWork": 3772074,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0185",
+            "RD-0188"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227926,
+            "expansions": 1,
+            "remainingWork": 3772074,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0187",
+            "RD-0188"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227924,
+            "expansions": 1,
+            "remainingWork": 3772076,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0187",
+            "RD-0190"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227924,
+            "expansions": 1,
+            "remainingWork": 3772076,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0189",
+            "RD-0190"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227904,
+            "expansions": 1,
+            "remainingWork": 3772096,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0177"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228460,
+            "expansions": 1,
+            "remainingWork": 3771540,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0179"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228458,
+            "expansions": 1,
+            "remainingWork": 3771542,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0179"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228458,
+            "expansions": 1,
+            "remainingWork": 3771542,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0181"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228450,
+            "expansions": 1,
+            "remainingWork": 3771550,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0181"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228444,
+            "expansions": 1,
+            "remainingWork": 3771556,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0183"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228444,
+            "expansions": 1,
+            "remainingWork": 3771556,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0183"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228444,
+            "expansions": 1,
+            "remainingWork": 3771556,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0185"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228444,
+            "expansions": 1,
+            "remainingWork": 3771556,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0185"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228444,
+            "expansions": 1,
+            "remainingWork": 3771556,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0187"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228442,
+            "expansions": 1,
+            "remainingWork": 3771558,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0162",
+            "RD-0163"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228422,
+            "expansions": 1,
+            "remainingWork": 3771578,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0163",
+            "RD-0187"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228442,
+            "expansions": 1,
+            "remainingWork": 3771558,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0163",
+            "RD-0189"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228422,
+            "expansions": 1,
+            "remainingWork": 3771578,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0179"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228368,
+            "expansions": 1,
+            "remainingWork": 3771632,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228358,
+            "expansions": 1,
+            "remainingWork": 3771642,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0183"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228350,
+            "expansions": 1,
+            "remainingWork": 3771650,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0183",
+            "RD-0185"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228350,
+            "expansions": 1,
+            "remainingWork": 3771650,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0185",
+            "RD-0187"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228348,
+            "expansions": 1,
+            "remainingWork": 3771652,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0187",
+            "RD-0189"
+          ],
+          "score": 4,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 228326,
+            "expansions": 1,
+            "remainingWork": 3771674,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0180",
+            "RD-0182"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 226601,
+            "expansions": 1,
+            "remainingWork": 3773399,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0182",
+            "RD-0184"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 226587,
+            "expansions": 1,
+            "remainingWork": 3773413,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0183",
+            "RD-0184",
+            "RD-0186"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 226581,
+            "expansions": 1,
+            "remainingWork": 3773419,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0185",
+            "RD-0186",
+            "RD-0188"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 226581,
+            "expansions": 1,
+            "remainingWork": 3773419,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0187",
+            "RD-0188",
+            "RD-0190"
+          ],
+          "score": 10,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 226579,
+            "expansions": 1,
+            "remainingWork": 3773421,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0177",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227358,
+            "expansions": 1,
+            "remainingWork": 3772642,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0179",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227356,
+            "expansions": 1,
+            "remainingWork": 3772644,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0179",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227119,
+            "expansions": 1,
+            "remainingWork": 3772881,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0179",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227119,
+            "expansions": 1,
+            "remainingWork": 3772881,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0179",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227356,
+            "expansions": 1,
+            "remainingWork": 3772644,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0181",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227348,
+            "expansions": 1,
+            "remainingWork": 3772652,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0181",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227105,
+            "expansions": 1,
+            "remainingWork": 3772895,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0181",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227105,
+            "expansions": 1,
+            "remainingWork": 3772895,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0181",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227336,
+            "expansions": 1,
+            "remainingWork": 3772664,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0183",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227336,
+            "expansions": 1,
+            "remainingWork": 3772664,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0183",
+            "RD-0186"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227099,
+            "expansions": 1,
+            "remainingWork": 3772901,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0183",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227099,
+            "expansions": 1,
+            "remainingWork": 3772901,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0183",
+            "RD-0186"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227336,
+            "expansions": 1,
+            "remainingWork": 3772664,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0185",
+            "RD-0186"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227336,
+            "expansions": 1,
+            "remainingWork": 3772664,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0185",
+            "RD-0188"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227099,
+            "expansions": 1,
+            "remainingWork": 3772901,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0185",
+            "RD-0186"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227099,
+            "expansions": 1,
+            "remainingWork": 3772901,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0185",
+            "RD-0188"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227336,
+            "expansions": 1,
+            "remainingWork": 3772664,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0187",
+            "RD-0188"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227334,
+            "expansions": 1,
+            "remainingWork": 3772666,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0187",
+            "RD-0190"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227097,
+            "expansions": 1,
+            "remainingWork": 3772903,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0162",
+            "RD-0163",
+            "RD-0190"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227565,
+            "expansions": 1,
+            "remainingWork": 3772435,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0163",
+            "RD-0187",
+            "RD-0188"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227097,
+            "expansions": 1,
+            "remainingWork": 3772903,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0163",
+            "RD-0187",
+            "RD-0190"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227334,
+            "expansions": 1,
+            "remainingWork": 3772666,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0163",
+            "RD-0189",
+            "RD-0190"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227314,
+            "expansions": 1,
+            "remainingWork": 3772686,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0179",
+            "RD-0180"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227031,
+            "expansions": 1,
+            "remainingWork": 3772969,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0179",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227029,
+            "expansions": 1,
+            "remainingWork": 3772971,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0180",
+            "RD-0181"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227019,
+            "expansions": 1,
+            "remainingWork": 3772981,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0181",
+            "RD-0182"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227021,
+            "expansions": 1,
+            "remainingWork": 3772979,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0181",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227013,
+            "expansions": 1,
+            "remainingWork": 3772987,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0182",
+            "RD-0183"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227011,
+            "expansions": 1,
+            "remainingWork": 3772989,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0183",
+            "RD-0184"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227007,
+            "expansions": 1,
+            "remainingWork": 3772993,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0183",
+            "RD-0186"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227005,
+            "expansions": 1,
+            "remainingWork": 3772995,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0183",
+            "RD-0184",
+            "RD-0185"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227005,
+            "expansions": 1,
+            "remainingWork": 3772995,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0183",
+            "RD-0185",
+            "RD-0186"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227007,
+            "expansions": 1,
+            "remainingWork": 3772993,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0183",
+            "RD-0185",
+            "RD-0188"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227005,
+            "expansions": 1,
+            "remainingWork": 3772995,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0185",
+            "RD-0186",
+            "RD-0187"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227003,
+            "expansions": 1,
+            "remainingWork": 3772997,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0185",
+            "RD-0187",
+            "RD-0188"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227005,
+            "expansions": 1,
+            "remainingWork": 3772995,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0185",
+            "RD-0187",
+            "RD-0190"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227003,
+            "expansions": 1,
+            "remainingWork": 3772997,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0187",
+            "RD-0188",
+            "RD-0189"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 226981,
+            "expansions": 1,
+            "remainingWork": 3773019,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0187",
+            "RD-0189",
+            "RD-0190"
+          ],
+          "score": 8,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 226983,
+            "expansions": 1,
+            "remainingWork": 3773017,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0155",
+            "RD-0179"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227637,
+            "expansions": 1,
+            "remainingWork": 3772363,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0177",
+            "RD-0179"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227549,
+            "expansions": 1,
+            "remainingWork": 3772451,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0153",
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227537,
+            "expansions": 1,
+            "remainingWork": 3772463,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0157",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227623,
+            "expansions": 1,
+            "remainingWork": 3772377,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0177",
+            "RD-0179"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227547,
+            "expansions": 1,
+            "remainingWork": 3772453,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227539,
+            "expansions": 1,
+            "remainingWork": 3772461,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0155",
+            "RD-0181",
+            "RD-0183"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227529,
+            "expansions": 1,
+            "remainingWork": 3772471,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0159",
+            "RD-0183"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227617,
+            "expansions": 1,
+            "remainingWork": 3772383,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227531,
+            "expansions": 1,
+            "remainingWork": 3772469,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0181",
+            "RD-0183"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227525,
+            "expansions": 1,
+            "remainingWork": 3772475,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0157",
+            "RD-0183",
+            "RD-0185"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227523,
+            "expansions": 1,
+            "remainingWork": 3772477,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0161",
+            "RD-0185"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227617,
+            "expansions": 1,
+            "remainingWork": 3772383,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0181",
+            "RD-0183"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227523,
+            "expansions": 1,
+            "remainingWork": 3772477,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0183",
+            "RD-0185"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227525,
+            "expansions": 1,
+            "remainingWork": 3772475,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0159",
+            "RD-0185",
+            "RD-0187"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227521,
+            "expansions": 1,
+            "remainingWork": 3772479,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0163",
+            "RD-0187"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227615,
+            "expansions": 1,
+            "remainingWork": 3772385,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0183",
+            "RD-0185"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227523,
+            "expansions": 1,
+            "remainingWork": 3772477,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0185",
+            "RD-0187"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227523,
+            "expansions": 1,
+            "remainingWork": 3772477,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0161",
+            "RD-0187",
+            "RD-0189"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227499,
+            "expansions": 1,
+            "remainingWork": 3772501,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0162",
+            "RD-0163",
+            "RD-0187"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227501,
+            "expansions": 1,
+            "remainingWork": 3772499,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0162",
+            "RD-0163",
+            "RD-0189"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227732,
+            "expansions": 1,
+            "remainingWork": 3772268,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0163",
+            "RD-0185",
+            "RD-0187"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227521,
+            "expansions": 1,
+            "remainingWork": 3772479,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0163",
+            "RD-0187",
+            "RD-0189"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227501,
+            "expansions": 1,
+            "remainingWork": 3772499,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0177",
+            "RD-0179",
+            "RD-0181"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227447,
+            "expansions": 1,
+            "remainingWork": 3772553,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0179",
+            "RD-0181",
+            "RD-0183"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227437,
+            "expansions": 1,
+            "remainingWork": 3772563,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0181",
+            "RD-0183",
+            "RD-0185"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227429,
+            "expansions": 1,
+            "remainingWork": 3772571,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0183",
+            "RD-0185",
+            "RD-0187"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227427,
+            "expansions": 1,
+            "remainingWork": 3772573,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "roads": [
+            "RD-0185",
+            "RD-0187",
+            "RD-0189"
+          ],
+          "score": 6,
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "overlapping-roads",
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 227405,
+            "expansions": 1,
+            "remainingWork": 3772595,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 1223141,
+          "expansions": 0,
+          "remainingWork": 6776859,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 26161461,
+        "expansions": 109,
+        "remainingWork": 37838539,
+        "remainingExpansions": 262035
+      }
+    }
+  ]
+}
