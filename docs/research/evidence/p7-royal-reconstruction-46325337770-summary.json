@@ -1,0 +1,125 @@
+{
+  "source": "e38aeed301df4e7895cebe869bec07810792a719",
+  "run": 46325337770,
+  "durationSeconds": 280,
+  "jobs": 18,
+  "focusedTests": 346,
+  "focusedFiles": 42,
+  "compactScores": 200,
+  "roadCensus": 200,
+  "retirementCensus": 200,
+  "completeDetailedRecordsObserved": 196,
+  "detailedRecordsArchived": false,
+  "unparsed": [
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-linear-05\",\"trialWork\":8000000,\"source\":\"150775b0acfde0f99517ad013aa85200d64fff515a7cbb287a8cda637153afd6\",\"morphology\":\"linear\",\"group\":\"eight-chain\",\"offset\":{",
+      "length": 65518,
+      "job": 141542781339
+    },
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-linear-05\",\"trialWork\":16000000,\"source\":\"150775b0acfde0f99517ad013aa85200d64fff515a7cbb287a8cda637153afd6\",\"morphology\":\"linear\",\"group\":\"eight-chain\",\"offset\":",
+      "length": 65518,
+      "job": 141542781339
+    },
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-organic-24\",\"trialWork\":16000000,\"source\":\"507033b5fee5b33e1bacffa098541d0410cf8d3e6d4ff30d702e30de4d2c1fb9\",\"morphology\":\"organic\",\"group\":\"eight-loop\",\"offset\"",
+      "length": 65518,
+      "job": 141542781386
+    },
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-planned-20\",\"trialWork\":16000000,\"source\":\"876aac6ed7c687b4fafef07939863f096cfb013477ef1b186649ae6bd8120881\",\"morphology\":\"planned\",\"group\":\"eight-chain\",\"offset",
+      "length": 65518,
+      "job": 141542781430
+    }
+  ],
+  "totals": [
+    {
+      "trialWork": 8000000,
+      "recoveries": 15,
+      "work": 3449873367,
+      "reasons": {
+        "schema11-virtual-face-edges": 62,
+        "no-verified-road-candidate": 11,
+        "boundary-land-unverified": 6,
+        "root": 3,
+        "work": 3
+      },
+      "regional": {
+        "attempts": 31,
+        "sourceVerified": 29,
+        "groupsProposed": 337,
+        "completeLand": 0,
+        "resultReasons": {
+          "incomplete-selected-access": 14,
+          "incomplete-land-inventory": 13,
+          "nothing-to-retire": 2,
+          "work": 2
+        }
+      }
+    },
+    {
+      "trialWork": 16000000,
+      "recoveries": 17,
+      "work": 3671755808,
+      "reasons": {
+        "schema11-virtual-face-edges": 52,
+        "no-verified-road-candidate": 11,
+        "boundary-land-unverified": 6,
+        "root": 6,
+        "work": 8
+      },
+      "regional": {
+        "attempts": 67,
+        "sourceVerified": 64,
+        "groupsProposed": 1378,
+        "completeLand": 0,
+        "resultReasons": {
+          "incomplete-selected-access": 27,
+          "incomplete-land-inventory": 30,
+          "work": 7,
+          "nothing-to-retire": 3
+        }
+      }
+    }
+  ],
+  "winners8": [
+    "linear-08",
+    "linear-18",
+    "organic-01",
+    "organic-12",
+    "planned-09",
+    "planned-14",
+    "planned-19",
+    "radial-01",
+    "radial-04",
+    "radial-13",
+    "radial-16",
+    "radial-18",
+    "radial-19",
+    "radial-22",
+    "radial-25"
+  ],
+  "winners16": [
+    "linear-08",
+    "linear-16",
+    "linear-18",
+    "linear-22",
+    "organic-01",
+    "organic-12",
+    "planned-09",
+    "planned-14",
+    "planned-19",
+    "radial-01",
+    "radial-04",
+    "radial-13",
+    "radial-16",
+    "radial-18",
+    "radial-19",
+    "radial-22",
+    "radial-25"
+  ]
+}

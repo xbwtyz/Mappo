@@ -56,3 +56,6 @@ Owner approved correcting the unnecessary broad Node run after Scorched Streets 
 
 ## Detached visualization routing qualified
 Exact f0b526cd08c25ec3865c453f13ea2a9bcceed3d0, Fast Checks 46215264932, 10/10, 103s, completeness 141198165021, 159 tests/28 files, all seven visual suites and 13 CI-focused tests. Prior broad run 548s; observed 81.2% shorter wall duration with targeted coverage. Full CI gates unchanged. Return to Total Clearance.
+
+## Project Deregulation — cohesive batching and staged qualification (owner approved)
+The [approved amendment](../plans/0.3x/ares-project-deregulation.md) supersedes conflicting earlier isolation/cadence defaults for PR164 within its bounded scope. OPT-01 permits cohesive high-risk demolition/regeneration/identity/verification batches with explicit shared rollback and independent acceptance. OPT-02 covers R01–R04/R06–R09, not R05/Schema 12, stable integration, merge or publication. R06/R08 authorize staged exact-head tournament infrastructure and automated evidence; existing selector and completeness policy stays operative until qualified implementation. Keep full review-ready/exact-main gates, all locked successes, separate approval for out-of-scope changes and exact source evidence.
