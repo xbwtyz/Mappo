@@ -57,3 +57,6 @@ Exact b03d7137b96c788be8235ee5f78fb8fe50cda9da, Fast Checks 46214093291, 6/6, 10
 
 ## Scorched Streets atlas submitted
 Archive-bound alternate campaign for the existing opt-in full atlas workflow, preserve default RK04A replay and exact evidence checks. Reconstruct actual best recorded clearance per case, disclose strategy in panel titles, verify expected 671/135 aggregate, 28/83/166 inventory and both browsers. No new recovery search or engine change. Same artifact workflow with explicit [research-visuals-clearance] marker; tests independently replay all 28 cases. Package II implementation held until this archive and visual evidence qualify; owner approval remains in force.
+
+## Scorched Streets atlas qualified
+Exact 11322a9f9ee3e8f032a2d16fc989ca0b4e77d812; Fast Checks 46214460142, 18/18, 548s, 5437 tests/994 files, completeness 141197460342. Research Visuals 46214460126, 2/2, 114s, jobs 141195255963 and 141195478569. Full 28/83/166, 169 files, baseline 671 and best 135, 26.914243s export; offline Chromium and Firefox both passed. Artifacts 15291735147 and 15290854147. Evidence docs/research/evidence/rc-clearance-atlas-qualified-46214460126.json. Owner approved DEV-OPT focused visualization routing correction before Package II; no additional recovery authority.

@@ -32,3 +32,6 @@ test('RC06 workflow is opt-in, isolated and source-bound',()=>{
  assert.match(w,/contents: read/);assert.match(w,/persist-credentials: false/);assert.match(w,/EXPECTED_SOURCE: \$\{\{ github\.sha \}\}/);
  assert.match(w,/actions\/upload-artifact@v4/);assert.match(w,/if-no-files-found: error/);assert.doesNotMatch(w,/pull_request_target/);
 });
+
+// CI selection contract: a changed visualization suite selects all visualization
+// siblings plus infrastructure checks; unknown workflows remain conservative.

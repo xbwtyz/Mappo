@@ -118,3 +118,26 @@ test('focused plan upload uses the runtime-resolved step output, not runner cont
   assert.match(quick,/path: \$\{\{ steps\.plan\.outputs\.plan_path \}\}/);
   assert.match(planner,/plan_path='\+planPath\(env\)/);
 });
+
+test('isolated visualization workflow and renderer changes select all visual and infrastructure suites, not unrelated engines',()=>{
+  const visual=['research-atlas-clearance','research-atlas-full','research-atlas-html','research-city-land','research-city-svg','research-roadkill-replay','research-visuals-export'].map(n=>'tests/'+n+'.test.js');
+  const inventory=[...inv,...visual];
+  const expected=selectTests(['scripts/ci-focused.mjs'],inventory).tests.concat(visual).sort();
+  for(const path of ['.github/workflows/research-visuals.yml',
+    ...['atlas-browser-qa','atlas-html','city-svg','export-roadkill-atlas','roadkill-replay','verify-atlas'].map(n=>'scripts/development/research/visualization/'+n+'.mjs'),...visual]){
+    const p=selectTests([path],inventory);
+    assert.deepEqual(p.profiles,['infrastructure','research-visualization']);
+    assert.deepEqual(p.tests,expected);
+    assert.ok(!p.tests.includes('tests/spatial-recovery-quality.test.js'));
+  }
+  const mixed=selectTests(['.github/workflows/research-visuals.yml','src/core/geometry.js'],inventory);
+  assert.ok(mixed.profiles.includes('all'));assert.deepEqual(mixed.tests,[...inventory].sort());
+  const unknown=selectTests(['.github/workflows/research-visuals-extra.yml'],inventory);
+  assert.deepEqual(unknown.profiles,['all']);assert.deepEqual(unknown.tests,[...inventory].sort());
+  assert.deepEqual(selectTests(['.github/workflows/research-visuals.yml'],inventory,true).tests,[...inventory].sort());
+  assert.deepEqual(selectTests(['tests/research-atlas-deleted.test.js'],inventory).profiles,['all']);
+  const roads=selectTests(['.github/workflows/research-visuals.yml','src/editor/road-application.js'],inventory);
+  assert.ok(roads.tests.includes('tests/spatial-recovery-quality.test.js'));
+  assert.ok(visual.every(x=>roads.tests.includes(x)));
+  assert.deepEqual(selectTests(['docs/research/evidence/archive.json'],inventory).profiles,[]);
+});

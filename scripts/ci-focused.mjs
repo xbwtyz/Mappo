@@ -36,6 +36,7 @@ const smoke = [
 ];
 const profiles = {
   infrastructure:/^(ci-|dev-opt-|h1-release-policy)/,
+  'research-visualization':/^research-(?:atlas-|city-|roadkill-replay\.|visuals-export\.)/,
   'compression-partition':/^spatial-recovery-compression(?:\.test|-single-pass-history|-fixed-reuse|-unified-progressive|-unified-history|-inventory-reuse)/,
   geometry:/^(geometry|adjustment-audit|road-|property-|plot-|building|courtyard|local-reconciliation|spatial-recovery|neighborhood-reflow|parcel-reconciliation|dead-end|junction-|c7-)/,
   sre:/^(spatial-recovery|local-reconciliation|lare-|neighborhood-reflow|parcel-reconciliation|road-group|road-reconciliation|identity-qualification|identity-generation)/,
@@ -48,6 +49,13 @@ const profiles = {
 };
 function classify(path) {
   if (path.startsWith('docs/') || /^(AGENTS|README|LICENSE|CHANGELOG)(\..*)?$/.test(path)) return [];
+  // Explicitly scoped detached atlas infrastructure. Unknown workflows and
+  // unclassified shared production files retain the conservative fallback.
+  if (path==='.github/workflows/research-visuals.yml' ||
+      /^scripts\/development\/research\/visualization\/(?:atlas-browser-qa|atlas-html|city-svg|export-roadkill-atlas|roadkill-replay|verify-atlas)\.mjs$/.test(path))
+    return ['infrastructure','research-visualization'];
+  if (/^tests\/research-(?:atlas-|city-|roadkill-replay\.|visuals-export\.).*test\.js$/.test(path))
+    return ['infrastructure','research-visualization'];
   if (path==='tests/spatial-recovery-compression-support.js') return ['compression-partition'];
   if (/^tests\/[^/]+\.test\.js$/.test(path)) return [];
   if (path==='index.html' || /^dist\/mappo-[^/]+\.html$/.test(path)) return [];
