@@ -1,0 +1,23 @@
+// Detached scheduling only: no new ceilings or authority.
+import {createLareBudget,LareBudgetExceeded,LARE_DEMOLITION_LIMITS} from '../../../src/core/reconciliation-budget.js';
+export const TREASURY_BOUNDARY_RESERVE=8000000;
+export const TREASURY_REPLAY_RESERVE=2000000;
+export function treasuryDemolitionWork(remaining,armRemaining,enabled=false){
+ return Math.max(0,Math.min(armRemaining,remaining-(enabled?TREASURY_BOUNDARY_RESERVE:0)));
+}
+export function treasurySearchBudget(parent){
+ const s=parent.snapshot(),work=s.remainingWork-TREASURY_REPLAY_RESERVE;
+ if(work<1||s.remainingExpansions<1)throw new LareBudgetExceeded(work<1?'work':'stateExpansions');
+ return createLareBudget({work,stateExpansions:s.remainingExpansions},{parent,ceiling:LARE_DEMOLITION_LIMITS});
+}
+export function treasuryStopOptional(state){
+ return state.hasIncumbent&&['restoration','optimization'].includes(state.phase)&&state.stats.remainingWork<=8000000?'stop':'continue';
+}
+export function treasuryPhases(enabled){return enabled?['physical','virtual']:['baseline'];}
+export function treasuryAllowsProjection(phase,mode){
+ return phase==='baseline'||(phase==='physical')===(mode==='physical-perimeter');
+}
+const priority=s=>s==='reclaimed-envelope'?0:s==='padded-reclaimed-envelope'?1:2;
+export function treasuryOrder(rows,enabled){
+ return enabled?[...rows].sort((a,b)=>priority(a.strategy)-priority(b.strategy)):rows;
+}

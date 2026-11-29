@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createLareBudget,LareBudgetExceeded} from '../src/core/reconciliation-budget.js';
+import {treasuryDemolitionWork,treasurySearchBudget,treasuryStopOptional,treasuryPhases,treasuryAllowsProjection,treasuryOrder} from '../scripts/development/research/ares-p7-treasury-reform.mjs';
+test('Treasury protects shared boundary work without raising an arm ceiling',()=>{
+ assert.equal(treasuryDemolitionWork(40000000,32000000,true),32000000);
+ assert.equal(treasuryDemolitionWork(30000000,32000000,true),22000000);
+ assert.equal(treasuryDemolitionWork(30000000,12000000,true),12000000);
+ assert.equal(treasuryDemolitionWork(7999999,32000000,true),0);
+ assert.equal(treasuryDemolitionWork(30000000,32000000),30000000);
+});
+test('Independent replay reserve shares the original parent and fails closed',()=>{
+ const limits={work:5000000,stateExpansions:100};
+ const parent=createLareBudget(limits,{ceiling:limits});
+ parent.spend(100000);
+ const child=treasurySearchBudget(parent);
+ child.spend(2900000);
+ assert.throws(()=>child.spend(),LareBudgetExceeded);
+ assert.equal(parent.snapshot().remainingWork,2000000);
+ assert.throws(()=>treasurySearchBudget(parent),LareBudgetExceeded);
+ parent.spend(2000000);
+ assert.equal(parent.snapshot().remainingWork,0);
+});
+test('Only optional incumbent improvement may stop early',()=>{
+ for(const phase of ['restoration','optimization']){
+  assert.equal(treasuryStopOptional({phase,hasIncumbent:true,stats:{remainingWork:8000000}}),'stop');
+  assert.equal(treasuryStopOptional({phase,hasIncumbent:false,stats:{remainingWork:1}}),'continue');
+  assert.equal(treasuryStopOptional({phase,hasIncumbent:true,stats:{remainingWork:8000001}}),'continue');
+ }
+ assert.equal(treasuryStopOptional({phase:'grouped-retirement',hasIncumbent:true,stats:{remainingWork:1}}),'continue');
+});
+test('Physical envelopes precede virtual trials without dropping candidates',()=>{
+ const rows=['other','padded-reclaimed-envelope','reclaimed-envelope','another'].map(strategy=>({strategy}));
+ assert.equal(treasuryOrder(rows,false),rows);
+ assert.deepEqual(treasuryOrder(rows,true).map(x=>x.strategy),['reclaimed-envelope','padded-reclaimed-envelope','other','another']);
+ assert.deepEqual(rows.map(x=>x.strategy),['other','padded-reclaimed-envelope','reclaimed-envelope','another']);
+ const modes=['physical-perimeter','retain-all','retain-frontage'];
+ assert.deepEqual(treasuryPhases(true).flatMap(p=>modes.filter(m=>treasuryAllowsProjection(p,m))),modes);
+ assert.deepEqual(treasuryPhases(false).flatMap(p=>modes.filter(m=>treasuryAllowsProjection(p,m))),modes);
+});

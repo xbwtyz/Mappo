@@ -8,6 +8,9 @@ import {freshBoundaryRecipes} from './ares-p7-fresh-boundary-input.mjs';
 import {qualifyGrandRecovery} from './ares-p7-grand-recovery.mjs';
 import {createLareBudget} from '../../../src/core/reconciliation-budget.js';
 const limits={work:64000000,stateExpansions:262144};
+// Locked winners from run 46303543242: test-only, never solver inputs.
+const winners8=new Set(['linear-08','organic-01','planned-09','planned-14','planned-19','radial-01','radial-13','radial-16','radial-18','radial-22','radial-25']);
+const winners16=new Set([...winners8,'linear-16','linear-22','radial-19']);
 export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinatedP5,sreDemolition,demolitionAdmission,p4Demolition,p4FaceAdmission,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,treasuryRematch,retainedTerminalFrontage}={}){
  assert.equal(adaptiveFixed,true,'Explicit Reunification rematch selection required.');
  assert.equal(coordinatedP5,true,'Explicit P5 arm selection required.');
@@ -25,9 +28,9 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
  assert.equal(recipes.length,100);assert.equal(new Set(recipes.map(r=>r.id)).size,100);
  const rows=recipes.filter(r=>r.options.morphology===morphology).slice(part*5,(part+1)*5);
  assert.equal(rows.length,5);
- for(const row of rows)for(const structuralTrialWork of [8000000,16000000])test('Schema 11 Royal Treasury '+structuralTrialWork+' '+row.id,{timeout:240000},async()=>{
+ for(const row of rows)for(const structuralTrialWork of [8000000,16000000])test('Schema 11 Royal Treasury Reform '+structuralTrialWork+' '+row.id,{timeout:240000},async()=>{
   const parent=createLareBudget(limits,{ceiling:limits});
-  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed,coordinatedP5,sreDemolition,p4Demolition,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
+  const r=await qualifyGrandRecovery(row.id,{research:true,schema11Tournament:true,adaptiveFixed,coordinatedP5,sreDemolition,p4Demolition,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,treasuryReform:true,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,parent});
   assert.equal(r.id,row.id);assert.equal(r.authority,'none');assert.deepEqual(r.stats,parent.snapshot());
   assert.ok(r.stats.work<=limits.work&&r.stats.expansions<=limits.stateExpansions);
   for(const a of [r.strict,r.sre,r.adaptive,r.topology])if(a){assert.ok(a.stats.work<=8000000&&a.stats.expansions<=32768);}
@@ -99,5 +102,6 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
   const recoveryArm=r.status==='verified-detached-structural-city'?'structural-reconstruction':!r.landVerified?null:r.strict.status==='verified-detached-road-movement'?'strict':r.sre?.status==='verified'?'sre-preservation':r.adaptive?.status==='verified-detached-road-movement'?'adaptive-fixed':r.topology?.status==='verified-detached-road-movement'?'coordinated-p5':r.destructive?.status==='verified'?'sre-demolition':'p4-demolition';
   console.log('P7_GRAND_SCORE '+JSON.stringify({id:r.id,trialWork:structuralTrialWork,source:r.source,status:r.status,reason:r.reason,landVerified:r.landVerified,recoveryArm,counts:r.counts,stats:r.stats,structuralTrials:trials.filter(t=>t.structuralStages?.structuralAssembly?.status==='structural-city-assembled').map(t=>({strategy:t.strategy,projection:t.projection,reason:t.reason,verification:t.structuralStages.structuralVerification,stats:t.stats}))}));
   console.log('P7_GRAND_SCHEMA11 '+JSON.stringify({id:r.id,trialWork:structuralTrialWork,source:r.source,morphology,group:r.group??null,offset:row.offset,status:r.status,reason:r.reason,landVerified:r.landVerified,counts:r.counts,recoveryArm,byCollection,structuralCertificate:r.certificate,strict:r.strict,sre:r.sre,adaptive:r.adaptive??null,topology:r.topology??null,destructive:r.destructive??null,p4Destructive:r.p4Destructive??null,boundary:r.boundary?{status:r.boundary.status,reason:r.boundary.reason,trials:trials.length,schemaBlocked:trials.filter(t=>t.schema11Gate==='virtual-face-edges').length,otherReasons:trials.filter(t=>!t.schema11Gate).map(t=>t.reason),structuralTrials:trials.filter(t=>t.structuralStages&&Object.values(t.structuralStages).some(Boolean)).map(t=>({strategy:t.strategy,projection:t.projection,reason:t.reason,landStatus:t.landStatus,stages:t.structuralStages,stats:t.stats,budgetAllocation:t.budgetAllocation,verificationStart:t.verificationStart,verificationEnd:t.verificationEnd})),physicalDemolition:trials.filter(t=>t.roadDemolition).map(t=>({roadDemolition:t.roadDemolition,reason:t.reason,landStatus:t.landStatus,landBlockers:t.landBlockers,retirement:t.retirement,adaptationRetry:t.adaptationRetry,storageGate:t.storageGate,budgetAllocation:t.budgetAllocation,verificationStart:t.verificationStart,verificationEnd:t.verificationEnd}))}:null,stats:r.stats,deltaHash:r.delta?createHash('sha256').update(JSON.stringify(r.delta)).digest('hex'):null}));
+  if((structuralTrialWork===8000000?winners8:winners16).has(row.id.replace('p7:fresh:p6-','')))assert.equal(r.landVerified,true,'Treasury reform regressed a locked Cul-de-sac winner: '+row.id);
  });
 }

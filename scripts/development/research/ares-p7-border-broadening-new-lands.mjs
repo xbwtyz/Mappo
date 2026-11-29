@@ -1,5 +1,6 @@
 // Operation New Lands: detached virtual arrangement and block ancestry pilot.
 import {createHash} from 'node:crypto';
+import {treasuryOrder,treasuryPhases,treasuryAllowsProjection} from './ares-p7-treasury-reform.mjs';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
@@ -160,13 +161,14 @@ export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical
  const preparation=verificationReserve?createLareBudget({work:preparationWork,stateExpansions},{parent:trial,ceiling}):trial;
  return {trial,preparation,allocation:{requestedWork:ceiling.work,work,stateExpansions,preparationWork,verificationReserve}};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
+ if(treasuryReform===true&&(!fresh||!structuralVerification||!retainedTerminalFrontage||structuralTrialWork<8000000))throw Error('Treasury reform requires complete fresh structural research');
  if(physicalDemolitionBridge===true&&(!fresh||!schema11Screen||!dependentDemolition||!adaptationDemolition||!wholeLand||!combinedFrontage))throw Error('Physical demolition bridge requires cumulative fresh Schema 11 land recovery');
  if(retainedTerminalFrontage===true&&(!fresh||!structuralVerification||!physicalDemolitionBridge))throw Error('Retained terminal frontage requires fresh detached structural verification');
  if(![4000000,8000000,16000000].includes(structuralTrialWork))throw Error('Unsupported Treasury trial allowance');
@@ -234,7 +236,8 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
   const positive=combined.trials.filter(t=>t.verifiedGraph);
   if(fresh&&!positive.length)return finish('road-refused','no-verified-road-candidate');
   if(positive.length!==incumbent.trials.length)throw Error('Historical trial count mismatch');
-  for(const saved of positive){
+  // Try physical candidates first; defer, rather than discard, virtual ones.
+   for(const phase of treasuryPhases(treasuryReform))for(const saved of treasuryOrder(positive,treasuryReform)){
    const projections=incumbent.trials.find(t=>t.strategy===saved.strategy)?.projections;
    if(!fresh&&!projections?.some(q=>q.mode==='retain-all'&&q.status==='graph-and-envelope-only'))throw Error('Missing verified retain-all candidate');
    if(fresh&&!physicalDemolitionBridge&&!projections?.some(q=>q.status==='graph-and-envelope-only')){
@@ -260,6 +263,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
     if(actualRemoved.length)candidates.unshift({mode:'physical-perimeter',outline:proposal.outline,fingerprint:saved.fingerprint,missingFrontageIds:[...frontage].filter(id=>!physicalIds.has(id)),actualRemoved});
    }
    for(const archive of candidates){
+    if(!treasuryAllowsProjection(phase,archive.mode))continue;
    const mandatory=roads.filter(r=>!optionalIds.has(r.id)||frontage.has(r.id)),optional=eligible.filter(r=>!frontage.has(r.id));
    const kept=new Set(archive.mode==='physical-perimeter'?[]:archive.mode==='retain-all'?eligible.map(r=>r.id):[...eligible.filter(r=>frontage.has(r.id)).map(r=>r.id),...chooseRingConnections(nodes,mandatory,optional,root)]);
    const real=archive.mode==='physical-perimeter';
