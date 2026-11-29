@@ -78,7 +78,7 @@ test('Approved district transport does not masquerade as a rigid geometry mutati
 });
 
 test('Terminal exception requires the original exact owner and physical road identity',async()=>{
- const {retainedTerminalFrontageMatches}=await import('../src/data/project-validation.js');
+ const {retainedTerminalFrontageMatches}=await import('../scripts/development/research/ares-p7-retained-terminal-storage.mjs');
  const road={id:'r',a:'a',b:'b',kind:'lane'},owner={id:'p',frontageRoadId:'r'};
  assert.equal(retainedTerminalFrontageMatches(owner,{...owner},road,{...road}),true);
  assert.equal(retainedTerminalFrontageMatches(owner,null,road,road),false);
@@ -97,4 +97,22 @@ test('Terminal proof on actual geometry refuses new frontage, wrong road, or inv
  assert.equal(verifyP7RetainedTerminalFrontage(other,next,budget()),false);
  next.city.properties[0].boundary[0].x=51;
  assert.equal(verifyP7RetainedTerminalFrontage(source,next,budget()),false);
+});
+
+test('Detached storage variant differs only at the approved retained-frontage checks',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const original=readFileSync(new URL('../src/data/project-validation.js',import.meta.url),'utf8');
+ const variant=readFileSync(new URL('../scripts/development/research/ares-p7-retained-terminal-storage.mjs',import.meta.url),'utf8');
+ let normalized=variant.slice(225).replaceAll("from '../../../src/core/","from '../core/").replaceAll("from '../../../src/editor/","from '../editor/");
+ assert.ok(normalized.includes("// A detached recovery may prove that existing frontage survived a road\n// becoming terminal. Ordinary persistence never supplies this source.\n// No new owner, street identity, or new frontage is admitted.\nexport function retainedTerminalFrontageMatches(record,original,road,originalRoad) {\n return !!original&&!!road&&!!originalRoad&&record.id===original.id&&\n  record.frontageRoadId===original.frontageRoadId&&record.frontageRoadId===road.id&&\n  originalRoad.id===road.id&&originalRoad.a===road.a&&originalRoad.b===road.b&&originalRoad.kind===road.kind;\n}\nexport function* iterateStoredProjectValidation(project,{retainedTerminalSource=null}={}) {\n"));
+ normalized=normalized.replace("// A detached recovery may prove that existing frontage survived a road\n// becoming terminal. Ordinary persistence never supplies this source.\n// No new owner, street identity, or new frontage is admitted.\nexport function retainedTerminalFrontageMatches(record,original,road,originalRoad) {\n return !!original&&!!road&&!!originalRoad&&record.id===original.id&&\n  record.frontageRoadId===original.frontageRoadId&&record.frontageRoadId===road.id&&\n  originalRoad.id===road.id&&originalRoad.a===road.a&&originalRoad.b===road.b&&originalRoad.kind===road.kind;\n}\nexport function* iterateStoredProjectValidation(project,{retainedTerminalSource=null}={}) {\n","export function* iterateStoredProjectValidation(project) {\n");
+ assert.ok(normalized.includes("  const original = retainedTerminalSource?.city;\n  const originalMaps = original && terminalIds.size ? Object.fromEntries(\n    ['roads','properties','plots','buildings'].map(c=>[c,indexedRecords(original[c], 'Retained terminal source '+c)])) : null;\n  const retained = (record,collection) => originalMaps &&\n    retainedTerminalFrontageMatches(record,originalMaps[collection].get(record.id),\n      maps.roads.get(record.frontageRoadId),originalMaps.roads.get(record.frontageRoadId));\n"));
+ normalized=normalized.replace("  const original = retainedTerminalSource?.city;\n  const originalMaps = original && terminalIds.size ? Object.fromEntries(\n    ['roads','properties','plots','buildings'].map(c=>[c,indexedRecords(original[c], 'Retained terminal source '+c)])) : null;\n  const retained = (record,collection) => originalMaps &&\n    retainedTerminalFrontageMatches(record,originalMaps[collection].get(record.id),\n      maps.roads.get(record.frontageRoadId),originalMaps.roads.get(record.frontageRoadId));\n","");
+ assert.ok(normalized.includes("if (terminalIds.has(property.frontageRoadId) && !retained(property,'properties'))"));
+ normalized=normalized.replace("if (terminalIds.has(property.frontageRoadId) && !retained(property,'properties'))","if (terminalIds.has(property.frontageRoadId))");
+ assert.ok(normalized.includes("      if (terminalIds.has(property.frontageRoadId) &&\n          (plot.frontageRoadId!==property.frontageRoadId||!retained(plot,'plots')||\n           originalMaps.plots.get(plot.id).propertyId!==property.id))\n        throw new Error('A terminal corridor cannot grant new plot frontage.');\n"));
+ normalized=normalized.replace("      if (terminalIds.has(property.frontageRoadId) &&\n          (plot.frontageRoadId!==property.frontageRoadId||!retained(plot,'plots')||\n           originalMaps.plots.get(plot.id).propertyId!==property.id))\n        throw new Error('A terminal corridor cannot grant new plot frontage.');\n","");
+ assert.ok(normalized.includes("if ((terminalIds.has(building.frontageRoadId)||terminalIds.has(property.frontageRoadId)) &&\n          (building.frontageRoadId!==property.frontageRoadId||!retained(building,'buildings')||\n           originalMaps.buildings.get(building.id).propertyId!==property.id))\n"));
+ normalized=normalized.replace("if ((terminalIds.has(building.frontageRoadId)||terminalIds.has(property.frontageRoadId)) &&\n          (building.frontageRoadId!==property.frontageRoadId||!retained(building,'buildings')||\n           originalMaps.buildings.get(building.id).propertyId!==property.id))\n","if (terminalIds.has(building.frontageRoadId))\n");
+ assert.equal(normalized,original,'Detached variant must retain all other production validation checks');
 });

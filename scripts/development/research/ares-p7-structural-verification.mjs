@@ -12,7 +12,8 @@ import {iterateRoadFaces} from '../../../src/core/road-faces.js';
 import {classifyLareProperty,classifyLareBuilding} from '../../../src/core/reconciliation-policy.js';
 import {verifyLareRigidGeometry} from '../../../src/core/reconciliation-buildings.js';
 import {classifyRoadProvenance} from '../../../src/core/road-provenance.js';
-import {iterateJsonTreeValidation,iterateStoredProjectValidation,retainedTerminalFrontageMatches} from '../../../src/data/project-validation.js';
+import {iterateJsonTreeValidation,iterateStoredProjectValidation} from '../../../src/data/project-validation.js';
+import {iterateStoredProjectValidation as iterateRetainedTerminalStorage,retainedTerminalFrontageMatches} from './ares-p7-retained-terminal-storage.mjs';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {fixedOutlineSegment} from './ares-p7-boundary-fixed.mjs';
 import {equalP6BlockRecord as equal} from './ares-p6-block-record-plan.mjs';
@@ -88,7 +89,7 @@ export function verifyP7StoredStructuralProject(project,b,{retainedTerminalSourc
   for(const _ of iterateJsonTreeValidation(detached))b.spend(256);
   b.spend();
   if(retainedTerminalSource&&!verifyP7RetainedTerminalFrontage(retainedTerminalSource,detached,b))return refuse('retained-terminal-frontage-proof');
-  run(iterateStoredProjectValidation(detached,{retainedTerminalSource}),b);
+  run(retainedTerminalSource?iterateRetainedTerminalStorage(detached,{retainedTerminalSource}):iterateStoredProjectValidation(detached),b);
   const g=graph(detached.city,b);
   if(!g.valid||g.components.length!==1)return refuse('stored-road-graph');
   const f=run(iterateRoadFaces(g,detached.city),b);
