@@ -74,6 +74,7 @@ jobs:
           path: atlas-qa-input
       - name: Exercise downloaded atlas offline
         env:
+          HOME: /root
           EXPECTED_SOURCE: ${{ github.sha }}
         run: node scripts/development/research/visualization/atlas-browser-qa.mjs atlas-qa-input atlas-qa-evidence
       - name: Retain actual browser screenshots and checks

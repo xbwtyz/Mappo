@@ -1,0 +1,1962 @@
+{
+  "version": 1,
+  "run": 46212583465,
+  "job": 141189376638,
+  "artifact": 15289574504,
+  "artifactBytes": 49421975,
+  "workflowConclusion": "failure",
+  "atlasJobConclusion": "success",
+  "browser": {
+    "job": 141189520425,
+    "conclusion": "failure",
+    "reason": "Firefox HOME ownership mismatch",
+    "partialArtifact": 15290312393
+  },
+  "atlas": {
+    "source": "df29d16a9cb752be1eba3b7cf8e3029bd9c5818d",
+    "caseCount": 28,
+    "panelCount": 83,
+    "timing": {
+      "replaySvgMs": 7417.909999999999,
+      "pngMs": 9185.422999999999,
+      "htmlMs": 277.854,
+      "totalMs": 17046.87
+    },
+    "report": {
+      "file": "atlas.html",
+      "bytes": 50022312,
+      "sha256": "99868490ec4a14223ec169bfd46336f92f711630dfaca0c769685bc1c3a497de"
+    },
+    "cases": [
+      {
+        "id": "p7:strict:p6-radial-01",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-01-original.svg",
+                "bytes": 237349,
+                "sha256": "7de141aef1ae07cbdc1db112f38b97d165bc296d53ab1fd6cdd61bc660de8beb"
+              },
+              {
+                "file": "p6-radial-01-original.png",
+                "bytes": 362749,
+                "sha256": "6567d3e5092cceccfec8077019c207b229262a1b156a8161d4a6e19c68cbc320"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 43,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-01-requested.svg",
+                "bytes": 253850,
+                "sha256": "a06e18ddd37876d5cd8c5ab0393bb99837a01011b2e1e0a58ca1acbd1a2eb48f"
+              },
+              {
+                "file": "p6-radial-01-requested.png",
+                "bytes": 373133,
+                "sha256": "19eec1e2245a87beb14e4c2bb12e3e0dcfe998afdefaef94d1dea7d1b8986faa"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 33,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-01-attempt.svg",
+                "bytes": 253048,
+                "sha256": "2195d25eb2882a09a84fea6d2f6cba432d00d23861a5906683a375a35e436cca"
+              },
+              {
+                "file": "p6-radial-01-attempt.png",
+                "bytes": 375217,
+                "sha256": "3183235cbe800ae8cd7e6d0f3888c2eeaa58e0880f5e92c63240df574a775d3a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-02",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-02-original.svg",
+                "bytes": 486274,
+                "sha256": "a7d2b3dce82a05b6f37bcf767cead18065f1086966dfeee15ad41ae640d9eceb"
+              },
+              {
+                "file": "p6-radial-02-original.png",
+                "bytes": 506668,
+                "sha256": "2264cb62c9f59e69373778f4d90c5c1dc83bbb9500edfaac057cb626f8bd6a7c"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 42,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-02-requested.svg",
+                "bytes": 513824,
+                "sha256": "c53a3f22b78422d8f96f2a9bd0d84c9c1c7daa30228a7e67f262d06be30ed4e3"
+              },
+              {
+                "file": "p6-radial-02-requested.png",
+                "bytes": 491650,
+                "sha256": "fb35714f6f4a24b9a1cd1d072e4e41b68c4faa59d9bd84a84038149f8b65eed8"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 31,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-02-attempt.svg",
+                "bytes": 512765,
+                "sha256": "f82f0fd1a0debae3cf6957ff87cfa8342fbae0c42f790128cf464ddf9cc77ca8"
+              },
+              {
+                "file": "p6-radial-02-attempt.png",
+                "bytes": 493370,
+                "sha256": "bc9d407906705d0e15a1501c6efafd3d70d14e927f9b8ce7729815261c593516"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-03",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-03-original.svg",
+                "bytes": 914470,
+                "sha256": "8849f0160c7df553b6e68ede68b0b1a7028bdf754abda75985e11f95e969a635"
+              },
+              {
+                "file": "p6-radial-03-original.png",
+                "bytes": 632295,
+                "sha256": "21d9866c6de6f3dc0ccd0fd3be3df5a0c8029e06a6519e9b802c39a2ece24ab8"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 19,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-03-requested.svg",
+                "bytes": 954378,
+                "sha256": "c75bbf050450866c84c05088c7dd92d8eb8eb75ab060cc22c630aeac5aeb8ac8"
+              },
+              {
+                "file": "p6-radial-03-requested.png",
+                "bytes": 603079,
+                "sha256": "c969f260a3d46dda587cca950dad6e2178aa332be721fa05268775023d3db5b9"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 12,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-03-attempt.svg",
+                "bytes": 953834,
+                "sha256": "5aaf07b2d36080f7cf43ea7d784515df7474973f91bd595753bd2fc0ed4f4b2f"
+              },
+              {
+                "file": "p6-radial-03-attempt.png",
+                "bytes": 604497,
+                "sha256": "a65b40e2402a364b4080606385daad1263cd29ab7551ae4074e5f579d9f592b1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-04",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-04-original.svg",
+                "bytes": 232831,
+                "sha256": "4d36a1f6502b0996a54fa545628f080d380b82a6be1c95bf84b76a012a875d3b"
+              },
+              {
+                "file": "p6-radial-04-original.png",
+                "bytes": 365996,
+                "sha256": "70bd34c0453a4e125dc2cf1504bc83379cf13b8f570c202c8c2646b834d64aae"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 22,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-04-requested.svg",
+                "bytes": 245280,
+                "sha256": "d61be26318e2bc8d11d4370358ba55479ca7935a210525e32867392c7b24840e"
+              },
+              {
+                "file": "p6-radial-04-requested.png",
+                "bytes": 360085,
+                "sha256": "4f1b4fbedd07b035fbf580d8284db710f9287e9b37dde6cc7c9ed48663456ce7"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 19,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-04-attempt.svg",
+                "bytes": 244736,
+                "sha256": "e7f19fba5ddba927fac6e9ce77756f7172a75ed1d85e9bd197326d2ea0ad077d"
+              },
+              {
+                "file": "p6-radial-04-attempt.png",
+                "bytes": 361391,
+                "sha256": "becd4c65b0bd966047939c0fff218f51e5ddfd053e6d556a8ee17b86e479fcb3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-05",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-05-original.svg",
+                "bytes": 491644,
+                "sha256": "139a79ac771235d67653e2d230aa2755944df821ef6192bb1085dda059513ccc"
+              },
+              {
+                "file": "p6-radial-05-original.png",
+                "bytes": 499839,
+                "sha256": "ab00d6f056570172a80ea44b9ad2a47931b81cb24c571ca8126838c3df5a945e"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 43,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-05-requested.svg",
+                "bytes": 520735,
+                "sha256": "0057cc76fdcf5f94a20cd6efb060bf5aa4bef839e4c352c1b143e69744f1c0b2"
+              },
+              {
+                "file": "p6-radial-05-requested.png",
+                "bytes": 485326,
+                "sha256": "0bf12864d6414e756cc029b77821be9855f8c15ee0db67a8ac869d2d835da9bc"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 33,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-05-attempt.svg",
+                "bytes": 519417,
+                "sha256": "5740292e56fbd6353009d5ac68384815e5c9d94513710dc7869a54a3d67bf932"
+              },
+              {
+                "file": "p6-radial-05-attempt.png",
+                "bytes": 487132,
+                "sha256": "3f0c913636262f08d957f976f418e11e51185ace8f94473f2feef3c6119a9f36"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-06",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-06-original.svg",
+                "bytes": 904964,
+                "sha256": "db1627be7b34645baad34f239e54f52906be9ce0c9a5234c3699134b7f3d7059"
+              },
+              {
+                "file": "p6-radial-06-original.png",
+                "bytes": 645335,
+                "sha256": "ed680313a18458a0e30ab21ebe7a999fb94a2c268d31fefa1461d23f7c9748d0"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 35,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-06-requested.svg",
+                "bytes": 945684,
+                "sha256": "70895eecdcae83ab2d550b1ae67dd17ed597e91364852f11fcf312905d89b14f"
+              },
+              {
+                "file": "p6-radial-06-requested.png",
+                "bytes": 618065,
+                "sha256": "f767175056eb689e8eaa8c09439b9b0ae0ba7270b5f5ffc346d833b95e500951"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 31,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-06-attempt.svg",
+                "bytes": 944887,
+                "sha256": "8c1bd30042a999f0f022f9133436eabba59fc199b290ab2da860e460907693c9"
+              },
+              {
+                "file": "p6-radial-06-attempt.png",
+                "bytes": 619886,
+                "sha256": "8898f020f5ac0cd5017f0cd98b90b8d56692e0a6c56d27246430e504ff1303e0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-08",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-08-original.svg",
+                "bytes": 490589,
+                "sha256": "5366d5740d3a3635a8f597624b0bf81c1b41b73c69f623d1a835b8be8e8c9eb7"
+              },
+              {
+                "file": "p6-radial-08-original.png",
+                "bytes": 474303,
+                "sha256": "4c088da9f4eab22eaaf8ead86a30d0152665e45e295887ac9b42fc9b07f32f02"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 3,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-08-requested.svg",
+                "bytes": 508895,
+                "sha256": "00939b12cb29acce23c0de51e81b81c4c7d1b304197ac61e0698e2569deb62e2"
+              },
+              {
+                "file": "p6-radial-08-requested.png",
+                "bytes": 456248,
+                "sha256": "b2515519e68038fc468648637a46ce562d2204e924f013212eefbcffb7635fac"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 1,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-08-attempt.svg",
+                "bytes": 508611,
+                "sha256": "7283225daeb6cf0538464c5ea7f073dec7404866bf96fadd82952ef6c01f4b67"
+              },
+              {
+                "file": "p6-radial-08-attempt.png",
+                "bytes": 457531,
+                "sha256": "315aebc57ed6f7b0a4c53dcc63c8039d06ec1923d5374c2c7cc8cf19f7c9853e"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-09",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-09-original.svg",
+                "bytes": 910228,
+                "sha256": "8e1a2d52b538fb9a72d49cba7c72ff16694b545705959881d0b1d92d7ff5f81a"
+              },
+              {
+                "file": "p6-radial-09-original.png",
+                "bytes": 633103,
+                "sha256": "86a92fc3e39cfcc1ef5282ba10d236a67e66be8c592f35e881c14005971d176a"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 19,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-09-requested.svg",
+                "bytes": 950522,
+                "sha256": "2f56c683a6e910f780c0ac6ddeffdc55bc9c7852b91160dde5c8eb538c00e253"
+              },
+              {
+                "file": "p6-radial-09-requested.png",
+                "bytes": 606104,
+                "sha256": "435143a91d718b52aa060a8a7a3ed708ea17182669b851315c497d3af69a249c"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 13,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-09-attempt.svg",
+                "bytes": 950236,
+                "sha256": "151d7f5d26e25d34e0c38cc9c4eaadd1be1006714d57be9d5439ee183d48d2e1"
+              },
+              {
+                "file": "p6-radial-09-attempt.png",
+                "bytes": 607568,
+                "sha256": "9bb51e9585998e8e5d2ded303ff1ff4451e60029ae2ad5c350b4fb53e227900c"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-10",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-10-original.svg",
+                "bytes": 228083,
+                "sha256": "113fbfc63039178327859567fd6b34ecb97d7ca7883cbe53fa765701bab54983"
+              },
+              {
+                "file": "p6-radial-10-original.png",
+                "bytes": 331869,
+                "sha256": "45bd8d4f82d8e8164ada3ced8cc3cede128a3e700861449d3b4b871a8f046671"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 24,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-10-requested.svg",
+                "bytes": 240781,
+                "sha256": "20f99eec9d784198a0dc6011588a1b041019abc8200b0d1c4f3cd2ea55a9f738"
+              },
+              {
+                "file": "p6-radial-10-requested.png",
+                "bytes": 326532,
+                "sha256": "fc9a1d3943e1086adc46dd14ae199ec231dda69fab243b71d8776f76feb44520"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 18,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-10-attempt.svg",
+                "bytes": 240084,
+                "sha256": "383e2cc1ec739070abfdfefe7d60c50691869f609001bf21b48d77a7ee0ba3f4"
+              },
+              {
+                "file": "p6-radial-10-attempt.png",
+                "bytes": 327907,
+                "sha256": "bd838453ea3b791bdf136662c2becbfcb7d7d339c616f942fcc8756e785e7ee9"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-11",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-11-original.svg",
+                "bytes": 478938,
+                "sha256": "bee64d651c6077edffd9cd4cdd97026966807fcde87c0edc1432b8483f98f4b5"
+              },
+              {
+                "file": "p6-radial-11-original.png",
+                "bytes": 502362,
+                "sha256": "dc8ee7d1c6d644cfc83101b9feed42d2eeb838d78f1684acdea1af8c0fa5620f"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 22,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-11-requested.svg",
+                "bytes": 503080,
+                "sha256": "ef35517a62ea4028118732da9791ade0fb1ef613e9a3599dc9aa9827cdb53496"
+              },
+              {
+                "file": "p6-radial-11-requested.png",
+                "bytes": 479851,
+                "sha256": "2d152dabb9f0302fd9070fcf8fbc378e0d2b00d694aec7e2afb813650697af88"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 14,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-11-attempt.svg",
+                "bytes": 501868,
+                "sha256": "f088fb598cd945efe3bec31235bb1314f1e6f457bea9b67241327bc7ac6793f6"
+              },
+              {
+                "file": "p6-radial-11-attempt.png",
+                "bytes": 481884,
+                "sha256": "646569dd7413c3a33c813a9abc793bddfa76be1bfe4b6ae79d45b0c6a6893bcf"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-12",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-12-original.svg",
+                "bytes": 912763,
+                "sha256": "067c1354fd7d3de94e6199637a394f7ec8c5c8eb285bd0256595c84d51f88e36"
+              },
+              {
+                "file": "p6-radial-12-original.png",
+                "bytes": 628463,
+                "sha256": "165fa16f81c71647d1e03eb442dc80472014379001d55abf5ca8b8126438d1b3"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 18,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-12-requested.svg",
+                "bytes": 952858,
+                "sha256": "24776364ac180a4b6be3a1a5ac9d44dfb1f0309360518f5a597e3e1471a43279"
+              },
+              {
+                "file": "p6-radial-12-requested.png",
+                "bytes": 599021,
+                "sha256": "d81f84fb1788adb4706ae313230c52a3676283d1b70e6c842d9062cc87728e66"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 11,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-12-attempt.svg",
+                "bytes": 951649,
+                "sha256": "46405d6a894f051d5a63f383b47d6435283a2b869aba56496311a313b65b5b27"
+              },
+              {
+                "file": "p6-radial-12-attempt.png",
+                "bytes": 600442,
+                "sha256": "7f0121613e82b9bbe8f7b7a558fea43f124b3ec03e89bb9de991e6ba233d953c"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-14",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-14-original.svg",
+                "bytes": 480873,
+                "sha256": "0918cd13fba29b21e3ca3405a5eb5c27aa80c6330e89c43a612a5285fac383ed"
+              },
+              {
+                "file": "p6-radial-14-original.png",
+                "bytes": 474295,
+                "sha256": "c5f39ca1a1e89fdbd78fba13562a1f93d49f3ba88a73ba6bc84aec87b0bab0c5"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 9,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-14-requested.svg",
+                "bytes": 501207,
+                "sha256": "533a2a4ff6bbd8529cd4936aace778cb68339e3a77548d114f038ac6150732e0"
+              },
+              {
+                "file": "p6-radial-14-requested.png",
+                "bytes": 453098,
+                "sha256": "3f0ac23a92a6f6aafc711795971a6ca32cf80cc32098d4d4ffadf5f3af9bf269"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 5,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-14-attempt.svg",
+                "bytes": 500147,
+                "sha256": "c10db58a9253a576df0e7c3d2506930979b2482b3d908a1932e795e574038cf6"
+              },
+              {
+                "file": "p6-radial-14-attempt.png",
+                "bytes": 454298,
+                "sha256": "8ba02e686e952c72efd9ae20472ca0147444be39fee92671120fc4535408b75f"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-15",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-15-original.svg",
+                "bytes": 924221,
+                "sha256": "233b4e57eb36649f143cd864c6767c4326ef77bbab805eaf59505d3163b2e44b"
+              },
+              {
+                "file": "p6-radial-15-original.png",
+                "bytes": 619404,
+                "sha256": "35109849a055e43b65593a8c7dd09bb3c6c31195dc5e90133e09ce6e687578cc"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 32,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-15-requested.svg",
+                "bytes": 969343,
+                "sha256": "792f27a5fc7dade2a7b2b4b4c31ac93bd731824216d098e4698cd9391084fdae"
+              },
+              {
+                "file": "p6-radial-15-requested.png",
+                "bytes": 590247,
+                "sha256": "f44f48f7aebdc89573a81e5576285f53f7105981d7b2abc1bd81be319a74c529"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 25,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-15-attempt.svg",
+                "bytes": 968286,
+                "sha256": "feaad70f50c42f8c2d10c4b0e5fdaf31e328cb8172f73aad52fd6f04a776ef8a"
+              },
+              {
+                "file": "p6-radial-15-attempt.png",
+                "bytes": 591615,
+                "sha256": "51582802931489ef7e52f19f16cdb405c6f5305914331e6034dad474985e47f7"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-16",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-16-original.svg",
+                "bytes": 232608,
+                "sha256": "970c358ab4284a63271df3c571297f931dddc9d909307151600c43e85227dba9"
+              },
+              {
+                "file": "p6-radial-16-original.png",
+                "bytes": 359624,
+                "sha256": "30a6eaf149c28415f5db7e310851744eb6cd05d02c4c7ab38fce348d0b3a5c56"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 19,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-16-requested.svg",
+                "bytes": 244833,
+                "sha256": "9fd92d3231b3f5f783f7bb61f7ad6a0ae4f8909e0e7fd2ec75434c2816698c93"
+              },
+              {
+                "file": "p6-radial-16-requested.png",
+                "bytes": 354672,
+                "sha256": "e0d8bc88d3bf39790afd7de69e3798224a1938cf9873a70ab16a48c153945759"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 14,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-16-attempt.svg",
+                "bytes": 244394,
+                "sha256": "376713f0f58e4f721262c2f92eedbcc013ee1e997a7c74f3983e8bbaf9668e5a"
+              },
+              {
+                "file": "p6-radial-16-attempt.png",
+                "bytes": 356535,
+                "sha256": "f2959177d1e4d45a6f0d5a58ec99d06417b1613516c7051277215732a5b0a2af"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-21",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-21-original.svg",
+                "bytes": 906745,
+                "sha256": "bc2c100ef352c869a9e2cb850ef4c1d1591137e2f4acfceba407c7bc310c7fd7"
+              },
+              {
+                "file": "p6-radial-21-original.png",
+                "bytes": 619711,
+                "sha256": "5ce98781485b5b697fa9f322b15eece6f3d2a63ab2b8bf1fea6311eeb3ec10db"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 25,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-21-requested.svg",
+                "bytes": 950510,
+                "sha256": "2c45c41691c2fb7dba72e719e2af50ed45f022c31e30c0fa23fd35a8aeca278a"
+              },
+              {
+                "file": "p6-radial-21-requested.png",
+                "bytes": 593692,
+                "sha256": "50ba1cda034c5b6a6024c30429b147613e1b515ee0539a308c601d8db486ebef"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 20,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-21-attempt.svg",
+                "bytes": 949040,
+                "sha256": "2bc20089228641b894101a01a25765c3f5ac98fbd7a531b22a1b9011c5089fbb"
+              },
+              {
+                "file": "p6-radial-21-attempt.png",
+                "bytes": 596100,
+                "sha256": "f69e27ba54a5a284bb5f3acd55a0b4194498b9d0c3efbdc2b520fd3b66931827"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-radial-24",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-radial-24-original.svg",
+                "bytes": 929675,
+                "sha256": "e849bfa892dba9c9b19514ee34cf7a6245721aa0f8dd09cdde243d956d43c0af"
+              },
+              {
+                "file": "p6-radial-24-original.png",
+                "bytes": 659210,
+                "sha256": "d6987689bb674260a61d1b52f8bdd772980839a688fe69b74f98be13907322c8"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 9,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-24-requested.svg",
+                "bytes": 969329,
+                "sha256": "29707d34ee3c4fc2328fb3fc586dde26ebb9c1655cb375670ab2b2fae39bf388"
+              },
+              {
+                "file": "p6-radial-24-requested.png",
+                "bytes": 630664,
+                "sha256": "78704e2980692424a98985ab1daff9a24f7109b646cb3f486db4f3239fad6fe7"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 6,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-radial-24-attempt.svg",
+                "bytes": 968373,
+                "sha256": "bf76382520587fe72df5bbd2c30c445c35653609083714f4bb96fd91ceb80183"
+              },
+              {
+                "file": "p6-radial-24-attempt.png",
+                "bytes": 632230,
+                "sha256": "a81548edeb48153926af12dd92d530191246d915d8b7da5f576f4dfad9c831ac"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-organic-05",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-organic-05-original.svg",
+                "bytes": 498724,
+                "sha256": "9e9214782fa69efe8b48ac972d050e9edb87ccb924d5f3f9e11cef885f3a9ac9"
+              },
+              {
+                "file": "p6-organic-05-original.png",
+                "bytes": 412816,
+                "sha256": "d775bb2cc893e02b1b78479d4a70b4835429ae415e0b0476b569f7f954c4025b"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 34,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-organic-05-requested.svg",
+                "bytes": 527546,
+                "sha256": "8b728ea925acf8533594d3e838afdfabb98c61f261ae7ce4b641c3bb8d1f4039"
+              },
+              {
+                "file": "p6-organic-05-requested.png",
+                "bytes": 396845,
+                "sha256": "601c72ad69f8f0e33bb06cbb5eb65e96be5de12768363ed04c7dca33f9965dee"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 24,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-organic-05-attempt.svg",
+                "bytes": 526336,
+                "sha256": "c568e56d899f2e7f4701eefe078794fff6ba0767d1e81777df9fb5e70e128aea"
+              },
+              {
+                "file": "p6-organic-05-attempt.png",
+                "bytes": 398970,
+                "sha256": "b423aa1367b8da0cd6ad54efbe335db98b4245ef2dbd499dc64ccc2548332015"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-organic-08",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-organic-08-original.svg",
+                "bytes": 484705,
+                "sha256": "539b2800b452f5a18dd4412ecfb8604b95b0b6d3c5d604f93e645d8a8e1833ec"
+              },
+              {
+                "file": "p6-organic-08-original.png",
+                "bytes": 364481,
+                "sha256": "488399cb9741bd5fb1bbda15bdecd2a515394b09c72527dcfce87477568ea4ca"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 6,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-organic-08-requested.svg",
+                "bytes": 505943,
+                "sha256": "747625cb9484d500490a04bd96439eb00b3d3a7d60964a30377ca314bc0befdd"
+              },
+              {
+                "file": "p6-organic-08-requested.png",
+                "bytes": 350765,
+                "sha256": "31348323ef2987a56502a2e55604ac97946ce82e1c3467ad33a27f6496d5ac27"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-organic-15",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-organic-15-original.svg",
+                "bytes": 985677,
+                "sha256": "dc5d53b17f81ef53d85839442a7158e08477537995bdeb7cc6017aa5328fdde2"
+              },
+              {
+                "file": "p6-organic-15-original.png",
+                "bytes": 512646,
+                "sha256": "8444aa43f5dd0ddca90b4e5603910f26c4b69822105f30ba8174ec064c065d31"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 12,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-organic-15-requested.svg",
+                "bytes": 1033815,
+                "sha256": "9089fd4f1bf4827dc700ed4d476541b98d7410622a03131fe727de0cbf3e01f3"
+              },
+              {
+                "file": "p6-organic-15-requested.png",
+                "bytes": 485645,
+                "sha256": "505ead4754b836ffadb50b57a9434f5850ed701fbf27449f43e0dfe734d9dfe1"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 8,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-organic-15-attempt.svg",
+                "bytes": 1032349,
+                "sha256": "abcbac3e9a52ae0cbb1da393e2625a68d3bd90dcdd9c8d587c725b9e648fe1b0"
+              },
+              {
+                "file": "p6-organic-15-attempt.png",
+                "bytes": 487521,
+                "sha256": "d252b7c71a7fa2b02296a08de8e1896d584938068d458cd139fcd03825cd540c"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-organic-20",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-organic-20-original.svg",
+                "bytes": 511284,
+                "sha256": "af0dcdd160167d7c2b4320da15bfc38c2ca6e05157b67734c7c1229b119f1a55"
+              },
+              {
+                "file": "p6-organic-20-original.png",
+                "bytes": 394409,
+                "sha256": "38d4d4ac4fa4ac15645be1fa95787cf03499221d776278669e32faf9d4ef2e39"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 19,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-organic-20-requested.svg",
+                "bytes": 536857,
+                "sha256": "0a44bcf296e3c0519406e10f505ea3c534d99982f6665f1d3af2785967bda66b"
+              },
+              {
+                "file": "p6-organic-20-requested.png",
+                "bytes": 382166,
+                "sha256": "2b12306cf8553ab4edfc3755151ed141534443e470c4149b693f0fd724d5da77"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 9,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-organic-20-attempt.svg",
+                "bytes": 535641,
+                "sha256": "9ed631a1f6961eeb095cbd53d5386a3d3168c17ea7f20248b65f9d7368375899"
+              },
+              {
+                "file": "p6-organic-20-attempt.png",
+                "bytes": 384246,
+                "sha256": "9c5a5d62b5d886839321ae1b0f541c2b2b0e0dfab8aef07a9ba4a7b8161155fc"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-organic-25",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-organic-25-original.svg",
+                "bytes": 243603,
+                "sha256": "4ae9d57770b57bb34115e932d07edf3b94a181b22e6a1a0e4087ad93d3c43624"
+              },
+              {
+                "file": "p6-organic-25-original.png",
+                "bytes": 264560,
+                "sha256": "020ac52dd19d6f6d17b8dfa405c33ad10a825753f8ba44cde68295401b6aba97"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 25,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-organic-25-requested.svg",
+                "bytes": 257425,
+                "sha256": "3cf167cd643104b59488774f904d201adf0efe210907e6bc165f2aeb4656df8a"
+              },
+              {
+                "file": "p6-organic-25-requested.png",
+                "bytes": 265282,
+                "sha256": "3972b95468e6e34ac7c8b0b0a7caee48d00a8e02fe3698967999518d5ac677d3"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 17,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-organic-25-attempt.svg",
+                "bytes": 256473,
+                "sha256": "5f92f1e8f7c6c12ac51928703ae8d711224a1f293628742887cdc6e8288d2044"
+              },
+              {
+                "file": "p6-organic-25-attempt.png",
+                "bytes": 267296,
+                "sha256": "9f59d4e8a1c50ca946899dc48879937bb5a3099ed71d7b87596355dac721331f"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-planned-10",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-planned-10-original.svg",
+                "bytes": 240981,
+                "sha256": "de753d7af26b8ffcfbf7f0e8f4936bd096c54b86836f7a3f5b7b74ce3ebccca5"
+              },
+              {
+                "file": "p6-planned-10-original.png",
+                "bytes": 201513,
+                "sha256": "86305fdfb3fcbaecb82b4f3f9e596c0424c3825bea603ce2d520f934e642ea60"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 15,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-planned-10-requested.svg",
+                "bytes": 253135,
+                "sha256": "5fa81d30e1c4f896deda1f1c60bef9de0be3c871cf077d17ef4de0a631e77e88"
+              },
+              {
+                "file": "p6-planned-10-requested.png",
+                "bytes": 212099,
+                "sha256": "2e08a4077323031fe5da73752f0f47dcb931e7f40bc1918f82f2d1ea7cf9f732"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 9,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-planned-10-attempt.svg",
+                "bytes": 251929,
+                "sha256": "bb56c96aa33e0ca090b4d117da2b3d0779cf457896518ea2df309b4e14e6ee14"
+              },
+              {
+                "file": "p6-planned-10-attempt.png",
+                "bytes": 213841,
+                "sha256": "8ec14e6213efc421300961407fd01d7a8e6184c426983297d628818e95ea2c89"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-planned-15",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-planned-15-original.svg",
+                "bytes": 1014227,
+                "sha256": "787d70dd3e20d300fb3aef7ad7ada7edd0f951c40c36542f37c38fb38633762d"
+              },
+              {
+                "file": "p6-planned-15-original.png",
+                "bytes": 412939,
+                "sha256": "8f48ff433cf8aa0ed73c49d22e400dce479bbfb737860424041cd933416ec4ca"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 23,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-planned-15-requested.svg",
+                "bytes": 1063031,
+                "sha256": "37bf93c2133b8ee693a5bc180a95b17c93bc042ff44033e440a5d0a74ec29863"
+              },
+              {
+                "file": "p6-planned-15-requested.png",
+                "bytes": 394170,
+                "sha256": "db53a866ce0f93adc1e7a44a9573d25e890ea7a488f1a2834a57cd5bd43f61be"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 13,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-planned-15-attempt.svg",
+                "bytes": 1062256,
+                "sha256": "29f4fc46318a08af8549547774991d066b82fa5879d2b48c1e5a18af16597f05"
+              },
+              {
+                "file": "p6-planned-15-attempt.png",
+                "bytes": 395757,
+                "sha256": "9a50bfe8e9a69f0832630231ae2fe028fa17cfa6be8a3bd12236918c7066b7db"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-planned-20",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-planned-20-original.svg",
+                "bytes": 517547,
+                "sha256": "53f6493cfca1d7a57ab4e08f778dc516c6e4b499fd57577a0ef61c2fcbe44f09"
+              },
+              {
+                "file": "p6-planned-20-original.png",
+                "bytes": 306108,
+                "sha256": "b6db409cfd456d7291e019d8f25ef3a05b74c7f8047decd439bf3e3eeedd9f17"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 19,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-planned-20-requested.svg",
+                "bytes": 547038,
+                "sha256": "8d5cdc7055cd3c2af3df4f3a86ecdda32207787eaa1bd243cf513e1436dc992a"
+              },
+              {
+                "file": "p6-planned-20-requested.png",
+                "bytes": 310430,
+                "sha256": "bbc27475132d8e24dfecd7a1018cf0bc2045a03746571a8e9c487e44b57dcd15"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 15,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-planned-20-attempt.svg",
+                "bytes": 545573,
+                "sha256": "00c20f56f85a3202772dfcc9aad95df6fc523620e29e2102b8231f40e7e26f3f"
+              },
+              {
+                "file": "p6-planned-20-attempt.png",
+                "bytes": 312313,
+                "sha256": "31500f7b8629d67bcdfaf3ee28a61a010ca62af48f995101836d62d880abf097"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-planned-25",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-planned-25-original.svg",
+                "bytes": 257614,
+                "sha256": "b1c78f1e967a2983a4f1090b9b337c82daabfaf226ebe915d520fbd93e9f5241"
+              },
+              {
+                "file": "p6-planned-25-original.png",
+                "bytes": 210086,
+                "sha256": "631551d5d657cc769cc5c36ecf8b1863bed89b7605e6ad5fe4b9a3d455868e0a"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 20,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-planned-25-requested.svg",
+                "bytes": 272103,
+                "sha256": "2d36566e461716424f257fd523aa97de2106169878c73e06261735e79ab5e1f3"
+              },
+              {
+                "file": "p6-planned-25-requested.png",
+                "bytes": 218388,
+                "sha256": "003421dd4eec3d9f5f16b03a45bf7cc336608369cb71268b510b62b86a1f01e9"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 12,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-planned-25-attempt.svg",
+                "bytes": 271406,
+                "sha256": "5399b11ef6d512eb8a5d88833993b6d1f532af3a5ee79839f37c9d4d24945f51"
+              },
+              {
+                "file": "p6-planned-25-attempt.png",
+                "bytes": 220617,
+                "sha256": "5a0eaabb185398a54302b742967c9f4f280fc06065f20d3d6024378d420f9753"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-linear-04",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-linear-04-original.svg",
+                "bytes": 244772,
+                "sha256": "07c0f742876d73d20ab49c587f6daef166f26d639944257e7fc94a18f708a9bd"
+              },
+              {
+                "file": "p6-linear-04-original.png",
+                "bytes": 113104,
+                "sha256": "34bdd2be38f48c409f655f4f153b71b23a492f33594c27ccf6dbd78aa2821e75"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 13,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-linear-04-requested.svg",
+                "bytes": 256947,
+                "sha256": "32379b6c59200d633d79b2d942d0c770c34e538101526d2fd6a51c47c9a8c9ad"
+              },
+              {
+                "file": "p6-linear-04-requested.png",
+                "bytes": 117957,
+                "sha256": "42d4778057df0471d92193c9d4d5483125bc82c7092659329b66ecdb2e06f167"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 8,
+              "issues": [
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-linear-04-attempt.svg",
+                "bytes": 256248,
+                "sha256": "817f066a9e75a63daee8ce307f1193e70269f77cb98e0b282504e25721afad42"
+              },
+              {
+                "file": "p6-linear-04-attempt.png",
+                "bytes": 119849,
+                "sha256": "41d1b9a884c26474c7dacfd139b6603be4bc07080325b611d06af94b528a87ad"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-linear-14",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-linear-14-original.svg",
+                "bytes": 506841,
+                "sha256": "6ad9656b398313fef771b0700230b4f99f79923009f80fc4773006c505e134ce"
+              },
+              {
+                "file": "p6-linear-14-original.png",
+                "bytes": 153669,
+                "sha256": "b154382c4a9c8b55db4ef6362de459e86f1364aa0216af00c806dc1593a3676c"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 63,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-linear-14-requested.svg",
+                "bytes": 538715,
+                "sha256": "e1838f9859dc3c4726a7524c11582faa3dc9f3ec28fd2967eafd92036fefab3d"
+              },
+              {
+                "file": "p6-linear-14-requested.png",
+                "bytes": 152894,
+                "sha256": "454e0e5bebd8f6d8a89adcacaf7e392a791f03e4e5a51d5fc05fb8171bc0ad69"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 53,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-linear-14-attempt.svg",
+                "bytes": 537944,
+                "sha256": "cf078333426851709544d9073870b873b6dbc63c2e5340d7b2809028bb18e6c0"
+              },
+              {
+                "file": "p6-linear-14-attempt.png",
+                "bytes": 154260,
+                "sha256": "05eb534f46c93e9b3da0ac04f085e42f273ba28ba098b5c7c01220cc1d95e0eb"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "p7:strict:p6-linear-15",
+        "panels": [
+          {
+            "key": "original",
+            "stats": {
+              "valid": true,
+              "conflicts": 0,
+              "issues": []
+            },
+            "images": [
+              {
+                "file": "p6-linear-15-original.svg",
+                "bytes": 1037077,
+                "sha256": "c1613092118a39e080923a208aeb9145b61d8bca989956abb8efaa3437443f94"
+              },
+              {
+                "file": "p6-linear-15-original.png",
+                "bytes": 201731,
+                "sha256": "47cfeeba20c7f7d574c7cffa653e8e8ca56a38eed78e5c19fe62b656dfd0049b"
+              }
+            ]
+          },
+          {
+            "key": "requested",
+            "stats": {
+              "valid": false,
+              "conflicts": 44,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-linear-15-requested.svg",
+                "bytes": 1090639,
+                "sha256": "98a423870dfc6af1dd5d2abaf370f1a8705b9bacb0913f4455521e3c5477ad81"
+              },
+              {
+                "file": "p6-linear-15-requested.png",
+                "bytes": 198575,
+                "sha256": "5620b31c27f31ff8a4507b7aa2942769268dc0dbcc809eb17f00c8b6f2021e66"
+              }
+            ]
+          },
+          {
+            "key": "attempt",
+            "stats": {
+              "valid": false,
+              "conflicts": 34,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ]
+            },
+            "images": [
+              {
+                "file": "p6-linear-15-attempt.svg",
+                "bytes": 1089864,
+                "sha256": "2496852949a0d6ba7fe43cbd4662743876c92fb07ee37937faca68c4f87005fb"
+              },
+              {
+                "file": "p6-linear-15-attempt.png",
+                "bytes": 200004,
+                "sha256": "17f7f13600da1388b725087dd5232f0463cd4d523f6e0cf0502e543f8883f6f3"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "verified": {
+    "source": "df29d16a9cb752be1eba3b7cf8e3029bd9c5818d",
+    "caseCount": 28,
+    "panelCount": 83,
+    "imageCount": 166,
+    "measured": 27,
+    "requested": 671,
+    "attempt": 488,
+    "noAttempt": 1,
+    "files": 169,
+    "reportBytes": 50022312
+  }
+}
