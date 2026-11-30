@@ -248,8 +248,7 @@ test('Generated boundary chain computes all prior stages in one owned session an
 
 import {recoverAresDetachedCity} from '../scripts/development/research/ares-p7-browser-recovery.mjs';
 import {verifySpatialStrictRoadWitness} from '../src/core/spatial-recovery-road-adapter.js';
-import {readFileSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
 import {utf8Size} from '../src/data/project-format.js';
 import {createHash} from 'node:crypto';
 test('Browser-compatible operation returns independently verified whole-city P6 movement from a real snapshot',async()=>{
@@ -273,19 +272,40 @@ test('Browser-compatible operation returns independently verified whole-city P6 
  assert.equal(result.stats.expansions+result.stats.remainingExpansions,262144);
 });
 test('Browser recovery import closure excludes Node and fixtures and preserves exact UTF8 accounting',()=>{
- const seen=new Set(),pending=[new URL('../scripts/development/research/ares-p7-browser-recovery.mjs',import.meta.url)];
- while(pending.length){
-  const url=pending.pop(),path=fileURLToPath(url);
-  if(seen.has(path))continue;seen.add(path);
-  const src=readFileSync(url,'utf8');
-  assert.doesNotMatch(src,/\bBuffer\s*\.|\breadFileSync\s*\(|\bprocess\s*\./,path);
-  for(const m of src.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]/g)){
-   assert.ok(m[1].startsWith('.'),path+': '+m[1]);
-   const dependency=new URL(m[1],url);
-   assert.ok(!dependency.pathname.includes('/tests/')&&!dependency.pathname.includes('/docs/'),dependency.pathname);
-   pending.push(dependency);
+ // Parse real ECMAScript module requests, not occurrences of "from" in
+ // comments, string literals, or ordinary identifiers. SourceTextModule
+ // is available in the existing Node CI runtime with its VM module flag.
+ const script=String.raw`
+  import assert from 'node:assert/strict';
+  import {readFileSync} from 'node:fs';
+  import {fileURLToPath} from 'node:url';
+  import {SourceTextModule} from 'node:vm';
+  function requests(source){
+   const module=new SourceTextModule(source);
+   return module.moduleRequests
+    ?module.moduleRequests.map(row=>row.specifier)
+    :module.dependencySpecifiers;
   }
- }
- assert.ok(seen.size>30);
+  assert.deepEqual(requests("const message='No clear access from ' + building.id;"),[]);
+  assert.deepEqual(requests("import 'node:fs'; export {x} from './a.js';"),['node:fs','./a.js']);
+  const seen=new Set(),pending=[new URL(process.argv[1])];
+  while(pending.length){
+   const url=pending.pop(),path=fileURLToPath(url);
+   if(seen.has(path))continue;seen.add(path);
+   const source=readFileSync(url,'utf8');
+   assert.doesNotMatch(source,/\bBuffer\s*\.|\breadFileSync\s*\(|\bprocess\s*\./,path);
+   // The experimental static module closure may not hide dynamic loaders.
+   assert.doesNotMatch(source,/\bimport\s*\(/,path+' dynamic import');
+   for(const specifier of requests(source)){
+    assert.ok(specifier.startsWith('.'),path+': '+specifier);
+    const dependency=new URL(specifier,url);
+    assert.ok(dependency.protocol==='file:'&&!dependency.pathname.includes('/tests/')&&!dependency.pathname.includes('/docs/'),dependency.pathname);
+    pending.push(dependency);
+   }
+  }
+  assert.ok(seen.size>30);
+ `;
+ execFileSync(process.execPath,['--experimental-vm-modules','--input-type=module','-e',script,
+  new URL('../scripts/development/research/ares-p7-browser-recovery.mjs',import.meta.url).href],{stdio:'pipe'});
  for(const s of ['ascii','雪と街','😃','\ud800','x\u0000y'])assert.equal(utf8Size(s),Buffer.byteLength(s,'utf8'));
 });
