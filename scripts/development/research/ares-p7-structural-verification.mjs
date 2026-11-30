@@ -159,7 +159,7 @@ export function verifyP7StructuralCity(project,operation,transport,blocks,land,a
   for(const r of p.retired){b.spend();if(!landRetired.has(r.collection))return refuse('retirement-plan-scope');landRetired.get(r.collection).push(r.id);}
  }
  for(const [c,ids] of landRetired)if(!sameIds(ids,[...expectedRetirement.get(c)],b))return refuse('retirement-plan-mismatch');
- if(land.regeneration&&!verifyP7RegionalRegeneration(project,transport,blocks,land,candidate,plans,z,b))return refuse('independent-regeneration-proof');
+ if(land.regeneration){const diagnostic={};if(!verifyP7RegionalRegeneration(project,transport,blocks,land,candidate,plans,z,b,diagnostic))return {...refuse('independent-regeneration-proof'),detail:diagnostic.reason};}
  if(added.some(r=>!['nodes','roads','blocks','openSpaces',...(land.regeneration?['properties','plots','buildings']:[])].includes(r.collection))||retired.some(r=>r.collection==='districts'))return refuse('unapproved-membership-change');
  const selected=new Set(operation.editedRefs.map(r=>r.id)),moved=new Set(),protectedNodes=new Set(old.plaza.vertices);
  for(const [id,r] of before.get('roads')){

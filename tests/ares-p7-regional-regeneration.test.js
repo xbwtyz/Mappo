@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {createProject} from '../src/core/city-model.js';
-import {prepareP7RegionalRegeneration,verifyP7RegionalRegeneration} from '../scripts/development/research/ares-p7-regional-regeneration.mjs';
+import {prepareP7RegionalRegeneration,verifyP7RegionalRegeneration,findP7StrandedProperties,fitsP7Replacement} from '../scripts/development/research/ares-p7-regional-regeneration.mjs';
 const budget=()=>createLareBudget({work:64000000,stateExpansions:262144},{ceiling:{work:64000000,stateExpansions:262144}});
 test('RR-3 is explicitly gated and cannot generate without a verified clearance region',()=>{
  const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'}),before=JSON.stringify(p);
@@ -39,4 +39,19 @@ test('Detached vacant-block generator reserves fresh complete property groups an
  const forged={...land,regeneration:{...land.regeneration,blocks:['BLK-OTHER']}};
  assert.equal(verifyP7RegionalRegeneration(project,transport,blocks,forged,candidate,plans,project.identityAllocation,budget()),false);
  assert.equal(JSON.stringify(project),before);
+});
+
+test('RR-3B identifies no-fit owners without granting ambiguous demolition',()=>{
+ const rect=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+ const faces=[{key:'left',predecessors:['old'],polygon:rect(0,0,50,100)},{key:'right',predecessors:['old'],polygon:rect(50,0,50,100)}];
+ const rows=[{id:'fits',blockId:'old',boundary:rect(5,5,10,10)},{id:'stranded',blockId:'old',boundary:rect(40,10,20,20)},{id:'outside',blockId:'old',boundary:rect(101,10,10,10)}];
+ assert.deepEqual(findP7StrandedProperties(rows,faces,budget()),{ownership:[{id:'fits',key:'left'}],stranded:['stranded','outside'],ambiguous:[]});
+ assert.deepEqual(findP7StrandedProperties([rows[0]],[...faces,{...faces[0],key:'duplicate'}],budget()).ambiguous,['fits']);
+});
+test('RR-3B mixed block admits only disjoint replacement parcels',()=>{
+ const rect=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+ const occupied=[{blockId:'b',boundary:rect(0,0,20,20)}];
+ assert.equal(fitsP7Replacement({blockId:'b',boundary:rect(10,10,20,20)},occupied,budget()),false);
+ assert.equal(fitsP7Replacement({blockId:'b',boundary:rect(20,0,20,20)},occupied,budget()),true);
+ assert.equal(fitsP7Replacement({blockId:'b',boundary:rect(25,25,20,20)},occupied,budget()),true);
 });
