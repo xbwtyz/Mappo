@@ -19,6 +19,7 @@ import {measureOperationFixedBoundary,sha as fixedBoundaryHash} from '../scripts
 import {runOperationBoundaryExpansion} from '../scripts/development/research/ares-p7-operation-boundary-expansion.mjs';
 import {regionalRetirableJunctions,runOperationBoundaryAnchorRelax} from '../scripts/development/research/ares-p7-operation-boundary-anchor-relax.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
+import {runAresOperationFixedBoundary} from '../scripts/development/research/ares-p7-operation-admission.mjs';
 import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
 import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
 import {treasuryRootLimits} from '../scripts/development/research/ares-p7-treasury-tiers.mjs';
@@ -183,4 +184,25 @@ test('Regional retirement retains full-project reference protection and anchor r
  assert.deepEqual(result,{status:'unsupported-landscape',reason:null,authority:'none',delta:null});
  assert.deepEqual(root.snapshot(),budgetBefore);
  assert.equal(aresReplayJson(landscape),snapshot);
+});
+
+test('Detached fixed-boundary admission owns the snapshot, source and bounded diagnostic; no prior or generated authority',()=>{
+ const p=make(),before=aresReplayJson(p),req=request(p),input=prepareAresOperationInput(p,req);
+ assert.throws(()=>runAresOperationFixedBoundary(p,{...req,research:false}),/consent/);
+ for(const key of ['prior','root','graphMemo','fresh','control'])
+  assert.throws(()=>runAresOperationFixedBoundary(p,{...req,[key]:true}),/input request/);
+ const result=runAresOperationFixedBoundary(p,req);
+ assert.ok(['measured','budget-refused'].includes(result.status),result.status);
+ assert.equal(result.authority,'none');assert.equal(result.delta,null);
+ assert.ok(result.diagnostic);
+ assert.equal(result.diagnostic.id,req.operation.sessionId);
+ assert.equal(result.diagnostic.source,fixedBoundaryHash(input.project));
+ assert.equal(result.diagnostic.control,false);
+ assert.equal(result.diagnostic.authority,'none');assert.equal(result.diagnostic.delta,null);
+ assert.ok(result.stats.work>result.diagnostic.stats.work);
+ assert.equal(result.stats.work+result.stats.remainingWork,input.budgetProfile.limits.work);
+ assert.equal(result.stats.expansions+result.stats.remainingExpansions,input.budgetProfile.limits.stateExpansions);
+ assert.equal(result.stats.expansions,result.diagnostic.stats.expansions);
+ assert.ok(Object.isFrozen(result)&&Object.isFrozen(result.diagnostic));
+ assert.equal(aresReplayJson(p),before);assert.equal(Object.isFrozen(p),false);
 });
