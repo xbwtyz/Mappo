@@ -103,3 +103,29 @@ export function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
   cancel(){const had=!!task;clear();notify();return had;},
   invalidate(){clear();},dispose(){disposed=true;clear();}});
 }
+
+// Single explicit recovery mode. The established SRE gate retains its
+// authority; a detached ARES preview cannot obtain or borrow an Apply token.
+export function createRoadRecoveryModes(spatial,ares){
+ let mode='spatial';
+ const invalidate=()=>{mode='spatial';ares.invalidate();spatial.invalidate();};
+ const supportsAres=()=>{const p=spatial.policy.permissions;
+  return !p.alternativeFrontage&&!p.uniformScaling&&!p.regeneration;};
+ return Object.freeze({
+  get mode(){return mode;},get policy(){return spatial.policy;},
+  get state(){return mode==='ares'?ares.state:spatial.state;},
+  get busy(){return mode==='ares'?ares.busy:spatial.busy;},
+  get aresAllowed(){return supportsAres();},
+  setPolicy(input){ares.invalidate();mode='spatial';spatial.setPolicy(input);},
+  start(){if(mode==='ares'&&ares.busy)return false;ares.invalidate();mode='spatial';return spatial.start();},
+  startAres(){if(!supportsAres()||spatial.busy||ares.busy)return false;
+   ares.invalidate();spatial.cancel();mode='ares';
+   return ares.start({destruction:spatial.policy.permissions.destruction,trialWork:16000000});},
+  stop(){return mode==='ares'?false:spatial.stop();},
+  resume(){return mode==='ares'?false:spatial.resume();},
+  reviewBest(){return mode==='ares'?false:spatial.reviewBest();},
+  cancel(){if(mode==='ares'){mode='spatial';return ares.cancel();}return spatial.cancel();},
+  invalidate,
+  async apply(){if(mode==='ares')throw Error('Detached ARES preview has no Apply authority.');return spatial.apply();}
+ });
+}

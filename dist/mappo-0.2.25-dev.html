@@ -34677,7 +34677,1294 @@ function createMountedSpatialRoadRecovery(host,readDraft,changed=()=>{},
 }
 
 
+// src/core/ares-diagnostic-contract.js
+
+
+// P1 detached, transient evidence only. No engine may use this as Apply authority.
+const ARES_DIAGNOSTIC_VERSION = 1;
+const ARES_REFUSAL_REASONS = Object.freeze([
+  'invalid-input', 'domain-violation', 'protected-content', 'permission-required',
+  'scope-limited', 'unsupported-capability', 'unknown-data', 'search-exhausted',
+  'work-limit', 'verification-failure', 'stopped', 'canceled', 'stale', 'unclassified'
+]);
+function aresP1Record(value, keys, label) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(value)) ||
+      Object.keys(value).some(k => !keys.includes(k)))
+    throw Error('Invalid ARES ' + label + '.');
+}
+function aresP1Text(value, label, max=200) {
+  if (typeof value !== 'string' || !value.trim() || value.length > max)
+    throw Error('Invalid ARES ' + label + '.');
+  return value;
+}
+function aresP1Refs(refs) {
+  if (!Array.isArray(refs)) throw Error('Invalid ARES references.');
+  const unique = new Map();
+  for (const value of refs) {
+    const ref = createSpatialRef(value);
+    unique.set(spatialRefKey(ref), ref);
+  }
+  return [...unique.entries()].sort(([a],[b])=>riCompare(a,b)).map(([,v])=>v);
+}
+function aresP1Work(value) {
+  aresP1Record(value,['work','expansions','remainingWork','remainingExpansions'],'work evidence');
+  for (const key of ['work','expansions','remainingWork','remainingExpansions'])
+    if (!Number.isSafeInteger(value[key]) || value[key] < 0) throw Error('Invalid ARES work evidence.');
+  if (value.expansions > value.work || value.remainingExpansions > Number.MAX_SAFE_INTEGER - value.expansions ||
+      value.remainingWork > Number.MAX_SAFE_INTEGER - value.work) throw Error('Invalid ARES work accounting.');
+  return {work:value.work,expansions:value.expansions,remainingWork:value.remainingWork,remainingExpansions:value.remainingExpansions};
+}
+// Preserve the exact normalized existing operation. No future mode is activated.
+function createAresDiagnosticContext(input) {
+  aresP1Record(input,['version','sessionId','operation','sourceVersion'],'diagnostic context');
+  if (input.version !== ARES_DIAGNOSTIC_VERSION) throw Error('Unsupported ARES diagnostic version.');
+  const operation=createSpatialOperation(input.operation);
+  if(operation.family!=='road'||operation.operation!=='translate-road-group'||!operation.geometry||
+     operation.editedRefs.some(ref=>ref.collection!=='roads')) throw Error('Unsupported ARES P1 operation.');
+  return riFreeze({version:ARES_DIAGNOSTIC_VERSION,sessionId:aresP1Text(input.sessionId,'session'),
+    sourceVersion:aresP1Text(input.sourceVersion,'source version'),operation});
+}
+// A caller supplies already-grounded typed refs, not inferred collections or IDs.
+// Reason labels describe observed evidence; they never prove global infeasibility.
+function createAresDiagnostic(contextInput,input) {
+  const context=createAresDiagnosticContext(contextInput);
+  aresP1Record(input,['reason','code','stage','message','refs','source','work','unresolvedIds','measurements'],'diagnostic');
+  if(!ARES_REFUSAL_REASONS.includes(input.reason)) throw Error('Unsupported ARES refusal reason.');
+  aresP1Record(input.source,['id','version'],'diagnostic source');
+  const result={version:ARES_DIAGNOSTIC_VERSION,context,reason:input.reason,
+    code:aresP1Text(input.code,'code'),stage:aresP1Text(input.stage,'stage'),
+    message:aresP1Text(input.message,'message',4000),refs:aresP1Refs(input.refs),
+    source:{id:aresP1Text(input.source.id,'source ID'),version:aresP1Text(input.source.version,'source contract version')}};
+  if(Object.hasOwn(input,'work'))result.work=aresP1Work(input.work);
+  // Unresolved IDs are source-reported strings, never typed entity claims.
+  if(Object.hasOwn(input,'unresolvedIds')){
+    if(!Array.isArray(input.unresolvedIds))throw Error('Invalid ARES unresolved IDs.');
+    result.unresolvedIds=[...new Set(input.unresolvedIds.map(id=>aresP1Text(id,'unresolved ID')))].sort(riCompare);
+  }
+  if(Object.hasOwn(input,'measurements')){
+    const m=input.measurements;
+    aresP1Record(m,['unit','newDistance','requiredDistance','oldDistance','oldRequiredDistance'],'measurements');
+    if(m.unit!=='map-unit'||!Number.isFinite(m.newDistance)||m.newDistance<0||
+       !Number.isFinite(m.requiredDistance)||m.requiredDistance<0||
+       !['oldDistance','oldRequiredDistance'].every(k=>m[k]===null||(Number.isFinite(m[k])&&m[k]>=0)))
+      throw Error('Invalid ARES distance measurements.');
+    result.measurements={unit:m.unit,newDistance:m.newDistance,requiredDistance:m.requiredDistance,
+      oldDistance:m.oldDistance,oldRequiredDistance:m.oldRequiredDistance};
+  }
+  return riFreeze(result);
+}
+// Compare complete normalized context, including exact intent and permissions.
+// This rejects mismatched evidence; it is not a host revision or authenticity check.
+function matchesAresDiagnosticContext(diagnostic,contextInput) {
+  const context=createAresDiagnosticContext(contextInput);
+  try {
+    if(diagnostic?.version!==ARES_DIAGNOSTIC_VERSION)return false;
+    const observed=createAresDiagnosticContext(diagnostic.context);
+    return JSON.stringify(observed)===JSON.stringify(context)&&
+      ['x','y'].every(k=>Object.is(observed.operation.geometry.offset[k],context.operation.geometry.offset[k]));
+  } catch { return false; }
+}
+
+
+// src/core/ares-diagnostic-adapters.js
+
+// Explicit source-specific mappings. Never classify by message text or ID prefix.
+const aresGraphReasons=Object.freeze({
+  'graph-records':'invalid-input','graph-limit':'unsupported-capability','empty-graph':'domain-violation',
+  'node-id':'invalid-input','road-id':'invalid-input','duplicate-node-id':'unknown-data','duplicate-road-id':'unknown-data',
+  'node-coordinate':'domain-violation','road-kind':'unsupported-capability','missing-endpoint':'unknown-data',
+  'self-loop':'domain-violation','degenerate-road':'domain-violation','duplicate-edge':'domain-violation',
+  'overlapping-roads':'domain-violation','unnormalized-crossing':'domain-violation','graph-work-limit':'work-limit',
+  'protected-terminal-corridor':'protected-content','orphan-junction':'domain-violation','dangling-junction':'domain-violation',
+  'disconnected-graph':'domain-violation','protected-junction':'protected-content','candidate-coordinate':'invalid-input',
+  'junction-not-found':'invalid-input','boundary-escape':'domain-violation'
+});
+const aresGroupReasons=Object.freeze({
+  'invalid-base-road-graph':'verification-failure','invalid-group-selection':'invalid-input','road-not-found':'invalid-input',
+  'group-too-small':'invalid-input','disconnected-road-group':'invalid-input','protected-connection':'protected-content',
+  'terminal-edit-out-of-scope':'unsupported-capability','invalid-offset':'invalid-input','coordinate-limit':'domain-violation'
+});
+const aresFaceReasons=Object.freeze({
+  'invalid-road-graph':'verification-failure','protected-context':'unknown-data','boundary-ring':'domain-violation',
+  'face-boundary-escape':'domain-violation','boundary-edge-detached':'domain-violation','protected-face-overlap':'domain-violation',
+  'degenerate-face':'domain-violation','plaza-face':'domain-violation','face-coverage':'domain-violation',
+  'face-traversal':'verification-failure','protected-edge-change':'protected-content','protected-edge-added':'protected-content',
+  'invalid-candidate-faces':'verification-failure','invalid-accepted-faces':'verification-failure',
+  'protected-face-change':'protected-content','protected-face-owner':'protected-content','protected-face-unresolved':'protected-content',
+  'face-ambiguous':'unknown-data','face-split':'unsupported-capability','face-merge':'unsupported-capability',
+  'face-matching':'verification-failure'
+});
+const aresImpactCollections=Object.freeze({junction:'nodes',road:'roads',block:'blocks',property:'properties',plot:'plots',
+  building:'buildings',district:'districts','open-space':'openSpaces'});
+function aresKnownReason(map,code){return Object.hasOwn(map,code)?map[code]:'unclassified';}
+function aresSourceIds(value){
+  if(value===undefined)return [];
+  if(!Array.isArray(value)||value.some(id=>typeof id!=='string'||!id.trim()||id.length>200))
+    throw Error('Invalid source diagnostic IDs.');
+  return value;
+}
+function aresTypedIds(collection,ids){return aresSourceIds(ids).map(id=>({collection,id}));}
+function aresSourceIssue(context,issue,source,stage,reason,refs=[],extra={}){
+  if(!issue||typeof issue!=='object'||Array.isArray(issue))throw Error('Invalid source issue.');
+  return createAresDiagnostic(context,{reason,code:issue.code,stage,message:issue.message,refs,
+    source:{id:source,version:'1'},...extra});
+}
+// These adapters preserve source observations; they do not authenticate a
+// caller, rerun validation, or prove an accepted object exists.
+function adaptAresGraphIssue(context,issue){
+  return aresSourceIssue(context,issue,'road-graph','graph',aresKnownReason(aresGraphReasons,issue?.code),
+    [...aresTypedIds('roads',issue?.roadIds),...aresTypedIds('nodes',issue?.nodeIds)]);
+}
+function adaptAresGroupIssue(context,issue){
+  return aresSourceIssue(context,issue,'road-group-b1','selection',aresKnownReason(aresGroupReasons,issue?.code),
+    [...aresTypedIds('roads',issue?.roadIds),...aresTypedIds('nodes',issue?.nodeIds)]);
+}
+function adaptAresFaceIssue(context,issue){
+  // A face can be block, plaza, wet or terrain; objectIds are also untyped.
+  return aresSourceIssue(context,issue,'road-faces','faces',aresKnownReason(aresFaceReasons,issue?.code),
+    aresTypedIds('roads',issue?.roadIds),{unresolvedIds:[...aresSourceIds(issue?.faceIds),...aresSourceIds(issue?.objectIds)]});
+}
+function adaptAresIntentIssue(context,issue){
+  // Pending neighborhood reflow is informational, not a refusal.
+  if(issue?.code==='neighborhood-reflow-pending')return null;
+  const code=issue?.code;
+  const reason=code==='face-reflow-needed'?'unsupported-capability':
+    code==='topology-analysis-unavailable'?'verification-failure':
+    Object.hasOwn(aresGroupReasons,code)?aresGroupReasons[code]:
+    Object.hasOwn(aresGraphReasons,code)?aresGraphReasons[code]:aresKnownReason(aresFaceReasons,code);
+  return aresSourceIssue(context,issue,'road-intent-c1','intent',reason,
+    [...aresTypedIds('roads',issue?.roadIds),...aresTypedIds('nodes',issue?.nodeIds)]);
+}
+function adaptAresImpactIssue(context,issue){
+  if(!issue||typeof issue!=='object'||Array.isArray(issue))throw Error('Invalid source issue.');
+  if(issue.severity==='info')return null;
+  const collection=Object.hasOwn(aresImpactCollections,issue.kind)?aresImpactCollections[issue.kind]:null;
+  const refs=collection?aresTypedIds(collection,[issue.id]):[];
+  const unresolvedIds=[...aresSourceIds(issue.relatedIds),...(!collection?aresSourceIds([issue.id]):[])];
+  const extra={unresolvedIds};
+  let reason='unclassified';
+  if(issue.code==='road-setback'&&issue.kind==='property'){
+    reason='domain-violation';
+    const m=issue.metrics;
+    if(m!==null&&m!==undefined)extra.measurements={unit:'map-unit',newDistance:m.newDistance,
+      requiredDistance:m.requiredDistance,oldDistance:m.oldDistance,oldRequiredDistance:m.oldRequiredDistance};
+  }else if(issue.code==='unrecognized-dependency')reason='unknown-data';
+  return aresSourceIssue(context,issue,'road-impact','dependencies',reason,refs,extra);
+}
+// Unified SRE coordinator result only. A refused search is not a proof
+// of impossibility. Exhausted may describe a child budget, not the root.
+function adaptAresRecoveryRefusal(contextInput,result){
+  const context=createAresDiagnosticContext(contextInput);
+  if(!result||result.status!=='refused'||result.delta!==null||
+     !matchesAresDiagnosticContext({version:1,context:{...context,operation:result.operation}},context))
+    throw Error('Invalid or mismatched SRE refusal.');
+  if(result.stopped!==undefined&&typeof result.stopped!=='boolean')throw Error('Invalid SRE stop evidence.');
+  if(![null,'work','stateExpansions'].includes(result.exhausted))throw Error('Invalid SRE budget evidence.');
+  if(!result.stats)throw Error('Missing SRE work evidence.');
+  const reason=result.stopped?'stopped':result.exhausted?'work-limit':'search-exhausted';
+  const code=result.stopped?'recovery-stopped':result.exhausted?'recovery-budget-limit':'recovery-no-verified-witness';
+  const message=result.stopped?'The search was stopped without a verified witness.':
+    result.exhausted?'A search budget reported exhaustion ('+result.exhausted+'); no verified witness was returned.':
+    'The bounded recovery search returned no verified witness.';
+  return aresSourceIssue(context,{code,message},'spatial-recovery-coordinator','search',reason,[],{work:result.stats});
+}
+
+
+// src/core/spatial-recovery-regeneration.js
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Detached additive shell regeneration only. Reservations here are
+// provisional, never publication or Apply authority. Host must independently
+// supply current context, requests and receipt when verifying transport.
+function sreRegenerationOperation(input){
+  const op=createSpatialOperation(input);
+  if(!op.permissions.destruction||!op.permissions.regeneration)
+    throw Error('Explicit destruction and regeneration permissions required.');
+  return {op,retirement:createSpatialOperation({...op,permissions:{...op.permissions,regeneration:false}})};
+}
+const sreClone=(value,budget)=>{
+  budget.spend(Math.max(1,Math.ceil(new TextEncoder().encode(JSON.stringify(value)).length/64)));
+  return copyJson(value);
+};
+function sreDrain(iterator,budget){
+  for(;;){budget.spend();const step=iterator.next();if(step.done)return step.value;}
+}
+function sreShells(original,base,retired,budget){
+  const ids=new Set(retired.filter(r=>r.collection==='buildings').map(r=>r.id));
+  const limits=new Map();
+  for(const b of original.city.buildings){
+    budget.spend();
+    if(ids.has(b.id))limits.set(b.propertyId,(limits.get(b.propertyId)??0)+1);
+  }
+  const plots=new Map(base.city.plots.map(r=>[r.id,r]));budget.spend(Math.max(1,plots.size));
+  const shells=new Map();
+  for(const p of base.city.properties){
+    budget.spend(1+p.plotIds.length);
+    if(limits.has(p.id)&&!p.buildingIds.length&&!p.buildingCompounds?.length&&
+      classifyRoadProvenance(p,p.plotIds.map(id=>plots.get(id)))==='generated')
+      shells.set(p.id,{property:p,plots:p.plotIds.map(id=>plots.get(id)),cap:limits.get(p.id)});
+  }
+  return shells;
+}
+function sreAccess(city,b,repair,budget){
+  const cap=riBudget(),spend=(n=1)=>{cap(n);if(n>0)budget.spend(n);};
+  return resolveSameFrontageAccessB1R(city,buildingPrimaryRouteViewS10(b),
+    {allowRepair:repair,allowEntranceMove:repair,spend}).route;
+}
+function sreCheckShellDomain(original,base,candidate,retired,added,budget){
+  const shells=sreShells(original,base,retired,budget);
+  if(!added.length||added.some(r=>r.collection!=='buildings'))
+    throw Error('Only additive shell buildings are supported.');
+  const fresh=new Set(added.map(r=>r.id));
+  if(fresh.size!==added.length)throw Error('Duplicate regenerated identity.');
+  const old=new Map(original.city.buildings.map(b=>[b.id,b]));
+  const baseBuildings=new Map(base.city.buildings.map(b=>[b.id,b]));
+  budget.spend(Math.max(1,old.size+baseBuildings.size));
+  const projected=sreClone(candidate,budget),children=new Map(),blocks=new Set();
+  for(const b of candidate.city.buildings){
+    budget.spend();
+    if(!fresh.has(b.id))continue;
+    const shell=shells.get(b.propertyId);
+    if(old.has(b.id)||!shell||b.blockId!==shell.property.blockId||
+      b.frontageRoadId!==shell.property.frontageRoadId||
+      classifyRoadProvenance(b)!=='generated')
+      throw Error('Unauthorized regenerated building or parent.');
+    if(!children.has(b.propertyId))children.set(b.propertyId,[]);
+    const group=children.get(b.propertyId);group.push(b.id);
+    if(group.length>shell.cap)throw Error('Regeneration exceeds retired children.');
+    blocks.add(b.blockId);
+  }
+  if(children.size!==1||[...children.values()].flat().length!==fresh.size)
+    throw Error('Exactly one eligible vacant shell may be regenerated.');
+  projected.city.buildings=projected.city.buildings.filter(b=>!fresh.has(b.id));
+  for(const p of projected.city.properties){
+    budget.spend();
+    if(!children.has(p.id))continue;
+    const shell=shells.get(p.id);
+    if(!riEqual(p.buildingIds,children.get(p.id))||
+      classifyRoadProvenance(p,shell.plots)!=='generated')throw Error('Invalid regenerated parent membership.');
+    p.buildingIds=copyJson(shell.property.buildingIds);
+    p.roadProvenance=copyJson(shell.property.roadProvenance);
+  }
+  // Allocation is validated separately by the Schema 11 delta replay.
+  projected.identityAllocation=copyJson(base.identityAllocation);
+  if(!riEqual(projected,base))throw Error('Regeneration changed existing survivor records.');
+  sreDrain(spatialConstraint('storedProject').iterate(candidate),budget);
+  const context={roadIds:[],junctionIds:[],changedBlockIds:[...blocks],acceptedValid:true};
+  const {emit,items}=riReporter(),cap=riBudget();
+  const spend=(n=1)=>{cap(n);if(n>0)budget.spend(n);};
+  sreDrain(spatialConstraint('landDependencies').iterate(candidate.city,candidate.city,context,emit,spend,base.city),budget);
+  spatialConstraint('infrastructure').check(base.city,candidate.city,context,emit,spend);
+  const issue=items().find(r=>r.severity!=='info'&&!(r.kind==='plot'&&r.code==='property-containment'));
+  if(issue)throw Error('Regeneration dependency refused: '+issue.message);
+  for(const b of candidate.city.buildings){
+    budget.spend();if(!blocks.has(b.blockId))continue;
+    const prior=baseBuildings.get(b.id);
+    if((!prior||sreAccess(base.city,prior,false,budget))&&!sreAccess(candidate.city,b,false,budget))
+      throw Error('Regeneration obstructed a new or previously valid access route.');
+  }
+}
+async function verifySpatialShellRegeneration(original,input,seedDelta,delta,authorization,budget){
+  const {op,retirement}=sreRegenerationOperation(input);
+  if(!authorization)throw Error('Missing host reservation authorization.');
+  const base=await verifySpatialRetirementWitness(original,retirement,seedDelta,budget);
+  const candidate=await reconstructSpatialDelta(original,op,1,delta,budget,authorization);
+  if(!riEqual(seedDelta.retired,delta.retired))throw Error('Regeneration changed reviewed retirements.');
+  sreCheckShellDomain(original,base,candidate,delta.retired,delta.added.map(item=>item.ref),budget);
+  return candidate;
+}
+async function searchSpatialShellRegeneration(original,input,seedDelta,context,budget){
+  const {op,retirement}=sreRegenerationOperation(input),attempts=[];
+  if(context?.projectId!==op.projectId||context?.revision!==op.revision)
+    throw Error('Stale regeneration reservation context.');
+  const refusal=exhausted=>riFreeze({status:'refused',operation:op,delta:null,provisionalAuthorization:null,
+    attempts,exhausted,stats:budget.snapshot()});
+  try{
+    const snapshot=sreClone(original,budget);
+    const base=await verifySpatialRetirementWitness(snapshot,retirement,seedDelta,budget);
+    const shells=sreShells(snapshot,base,seedDelta.retired,budget);
+    for(const [id,shell] of [...shells].sort(([a],[b])=>riCompare(a,b))){
+      for(let attempt=0;attempt<4&&attempts.length<16;attempt++){
+        budget.spend();
+        const row={parentId:id,attempt,status:'refused'};attempts.push(row);
+        try{
+          const p=sreClone(shell.property,budget),plots=sreClone(shell.plots,budget),raw=[];
+          populateProperty(p,plots,createRng(String(snapshot.seed??op.projectId)+':sre-shell:'+id+':'+attempt),raw);
+          budget.spend(Math.max(1,raw.length));
+          if(!raw.length||raw.length>shell.cap)continue;
+          const requests=normalizeIdentityRequests(raw.map((_,i)=>({type:'building',key:'sre-shell/'+id+'/'+attempt+'/'+i})));
+          budget.spend(Math.max(1,snapshot.city.buildings.length+snapshot.city.properties.length+snapshot.city.plots.length+requests.length*8));
+          const receipt=issueIdentityReservation(snapshot.identityAllocation,snapshot.city,context,requests);
+          const authorization={context:copyJson(context),requests,receipt};
+          const candidate=sreClone(base,budget),parent=candidate.city.properties.find(r=>r.id===id);
+          const block=candidate.city.blocks.find(b=>b.id===parent.blockId);
+          const added=raw.map((r,i)=>{
+            const fresh=receipt.allocations.find(a=>a.key==='sre-shell/'+id+'/'+attempt+'/'+i).id;
+            const transient={...r,id:fresh,propertyId:id,districtId:block.districtId??null};
+            stampRoadGenerated(transient);return adoptNewBuildingS10(transient);
+          });
+          parent.buildingIds=added.map(b=>b.id);stampRoadGenerated(parent,shell.plots);
+          candidate.city.buildings.push(...added);candidate.identityAllocation=copyJson(receipt.nextState);
+          for(const b of added){
+            const route=sreAccess(candidate.city,b,true,budget);
+            if(!route)throw Error('New access refused.');
+            Object.assign(b,{entrance:route.entrance,accessPath:route.accessPath});stampRoadGenerated(b);
+          }
+          const delta=await createSpatialDelta(snapshot,candidate,op,1,budget,authorization);
+          await verifySpatialShellRegeneration(snapshot,op,seedDelta,delta,authorization,budget);
+          row.status='verified-witness';
+          return riFreeze({status:'verified-witness',operation:op,delta,provisionalAuthorization:authorization,
+            attempts,exhausted:null,stats:budget.snapshot()});
+        }catch(error){
+          if(error instanceof LareBudgetExceeded)throw error;
+          row.reason=String(error.message??error);
+        }
+      }
+      if(attempts.length>=16)break;
+    }
+    return refusal(null);
+  }catch(error){
+    if(error instanceof LareBudgetExceeded)return refusal(error.resource);
+    throw error;
+  }
+}
+
+
+// One complete generated land group, bounded by the actual original
+// retirements in its block. Do not combine shell and group additions in
+// this checkpoint; the coordinator will own that scheduling later.
+const sreGroupCollections=['properties','plots','buildings'];
+function sreGroupVacancies(original,retired,budget){
+  const byBlock=new Map();
+  for(const collection of sreGroupCollections){
+    const ids=new Set(retired.filter(r=>r.collection===collection).map(r=>r.id));
+    for(const row of original.city[collection]){
+      budget.spend();if(!ids.has(row.id))continue;
+      if(!byBlock.has(row.blockId))byBlock.set(row.blockId,{properties:0,plots:0,buildings:0});
+      byBlock.get(row.blockId)[collection]++;
+    }
+  }
+  return byBlock;
+}
+function sreRecalculateBlockOpenArea(city,blockId,budget){
+  const block=city.blocks.find(b=>b.id===blockId);
+  let occupied=0;
+  for(const p of city.properties){budget.spend();if(p.blockId===blockId)occupied+=p.area;}
+  for(const o of city.openSpaces){budget.spend();if(o.blockId===blockId)o.area=Math.max(0,block.area-occupied);}
+}
+function sreCheckGroupDomain(original,base,candidate,retired,added,budget){
+  const limits=sreGroupVacancies(original,retired,budget);
+  const refs=Object.fromEntries(sreGroupCollections.map(k=>[k,new Set()]));
+  for(const r of added){
+    budget.spend();
+    if(!Object.hasOwn(refs,r.collection)||refs[r.collection].has(r.id))throw Error('Invalid group addition.');
+    refs[r.collection].add(r.id);
+  }
+  if(refs.properties.size!==1||!refs.plots.size||!refs.buildings.size)
+    throw Error('Regeneration requires one complete property group.');
+  const rows={};
+  for(const collection of sreGroupCollections){
+    const originalIds=new Set(original.city[collection].map(r=>r.id));budget.spend(Math.max(1,originalIds.size));
+    rows[collection]=candidate.city[collection].filter(row=>{budget.spend();return refs[collection].has(row.id);});
+    if(rows[collection].length!==refs[collection].size||rows[collection].some(r=>originalIds.has(r.id)))
+      throw Error('Missing or reused regenerated group identity.');
+  }
+  const [p]=rows.properties,block=candidate.city.blocks.find(b=>b.id===p.blockId),cap=limits.get(p.blockId);
+  if(!block||!cap||sreGroupCollections.some(k=>rows[k].length>cap[k])||
+    p.buildingCompounds?.length||!riEqual(p.plotIds,rows.plots.map(r=>r.id))||
+    !riEqual(p.buildingIds,rows.buildings.map(r=>r.id))||classifyRoadProvenance(p,rows.plots)!=='generated')
+    throw Error('Unauthorized regenerated property group or count.');
+  for(const collection of sreGroupCollections){
+    for(const row of rows[collection]){
+      budget.spend();
+      if(row.blockId!==p.blockId||row.frontageRoadId!==p.frontageRoadId||
+        (row.districtId??null)!==(block.districtId??null)||
+        (collection!=='properties'&&row.propertyId!==p.id)||
+        (collection==='buildings'&&(!row.plotIds.length||row.plotIds.some(id=>!refs.plots.has(id))||classifyRoadProvenance(row)!=='generated')))
+        throw Error('Invalid regenerated group ownership.');
+    }
+  }
+  const projected=sreClone(candidate,budget);
+  for(const collection of sreGroupCollections)
+    projected.city[collection]=projected.city[collection].filter(row=>{budget.spend();return !refs[collection].has(row.id);});
+  const derived=sreClone(candidate.city,budget);sreRecalculateBlockOpenArea(derived,p.blockId,budget);
+  if(!riEqual(derived.openSpaces,candidate.city.openSpaces))throw Error('Incorrect regenerated open-space area.');
+  const priorSpaces=new Map(base.city.openSpaces.map(r=>[r.id,r]));
+  for(const o of projected.city.openSpaces){
+    budget.spend();if(o.blockId===p.blockId)o.area=priorSpaces.get(o.id)?.area;
+  }
+  projected.identityAllocation=copyJson(base.identityAllocation);
+  if(!riEqual(projected,base))throw Error('Regeneration changed existing survivor records.');
+  sreDrain(spatialConstraint('storedProject').iterate(candidate),budget);
+  const context={roadIds:[],junctionIds:[],changedBlockIds:[p.blockId],acceptedValid:true};
+  const {emit,items}=riReporter(),local=riBudget(),spend=(n=1)=>{local(n);if(n>0)budget.spend(n);};
+  sreDrain(spatialConstraint('landDependencies').iterate(candidate.city,candidate.city,context,emit,spend,base.city),budget);
+  spatialConstraint('infrastructure').check(base.city,candidate.city,context,emit,spend);
+  const issue=items().find(r=>r.severity!=='info'&&
+    !(r.kind==='plot'&&r.code==='property-containment'&&!refs.plots.has(r.id)));
+  if(issue)throw Error('Regenerated group dependency refused: '+issue.message);
+  const priorBuildings=new Map(base.city.buildings.map(b=>[b.id,b]));
+  budget.spend(Math.max(1,priorBuildings.size));
+  for(const b of candidate.city.buildings){
+    budget.spend();if(b.blockId!==p.blockId)continue;
+    const prior=priorBuildings.get(b.id);
+    if((!prior||sreAccess(base.city,prior,false,budget))&&!sreAccess(candidate.city,b,false,budget))
+      throw Error('Regeneration obstructed a new or previously valid access route.');
+  }
+}
+async function verifySpatialGroupRegeneration(original,input,seedDelta,delta,authorization,budget){
+  const {op,retirement}=sreRegenerationOperation(input);
+  if(!authorization)throw Error('Missing host reservation authorization.');
+  const base=await verifySpatialRetirementWitness(original,retirement,seedDelta,budget);
+  const candidate=await reconstructSpatialDelta(original,op,1,delta,budget,authorization);
+  if(!riEqual(seedDelta.retired,delta.retired))throw Error('Regeneration changed reviewed retirements.');
+  sreCheckGroupDomain(original,base,candidate,delta.retired,delta.added.map(item=>item.ref),budget);
+  return candidate;
+}
+async function searchSpatialGroupRegeneration(original,input,seedDelta,context,budget){
+  const {op,retirement}=sreRegenerationOperation(input),attempts=[];
+  if(context?.projectId!==op.projectId||context?.revision!==op.revision)
+    throw Error('Stale regeneration reservation context.');
+  const refusal=exhausted=>riFreeze({status:'refused',operation:op,delta:null,provisionalAuthorization:null,
+    attempts,exhausted,stats:budget.snapshot()});
+  try{
+    const snapshot=sreClone(original,budget),base=await verifySpatialRetirementWitness(snapshot,retirement,seedDelta,budget);
+    const limits=sreGroupVacancies(snapshot,seedDelta.retired,budget);
+    for(const [blockId,cap] of [...limits].sort(([a],[b])=>riCompare(a,b))){
+      if(!cap.properties||!cap.plots||!cap.buildings)continue;
+      const block=base.city.blocks.find(b=>b.id===blockId);
+      for(let attempt=0;attempt<4&&attempts.length<24;attempt++){
+        budget.spend(Math.max(1,base.city.nodes.length+base.city.roads.length+block.vertices.length));
+        // Generator work is bounded by the existing one-block generator,
+        // seed count and proposal count, not claimed fully operation-metered.
+        const generated=generateBuildings(String(snapshot.seed??op.projectId)+':sre-group:'+blockId+':'+attempt,
+          {nodes:base.city.nodes,roads:base.city.roads,blocks:[block]},null);
+        budget.spend(Math.max(1,generated.properties.length+generated.plots.length+generated.buildings.length));
+        const proposals=generated.properties.map(p=>({p,plots:generated.plots.filter(r=>r.propertyId===p.id),
+          buildings:generated.buildings.filter(r=>r.propertyId===p.id)}))
+          .filter(r=>r.plots.length&&r.buildings.length&&r.plots.length<=cap.plots&&r.buildings.length<=cap.buildings)
+          .sort((a,b)=>{budget.spend();return a.p.area-b.p.area||riCompare(a.p.id,b.p.id);});
+        for(const raw of proposals.slice(0,6)){
+          if(attempts.length>=24)break;
+          budget.spend();const row={blockId,attempt,proposal:raw.p.id,status:'refused'};attempts.push(row);
+          try{
+            const key='sre-group/'+blockId+'/'+attempt+'/'+raw.p.id;
+            const requests=normalizeIdentityRequests([{type:'property',key:key+'/p'},
+              ...raw.plots.map((_,i)=>({type:'plot',key:key+'/q/'+i})),
+              ...raw.buildings.map((_,i)=>({type:'building',key:key+'/b/'+i}))]);
+            budget.spend(Math.max(1,snapshot.city.buildings.length+snapshot.city.properties.length+snapshot.city.plots.length+requests.length*8));
+            const receipt=issueIdentityReservation(snapshot.identityAllocation,snapshot.city,context,requests);
+            const authorization={context:copyJson(context),requests,receipt};
+            const allocation=new Map(receipt.allocations.map(a=>[a.key,a.id]));
+            const candidate=sreClone(base,budget),p=copyJson(raw.p);
+            p.id=allocation.get(key+'/p');p.districtId=block.districtId??null;
+            const plotMap=new Map(raw.plots.map((r,i)=>[r.id,allocation.get(key+'/q/'+i)]));
+            const plots=raw.plots.map(r=>({...copyJson(r),id:plotMap.get(r.id),propertyId:p.id,districtId:p.districtId}));
+            const buildings=raw.buildings.map((r,i)=>{
+              const transient={...copyJson(r),id:allocation.get(key+'/b/'+i),propertyId:p.id,
+                plotIds:r.plotIds.map(id=>plotMap.get(id)),districtId:p.districtId};
+              stampRoadGenerated(transient);return adoptNewBuildingS10(transient);
+            });
+            p.plotIds=plots.map(q=>q.id);p.buildingIds=buildings.map(b=>b.id);stampRoadGenerated(p,plots);
+            candidate.city.properties.push(p);candidate.city.plots.push(...plots);candidate.city.buildings.push(...buildings);
+            candidate.identityAllocation=copyJson(receipt.nextState);
+            sreRecalculateBlockOpenArea(candidate.city,blockId,budget);
+            sreDrain(spatialConstraint('storedProject').iterate(candidate),budget);
+            for(const b of buildings){
+              const route=sreAccess(candidate.city,b,true,budget);
+              if(!route)throw Error('New access refused.');
+              Object.assign(b,{entrance:route.entrance,accessPath:route.accessPath});stampRoadGenerated(b);
+            }
+            const delta=await createSpatialDelta(snapshot,candidate,op,1,budget,authorization);
+            await verifySpatialGroupRegeneration(snapshot,op,seedDelta,delta,authorization,budget);
+            row.status='verified-witness';
+            return riFreeze({status:'verified-witness',operation:op,delta,provisionalAuthorization:authorization,
+              attempts,exhausted:null,stats:budget.snapshot()});
+          }catch(error){
+            if(error instanceof LareBudgetExceeded)throw error;
+            row.reason=String(error.message??error);
+          }
+        }
+      }
+      if(attempts.length>=24)break;
+    }
+    return refusal(null);
+  }catch(error){
+    if(error instanceof LareBudgetExceeded)return refusal(error.resource);
+    throw error;
+  }
+}
+
+
+// src/core/spatial-recovery-quality.js
+
+
+
+
+
+
+// Explicit detached quality allowance. Existing standard LARE ceilings
+// remain unchanged; quality is not a saved setting or permission.
+const SRE_HIGH_QUALITY_LIMITS=Object.freeze({work:256000000,stateExpansions:131072});
+function createSpatialHighQualityBudget(){
+  return createLareBudget(SRE_HIGH_QUALITY_LIMITS,{ceiling:SRE_HIGH_QUALITY_LIMITS});
+}
+
+// Bounded child trials retain the ordinary per-trial limits and charge the
+// same operation-owned parent. A quality mode never changes eligibility.
+function sreQualityChildBudget(parent){
+  const remaining=parent.snapshot();
+  const cap={work:Math.min(5000000,remaining.remainingWork-20000),
+    stateExpansions:Math.min(16384,remaining.remainingExpansions)};
+  if(cap.work<1||cap.stateExpansions<1)return null;
+  return createLareBudget(cap,{parent,ceiling:LARE_DEMOLITION_LIMITS});
+}
+// Restore eligible retired children of surviving properties, smaller
+// footprints first. Exact remaining-set deduplication spans coordinator
+// passes. No new retirements or additions; independently verified cost only.
+async function restoreSpatialPriorityChildren(project,operation,seed,budget,seen,{captureRestorationAudit=false}={}){
+  let incumbent={delta:seed.basisDelta,ledger:seed.ledger},exhausted=null;
+  const attempts=[],restorationTrail=captureRestorationAudit?[]:null;
+  const finish=()=>({status:'verified-witness',...incumbent,attempts,exhausted,
+    ...(restorationTrail===null?{}:{restorationTrail})});
+  try{
+    const buildings=new Map(project.city.buildings.map(b=>[b.id,b]));
+    budget.spend(Math.max(1,buildings.size));
+    const p=operation.permissions;
+    const scale=p.alternativeFrontage?(p.uniformScaling?1-p.maxLinearReduction:1):null;
+    const children=()=>{
+      const keys=new Set(incumbent.delta.retired.map(spatialRefKey));
+      budget.spend(Math.max(1,keys.size));
+      return incumbent.delta.retired.filter(r=>{
+        budget.spend();
+        return r.collection==='buildings'&&!keys.has(spatialRefKey({collection:'properties',id:buildings.get(r.id).propertyId}));
+      }).sort((a,b)=>{budget.spend();return buildings.get(a.id).area-buildings.get(b.id).area||riCompare(a.id,b.id);});
+    };
+    for(const size of [4,2,1]){
+      const rows=children();
+      for(let i=0;i<rows.length;i+=size){
+        if(attempts.length>=12)return finish();
+        const keys=new Set(rows.slice(i,i+size).map(spatialRefKey));
+        const remaining=incumbent.delta.retired.filter(r=>{budget.spend();return !keys.has(spatialRefKey(r));});
+        if(!remaining.length||remaining.length===incumbent.delta.retired.length)continue;
+        const key=JSON.stringify([remaining.map(spatialRefKey).sort(riCompare),scale]);
+        if(seen.has(key))continue;
+        const trialBudget=sreQualityChildBudget(budget);
+        if(!trialBudget)return finish();
+        seen.add(key);
+        const row={size,restoring:incumbent.delta.retired.length-remaining.length,status:'refused',selected:false};
+        attempts.push(row);
+        try{
+          const result=await searchSpatialRetirementSubsetRoadGroup(project,operation,remaining,trialBudget,{diagnosticScale:scale});
+          row.status=result.status;row.exhausted=result.exhausted??null;
+          if(result.status!=='verified-witness')continue;
+          const expected=new Set(remaining.map(spatialRefKey));
+          if(result.delta.added.length||result.delta.retired.length!==expected.size||
+            result.delta.retired.some(r=>!expected.has(spatialRefKey(r))))throw Error('Unexpected priority child retirement membership.');
+          if(improvesSpatialRetirementCost(measureSpatialRetirementCost(result.ledger,trialBudget),measureSpatialRetirementCost(incumbent.ledger,trialBudget))){
+            incumbent={delta:result.delta,ledger:result.ledger};row.selected=true;
+            recordSpatialRestorationBasis(restorationTrail,result.delta);
+          }
+        }catch(error){
+          if(!(error instanceof LareBudgetExceeded))throw error;
+          row.exhausted=error.resource;
+        }finally{row.work=trialBudget.snapshot().work;}
+      }
+    }
+    return finish();
+  }catch(error){
+    if(!(error instanceof LareBudgetExceeded))throw error;
+    exhausted=error.resource;return finish();
+  }
+}
+
+
+// src/core/spatial-recovery-coordinator.js
+
+
+
+
+
+
+
+
+
+// Detached road coordinator, not a worker, UI, acceptance or allocation
+// publisher. Every strategy uses a child of one caller-owned operation
+// budget. Qualified nondestructive search order and limits are unchanged.
+function sreRoadOperations(input){
+  const operation=createSpatialOperation(input),p=operation.permissions;
+  if(operation.family!=='road'||operation.operation!=='translate-road-group')
+    throw Error('Unsupported unified road operation.');
+  if(p.regeneration&&!p.destruction)throw Error('Regeneration requires destruction permission.');
+  const retirement=createSpatialOperation({...operation,permissions:{...p,regeneration:false}});
+  const preserving=createSpatialOperation({...retirement,permissions:{...retirement.permissions,destruction:false}});
+  const building=createSpatialOperation({...retirement,permissions:{destruction:p.destruction}});
+  return {operation,retirement,preserving,building};
+}
+const sreHasConcessions=op=>op.permissions.alternativeFrontage||op.permissions.uniformScaling;
+const sreEmptyConcessions=()=>({frontageSwitches:[],scaledBuildings:[],footprintLoss:0});
+function sreChild(parent,work,expansions=131072,reserve=0,ceiling=LARE_DEMOLITION_LIMITS){
+  const remaining=parent.snapshot();
+  const cap={work:Math.min(work,remaining.remainingWork-reserve),
+    stateExpansions:Math.min(expansions,remaining.remainingExpansions)};
+  if(cap.work<1||cap.stateExpansions<1)return null;
+  return createLareBudget(cap,{parent,ceiling});
+}
+async function sreBind(project,from,to,delta,budget){
+  if(riEqual(from,to))return delta;
+  const candidate=await reconstructSpatialDelta(project,from,1,delta,budget);
+  const rebound=await createSpatialDelta(project,candidate,to,1,budget);
+  if(rebound.candidateFingerprint!==delta.candidateFingerprint)
+    throw Error('Unified witness changed during intent binding.');
+  return rebound;
+}
+
+// Independent replay dispatch derives all sub-intents from the external
+// operation, never from an untrusted strategy report. No claimed costs,
+// status, ledger, or provisional authorization can grant Apply authority.
+async function verifySpatialUnifiedRoadWitness(project,input,witness,budget,authorization=null){
+  const {operation,retirement,preserving}=sreRoadOperations(input);
+  if(!witness?.delta||!witness.basisDelta)throw Error('Missing unified witness.');
+  if(witness.kind==='shell-regeneration'||witness.kind==='group-regeneration'){
+    const verify=witness.kind==='shell-regeneration'?verifySpatialShellRegeneration:verifySpatialGroupRegeneration;
+    return verify(project,operation,witness.basisDelta,witness.delta,authorization,budget);
+  }
+  if(authorization)throw Error('Unexpected regeneration authorization.');
+  let basis;
+  if(witness.kind==='nondestructive'){
+    const verify=sreHasConcessions(preserving)?verifySpatialConcessionRoadWitness:verifySpatialStrictRoadWitness;
+    basis=await verify(project,preserving,witness.basisDelta,budget);
+  }else if(witness.kind==='retirement'){
+    if(!operation.permissions.destruction)throw Error('Unauthorized retirement witness.');
+    basis=await verifySpatialRetirementWitness(project,retirement,witness.basisDelta,budget);
+  }else throw Error('Unsupported unified witness kind.');
+  const candidate=await reconstructSpatialDelta(project,operation,1,witness.delta,budget);
+  if(!riEqual(candidate,basis))throw Error('Unified witness differs from independently verified basis.');
+  return candidate;
+}
+
+// Phase ceilings are scheduling boundaries within existing limits, not
+// new allowances. Reserve enough work to bind a verified witness to the
+// external operation before spending on optional improvements.
+async function searchSpatialUnifiedRoadGroup(project,input,callerBudget,{context=null,quality='standard',schedule=quality==='high'?'diversified-restoration':'baseline',checkpoint=null,captureRestorationAudit=false}={}){
+  const {operation,retirement,preserving,building}=sreRoadOperations(input);
+  const p=operation.permissions,attempts=[];
+  if(typeof captureRestorationAudit!=='boolean')throw Error('Invalid restoration capture option.');
+  const restorationTrail=captureRestorationAudit?[]:null;
+  const auditFields=()=>restorationTrail===null?{}:{restorationTrail:restorationTrail.slice()};
+  if(checkpoint!==null&&typeof checkpoint!=='function')throw Error('Invalid recovery checkpoint observer.');
+  if(!['standard','high'].includes(quality))throw Error('Unsupported detached recovery quality.');
+  const high=quality==='high';
+  if(high){
+    if(!p.destruction||p.regeneration||schedule!=='diversified-restoration')
+      throw Error('High quality requires explicit destruction permission, diversified scheduling and no regeneration.');
+    const snapshot=callerBudget.snapshot();
+    if(snapshot.work!==0||snapshot.expansions!==0||snapshot.remainingWork!==SRE_HIGH_QUALITY_LIMITS.work||
+      snapshot.remainingExpansions!==SRE_HIGH_QUALITY_LIMITS.stateExpansions)throw Error('High quality requires a fresh matching operation budget.');
+  }
+  const extra=high?SRE_HIGH_QUALITY_LIMITS.work-LARE_DEMOLITION_LIMITS.work:0;
+  const restoreExtra=Math.floor(extra*2/3),optimizeExtra=extra-restoreExtra;
+  if(!['baseline','grouped-first','diversified-restoration','shell-first-restoration','area-deficit-seed','area-deficit-direct'].includes(schedule))throw Error('Unsupported detached scheduling policy.');
+  if(p.regeneration&&(context?.projectId!==operation.projectId||context?.revision!==operation.revision))
+    throw Error('Missing or stale regeneration reservation context.');
+  const limits=high?SRE_HIGH_QUALITY_LIMITS:p.destruction?LARE_DEMOLITION_LIMITS:LARE_PRESERVATION_LIMITS;
+  const ceiling=high?SRE_HIGH_QUALITY_LIMITS:LARE_DEMOLITION_LIMITS;
+  const budget=sreChild(callerBudget,limits.work,limits.stateExpansions,0,ceiling);
+  let incumbent=null,exhausted=null,stopped=false;
+  // A checkpoint is a phase boundary, not a time-dependent search policy.
+  // An awaited observer can pause before the next phase without creating a
+  // new operation budget. A stop retains only the fully bound incumbent.
+  const stopSignal=Object.freeze({});
+  const observe=async phase=>{
+    const state=Object.freeze({phase,stats:callerBudget.snapshot(),
+      hasIncumbent:Boolean(incumbent),incumbentKind:incumbent?.kind??null});
+    const capture=()=>riFreeze({status:incumbent?'verified-witness':'refused',operation,
+      kind:incumbent?.kind??null,delta:incumbent?.delta??null,basisDelta:incumbent?.basisDelta??null,
+      ledger:incumbent?.ledger??null,provisionalAuthorization:incumbent?.provisionalAuthorization??null,
+      attempts:JSON.parse(JSON.stringify(attempts)),exhausted,stats:callerBudget.snapshot(),...auditFields()});
+    const decision=await checkpoint(state,capture);
+    if(decision==='stop'){stopped=true;throw stopSignal;}
+    if(decision!=='continue'&&decision!==undefined)throw Error('Invalid recovery checkpoint decision.');
+  };
+  const finish=()=>riFreeze({status:incumbent?'verified-witness':'refused',operation,
+    kind:incumbent?.kind??null,delta:incumbent?.delta??null,basisDelta:incumbent?.basisDelta??null,
+    ledger:incumbent?.ledger??null,provisionalAuthorization:incumbent?.provisionalAuthorization??null,
+    attempts,exhausted,stats:callerBudget.snapshot(),...auditFields(),...(stopped?{stopped:true}:{})});
+  if(!budget){exhausted='work';return finish();}
+  const phase=async(name,cap,run,{expansions=131072,reserve=0}={})=>{
+    if(checkpoint)await observe(name);
+    const child=sreChild(budget,cap,expansions,reserve,ceiling);
+    if(!child){attempts.push({phase:name,status:'skipped-budget',stats:budget.snapshot()});return null;}
+    const row={phase:name,status:'refused',stats:budget.snapshot()};attempts.push(row);
+    try{
+      const result=await run(child);
+      row.status=result.status;row.exhausted=result.exhausted??null;row.work=child.snapshot().work;
+      if(schedule==='area-deficit-direct'&&name==='grouped-retirement')row.seedTrials=result.attempts??[];
+      if(high&&name.startsWith('iterative-child-'))row.childTrials=result.attempts??[];
+      if(result.exhausted)exhausted=result.exhausted;
+      return result.status==='verified-witness'?result:null;
+    }catch(error){
+      if(!(error instanceof LareBudgetExceeded))throw error;
+      row.exhausted=error.resource;row.work=child.snapshot().work;exhausted=error.resource;return null;
+    }
+  };
+  const setRetirement=async(result)=>{
+    const delta=await sreBind(project,retirement,operation,result.delta,budget);
+    incumbent={kind:'retirement',delta,basisDelta:result.delta,ledger:result.ledger};
+    // Commit nested evidence only after this phase wins and rebinding succeeds.
+    // Discarded alternatives must never inflate the selected lineage.
+    if(restorationTrail!==null){
+      for(const basis of result.restorationTrail??[])recordSpatialRestorationBasis(restorationTrail,basis);
+      recordSpatialRestorationBasis(restorationTrail,result.delta);
+    }
+  };
+  try{
+    const ordinary=await phase('nondestructive',8000000,
+      b=>searchSpatialNondestructiveRoadGroup(project,preserving,b,{reusePackingInventory:true}),{expansions:32768});
+    if(ordinary){
+      const delta=await sreBind(project,preserving,operation,ordinary.delta,budget);
+      incumbent={kind:'nondestructive',delta,basisDelta:ordinary.delta,
+        ledger:{retired:[],demolishedFootprint:0,concessions:ordinary.ledger??sreEmptyConcessions()}};
+      return finish(); // never search destructive or regenerative alternatives
+    }
+    if(!p.destruction)return finish();
+    const bindReserve=1500000;
+    // Diagnostic challenger: establish the broad eligible recovery first
+    // and redirect unused small-subset allowances to restoration. Keep
+    // the existing baseline schedule unchanged by default.
+    if(schedule!=='baseline'){
+      const grouped=await phase('grouped-retirement',18000000,
+        b=>searchSpatialGroupedRetirementRoadGroup(project,retirement,b,
+          {seedPolicy:schedule==='area-deficit-direct'?'area-deficit-direct':schedule==='area-deficit-seed'?'area-deficit':'baseline'}),{reserve:bindReserve});
+      if(grouped)await setRetirement(grouped);
+    }
+    const legacy=incumbent?null:await phase('building-retirement',4000000,
+      b=>searchSpatialBuildingRetirementRoadGroup(project,building,b),{expansions:16384,reserve:bindReserve});
+    if(legacy){
+      const delta=await sreBind(project,building,retirement,legacy.delta,budget);
+      await verifySpatialRetirementWitness(project,retirement,delta,budget);
+      await setRetirement({delta,ledger:{...legacy.ledger,concessions:sreEmptyConcessions()}});
+    }
+    if(!incumbent){
+      const single=await phase('single-property-retirement',2000000,
+        b=>searchSpatialPropertyRetirementRoadGroup(project,retirement,b),{expansions:8192,reserve:bindReserve});
+      if(single)await setRetirement(single);
+    }
+    if(!incumbent&&schedule==='baseline'){
+      const grouped=await phase('grouped-retirement',18000000,
+        b=>searchSpatialGroupedRetirementRoadGroup(project,retirement,b),{reserve:bindReserve});
+      if(grouped)await setRetirement(grouped);
+    }
+    if(!incumbent)return finish();
+    // Preserve a fully bound incumbent before every optional phase. If
+    // optimization runs out of work or rebinding fails on its budget,
+    // the already validated witness remains available.
+    const regenerationReserve=p.regeneration?4000000:0;
+    const restored=await phase('restoration',(schedule==='baseline'?6000000:12000000)+restoreExtra,
+      b=>restoreSpatialRoadRetirements(project,retirement,incumbent.basisDelta,b,
+        {proposalPolicy:schedule==='shell-first-restoration'?'shell-first':['diversified-restoration','area-deficit-seed','area-deficit-direct'].includes(schedule)?'diversified':'baseline',captureRestorationAudit}),
+      {reserve:bindReserve+regenerationReserve});
+    if(restored&&restored.delta.candidateFingerprint!==incumbent.basisDelta.candidateFingerprint)
+      await setRetirement(restored);
+    const optimized=await phase('optimization',6000000+optimizeExtra,
+      b=>optimizeSpatialRoadRetirements(project,retirement,incumbent.basisDelta,b,{captureRestorationAudit}),
+      {reserve:bindReserve+regenerationReserve});
+    if(optimized&&optimized.delta.candidateFingerprint!==incumbent.basisDelta.candidateFingerprint)
+      await setRetirement(optimized);
+    // High-quality improvement passes start from the verified incumbent.
+    // The standard path remains the existing one-pass coordinator.
+    if(high){
+      const improve=async(result)=>{
+        if(!result||result.delta.candidateFingerprint===incumbent.basisDelta.candidateFingerprint)return false;
+        const oldCost=measureSpatialRetirementCost(incumbent.ledger,budget);
+        const newCost=measureSpatialRetirementCost(result.ledger,budget);
+        if(!improvesSpatialRetirementCost(newCost,oldCost))return false;
+        await setRetirement(result);return true;
+      };
+      const childSeen=new Set();
+      for(let pass=1;pass<=3;pass++){
+        let changed=false;
+        // Alternate small shells and diversified batches, then prioritize
+        // restoration of retired children on surviving properties.
+        const policy=pass%2?'shell-first':'diversified';
+        const restored=await phase('iterative-restoration-'+pass,45000000,
+          b=>restoreSpatialRoadRetirements(project,retirement,incumbent.basisDelta,b,{proposalPolicy:policy,captureRestorationAudit}),{reserve:bindReserve});
+        if(await improve(restored))changed=true;
+        const optimized=await phase('iterative-child-'+pass,32000000,
+          b=>restoreSpatialPriorityChildren(project,retirement,incumbent,b,childSeen,{captureRestorationAudit}),{reserve:bindReserve});
+        if(await improve(optimized))changed=true;
+        if(!changed&&pass>=2)break; // explore both orderings once, then stop on plateau
+        if(budget.snapshot().remainingWork<=bindReserve)break;
+      }
+    }
+    // Combine fast identity-first recovery with least-disruptive same-set
+    // solver selection. Spend only remaining shared operation allowance.
+    // Every trial independently verifies the original-to-final retirement
+    // witness; exact retirement membership and strict cost improvement
+    // are required before replacing the fully bound incumbent.
+    if(high&&p.alternativeFrontage&&p.uniformScaling){
+      for(const scale of [1,.95,.9,.85,.8]){
+        if(scale<1-p.maxLinearReduction-1e-9)continue;
+        const oldCost=measureSpatialRetirementCost(incumbent.ledger,budget);
+        if(oldCost.scaleLoss<=1e-6)break;
+        const refs=incumbent.basisDelta.retired;
+        const result=await phase('final-refinement-'+scale,5000000,
+          b=>searchSpatialRetirementSubsetRoadGroup(project,retirement,refs,b,{diagnosticScale:scale}),
+          {expansions:16384,reserve:bindReserve});
+        if(!result)continue;
+        const expected=new Set(refs.map(spatialRefKey));
+        if(result.delta.added.length||result.delta.retired.length!==expected.size||
+          result.delta.retired.some(r=>!expected.has(spatialRefKey(r))))throw Error('Unexpected final refinement retirement membership.');
+        const newCost=measureSpatialRetirementCost(result.ledger,budget);
+        if(improvesSpatialRetirementCost(newCost,oldCost))await setRetirement(result);
+      }
+    }
+    if(p.regeneration){
+      for(const [kind,search] of [['shell-regeneration',searchSpatialShellRegeneration],['group-regeneration',searchSpatialGroupRegeneration]]){
+        const result=await phase(kind,kind==='shell-regeneration'?2000000:6000000,
+          b=>search(project,operation,incumbent.basisDelta,context,b));
+        if(result){
+          incumbent={kind,delta:result.delta,basisDelta:incumbent.basisDelta,
+            ledger:incumbent.ledger,provisionalAuthorization:result.provisionalAuthorization};
+          break;
+        }
+      }
+    }
+    return finish();
+  }catch(error){
+    if(error===stopSignal)return finish();
+    if(error instanceof LareBudgetExceeded){exhausted=error.resource;return finish();}
+    throw error;
+  }
+}
+
+
+// src/core/ares-diagnostic-replay.js
+
+
+
+
+
+
+
+
+
+
+// Separate diagnostic envelope, NOT a portable/workspace schema change.
+// Detached diagnostic preflight and explicit Standard refusal replay only;
+// no review, Apply or network.
+const ARES_REPLAY_VERSION=1;
+const ARES_REPLAY_FORMAT='mappo-ares-diagnostic';
+const ARES_REPLAY_KIND='road-group-preflight';
+function aresReplayRecord(value,keys,label){
+  if(!value||typeof value!=='object'||Array.isArray(value)||
+     ![Object.prototype,null].includes(Object.getPrototypeOf(value))||
+     Object.keys(value).length!==keys.length||!keys.every(k=>Object.hasOwn(value,k)))
+    throw Error('Invalid ARES '+label+'.');
+}
+function aresReplaySource(value){
+  if(typeof value!=='string'||!/^[a-f0-9]{40}$/.test(value))throw Error('Exact ARES source revision required.');
+  return value;
+}
+// JSON.stringify alone loses IEEE -0. Preserve numeric values and enumerable
+// persisted fields, exclude derived nonenumerable views, reject non-JSON data.
+// Existing project depth/size limits also bound this diagnostic envelope.
+function aresReplayJson(value,budget=null){
+  const chunks=[];let count=0,length=0;
+  function append(s){
+    length+=s.length;
+    if(length>MAX_PROJECT_BYTES)throw Error('ARES diagnostic exceeds file limit.');
+    chunks.push(s);
+  }
+  function visit(v,depth){
+    if(budget)budget.spend();
+    if(++count>1200000||depth>64)throw Error('ARES diagnostic exceeds data limits.');
+    if(v===null||typeof v==='string'||typeof v==='boolean'){append(JSON.stringify(v));return;}
+    if(typeof v==='number'){
+      if(!Number.isFinite(v))throw Error('Invalid ARES numeric data.');
+      append(Object.is(v,-0)?'-0':JSON.stringify(v));return;
+    }
+    if(!v||typeof v!=='object')throw Error('Invalid ARES JSON data.');
+    if(Array.isArray(v)){
+      if(Object.keys(v).length!==v.length)throw Error('Invalid ARES JSON array.');
+      append('[');
+      for(let i=0;i<v.length;i++){
+        if(!Object.hasOwn(v,i))throw Error('Invalid ARES JSON array.');
+        if(i)append(',');visit(v[i],depth+1);
+      }
+      append(']');return;
+    }
+    if(![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw Error('Invalid ARES JSON record.');
+    append('{');let first=true;
+    for(const key of Object.keys(v)){
+      if(key==='__proto__')throw Error('Unsafe ARES JSON key.');
+      if(!first)append(',');first=false;
+      append(JSON.stringify(key));append(':');visit(v[key],depth+1);
+    }
+    append('}');
+  }
+  visit(value,0);
+  const text=chunks.join('');
+  if(utf8Size(text)>MAX_PROJECT_BYTES)throw Error('ARES diagnostic exceeds file limit.');
+  return text;
+}
+function aresReplayContext(input){
+  const context=createAresDiagnosticContext(input);
+  if(context.sourceVersion!==APP_VERSION)throw Error('Unsupported ARES replay application version.');
+  return context;
+}
+function aresReplayProject(raw,context){
+  validateJsonTree(raw);
+  if(raw?.schemaVersion!==11||(raw.id??raw.city?.id)!==context.operation.projectId)
+    throw Error('ARES replay project identity or schema mismatch.');
+  // Hydration operates only on the separately parsed copy.
+  const project=hydrateProjectS10(raw);
+  validateStoredProject(project);
+  return project;
+}
+function aresObservePreflight(project,context){
+  const operation=context.operation;
+  const draft=prepareRoadGroupIntentB1(project,operation.editedRefs.map(r=>r.id),operation.geometry.offset);
+  const groupRefusal=draft.group?.eligible===false;
+  const diagnostics=(draft.issues??[]).map(issue=>groupRefusal?
+    adaptAresGroupIssue(context,issue):adaptAresIntentIssue(context,issue)).filter(Boolean);
+  // No draft city, candidate, or reservation is returned.
+  return riFreeze({status:draft.status,draftable:draft.draftable===true,
+    topologyResolved:draft.topologyResolved===true,facesResolved:draft.facesResolved===true,
+    proposedNodes:(draft.proposedNodes??[]).map(n=>({id:n.id,x:n.x,y:n.y})),diagnostics});
+}
+// Explicit consent is required at this entry point. No automatic transmission.
+// The caller must identify the actual source revision and accepted session;
+// this detached module cannot authenticate either or prove host freshness.
+function exportAresPreflightDiagnostic(project,contextInput,{confirmed=false,sourceRevision}={}){
+  if(confirmed!==true)throw Error('Explicit ARES diagnostic export confirmation required.');
+  const context=aresReplayContext(contextInput),revision=aresReplaySource(sourceRevision);
+  const snapshotJson=aresReplayJson(project);
+  const raw=JSON.parse(snapshotJson);
+  const observed=aresObservePreflight(aresReplayProject(raw,context),context);
+  return aresReplayJson({format:ARES_REPLAY_FORMAT,version:ARES_REPLAY_VERSION,kind:ARES_REPLAY_KIND,
+    sourceRevision:revision,context,project:raw,observed});
+}
+// Historical replay is never live authorization. An optional current context
+// can reject stale active-session evidence. Caller supplies verified source.
+function replayAresPreflightDiagnostic(text,{expectedSourceRevision,expectedContext}={}){
+  const revision=aresReplaySource(expectedSourceRevision);
+  if(typeof text!=='string'||text.length>MAX_PROJECT_BYTES||utf8Size(text)>MAX_PROJECT_BYTES)
+    throw Error('Invalid or oversized ARES diagnostic text.');
+  let envelope;
+  try{envelope=JSON.parse(text);}catch{throw Error('Invalid ARES diagnostic JSON.');}
+  validateJsonTree(envelope);
+  aresReplayRecord(envelope,['format','version','kind','sourceRevision','context','project','observed'],'diagnostic envelope');
+  if(envelope.format!==ARES_REPLAY_FORMAT||envelope.version!==ARES_REPLAY_VERSION||envelope.kind!==ARES_REPLAY_KIND)
+    throw Error('Unsupported ARES diagnostic format or replay kind.');
+  if(envelope.sourceRevision!==revision)throw Error('ARES diagnostic source revision mismatch.');
+  const context=aresReplayContext(envelope.context);
+  if(expectedContext!==undefined&&!matchesAresDiagnosticContext({version:1,context},expectedContext))
+    throw Error('Stale ARES diagnostic context.');
+  const observed=aresObservePreflight(aresReplayProject(envelope.project,context),context);
+  const matched=aresReplayJson(envelope.observed)===aresReplayJson(observed);
+  return riFreeze({version:ARES_REPLAY_VERSION,kind:ARES_REPLAY_KIND,sourceRevision:revision,
+    context,status:matched?'reproduced':'mismatch',observed});
+}
+
+const ARES_STANDARD_REFUSAL_KIND='standard-road-recovery-refusal';
+// This records one existing completed Standard/baseline operation. The
+// caller must supply the original limits and the actual completed result.
+// No new policy/quality, controlled-session, or regeneration replay here.
+function aresStandardReplayBudget(context,limits){
+  if(context.operation.permissions.regeneration)
+    throw Error('Regeneration recovery replay is unsupported.');
+  aresReplayRecord(limits,['work','stateExpansions'],'replay limits');
+  const budget=context.operation.permissions.destruction?
+    createSpatialDestructionBudget(limits):createSpatialPreservationBudget(limits);
+  return budget;
+}
+function aresRefusalObservation(context,result,limits){
+  if(result?.status!=='refused'||result.stopped||result.delta!==null||
+     result.basisDelta!==null||result.kind!==null||result.ledger!==null||
+     result.provisionalAuthorization!==null||!Array.isArray(result.attempts))
+    throw Error('Expected completed Standard recovery refusal.');
+  const diagnostic=adaptAresRecoveryRefusal(context,result);
+  const work=diagnostic.work;
+  if(work.work+work.remainingWork!==limits.work||
+     work.expansions+work.remainingExpansions!==limits.stateExpansions)
+    throw Error('ARES refusal budget does not match original limits.');
+  // Record phase observations, not candidates or a claim of authentication.
+  const attempts=result.attempts.map(row=>{
+    if(!row||typeof row.phase!=='string'||!row.phase||
+       !['refused','verified-witness','skipped-budget'].includes(row.status)||
+       !row.stats||Object.hasOwn(row,'seedTrials')||Object.hasOwn(row,'childTrials'))
+      throw Error('Unsupported Standard recovery attempt.');
+    const observed={phase:row.phase,status:row.status,stats:row.stats};
+    if(Object.hasOwn(row,'exhausted'))observed.exhausted=row.exhausted;
+    if(Object.hasOwn(row,'work'))observed.work=row.work;
+    return observed;
+  });
+  return {status:'refused',diagnostic,attempts};
+}
+function exportAresStandardRefusalDiagnostic(project,contextInput,result,
+    {confirmed=false,sourceRevision,limits,quality,schedule,controlled}={}){
+  if(confirmed!==true)throw Error('Explicit ARES diagnostic export confirmation required.');
+  if(quality!=='standard'||schedule!=='baseline'||controlled!==false)
+    throw Error('Only completed uncontrolled Standard baseline recovery replay is supported.');
+  const context=aresReplayContext(contextInput),revision=aresReplaySource(sourceRevision);
+  aresStandardReplayBudget(context,limits); // validate existing ceiling, do not run
+  const raw=JSON.parse(aresReplayJson(project));
+  // Validate another parsed copy; export the original persisted snapshot.
+  aresReplayProject(JSON.parse(aresReplayJson(raw)),context);
+  const observed=aresRefusalObservation(context,result,limits);
+  return aresReplayJson({format:ARES_REPLAY_FORMAT,version:ARES_REPLAY_VERSION,
+    kind:ARES_STANDARD_REFUSAL_KIND,sourceRevision:revision,context,project:raw,
+    limits:{work:limits.work,stateExpansions:limits.stateExpansions},observed});
+}
+async function replayAresStandardRefusalDiagnostic(text,
+    {expectedSourceRevision,expectedContext}={}){
+  const revision=aresReplaySource(expectedSourceRevision);
+  if(typeof text!=='string'||text.length>MAX_PROJECT_BYTES||utf8Size(text)>MAX_PROJECT_BYTES)
+    throw Error('Invalid or oversized ARES diagnostic text.');
+  let envelope;
+  try{envelope=JSON.parse(text);}catch{throw Error('Invalid ARES diagnostic JSON.');}
+  validateJsonTree(envelope);
+  aresReplayRecord(envelope,['format','version','kind','sourceRevision','context','project','limits','observed'],'recovery diagnostic envelope');
+  if(envelope.format!==ARES_REPLAY_FORMAT||envelope.version!==ARES_REPLAY_VERSION||
+     envelope.kind!==ARES_STANDARD_REFUSAL_KIND)
+    throw Error('Unsupported ARES recovery diagnostic format.');
+  if(envelope.sourceRevision!==revision)throw Error('ARES diagnostic source revision mismatch.');
+  const context=aresReplayContext(envelope.context);
+  if(expectedContext!==undefined&&!matchesAresDiagnosticContext({version:1,context},expectedContext))
+    throw Error('Stale ARES diagnostic context.');
+  const budget=aresStandardReplayBudget(context,envelope.limits);
+  const project=aresReplayProject(envelope.project,context);
+  const result=await searchSpatialUnifiedRoadGroup(project,context.operation,budget,
+    {quality:'standard',schedule:'baseline'});
+  // A changed search result is a mismatch, never an offered witness.
+  const observed=result.status==='refused'?
+    aresRefusalObservation(context,result,envelope.limits):{status:'different-search-result'};
+  const matched=result.status==='refused'&&aresReplayJson(envelope.observed)===aresReplayJson(observed);
+  return riFreeze({version:ARES_REPLAY_VERSION,kind:ARES_STANDARD_REFUSAL_KIND,
+    sourceRevision:revision,context,status:matched?'reproduced':'mismatch',observed});
+}
+
+
+// src/editor/ares-recovery-worker-client.js
+// Single detached worker per request. Cancellation terminates rather than
+// attempting cooperative interruption of synchronous geometry. The host
+// independently owns the current binding, and must still authorize Apply.
+
+
+function createAresRecoveryWorkerController(createWorker,getBinding,{onProgress=null}={}){
+ if(typeof createWorker!=='function'||typeof getBinding!=='function')throw Error('ARES worker factory and host binding required');
+ let active=null,sequence=0,disposed=false;
+ const abort=()=>Object.assign(Error('ARES request canceled or superseded'),{name:'AbortError'});
+ const current=request=>{const binding=getBinding();return binding&&binding.projectJson===request.projectJson&&aresReplayJson(binding.input)===aresReplayJson(request.input);};
+ const settle=(task,error,value)=>{
+  if(active!==task)return;
+  active=null;try{task.worker?.terminate();}catch{}
+  if(error)task.reject(error);else task.resolve(value);
+ };
+ const cancel=()=>{if(!active)return false;settle(active,abort());return true;};
+ const compute=(kind,resultJson)=>{
+  cancel();
+  return new Promise((resolve,reject)=>{
+   let task;
+   try{
+    if(disposed)throw Error('ARES worker controller disposed');
+    if(sequence===Number.MAX_SAFE_INTEGER)throw Error('ARES worker request sequence exhausted');
+    const binding=getBinding();
+    if(!binding||typeof binding.projectJson!=='string'||!binding.input)throw Error('Missing ARES host binding');
+    const request={version:1,requestId:++sequence,kind,projectJson:binding.projectJson,
+     input:JSON.parse(aresReplayJson(binding.input)),...(kind==='replay'?{resultJson}:{})};
+    if(kind==='replay'&&typeof resultJson!=='string')throw Error('Missing detached ARES result');
+    task={request,worker:null,resolve,reject,lastWork:0,lastExpansions:0};active=task;
+    const worker=createWorker();task.worker=worker;
+    worker.addEventListener('message',({data})=>{
+     if(active!==task)return;
+     try{
+      if(!current(request))throw abort();
+      if(data?.version!==1||data.requestId!==request.requestId||data.kind!==kind||data.sessionId!==request.input.operation.sessionId)throw Error('ARES worker response binding mismatch');
+      if(Object.hasOwn(data,'error'))throw Error(String(data.error));
+      if(Object.hasOwn(data,'progress')){
+       const p=data.progress,z=p?.stats;
+       if(kind!=='search'||Object.hasOwn(data,'resultJson')||typeof p?.phase!=='string'||typeof p?.status!=='string'||
+        ![z?.work,z?.expansions,z?.remainingWork,z?.remainingExpansions].every(n=>Number.isSafeInteger(n)&&n>=0)||
+        z.work<task.lastWork||z.expansions<task.lastExpansions)throw Error('Invalid ARES progress');
+       task.lastWork=z.work;task.lastExpansions=z.expansions;onProgress?.(riFreeze(p));return;
+      }
+      if(typeof data.resultJson!=='string')throw Error('Missing ARES worker result');
+      const result=JSON.parse(data.resultJson);
+      if(result?.authority!=='none'||typeof result.status!=='string')throw Error('Invalid detached ARES response');
+      if(!current(request))throw abort();
+      settle(task,null,riFreeze({resultJson:data.resultJson,result}));
+     }catch(e){settle(task,e);}
+    });
+    worker.addEventListener('error',e=>settle(task,Error('ARES worker failed: '+(e.message??'worker error'))));
+    worker.addEventListener('messageerror',()=>settle(task,Error('ARES worker response could not be decoded')));
+    worker.postMessage(request);
+   }catch(e){if(task)settle(task,e);else reject(e);}
+  });
+ };
+ return Object.freeze({search:()=>compute('search'),replay:resultJson=>compute('replay',resultJson),cancel,invalidate:cancel,dispose:()=>{disposed=true;cancel();}});
+}
+function createAresRecoveryWorkerClient(getBinding,options){
+ return createAresRecoveryWorkerController(()=>{
+  if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL==='undefined'||typeof URL.createObjectURL!=='function'||typeof ARES_RECOVERY_WORKER_SOURCE_V1!=='string')
+   throw Error('Offline ARES recovery worker unavailable');
+  const url=URL.createObjectURL(new Blob([ARES_RECOVERY_WORKER_SOURCE_V1],{type:'text/javascript'}));
+  try{return new Worker(url,{name:'mappo-ares-recovery'});}finally{URL.revokeObjectURL(url);}
+ },getBinding,options);
+}
+
+
+// src/editor/ares-road-recovery-mounted.js
+// Detached Roads draft adapter. No accepted-city writes, identity allocation,
+// or Apply token. The mounted UI must explicitly opt in to this preview.
+
+
+
+
+
+
+function aresMountedChanges(before,after){
+ const modified=[],retired=[],added=[],changed=[];
+ for(const [collection,kind] of ROAD_IMPACT_COLLECTIONS){
+  const a=new Map((before.city[collection]??[]).map(row=>[row.id,row]));
+  const b=new Map((after.city[collection]??[]).map(row=>[row.id,row]));
+  for(const [id,row] of a){
+   if(!b.has(id)){retired.push({collection,id});changed.push({kind,id,fields:[]});}
+   else if(!riEqual(row,b.get(id))){modified.push({collection,id});changed.push({kind,id,fields:[]});}
+  }
+  for(const id of b.keys())if(!a.has(id)){added.push({collection,id});changed.push({kind,id,fields:[]});}
+ }
+ return {modified,retired,added,changed};
+}
+
+function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
+ {makeClient=createAresRecoveryWorkerClient}={}){
+ let task=null,sequence=0,disposed=false;
+ const draftKey=d=>aresReplayJson({draftRevision:d.draftRevision,roadIds:d.roadIds,offset:d.offset,
+  workspace:d.workspace,savedDistrictCount:d.savedDistrictCount});
+ const bound=t=>{
+  if(!t||task!==t||host.view()!==t.view)return false;
+  const d=readDraft();
+  try{return !!d&&draftKey(d)===t.draftKey;}catch{return false;}
+ };
+ const notify=()=>changed();
+ const current=()=>bound(task)?task:null;
+ const clear=()=>{
+  const old=task;task=null;old?.client?.dispose();
+ };
+ const fail=(t,error)=>{
+  if(!bound(t))return;
+  t.client?.dispose();t.phase='error';t.message=String(error?.message??error);
+  t.preview=null;t.geometry=null;notify();
+ };
+ const start=async({destruction=false,trialWork=16000000}={})=>{
+  clear();
+  if(disposed)throw Error('ARES mounted recovery disposed');
+  if(typeof destruction!=='boolean'||![4000000,8000000,16000000].includes(trialWork))
+   throw Error('Unsupported mounted ARES policy');
+  const d=readDraft();if(!d)return false;
+  const view=host.view();
+  if(!Number.isSafeInteger(d.draftRevision)||!Number.isSafeInteger(view.context.revision)||
+     typeof view.context.projectId!=='string'||!Array.isArray(d.roadIds)||!d.roadIds.length||
+     !Number.isFinite(d.offset?.x)||!Number.isFinite(d.offset?.y))
+   throw Error('Invalid mounted ARES draft');
+  if(sequence===Number.MAX_SAFE_INTEGER)throw Error('ARES mounted session sequence exhausted');
+  const input={version:1,research:true,operation:{sessionId:view.context.projectId+':ares:'+ ++sequence,
+   revision:view.context.revision,selectedRoadIds:[...d.roadIds],offset:{...d.offset},permissions:{destruction}},
+   budgetProfile:{trialWork,experimental:false}};
+  const binding=riFreeze({projectJson:aresReplayJson(view.project),input});
+  const t={view,draftKey:draftKey(d),binding,client:null,phase:'searching',
+   message:'Searching detached ARES recovery…',progress:null,preview:null,geometry:null};
+  task=t;
+  try{
+   t.client=makeClient(()=>bound(t)?binding:null,{onProgress:p=>{
+    if(bound(t)&&t.phase==='searching'){t.progress=p;notify();}
+   }});
+   notify();
+   const found=await t.client.search();
+   if(!bound(t))return false;
+   if(!['verified-detached-road-movement','verified-detached-structural-city'].includes(found.result?.status)){
+    t.phase='refused';t.message=found.result?.reason??'No verified detached recovery.';notify();return false;
+   }
+   t.phase='verifying';t.message='Independently replaying detached ARES recovery…';notify();
+   const checked=await t.client.replay(found.resultJson);
+   if(!bound(t))return false;
+   const result=checked.result;
+   if(result?.authority!=='none'||result.status!=='verified-detached-candidate'||!result.candidate||
+      result.candidate.schemaVersion!==view.project.schemaVersion||
+      !riEqual(result.counts,found.result.counts)){
+    t.phase='refused';t.message=result?.reason??'Detached replay did not verify the candidate.';notify();return false;
+   }
+   // The independent worker performed ordinary stored-project validation.
+   // Hydrate only a private copy for map preview; no accepted-state mutation.
+   const candidate=hydrateProjectS10(JSON.parse(aresReplayJson(result.candidate)));
+   if((candidate.id??candidate.city.id)!==(view.project.id??view.project.city.id))
+    throw Error('Detached candidate project identity differs');
+   const inventory=aresMountedChanges(view.project,candidate);
+   if(!destruction&&(inventory.retired.length||inventory.added.length))
+    throw Error('Unexpected detached membership change without destruction permission');
+   const land=spatialRoadReviewSummary(view.project,candidate);
+   const summary=riFreeze({...land,modified:inventory.modified,retired:inventory.retired,added:inventory.added});
+   const geometry=roadReconciliationPreviewB3(view.project,{candidateProject:candidate,
+    validation:{project:'valid'},unresolved:[],changed:inventory.changed});
+   if(!bound(t))return false;
+   t.preview=riFreeze({authority:'none',candidate,summary,counts:result.counts});
+   t.geometry=riFreeze(geometry);t.phase='preview-ready';
+   t.message='Detached recovery preview only. Apply is not available.';notify();return true;
+  }catch(error){fail(t,error);return false;}
+  finally{t.client?.dispose();}
+ };
+ return Object.freeze({start,get state(){return current();},
+  get busy(){return ['searching','verifying'].includes(current()?.phase);},
+  cancel(){const had=!!task;clear();notify();return had;},
+  invalidate(){clear();},dispose(){disposed=true;clear();}});
+}
+
+// Single explicit recovery mode. The established SRE gate retains its
+// authority; a detached ARES preview cannot obtain or borrow an Apply token.
+function createRoadRecoveryModes(spatial,ares){
+ let mode='spatial';
+ const invalidate=()=>{mode='spatial';ares.invalidate();spatial.invalidate();};
+ const supportsAres=()=>{const p=spatial.policy.permissions;
+  return !p.alternativeFrontage&&!p.uniformScaling&&!p.regeneration;};
+ return Object.freeze({
+  get mode(){return mode;},get policy(){return spatial.policy;},
+  get state(){return mode==='ares'?ares.state:spatial.state;},
+  get busy(){return mode==='ares'?ares.busy:spatial.busy;},
+  get aresAllowed(){return supportsAres();},
+  setPolicy(input){ares.invalidate();mode='spatial';spatial.setPolicy(input);},
+  start(){if(mode==='ares'&&ares.busy)return false;ares.invalidate();mode='spatial';return spatial.start();},
+  startAres(){if(!supportsAres()||spatial.busy||ares.busy)return false;
+   ares.invalidate();spatial.cancel();mode='ares';
+   return ares.start({destruction:spatial.policy.permissions.destruction,trialWork:16000000});},
+  stop(){return mode==='ares'?false:spatial.stop();},
+  resume(){return mode==='ares'?false:spatial.resume();},
+  reviewBest(){return mode==='ares'?false:spatial.reviewBest();},
+  cancel(){if(mode==='ares'){mode='spatial';return ares.cancel();}return spatial.cancel();},
+  invalidate,
+  async apply(){if(mode==='ares')throw Error('Detached ARES preview has no Apply authority.');return spatial.apply();}
+ });
+}
+
+
 // src/ui/road-inspection.js
+
 
 
 
@@ -34960,7 +36247,11 @@ class RoadInspectionWorkspace {
         this.draw();
       },
     });
-    this.sre = recoveryHost ? createMountedSpatialRoadRecovery(recoveryHost,()=>this.sreDraft(getSavedDistrictCount),()=>{this.render();this.draw();}) : null;
+    const readRecoveryDraft=()=>this.sreDraft(getSavedDistrictCount);
+    const recoveryChanged=()=>{this.render();this.draw();};
+    this.sre = recoveryHost ? createRoadRecoveryModes(
+      createMountedSpatialRoadRecovery(recoveryHost,readRecoveryDraft,recoveryChanged),
+      createMountedAresRoadRecovery(recoveryHost,readRecoveryDraft,recoveryChanged)) : null;
     this.session.invalidateRecovery=()=>this.sre?.invalidate();
     this.limit = 50;
     this.reconciliationLimit = 50;
@@ -35131,6 +36422,25 @@ class RoadInspectionWorkspace {
       if(this.usesDesktopPanel&&!this.desktopReview)this.setDesktopReview(true);
       this.sre.start();
     });
+    // Mount one isolated experimental action beside the existing SRE controls.
+    // The existing static panel, progress and review layout are reused.
+    const start=this.$('roadSreStart'),actions=start.parentElement;
+    if(actions){
+      const button=document.createElement('button');
+      button.id='roadAresStart';button.type='button';button.className='minor-button';
+      button.textContent='Preview ARES recovery (16M)';
+      button.title='Detached preview only; no Apply. Uses the existing 16M matched trial tier.';
+      actions.insertBefore(button,start.nextSibling);
+      this.aresButton=button;
+      this.sreReviewHint=this.$('roadSreReview').lastElementChild;
+      button.addEventListener('click',async()=>{
+        if(!this.sreEligible()||!this.sre.aresAllowed||this.sre.busy||this.drafts.read('road').status==='applying')return;
+        this.session.clearLareDemolition();
+        if(this.usesDesktopPanel&&!this.desktopReview)this.setDesktopReview(true);
+        try{await this.sre.startAres();}
+        catch(error){this.sre.cancel();this.applyError=String(error?.message??error);this.applyErrorRevision=this.session.revision;this.render();}
+      });
+    }
     this.$('roadSreStop').addEventListener('click',()=>this.sre.stop());
     this.$('roadSreContinue').addEventListener('click',()=>this.sre.resume());
     this.$('roadSreReviewBest').addEventListener('click',()=>this.sre.reviewBest());
@@ -35141,7 +36451,12 @@ class RoadInspectionWorkspace {
     this.$('roadSrePanel').hidden=!show;
     if(!show)return;
     const {permissions:p,quality}=this.sre.policy;
-    const busy=this.sre.busy||applying;
+    const busy=this.sre.busy||applying,ares=this.sre.mode==='ares';
+    if(this.aresButton){
+      this.aresButton.disabled=busy||!this.sre.aresAllowed||recovery?.phase==='paused';
+      this.aresButton.title=this.sre.aresAllowed?'Detached preview only; 16M matched trial tier.':'ARES preview does not support alternative frontage, scaling or optional regeneration.';
+      this.aresButton.textContent=ares?'Restart ARES preview (16M)':'Preview ARES recovery (16M)';
+    }
     for(const [id,value] of [['roadSreFrontage',p.alternativeFrontage],['roadSreScale',p.uniformScaling],
         ['roadSreDestruction',p.destruction],['roadSreRegeneration',p.regeneration]]){
       this.$(id).checked=value;this.$(id).disabled=busy||(id==='roadSreRegeneration'&&!p.destruction);
@@ -35152,18 +36467,20 @@ class RoadInspectionWorkspace {
     this.$('roadSreQuality').disabled=busy||!p.destruction||p.regeneration;
     this.$('roadSreStart').disabled=busy||recovery?.phase==='paused';
     this.$('roadSreStart').textContent=recovery?'Restart recovery':'Search recovery options';
-    this.$('roadSreStop').hidden=!['searching','stopping'].includes(recovery?.phase);
+    this.$('roadSreStop').hidden=ares||!['searching','stopping'].includes(recovery?.phase);
     this.$('roadSreStop').disabled=recovery?.phase!=='searching'||applying;
     this.$('roadSreContinue').hidden=recovery?.phase!=='paused';
     this.$('roadSreReviewBest').hidden=recovery?.phase!=='paused'||recovery.incumbent?.status!=='verified-witness';
     this.$('roadSreCancel').hidden=!recovery;
     this.$('roadSreCancel').disabled=applying;
+    this.$('roadSreCancel').textContent=ares?'Cancel ARES preview':'Cancel recovery';
     this.$('roadSreStatus').textContent=recovery?.message??'Search only the permitted changes. Nothing is applied automatically.';
     const stats=recovery?.progress?.stats,bar=this.$('roadSreProgress');
     bar.hidden=!stats;
     if(stats){bar.max=stats.work+stats.remainingWork;bar.value=stats.work;}
     this.$('roadSreWork').textContent=stats?recovery.progress.phase+' · '+stats.work.toLocaleString()+' / '+(stats.work+stats.remainingWork).toLocaleString()+' work units (not elapsed time)':'';
-    const summary=recovery?.review?.summary,audit=recovery?.review?.restorationAudit;
+    const summary=recovery?.review?.summary??recovery?.preview?.summary,audit=recovery?.review?.restorationAudit;
+    if(this.sreReviewHint)this.sreReviewHint.textContent=ares?'Preview only. Apply is not available; cancel or change the draft to discard it.':'Apply accepts this exact result. Reset or change the draft to discard it.';
     this.$('roadSreReview').hidden=!summary;
     if(summary&&this.sreLastSummary!==summary){
       this.sreLastSummary=summary;
@@ -35521,7 +36838,7 @@ class RoadInspectionWorkspace {
     }
     const recovery=this.sre?.state??null;
     s.previewGeometry = recovery ? recovery.geometry : this.cachedPreviewGeometry;
-    s.srePreviewSummary=recovery?.review?.summary??null;
+    s.srePreviewSummary=recovery?.review?.summary??recovery?.preview?.summary??null;
     if(this.applyError && this.applyErrorRevision!==s.revision)this.applyError='';
     const demolition = s.demolition;
     const destructive = Boolean(demolition?.candidate && demolition.authorization);
@@ -35545,7 +36862,7 @@ class RoadInspectionWorkspace {
       this.$('roadMenuReviewCount').textContent = String(count);
     }
     this.$('roadApplyB4').classList.toggle('road-demolition-apply', Boolean(demolition?.candidate));
-    this.$('roadApplyB4').textContent = recovery ? 'Apply reviewed recovery' : demolition?.candidate ? 'Apply and demolish' : this.usesDesktopPanel && s.roadConnectionEdit?.kind === 'remove'
+    this.$('roadApplyB4').textContent = recovery ? (this.sre.mode==='ares'?'ARES preview only — Apply unavailable':'Apply reviewed recovery') : demolition?.candidate ? 'Apply and demolish' : this.usesDesktopPanel && s.roadConnectionEdit?.kind === 'remove'
       ? 'Apply deletion' : groupB1?'Apply road group':'Apply road edit';
     const problem = this.applyError || s.roadIntentInputError || s.error || s.reconciliationError;
     const topologyOnly = s.previewGeometry?.mode==='topology-only';
@@ -35765,12 +37082,13 @@ class RoadInspectionWorkspace {
       return 'Reset the out-of-date road draft to compare again.';
     if (s.checking || s.drag) return 'Waiting for the current road preview…';
     if (!s.pending) return 'Move a road or junction to create a proposal.';
-    if (!s.roadPreviewVerifiedD1) return 'Resolve blockers and placement choices to compare a verified proposal.';
+    const detached=this.sre?.state;
+    if (!s.roadPreviewVerifiedD1&&!(detached?.phase==='preview-ready'&&detached.geometry?.verified)) return 'Resolve blockers and placement choices to compare a verified proposal.';
     return '';
   }
   comparisonCandidate() {
     if (!this.comparisonOpen || this.comparisonUnavailable()) return null;
-    const recovered=this.sre?.state?.review?.candidate;
+    const recovered=this.sre?.state?.review?.candidate??this.sre?.state?.preview?.candidate;
     if(recovered)return recovered;
     const result = this.session.reconciliation;
     if (result !== this.comparisonResult) {
