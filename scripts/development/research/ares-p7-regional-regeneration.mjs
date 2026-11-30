@@ -6,6 +6,10 @@ import {issueIdentityReservation,verifyIdentityAdditions} from '../../../src/cor
 import {stampRoadGenerated,classifyRoadProvenance} from '../../../src/core/road-provenance.js';
 import {classifyLareProperty,classifyLareBuilding} from '../../../src/core/reconciliation-policy.js';
 import {shapeContained} from '../../../src/core/building-validation.js';
+import {STREET_WIDTHS,STREET_EDGE_WIDTH,PROPERTY_SETBACK,segmentDistance} from '../../../src/core/placement.js';
+import {terminalCorridors,polygonIntrudesTerminalCorridor} from '../../../src/core/road-terminal-corridors.js';
+import {boundsOf,pointInPolygon} from '../../../src/core/geometry.js';
+import {segmentCuts,clearance} from '../../../src/core/boundary.js';
 import {roadFaceOverlapArea} from '../../../src/core/road-face-geometry.js';
 import {resolveSameFrontageAccessB1R} from '../../../src/editor/building-application.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
@@ -60,6 +64,52 @@ export function findP7StrandedProperties(properties,faces,b){
  }
  return {ownership,stranded,ambiguous};
 }
+// Match the stored-city street setbacks, including dead-end corridors which
+// are physical roads but not block edges. Bind only to the actual road graph.
+export function createP7StreetClearance(city,b){
+ const nodes=index(city.nodes,b),blocks=index(city.blocks,b),roads=new Map();
+ const pair=(a,z)=>JSON.stringify([a,z].sort(cmp));
+ for(const road of city.roads){b.spend();roads.set(pair(road.a,road.b),road);}
+ b.spend(Math.max(1,8*(city.nodes.length+city.roads.length)));
+ const terminals=terminalCorridors(city),terminalIds=new Set(terminals.map(t=>t.id)),edges=new Map();
+ for(const block of blocks.values()){
+  const rows=block.vertices.map((id,i)=>{b.spend();const next=block.vertices[(i+1)%block.vertices.length],road=roads.get(pair(id,next));return {a:nodes.get(id),z:nodes.get(next),margin:(STREET_WIDTHS[road?.kind]+STREET_EDGE_WIDTH)/2+PROPERTY_SETBACK};});
+  edges.set(block.id,rows);
+ }
+ const check=(property,blockId=property.blockId)=>{
+  const ring=property.boundary,rows=edges.get(blockId);
+  if(!rows||!ring?.length)return false;
+  b.spend(Math.max(1,terminals.length*ring.length));
+  if(polygonIntrudesTerminalCorridor(ring,terminals))return false;
+  for(const e of rows){
+   if(!e.a||!e.z||!Number.isFinite(e.margin))return false;
+   for(let j=0;j<ring.length;j++){b.spend();if(segmentDistance(ring[j],ring[(j+1)%ring.length],e.a,e.z)<e.margin-1e-5)return false;}
+  }
+  return true;
+ };
+ return {check,terminalIds};
+}
+// New parcels must not obstruct an already repaired survivor path. Compare
+// actual path segments with candidate parcel interiors, not just their roofs.
+export function createP7AccessReservation(buildings,b){
+ const rows=[];
+ for(const h of buildings)for(let i=1;i<h.accessPath.length;i++){
+  b.spend();const a=h.accessPath[i-1],z=h.accessPath[i];rows.push({a,z,box:boundsOf([a,z])});
+ }
+ return ring=>{
+  b.spend(Math.max(1,ring.length));const box=boundsOf(ring);
+  for(const {a,z,box:q} of rows){
+   b.spend();if(q.maxX<box.minX||q.minX>box.maxX||q.maxY<box.minY||q.minY>box.maxY)continue;
+   const cuts=[0,1];for(let j=0;j<ring.length;j++){b.spend();cuts.push(...segmentCuts(a,z,ring[j],ring[(j+1)%ring.length]));}
+   cuts.sort((x,y)=>x-y);
+   for(let j=1;j<cuts.length;j++){
+    if(cuts[j]<=cuts[j-1])continue;const t=(cuts[j]+cuts[j-1])/2,p={x:a.x+(z.x-a.x)*t,y:a.y+(z.y-a.y)*t};
+    b.spend(Math.max(1,ring.length*2));if(pointInPolygon(p,ring)&&clearance(p,ring)>1e-6)return false;
+   }
+  }
+  return true;
+ };
+}
 export function fitsP7Replacement(property,occupied,b){
  return !occupied.some(p=>{b.spend();return p.blockId===property.blockId&&roadFaceOverlapArea(p.boundary,property.boundary,n=>b.spend(n??1))>1e-6;});
 }
@@ -71,10 +121,13 @@ export function prepareP7RegionalRegeneration(project,transport,blocks,reduced,p
  let {ownership,stranded,ambiguous}=findP7StrandedProperties(reduced.properties,faces,b);
  if(ambiguous.length)return refuse('ambiguous-survivor-successors');
  const additionalRetirements=[];
- if(stranded.length){
-  const reduction=prepareDependentRetirement({...project,city:reduced},transport,transport.retired?.roads??[],b,{approved:true,adaptationDemolition:true,adaptationFailures:stranded.map(id=>({id,reason:'property-face-or-frontage'}))});
+ const street=createP7StreetClearance({...transport,blocks:blocks.blocks},b),byFace=new Map(faces.map(f=>[f.key,f])),sourceProperties=index(reduced.properties,b);
+ const encroaching=ownership.filter(o=>!street.check(sourceProperties.get(o.id),byFace.get(o.key).blockId)).map(o=>o.id);
+ const failures=[...stranded.map(id=>({id,reason:'property-face-or-frontage'})),...encroaching.map(id=>({id,reason:'property-road-clearance'}))];
+ if(failures.length){
+  const reduction=prepareDependentRetirement({...project,city:reduced},transport,transport.retired?.roads??[],b,{approved:true,adaptationDemolition:true,adaptationFailures:failures});
   if(reduction.plan.status!=='retirement-verified-on-source'||!reduction.city)return refuse('stranded-'+reduction.plan.status);
-  const expected=new Set(stranded);
+  const expected=new Set(failures.map(f=>f.id));
   if(reduction.plan.groups.length!==expected.size||reduction.plan.groups.some(g=>!expected.has(g.propertyId)))return refuse('stranded-retirement-census');
   const additionalRetirement={...reduction.plan,regenerationStranded:true};
   additionalRetirements.push(additionalRetirement);
@@ -111,7 +164,7 @@ export function prepareP7RegionalRegeneration(project,transport,blocks,reduced,p
  // Explicit detached bound on generator work; generator internals are not
  // fully metered. Each admitted block is generated once, no extra retry loop.
  if(vacant.length>32)return refuse('regeneration-block-limit');
- const requests=[],raw=[],occupied=new Map();
+ const requests=[],raw=[],occupied=new Map(),reserveAccess=createP7AccessReservation(survivors.buildings,b);let rejectedStreet=0,rejectedAccess=0;
  for(const p of survivors.properties){b.spend();if(!occupied.has(p.blockId))occupied.set(p.blockId,[]);occupied.get(p.blockId).push(p);}
  for(const block of vacant){
   b.expand();b.spend(Math.max(1,transport.nodes.length+transport.roads.length+block.vertices.length));
@@ -121,13 +174,15 @@ export function prepareP7RegionalRegeneration(project,transport,blocks,reduced,p
   for(const p of g.properties){
    const plots=g.plots.filter(q=>q.propertyId===p.id),buildings=g.buildings.filter(q=>q.propertyId===p.id);
    if(!plots.length||!buildings.length||!fitsP7Replacement(p,occupied.get(block.id),b))continue;
+   if(street.terminalIds.has(p.frontageRoadId)||!street.check(p,block.id)){rejectedStreet++;continue;}
+   if(!reserveAccess(p.boundary)){rejectedAccess++;continue;}
    occupied.get(block.id).push(p);
    const key='rr3/'+block.id+'/'+p.id;
    requests.push({type:'property',key:key+'/p'},...plots.map((_,i)=>({type:'plot',key:key+'/q/'+i})),...buildings.map((_,i)=>({type:'building',key:key+'/b/'+i})));
    raw.push({block,p,plots,buildings,key});
   }
  }
- if(!raw.length)return refuse('generator-produced-no-complete-group');
+ if(!raw.length)return {...refuse('generator-produced-no-complete-group'),rejectedStreet,rejectedAccess};
  if(requests.length>4096)return refuse('regeneration-identity-limit');
  const staged={...project.city,nodes:transport.nodes,roads:transport.roads,blocks:blocks.blocks};
  b.spend(Math.max(1,8*(staged.properties.length+staged.plots.length+staged.buildings.length+requests.length)));
@@ -154,7 +209,7 @@ export function prepareP7RegionalRegeneration(project,transport,blocks,reduced,p
  combined.buildings=finalAccess.buildings;
  const repairedSurvivors=combined.buildings.filter(h=>!addedIds.has(h.id)).reduce((n,h)=>{b.spend();const before=originalBuildings.get(h.id);return n+(before&&(aresReplayJson(h.entrance,b)!==aresReplayJson(before.entrance,b)||aresReplayJson(h.accessPath,b)!==aresReplayJson(before.accessPath,b))?1:0);},0);
  const identityAllocation=verifyIdentityAdditions(blocks.identityAllocation,staged,transport.binding,requests,receipt,combined);
- return riFreeze({status:'land-reassigned',authority:'none',landVerified:false,...(additionalRetirements.length?{additionalRetirements}:{}),...Object.fromEntries(kinds.map(k=>[k,combined[k]])),regeneration:{requests,receipt,identityAllocation,repairedSurvivors,blocks:[...new Set(added.properties.map(p=>p.blockId))].sort(cmp),added:Object.fromEntries(kinds.map(k=>[k,added[k].map(r=>r.id)]))}});
+ return riFreeze({status:'land-reassigned',authority:'none',landVerified:false,...(additionalRetirements.length?{additionalRetirements}:{}),...Object.fromEntries(kinds.map(k=>[k,combined[k]])),regeneration:{requests,receipt,identityAllocation,repairedSurvivors,rejectedStreet,rejectedAccess,blocks:[...new Set(added.properties.map(p=>p.blockId))].sort(cmp),added:Object.fromEntries(kinds.map(k=>[k,added[k].map(r=>r.id)]))}});
 }
 // Verify fresh membership, physical scope, ownership, access and generator
 // provenance from actual assembled records, not the generator's proposal rows.
@@ -171,16 +226,19 @@ export function verifyP7RegionalRegeneration(project,transport,blocks,land,candi
  if(!kinds.every(k=>ids[k].size))return reject('incomplete-groups');
  const oldNodes=index(old.nodes,b),newNodes=index(next.nodes,b),newBlocks=index(next.blocks,b),oldBlocks=index(old.blocks,b),oldProperties=index(old.properties,b),nextProperties=index(next.properties,b),targets=new Set(added.properties.map(p=>p.blockId)),occupied=new Map();
  for(const p of next.properties){b.spend();if(!occupied.has(p.blockId))occupied.set(p.blockId,[]);occupied.get(p.blockId).push(p);}
+ const street=createP7StreetClearance(next,b);
  // Independent proof uses actual polygons and exact original ownership, not proposal labels.
  for(const plan of plans.filter(p=>p.regenerationStranded===true)){
-  if(!plan.groups?.length||plan.groups.some(g=>!g.adaptationFailures?.includes('property-face-or-frontage')))return reject('stranded-evidence');
+  if(!plan.groups?.length||plan.groups.some(g=>!g.adaptationFailures?.some(reason=>['property-face-or-frontage','property-road-clearance'].includes(reason))))return reject('stranded-evidence');
   const expected=[];
   for(const group of plan.groups){
    const p=oldProperties.get(group.propertyId),source=p&&oldBlocks.get(p.blockId);if(!source||nextProperties.has(p.id))return reject('stranded-membership');
    expected.push('properties:'+p.id,...p.plotIds.map(id=>'plots:'+id),...p.buildingIds.map(id=>'buildings:'+id));
-   const ring=source.vertices.map(id=>oldNodes.get(id));let containing=0;
-   for(const block of next.blocks){b.spend();const polygon=block.vertices.map(id=>newNodes.get(id));b.spend(Math.max(1,p.boundary.length*polygon.length));if(shapeContained(p.boundary,polygon)&&roadFaceOverlapArea(ring,polygon,n=>b.spend(n??1))>1e-6)containing++;}
-   if(containing!==0)return reject('stranded-property-still-fits');
+   const ring=source.vertices.map(id=>oldNodes.get(id)),containing=[];
+   for(const block of next.blocks){b.spend();const polygon=block.vertices.map(id=>newNodes.get(id));b.spend(Math.max(1,p.boundary.length*polygon.length));if(shapeContained(p.boundary,polygon)&&roadFaceOverlapArea(ring,polygon,n=>b.spend(n??1))>1e-6)containing.push(block.id);}
+   const reasons=group.adaptationFailures;
+   if(reasons.includes('property-face-or-frontage')&&containing.length!==0)return reject('stranded-property-still-fits');
+   if(reasons.includes('property-road-clearance')&&(containing.length!==1||street.check(p,containing[0])))return reject('stranded-property-street-clear');
   }
   if(aresReplayJson(expected.sort(cmp),b)!==aresReplayJson(plan.retired.map(r=>r.collection+':'+r.id).sort(cmp),b))return reject('stranded-retirement-census');
  }
@@ -216,6 +274,7 @@ export function verifyP7RegionalRegeneration(project,transport,blocks,land,candi
  for(const p of added.properties){
   b.spend();const own=p.plotIds.map(id=>qs.get(id)),houses=p.buildingIds.map(id=>hs.get(id)),block=newBlocks.get(p.blockId);
   if(!fitsP7Replacement(p,(occupied.get(p.blockId)??[]).filter(q=>q.id!==p.id),b))return reject('replacement-overlap');
+  if(street.terminalIds.has(p.frontageRoadId)||!street.check(p))return reject('replacement-street-clearance');
   if(!own.length||!houses.length||!block||p.districtId!==(block.districtId??null)||p.buildingCompounds?.length||own.some(q=>!q)||houses.some(h=>!h)||classifyRoadProvenance(p,own)!=='generated')return reject('property-ownership-or-provenance');
   for(const q of own){b.spend();if(seenQ.has(q.id)||q.propertyId!==p.id||q.blockId!==p.blockId||q.frontageRoadId!==p.frontageRoadId)return reject('plot-ownership');seenQ.add(q.id);}
   for(const h of houses){b.spend();if(seenH.has(h.id)||h.propertyId!==p.id||h.blockId!==p.blockId||h.districtId!==p.districtId||h.frontageRoadId!==p.frontageRoadId||!h.plotIds.length||h.plotIds.some(id=>!p.plotIds.includes(id))||classifyRoadProvenance(h)!=='generated')return reject('building-ownership-or-provenance');seenH.add(h.id);}

@@ -417,6 +417,9 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
           t.regionalRegeneration.strandedRetired=additions.filter(p=>p.regenerationStranded===true).reduce((n,p)=>n+p.groups.length,0);
           t.regionalRegeneration.accessRetired=additions.filter(p=>p.regenerationAccess===true).reduce((n,p)=>n+p.groups.length,0);
           t.regionalRegeneration.repairedSurvivors=rebuilt.regeneration.repairedSurvivors;
+          t.regionalRegeneration.rejectedStreet=rebuilt.regeneration.rejectedStreet;
+          t.regionalRegeneration.rejectedAccess=rebuilt.regeneration.rejectedAccess;
+          t.regionalRegeneration.streetRetired=additions.flatMap(p=>p.groups).filter(g=>g.adaptationFailures?.includes('property-road-clearance')).length;
           const assembled=assembleP7StructuralCity(project,t.structuralTransport,t.structuralBlocks,rebuilt,reconstructionPlans,b);
           const checked=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,rebuilt,assembled,reconstructionPlans,trial,{retainedTerminalFrontage,regionalRegeneration:true});
           t.regionalRegeneration.verification={status:checked.status,reason:checked.reason??null,detail:checked.detail??null};

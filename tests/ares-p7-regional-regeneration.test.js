@@ -4,7 +4,7 @@ import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {createProject} from '../src/core/city-model.js';
 import {stampRoadGenerated} from '../src/core/road-provenance.js';
 import {classifyLareProperty,classifyLareBuilding} from '../src/core/reconciliation-policy.js';
-import {prepareP7RegionalRegeneration,verifyP7RegionalRegeneration,findP7StrandedProperties,fitsP7Replacement,repairP7SurvivorAccess} from '../scripts/development/research/ares-p7-regional-regeneration.mjs';
+import {prepareP7RegionalRegeneration,verifyP7RegionalRegeneration,findP7StrandedProperties,fitsP7Replacement,repairP7SurvivorAccess,createP7StreetClearance,createP7AccessReservation} from '../scripts/development/research/ares-p7-regional-regeneration.mjs';
 const budget=()=>createLareBudget({work:64000000,stateExpansions:262144},{ceiling:{work:64000000,stateExpansions:262144}});
 test('RR-3 is explicitly gated and cannot generate without a verified clearance region',()=>{
  const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'}),before=JSON.stringify(p);
@@ -71,4 +71,22 @@ test('RR-3B mixed block admits only disjoint replacement parcels',()=>{
  assert.equal(fitsP7Replacement({blockId:'b',boundary:rect(10,10,20,20)},occupied,budget()),false);
  assert.equal(fitsP7Replacement({blockId:'b',boundary:rect(20,0,20,20)},occupied,budget()),true);
  assert.equal(fitsP7Replacement({blockId:'b',boundary:rect(25,25,20,20)},occupied,budget()),true);
+});
+
+test('RR-3D storage-equivalent setbacks reject boundary and dead-end encroachment before regeneration',()=>{
+ const nodes=[{id:'a',x:0,y:0},{id:'b',x:100,y:0},{id:'c',x:100,y:100},{id:'d',x:0,y:100},{id:'tip',x:50,y:50}];
+ const roads=[...nodes.slice(0,4).map((n,i)=>({id:'r'+i,a:n.id,b:nodes[(i+1)%4].id,kind:'secondary'})),{id:'dead',a:'a',b:'tip',kind:'secondary'}];
+ const street=createP7StreetClearance({nodes,roads,blocks:[{id:'b',vertices:['a','b','c','d']}]},budget());
+ const rect=(x,y,w,h)=>({blockId:'b',boundary:[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}]});
+ assert.equal(street.check(rect(70,30,10,10)),true);
+ assert.equal(street.check(rect(0,50,3,10)),false);
+ assert.equal(street.check(rect(45,45,10,10)),false);
+ assert.ok(street.terminalIds.has('dead'));
+});
+test('RR-3D protects repaired survivor access from replacement parcel interiors',()=>{
+ const reserve=createP7AccessReservation([{accessPath:[{x:0,y:0},{x:50,y:0}]}],budget());
+ const rect=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+ assert.equal(reserve(rect(20,-5,10,10)),false);
+ assert.equal(reserve(rect(20,0,10,10)),true);
+ assert.equal(reserve(rect(20,10,10,10)),true);
 });
