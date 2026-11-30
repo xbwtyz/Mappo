@@ -79,3 +79,20 @@ test('RR-2 clears optional generated neighbors only along verified removed block
  assert.ok(heldRef.held.some(g=>g.id===optional.propertyId));
  assert.equal(JSON.stringify(project),before);
 });
+
+import {createP7EarlyReconstructionBudget} from '../scripts/development/research/ares-p7-border-broadening-new-lands.mjs';
+import {LareBudgetExceeded} from '../src/core/reconciliation-budget.js';
+test('D-03/D-04 early rebuild competes only after actual owner failure and shares a bounded fallback budget',()=>{
+ const b=budget(),failure={status:'land-refused',adaptationFailures:[{id:'generated-owner',reason:'property-face-or-frontage'}]};
+ assert.equal(createP7EarlyReconstructionBudget(b,null),null);
+ assert.equal(createP7EarlyReconstructionBudget(b,{...failure,status:'complete-detached-land-witness'}),null);
+ assert.equal(createP7EarlyReconstructionBudget(b,{...failure,adaptationFailures:[]}),null);
+ b.spend(1000000);
+ const early=createP7EarlyReconstructionBudget(b,failure);
+ assert.equal(early.snapshot().remainingWork,1500000);
+ assert.equal(early.snapshot().remainingExpansions,8192);
+ early.spend(1500000);
+ assert.throws(()=>early.spend(),LareBudgetExceeded);
+ assert.equal(b.snapshot().remainingWork,1500000);
+ assert.equal(createP7EarlyReconstructionBudget(b,failure),null);
+});
