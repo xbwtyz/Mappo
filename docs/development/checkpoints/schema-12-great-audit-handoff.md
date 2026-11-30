@@ -1,10 +1,10 @@
 # Royal Handoff — Operation New World / S12-0 The Great Audit
 
-**Checkpoint:** 2026-11-29. Planning complete; owner authorized all seven read-only audit batches and docs-only checkpoint commits. GA-01 through GA-05 preliminary audits archived; GA-06 and GA-07 remain. This handoff is for the next assistant conversation, not an implementation authorization.
+**Checkpoint:** 2026-11-29. Planning complete; owner authorized all seven read-only audit batches and docs-only checkpoint commits. GA-01 through GA-07 preliminary audits archived. All 113 historical decisions traced. Final qualified baseline reconciliation and concrete native implementation contract remain outstanding. This handoff is for the next assistant conversation, not an implementation authorization.
 
 ## Binding owner directive — 2026-11-29
 
-**At no time during Schema 12 development are we to be concerned with migration of Schema 11 or older saves.** See [amended constitution](../schema-12-constitution.md). D85/D86 superseded and excluded; D98 native preservation only. No conversion plans, fixtures, compatibility adapters, legacy-save gates or migration milestone. Start with native Schema 12 worlds. Safe unsupported-version rejection, native save/load, recovery, protection and integrity remain in scope. Reuse Schema 11/ARES code and behavior, not legacy save data. Historical checkpoint text predating this directive is superseded wherever it refers to migration. GA-06 must retain all 113 historical IDs and mark excluded requirements explicitly.
+**At no time during Schema 12 development are we to be concerned with migration of Schema 11 or older saves.** See [amended constitution](../schema-12-constitution.md). D85/D86 superseded and excluded; D98 native preservation only. No conversion plans, fixtures, compatibility adapters, legacy-save gates or migration milestone. Start with native Schema 12 worlds. Safe unsupported-version rejection, native save/load, recovery, protection and integrity remain in scope. Reuse Schema 11/ARES code and behavior, not legacy save data. Historical checkpoint text predating this directive is superseded wherever it refers to migration. GA-06 retains all 113 historical IDs, including excluded D85/D86. GA-07 blueprint uses native worlds only.
 
 ## Repository and isolation
 
@@ -14,7 +14,7 @@
 - Last verified main at checkpoint before handoff commit: `0c068b4a42389164618aac8f42e2f018cc9edaed`.
 - Separate active ARES work is being conducted by the owner in another conversation. Historical reference: draft PR #164, branch `feature/ares-p1-diagnostics`, application 0.2.25-dev, target 0.3.0, Schema 11. Do not treat those historical active-work details as live verification. Recheck read-only if relevant; do not write to, merge, dispatch CI for, or otherwise interfere with that work.
 - Proposed Schema 12 milestone: Mappo 0.4.0, Operation New World. No Schema 12 application code has been authorized or implemented by this convention.
-- Owner authorized this documentation update only; no PR, merge, CI modification, deployment, release or feature implementation. The owner has subsequently authorized the full read-only Great Audit and documentation checkpoints, not implementation. Read repository AGENTS.md and linked policy at the appropriate inspected revision; current task-specific approval overrides only the specified scope.
+- Owner authorized this documentation update only; no PR, merge, CI modification, deployment, release or feature implementation. The owner subsequently authorized the full read-only Great Audit and documentation checkpoints, not implementation. Preliminary audit is complete. Do not infer permission to implement. Read repository AGENTS.md and linked policy at the appropriate inspected revision; current task-specific approval overrides only the specified scope.
 
 ## Decisions already made
 
@@ -39,9 +39,9 @@ Read the constitution in full. Key safeguards: A = implement and actively utiliz
 
 These are overlapping integration milestones, not a waterfall or ten isolated engine projects. The first living city must include the minimum geometry, relationships, permissions and transaction behavior needed to exercise actual editing. Prototype difficult integration points early; expand capabilities in later milestones without delaying all integration until S12-7. Audit may change sequencing, with owner review. Complexity and benefit estimates in chat were qualitative, not measured findings.
 
-## S12-0 — Exact next work
+## S12-0 — Completed preliminary audit and remaining baseline reconciliation
 
-Owner has authorized the read-only preliminary audit; resume GA-06 without another audit approval. It is safe to inspect pinned source and docs while ARES continues, but a preliminary snapshot is not the final 0.3.0 baseline. No changes to source, existing branches, PRs, issues, CI or policies. Do not run expensive tournaments or create a feature branch during the audit. If saving audit evidence to GitHub, use this documentation branch only with owner authorization.
+Owner authorized and completed the read-only preliminary audit through GA-07. The following audit checklist is historical scope and guidance for final source reconciliation, not a request to repeat the entire audit. It is safe to inspect pinned source and docs while ARES continues, but a preliminary snapshot is not the final 0.3.0 baseline. No changes to source, existing branches, PRs, issues, CI or policies. Do not run expensive tournaments or create a feature branch during the audit. If saving audit evidence to GitHub, use this documentation branch only with owner authorization.
 
 1. Verify current main and relevant ARES head read-only. Identify exact SHA(s), roles, and which source is being inspected. Pin each evidence reference to its SHA. Do not combine evolving branch results into an allegedly coherent baseline.
 2. Read AGENTS.md, linked development rules, source tree, current version/schema definitions, native persistence contracts and reusable source, geometry/validators, generation, editing, rendering, history, workers, tests, and ARES research/coordinator implementation where relevant.
@@ -53,8 +53,8 @@ Owner has authorized the read-only preliminary audit; resume GA-06 without anoth
 
 ## Completion boundary and resume prompt
 
-GA-01 through GA-05 preliminary source audits are archived. No implementation tests were run. The constitution is a complete design record, not a completed implementation or release specification. Current exact data model, native persistence specification, performance thresholds and full evidence matrix remain open.
+GA-01–07 preliminary source audits are archived. [GA-06 113-decision matrix](schema-12-ga06-traceability.md) and [GA-07 construction blueprint](schema-12-ga07-blueprint.md) are the controlling planning outputs under the amended constitution. Blueprint commit ef7f710d6fa053125a8f10c9aed288b0fe430325. Main rechecked at 0c068b4a42389164618aac8f42e2f018cc9edaed; independently observed PR #164 still open draft/unmerged at 570a8fea837d8d91555f7a9149540ecc32e81813, not qualified or included as new audited evidence. Audit source pinned to main and detached ARES d9618710c3c4b736466585f51ab893c685177b48. No implementation tests were run. Exact data model, native persistence specification, final qualified baseline and measured thresholds remain open. Final ARES reconciliation, native field contract and separate implementation authorization are required before source work.
 
-Suggested next-chat message: "Continue Operation New World, resume GA-06 of S12-0 The Great Audit read-only; legacy save migration is explicitly excluded. Read the constitution and handoff on docs/schema-12-constitution. Do not touch active ARES, main, application code or CI. Present evidence-linked findings and a proposed integrated vertical slice before asking for implementation approval."
+Suggested next-chat message: "Continue Operation New World after the preliminary Great Audit. Read the amended constitution, GA-06 traceability and GA-07 blueprint on docs/schema-12-constitution. No migration of Schema 11 or older saves at any time. Recheck the final qualified 0.3.0/ARES baseline if available, otherwise work only on the proposed native specification and NW-01–04 plan. Do not touch active ARES, main, source or CI without explicit implementation approval. Present the native field/identity/geometry/relationship/permission/treasury contract and integrated first slice for review."
 
 Royal terminology is optional but familiar: Great Audit, Royal Surveyors, Treasury, Evidence Chamber. Substance and accurate verification take priority.
