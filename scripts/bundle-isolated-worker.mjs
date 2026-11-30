@@ -17,7 +17,7 @@ function bindings(text,file){
  });
 }
 export async function bundleIsolatedWorker(root,entry){
- const modules=new Map(),visiting=new Set();
+ const modules=new Map(),visiting=new Set(),moduleLinks=new Map();
  const name=file=>relative(root,file).split(sep).join('/');
  const resolveModule=(file,spec)=>{
   if(!spec.startsWith('.'))throw Error('External ARES dependency: '+spec);
@@ -31,11 +31,12 @@ export async function bundleIsolatedWorker(root,entry){
   if(modules.has(file))return;
   visiting.add(file);
   let source=await readFile(file,'utf8');
-  const deps=[],exports=new Map(),hoisted=new Set(),prelude=[];
+  const deps=[],exports=new Map(),hoisted=new Set(),eagerImports=[],prelude=[];
   const addExport=(key,value)=>{if(exports.has(key))throw Error('Duplicate ARES export: '+name(file)+' '+key);exports.set(key,value);};
   const dependency=spec=>{const dep=resolveModule(file,spec);deps.push(dep);return JSON.stringify(name(dep));};
   source=source.replace(/^[ \t]*import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]\s*;?/gm,(_,list,spec)=>{
    const key=dependency(spec),pairs=bindings(list,name(file));
+   eagerImports.push({file:resolveModule(file,spec),names:pairs.map(p=>p[0])});
    prelude.push('const {'+pairs.map(([from,to])=>from===to?from:from+':'+to).join(',')+'}=__mappoAresRequire('+key+','+JSON.stringify(pairs.map(p=>p[0]))+');');
    return '';
   });
@@ -55,6 +56,7 @@ export async function bundleIsolatedWorker(root,entry){
    throw Error('Unsupported ARES module syntax: '+name(file));
   // Each module gets its own lexical scope. Never concatenate its internals
   // into another module's namespace. Dependencies are executed once.
+  moduleLinks.set(file,{hoisted,eagerImports});
   for(const dep of deps)await visit(dep);
   // Do not rely on a suspended generator's lexical TDZ behavior to enforce
   // early-read refusal. Only directly declared functions are proven hoisted.
@@ -68,6 +70,27 @@ export async function bundleIsolatedWorker(root,entry){
   visiting.delete(file);
  }
  await visit(entry);
+ // Preflight the eager named-import graph in the same order as the
+ // generated require prelude. Destructured imports cannot represent live
+ // lexical bindings; an eager back edge may read only proven hoisted
+ // functions. Lazy re-export reads remain subject to the runtime guard.
+ const active=new Set(),done=new Set();
+ function verifyEagerLinks(file){
+  if(done.has(file))return;
+  const link=moduleLinks.get(file);
+  if(!link)throw Error('Missing ARES module graph: '+name(file));
+  active.add(file);
+  for(const edge of link.eagerImports){
+   const target=moduleLinks.get(edge.file);
+   if(!target)throw Error('Missing ARES module graph: '+name(edge.file));
+   if(active.has(edge.file)){
+    for(const key of edge.names)if(!target.hoisted.has(key))
+     throw new ReferenceError("Cannot access '"+key+"' before initialization in "+name(edge.file)+" (eager import cycle from "+name(file)+")");
+   }else verifyEagerLinks(edge.file);
+  }
+  active.delete(file);done.add(file);
+ }
+ verifyEagerLinks(entry);
  const code="(function(){\n'use strict';\nconst __mappoAresFactories=Object.create(null),__mappoAresModules=Object.create(null);\n"+
   [...modules.values()].join('\n')+
   "\nfunction __mappoAresRequire(id,names=[]){\n"+
