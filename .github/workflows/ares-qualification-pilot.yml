@@ -34,6 +34,14 @@ jobs:
           path: artifacts/ares-qualification/*.json
           if-no-files-found: error
           retention-days: 30
+      - name: Retain failed native and raw diagnostic evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ares-failed-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
+          path: artifacts/ares-qualification/
+          if-no-files-found: warn
+          retention-days: 30
   verify:
     if: ${{ always() && (contains(github.event.head_commit.message, '[ares-qualification-pilot]') || contains(github.event.head_commit.message, '[ares-qualification-scout]') || contains(github.event.head_commit.message, '[ares-qualification-vanguard]') || contains(github.event.head_commit.message, '[ares-qualification-grand]')) }}
     needs: pilot

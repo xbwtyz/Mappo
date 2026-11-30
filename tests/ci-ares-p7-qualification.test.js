@@ -75,3 +75,13 @@ test('staged aggregation requires every exact requested shard and rejects mixed 
  assert.throws(()=>verifyPilot(reports,identity,[]));
  assert.throws(()=>verifyPilot(reports,identity,['scout','grand']));
 });
+
+import nativeReporter from '../scripts/development/research/ares-p7-qualification-native-reporter.mjs';
+test('native reporter retains failed case and wrapper assertions while excluding wrapper passes',async()=>{
+ const name=caseName(UNIVERSE[0]);
+ const error=new Error('native wrapper',{cause:new Error('specific failed assertion')});
+ const events=[{type:'test:pass',data:{name:'file-wrapper'}},{type:'test:pass',data:{name}},{type:'test:fail',data:{name,details:{error}}},{type:'test:fail',data:{name:'file-wrapper',details:{error}}}];
+ const rows=[];for await(const line of nativeReporter(events))rows.push(JSON.parse(line));
+ assert.equal(rows.length,3);assert.equal(rows[0].type,'test:pass');assert.equal(rows[1].error.cause.message,'specific failed assertion');assert.equal(rows[2].name,'file-wrapper');
+ assert.equal(rows[2].type,'test:fail');
+});

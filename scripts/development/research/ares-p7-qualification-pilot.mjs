@@ -1,6 +1,6 @@
 // Staged detached qualification. Ordinary wrappers and review/main CI always run unfiltered.
 import assert from 'node:assert/strict';
-import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {spawnSync,execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
@@ -81,12 +81,18 @@ function runShard(shard){
   if(selected.length){
    const raw=prefix+'.records.ndjson',nativePath=prefix+'.native.ndjson';
    const result=spawnSync(process.execPath,['--test','--test-reporter=./scripts/development/research/ares-p7-qualification-native-reporter.mjs','--test-reporter-destination='+nativePath,'scripts/development/research/ares-p7-qualification-driver.mjs'],{stdio:'inherit',env:{...process.env,ARES_PILOT_STAGE:stage,ARES_PILOT_SHARD:String(shard),ARES_PILOT_RECORDS:raw}});
+   // Read native failure evidence before asserting exit. Preserve raw files
+   // for failure-only artifact upload; never accept a failing process.
+   if(existsSync(nativePath)){
+    native=readFileSync(nativePath,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+    for(const e of native.filter(r=>r.type==='test:fail'))console.error('ARES_NATIVE_FAILURE '+JSON.stringify({stage,shard,...e}));
+   }
    if(result.error)throw result.error;
-   assert.equal(result.status,0,'Native test failure '+stage);assert.equal(result.signal,null);
+   assert.equal(result.status,0,'Native test failure '+stage+' shard '+shard);assert.equal(result.signal,null);
    for(const line of readFileSync(raw,'utf8').trim().split('\n')){
     const r=JSON.parse(line);assert.ok(types.includes(r.type));records[r.type].push(r.record);
    }
-   native=readFileSync(nativePath,'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+   assert.ok(existsSync(nativePath),'Missing native evidence');
   }
   const report={...id,stage,shard,selected,exitCode:0,native,records,detail:records.P7_GRAND_SCHEMA11.length,truncatedDetail:0};
   verifyShard(report,id,stage,shard);
