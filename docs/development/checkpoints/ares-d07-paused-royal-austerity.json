@@ -1,7 +1,7 @@
 {
   "version": 2,
   "repository": "xbwtyz/Mappo",
-  "milestone": "Project Deregulation D-07 / Operation Ascension — paused for Royal Austerity",
+  "milestone": "Project Deregulation D-07 / Operation Ascension \u2014 paused for Royal Austerity",
   "appVersion": "0.2.25-dev",
   "targetVersion": "0.3.0",
   "schema": 11,
@@ -27,10 +27,11 @@
   },
   "completed": [
     "D-06 qualified 500 native cases, 236 successful combinations, 70 unique cities; lock closeout exact head Fast Checks green 6/6, 150 tests/22 files.",
-    "D-07 design checkpoint only; no implementation."
+    "D-07 design checkpoint only; no implementation.",
+    "RA-01 qualified: 500 native cases, 236 locks and exact per-case deterministic parity with D-06; source 92f5dcfb87e4655235a4f36b5fc0f2b32d94cde0."
   ],
   "pending": [
-    "Royal Austerity RA-01 profiling through RA-10 full 500-case qualification.",
+    "Royal Austerity RA-02/03 graph/index reuse candidate through RA-10 full efficiency qualification.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -72,11 +73,18 @@
         "64000000": 55,
         "128000000": 70
       }
+    },
+    "royalAusterity": {
+      "head": "92f5dcfb87e4655235a4f36b5fc0f2b32d94cde0",
+      "runId": 46340912080,
+      "attempt": 1,
+      "fastRunId": 46340912183,
+      "archive": "docs/research/evidence/p7-royal-austerity-ra01-46340912080-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Run RA-01 exact-head profiling; after RA-10 and owner continuation, resume D-07 input-contract extraction in the qualified descendant. Current generic checkpoint verifier does not cover this custom staged tournament shape; independently reconstruct live evidence instead."
+  "nextAction": "Qualify RA-02/03 exact graph/index reuse with full 500-case Treasury tournament and focused tests. After RA-10 and owner continuation, resume D-07 input-contract extraction on the qualified descendant. Historical source remains the original D-07 pause point; use live reconstruction for custom staged evidence."
 }

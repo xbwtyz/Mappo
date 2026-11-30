@@ -1,0 +1,1105 @@
+{
+  "head": "92f5dcfb87e4655235a4f36b5fc0f2b32d94cde0",
+  "run": 46340912080,
+  "attempt": 1,
+  "summary": [
+    {
+      "stage": "grand",
+      "selected": 200,
+      "executed": 200,
+      "locks": 59,
+      "wins": 59,
+      "detail": 200,
+      "truncatedDetail": 0
+    },
+    {
+      "stage": "treasury",
+      "selected": 300,
+      "executed": 300,
+      "locks": 177,
+      "wins": 177,
+      "detail": 300,
+      "truncatedDetail": 0
+    }
+  ],
+  "wallSeconds": 719,
+  "jobs": 17,
+  "fastChecks": {
+    "run": 46340912183,
+    "jobs": 6,
+    "wallSeconds": 113,
+    "tests": 150,
+    "files": 22
+  },
+  "artifact": {
+    "id": 15342691078,
+    "name": "ares-qualified-46340912080-1",
+    "digest": "sha256:bbbdbafc793d1168453420a8ce478c5f383aa76f7a3a2d06eddbaa8a9f673578",
+    "size": 1110576
+  },
+  "inspection": {
+    "artifactDigestMatched": true,
+    "baselineArtifactDigestMatched": true,
+    "reports": 32,
+    "nativePasses": 500,
+    "uniqueScoreKeys": 500,
+    "allEvidenceInventoriesMatchSelection": true,
+    "baselineAll500WorkExpansionsSourcesCountsOutcomesAndDeltaHashesIdentical": true
+  },
+  "budgets": {
+    "8000000": {
+      "cases": 100,
+      "work": 3423225503,
+      "expansions": 327961,
+      "wins": 25,
+      "medianCaseMs": 10443.0,
+      "profiledCases": 93,
+      "boundaryWork": 2533326340,
+      "exclusivePrior": {
+        "perimeter-retention": 572405779,
+        "boundary-reclaim": 0,
+        "anchor-relaxation": 549541712,
+        "combined-road-recovery": 176156881,
+        "historical-envelope": 279087712
+      },
+      "trialWork": 953435632,
+      "otherWork": 2698624,
+      "emittedVerificationWork": 31780922,
+      "nonBoundaryWork": 889899163
+    },
+    "16000000": {
+      "cases": 100,
+      "work": 3606890990,
+      "expansions": 259520,
+      "wins": 34,
+      "medianCaseMs": 15025.5,
+      "profiledCases": 93,
+      "boundaryWork": 2788982137,
+      "exclusivePrior": {
+        "perimeter-retention": 572405779,
+        "boundary-reclaim": 0,
+        "anchor-relaxation": 549541712,
+        "combined-road-recovery": 176156881,
+        "historical-envelope": 279087712
+      },
+      "trialWork": 1209396302,
+      "otherWork": 2393751,
+      "emittedVerificationWork": 31203391,
+      "nonBoundaryWork": 817908853
+    },
+    "32000000": {
+      "cases": 100,
+      "work": 4129533620,
+      "expansions": 326183,
+      "wins": 52,
+      "medianCaseMs": 12921.0,
+      "profiledCases": 92,
+      "boundaryWork": 3238121257,
+      "exclusivePrior": {
+        "perimeter-retention": 566695311,
+        "boundary-reclaim": 0,
+        "anchor-relaxation": 547252180,
+        "combined-road-recovery": 176156881,
+        "historical-envelope": 279087712
+      },
+      "trialWork": 1666729446,
+      "otherWork": 2199727,
+      "emittedVerificationWork": 161294929,
+      "nonBoundaryWork": 891412363
+    },
+    "64000000": {
+      "cases": 100,
+      "work": 4637246336,
+      "expansions": 367107,
+      "wins": 55,
+      "medianCaseMs": 12835.0,
+      "profiledCases": 92,
+      "boundaryWork": 3745833973,
+      "exclusivePrior": {
+        "perimeter-retention": 566695311,
+        "boundary-reclaim": 0,
+        "anchor-relaxation": 547252180,
+        "combined-road-recovery": 176156881,
+        "historical-envelope": 279087712
+      },
+      "trialWork": 2174595183,
+      "otherWork": 2046706,
+      "emittedVerificationWork": 201781252,
+      "nonBoundaryWork": 891412363
+    },
+    "128000000": {
+      "cases": 100,
+      "work": 3918581893,
+      "expansions": 280251,
+      "wins": 70,
+      "medianCaseMs": 12741.0,
+      "profiledCases": 92,
+      "boundaryWork": 3027169530,
+      "exclusivePrior": {
+        "perimeter-retention": 566695311,
+        "boundary-reclaim": 0,
+        "anchor-relaxation": 547252180,
+        "combined-road-recovery": 176156881,
+        "historical-envelope": 279087712
+      },
+      "trialWork": 1456542317,
+      "otherWork": 1435129,
+      "emittedVerificationWork": 363816434,
+      "nonBoundaryWork": 891412363
+    }
+  },
+  "at128M": {
+    "byOutcome": {
+      "winner": {
+        "cases": 70,
+        "work": 2597185294,
+        "expansions": 176862,
+        "wins": 70,
+        "medianCaseMs": 11067.0,
+        "profiledCases": 62,
+        "boundaryWork": 1920748744,
+        "exclusivePrior": {
+          "perimeter-retention": 376241722,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 336820851,
+          "combined-road-recovery": 99646422,
+          "historical-envelope": 207665055
+        },
+        "trialWork": 899728407,
+        "otherWork": 646287,
+        "emittedVerificationWork": 256309354,
+        "nonBoundaryWork": 676436550
+      },
+      "refusal": {
+        "cases": 30,
+        "work": 1321396599,
+        "expansions": 103389,
+        "wins": 0,
+        "medianCaseMs": 14989.5,
+        "profiledCases": 30,
+        "boundaryWork": 1106420786,
+        "exclusivePrior": {
+          "perimeter-retention": 190453589,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 210431329,
+          "combined-road-recovery": 76510459,
+          "historical-envelope": 71422657
+        },
+        "trialWork": 556813910,
+        "otherWork": 788842,
+        "emittedVerificationWork": 107507080,
+        "nonBoundaryWork": 214975813
+      }
+    },
+    "byMorphology": {
+      "linear": {
+        "cases": 25,
+        "work": 959614022,
+        "expansions": 78207,
+        "wins": 18,
+        "medianCaseMs": 11383,
+        "profiledCases": 23,
+        "boundaryWork": 720795065,
+        "exclusivePrior": {
+          "perimeter-retention": 131319432,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 119632134,
+          "combined-road-recovery": 42604418,
+          "historical-envelope": 60988267
+        },
+        "trialWork": 365954662,
+        "otherWork": 296152,
+        "emittedVerificationWork": 90068979,
+        "nonBoundaryWork": 238818957
+      },
+      "organic": {
+        "cases": 25,
+        "work": 976450997,
+        "expansions": 67579,
+        "wins": 21,
+        "medianCaseMs": 11173,
+        "profiledCases": 24,
+        "boundaryWork": 771260583,
+        "exclusivePrior": {
+          "perimeter-retention": 139309055,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 133315721,
+          "combined-road-recovery": 39938606,
+          "historical-envelope": 85896843
+        },
+        "trialWork": 372428722,
+        "otherWork": 371636,
+        "emittedVerificationWork": 96263967,
+        "nonBoundaryWork": 205190414
+      },
+      "planned": {
+        "cases": 25,
+        "work": 934913552,
+        "expansions": 91870,
+        "wins": 16,
+        "medianCaseMs": 15048,
+        "profiledCases": 21,
+        "boundaryWork": 652124852,
+        "exclusivePrior": {
+          "perimeter-retention": 119395754,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 102411060,
+          "combined-road-recovery": 39147346,
+          "historical-envelope": 53309595
+        },
+        "trialWork": 337571381,
+        "otherWork": 289716,
+        "emittedVerificationWork": 88743957,
+        "nonBoundaryWork": 282788700
+      },
+      "radial": {
+        "cases": 25,
+        "work": 1047603322,
+        "expansions": 42595,
+        "wins": 15,
+        "medianCaseMs": 12259,
+        "profiledCases": 24,
+        "boundaryWork": 882989030,
+        "exclusivePrior": {
+          "perimeter-retention": 176671070,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 191893265,
+          "combined-road-recovery": 54466511,
+          "historical-envelope": 78893007
+        },
+        "trialWork": 380587552,
+        "otherWork": 477625,
+        "emittedVerificationWork": 88739531,
+        "nonBoundaryWork": 164614292
+      }
+    },
+    "largest20": [
+      {
+        "id": "p7:fresh:p6-linear-06",
+        "work": 121687514,
+        "landVerified": false,
+        "profile": {
+          "totalWork": 117503278,
+          "totalExpansions": 5042,
+          "prior": {
+            "perimeter-retention": {
+              "work": 6821449,
+              "expansions": 64,
+              "elapsedMs": 2692
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 4501386,
+              "expansions": 12,
+              "elapsedMs": 2741
+            },
+            "combined-road-recovery": {
+              "work": 1716803,
+              "expansions": 7,
+              "elapsedMs": 583
+            },
+            "historical-envelope": {
+              "work": 4005022,
+              "expansions": 1,
+              "elapsedMs": 609
+            }
+          },
+          "trialWork": 100428219,
+          "trialExpansions": 4958,
+          "otherWork": 30399,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-organic-24",
+        "work": 99450062,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 64846900,
+          "totalExpansions": 908,
+          "prior": {
+            "perimeter-retention": {
+              "work": 6323212,
+              "expansions": 40,
+              "elapsedMs": 3673
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 9746865,
+              "expansions": 16,
+              "elapsedMs": 3921
+            },
+            "combined-road-recovery": {
+              "work": 2232327,
+              "expansions": 2,
+              "elapsedMs": 829
+            },
+            "historical-envelope": {
+              "work": 7215633,
+              "expansions": 2,
+              "elapsedMs": 884
+            }
+          },
+          "trialWork": 39311789,
+          "trialExpansions": 848,
+          "otherWork": 17074,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-planned-05",
+        "work": 87626930,
+        "landVerified": false,
+        "profile": {
+          "totalWork": 85611115,
+          "totalExpansions": 6800,
+          "prior": {
+            "perimeter-retention": {
+              "work": 6526016,
+              "expansions": 60,
+              "elapsedMs": 1569
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 11091567,
+              "expansions": 98,
+              "elapsedMs": 1668
+            },
+            "combined-road-recovery": {
+              "work": 5623476,
+              "expansions": 50,
+              "elapsedMs": 435
+            },
+            "historical-envelope": {
+              "work": 4824964,
+              "expansions": 2,
+              "elapsedMs": 405
+            }
+          },
+          "trialWork": 57496234,
+          "trialExpansions": 6590,
+          "otherWork": 48858,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-linear-05",
+        "work": 86564717,
+        "landVerified": false,
+        "profile": {
+          "totalWork": 81055195,
+          "totalExpansions": 3133,
+          "prior": {
+            "perimeter-retention": {
+              "work": 5275192,
+              "expansions": 37,
+              "elapsedMs": 1546
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 10664072,
+              "expansions": 80,
+              "elapsedMs": 1748
+            },
+            "combined-road-recovery": {
+              "work": 4982703,
+              "expansions": 46,
+              "elapsedMs": 522
+            },
+            "historical-envelope": {
+              "work": 4894877,
+              "expansions": 2,
+              "elapsedMs": 422
+            }
+          },
+          "trialWork": 55191286,
+          "trialExpansions": 2968,
+          "otherWork": 47065,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-radial-02",
+        "work": 85998820,
+        "landVerified": false,
+        "profile": {
+          "totalWork": 79823003,
+          "totalExpansions": 2955,
+          "prior": {
+            "perimeter-retention": {
+              "work": 6632772,
+              "expansions": 51,
+              "elapsedMs": 2614
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 13044781,
+              "expansions": 82,
+              "elapsedMs": 2943
+            },
+            "combined-road-recovery": {
+              "work": 3063842,
+              "expansions": 16,
+              "elapsedMs": 639
+            },
+            "historical-envelope": {
+              "work": 4107138,
+              "expansions": 2,
+              "elapsedMs": 634
+            }
+          },
+          "trialWork": 52918400,
+          "trialExpansions": 2804,
+          "otherWork": 56070,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-radial-14",
+        "work": 83706860,
+        "landVerified": false,
+        "profile": {
+          "totalWork": 75970808,
+          "totalExpansions": 6520,
+          "prior": {
+            "perimeter-retention": {
+              "work": 6658078,
+              "expansions": 52,
+              "elapsedMs": 1841
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 7099018,
+              "expansions": 24,
+              "elapsedMs": 1815
+            },
+            "combined-road-recovery": {
+              "work": 1939010,
+              "expansions": 4,
+              "elapsedMs": 423
+            },
+            "historical-envelope": {
+              "work": 4035318,
+              "expansions": 2,
+              "elapsedMs": 443
+            }
+          },
+          "trialWork": 56183040,
+          "trialExpansions": 6438,
+          "otherWork": 56344,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-radial-05",
+        "work": 78390779,
+        "landVerified": false,
+        "profile": {
+          "totalWork": 76624800,
+          "totalExpansions": 5271,
+          "prior": {
+            "perimeter-retention": {
+              "work": 9906956,
+              "expansions": 97,
+              "elapsedMs": 1479
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 8427841,
+              "expansions": 40,
+              "elapsedMs": 1535
+            },
+            "combined-road-recovery": {
+              "work": 2058736,
+              "expansions": 6,
+              "elapsedMs": 327
+            },
+            "historical-envelope": {
+              "work": 4192344,
+              "expansions": 2,
+              "elapsedMs": 374
+            }
+          },
+          "trialWork": 51979139,
+          "trialExpansions": 5126,
+          "otherWork": 59784,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-planned-24",
+        "work": 77088335,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 72860231,
+          "totalExpansions": 996,
+          "prior": {
+            "perimeter-retention": {
+              "work": 8836576,
+              "expansions": 66,
+              "elapsedMs": 3730
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 8127709,
+              "expansions": 14,
+              "elapsedMs": 3730
+            },
+            "combined-road-recovery": {
+              "work": 2410881,
+              "expansions": 4,
+              "elapsedMs": 771
+            },
+            "historical-envelope": {
+              "work": 6439080,
+              "expansions": 2,
+              "elapsedMs": 928
+            }
+          },
+          "trialWork": 47025965,
+          "trialExpansions": 910,
+          "otherWork": 20020,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-planned-15",
+        "work": 75034758,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 65152105,
+          "totalExpansions": 657,
+          "prior": {
+            "perimeter-retention": {
+              "work": 5839022,
+              "expansions": 29,
+              "elapsedMs": 3768
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 14253040,
+              "expansions": 72,
+              "elapsedMs": 4066
+            },
+            "combined-road-recovery": {
+              "work": 3407489,
+              "expansions": 14,
+              "elapsedMs": 874
+            },
+            "historical-envelope": {
+              "work": 8004590,
+              "expansions": 2,
+              "elapsedMs": 936
+            }
+          },
+          "trialWork": 33629471,
+          "trialExpansions": 540,
+          "otherWork": 18493,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-radial-12",
+        "work": 74201722,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 64372351,
+          "totalExpansions": 309,
+          "prior": {
+            "perimeter-retention": {
+              "work": 9861228,
+              "expansions": 48,
+              "elapsedMs": 2777
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 15553781,
+              "expansions": 52,
+              "elapsedMs": 3068
+            },
+            "combined-road-recovery": {
+              "work": 5405271,
+              "expansions": 16,
+              "elapsedMs": 675
+            },
+            "historical-envelope": {
+              "work": 8004773,
+              "expansions": 2,
+              "elapsedMs": 697
+            }
+          },
+          "trialWork": 25526465,
+          "trialExpansions": 191,
+          "otherWork": 20833,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-radial-09",
+        "work": 72792965,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 60599875,
+          "totalExpansions": 928,
+          "prior": {
+            "perimeter-retention": {
+              "work": 9670466,
+              "expansions": 42,
+              "elapsedMs": 3471
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 12180842,
+              "expansions": 30,
+              "elapsedMs": 3584
+            },
+            "combined-road-recovery": {
+              "work": 3417653,
+              "expansions": 6,
+              "elapsedMs": 781
+            },
+            "historical-envelope": {
+              "work": 8004763,
+              "expansions": 2,
+              "elapsedMs": 920
+            }
+          },
+          "trialWork": 27305287,
+          "trialExpansions": 848,
+          "otherWork": 20864,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-organic-09",
+        "work": 72627519,
+        "landVerified": false,
+        "profile": {
+          "totalWork": 39868863,
+          "totalExpansions": 58,
+          "prior": {
+            "perimeter-retention": {
+              "work": 6220122,
+              "expansions": 36,
+              "elapsedMs": 3824
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 8728000,
+              "expansions": 10,
+              "elapsedMs": 3939
+            },
+            "combined-road-recovery": {
+              "work": 2018087,
+              "expansions": 2,
+              "elapsedMs": 800
+            },
+            "historical-envelope": {
+              "work": 7727859,
+              "expansions": 2,
+              "elapsedMs": 950
+            }
+          },
+          "trialWork": 15114672,
+          "trialExpansions": 8,
+          "otherWork": 60123,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-linear-24",
+        "work": 71933070,
+        "landVerified": false,
+        "profile": {
+          "totalWork": 40490420,
+          "totalExpansions": 46,
+          "prior": {
+            "perimeter-retention": {
+              "work": 6522274,
+              "expansions": 28,
+              "elapsedMs": 4296
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 8979450,
+              "expansions": 10,
+              "elapsedMs": 4540
+            },
+            "combined-road-recovery": {
+              "work": 2078556,
+              "expansions": 2,
+              "elapsedMs": 914
+            },
+            "historical-envelope": {
+              "work": 6874378,
+              "expansions": 2,
+              "elapsedMs": 1106
+            }
+          },
+          "trialWork": 16000000,
+          "trialExpansions": 4,
+          "otherWork": 35762,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-organic-23",
+        "work": 71772618,
+        "landVerified": false,
+        "profile": {
+          "totalWork": 69948110,
+          "totalExpansions": 3754,
+          "prior": {
+            "perimeter-retention": {
+              "work": 8312512,
+              "expansions": 84,
+              "elapsedMs": 1476
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 6553228,
+              "expansions": 28,
+              "elapsedMs": 1406
+            },
+            "combined-road-recovery": {
+              "work": 1973476,
+              "expansions": 8,
+              "elapsedMs": 307
+            },
+            "historical-envelope": {
+              "work": 3779668,
+              "expansions": 2,
+              "elapsedMs": 365
+            }
+          },
+          "trialWork": 49281455,
+          "trialExpansions": 3632,
+          "otherWork": 47771,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-radial-15",
+        "work": 70381591,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 60569085,
+          "totalExpansions": 958,
+          "prior": {
+            "perimeter-retention": {
+              "work": 10124147,
+              "expansions": 53,
+              "elapsedMs": 3346
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 13154761,
+              "expansions": 36,
+              "elapsedMs": 3492
+            },
+            "combined-road-recovery": {
+              "work": 3146829,
+              "expansions": 4,
+              "elapsedMs": 747
+            },
+            "historical-envelope": {
+              "work": 8004757,
+              "expansions": 2,
+              "elapsedMs": 832
+            }
+          },
+          "trialWork": 26118012,
+          "trialExpansions": 863,
+          "otherWork": 20579,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-radial-24",
+        "work": 70328032,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 60506909,
+          "totalExpansions": 363,
+          "prior": {
+            "perimeter-retention": {
+              "work": 8329144,
+              "expansions": 44,
+              "elapsedMs": 4639
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 13499815,
+              "expansions": 38,
+              "elapsedMs": 4919
+            },
+            "combined-road-recovery": {
+              "work": 3474747,
+              "expansions": 6,
+              "elapsedMs": 1083
+            },
+            "historical-envelope": {
+              "work": 8004757,
+              "expansions": 2,
+              "elapsedMs": 1173
+            }
+          },
+          "trialWork": 27177134,
+          "trialExpansions": 273,
+          "otherWork": 21312,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-organic-15",
+        "work": 69296718,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 57072720,
+          "totalExpansions": 924,
+          "prior": {
+            "perimeter-retention": {
+              "work": 6645797,
+              "expansions": 43,
+              "elapsedMs": 3982
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 9016489,
+              "expansions": 24,
+              "elapsedMs": 4075
+            },
+            "combined-road-recovery": {
+              "work": 2477725,
+              "expansions": 4,
+              "elapsedMs": 901
+            },
+            "historical-envelope": {
+              "work": 7499673,
+              "expansions": 2,
+              "elapsedMs": 1011
+            }
+          },
+          "trialWork": 31416353,
+          "trialExpansions": 851,
+          "otherWork": 16683,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-linear-09",
+        "work": 68438265,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 58566081,
+          "totalExpansions": 416,
+          "prior": {
+            "perimeter-retention": {
+              "work": 6160888,
+              "expansions": 33,
+              "elapsedMs": 3506
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 11332570,
+              "expansions": 32,
+              "elapsedMs": 3786
+            },
+            "combined-road-recovery": {
+              "work": 2224348,
+              "expansions": 2,
+              "elapsedMs": 753
+            },
+            "historical-envelope": {
+              "work": 6439478,
+              "expansions": 2,
+              "elapsedMs": 889
+            }
+          },
+          "trialWork": 32392649,
+          "trialExpansions": 347,
+          "otherWork": 16148,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-organic-03",
+        "work": 65134084,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 55752368,
+          "totalExpansions": 783,
+          "prior": {
+            "perimeter-retention": {
+              "work": 5899699,
+              "expansions": 39,
+              "elapsedMs": 3400
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 7996472,
+              "expansions": 12,
+              "elapsedMs": 3480
+            },
+            "combined-road-recovery": {
+              "work": 2427010,
+              "expansions": 4,
+              "elapsedMs": 734
+            },
+            "historical-envelope": {
+              "work": 7227369,
+              "expansions": 2,
+              "elapsedMs": 847
+            }
+          },
+          "trialWork": 32184201,
+          "trialExpansions": 726,
+          "otherWork": 17617,
+          "otherExpansions": 0
+        }
+      },
+      {
+        "id": "p7:fresh:p6-linear-14",
+        "work": 63693740,
+        "landVerified": true,
+        "profile": {
+          "totalWork": 28928965,
+          "totalExpansions": 864,
+          "prior": {
+            "perimeter-retention": {
+              "work": 4659616,
+              "expansions": 31,
+              "elapsedMs": 1864
+            },
+            "boundary-reclaim": {
+              "work": 0,
+              "expansions": 0,
+              "elapsedMs": 0
+            },
+            "anchor-relaxation": {
+              "work": 6207293,
+              "expansions": 18,
+              "elapsedMs": 1901
+            },
+            "combined-road-recovery": {
+              "work": 1857044,
+              "expansions": 6,
+              "elapsedMs": 427
+            },
+            "historical-envelope": {
+              "work": 5163578,
+              "expansions": 2,
+              "elapsedMs": 538
+            }
+          },
+          "trialWork": 11031779,
+          "trialExpansions": 807,
+          "otherWork": 9655,
+          "otherExpansions": 0
+        }
+      }
+    ],
+    "existingMemo": {
+      "clearanceMemo": {
+        "hits": 3766,
+        "misses": 9074,
+        "resets": 0
+      },
+      "failedMemo": {
+        "hits": 131,
+        "misses": 6905,
+        "replayedAttempts": 1437,
+        "grossWorkAvoided": 1395798
+      },
+      "wholeMemo": {
+        "hits": 24641,
+        "misses": 33432,
+        "stored": 33432,
+        "grossWorkAvoided": 23992324
+      }
+    }
+  },
+  "limitations": [
+    "Profiling alone produces no optimization.",
+    "Prior phases are exclusive top-level calls including nested work; boundary-reclaim zero reflects existing session reuse.",
+    "Emitted verification spans do not include every failed or nested independent verification and are not a complete verifier cost ledger.",
+    "Wall timing varies by CI contention; identical deterministic work is established, not a profiling speedup.",
+    "Graph memo effectiveness remains unqualified until the next full 500-case tournament."
+  ]
+}

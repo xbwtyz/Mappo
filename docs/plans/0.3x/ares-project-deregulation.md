@@ -83,3 +83,6 @@ R09 already authorizes staged isolated integration, not promotion. Current detac
 ## D-07 paused — Operation Royal Austerity
 
 Owner approved efficiency campaign before live integration and requested an explicit return point. See [Royal Austerity](ares-royal-austerity.md) and [D-07 resume checkpoint](../../development/checkpoints/ares-d07-paused-royal-austerity.json). Resume D-07 input-contract extraction after RA-10 qualification and owner continuation, on the qualified descendant. No production/schema changes. RA-01 profiles the boundary pipeline, not a solver modification.
+
+
+RA-01 profiling qualified on exact source 92f5dcfb87e4655235a4f36b5fc0f2b32d94cde0: all 500 cases and 236 locks, deterministic parity with D-06. Royal Austerity now evaluates bounded exact graph/index reuse in detached preparation; no savings qualified yet. See its plan and permanent RA-01 evidence. D-07 remains paused.

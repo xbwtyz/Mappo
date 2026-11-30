@@ -1,3 +1,4 @@
+import {createP7GraphMemo} from './ares-p7-graph-memo.mjs';
 // Grand Tournament inputs only. Use the same sizes, group preferences and
 // offsets as the prior 100-city protocol, but a new deterministic seed namespace.
 // No externally supplied city, operation, archive witness or editing authority.
@@ -52,11 +53,13 @@ export function materializeFreshBoundaryCase(id){
 // One fresh execution owns its budget and in-memory upstream results. A new
 // top-level invocation creates a new session even if it has an external parent.
 // Stage results are never imported from disk or supplied as candidate authority.
-const freshSessions=new WeakMap();
+const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap();
+export const freshGraphMemo=root=>freshGraphMemos.get(root)??null;
 export function freshStageBudget(limits,parent){
  if(parent&&freshSessions.has(parent))return parent;
  const root=createLareBudget(limits,{ceiling:limits,parent});
  freshSessions.set(root,new Map());
+ freshGraphMemos.set(root,createP7GraphMemo());
  return root;
 }
 export async function freshPrior(root,id,stage,options={}){
@@ -67,3 +70,4 @@ export async function freshPrior(root,id,stage,options={}){
  if(!rows.has(key))rows.set(key,await stage(id,{...options,research:true,parent:root}));
  return rows.get(key);
 }
+

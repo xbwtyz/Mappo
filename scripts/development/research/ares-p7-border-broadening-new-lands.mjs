@@ -1,15 +1,15 @@
+import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // Operation New Lands: detached virtual arrangement and block ancestry pilot.
 import {createHash} from 'node:crypto';
 import {treasuryOrder,treasuryPhases,treasuryAllowsProjection} from './ares-p7-treasury-reform.mjs';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measureBoundaryAnchorRelaxation} from './ares-p7-boundary-anchor-relax.mjs';
 import {measureHistoricalEnvelope} from './ares-p7-border-broadening-historical.mjs';
-import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
@@ -224,6 +224,8 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  if(fresh&&!context)return {id,source,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];let roadCensus=null;
+ const graphMemo=fresh?freshGraphMemo(root):null;
+ const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const profileStart=profileTreasury?root.snapshot():null,phaseCosts={};
  const profilePrior=async(name,fn)=>{if(!profileStart)return fn();const before=root.snapshot(),started=performance.now();try{return await fn();}finally{const after=root.snapshot();phaseCosts[name]={work:after.work-before.work,expansions:after.expansions-before.expansions,elapsedMs:Math.round(performance.now()-started)};}};
  const treasuryProfile=()=>{const end=root.snapshot();const totalWork=end.work-profileStart.work,totalExpansions=end.expansions-profileStart.expansions;const trialWork=trials.reduce((n,t)=>n+(t.stats?.work??0),0),trialExpansions=trials.reduce((n,t)=>n+(t.stats?.expansions??0),0);const priorWork=Object.values(phaseCosts).reduce((n,t)=>n+t.work,0),priorExpansions=Object.values(phaseCosts).reduce((n,t)=>n+t.expansions,0);return {totalWork,totalExpansions,prior:phaseCosts,trialWork,trialExpansions,otherWork:totalWork-priorWork-trialWork,otherExpansions:totalExpansions-priorExpansions-trialExpansions};};
@@ -321,7 +323,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      if(real)t.roadDemolition={status:'independently-verified-graph-only',retired:archive.actualRemoved,added:physical.roads.filter(r=>!original.has(r.id)).map(r=>r.id)};
      const arr=real?{...physical,virtualIds:[],seams:[],ring:archive.outline}:virtualArrangement(physical,archive.outline,axis,b);
      if(arr.reason){t.reason=arr.reason;continue;}
-     const vg=buildP6BudgetedRoadGraph({nodes:arr.nodes,roads:arr.roads},b),independent=oracle({nodes:arr.nodes,roads:arr.roads},b);
+     const vg=buildGraph({nodes:arr.nodes,roads:arr.roads},b),independent=oracle({nodes:arr.nodes,roads:arr.roads},b);
      if(!equal(shape(vg),shape(independent)))throw Error('Arrangement verifier mismatch');
      t.virtualEdges=arr.virtualIds.length;t.seams=arr.seams;t.arrangementFingerprint=sha({nodes:arr.nodes,roads:arr.roads});
      if(!vg.valid){t.reason='arrangement-graph-invalid';t.issues=vg.issues.map(i=>i.code);continue;}
@@ -505,3 +507,4 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
   return finish('measured');
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
 }
+

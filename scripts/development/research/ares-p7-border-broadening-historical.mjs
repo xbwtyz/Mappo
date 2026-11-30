@@ -1,13 +1,13 @@
+import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // BB05B: replay historical verified road candidates, then separate envelope.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measureBoundaryAnchorRelaxation} from './ares-p7-boundary-anchor-relax.mjs';
-import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
@@ -83,6 +83,8 @@ export async function measureHistoricalEnvelope(id,{research=false,roadLiberatio
  if(fresh&&!context)return {id,source,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];
+ const graphMemo=fresh?freshGraphMemo(root):null;
+ const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const finish=(status,reason=null)=>{if(sha(project)!==source)throw Error('Source mutated');return riFreeze({id,source,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
  try{
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
@@ -136,7 +138,7 @@ export async function measureHistoricalEnvelope(id,{research=false,roadLiberatio
      const kept=new Set(mode==='retain-all'?eligible.map(r=>r.id):[...eligible.filter(r=>frontage.has(r.id)).map(r=>r.id),...chooseRingConnections(nodes,mandatory,optional,b)]);
      const physicalRoads=roads.filter(r=>!optionalIds.has(r.id)||kept.has(r.id)).map(r=>{if(!kept.has(r.id))return r;const {boundary,...rest}=r;return rest;});
      const physical=projectPhysicalGraph(nodes,physicalRoads,b),index=new Map(physical.nodes.map(n=>[n.id,n])),ids=new Set(physicalRoads.map(r=>r.id));
-     const g=buildP6BudgetedRoadGraph(physical,b),independent=oracle(physical,b);
+     const g=buildGraph(physical,b),independent=oracle(physical,b);
      if(!equal(shape(g),shape(independent)))throw Error('Physical graph mismatch');
      q.graphValid=g.valid&&g.components.length===1;q.components=g.components.length;q.retainedRing=kept.size;q.virtualizedRing=eligible.length-kept.size;
      q.missingFrontageIds=[...frontage].filter(id=>!ids.has(id)).sort(cmp);
@@ -160,3 +162,4 @@ export async function measureHistoricalEnvelope(id,{research=false,roadLiberatio
   return finish('measured');
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
 }
+

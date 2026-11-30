@@ -1,7 +1,7 @@
 // Grand Tournament: preserve the independently qualified P6 strict path
 // before escalating to the detached boundary/land portfolio. No new authority.
 import {createHash} from 'node:crypto';
-import {materializeFreshBoundaryCase,freshStageBudget} from './ares-p7-fresh-boundary-input.mjs';
+import {materializeFreshBoundaryCase,freshStageBudget,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measureNewLands} from './ares-p7-border-broadening-new-lands.mjs';
 import {discoverSpatialRoadScope} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {searchSpatialUnifiedRoadGroup,verifySpatialUnifiedRoadWitness} from '../../../src/core/spatial-recovery-coordinator.js';
@@ -31,7 +31,7 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
  const reserve=treasuryPhysicalReserve(structuralTrialWork,false);
  const scheduling=physicalScheduling?{policy:'topology-adaptive-p4',reserve,sre:null,p4:null}:null;
  let strict=null,sre=null,adaptive=null,topology=null,destructive=null,p4Destructive=null,adaptiveHints=[],boundary=null,verified=null;
- const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,...(structuralVerification?{certificate:verified?.certificate??null}:{}),strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,...(scheduling?{scheduling}:{}),stats:root.snapshot()});};
+ const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,...(structuralVerification?{certificate:verified?.certificate??null}:{}),strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,graphMemo:freshGraphMemo(root).snapshot(),...(scheduling?{scheduling}:{}),stats:root.snapshot()});};
  if(!context)return finish('refused','selection-unavailable');
  try{
   const op=context.operation,rem=root.snapshot();
@@ -198,3 +198,4 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
   return finish('refused',r.reason??(schema11Tournament&&boundary.trials.some(t=>t.schema11Gate==='virtual-face-edges')?'schema11-virtual-face-edges':boundary.trials.some(t=>t.storageGate)?'stored-city-verification-required':'boundary-land-unverified'));
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('refused','budget-exhausted:'+e.resource);}
 }
+

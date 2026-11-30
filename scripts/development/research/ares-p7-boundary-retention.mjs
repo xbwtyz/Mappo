@@ -1,12 +1,12 @@
+import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // BC03D — detached former perimeter retention and orphan cleanup. Not a persisted city or Apply candidate.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measurePerimeterReconstruction} from './ares-p7-boundary-perimeter.mjs';
-import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
@@ -89,6 +89,8 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
  if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Perimeter source mismatch.');
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];let baseline=null,previous=null;
+ const graphMemo=fresh?freshGraphMemo(root):null;
+ const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Perimeter source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,baseline,previous,trials,stats:root.snapshot()});};
  try{
   let prior,old;
@@ -117,7 +119,7 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
   for(const r of city.roads){root.spend();if(selected.has(r.id)){moved.add(r.a);moved.add(r.b);}}
   const nodes=city.nodes.map(n=>moved.has(n.id)?{...n,x:offset.x===0?n.x:n.x+offset.x,y:offset.y===0?n.y:n.y+offset.y}:n),byId=new Map(nodes.map(n=>[n.id,n]));
   if(perimeterViolations(city,{...city,nodes},root).length)return finish('protected-movement-held');
-  const g=buildP6BudgetedRoadGraph({nodes,roads:city.roads},root),roadsById=new Map(city.roads.map(r=>[r.id,r]));
+  const g=buildGraph({nodes,roads:city.roads},root),roadsById=new Map(city.roads.map(r=>[r.id,r]));
   baseline={conflicts:g.issues.filter(conflict).length,perimeter:g.issues.filter(i=>conflict(i)&&i.roadIds.some(id=>roadsById.get(id)?.boundary)).length};
   if(baseline.conflicts!==prior.exact.conflicts||baseline.perimeter!==prior.exact.perimeterConflicts)throw Error('Perimeter baseline mismatch.');
   for(const proposal of prior.proposals){
@@ -158,14 +160,14 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
     // Off-outline roads need not disappear merely because the city grows.
     // Test the complete set as ordinary interior streets, then remove only
     // those that collide or overlap. Never change any non-perimeter road.
-    const initial=buildP6BudgetedRoadGraph(built,b);
+    const initial=buildGraph(built,b);
     t.initialComponents=initial.components.length;t.initialConflicts=initial.issues.filter(conflict).length;
     const oldTrial=old.trials.find(x=>x.strategy===t.strategy);
     if(fresh&&(!oldTrial||!Number.isFinite(oldTrial.conflicts)||!Number.isFinite(oldTrial.components))){t.reason='prior-perimeter-unavailable';continue;}
     if(!oldTrial||oldTrial.conflicts!==t.initialConflicts||oldTrial.components!==t.initialComponents||!equal(oldTrial.cycle,t.cycle)||!equal(oldTrial.addedRoads,t.addedRoads)||!equal(oldTrial.addedNodes,t.addedNodes))throw Error('Prior perimeter reconstruction parity mismatch.');
     const proposed=off.map(id=>{const {boundary,...r}=roadsById.get(id);return r;});
     const combined={nodes:built.nodes,roads:[...built.roads,...proposed]};
-    const combinedGraph=buildP6BudgetedRoadGraph(combined,b);
+    const combinedGraph=buildGraph(combined,b);
     const colliding=new Set();
     for(const issue of combinedGraph.issues){b.spend(1+issue.roadIds.length);if(conflict(issue))for(const id of issue.roadIds)if(removed.has(id))colliding.add(id);}
     const restored=proposed.filter(r=>!colliding.has(r.id));
@@ -202,7 +204,7 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
     t.deferredNodeRefs=t.deferredNodeRefs.filter(r=>retired.has(r.node));
     t.deferredRefs=t.deferredRefs.filter(r=>removed.has(r.road));
     const finalNodes=built.nodes.filter(n=>!retired.has(n.id));
-    const next=buildP6BudgetedRoadGraph({nodes:finalNodes,roads:finalRoads},b);
+    const next=buildGraph({nodes:finalNodes,roads:finalRoads},b);
     t.conflicts=next.issues.filter(conflict).length;t.issues=[...new Set(next.issues.map(i=>i.code))].sort(cmp);t.components=next.components.length;
     const boundaryIds=new Set(finalRoads.filter(r=>r.boundary).map(r=>r.id));
     t.perimeterConflicts=next.issues.filter(i=>conflict(i)&&i.roadIds.some(id=>boundaryIds.has(id))).length;
@@ -228,3 +230,4 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
   return finish('measured');
  }catch(err){if(!(err instanceof LareBudgetExceeded))throw err;return finish('budget-refused',err.resource);}
 }
+
