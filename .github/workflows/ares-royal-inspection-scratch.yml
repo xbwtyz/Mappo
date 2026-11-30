@@ -1,0 +1,28 @@
+name: Mappo Royal Inspection Scratch QA
+on:
+  push:
+    branches:
+      - 'build/standalone/ares-royal-inspection'
+permissions:
+  contents: read
+jobs:
+  inspection:
+    if: contains(github.event.head_commit.message, '[ares-royal-inspection]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run build
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Royal Inspection offline structural and persistence QA
+        env:
+          HOME: /root
+        run: node scripts/ares-royal-inspection-browser-qa.mjs
