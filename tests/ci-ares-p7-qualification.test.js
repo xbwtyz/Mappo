@@ -34,3 +34,21 @@ test('shadow verification refuses missing, duplicate, stale, altered and regress
  }
  const bad={...grand,selected:grand.selected.slice(1)};assert.throws(()=>verifyTournamentEvidence(bad,archive,identity));
 });
+
+import {assigned,pilotPlan,SHARDS,STAGES,caseName,verifyShard} from '../scripts/development/research/ares-p7-qualification-pilot.mjs';
+test('pilot partitions every stage exactly once and preserves 57 Vanguard locks',()=>{
+ for(const stage of STAGES){
+  const p=pilotPlan(stage),parts=Array.from({length:SHARDS},(_,i)=>assigned(p,i+1)).flat();
+  assert.deepEqual(parts.sort(),p.selected);assert.equal(new Set(parts).size,p.selected.length);
+ }
+ assert.equal(pilotPlan('vanguard').locks.length,57);
+ assert.equal(pilotPlan('scout').selected.length,8);assert.equal(pilotPlan('vanguard').selected.length,62);
+});
+test('pilot rejects skipped native tests, missing evidence and stale shard identity',()=>{
+ const stage='scout',shard=Array.from({length:SHARDS},(_,i)=>i+1).find(i=>assigned(pilotPlan(stage),i).length);
+ const selected=assigned(pilotPlan(stage),shard);
+ const records=Object.fromEntries(['P7_GRAND_SCORE','P7_CD_CENSUS','P7_RL_CENSUS','P7_GRAND_SCHEMA11'].map(t=>[t,selected.map(k=>({id:k.slice(0,k.lastIndexOf(':')),trialWork:Number(k.slice(k.lastIndexOf(':')+1))}))]));
+ const report={...identity,stage,shard,selected,exitCode:0,native:selected.map(k=>({type:'test:pass',name:caseName(k),skip:false,todo:false})),records,detail:selected.length,truncatedDetail:0};
+ verifyShard(report,identity,stage,shard);
+ for(const mutate of [x=>x.native.pop(),x=>x.native[0].skip=true,x=>x.records.P7_GRAND_SCORE.pop(),x=>x.attempt++,x=>x.shard++,x=>x.selected.pop(),x=>x.truncatedDetail++]){const b=structuredClone(report);mutate(b);assert.throws(()=>verifyShard(b,identity,stage,shard));}
+});

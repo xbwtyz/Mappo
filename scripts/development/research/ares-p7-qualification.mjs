@@ -24,7 +24,7 @@ export function qualificationPlan(stage,targets=[]){
  const selected=stage==='grand'?[...UNIVERSE]:[...new Set([...(stage==='vanguard'?LOCKS:positives),...controls,...targets])].sort();
  return Object.freeze({version:1,stage,targets:Object.freeze([...targets].sort()),selected:Object.freeze(selected),locks:Object.freeze(selected.filter(k=>lockSet.has(k)))});
 }
-export function verifyTournamentEvidence(plan,archive,identity){
+export function verifyCompactEvidence(plan,archive,identity){
  const expected=qualificationPlan(plan.stage,plan.targets);
  assert.deepEqual(plan,expected,'Altered selection or lock oracle');
  assert.match(identity.head,/^[0-9a-f]{40}$/);assert.ok(Number.isSafeInteger(identity.run)&&identity.run>0);assert.ok(Number.isSafeInteger(identity.attempt)&&identity.attempt>0);
@@ -57,6 +57,10 @@ export function verifyTournamentEvidence(plan,archive,identity){
   assert.ok(r.landVerified?['verified-detached-road-movement','verified-detached-structural-city'].includes(r.status):r.status==='refused','Inconsistent score '+k);
   if(lockSet.has(k))assert.equal(r.landVerified,true,'Locked victory lost: '+k);
  }
+ return {stage:expected.stage,selected:selected.size,executed:scores.size,locks:expected.locks.length,wins:[...scores.values()].filter(r=>r.landVerified).length,detail,truncatedDetail};
+}
+export function verifyTournamentEvidence(plan,archive,identity){
+ const summary=verifyCompactEvidence(plan,archive,identity);
  const completeness=archive.jobs.flatMap(j=>j.records.FOCUSED_COMPLETENESS??[]);
  assert.equal(completeness.length,1,'Missing or duplicate execution completeness');
  const c=completeness[0];
@@ -64,9 +68,9 @@ export function verifyTournamentEvidence(plan,archive,identity){
  assert.ok(Array.isArray(c.files)&&c.files.length>0);
  assert.equal(new Set(c.files.map(f=>f.file)).size,c.files.length);
  // Shadow verifies the actual unchanged full-wrapper execution only.
- if(expected.stage==='grand'){
+ if(plan.stage==='grand'){
   const wrappers=c.files.filter(f=>/^tests\/ares-p7-grand-schema11-(linear|organic|planned|radial)-[1-5]\.test\.js$/.test(f.file));
   assert.equal(wrappers.length,20);assert.ok(wrappers.every(f=>f.tests===10));
  }
- return {stage:expected.stage,selected:selected.size,executed:scores.size,locks:expected.locks.length,wins:[...scores.values()].filter(r=>r.landVerified).length,detail,truncatedDetail};
+ return summary;
 }

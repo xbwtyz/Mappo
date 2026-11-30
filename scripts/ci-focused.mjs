@@ -51,6 +51,7 @@ function classify(path) {
   if (path.startsWith('docs/') || /^(AGENTS|README|LICENSE|CHANGELOG)(\..*)?$/.test(path)) return [];
   // Explicitly scoped detached atlas infrastructure. Unknown workflows and
   // unclassified shared production files retain the conservative fallback.
+  if (path==='.github/workflows/ares-qualification-pilot.yml') return ['infrastructure'];
   if (path==='.github/workflows/research-visuals.yml' ||
       /^scripts\/development\/research\/visualization\/(?:atlas-browser-qa|atlas-html|city-svg|export-roadkill-atlas|roadkill-replay|verify-atlas)\.mjs$/.test(path))
     return ['infrastructure','research-visualization'];
