@@ -1,5 +1,7 @@
 # Operation New World — GA-01 Census / preliminary audit checkpoint
 
+**Scope amendment — owner directive, 2026-11-29:** No Schema 11 or older save migration/compatibility work during Schema 12 development. Any proposed legacy-save conversion, mapping, fixture migration or migration acceptance test below is superseded; retain the source evidence and native Schema 12 invariants. Use native Schema 12 fixtures and historical behavioral comparisons, without converting old saves. See the [amended constitution](../schema-12-constitution.md).
+
 Date: 2026-11-29. Owner authorized commencement of the Great Audit in response to the seven-batch proposal (including documentation-only archival). This is a source-inspection checkpoint, not implementation authorization, qualification, or completed traceability. No source, CI, PR, main or ARES writes.
 
 ## Pinned evidence
