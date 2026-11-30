@@ -84,15 +84,18 @@ import {createP7EarlyReconstructionBudget} from '../scripts/development/research
 import {LareBudgetExceeded} from '../src/core/reconciliation-budget.js';
 test('D-03/D-04 early rebuild competes only after actual owner failure and shares a bounded fallback budget',()=>{
  const b=budget(),failure={status:'land-refused',adaptationFailures:[{id:'generated-owner',reason:'property-face-or-frontage'}]};
- assert.equal(createP7EarlyReconstructionBudget(b,null),null);
- assert.equal(createP7EarlyReconstructionBudget(b,{...failure,status:'complete-detached-land-witness'}),null);
- assert.equal(createP7EarlyReconstructionBudget(b,{...failure,adaptationFailures:[]}),null);
+ assert.equal(createP7EarlyReconstructionBudget(b,null,16000000),null);
+ assert.equal(createP7EarlyReconstructionBudget(b,{...failure,status:'complete-detached-land-witness'},16000000),null);
+ assert.equal(createP7EarlyReconstructionBudget(b,{...failure,adaptationFailures:[]},16000000),null);
  b.spend(1000000);
- const early=createP7EarlyReconstructionBudget(b,failure);
+ assert.equal(createP7EarlyReconstructionBudget(b,failure,8000000),null);
+ assert.equal(createP7EarlyReconstructionBudget(b,failure,4000000),null);
+ assert.equal(createP7EarlyReconstructionBudget(b,failure),null);
+ const early=createP7EarlyReconstructionBudget(b,failure,16000000);
  assert.equal(early.snapshot().remainingWork,1500000);
  assert.equal(early.snapshot().remainingExpansions,8192);
  early.spend(1500000);
  assert.throws(()=>early.spend(),LareBudgetExceeded);
  assert.equal(b.snapshot().remainingWork,1500000);
- assert.equal(createP7EarlyReconstructionBudget(b,failure),null);
+ assert.equal(createP7EarlyReconstructionBudget(b,failure,16000000),null);
 });
