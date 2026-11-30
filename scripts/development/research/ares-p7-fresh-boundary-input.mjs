@@ -90,7 +90,9 @@ const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap(),freshInputMemos=
 export const freshBoundaryGeometryMemo=root=>freshBoundaryMemos.get(root)??null;
 export const freshGraphMemo=root=>freshGraphMemos.get(root)??null;
 export const freshExactIntentPreparation=root=>freshPurposes.get(root)?.exactIntentPreparation===true;
-export function freshStageBudget(limits,parent,{exactIntentPreparation=false}={}){
+export const freshBoundaryReplayEnabled=root=>freshExactIntentPreparation(root)&&freshPurposes.get(root)?.reuseBoundaryReplay===true;
+export function freshStageBudget(limits,parent,{exactIntentPreparation=false,reuseBoundaryReplay=true}={}){
+ if(typeof reuseBoundaryReplay!=='boolean')throw Error('Invalid boundary replay purpose');
  if(typeof exactIntentPreparation!=='boolean')throw Error('Invalid fresh preparation purpose');
  if(parent&&freshSessions.has(parent)){
   if(exactIntentPreparation&&!freshExactIntentPreparation(parent))throw Error('Cannot change an active fresh session purpose');
@@ -98,7 +100,7 @@ export function freshStageBudget(limits,parent,{exactIntentPreparation=false}={}
  }
  const root=createLareBudget(limits,{ceiling:limits,parent});
  freshSessions.set(root,new Map());
- freshPurposes.set(root,Object.freeze({exactIntentPreparation}));
+ freshPurposes.set(root,Object.freeze({exactIntentPreparation,reuseBoundaryReplay}));
  freshGraphMemos.set(root,createP7GraphMemo({recordReuse:true}));
  freshBoundaryMemos.set(root,createP7BoundaryGeometryMemo());
  freshInputMemos.set(root,{id:null,input:null,hits:0,materializations:0,elapsedMs:0,freezeWork:0,lookupWork:0});

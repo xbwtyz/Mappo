@@ -1,3 +1,4 @@
+import {prepareP7RetainedReplay} from './ares-p7-retained-replay.mjs';
 import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 import {visitP7SourceReferences} from './ares-p7-source-references.mjs';
 // BC03G — bounded removal/reconnection on archived conservative interior candidates.
@@ -120,31 +121,7 @@ export async function measurePerimeterInteriorRepair(id,{research=false,parent=n
    trials.push(t);
    try{
     b.expand();const proposal=outlineEvidence.proposals.find(p=>p.strategy===prior.strategy&&p.status==='outline-feasible-only');if(!proposal)throw Error('Missing outline proposal.');
-    const ring=proposal.outline;charge(b,ring.length*ring.length*8);validateBoundary(ring);
-    if(!city.survey.boundary.every((p,i)=>outlineFits(p,city.survey.boundary[(i+1)%city.survey.boundary.length],ring,b)))throw Error('Old domain lost.');
-    const removed=new Set(prior.removed),reclass=new Set(prior.reclassified),retired=new Set(prior.retired),off=new Set(proposal.perimeterRoadsOffNewOutline);
-    const knownFields=new Set('id a b kind boundary plaza bank bridgeId waterBoundary foothill passId terrainBoundary'.split(' '));
-    for(const rid of [...removed,...reclass]){
-     b.spend();const r=originalRoads.get(rid);
-     if(!r||!off.has(rid)||selected.has(rid)||classifyRoad(r).reasons.join('|')!=='boundary'||Object.keys(r).some(k=>!knownFields.has(k))||removed.has(rid)&&reclass.has(rid))throw Error('Unsafe archived perimeter record.');
-    }
-    if(removed.size+reclass.size!==off.size)throw Error('Incomplete perimeter inventory.');
-    for(const nid of retired){
-     b.spend();if(!originalNodes.has(nid)||moved.has(nid)||protectedAnchors.has(nid)||Object.keys(originalNodes.get(nid)).some(k=>!['id','x','y'].includes(k)))throw Error('Unsafe retired node.');
-     charge(b,city.roads.length);
-     if(city.roads.some(r=>(r.a===nid||r.b===nid)&&!removed.has(r.id)))throw Error('Retired node still referenced.');
-    }
-    const nodes=[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes],index=new Map(nodes.map(n=>[n.id,n]));
-    if(index.size!==nodes.length||prior.addedNodes.some(n=>originalNodes.has(n.id)))throw Error('Temporary node collision.');
-    // Reproduce the exact old construction ordering.
-    let roads=[...city.roads.filter(r=>!off.has(r.id)),...prior.addedRoads,...proposal.perimeterRoadsOffNewOutline.slice().sort(cmp).filter(id=>reclass.has(id)).map(id=>{const {boundary,...r}=originalRoads.get(id);return r;})];
-    if(new Set(roads.map(r=>r.id)).size!==roads.length||prior.addedRoads.some(r=>originalRoads.has(r.id)||!r.boundary))throw Error('Temporary road collision.');
-    const ringEdges=new Set(prior.cycle.map((id,i)=>edge(id,prior.cycle[(i+1)%prior.cycle.length])));
-    if(roads.filter(r=>r.boundary).length!==ringEdges.size||roads.some(r=>r.boundary&&(!ringEdges.has(edge(r.a,r.b))||!outlineOnRing(index.get(r.a),index.get(r.b),ring,b))))throw Error('Perimeter ring mismatch.');
-    if(roads.some(r=>!outlineFits(index.get(r.a),index.get(r.b),ring,b)))throw Error('Archived road containment mismatch.');
-    let g=buildGraph({nodes,roads},b);
-    if(g.issues.filter(conflict).length!==prior.conflicts||g.components.length!==prior.components||!equal([...new Set(g.issues.map(i=>i.code))].sort(cmp),prior.issues))throw Error('Archived retention graph mismatch.');
-    if(prior.verifiedGraph&&!g.valid)throw Error('Prior verified graph lost.');
+    let {ring,removed,reclass,retired,off,knownFields,nodes,index,roads,ringEdges,g}=prepareP7RetainedReplay({root,input,city,prior,proposal,b,selected,moved,protectedAnchors,originalRoads,originalNodes,translated,outlineFits,outlineOnRing,buildGraph});
     // Exact archived connector replay; no new links or node movement.
     const linkedIds=new Set(roads.map(r=>r.id));
     for(const r of connected.links){

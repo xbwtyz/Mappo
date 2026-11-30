@@ -1,0 +1,81 @@
+{
+  "head": "9239f4e360531c3f80fba5f947aa8bf5a395a3ee",
+  "run": 46367134185,
+  "attempt": 1,
+  "wallSeconds": 538,
+  "jobCount": 17,
+  "fast": {
+    "run": 46367134186,
+    "wallSeconds": 90,
+    "jobs": 6,
+    "tests": 153,
+    "files": 23,
+    "newTests": 2
+  },
+  "artifact": {
+    "id": 15353561027,
+    "digest": "sha256:f3f8a0b60dc3d10d7d99450dfc27bf6f2358a2f3a9a98d716d567a8ac421fb83",
+    "size": 1307908
+  },
+  "inspection": {
+    "digestMatched": true,
+    "previousDigestMatched": true,
+    "reports": 32,
+    "nativePasses": 500,
+    "locksRetained": 255,
+    "detailRecords": 500,
+    "truncated": 0,
+    "all500SourceOutcomesCountsDeltaHashesCertificatesUnchanged": true
+  },
+  "budgets": [
+    {
+      "tier": 8000000,
+      "wins": 26,
+      "work": 2430222127,
+      "previousWork": 2448697448,
+      "prefixReused": 153,
+      "medianCaseMs": 7550.5,
+      "perimeterWork": 341424958
+    },
+    {
+      "tier": 16000000,
+      "wins": 34,
+      "work": 2707749432,
+      "previousWork": 2726224753,
+      "prefixReused": 153,
+      "medianCaseMs": 10517,
+      "perimeterWork": 341424958
+    },
+    {
+      "tier": 32000000,
+      "wins": 52,
+      "work": 3067036601,
+      "previousWork": 3085511950,
+      "prefixReused": 151,
+      "medianCaseMs": 8761,
+      "perimeterWork": 338869340
+    },
+    {
+      "tier": 64000000,
+      "wins": 71,
+      "work": 2504630648,
+      "previousWork": 2523105997,
+      "prefixReused": 151,
+      "medianCaseMs": 8884,
+      "perimeterWork": 338869340
+    },
+    {
+      "tier": 128000000,
+      "wins": 72,
+      "work": 2477070334,
+      "previousWork": 2495545683,
+      "prefixReused": 151,
+      "medianCaseMs": 8635,
+      "perimeterWork": 338869340
+    }
+  ],
+  "uniqueCities": 72,
+  "successfulCombinations": 255,
+  "reduction128MFromRA01": 36.786562036002344,
+  "decision": "Retain modest net improvement; proceed with approved Batch A anchor replay consolidation."
+}

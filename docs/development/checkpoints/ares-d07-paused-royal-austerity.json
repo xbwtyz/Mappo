@@ -37,10 +37,11 @@
     "Exact preparation qualified at d9618710c3c4b736466585f51ab893c685177b48: all 500 outcomes and 255 winning certificates unchanged; 64M 40.7773% and 128M 30.6206% work reduction versus RA-01.",
     "Immutable-outline reuse qualified at 389d4e66dab07809973290ebb0d1d495bcc76352: all 500 outcomes and 255 certificates unchanged; 64M 44.9363% and 128M 35.5424% work reduction versus RA-01; another 7.0941% at 128M versus exact preparation.",
     "Graph-record copies qualified at 570a8fea837d8d91555f7a9149540ecc32e81813: 500 native cases, all 255 locks and certificates unchanged; 64M 45.5904% and 128M 36.3151% reduction from RA-01. Fast 155 tests/23 files; no median runtime improvement.",
-    "Overlap rejection/graph-test correction exact head acbaced7 qualified Fast Checks 18/18 jobs, 7370 tests/1161 files, 684 seconds, run46364910791. Executable research source identical to 570a8f; original graph/P6 suites confirmed."
+    "Overlap rejection/graph-test correction exact head acbaced7 qualified Fast Checks 18/18 jobs, 7370 tests/1161 files, 684 seconds, run46364910791. Executable research source identical to 570a8f; original graph/P6 suites confirmed.",
+    "Perimeter prefix qualified at 9239f4e3: 500/500 cases, 255 locks, all outcomes and certificates unchanged; 128M work 2,477,070,334, 0.7403% incremental reduction; Fast 153 tests/23 files."
   ],
   "pending": [
-    "Same-operation completed perimeter prefix reuse candidate: exact preparation only; standalone and incomplete paths retained. Verify exact-head focused and full 500/255 Treasury gates, measure net savings and phase prefix reuse.",
+    "Batch A step 2 retained replay consolidation candidate submitted; verify all 500/255 exact qualification, focused parity and actual net work before adoption. D-07 remains paused.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -84,16 +85,16 @@
       }
     },
     "royalAusterity": {
-      "head": "570a8fea837d8d91555f7a9149540ecc32e81813",
-      "runId": 46359063156,
+      "head": "9239f4e360531c3f80fba5f947aa8bf5a395a3ee",
+      "runId": 46367134185,
       "attempt": 1,
-      "fastRunId": 46359063177,
-      "archive": "docs/research/evidence/p7-royal-austerity-graph-record-46359063156-summary.json"
+      "fastRunId": 46367134186,
+      "archive": "docs/research/evidence/p7-royal-austerity-perimeter-prefix-46367134185-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify candidate CI and artifact; retain only if meaningful savings and preserved outcomes. D-07 remains paused."
+  "nextAction": "Verify live candidate and complete qualification; close Batch A if worthwhile, then proceed only on owner continuation with Batch B."
 }
