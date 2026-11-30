@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // C1b3b: bounded cooperative candidate selection evidence.
 // Never accepts a city or permits dropping an unresolved property.
 import {LARE_LIMITS} from '../../../src/core/reconciliation-budget.js';
@@ -77,5 +78,5 @@ export function observeP6CooperativeParcels(reshapes,conflicts,b){
   selection:complete?'compatible-candidate-bearing-subset':'no-selection',reason,selected,unresolved,attempts,
   candidateBearingOwners:groups.length,allObservedOwnersCovered:complete&&!unresolved.length,
   coverage:'property-interior-compatibility-only',unresolvedOriginals:'not-authorized-for-removal'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

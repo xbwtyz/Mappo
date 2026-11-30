@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // C2b: adjacent street eligibility inventory only. The actual operation
 // must independently grant alternativeFrontage; this function never does.
 import {classifyRoad} from '../../../src/core/road-graph.js';
@@ -65,5 +66,5 @@ export function observeP6AlternativeFrontages(source,extraction,identity,fit,res
  }
  const result={status:'alternative-frontage-observed',authority:'none',valid:false,landVerified:false,rows,counts,
   coverage:'direct-changed-block-adjacent-street-eligibility-only',permission:'not-granted',switches:'not-performed'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-I-engine-unification-candidate",
+  "state": "active-ascension-batch-II-browser-preservation-candidate",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "94ba470e98b0fcc1cba425b153edf9b4078288d2",
+    "sha": "8acebabeba593cb92267ff2ba193e3a87ffac7c9",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -51,11 +51,11 @@
     "D-07.2D2 qualified at e1e0cf9bc13f384592d6795b1401670bd66aea2c: Fast 160/23 including nine input tests; Scout 8 native/four locks/zero truncation; all seven ZIP digests verified, eight native and 32 deterministic selected records match six prior artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072d2-scout-46381021832-summary.json",
     "D-07.2E1 qualified at 9959916cc2d11c71f85848d43e8963f2db88ba18: Fast 161/23 including ten input tests; Scout 8 native/four locks/zero truncation; all eight ZIP digests verified, eight native and 32 deterministic selected records match seven earlier artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e1-scout-46381924146-summary.json",
     "D-07.2E2 qualified at 20e2810ada022d72892155dad953b9d6cab7c3c2: combined exact executable/test-only descendant Fast coverage 163 distinct tests/23 files including all 12 input tests; Scout 8 native/four locks/zero truncation, both ZIP digests verified and eight native plus 32 inventory records match prior corrected candidate excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e2-scout-46383513410-summary.json",
-    "D-07.2F1 qualified at 13f3ec73316e5adb4bb8f879e83dfe202e21e416: Fast 164 tests/23 files including all 13 input tests, Scout 8 native/4 locks/zero truncation, both actual ZIP digests and 32 deterministic inventory records matched E2. docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json"
+    "D-07.2F1 qualified at 13f3ec73316e5adb4bb8f879e83dfe202e21e416: Fast 164 tests/23 files including all 13 input tests, Scout 8 native/4 locks/zero truncation, both actual ZIP digests and 32 deterministic inventory records matched E2. docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json",
+    "Batch I qualified at 8acebabeba593cb92267ff2ba193e3a87ffac7c9: Fast 166/23 including all 15 input tests; Scout 8 native/4 locks/zero truncation, both ZIP digests verified, exact eight native/32 deterministic inventory parity. docs/research/evidence/p7-ascension-batch-i-scout-46386349596-summary.json"
   ],
   "pending": [
-    "Batch I candidate: shared operation session-state and detached stage registry, all boundary prior dispatch plus P4/P5 scope/search/construction/independent audit; conservative unknown-provenance refusal. Verify actual direct tests and Fast + Scout. Full P6/Grand composition and browser/fixture removal in Batch II.",
-    "Batch II — Engine Liberation: D-07.4–5; Fast + Vanguard, Treasury if warranted.",
+    "Batch II candidate (partial): browser-native P6/SRE preservation portfolio and shared cache byte accounting, Fast + Vanguard. Remaining P4/P5 and full structural/land recovery dependency liberation stays in Batch II, before interactive work.",
     "Batch III — Interactive Integration: D-07.6–8; Fast + Vanguard and targeted browser tests.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
@@ -67,7 +67,7 @@
     "Owner approved four cohesive remaining Ascension batches rather than ten separate handoffs on 2026-11-30. Scope and final safety/review/main/production/merge/publication gates retained; no unnecessary per-subtask full tournament. This checkpoint is documentation only."
   ],
   "blockers": [
-    "Batch I candidate requires exact-head qualification. External snapshots are not proven generated and cannot inherit generated-only topology/retirement authority. Node crypto and historical dependencies remain until Batch II; no live editor changes."
+    "Complete Grand structural/land and generated-only P4/P5 portfolio still depends on historical fixtures and Node-specific helpers. External snapshot unknown provenance cannot authorize generated-only demolition. Browser execution, worker and Apply not yet integrated."
   ],
   "evidence": {
     "qualification": "historical detached tournament plus exact closeout focused-only; not review-ready/full main",
@@ -641,11 +641,60 @@
         "scope": "Scout cohort only"
       },
       "archive": "docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json"
+    },
+    "ascensionBatchI": {
+      "version": 1,
+      "head": "8acebabeba593cb92267ff2ba193e3a87ffac7c9",
+      "fast": {
+        "runId": 46386349585,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 103,
+        "completenessJobId": 141738218191,
+        "tests": 166,
+        "files": 23,
+        "inputTests": 15
+      },
+      "scout": {
+        "runId": 46386349596,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 67,
+        "aggregateJobId": 141737976482,
+        "artifactId": 15361131537,
+        "digest": "sha256:3d353d1a384d7b448d45c6f202af71294d41f155d7ad2e8638cbdcc0a9f8ff50",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "13f3ec73316e5adb4bb8f879e83dfe202e21e416",
+        "baselineArtifactId": 15359329239,
+        "baselineDigest": "sha256:326826886fc645895600c55a7a4f4d43cfbf942957cc44a17267734d9bc867d5",
+        "bothZipDigestsVerified": true,
+        "selectedRecordsMatched": 8,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Scout cohort only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-i-scout-46386349596-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify Batch I exact-head Fast + Scout, direct operation tests, and eight native/32 inventory parity before Batch II. Investigate or repair any failure; no routine full tournament."
+  "nextAction": "Verify Batch II candidate exact-head Fast + Vanguard including direct whole-city and import-closure tests, native completeness and deterministic baseline subset parity. Continue remaining Batch II engine liberation before Batch III; no routine full tournament."
 }

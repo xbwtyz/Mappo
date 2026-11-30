@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // Detached C1b2 first-pass same-frontage, positive affine parcel candidates.
 // Every existing building is held fixed in this pass. No assignment or Apply.
 import {shapeWellFormed,shapeContained} from '../../../src/core/building-validation.js';
@@ -13,19 +14,19 @@ const eps=1e-6;
 export function createFailedParcelProposalMemo(){
  const cache=new Map();let bytes=0,hits=0,misses=0,replayedAttempts=0,grossWorkAvoided=0;
  return Object.freeze({
-  key(input,b){const key=aresReplayJson(input,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(key)/64)));return key;},
+  key(input,b){const key=aresReplayJson(input,b);b.spend(Math.max(1,Math.ceil(utf8Size(key)/64)));return key;},
   read(key,b){
    b.spend();const entry=cache.get(key);if(!entry){misses++;return null;}
    const start=b.snapshot().work;
    for(let i=0;i<entry.attempts;i++)b.expand();
-   b.spend(Math.max(1,Math.ceil(Buffer.byteLength(entry.json)/64)));
+   b.spend(Math.max(1,Math.ceil(utf8Size(entry.json)/64)));
    const row=JSON.parse(entry.json);
    hits++;replayedAttempts+=entry.attempts;grossWorkAvoided+=Math.max(0,entry.work-(b.snapshot().work-start));
    return row;
   },
   store(key,row,work,b){
    if(row.classification!=='noCandidate'||row.options.length||row.conditionalOptions.length||!row.attempts||cache.has(key))return;
-   const json=aresReplayJson(row,b),size=Buffer.byteLength(key)+Buffer.byteLength(json);
+   const json=aresReplayJson(row,b),size=utf8Size(key)+utf8Size(json);
    b.spend(Math.max(1,Math.ceil(size/64)));
    if(cache.size>=4096||bytes+size>4194304)return;
    cache.set(key,{json,attempts:row.attempts,work});bytes+=size;
@@ -141,7 +142,7 @@ export function observeP6ParcelReshapes(source,extraction,fit,b,{collective=fals
     else charge(b,8*n*n+24*n*m+8*n*fixedCorners+n+plotCorners);
     const boundary=original.map(map),l=project(boundary[0]),r=project(boundary[1]);
     if(collective){
-     const key=JSON.stringify(boundary);charge(b,Math.ceil(Buffer.byteLength(key)/64));
+     const key=JSON.stringify(boundary);charge(b,Math.ceil(utf8Size(key)/64));
      if(attemptedGeometry.has(key))return false;attemptedGeometry.add(key);
     }
     // First failing predicate only; retain original evaluation order.
@@ -192,5 +193,5 @@ export function observeP6ParcelReshapes(source,extraction,fit,b,{collective=fals
  }
  const result={status:'parcel-reshape-observed',authority:'none',valid:false,landVerified:false,rows,counts,coverage:'same-frontage-individual-fixed-building-candidates-only',
   ownership:'not-assigned',collision:'not-evaluated',buildings:'held-fixed',allocation:'not-performed'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

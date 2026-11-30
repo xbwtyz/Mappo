@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // D1b3a: combine ordinary parcel candidates with rigid placement witnesses
 // for an interior compatibility experiment. Never accepts a city.
 import {observeP6ParcelConflicts} from './ares-p6-parcel-conflicts.mjs';
@@ -46,7 +47,7 @@ export function observeP6RelocationCompatibility(source,reshapes,rigid,b){
  for(const s of cooperative.selected){b.spend();if(promoted.has(s.id))counts.selectedRelocated++;else counts.selectedOrdinary++;}
  const result={status:'relocation-compatibility-observed',authority:'none',valid:false,landVerified:false,counts,conflicts,cooperative,
   coverage:'combined-property-interior-only',access:'not-verified',unresolvedOriginals:'not-authorized-for-removal'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }
 
 // D1b3b: conservative monotonic extension of the existing ordinary
@@ -130,5 +131,5 @@ export function observeP6RelocationExtension(source,reshapes,rigid,ordinary,comp
  const blockers=[];for(const c of pending.values()){b.spend();blockers.push({id:c.id,blockers:c.blockers});}
  const result={status:'relocation-extension-observed',authority:'none',valid:false,landVerified:false,counts,selected,unresolved,blockers,unknown,attempts,passes,reason,
   coverage:'monotonic-property-interior-extension-only',access:'not-verified',unresolvedOriginals:'not-authorized-for-removal'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

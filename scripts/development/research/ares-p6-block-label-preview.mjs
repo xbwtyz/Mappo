@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // Detached preview of the existing C3 block label convention. Not a
 // reservation, accepted identity allocation, retirement or ownership decision.
 import {roadTopologyId} from '../../../src/core/road-crossings.js';
@@ -70,5 +71,5 @@ export function previewP6BlockLabels(source,plan,ownership,identity,lineage,b){
   potentialRetirements:reverse.filter(r=>r.wouldRetire).length,
   blockedChoices:rows.filter(r=>r.blockers.length).length,
   convention:'existing-C3-face-labels',historicalNonreuse:'not-established',allocation:'not-performed',retirement:'not-authorized'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

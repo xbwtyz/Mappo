@@ -245,3 +245,47 @@ test('Generated boundary chain computes all prior stages in one owned session an
  assert.equal(result.source,materializeFreshBoundaryCase(id).source);
  for(const {result:row} of result.results){assert.equal(row.source,result.source);assert.equal(row.authority,'none');assert.equal(row.delta,null);}
 });
+
+import {recoverAresDetachedCity} from '../scripts/development/research/ares-p7-browser-recovery.mjs';
+import {verifySpatialStrictRoadWitness} from '../src/core/spatial-recovery-road-adapter.js';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {utf8Size} from '../src/data/project-format.js';
+import {createHash} from 'node:crypto';
+test('Browser-compatible operation returns independently verified whole-city P6 movement from a real snapshot',async()=>{
+ const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'}),before=aresReplayJson(p);
+ const req={version:1,research:true,operation:{sessionId:'browser-operation',revision:17,selectedRoadIds:['RD-0113','RD-0114'],
+  offset:{x:.05,y:0},permissions:{destruction:true}},budgetProfile:profile};
+ await assert.rejects(recoverAresDetachedCity(p,{...req,witness:{}}),/input request/);
+ const result=await recoverAresDetachedCity(p,req);
+ assert.equal(result.status,'verified-detached-road-movement',result.reason);
+ assert.equal(result.authority,'none');assert.equal(result.landVerified,true);assert.equal(result.destructionDeferred,true);
+ assert.equal(result.operation.permissions.destruction,false);
+ assert.equal(result.source,createHash('sha256').update(before).digest('hex'));
+ assert.equal(result.verification,'p6-independent-stored-city');
+ assert.equal(result.counts.added,0);assert.equal(result.counts.retired,0);assert.ok(result.counts.modified>0);
+ assert.equal(result.attempts.length,1);assert.equal(result.attempts[0].arm,'p6-strict');
+ const limits={work:8000000,stateExpansions:32768};
+ const verified=await verifySpatialStrictRoadWitness(p,result.operation,result.delta,createLareBudget(limits,{ceiling:limits}));
+ assert.equal(verified.schemaVersion,11);
+ assert.equal(aresReplayJson(p),before);assert.ok(Object.isFrozen(result));
+ assert.equal(result.stats.work+result.stats.remainingWork,64000000);
+ assert.equal(result.stats.expansions+result.stats.remainingExpansions,262144);
+});
+test('Browser recovery import closure excludes Node and fixtures and preserves exact UTF8 accounting',()=>{
+ const seen=new Set(),pending=[new URL('../scripts/development/research/ares-p7-browser-recovery.mjs',import.meta.url)];
+ while(pending.length){
+  const url=pending.pop(),path=fileURLToPath(url);
+  if(seen.has(path))continue;seen.add(path);
+  const src=readFileSync(url,'utf8');
+  assert.doesNotMatch(src,/\bBuffer\s*\.|\breadFileSync\s*\(|\bprocess\s*\./,path);
+  for(const m of src.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]/g)){
+   assert.ok(m[1].startsWith('.'),path+': '+m[1]);
+   const dependency=new URL(m[1],url);
+   assert.ok(!dependency.pathname.includes('/tests/')&&!dependency.pathname.includes('/docs/'),dependency.pathname);
+   pending.push(dependency);
+  }
+ }
+ assert.ok(seen.size>30);
+ for(const s of ['ascii','雪と街','😃','\ud800','x\u0000y'])assert.equal(utf8Size(s),Buffer.byteLength(s,'utf8'));
+});

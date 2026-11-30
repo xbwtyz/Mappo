@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // D1a: fixed building occupancy and movement-policy census. No transforms.
 import {classifyLareProperty,classifyLareBuilding} from '../../../src/core/reconciliation-policy.js';
 import {shapeContained,shapeWellFormed,shapesOverlapInterior} from '../../../src/core/building-validation.js';
@@ -84,5 +85,5 @@ export function observeP6FixedBuildings(source,reshapes,cooperative,b){
  for(const s of selected.values()){b.spend();if(!options.has(s.id))return refuse('unknown-selected-owner');}
  const result={status:'fixed-buildings-observed',authority:'none',valid:false,landVerified:false,rows,properties,counts,policies,
   coverage:'selected-simple-fixed-building-geometry-and-plot-occupancy-only',movement:'not-performed',complex:'deferred'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

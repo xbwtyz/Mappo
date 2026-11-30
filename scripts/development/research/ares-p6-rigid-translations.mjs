@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // D1b1/b2: individual conditional parcel + bounded rigid placement evidence.
 // Not a city solution: no cross-property compatibility or access authority.
 import {classifyLareProperty,classifyLareBuilding} from '../../../src/core/reconciliation-policy.js';
@@ -121,5 +122,5 @@ export function observeP6RigidTranslations(source,reshapes,fixed,b,{collective=f
  }
  const result={status:'rigid-translations-observed',authority:'none',valid:false,landVerified:false,rows,counts,
   ...(reuseTransforms?{memoStats}:{}),coverage:'conditional-same-frontage-individual-parcel-simple-rigid-placement',selection:'not-performed',access:'not-verified'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

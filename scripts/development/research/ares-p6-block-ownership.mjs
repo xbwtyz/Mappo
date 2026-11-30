@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // Detached ownership/identity census. Face ancestry is not geometric parcel
 // ownership. No block ID allocation, retirement, or permission is granted.
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
@@ -98,6 +99,6 @@ export function observeP6BlockOwnership(source,plan,b){
   minimumRetirements:Math.max(0,pendingOld-pendingFaces.length),
   allocationTypeRegistered:Object.hasOwn(ALLOCATION_TYPES,'block'),allocation:'not-performed',retirement:'not-authorized',
   ownership:'candidate-ancestry-only'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));
  return JSON.parse(json);
 }

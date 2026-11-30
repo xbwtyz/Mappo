@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // C2a: bounded same-road, fixed-door route observations for cooperative
 // parcel proposals. No building, property, route or identity is mutated.
 import {pointInPolygon} from '../../../src/core/geometry.js';
@@ -124,7 +125,7 @@ function observeAccess(source,extraction,reshapes,cooperative,b,placements,termi
  const result={status:'same-frontage-access-observed',authority:'none',valid:false,landVerified:false,rows,counts,unknown,
   coverage:'selected-properties-fixed-door-roof-and-property-interior-only',unresolvedProperties:cooperative.unresolved,
   limitations:['no-alternative-frontage','no-door-movement','no-courtyard-repair','no-complete-road-defense-or-landscape-clearance','no-apply']};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }
 
 // D1b3c: rederive permitted rigid witnesses, then run the same route
@@ -187,5 +188,5 @@ export function observeP6RelocatedAccess(source,extraction,reshapes,rigid,extens
  const result={status:'relocated-access-observed',authority:'none',valid:false,landVerified:false,counts,relocatedCounts,rows:access.rows,
   propertiesWithAllRoutes,unresolvedProperties:extension.unresolved,coverage:'extended-arrangement-same-frontage-fixed-door-relative-to-building-only',
   limitations:access.limitations};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

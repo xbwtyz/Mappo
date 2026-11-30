@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // Independent raw-record census and conservative dependent geometry extension.
 // No geometry changes, ownership assignments, or claims of swept clearance.
 import {STREET_WIDTHS,STREET_EDGE_WIDTH,PROPERTY_SETBACK} from '../../../src/core/placement.js';
@@ -119,5 +120,5 @@ export function auditP6AffectedProperties(source,proposed,identity,lineage,obser
  const result={status:'matched',authority:'none',valid:false,landVerified:false,baseCount:expected.length,expandedCount:expanded.length,
   extraCount:expanded.length-expected.length,knownScopeCount:scope.size,rows:expanded,unsupportedDependentGeometry:unknown,
   geometryCoverage:unknown.length||unsupported.length?'unresolved':'known-envelope-only',scopeCoverage:'known-land-and-changed-road-references-only'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

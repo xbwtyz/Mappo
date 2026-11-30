@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // C1b1 detached original-shape capacity and fit observations. No selection,
 // assignment, deformation, new ID, ownership or permission is granted.
 import {polygonSignedArea} from '../../../src/core/geometry.js';
@@ -69,5 +70,5 @@ export function observeP6PropertyFit(source,extraction,audit,b){
  }
  const result={status:'property-fit-observed',authority:'none',valid:false,landVerified:false,rows,counts,
   coverage:'individual-original-boundary-and-road-setback-only',ownership:'not-assigned',collision:'not-evaluated',frontage:'not-verified',reshape:'not-performed'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // P6 D2/E-entry: construct a complete detached city ONLY when all affected
 // land is accounted for. No authority, identity allocation, or verification.
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
@@ -11,7 +12,7 @@ import {reconcileLareAccess} from '../../../src/core/reconciliation-access.js';
 import {hydrateCityS10} from '../../../src/core/building-project-s10.js';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 const charge=(b,n)=>b.spend(Math.max(1,n));
-const clone=(x,b)=>{const s=aresReplayJson(x,b);charge(b,Math.ceil(Buffer.byteLength(s)/64));return JSON.parse(s);};
+const clone=(x,b)=>{const s=aresReplayJson(x,b);charge(b,Math.ceil(utf8Size(s)/64));return JSON.parse(s);};
 // Stored blocks retain original vertex order; extracted faces start at the
 // canonical vertex. Only rotation of the exact directed cycle is equivalent.
 export function sameP6DirectedBoundary(stored,face,b){

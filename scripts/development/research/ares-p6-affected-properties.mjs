@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // Detached C1a property discovery, not geometric ownership or edit authority.
 // Uses the accepted and proposed dry graphs already built under the same root.
 import {STREET_WIDTHS,STREET_EDGE_WIDTH,PROPERTY_SETBACK} from '../../../src/core/placement.js';
@@ -91,5 +92,5 @@ export function observeP6AffectedProperties(source,accepted,candidate,plan,owner
  const result={status:unsupported.length?'property-geometry-unresolved':'affected-properties-observed',valid:false,authority:'none',landVerified:false,
   coverage:'known-block-frontage-dependent-and-road-envelope-observation',rows,unsupported:sorted(unsupported,b),counts,scanned:properties.size,
   affectedBlockIds:sorted([...affectedBlocks],b),changedRoadIds:sorted([...changedRoads],b),ownership:'not-assigned',fit:'not-evaluated'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

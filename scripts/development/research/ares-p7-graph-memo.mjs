@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {createP7GraphRecordMemo} from './ares-p7-graph-record-memo.mjs';
@@ -15,7 +16,7 @@ export function createP7GraphMemo({recordReuse=false}={}){
    let key;
    try{
     key=aresReplayJson({nodes:city.nodes,roads:city.roads},budget);
-    budget.spend(Math.max(1,Math.ceil(Buffer.byteLength(key)/64)));
+    budget.spend(Math.max(1,Math.ceil(utf8Size(key)/64)));
    }finally{lookupWork+=budget.snapshot().work-before;}
    const cached=rows.get(key);
    if(cached){hits++;grossWorkAvoided+=cached.work;return cached.graph;}

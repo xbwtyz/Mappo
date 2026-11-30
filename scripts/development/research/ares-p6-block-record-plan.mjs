@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // Detached block reconstruction plan. No allocation, retirement, Apply,
 // or claim that properties/buildings fit. Inputs are internal diagnostic results.
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
@@ -20,7 +21,7 @@ export function equalP6BlockRecord(a,c,b){
  charge(b,ak.length+ck.length);
  return ak.length===ck.length&&ak.every(k=>Object.hasOwn(c,k)&&equalP6BlockRecord(a[k],c[k],b));
 }
-const detached=(v,b)=>{const json=aresReplayJson(v,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);};
+const detached=(v,b)=>{const json=aresReplayJson(v,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);};
 export function planP6BlockRecords(source,extraction,identity,lineage,b){
  if(!b?.spend||!b?.snapshot)throw Error('Shared P6 budget required.');
  b.spend();

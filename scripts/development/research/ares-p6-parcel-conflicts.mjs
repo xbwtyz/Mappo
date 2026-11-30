@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // C1b3a: detached compatibility evidence, not a cooperative solution.
 import {shapeWellFormed,shapesOverlapInterior} from '../../../src/core/building-validation.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
@@ -54,5 +55,5 @@ export function observeP6ParcelConflicts(source,reshapes,b){
  for(const row of rows){b.spend();if(row.fixedHits.length)counts.fixedBlocked++;if(row.unresolvedHits.length)counts.unresolvedContact++;}
  const result={status:'parcel-conflicts-observed',authority:'none',valid:false,landVerified:false,rows,pairs,unknown,counts,
   coverage:'property-interior-only',selection:'not-performed',unresolvedOriginals:'not-authorized-for-removal'};
- const json=aresReplayJson(result,b);charge(b,Math.ceil(Buffer.byteLength(json)/64));return JSON.parse(json);
+ const json=aresReplayJson(result,b);charge(b,Math.ceil(utf8Size(json)/64));return JSON.parse(json);
 }

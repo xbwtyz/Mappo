@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // P6 E: first detached whole-project qualification path. Independent
 // strict SRE verification, not SRE search or an incumbent substitution.
 import {prepareRoadGroupIntentB1} from '../../../src/core/road-intent-c1.js';
@@ -23,7 +24,7 @@ export async function verifyP6AssembledRoadCity(project,input,assembly,b){
  const op=strictOperation(project,input,b);
  if(assembly?.status!=='candidate-assembled'||assembly.authority!=='none'||assembly.valid!==false||assembly.landVerified!==false||!assembly.candidate)throw Error('Complete detached P6 assembly required.');
  const text=aresReplayJson({...project,city:assembly.candidate},b);
- b.spend(Math.max(1,Math.ceil(Buffer.byteLength(text)/64)));
+ b.spend(Math.max(1,Math.ceil(utf8Size(text)/64)));
  const candidate=JSON.parse(text);
  const delta=await createSpatialDelta(project,candidate,op,1,b);
  if(delta.added.length||delta.retired.length)throw Error('P6 must preserve all identities.');
@@ -34,9 +35,9 @@ export async function verifyP6AssembledRoadCity(project,input,assembly,b){
  // in-memory records. The strict domain gate above is unchanged.
  // Validate and meter both JSON trees before ordinary serialization.
  const verifiedText=aresReplayJson(verified,b);
- b.spend(Math.max(1,Math.ceil(Buffer.byteLength(verifiedText)/64)));
+ b.spend(Math.max(1,Math.ceil(utf8Size(verifiedText)/64)));
  const persistedCandidate=JSON.stringify(candidate),persistedVerified=JSON.stringify(JSON.parse(verifiedText));
- b.spend(Math.max(1,Math.ceil((Buffer.byteLength(persistedCandidate)+Buffer.byteLength(persistedVerified))/64)));
+ b.spend(Math.max(1,Math.ceil((utf8Size(persistedCandidate)+utf8Size(persistedVerified))/64)));
  if(persistedCandidate!==persistedVerified)throw Error('P6 independent persisted replay differs from assembly.');
  return {status:'verified-detached-road-movement',authority:'none',landVerified:true,operation:op,delta,
   counts:{modified:delta.modified.length,added:delta.added.length,retired:delta.retired.length}};
