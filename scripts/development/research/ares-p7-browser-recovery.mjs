@@ -22,7 +22,8 @@ function child(root,limits=cap){
  if(!r.remainingWork||!r.remainingExpansions)return null;
  return createLareBudget({work:Math.min(limits.work,r.remainingWork),stateExpansions:Math.min(limits.stateExpansions,r.remainingExpansions)},{parent:root,ceiling:limits});
 }
-export async function recoverAresDetachedCity(project,request){
+export async function recoverAresDetachedCity(project,request,{onProgress=null}={}){
+ if(onProgress!==null&&typeof onProgress!=='function')throw Error('Invalid ARES progress listener');
  const input=prepareAresOperationInput(project,request),snapshot=input.project,requestedOperation=input.context.operation;
  const root=freshStageBudget(input.budgetProfile.limits,null,{exactIntentPreparation:true});
  // Preserve all identities for unknown provenance. A caller's destruction
@@ -37,17 +38,19 @@ export async function recoverAresDetachedCity(project,request){
    delta:verified?.delta??null,sreWitness:verified?.sreWitness??null,structuralWitness:verified?.structuralWitness??null,p4Witness:verified?.p4Witness??null,roadWitness:verified?.roadWitness??null,counts:verified?.counts??null,verification:verified?.verification??null,
    attempts,stats:root.snapshot()});
  };
+ const record=attempt=>{attempts.push(attempt);onProgress?.({phase:attempt.arm,status:attempt.status,stats:root.snapshot()});};
  const checkDelta=delta=>{
   if(!delta||delta.added.length||delta.retired.length)throw Error('Unexpected detached preservation delta');
   return {modified:delta.modified.length,added:0,retired:0};
  };
  try{
   before=aresReplayJson(snapshot,root);source=await digestAresText(before,root);
+  onProgress?.({phase:'starting',status:'running',stats:root.snapshot()});
   const strict=child(root);
   if(!strict)return finish('cumulative-budget-exhausted');
   const result=await qualifyP6RoadMovement(snapshot,operation.revision,operation.editedRefs.map(r=>r.id),
    operation.geometry.offset,strict,{permissions:operation.permissions});
-  attempts.push({arm:'p6-strict',status:result.status,stage:result.stage,reason:result.reason,stats:strict.snapshot()});
+  record({arm:'p6-strict',status:result.status,stage:result.stage,reason:result.reason,stats:strict.snapshot()});
   if(result.status==='verified-detached-road-movement'){
    if(!result.landVerified||result.authority!=='none'||aresReplayJson(result.operation)!==aresReplayJson(operation))throw Error('Detached strict operation mismatch');
    return finish(null,{delta:result.delta,counts:checkDelta(result.delta),verification:'p6-independent-stored-city'});
@@ -66,13 +69,13 @@ export async function recoverAresDetachedCity(project,request){
     checkDelta(found.basisDelta);
     const candidate=await verifySpatialUnifiedRoadWitness(snapshot,operation,{kind:found.kind,delta:found.delta,basisDelta:found.basisDelta},b);
     if(candidate.schemaVersion!==11)throw Error('Detached SRE schema mismatch');
-    status='verified';attempts.push({arm:'sre-preservation',status,reason:null,stats:b.snapshot()});
+    status='verified';record({arm:'sre-preservation',status,reason:null,stats:b.snapshot()});
     return finish(null,{delta:found.delta,counts,verification:'sre-independent-stored-city',sreWitness:{kind:found.kind,delta:found.delta,basisDelta:found.basisDelta}});
    }
    if(found.status!=='refused'||found.delta!==null)throw Error('Unverified SRE result escaped');
    reason=found.exhausted?'budget-exhausted:'+found.exhausted:'no-verified-sre-witness';
   }catch(e){if(e instanceof LareBudgetExceeded)reason='budget-exhausted:'+e.resource;else if(e?.message==='Unsupported or unresolved road topology.')reason='unsupported-or-unresolved-road-topology';else throw e;}
-  attempts.push({arm:'sre-preservation',status,reason,stats:b.snapshot()});
+  record({arm:'sre-preservation',status,reason,stats:b.snapshot()});
   // Preserve unknown-source policy: P4 may verify exact translation only;
   // P5 supplies descriptive preflight and cannot authorize topology edits.
   const preservationInput=riFreeze({...input,source,context:createAresDiagnosticContext({...input.context,operation})});
@@ -83,7 +86,7 @@ export async function recoverAresDetachedCity(project,request){
   for(const kind of ['p4','p5']){
    const remaining=root.snapshot();if(!remaining.remainingWork||!remaining.remainingExpansions)break;
    const road=await qualifyOperationRoadLand(roadInput,root,!!reproduced,kind);
-   attempts.push({arm:kind+'-land',status:road.status,stage:road.stage,reason:road.reason,stats:road.stats});
+   record({arm:kind+'-land',status:road.status,stage:road.stage,reason:road.reason,stats:road.stats});
    if(road.status==='verified-detached-road-movement'){
     if(road.authority!=='none'||!road.landVerified||road.source!==source)throw Error('Detached road-land verification mismatch');
     return finish(null,{delta:road.delta,counts:checkDelta(road.delta),verification:kind+'-independent-stored-city',roadWitness:road.witness});
@@ -117,7 +120,7 @@ export async function recoverAresDetachedCity(project,request){
        (found.kind==='retirement')!==Boolean(found.delta.retired.length))throw Error('Unexpected detached retirement witness');
       const candidate=await verifySpatialUnifiedRoadWitness(snapshot,requestedOperation,{kind:found.kind,delta:found.delta,basisDelta:found.basisDelta},demolition);
       if(candidate.schemaVersion!==11)throw Error('Detached retirement schema mismatch');
-      attempts.push({arm:'sre-retirement',status:'verified',reason:null,stats:demolition.snapshot()});
+      record({arm:'sre-retirement',status:'verified',reason:null,stats:demolition.snapshot()});
       return finish(null,{operation:requestedOperation,delta:found.delta,counts:{modified:found.delta.modified.length,added:0,retired:found.delta.retired.length},verification:'sre-independent-retirement',sreWitness:{kind:found.kind,delta:found.delta,basisDelta:found.basisDelta}});
      }
      if(found.status!=='refused'||found.delta!==null)throw Error('Unverified retirement escaped');
@@ -125,7 +128,7 @@ export async function recoverAresDetachedCity(project,request){
      }
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;why='budget-exhausted:'+e.resource;}
     demolitionReason=why;
-    attempts.push({arm:'sre-retirement',status,reason:why,stats:demolition.snapshot()});
+    record({arm:'sre-retirement',status,reason:why,stats:demolition.snapshot()});
    }
    if(reproduced){
     const left=root.snapshot(),used=demolition?.snapshot();
@@ -136,7 +139,7 @@ export async function recoverAresDetachedCity(project,request){
     if(p4Work>0&&p4States>0){
      const p4Budget=createLareBudget({work:p4Work,stateExpansions:p4States},{parent:root,ceiling:LARE_DEMOLITION_LIMITS});
      const retired=await recoverOperationP4Retirement(riFreeze({...reproduced,context:input.context}),p4Budget,adaptiveHints);
-     attempts.push({arm:'p4-retirement',status:retired.status,stage:retired.stage,reason:retired.reason,stats:p4Budget.snapshot()});
+     record({arm:'p4-retirement',status:retired.status,stage:retired.stage,reason:retired.reason,stats:p4Budget.snapshot()});
      if(retired.landVerified){
       if(retired.authority!=='none'||retired.source!==source||!retired.witness)throw Error('P4 retirement authority mismatch');
       return finish(null,{operation:requestedOperation,delta:retired.delta,counts:retired.counts,p4Witness:retired.witness,verification:'p4-independent-retirement'});
@@ -147,7 +150,7 @@ export async function recoverAresDetachedCity(project,request){
    if(reproduced&&root.snapshot().remainingWork&&root.snapshot().remainingExpansions){
     const structuralInput=riFreeze({...reproduced,context:input.context});
     const structural=await recoverP7StructuralWitness(structuralInput,root);
-    attempts.push({arm:'structural',status:structural.status,reason:structural.reason,stats:structural.stats});
+    record({arm:'structural',status:structural.status,reason:structural.reason,stats:structural.stats});
     if(structural.status==='verified-detached-structural-city'){
      return finish(null,{status:structural.status,operation:requestedOperation,structuralWitness:structural.witness,
       counts:structural.counts,verification:'independent-structural-city'});

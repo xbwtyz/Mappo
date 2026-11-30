@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-II-final-detached-portfolio-candidate",
+  "state": "active-ascension-batch-III-royal-deployment-source",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "14e84287d539112c2350a23d3484e20bc509bc84",
+    "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -57,11 +57,11 @@
     "Road engine liberation qualified at dd092afe6561fbf59e6c1d41e9f13370bdf5897a: Fast 170/23, Vanguard all 65 native and 60 locks, both ZIP digests verified, all 260 deterministic inventories matched. docs/research/evidence/p7-ascension-batch-ii-road-vanguard-46489998005-summary.json",
     "Structural liberation qualified at 5c5b6a8dd6e5d6d46302ea84191814d79af32510: Fast 173/23, Vanguard 65/60, verified 260 deterministic inventory records and ZIP digests. docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json",
     "Structural witness tier correction qualified at fa4079cbaf9e71d9a6f919d7f9d41f6c5b64b636: Fast 176/23, Scout 8/4, both ZIP hashes verified, 32 inventories identical. docs/research/evidence/p7-ascension-batch-ii-tier-scout-46494184497-summary.json",
-    "P4 retirement liberation and shared scheduling qualified at 14e84287d539112c2350a23d3484e20bc509bc84: Fast 177/23, Vanguard 65/60, 260 inventory records exact, ordinary structural storage compatibility positive (51 modified, 121 retired, 215 added). docs/research/evidence/p7-ascension-batch-ii-p4-vanguard-46495541622-summary.json"
+    "P4 retirement liberation and shared scheduling qualified at 14e84287d539112c2350a23d3484e20bc509bc84: Fast 177/23, Vanguard 65/60, 260 inventory records exact, ordinary structural storage compatibility positive (51 modified, 121 retired, 215 added). docs/research/evidence/p7-ascension-batch-ii-p4-vanguard-46495541622-summary.json",
+    "Batch II Engine Liberation qualified at 05a7285d5fd10d9cafabdcd6cd08572a26a05f97 Fast 179/23, Scout 8/4, 32 inventories exact; unified structural normal storage and replay verified, 8,901,124 work/513 expansions. docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json"
   ],
   "pending": [
-    "Final Batch II unified detached portfolio/replay candidate: Fast + Scout (28 direct tests). Confirm full stored-snapshot structural fallback, shared caps and replay; then close Batch II and begin Batch III.",
-    "Batch III — Interactive Integration: D-07.6–8; Fast + Vanguard and targeted browser tests.",
+    "Batch III Royal Deployment: isolated ARES worker package, single worker client with progress/cancel, source scratch compilation then generated blob transfer + exact-head Fast/Scout; editor wiring, candidate preview, demolition review, atomic Apply/Undo/Redo and actual browser tests remain.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
   "decisions": [
@@ -1046,11 +1046,76 @@
         "trialWork": 16000000
       },
       "archive": "docs/research/evidence/p7-ascension-batch-ii-p4-vanguard-46495541622-summary.json"
+    },
+    "ascensionBatchIIFinale": {
+      "version": 1,
+      "head": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
+      "fast": {
+        "runId": 46496708920,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 94,
+        "completenessJobId": 142124335635,
+        "tests": 179,
+        "files": 23,
+        "inputTests": 28
+      },
+      "scout": {
+        "runId": 46496708965,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 74,
+        "aggregateJobId": 142124010519,
+        "artifactId": 15413988308,
+        "digest": "sha256:7cb118fbe1ea5da5e20f0799a2af3f427687580755256a1a9301ca855e243e1b",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15413799723,
+        "baselineDigest": "sha256:b17a204cf96d7738135b3b376ae4173843c29c70fc1869169c22a4e3e6c28f49",
+        "bothDigestsVerified": true,
+        "selectedMatched": 8,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ]
+      },
+      "unifiedPortfolio": {
+        "jobId": 142123585263,
+        "control": "p7:fresh:p6-linear-01",
+        "arms": [
+          "p6-strict",
+          "sre-preservation",
+          "p4-land",
+          "p5-land",
+          "sre-retirement",
+          "p4-retirement",
+          "structural"
+        ],
+        "status": "verified-detached-structural-city",
+        "normalStorage": true,
+        "counts": {
+          "modified": 51,
+          "retired": 121,
+          "added": 215
+        },
+        "work": 8901124,
+        "expansions": 513,
+        "rootWork": 64000000,
+        "rootExpansions": 262144
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify exact-head Fast 28 direct tests, Scout 8 native/4 locks, actual artifact parity and ARES_UNIFIED_PORTFOLIO log. On success close Batch II within documented scope and begin Batch III single-worker integration."
+  "nextAction": "Verify isolated hosted standalone build run, generated commit and pair blob parity; transfer only verified generated blobs into source candidate on PR #164; then Fast/Scout. Do not hand-edit HTML or claim live activation."
 }
