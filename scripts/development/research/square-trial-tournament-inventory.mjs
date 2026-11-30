@@ -19,12 +19,12 @@ import {migrateSchema10ProjectS11} from '../../../src/data/migrate-schema11.js';
 import {validateStoredProject} from '../../../src/data/project-validation.js';
 import {buildRoadGraph} from '../../../src/core/road-graph.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
-import {APP_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
+import {ARES_SOURCE_VERSION,GENERATOR_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {selectSquareTrialChain} from './square-trial-movement-pilot.mjs';
 const hash=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
 const manifest=riFreeze(JSON.parse(readFileSync(new URL('../../../tests/fixtures/square-trial-tournament-v1.json',import.meta.url),'utf8')));
-if(manifest.version!==1||manifest.appVersion!==APP_VERSION||manifest.schemaVersion!==PROJECT_SCHEMA_VERSION||manifest.rows.length!==100||new Set(manifest.rows.map(r=>r.id)).size!==100||new Set(manifest.rows.map(r=>r.seed)).size!==100||manifest.morphologies.length!==4||manifest.morphologies.some(m=>manifest.rows.filter(r=>r.morphology===m).length!==25))throw Error('Square trial manifest identity mismatch.');
+if(manifest.version!==1||manifest.appVersion!==ARES_SOURCE_VERSION||manifest.schemaVersion!==PROJECT_SCHEMA_VERSION||manifest.rows.length!==100||new Set(manifest.rows.map(r=>r.id)).size!==100||new Set(manifest.rows.map(r=>r.seed)).size!==100||manifest.morphologies.length!==4||manifest.morphologies.some(m=>manifest.rows.filter(r=>r.morphology===m).length!==25))throw Error('Square trial manifest identity mismatch.');
 export const SQUARE_TOURNAMENT_IDS=Object.freeze(manifest.rows.map(r=>r.id));
 function recipe(id){
  const r=manifest.rows.find(r=>r.id===id);
@@ -76,7 +76,7 @@ function squareless(r,survey,adaptive=false){
  const plots=new Map(city.plots.map(p=>[p.id,p]));
  for(const p of city.properties)stampRoadGenerated(p,p.plotIds.map(id=>plots.get(id)));
  for(const b of city.buildings)stampRoadGenerated(b);
- const project=hydrateProjectS10(migrateSchema10ProjectS11(migrateSchema9ProjectS10({schemaVersion:9,generatorVersion:APP_VERSION,seed:r.seed,
+ const project=hydrateProjectS10(migrateSchema10ProjectS11(migrateSchema9ProjectS10({schemaVersion:9,generatorVersion:GENERATOR_VERSION,seed:r.seed,
   options:{size:r.size,morphology:r.morphology,boundary:survey.boundary.map(p=>({...p})),center:{x:center.x,y:center.y}},city})));
  let rejected=false;try{validateStoredProject(project);}catch(e){if(!/square/i.test(e.message))throw e;rejected=true;}
  if(!rejected)throw Error('Squareless project unexpectedly passed stored validation.');

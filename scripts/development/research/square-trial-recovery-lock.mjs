@@ -2,7 +2,7 @@ import {squareTournamentFrozenRow,materializeFrozenSquareTournament} from './squ
 import {materializeSquareAdmission,SQUARE_ADMISSION_CASES} from './square-trial-recovery-admission.mjs';
 import {normalizeSpatialRoadGroup} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {createAresDiagnosticContext} from '../../../src/core/ares-diagnostic-contract.js';
-import {APP_VERSION} from '../../../src/core/version.js';
+import {ARES_SOURCE_VERSION} from '../../../src/core/version.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {G_MANIFEST} from './ares-p4-g-corpus.mjs';
 // Exact S2b1 Fast Checks 46115429309, aggregate 140889820326,
@@ -33,6 +33,6 @@ export function squareRecoveryLockedRow(id){
 export function materializeSquareRecoveryCase(id){
  const lock=squareRecoveryLockedRow(id),project=id.startsWith('sq:tournament:')?materializeFrozenSquareTournament(id):load(id).f.project;
  const operation=normalizeSpatialRoadGroup(project,1,[...lock.selectedRoadIds],lock.offset,G_MANIFEST.permissions);
- const context=createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation});
+ const context=createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:ARES_SOURCE_VERSION,operation});
  return {project,context,limits:lock.limits};
 }

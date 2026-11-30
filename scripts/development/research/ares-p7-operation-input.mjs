@@ -1,6 +1,6 @@
 // D-07 stage 1: explicit detached operation input. No corpus, filesystem,
 // Node crypto, worker, solver invocation, Apply authority or live freshness.
-import {APP_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
+import {ARES_SOURCE_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
 import {createAresDiagnosticContext} from '../../../src/core/ares-diagnostic-contract.js';
 import {normalizeSpatialRoadGroup} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
@@ -27,7 +27,7 @@ export function bindAresOperationContext(project,request){
  const operation=normalizeSpatialRoadGroup(project,request.revision,request.selectedRoadIds,request.offset,request.permissions);
  const roads=new Set(project.city.roads.map(r=>r.id));
  if(operation.editedRefs.some(r=>!roads.has(r.id)))throw Error('ARES selected road missing from snapshot');
- return createAresDiagnosticContext({version:1,sessionId:request.sessionId,sourceVersion:APP_VERSION,operation});
+ return createAresDiagnosticContext({version:1,sessionId:request.sessionId,sourceVersion:ARES_SOURCE_VERSION,operation});
 }
 export function bindAresBudgetProfile(profile){
  exactRecord(profile,['trialWork','experimental'],'budget profile');
