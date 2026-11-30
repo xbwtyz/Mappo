@@ -1,0 +1,6288 @@
+{
+  "version": 1,
+  "source": "2dc4523f800f36fd28a50da2b025444c594de7af",
+  "runId": 46223135323,
+  "completenessJob": 141222505004,
+  "rows": [
+    {
+      "id": "p7:strict:p6-planned-01",
+      "control": false,
+      "source": "111b1873c871355ab50c73636efc20ec7ef8315767aadb386c460eb5ca1fc17d",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "1192e0528907f2cb09a0791895ab53b4f79e935989a48b419b2ffeb5547ad720"
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 548323,
+            "expansions": 3,
+            "remainingWork": 63451677,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0136",
+                "RD-0107"
+              ],
+              "additionalRemoved": [
+                "RD-0107"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0065",
+                  "b": "N-0067",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "1192e0528907f2cb09a0791895ab53b4f79e935989a48b419b2ffeb5547ad720",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 491647,
+                "expansions": 3,
+                "remainingWork": 3508353,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 548323,
+            "expansions": 3,
+            "remainingWork": 63451677,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0136",
+                "RD-0107"
+              ],
+              "additionalRemoved": [
+                "RD-0107"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0065",
+                  "b": "N-0067",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "1192e0528907f2cb09a0791895ab53b4f79e935989a48b419b2ffeb5547ad720",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 491647,
+                "expansions": 3,
+                "remainingWork": 3508353,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 548323,
+            "expansions": 3,
+            "remainingWork": 63451677,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0136",
+                "RD-0107"
+              ],
+              "additionalRemoved": [
+                "RD-0107"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0065",
+                  "b": "N-0067",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "1192e0528907f2cb09a0791895ab53b4f79e935989a48b419b2ffeb5547ad720",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 491647,
+                "expansions": 3,
+                "remainingWork": 3508353,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 548323,
+            "expansions": 3,
+            "remainingWork": 63451677,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0136",
+                "RD-0107"
+              ],
+              "additionalRemoved": [
+                "RD-0107"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0065",
+                  "b": "N-0067",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "1192e0528907f2cb09a0791895ab53b4f79e935989a48b419b2ffeb5547ad720",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 491647,
+                "expansions": 3,
+                "remainingWork": 3508353,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 548323,
+            "expansions": 3,
+            "remainingWork": 63451677,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0136",
+                "RD-0107"
+              ],
+              "additionalRemoved": [
+                "RD-0107"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0065",
+                  "b": "N-0067",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "1192e0528907f2cb09a0791895ab53b4f79e935989a48b419b2ffeb5547ad720",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 491647,
+                "expansions": 3,
+                "remainingWork": 3508353,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-02",
+      "control": false,
+      "source": "29650c435df17921c0d443a23e1e2404ddb6b6e72d65771f1fcdc09f851eb8a1",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "21b96408543a987ddfd605c05330d60d724dc0573690c397a761c3ba28110b36"
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 743693,
+            "expansions": 2,
+            "remainingWork": 63256307,
+            "remainingExpansions": 262142
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0120",
+                "RD-0115"
+              ],
+              "additionalRemoved": [
+                "RD-0115"
+              ],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "21b96408543a987ddfd605c05330d60d724dc0573690c397a761c3ba28110b36",
+              "screen": {
+                "graphTrials": 1,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 660913,
+                "expansions": 2,
+                "remainingWork": 3339087,
+                "remainingExpansions": 16382
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 743693,
+            "expansions": 2,
+            "remainingWork": 63256307,
+            "remainingExpansions": 262142
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0120",
+                "RD-0115"
+              ],
+              "additionalRemoved": [
+                "RD-0115"
+              ],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "21b96408543a987ddfd605c05330d60d724dc0573690c397a761c3ba28110b36",
+              "screen": {
+                "graphTrials": 1,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 660913,
+                "expansions": 2,
+                "remainingWork": 3339087,
+                "remainingExpansions": 16382
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 743693,
+            "expansions": 2,
+            "remainingWork": 63256307,
+            "remainingExpansions": 262142
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0120",
+                "RD-0115"
+              ],
+              "additionalRemoved": [
+                "RD-0115"
+              ],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "21b96408543a987ddfd605c05330d60d724dc0573690c397a761c3ba28110b36",
+              "screen": {
+                "graphTrials": 1,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 660913,
+                "expansions": 2,
+                "remainingWork": 3339087,
+                "remainingExpansions": 16382
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 743693,
+            "expansions": 2,
+            "remainingWork": 63256307,
+            "remainingExpansions": 262142
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0120",
+                "RD-0115"
+              ],
+              "additionalRemoved": [
+                "RD-0115"
+              ],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "21b96408543a987ddfd605c05330d60d724dc0573690c397a761c3ba28110b36",
+              "screen": {
+                "graphTrials": 1,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 660913,
+                "expansions": 2,
+                "remainingWork": 3339087,
+                "remainingExpansions": 16382
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 743693,
+            "expansions": 2,
+            "remainingWork": 63256307,
+            "remainingExpansions": 262142
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0120",
+                "RD-0115"
+              ],
+              "additionalRemoved": [
+                "RD-0115"
+              ],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "21b96408543a987ddfd605c05330d60d724dc0573690c397a761c3ba28110b36",
+              "screen": {
+                "graphTrials": 1,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 660913,
+                "expansions": 2,
+                "remainingWork": 3339087,
+                "remainingExpansions": 16382
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-03",
+      "control": false,
+      "source": "ad48587fde886782b139af4c21601effc8c81693f8f98d51c4c49d348cff00d3",
+      "baseline": [
+        {
+          "strategy": "reclaimed-envelope",
+          "verifiedGraph": false,
+          "conflicts": 1,
+          "fingerprint": null
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": false,
+          "conflicts": 1,
+          "fingerprint": null
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2003566,
+            "expansions": 6,
+            "remainingWork": 61996434,
+            "remainingExpansions": 262138
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 938750,
+                "expansions": 3,
+                "remainingWork": 3061250,
+                "remainingExpansions": 16381
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 32
+              },
+              "stats": {
+                "work": 950480,
+                "expansions": 3,
+                "remainingWork": 3049520,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2003566,
+            "expansions": 6,
+            "remainingWork": 61996434,
+            "remainingExpansions": 262138
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 938750,
+                "expansions": 3,
+                "remainingWork": 3061250,
+                "remainingExpansions": 16381
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 32
+              },
+              "stats": {
+                "work": 950480,
+                "expansions": 3,
+                "remainingWork": 3049520,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2003566,
+            "expansions": 6,
+            "remainingWork": 61996434,
+            "remainingExpansions": 262138
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 938750,
+                "expansions": 3,
+                "remainingWork": 3061250,
+                "remainingExpansions": 16381
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 32
+              },
+              "stats": {
+                "work": 950480,
+                "expansions": 3,
+                "remainingWork": 3049520,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2003566,
+            "expansions": 6,
+            "remainingWork": 61996434,
+            "remainingExpansions": 262138
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 938750,
+                "expansions": 3,
+                "remainingWork": 3061250,
+                "remainingExpansions": 16381
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 32
+              },
+              "stats": {
+                "work": 950480,
+                "expansions": 3,
+                "remainingWork": 3049520,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2003566,
+            "expansions": 6,
+            "remainingWork": 61996434,
+            "remainingExpansions": 262138
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 938750,
+                "expansions": 3,
+                "remainingWork": 3061250,
+                "remainingExpansions": 16381
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0143",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0142",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0143",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 32
+              },
+              "stats": {
+                "work": 950480,
+                "expansions": 3,
+                "remainingWork": 3049520,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-04",
+      "control": false,
+      "source": "a11a7b60439f4fcfe739a53e172ade01cc081e76199ba313a86205a1c3893f1e",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "0f2ca4622ac7c366cc16949f6abe06d69d33f795310ebafdfc9c8539b999dd37"
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 487089,
+            "expansions": 1,
+            "remainingWork": 63512911,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "0f2ca4622ac7c366cc16949f6abe06d69d33f795310ebafdfc9c8539b999dd37",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 431701,
+                "expansions": 1,
+                "remainingWork": 3568299,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 487089,
+            "expansions": 1,
+            "remainingWork": 63512911,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "0f2ca4622ac7c366cc16949f6abe06d69d33f795310ebafdfc9c8539b999dd37",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 431701,
+                "expansions": 1,
+                "remainingWork": 3568299,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 487089,
+            "expansions": 1,
+            "remainingWork": 63512911,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "0f2ca4622ac7c366cc16949f6abe06d69d33f795310ebafdfc9c8539b999dd37",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 431701,
+                "expansions": 1,
+                "remainingWork": 3568299,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 487089,
+            "expansions": 1,
+            "remainingWork": 63512911,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "0f2ca4622ac7c366cc16949f6abe06d69d33f795310ebafdfc9c8539b999dd37",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 431701,
+                "expansions": 1,
+                "remainingWork": 3568299,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 487089,
+            "expansions": 1,
+            "remainingWork": 63512911,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "0f2ca4622ac7c366cc16949f6abe06d69d33f795310ebafdfc9c8539b999dd37",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 431701,
+                "expansions": 1,
+                "remainingWork": 3568299,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-05",
+      "control": false,
+      "source": "9a7354644137f6ffd97b2ad4e456d492b97b9a2b453ac847235a3e7c6d5c8a13",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "a1ac9b857021d7af7fc2a87d057735d9bf8850876d3bb3f066cec9abaeca1c4c"
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 950097,
+            "expansions": 3,
+            "remainingWork": 63049903,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0168",
+                "RD-0144",
+                "RD-0147",
+                "RD-0146",
+                "RD-0148",
+                "RD-0169",
+                "RD-0165"
+              ],
+              "additionalRemoved": [
+                "RD-0165"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0063",
+                  "b": "N-0074",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "a1ac9b857021d7af7fc2a87d057735d9bf8850876d3bb3f066cec9abaeca1c4c",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 19
+              },
+              "stats": {
+                "work": 863257,
+                "expansions": 3,
+                "remainingWork": 3136743,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 950097,
+            "expansions": 3,
+            "remainingWork": 63049903,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0168",
+                "RD-0144",
+                "RD-0147",
+                "RD-0146",
+                "RD-0148",
+                "RD-0169",
+                "RD-0165"
+              ],
+              "additionalRemoved": [
+                "RD-0165"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0063",
+                  "b": "N-0074",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "a1ac9b857021d7af7fc2a87d057735d9bf8850876d3bb3f066cec9abaeca1c4c",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 19
+              },
+              "stats": {
+                "work": 863257,
+                "expansions": 3,
+                "remainingWork": 3136743,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 950097,
+            "expansions": 3,
+            "remainingWork": 63049903,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0168",
+                "RD-0144",
+                "RD-0147",
+                "RD-0146",
+                "RD-0148",
+                "RD-0169",
+                "RD-0165"
+              ],
+              "additionalRemoved": [
+                "RD-0165"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0063",
+                  "b": "N-0074",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "a1ac9b857021d7af7fc2a87d057735d9bf8850876d3bb3f066cec9abaeca1c4c",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 19
+              },
+              "stats": {
+                "work": 863257,
+                "expansions": 3,
+                "remainingWork": 3136743,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 950097,
+            "expansions": 3,
+            "remainingWork": 63049903,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0168",
+                "RD-0144",
+                "RD-0147",
+                "RD-0146",
+                "RD-0148",
+                "RD-0169",
+                "RD-0165"
+              ],
+              "additionalRemoved": [
+                "RD-0165"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0063",
+                  "b": "N-0074",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "a1ac9b857021d7af7fc2a87d057735d9bf8850876d3bb3f066cec9abaeca1c4c",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 19
+              },
+              "stats": {
+                "work": 863257,
+                "expansions": 3,
+                "remainingWork": 3136743,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 950097,
+            "expansions": 3,
+            "remainingWork": 63049903,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0168",
+                "RD-0144",
+                "RD-0147",
+                "RD-0146",
+                "RD-0148",
+                "RD-0169",
+                "RD-0165"
+              ],
+              "additionalRemoved": [
+                "RD-0165"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0063",
+                  "b": "N-0074",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "a1ac9b857021d7af7fc2a87d057735d9bf8850876d3bb3f066cec9abaeca1c4c",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 1,
+                "geometryHeld": 19
+              },
+              "stats": {
+                "work": 863257,
+                "expansions": 3,
+                "remainingWork": 3136743,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-06",
+      "control": false,
+      "source": "74f344e84f62f978db856fc2db3fdb6f1d9f144cc8db73bdc2388c2252d21542",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "5de7c653eef09aa77debf829e0c5baddd7cc5287033bce3addacd848eb7b2952"
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 1755881,
+            "expansions": 7,
+            "remainingWork": 62244119,
+            "remainingExpansions": 262137
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0175",
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalRemoved": [
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0093",
+                  "b": "N-0161",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0095",
+                  "b": "N-0162",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-3",
+                  "a": "N-0097",
+                  "b": "N-0163",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "5de7c653eef09aa77debf829e0c5baddd7cc5287033bce3addacd848eb7b2952",
+              "screen": {
+                "graphTrials": 6,
+                "topologyHeld": 3,
+                "repairTrials": 3,
+                "geometryHeld": 38
+              },
+              "stats": {
+                "work": 1628908,
+                "expansions": 7,
+                "remainingWork": 2371092,
+                "remainingExpansions": 16377
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 1755881,
+            "expansions": 7,
+            "remainingWork": 62244119,
+            "remainingExpansions": 262137
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0175",
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalRemoved": [
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0093",
+                  "b": "N-0161",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0095",
+                  "b": "N-0162",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-3",
+                  "a": "N-0097",
+                  "b": "N-0163",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "5de7c653eef09aa77debf829e0c5baddd7cc5287033bce3addacd848eb7b2952",
+              "screen": {
+                "graphTrials": 6,
+                "topologyHeld": 3,
+                "repairTrials": 3,
+                "geometryHeld": 38
+              },
+              "stats": {
+                "work": 1628908,
+                "expansions": 7,
+                "remainingWork": 2371092,
+                "remainingExpansions": 16377
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 1755881,
+            "expansions": 7,
+            "remainingWork": 62244119,
+            "remainingExpansions": 262137
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0175",
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalRemoved": [
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0093",
+                  "b": "N-0161",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0095",
+                  "b": "N-0162",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-3",
+                  "a": "N-0097",
+                  "b": "N-0163",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "5de7c653eef09aa77debf829e0c5baddd7cc5287033bce3addacd848eb7b2952",
+              "screen": {
+                "graphTrials": 6,
+                "topologyHeld": 3,
+                "repairTrials": 3,
+                "geometryHeld": 38
+              },
+              "stats": {
+                "work": 1628908,
+                "expansions": 7,
+                "remainingWork": 2371092,
+                "remainingExpansions": 16377
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 1755881,
+            "expansions": 7,
+            "remainingWork": 62244119,
+            "remainingExpansions": 262137
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0175",
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalRemoved": [
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0093",
+                  "b": "N-0161",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0095",
+                  "b": "N-0162",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-3",
+                  "a": "N-0097",
+                  "b": "N-0163",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "5de7c653eef09aa77debf829e0c5baddd7cc5287033bce3addacd848eb7b2952",
+              "screen": {
+                "graphTrials": 6,
+                "topologyHeld": 3,
+                "repairTrials": 3,
+                "geometryHeld": 38
+              },
+              "stats": {
+                "work": 1628908,
+                "expansions": 7,
+                "remainingWork": 2371092,
+                "remainingExpansions": 16377
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 1755881,
+            "expansions": 7,
+            "remainingWork": 62244119,
+            "remainingExpansions": 262137
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0175",
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalRemoved": [
+                "RD-0131",
+                "RD-0132",
+                "RD-0133"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0093",
+                  "b": "N-0161",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0095",
+                  "b": "N-0162",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-3",
+                  "a": "N-0097",
+                  "b": "N-0163",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "5de7c653eef09aa77debf829e0c5baddd7cc5287033bce3addacd848eb7b2952",
+              "screen": {
+                "graphTrials": 6,
+                "topologyHeld": 3,
+                "repairTrials": 3,
+                "geometryHeld": 38
+              },
+              "stats": {
+                "work": 1628908,
+                "expansions": 7,
+                "remainingWork": 2371092,
+                "remainingExpansions": 16377
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-07",
+      "control": false,
+      "source": "f4c560d89b143bb0cc7b87b0ba25724c0797dae196bac89d94a890a113ee4fad",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "67d3911bb16461e249eb3a76d52d24f9e57988d5c203d1c976e53bb23b013e76"
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 460863,
+            "expansions": 1,
+            "remainingWork": 63539137,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "67d3911bb16461e249eb3a76d52d24f9e57988d5c203d1c976e53bb23b013e76",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 406765,
+                "expansions": 1,
+                "remainingWork": 3593235,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 460863,
+            "expansions": 1,
+            "remainingWork": 63539137,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "67d3911bb16461e249eb3a76d52d24f9e57988d5c203d1c976e53bb23b013e76",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 406765,
+                "expansions": 1,
+                "remainingWork": 3593235,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 460863,
+            "expansions": 1,
+            "remainingWork": 63539137,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "67d3911bb16461e249eb3a76d52d24f9e57988d5c203d1c976e53bb23b013e76",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 406765,
+                "expansions": 1,
+                "remainingWork": 3593235,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 460863,
+            "expansions": 1,
+            "remainingWork": 63539137,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "67d3911bb16461e249eb3a76d52d24f9e57988d5c203d1c976e53bb23b013e76",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 406765,
+                "expansions": 1,
+                "remainingWork": 3593235,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 460863,
+            "expansions": 1,
+            "remainingWork": 63539137,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "67d3911bb16461e249eb3a76d52d24f9e57988d5c203d1c976e53bb23b013e76",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 406765,
+                "expansions": 1,
+                "remainingWork": 3593235,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-11",
+      "control": false,
+      "source": "56ac95213bf7929e3bd2a80f2b3d79489fca6a4e1e825b456c6d984bd1fd5be8",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": false,
+          "conflicts": 1,
+          "fingerprint": null
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 836294,
+            "expansions": 3,
+            "remainingWork": 63163706,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [
+                "RD-0121",
+                "RD-0141"
+              ],
+              "extraHeld": [],
+              "extraRemoved": [
+                "RD-0141"
+              ],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0129",
+                "RD-0131",
+                "RD-0133",
+                "RD-0135",
+                "RD-0137",
+                "RD-0139",
+                "RD-0143",
+                "RD-0145",
+                "RD-0141"
+              ],
+              "additionalRemoved": [
+                "RD-0141"
+              ],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "55b4174f8e8ee3f9c8a5538dd5d0f78e754cf644f1dca898e70849e2ea2ae658",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 0,
+                "geometryHeld": 2
+              },
+              "stats": {
+                "work": 750241,
+                "expansions": 3,
+                "remainingWork": 3249759,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 585744,
+            "expansions": 1,
+            "remainingWork": 63414256,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "major-held"
+                },
+                {
+                  "id": "RD-0141",
+                  "reason": "major-held"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0129",
+                "RD-0131",
+                "RD-0133",
+                "RD-0135",
+                "RD-0137",
+                "RD-0139",
+                "RD-0143",
+                "RD-0145"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0141",
+                      "reason": "major-road-held"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 499691,
+                "expansions": 1,
+                "remainingWork": 3500309,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 585744,
+            "expansions": 1,
+            "remainingWork": 63414256,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "major-held"
+                },
+                {
+                  "id": "RD-0141",
+                  "reason": "major-held"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0129",
+                "RD-0131",
+                "RD-0133",
+                "RD-0135",
+                "RD-0137",
+                "RD-0139",
+                "RD-0143",
+                "RD-0145"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0141",
+                      "reason": "major-road-held"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 499691,
+                "expansions": 1,
+                "remainingWork": 3500309,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 585744,
+            "expansions": 1,
+            "remainingWork": 63414256,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "major-held"
+                },
+                {
+                  "id": "RD-0141",
+                  "reason": "major-held"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0129",
+                "RD-0131",
+                "RD-0133",
+                "RD-0135",
+                "RD-0137",
+                "RD-0139",
+                "RD-0143",
+                "RD-0145"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0141",
+                      "reason": "major-road-held"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 499691,
+                "expansions": 1,
+                "remainingWork": 3500309,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 836294,
+            "expansions": 3,
+            "remainingWork": 63163706,
+            "remainingExpansions": 262141
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [
+                "RD-0121",
+                "RD-0141"
+              ],
+              "extraHeld": [],
+              "extraRemoved": [
+                "RD-0141"
+              ],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0129",
+                "RD-0131",
+                "RD-0133",
+                "RD-0135",
+                "RD-0137",
+                "RD-0139",
+                "RD-0143",
+                "RD-0145",
+                "RD-0141"
+              ],
+              "additionalRemoved": [
+                "RD-0141"
+              ],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "55b4174f8e8ee3f9c8a5538dd5d0f78e754cf644f1dca898e70849e2ea2ae658",
+              "screen": {
+                "graphTrials": 2,
+                "topologyHeld": 1,
+                "repairTrials": 0,
+                "geometryHeld": 2
+              },
+              "stats": {
+                "work": 750241,
+                "expansions": 3,
+                "remainingWork": 3249759,
+                "remainingExpansions": 16381
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-12",
+      "control": false,
+      "source": "73f783c4ff767493a18b1a94f509e77b2bed4f174c1f471979647329d07ad773",
+      "baseline": [
+        {
+          "strategy": "reclaimed-envelope",
+          "verifiedGraph": false,
+          "conflicts": 2,
+          "fingerprint": null
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": false,
+          "conflicts": 2,
+          "fingerprint": null
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2512673,
+            "expansions": 10,
+            "remainingWork": 61487327,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 26
+              },
+              "stats": {
+                "work": 1192711,
+                "expansions": 5,
+                "remainingWork": 2807289,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 1195348,
+                "expansions": 5,
+                "remainingWork": 2804652,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2512673,
+            "expansions": 10,
+            "remainingWork": 61487327,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 26
+              },
+              "stats": {
+                "work": 1192711,
+                "expansions": 5,
+                "remainingWork": 2807289,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 1195348,
+                "expansions": 5,
+                "remainingWork": 2804652,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2512673,
+            "expansions": 10,
+            "remainingWork": 61487327,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 26
+              },
+              "stats": {
+                "work": 1192711,
+                "expansions": 5,
+                "remainingWork": 2807289,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 1195348,
+                "expansions": 5,
+                "remainingWork": 2804652,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2512673,
+            "expansions": 10,
+            "remainingWork": 61487327,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 26
+              },
+              "stats": {
+                "work": 1192711,
+                "expansions": 5,
+                "remainingWork": 2807289,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 1195348,
+                "expansions": 5,
+                "remainingWork": 2804652,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2512673,
+            "expansions": 10,
+            "remainingWork": 61487327,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 26
+              },
+              "stats": {
+                "work": 1192711,
+                "expansions": 5,
+                "remainingWork": 2807289,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 2,
+              "baselineVerified": false,
+              "conflicts": 2,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0148",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0154",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0150",
+                "RD-0152"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0131",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0148",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0134",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0154",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 4,
+                "repairTrials": 0,
+                "geometryHeld": 28
+              },
+              "stats": {
+                "work": 1195348,
+                "expansions": 5,
+                "remainingWork": 2804652,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-16",
+      "control": false,
+      "source": "9c9ff62dc0065a12509a6e5ffe1e5fbf0921141c92a7d52430f80f6a207cde9f",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "45f601d3e2c298f5a8956f16119ab147dc70c610117bbb35a0f07462758ed332"
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 432495,
+            "expansions": 1,
+            "remainingWork": 63567505,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "45f601d3e2c298f5a8956f16119ab147dc70c610117bbb35a0f07462758ed332",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 380398,
+                "expansions": 1,
+                "remainingWork": 3619602,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 432495,
+            "expansions": 1,
+            "remainingWork": 63567505,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "45f601d3e2c298f5a8956f16119ab147dc70c610117bbb35a0f07462758ed332",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 380398,
+                "expansions": 1,
+                "remainingWork": 3619602,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 432495,
+            "expansions": 1,
+            "remainingWork": 63567505,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "45f601d3e2c298f5a8956f16119ab147dc70c610117bbb35a0f07462758ed332",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 380398,
+                "expansions": 1,
+                "remainingWork": 3619602,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 432495,
+            "expansions": 1,
+            "remainingWork": 63567505,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "45f601d3e2c298f5a8956f16119ab147dc70c610117bbb35a0f07462758ed332",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 380398,
+                "expansions": 1,
+                "remainingWork": 3619602,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 432495,
+            "expansions": 1,
+            "remainingWork": 63567505,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "45f601d3e2c298f5a8956f16119ab147dc70c610117bbb35a0f07462758ed332",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 380398,
+                "expansions": 1,
+                "remainingWork": 3619602,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-17",
+      "control": false,
+      "source": "d3c840489a2f90bd8c00be73b33fbac16375cf3e5af4213f7f4393bf6fd17609",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "9a64b9b3b95277f1b7f1329a451b7487f1e6d9f221485f378cdcbd4dd7ad75ef"
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 629688,
+            "expansions": 1,
+            "remainingWork": 63370312,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "9a64b9b3b95277f1b7f1329a451b7487f1e6d9f221485f378cdcbd4dd7ad75ef",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 547370,
+                "expansions": 1,
+                "remainingWork": 3452630,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 629688,
+            "expansions": 1,
+            "remainingWork": 63370312,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "9a64b9b3b95277f1b7f1329a451b7487f1e6d9f221485f378cdcbd4dd7ad75ef",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 547370,
+                "expansions": 1,
+                "remainingWork": 3452630,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 629688,
+            "expansions": 1,
+            "remainingWork": 63370312,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "9a64b9b3b95277f1b7f1329a451b7487f1e6d9f221485f378cdcbd4dd7ad75ef",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 547370,
+                "expansions": 1,
+                "remainingWork": 3452630,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 629688,
+            "expansions": 1,
+            "remainingWork": 63370312,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "9a64b9b3b95277f1b7f1329a451b7487f1e6d9f221485f378cdcbd4dd7ad75ef",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 547370,
+                "expansions": 1,
+                "remainingWork": 3452630,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 629688,
+            "expansions": 1,
+            "remainingWork": 63370312,
+            "remainingExpansions": 262143
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "9a64b9b3b95277f1b7f1329a451b7487f1e6d9f221485f378cdcbd4dd7ad75ef",
+              "screen": {
+                "graphTrials": 0,
+                "topologyHeld": 0,
+                "repairTrials": 0,
+                "geometryHeld": 0
+              },
+              "stats": {
+                "work": 547370,
+                "expansions": 1,
+                "remainingWork": 3452630,
+                "remainingExpansions": 16383
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-21",
+      "control": false,
+      "source": "c356b356280ace349894672c8aa4a1177619a175dd762f0fff05a099ac37d83f",
+      "baseline": [
+        {
+          "strategy": "reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "e58717227fff78be650d0410d1f462a87b654f60b91e74a71a7886c2a7ac0b2c"
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": true,
+          "conflicts": 0,
+          "fingerprint": "e13613120c2da6ea6c637489ed411e228a4bc1cdbe85ac6585cae81c0b216cb8"
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2840801,
+            "expansions": 10,
+            "remainingWork": 61159199,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e58717227fff78be650d0410d1f462a87b654f60b91e74a71a7886c2a7ac0b2c",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1352332,
+                "expansions": 5,
+                "remainingWork": 2647668,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e13613120c2da6ea6c637489ed411e228a4bc1cdbe85ac6585cae81c0b216cb8",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1363017,
+                "expansions": 5,
+                "remainingWork": 2636983,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2840801,
+            "expansions": 10,
+            "remainingWork": 61159199,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e58717227fff78be650d0410d1f462a87b654f60b91e74a71a7886c2a7ac0b2c",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1352332,
+                "expansions": 5,
+                "remainingWork": 2647668,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e13613120c2da6ea6c637489ed411e228a4bc1cdbe85ac6585cae81c0b216cb8",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1363017,
+                "expansions": 5,
+                "remainingWork": 2636983,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2840801,
+            "expansions": 10,
+            "remainingWork": 61159199,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e58717227fff78be650d0410d1f462a87b654f60b91e74a71a7886c2a7ac0b2c",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1352332,
+                "expansions": 5,
+                "remainingWork": 2647668,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e13613120c2da6ea6c637489ed411e228a4bc1cdbe85ac6585cae81c0b216cb8",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1363017,
+                "expansions": 5,
+                "remainingWork": 2636983,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2840801,
+            "expansions": 10,
+            "remainingWork": 61159199,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e58717227fff78be650d0410d1f462a87b654f60b91e74a71a7886c2a7ac0b2c",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1352332,
+                "expansions": 5,
+                "remainingWork": 2647668,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e13613120c2da6ea6c637489ed411e228a4bc1cdbe85ac6585cae81c0b216cb8",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1363017,
+                "expansions": 5,
+                "remainingWork": 2636983,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2840801,
+            "expansions": 10,
+            "remainingWork": 61159199,
+            "remainingExpansions": 262134
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e58717227fff78be650d0410d1f462a87b654f60b91e74a71a7886c2a7ac0b2c",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1352332,
+                "expansions": 5,
+                "remainingWork": 2647668,
+                "remainingExpansions": 16379
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "verified-graph-only",
+              "reason": null,
+              "baselineConflicts": 0,
+              "baselineVerified": true,
+              "conflicts": 0,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [],
+              "extraEligible": [],
+              "extraHeld": [],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0171",
+                "RD-0173",
+                "RD-0177",
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalRemoved": [
+                "RD-0133",
+                "RD-0143"
+              ],
+              "additionalLinks": [
+                {
+                  "id": "BC-RELAX-LINK-1",
+                  "a": "N-0098",
+                  "b": "N-0094",
+                  "kind": "secondary"
+                },
+                {
+                  "id": "BC-RELAX-LINK-2",
+                  "a": "N-0092",
+                  "b": "N-0157",
+                  "kind": "secondary"
+                }
+              ],
+              "residual": [],
+              "verifiedGraph": true,
+              "fingerprint": "e13613120c2da6ea6c637489ed411e228a4bc1cdbe85ac6585cae81c0b216cb8",
+              "screen": {
+                "graphTrials": 4,
+                "topologyHeld": 2,
+                "repairTrials": 2,
+                "geometryHeld": 11
+              },
+              "stats": {
+                "work": 1363017,
+                "expansions": 5,
+                "remainingWork": 2636983,
+                "remainingExpansions": 16379
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-22",
+      "control": false,
+      "source": "d840deb072d80470e3dcc6eb3078a6e75a4477b26ca3ac3f48f34e91e12c141f",
+      "baseline": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": false,
+          "conflicts": 1,
+          "fingerprint": null
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 667264,
+            "expansions": 4,
+            "remainingWork": 63332736,
+            "remainingExpansions": 262140
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0120",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0122",
+                "RD-0108"
+              ],
+              "additionalRemoved": [
+                "RD-0108"
+              ],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0109",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0120",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 3,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 86
+              },
+              "stats": {
+                "work": 606285,
+                "expansions": 4,
+                "remainingWork": 3393715,
+                "remainingExpansions": 16380
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 671856,
+            "expansions": 4,
+            "remainingWork": 63328144,
+            "remainingExpansions": 262140
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0120",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0122",
+                "RD-0108"
+              ],
+              "additionalRemoved": [
+                "RD-0108"
+              ],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0109",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0120",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 3,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 90
+              },
+              "stats": {
+                "work": 610877,
+                "expansions": 4,
+                "remainingWork": 3389123,
+                "remainingExpansions": 16380
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 667264,
+            "expansions": 4,
+            "remainingWork": 63332736,
+            "remainingExpansions": 262140
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0120",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0122",
+                "RD-0108"
+              ],
+              "additionalRemoved": [
+                "RD-0108"
+              ],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0109",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0120",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 3,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 86
+              },
+              "stats": {
+                "work": 606285,
+                "expansions": 4,
+                "remainingWork": 3393715,
+                "remainingExpansions": 16380
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 667264,
+            "expansions": 4,
+            "remainingWork": 63332736,
+            "remainingExpansions": 262140
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0120",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0122",
+                "RD-0108"
+              ],
+              "additionalRemoved": [
+                "RD-0108"
+              ],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0109",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0120",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 3,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 86
+              },
+              "stats": {
+                "work": 606285,
+                "expansions": 4,
+                "remainingWork": 3393715,
+                "remainingExpansions": 16380
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 671856,
+            "expansions": 4,
+            "remainingWork": 63328144,
+            "remainingExpansions": 262140
+          },
+          "trials": [
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 1,
+              "baselineVerified": false,
+              "conflicts": 1,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0120",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0122",
+                "RD-0108"
+              ],
+              "additionalRemoved": [
+                "RD-0108"
+              ],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0109",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0120",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 3,
+                "topologyHeld": 2,
+                "repairTrials": 0,
+                "geometryHeld": 90
+              },
+              "stats": {
+                "work": 610877,
+                "expansions": 4,
+                "remainingWork": 3389123,
+                "remainingExpansions": 16380
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7:strict:p6-planned-23",
+      "control": false,
+      "source": "44f3cda0f0add762fa426da389857deb8bdcc7dd0bda3c8306266ff439a43ecb",
+      "baseline": [
+        {
+          "strategy": "reclaimed-envelope",
+          "verifiedGraph": false,
+          "conflicts": 4,
+          "fingerprint": null
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "verifiedGraph": false,
+          "conflicts": 4,
+          "fingerprint": null
+        }
+      ],
+      "results": [
+        {
+          "mode": "major",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2386482,
+            "expansions": 18,
+            "remainingWork": 61613518,
+            "remainingExpansions": 262126
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 50
+              },
+              "stats": {
+                "work": 1147711,
+                "expansions": 9,
+                "remainingWork": 2852289,
+                "remainingExpansions": 16375
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 56
+              },
+              "stats": {
+                "work": 1155703,
+                "expansions": 9,
+                "remainingWork": 2844297,
+                "remainingExpansions": 16375
+              }
+            }
+          ]
+        },
+        {
+          "mode": "plaza",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2386482,
+            "expansions": 18,
+            "remainingWork": 61613518,
+            "remainingExpansions": 262126
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 50
+              },
+              "stats": {
+                "work": 1147711,
+                "expansions": 9,
+                "remainingWork": 2852289,
+                "remainingExpansions": 16375
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 56
+              },
+              "stats": {
+                "work": 1155703,
+                "expansions": 9,
+                "remainingWork": 2844297,
+                "remainingExpansions": 16375
+              }
+            }
+          ]
+        },
+        {
+          "mode": "terminal",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2386482,
+            "expansions": 18,
+            "remainingWork": 61613518,
+            "remainingExpansions": 262126
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 50
+              },
+              "stats": {
+                "work": 1147711,
+                "expansions": 9,
+                "remainingWork": 2852289,
+                "remainingExpansions": 16375
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 56
+              },
+              "stats": {
+                "work": 1155703,
+                "expansions": 9,
+                "remainingWork": 2844297,
+                "remainingExpansions": 16375
+              }
+            }
+          ]
+        },
+        {
+          "mode": "replacement",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2386482,
+            "expansions": 18,
+            "remainingWork": 61613518,
+            "remainingExpansions": 262126
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 50
+              },
+              "stats": {
+                "work": 1147711,
+                "expansions": 9,
+                "remainingWork": 2852289,
+                "remainingExpansions": 16375
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 56
+              },
+              "stats": {
+                "work": 1155703,
+                "expansions": 9,
+                "remainingWork": 2844297,
+                "remainingExpansions": 16375
+              }
+            }
+          ]
+        },
+        {
+          "mode": "combined",
+          "status": "measured",
+          "reason": null,
+          "stats": {
+            "work": 2386482,
+            "expansions": 18,
+            "remainingWork": 61613518,
+            "remainingExpansions": 262126
+          },
+          "trials": [
+            {
+              "strategy": "reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 50
+              },
+              "stats": {
+                "work": 1147711,
+                "expansions": 9,
+                "remainingWork": 2852289,
+                "remainingExpansions": 16375
+              }
+            },
+            {
+              "strategy": "padded-reclaimed-envelope",
+              "status": "refused",
+              "reason": "graph-invalid",
+              "baselineConflicts": 4,
+              "baselineVerified": false,
+              "conflicts": 4,
+              "components": 1,
+              "perimeterConflicts": 0,
+              "issues": [
+                "overlapping-roads",
+                "unnormalized-crossing"
+              ],
+              "extraEligible": [],
+              "extraHeld": [
+                {
+                  "id": "RD-0121",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0137",
+                  "reason": "hard-protected"
+                },
+                {
+                  "id": "RD-0164",
+                  "reason": "hard-protected"
+                }
+              ],
+              "extraRemoved": [],
+              "removedConnectors": [],
+              "removedInterior": [
+                "RD-0141",
+                "RD-0142",
+                "RD-0168",
+                "RD-0169",
+                "RD-0144"
+              ],
+              "additionalRemoved": [],
+              "additionalLinks": [],
+              "residual": [
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0121",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0123",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0139",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "overlapping-roads",
+                  "roads": [
+                    {
+                      "id": "RD-0164",
+                      "reason": "protected-selected-or-nonoriginal"
+                    },
+                    {
+                      "id": "RD-0166",
+                      "reason": "eligible-survivor"
+                    }
+                  ]
+                },
+                {
+                  "code": "unnormalized-crossing",
+                  "roads": [
+                    {
+                      "id": "RD-0125",
+                      "reason": "eligible-survivor"
+                    },
+                    {
+                      "id": "RD-0137",
+                      "reason": "protected-selected-or-nonoriginal"
+                    }
+                  ]
+                }
+              ],
+              "verifiedGraph": false,
+              "fingerprint": null,
+              "screen": {
+                "graphTrials": 8,
+                "topologyHeld": 8,
+                "repairTrials": 0,
+                "geometryHeld": 56
+              },
+              "stats": {
+                "work": 1155703,
+                "expansions": 9,
+                "remainingWork": 2844297,
+                "remainingExpansions": 16375
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

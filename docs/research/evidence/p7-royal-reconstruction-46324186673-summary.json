@@ -1,0 +1,105 @@
+{
+  "source": "82d1c4fdd0f4a4e04df1891366caa36ae2473937",
+  "run": 46324186673,
+  "durationSeconds": 293,
+  "jobs": 18,
+  "compactScores": 200,
+  "roadCensus": 200,
+  "retirementCensus": 200,
+  "completeDetailedRecordsObserved": 196,
+  "detailedRecordsArchived": false,
+  "unparsed": [
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-linear-05\",\"trialWork\":8000000,\"source\":\"150775b0acfde0f99517ad013aa85200d64fff515a7cbb287a8cda637153afd6\",\"morphology\":\"linear\",\"group\":\"eight-chain\",\"offset\":{",
+      "length": 65518,
+      "job": 141539147120
+    },
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-linear-05\",\"trialWork\":16000000,\"source\":\"150775b0acfde0f99517ad013aa85200d64fff515a7cbb287a8cda637153afd6\",\"morphology\":\"linear\",\"group\":\"eight-chain\",\"offset\":",
+      "length": 36526,
+      "job": 141539147120
+    },
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-organic-24\",\"trialWork\":16000000,\"source\":\"507033b5fee5b33e1bacffa098541d0410cf8d3e6d4ff30d702e30de4d2c1fb9\",\"morphology\":\"organic\",\"group\":\"eight-loop\",\"offset\"",
+      "length": 62792,
+      "job": 141539147179
+    },
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-planned-20\",\"trialWork\":16000000,\"source\":\"876aac6ed7c687b4fafef07939863f096cfb013477ef1b186649ae6bd8120881\",\"morphology\":\"planned\",\"group\":\"eight-chain\",\"offset",
+      "length": 65518,
+      "job": 141539147151
+    }
+  ],
+  "totals": [
+    {
+      "trialWork": 8000000,
+      "recoveries": 15,
+      "work": 3427208425,
+      "reasons": {
+        "schema11-virtual-face-edges": 62,
+        "no-verified-road-candidate": 11,
+        "boundary-land-unverified": 6,
+        "root": 3,
+        "work": 3
+      }
+    },
+    {
+      "trialWork": 16000000,
+      "recoveries": 17,
+      "work": 3605025075,
+      "reasons": {
+        "schema11-virtual-face-edges": 53,
+        "no-verified-road-candidate": 11,
+        "boundary-land-unverified": 6,
+        "root": 5,
+        "work": 8
+      }
+    }
+  ],
+  "regional16M": {
+    "reconnectionRefused": 11,
+    "protectedConflict": 6,
+    "reconstructed": 30,
+    "junctionsRetiredInReconstructedStrategies": 12
+  },
+  "winners8": [
+    "linear-08",
+    "linear-18",
+    "organic-01",
+    "organic-12",
+    "planned-09",
+    "planned-14",
+    "planned-19",
+    "radial-01",
+    "radial-04",
+    "radial-13",
+    "radial-16",
+    "radial-18",
+    "radial-19",
+    "radial-22",
+    "radial-25"
+  ],
+  "winners16": [
+    "linear-08",
+    "linear-16",
+    "linear-18",
+    "linear-22",
+    "organic-01",
+    "organic-12",
+    "planned-09",
+    "planned-14",
+    "planned-19",
+    "radial-01",
+    "radial-04",
+    "radial-13",
+    "radial-16",
+    "radial-18",
+    "radial-19",
+    "radial-22",
+    "radial-25"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "source": "57aac0b12c12b5eec37ba274e9dff160bf2cd7ac",
+  "run": 46322257267,
+  "durationSeconds": 302,
+  "jobs": 18,
+  "compactScores": 200,
+  "roadCensus": 200,
+  "retirementCensus": 200,
+  "completeDetailedRecordsObserved": 198,
+  "detailedRecordsArchived": false,
+  "unparsed": [
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-organic-24\",\"trialWork\":16000000,\"source\":\"507033b5fee5b33e1bacffa098541d0410cf8d3e6d4ff30d702e30de4d2c1fb9\",\"morphology\":\"organic\",\"group\":\"eight-loop\",\"offset\":{\"x\":100,\"y\":50},\"status\":\"refused\",\"re",
+      "length": 65518,
+      "job": 141532913503
+    },
+    {
+      "type": "P7_GRAND_SCHEMA11",
+      "prefix": "{\"id\":\"p7:fresh:p6-planned-20\",\"trialWork\":16000000,\"source\":\"876aac6ed7c687b4fafef07939863f096cfb013477ef1b186649ae6bd8120881\",\"morphology\":\"planned\",\"group\":\"eight-chain\",\"offset\":{\"x\":50,\"y\":100},\"status\":\"refused\",\"r",
+      "length": 65518,
+      "job": 141532913571
+    }
+  ],
+  "totals": [
+    {
+      "trialWork": 8000000,
+      "recoveries": 14,
+      "work": 3169655021,
+      "reasons": {
+        "schema11-virtual-face-edges": 49,
+        "no-verified-road-candidate": 28,
+        "root": 3,
+        "boundary-land-unverified": 4,
+        "work": 2
+      }
+    },
+    {
+      "trialWork": 16000000,
+      "recoveries": 16,
+      "work": 3318070977,
+      "reasons": {
+        "schema11-virtual-face-edges": 40,
+        "work": 8,
+        "no-verified-road-candidate": 28,
+        "root": 4,
+        "boundary-land-unverified": 4
+      }
+    }
+  ],
+  "regional16M": {
+    "reconnectionRefused": 41,
+    "protectedConflict": 6,
+    "reconstructed": 0
+  }
+}

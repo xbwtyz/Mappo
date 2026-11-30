@@ -1,0 +1,1218 @@
+{
+  "version": 2,
+  "repository": "xbwtyz/Mappo",
+  "milestone": "Project Deregulation D-07 / Operation Ascension — Royal Austerity concluded",
+  "appVersion": "0.2.25-dev",
+  "targetVersion": "0.3.0",
+  "schema": 11,
+  "portableFormat": 1,
+  "workspaceFormat": 1,
+  "state": "active-ascension-grand-treasury-qualified-review-ready-pending",
+  "source": {
+    "branch": "feature/ares-p1-diagnostics",
+    "sha": "30ac2a3d6a0eb298f210e8ad30b3f05edb6d20fe",
+    "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
+    "pr": 164
+  },
+  "scope": {
+    "approved": [
+      "Owner approved RA-01 through RA-10 optimization campaign and explicitly requested a documented return point; D-07 R09 staged isolated integration remains previously approved."
+    ],
+    "prohibited": [
+      "No production activation, schema 12, merge, publication, weaker accounting, weaker verification or new destructive permission."
+    ],
+    "stopConditions": [
+      "Any lost prior victory, weakened protection, or policy/schema conflict; stop before scope changes."
+    ]
+  },
+  "completed": [
+    "D-06 qualified 500 native cases, 236 successful combinations, 70 unique cities; lock closeout exact head Fast Checks green 6/6, 150 tests/22 files.",
+    "D-07 design checkpoint only; no implementation.",
+    "RA-01 qualified: 500 native cases, 236 locks and exact per-case deterministic parity with D-06; source 92f5dcfb87e4655235a4f36b5fc0f2b32d94cde0.",
+    "RA-02/03 qualified on bbec3ab9d9bdddb4b59e6f81dad7e78f9d8209fa: 500 cases/236 locks, 3.4961% 128M work reduction; median time did not improve.",
+    "RA-05/06 qualified at 1e3ebd7e29aef7132f9a166cbd9814401e5446a8: 500 cases/236 locks, 10.6775% 128M work reduction versus RA-01; no median runtime improvement.",
+    "Shared preparation qualified at 69f6584cca015c59cc6948f9f4a411e95baf6f62: 500 cases, prior 236 certificates/counts unchanged, 71 cities/237 successes, 16.3650% work reduction at 128M, observed median case 10593 ms.",
+    "Reconstruction-first qualified at 3bd242e13d9aee7a18eac0ebdf84b8ce1f2fd819: all 237 old outcomes unchanged, 72 cities/240 successes, 19.0402% 128M work reduction versus RA-01.",
+    "Physical-route indexing qualified at 83c7c2188259115b3e1e207b870a6abcaaa7322e: 500 cases, all 240 previous certificates unchanged, 255 combinations/72 cities; 64M 38.3987% and 128M 27.8058% work reduction versus RA-01.",
+    "Exact preparation qualified at d9618710c3c4b736466585f51ab893c685177b48: all 500 outcomes and 255 winning certificates unchanged; 64M 40.7773% and 128M 30.6206% work reduction versus RA-01.",
+    "Immutable-outline reuse qualified at 389d4e66dab07809973290ebb0d1d495bcc76352: all 500 outcomes and 255 certificates unchanged; 64M 44.9363% and 128M 35.5424% work reduction versus RA-01; another 7.0941% at 128M versus exact preparation.",
+    "Graph-record copies qualified at 570a8fea837d8d91555f7a9149540ecc32e81813: 500 native cases, all 255 locks and certificates unchanged; 64M 45.5904% and 128M 36.3151% reduction from RA-01. Fast 155 tests/23 files; no median runtime improvement.",
+    "Overlap rejection/graph-test correction exact head acbaced7 qualified Fast Checks 18/18 jobs, 7370 tests/1161 files, 684 seconds, run46364910791. Executable research source identical to 570a8f; original graph/P6 suites confirmed.",
+    "Perimeter prefix qualified at 9239f4e3: 500/500 cases, 255 locks, all outcomes and certificates unchanged; 128M work 2,477,070,334, 0.7403% incremental reduction; Fast 153 tests/23 files.",
+    "Batch A anchor replay qualified at f8eabafc840fba75ae46cf794b9247713460cba1: all 500 cases, 255 locks, 500 complete records, 72 cities; 128M 2,421,421,358 work, 55,648,976 incremental savings, cumulative 38.2067%; Fast 153/23. Both artifact digests and all native/record inventories and outcomes/certificates compared.",
+    "District preflight exact 1a4ad51a92a1fbe761ca379f2c2f6c4d0f2d0736 qualified run46371950677: all 500 cases/255 locks, unchanged outcomes/certificates; 128M work 2,043,156,499, savings 378,264,859 (15.6216%), cumulative 47.8598%, gap 83,865,553; Fast 153 tests/23 files.",
+    "Structural-only pilot qualified at 1798fb0dd224ae860fdfdc27d8a0cc984aef8706: all 500 native cases, 255 locks, 72 cities, identical outcome/count/delta/certificate values; 128M work 1,952,980,529, cumulative 50.1610% reduction; first 50% target achieved. Fast 152 tests/23 files. 170 refusal reasons changed as intentionally unmeasured virtual diagnostics.",
+    "Owner directed formal conclusion of Royal Austerity at first 50% milestone (IT SHALL BE CONCLUDED). Qualified executable anchor 1798fb0dd224ae860fdfdc27d8a0cc984aef8706; documentation checkpoint 906d77c7fbb6e73d6cd041ac1f3721ea1a0cbcbc. Stretch target and remaining speculative optimization proposals deferred, not claimed complete.",
+    "D-07.1 qualified at dfab5e2a55fec93a9be7117325fa12d167d2894b: Fast Checks 6/6, 154 tests/23 files, all 3 input tests executed; Treasury 17/17, 500 native cases, 255 locks, zero truncated detail. Both artifact digests verified, four record inventories match baseline ignoring only elapsedMs. Archive docs/research/evidence/p7-ascension-d071-46376117090-summary.json",
+    "D-07.2A Scout qualified at 62badf6ad499a2995f066d761628e1ee98208cbb: 17/17, 53s, eight native cases, four locks, eight complete detailed records, 32/32 deterministic inventory records match D-07.1 excluding elapsedMs. Archived docs/research/evidence/p7-ascension-d072a-scout-46378525890-summary.json; previous executable Fast Checks 156/23. No full Treasury rematch.",
+    "D-07.2B Scout qualified at df155504ac3d97e365ad996e54980cdcfb533df8: Fast 157/23 including all six input tests; Scout 8/8 native cases, four locks, 32/32 deterministic inventory records match D-07.2A and D-07.1, ZIP digests and native selection verified. Archive docs/research/evidence/p7-ascension-d072b-scout-46379100967-summary.json",
+    "D-07.2C qualified at 6ddd6e37da489e77a9066cc037b5ee023bb9e7da: Fast 158 tests/23 files including seven operation tests; Scout eight native cases/four wins, 32 deterministic records and eight native records identical to D-07.2B, D-07.2A, D-07.1 and Austerity; all five ZIP digests verified. Archive docs/research/evidence/p7-ascension-d072c-scout-46379803035-summary.json",
+    "D-07.2D1 qualified at b131a3a1ba55a5889a0affac18a9d9d64d03f309: Fast 159/23 including eight input tests, Scout 8 native/four locks/zero truncation; all six ZIP digests verified, eight native and 32 deterministic selected records match all five prior artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072d1-scout-46380515355-summary.json",
+    "D-07.2D2 qualified at e1e0cf9bc13f384592d6795b1401670bd66aea2c: Fast 160/23 including nine input tests; Scout 8 native/four locks/zero truncation; all seven ZIP digests verified, eight native and 32 deterministic selected records match six prior artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072d2-scout-46381021832-summary.json",
+    "D-07.2E1 qualified at 9959916cc2d11c71f85848d43e8963f2db88ba18: Fast 161/23 including ten input tests; Scout 8 native/four locks/zero truncation; all eight ZIP digests verified, eight native and 32 deterministic selected records match seven earlier artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e1-scout-46381924146-summary.json",
+    "D-07.2E2 qualified at 20e2810ada022d72892155dad953b9d6cab7c3c2: combined exact executable/test-only descendant Fast coverage 163 distinct tests/23 files including all 12 input tests; Scout 8 native/four locks/zero truncation, both ZIP digests verified and eight native plus 32 inventory records match prior corrected candidate excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e2-scout-46383513410-summary.json",
+    "D-07.2F1 qualified at 13f3ec73316e5adb4bb8f879e83dfe202e21e416: Fast 164 tests/23 files including all 13 input tests, Scout 8 native/4 locks/zero truncation, both actual ZIP digests and 32 deterministic inventory records matched E2. docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json",
+    "Batch I qualified at 8acebabeba593cb92267ff2ba193e3a87ffac7c9: Fast 166/23 including all 15 input tests; Scout 8 native/4 locks/zero truncation, both ZIP digests verified, exact eight native/32 deterministic inventory parity. docs/research/evidence/p7-ascension-batch-i-scout-46386349596-summary.json",
+    "Refusal UTF8 correction qualified at 2ae7d540ecb5b5e10da3da72c8a474b481c047dc Fast 169/23, Scout eight native/four locks and 32 inventories exact; both ZIP digests verified. docs/research/evidence/p7-ascension-batch-ii-utf8-scout-46389105724-summary.json",
+    "Road engine liberation qualified at dd092afe6561fbf59e6c1d41e9f13370bdf5897a: Fast 170/23, Vanguard all 65 native and 60 locks, both ZIP digests verified, all 260 deterministic inventories matched. docs/research/evidence/p7-ascension-batch-ii-road-vanguard-46489998005-summary.json",
+    "Structural liberation qualified at 5c5b6a8dd6e5d6d46302ea84191814d79af32510: Fast 173/23, Vanguard 65/60, verified 260 deterministic inventory records and ZIP digests. docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json",
+    "Structural witness tier correction qualified at fa4079cbaf9e71d9a6f919d7f9d41f6c5b64b636: Fast 176/23, Scout 8/4, both ZIP hashes verified, 32 inventories identical. docs/research/evidence/p7-ascension-batch-ii-tier-scout-46494184497-summary.json",
+    "P4 retirement liberation and shared scheduling qualified at 14e84287d539112c2350a23d3484e20bc509bc84: Fast 177/23, Vanguard 65/60, 260 inventory records exact, ordinary structural storage compatibility positive (51 modified, 121 retired, 215 added). docs/research/evidence/p7-ascension-batch-ii-p4-vanguard-46495541622-summary.json",
+    "Batch II Engine Liberation qualified at 05a7285d5fd10d9cafabdcd6cd08572a26a05f97 Fast 179/23, Scout 8/4, 32 inventories exact; unified structural normal storage and replay verified, 8,901,124 work/513 expansions. docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json",
+    "Royal Deployment packaging qualified exact 2126691b4f8211ae968d745c5c4febafd8918a8d Fast 46505263601 10/10, 198/26, actual cycle negative and positive plus compiled worker/replay/cancel passed; embedded bytes unchanged from Scout-qualified 5dc6aa63.",
+    "Mounted ARES adapter exact 95e30ed6 Fast 46506520874 10/10, 201 tests/27 files including all three adapter tests, 92s.",
+    "Campaign A hosted source 0887cce0 build 46507374306 green; Chromium preview passed in 46507376349, Firefox-only infrastructure retry 46507983084 green on identical application and generated source. Four mounted tests passed; no Apply authority.",
+    "Campaign A exact correction 64756be1 Fast 46510558845 75/8, corrected browser inventory passed; broad prior application checks and dual-browser evidence retained. Campaign A qualified.",
+    "Campaign B source 86a31383 hosted build 46513218572 green; 46513218724 green with 8 tests including real structural recovery consent and both offline browser authorization scenarios. No Apply authority.",
+    "Campaign B exact corrected Fast 46515952265 10/10, 301 tests/44 files, 100s; qualified.",
+    "Campaign C strict host allocation preflight qualified at 44a26767d9882f3d20170b8b7d6e612719c1b324 Fast 46517698712 10/10, 206 tests/28 files, 102s, two allocation preflight tests and completeness passed.",
+    "Royal Commitment scratch compilation and exact-source QA green: 26/26 direct tests plus offline Chromium and Firefox authorized Apply and chronological Undo/Redo.",
+    "Campaign C exact Fast 46520410023 18/18, 657 tests/72 files, 122s; Campaign C qualified.",
+    "Campaign D Royal Inspection 46522660887, both browser-native structural recovery cases and subsequent nondestructive review after portable save/reopen passed. Exact product source parity verified. D-01–03 completed; D-04 measured work, elapsed, worker lifetimes and heartbeat, not isolated heap.",
+    "Grand Treasury final 46523190917 qualified 17/17, 620s, 500 native, 255/255 locks; both ZIP digests verified; all 2000 records identical except elapsedMs, all tier work unchanged, 217 structural certificate rows and 72 unique cities. D-05–07 complete.",
+    "D-08 final experimental executable standalone/browser qualification retained on a30df10a: exact source unchanged through docs-only tournament. Full release-ready regression/browser acceptance and manual owner acceptance still pending."
+  ],
+  "pending": [
+    "D-09–10: full review-ready regression and supported browser suite on final candidate after explicit owner approval, archive and close Operation Ascension. Separate release candidate/version/promotion decision and owner hands-on Firefox acceptance. No merge or release authorization."
+  ],
+  "decisions": [
+    "Pause D-07 until optimization closeout and owner continuation; keep 128M emergency allowance and all five existing tiers.",
+    "Resume from current qualified optimization descendant, not by resetting branch to this historical SHA.",
+    "Royal Austerity formally concluded by owner after achieving first 50% work reduction target; defer 75%/90% stretch and unfinished optional optimization roadmap, retain all qualified optimizations and evidence.",
+    "Owner explicitly approved staged Ascension qualification and cancelled the previous Treasury run. Fast + Scout for incremental D-07.2–D-07.5, escalate for significant changes/regressions and behavior-sensitive milestone gates; Vanguard + interactive tests D-07.6–D-07.8; full Treasury + browser qualification D-07.9. Full review/main gates unchanged.",
+    "Owner approved four cohesive remaining Ascension batches rather than ten separate handoffs on 2026-11-30. Scope and final safety/review/main/production/merge/publication gates retained; no unnecessary per-subtask full tournament. This checkpoint is documentation only."
+  ],
+  "blockers": [
+    "Exact source reproduction is engine-specific; nonreproducible or edited road/block provenance remains conservative. P5 nonzero-contact topology change remains unsupported by existing Grand storage gate. Runtime storage compatibility required; research-only retained-terminal exception not editor authority. Generator reproduction not fully metered. Isolated worker heap not measured.",
+    "Multicore recovery deferred to New World."
+  ],
+  "evidence": {
+    "qualification": "historical detached tournament plus exact closeout focused-only; not review-ready/full main",
+    "fast": {
+      "runId": 46340235190,
+      "attempt": 1,
+      "head": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
+      "jobId": 141589909196,
+      "completionJobId": 141590398302,
+      "shards": 4,
+      "tests": 150,
+      "passed": 150,
+      "failed": 0,
+      "files": 22
+    },
+    "tournament": {
+      "head": "b6c2505d3207fadf3a17e4a100672981a56d23bc",
+      "runId": 46338580342,
+      "attempt": 1,
+      "jobCount": 17,
+      "executed": 500,
+      "locks": 236,
+      "artifactId": 15341970780,
+      "artifactDigest": "sha256:66fd6b932c4fc7a76452544009b47a46dbb9257394bd14e40b3287d73c650b4a",
+      "archive": "docs/research/evidence/p7-deregulation-d06-46338580342-summary.json",
+      "wins": {
+        "8000000": 25,
+        "16000000": 34,
+        "32000000": 52,
+        "64000000": 55,
+        "128000000": 70
+      }
+    },
+    "royalAusterity": {
+      "head": "1798fb0dd224ae860fdfdc27d8a0cc984aef8706",
+      "runId": 46373659758,
+      "attempt": 1,
+      "fastRunId": 46373659728,
+      "archive": "docs/research/evidence/p7-royal-austerity-structural-portfolio-46373659758-summary.json",
+      "closeout": {
+        "state": "concluded",
+        "qualifiedExecutableHead": "1798fb0dd224ae860fdfdc27d8a0cc984aef8706",
+        "priorDocumentationHead": "906d77c7fbb6e73d6cd041ac1f3721ea1a0cbcbc",
+        "ownerDirective": "IT SHALL BE CONCLUDED",
+        "reduction128M": 50.161
+      }
+    },
+    "ascensionD071": {
+      "version": 1,
+      "head": "dfab5e2a55fec93a9be7117325fa12d167d2894b",
+      "baseline": {
+        "head": "1798fb0dd224ae860fdfdc27d8a0cc984aef8706",
+        "runId": 46373659758,
+        "artifactId": 15356340834,
+        "digest": "sha256:482949029b1584e403d578899c537e421523c1d35f1aaa9a312d52592875de7d"
+      },
+      "fast": {
+        "runId": 46376116954,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 85,
+        "completenessJobId": 141704445528,
+        "tests": 154,
+        "files": 23,
+        "operationInputTests": 3
+      },
+      "tournament": {
+        "runId": 46376117090,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 536,
+        "aggregateJobId": 141707549976,
+        "artifactId": 15357066815,
+        "digest": "sha256:df688575b72e1c2a1f2999d272d5e6717a0d84d645c031d800c504a6a3f5ed56",
+        "reports": 32,
+        "executed": 500,
+        "locks": 255,
+        "uniqueCities": 72,
+        "truncatedDetail": 0,
+        "tiers": [
+          {
+            "budget": 8000000,
+            "wins": 26,
+            "work": 1927116068
+          },
+          {
+            "budget": 16000000,
+            "wins": 34,
+            "work": 2129284096
+          },
+          {
+            "budget": 32000000,
+            "wins": 52,
+            "work": 2382099222
+          },
+          {
+            "budget": 64000000,
+            "wins": 71,
+            "work": 1975541682
+          },
+          {
+            "budget": 128000000,
+            "wins": 72,
+            "work": 1952980529
+          }
+        ]
+      },
+      "comparison": {
+        "bothZipDigestsVerified": true,
+        "exactNativeAndSelectionParity": true,
+        "recordsPerInventory": 500,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "deterministicParity": true,
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "note": "All native case selections and records matched. All four inventories matched after recursively excluding only elapsedMs; full Schema11 and both census inventories matched without exclusions."
+      },
+      "archive": "docs/research/evidence/p7-ascension-d071-46376117090-summary.json"
+    },
+    "ascensionD072A": {
+      "head": "5fbd3677ba8330269fa8f6ee14ef32f402750317",
+      "fast": {
+        "runId": 46378065629,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 93,
+        "completionJobId": 141710848504,
+        "tests": 156,
+        "files": 23,
+        "operationInputTests": 5
+      },
+      "treasury": {
+        "runId": 46378065673,
+        "status": "cancelled",
+        "qualified": false
+      },
+      "requiredRetry": "scout"
+    },
+    "ascensionD072AScout": {
+      "version": 1,
+      "head": "62badf6ad499a2995f066d761628e1ee98208cbb",
+      "executableHead": "5fbd3677ba8330269fa8f6ee14ef32f402750317",
+      "fast": {
+        "runId": 46378065629,
+        "wallSeconds": 93,
+        "jobs": 6,
+        "tests": 156,
+        "files": 23,
+        "completenessJobId": 141710848504,
+        "inputTests": 5
+      },
+      "retryFast": {
+        "runId": 46378525794,
+        "wallSeconds": 73,
+        "buildSmoke": "success",
+        "focused": "skipped-docs-only"
+      },
+      "scout": {
+        "runId": 46378525890,
+        "attempt": 1,
+        "wallSeconds": 53,
+        "jobs": 17,
+        "aggregateJobId": 141711998309,
+        "artifactId": 15357901170,
+        "digest": "sha256:c93a64eb83489701de529ab5be20e059c0f3df30206843277576b7ae067a77e2",
+        "digestVerified": true,
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "dfab5e2a55fec93a9be7117325fa12d167d2894b",
+        "baselineArtifactId": 15357066815,
+        "baselineDigestVerified": true,
+        "recordsPerInventory": 8,
+        "matchedRecords": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "deterministicParity": true,
+        "scope": "Scout only; no full population qualification"
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072a-scout-46378525890-summary.json"
+    },
+    "ascensionD072B": {
+      "version": 1,
+      "head": "df155504ac3d97e365ad996e54980cdcfb533df8",
+      "fast": {
+        "runId": 46379100990,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 98,
+        "completenessJobId": 141714163575,
+        "tests": 157,
+        "files": 23,
+        "inputTests": 6
+      },
+      "scout": {
+        "runId": 46379100967,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 68,
+        "aggregateJobId": 141714035833,
+        "artifactId": 15358345678,
+        "digest": "sha256:1dced683c16c84c420e03269a4192f037f5808b51988d921924e727ae117dfff",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "digestsVerified": true,
+        "baselineArtifactIds": [
+          15357901170,
+          15357066815,
+          15356340834
+        ],
+        "nativeSelectionParity": true,
+        "recordsPerInventory": 8,
+        "matchedRecordsPerBaseline": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "deterministicParity": true,
+        "scope": "Scout cohort only; not a 500-case rematch."
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072b-scout-46379100967-summary.json"
+    },
+    "ascensionD072C": {
+      "version": 1,
+      "head": "6ddd6e37da489e77a9066cc037b5ee023bb9e7da",
+      "fast": {
+        "runId": 46379803280,
+        "jobs": 6,
+        "wallSeconds": 98,
+        "completenessJobId": 141716553687,
+        "tests": 158,
+        "files": 23,
+        "inputTests": 7
+      },
+      "scout": {
+        "runId": 46379803035,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 63,
+        "aggregateJobId": 141716303491,
+        "artifactId": 15358221813,
+        "digest": "sha256:a7798fc407e9ace6b5a3ad5695818e48bf975772d463b56e0d999f722dbb61fb",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "digestsVerified": true,
+        "baselineArtifactIds": [
+          15358345678,
+          15357901170,
+          15357066815,
+          15356340834
+        ],
+        "nativeRecordsMatched": 8,
+        "recordsPerInventory": 8,
+        "matchedRecordsPerBaseline": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "deterministicParity": true,
+        "scope": "Scout cohort only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072c-scout-46379803035-summary.json"
+    },
+    "ascensionD072D1": {
+      "version": 1,
+      "head": "b131a3a1ba55a5889a0affac18a9d9d64d03f309",
+      "fast": {
+        "runId": 46380515608,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 92,
+        "completenessJobId": 141718858257,
+        "tests": 159,
+        "files": 23,
+        "inputTests": 8
+      },
+      "scout": {
+        "runId": 46380515355,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 64,
+        "aggregateJobId": 141718621332,
+        "artifactId": 15358053366,
+        "digest": "sha256:a47e2cea6cded3e09a24b481e6efd2b03b7e9396267071cf74c866998f289d21",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "digestsVerified": true,
+        "baselineArtifactIds": [
+          15358221813,
+          15358345678,
+          15357901170,
+          15357066815,
+          15356340834
+        ],
+        "nativeRecordsMatched": 8,
+        "recordsPerInventory": 8,
+        "matchedRecordsPerBaseline": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "deterministicParity": true,
+        "scope": "Scout cohort only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072d1-scout-46380515355-summary.json"
+    },
+    "ascensionD072D2": {
+      "version": 1,
+      "head": "e1e0cf9bc13f384592d6795b1401670bd66aea2c",
+      "fast": {
+        "runId": 46381022119,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 126,
+        "completenessJobId": 141720669353,
+        "tests": 160,
+        "files": 23,
+        "inputTests": 9
+      },
+      "scout": {
+        "runId": 46381021832,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 62,
+        "aggregateJobId": 141720273388,
+        "artifactId": 15358697766,
+        "digest": "sha256:f9f694f91d3a36c59086f19313c7210b883fedfda42fe8ebba03dafd36e705ab",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "digestsVerified": true,
+        "baselineArtifactIds": [
+          15358053366,
+          15358221813,
+          15358345678,
+          15357901170,
+          15357066815,
+          15356340834
+        ],
+        "nativeRecordsMatched": 8,
+        "recordsPerInventory": 8,
+        "matchedRecordsPerBaseline": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "deterministicParity": true,
+        "scope": "Scout cohort only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072d2-scout-46381021832-summary.json"
+    },
+    "ascensionD072E1": {
+      "version": 1,
+      "head": "9959916cc2d11c71f85848d43e8963f2db88ba18",
+      "fast": {
+        "runId": 46381924149,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 127,
+        "completenessJobId": 141723705926,
+        "tests": 161,
+        "files": 23,
+        "inputTests": 10
+      },
+      "scout": {
+        "runId": 46381924146,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 76,
+        "aggregateJobId": 141723329648,
+        "artifactId": 15359445589,
+        "digest": "sha256:6c4dd0dd8e73a35922a8d834ed8340ed339d8dcce1e3d71f3d626add2ad0a376",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "digestsVerified": true,
+        "baselineArtifactIds": [
+          15358697766,
+          15358053366,
+          15358221813,
+          15358345678,
+          15357901170,
+          15357066815,
+          15356340834
+        ],
+        "nativeRecordsMatched": 8,
+        "recordsPerInventory": 8,
+        "matchedRecordsPerBaseline": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "deterministicParity": true,
+        "scope": "Scout cohort only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072e1-scout-46381924146-summary.json"
+    },
+    "ascensionD072E2": {
+      "version": 1,
+      "head": "20e2810ada022d72892155dad953b9d6cab7c3c2",
+      "executableHead": "9daaf031b33d70c43cdda7a224d53750f4c40614",
+      "fast": {
+        "runId": 46383513318,
+        "jobs": 4,
+        "wallSeconds": 129,
+        "completenessJobId": 141728942589,
+        "tests": 80,
+        "files": 8,
+        "inputTests": 12,
+        "previous": {
+          "runId": 46382792396,
+          "jobs": 6,
+          "completenessJobId": 141726781274,
+          "tests": 151,
+          "files": 22
+        },
+        "combinedDistinctTests": 163,
+        "combinedDistinctFiles": 23,
+        "note": "Push-range test-only correction selected eight files; prior executable head tested 22 other files, seven overlap; source and workflow unchanged."
+      },
+      "scout": {
+        "runId": 46383513410,
+        "jobs": 17,
+        "wallSeconds": 83,
+        "aggregateJobId": 141728512776,
+        "artifactId": 15359347930,
+        "digest": "sha256:85e28d97922cac876a10e608efba296b3fc59568198b55e0b2e8ec044d078711",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "9daaf031b33d70c43cdda7a224d53750f4c40614",
+        "baselineArtifactId": 15358359770,
+        "baselineDigest": "sha256:f8bafef356228c14147335f1e9068ce5494ab0be7c3c0232f2fbe0f6c8517fe8",
+        "bothZipDigestsVerified": true,
+        "selectedRecordsMatched": 8,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Scout cohort only; earlier baseline comparison reported in preceding handoff, not independently repeated in this pass."
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072e2-scout-46383513410-summary.json"
+    },
+    "ascensionD072F1": {
+      "version": 1,
+      "head": "13f3ec73316e5adb4bb8f879e83dfe202e21e416",
+      "fast": {
+        "runId": 46384458218,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 112,
+        "completenessJobId": 141731989769,
+        "tests": 164,
+        "files": 23,
+        "inputTests": 13
+      },
+      "scout": {
+        "runId": 46384458228,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 69,
+        "aggregateJobId": 141731567793,
+        "artifactId": 15359329239,
+        "digest": "sha256:326826886fc645895600c55a7a4f4d43cfbf942957cc44a17267734d9bc867d5",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "20e2810ada022d72892155dad953b9d6cab7c3c2",
+        "baselineArtifactId": 15359347930,
+        "baselineDigest": "sha256:85e28d97922cac876a10e608efba296b3fc59568198b55e0b2e8ec044d078711",
+        "bothZipDigestsVerified": true,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Scout cohort only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json"
+    },
+    "ascensionBatchI": {
+      "version": 1,
+      "head": "8acebabeba593cb92267ff2ba193e3a87ffac7c9",
+      "fast": {
+        "runId": 46386349585,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 103,
+        "completenessJobId": 141738218191,
+        "tests": 166,
+        "files": 23,
+        "inputTests": 15
+      },
+      "scout": {
+        "runId": 46386349596,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 67,
+        "aggregateJobId": 141737976482,
+        "artifactId": 15361131537,
+        "digest": "sha256:3d353d1a384d7b448d45c6f202af71294d41f155d7ad2e8638cbdcc0a9f8ff50",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "13f3ec73316e5adb4bb8f879e83dfe202e21e416",
+        "baselineArtifactId": 15359329239,
+        "baselineDigest": "sha256:326826886fc645895600c55a7a4f4d43cfbf942957cc44a17267734d9bc867d5",
+        "bothZipDigestsVerified": true,
+        "selectedRecordsMatched": 8,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Scout cohort only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-i-scout-46386349596-summary.json"
+    },
+    "ascensionBatchIIVanguard": {
+      "version": 1,
+      "head": "4f6347224ce7cc41fd4c34b887697466abd2a347",
+      "fast": {
+        "runId": 46387506848,
+        "status": "failed",
+        "failedJob": 141741568728,
+        "completenessJob": 141742131541,
+        "failedTest": "Browser recovery import closure excludes Node and fixtures and preserves exact UTF8 accounting",
+        "reason": "Unanchored import regex misinterpreted courtyard-access.js error message text as a module specifier.",
+        "wholeCityTestPassed": true
+      },
+      "vanguard": {
+        "runId": 46387506884,
+        "attempt": 1,
+        "jobs": 17,
+        "aggregateJobId": 141742357676,
+        "artifactId": 15361587223,
+        "digest": "sha256:eced36ae3ac7dffe64d6fe5e5ef578dc209a52df538328cca70df38137d83459",
+        "selected": 65,
+        "executed": 65,
+        "locks": 60,
+        "wins": 60,
+        "detail": 65,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "8acebabeba593cb92267ff2ba193e3a87ffac7c9",
+        "baselineArtifactId": 15361131537,
+        "baselineDigest": "sha256:3d353d1a384d7b448d45c6f202af71294d41f155d7ad2e8638cbdcc0a9f8ff50",
+        "bothZipDigestsVerified": true,
+        "selectedOverlap": 8,
+        "nativeOverlap": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Scout subset only; no full-population parity claim"
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-vanguard-46387506884-summary.json"
+    },
+    "ascensionBatchIIGuardCorrection": {
+      "head": "b9ce0902e47fdfeb8ee80ce700b029e5abe54571",
+      "fast": {
+        "runId": 46388161120,
+        "status": "failed",
+        "failedJob": 141743839145,
+        "reason": "Actual Buffer.byteLength in P6 refusal evidence"
+      },
+      "scout": {
+        "runId": 46388161029,
+        "aggregateJobId": 141744024324,
+        "artifactId": 15360594736,
+        "digest": "sha256:3c8e6c5cd354781afacd774a853c69c80e459f47978f64d1ed77e895589b14ef",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15361587223,
+        "bothDigestsVerified": true,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ]
+      }
+    },
+    "ascensionBatchIIUtf8": {
+      "version": 1,
+      "head": "2ae7d540ecb5b5e10da3da72c8a474b481c047dc",
+      "fast": {
+        "runId": 46389105644,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 96,
+        "completenessJobId": 141747536687,
+        "tests": 169,
+        "files": 23,
+        "inputTests": 18
+      },
+      "scout": {
+        "runId": 46389105724,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 72,
+        "aggregateJobId": 141747278502,
+        "artifactId": 15363125327,
+        "digest": "sha256:c02bbba0f42866f38b87c3bdf0844da448224e85fdabae9700f8711b858ef24f",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15361587223,
+        "baselineDigest": "sha256:eced36ae3ac7dffe64d6fe5e5ef578dc209a52df538328cca70df38137d83459",
+        "bothDigestsVerified": true,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Scout overlap with Vanguard"
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-utf8-scout-46389105724-summary.json"
+    },
+    "ascensionBatchIIRoad": {
+      "version": 1,
+      "head": "dd092afe6561fbf59e6c1d41e9f13370bdf5897a",
+      "fast": {
+        "runId": 46489998092,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 101,
+        "completenessJobId": 142100637359,
+        "tests": 170,
+        "files": 23,
+        "inputTests": 19
+      },
+      "vanguard": {
+        "runId": 46489998005,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 139,
+        "aggregateJobId": 142100935558,
+        "artifactId": 15410234212,
+        "digest": "sha256:5be518ba13a63787c69b0d0acd295dce6f010021623016767082067716ff3d15",
+        "selected": 65,
+        "executed": 65,
+        "locks": 60,
+        "wins": 60,
+        "detail": 65,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "4f6347224ce7cc41fd4c34b887697466abd2a347",
+        "baselineArtifactId": 15361587223,
+        "baselineDigest": "sha256:eced36ae3ac7dffe64d6fe5e5ef578dc209a52df538328cca70df38137d83459",
+        "bothDigestsVerified": true,
+        "nativeRecordsMatched": 65,
+        "matchedInventoryRecords": 260,
+        "counts": {
+          "P7_GRAND_SCORE": 65,
+          "P7_CD_CENSUS": 65,
+          "P7_RL_CENSUS": 65,
+          "P7_GRAND_SCHEMA11": 65
+        },
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Vanguard only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-road-vanguard-46489998005-summary.json"
+    },
+    "ascensionBatchIIStructural": {
+      "version": 1,
+      "head": "5c5b6a8dd6e5d6d46302ea84191814d79af32510",
+      "fast": {
+        "runId": 46491934783,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 116,
+        "completenessJobId": 142107609927,
+        "tests": 173,
+        "files": 23,
+        "inputTests": 22
+      },
+      "vanguard": {
+        "runId": 46491934768,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 149,
+        "aggregateJobId": 142107964514,
+        "artifactId": 15411479281,
+        "digest": "sha256:5fbda8748159e9f2af6f1419e60bf8565e795bb38943dace19de451ea3282fdb",
+        "selected": 65,
+        "executed": 65,
+        "locks": 60,
+        "wins": 60,
+        "detail": 65,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "dd092afe6561fbf59e6c1d41e9f13370bdf5897a",
+        "baselineArtifactId": 15410234212,
+        "baselineDigest": "sha256:5be518ba13a63787c69b0d0acd295dce6f010021623016767082067716ff3d15",
+        "bothDigestsVerified": true,
+        "nativeRecordsMatched": 65,
+        "matchedInventoryRecords": 260,
+        "counts": {
+          "P7_GRAND_SCORE": 65,
+          "P7_CD_CENSUS": 65,
+          "P7_RL_CENSUS": 65,
+          "P7_GRAND_SCHEMA11": 65
+        },
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Vanguard only"
+      },
+      "timing": {
+        "sampleSize": 65,
+        "previousMedianCaseMs": 3978,
+        "currentMedianCaseMs": 5624,
+        "previousTotalCaseMs": 593176,
+        "currentTotalCaseMs": 744997,
+        "attribution": "Uncontrolled runner comparison; browser-compatible synchronous hashing may contribute, no isolated causal measurement."
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json"
+    },
+    "ascensionBatchIIWitnessScout": {
+      "version": 1,
+      "head": "e7554566542c8bbc7d63591415402641b841bcc3",
+      "fast": {
+        "runId": 46493418998,
+        "attempt": 1,
+        "jobs": 6,
+        "passed": 4,
+        "failed": 2,
+        "wallSeconds": 110,
+        "failedJob": 142111908980,
+        "completenessJob": 142112831582,
+        "reason": "Detached structural witness replay refused at binding gate after successful structural search"
+      },
+      "scout": {
+        "runId": 46493419081,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 70,
+        "aggregateJobId": 142112414073,
+        "artifactId": 15413212103,
+        "digest": "sha256:a9473a591ee57ff2301be9abfc479d02e408e28e7bbbcf4fa71558fa2f53c926",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15411479281,
+        "baselineDigest": "sha256:5fbda8748159e9f2af6f1419e60bf8565e795bb38943dace19de451ea3282fdb",
+        "bothDigestsVerified": true,
+        "selectedMatched": 8,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ]
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-witness-scout-46493419081-summary.json"
+    },
+    "ascensionBatchIIWitnessTier": {
+      "version": 1,
+      "head": "fa4079cbaf9e71d9a6f919d7f9d41f6c5b64b636",
+      "fast": {
+        "runId": 46494184600,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 141,
+        "completenessJobId": 142115775530,
+        "tests": 176,
+        "files": 23,
+        "inputTests": 25
+      },
+      "scout": {
+        "runId": 46494184497,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 87,
+        "aggregateJobId": 142115147532,
+        "artifactId": 15412789914,
+        "digest": "sha256:b1f522e467b3112275dffd4e8a770420f4cea2780b5ef94c3c8a44349918dc08",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15411479281,
+        "baselineDigest": "sha256:5fbda8748159e9f2af6f1419e60bf8565e795bb38943dace19de451ea3282fdb",
+        "bothDigestsVerified": true,
+        "selectedMatched": 8,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ]
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-tier-scout-46494184497-summary.json"
+    },
+    "ascensionBatchIIP4": {
+      "version": 1,
+      "head": "14e84287d539112c2350a23d3484e20bc509bc84",
+      "fast": {
+        "runId": 46495541460,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 91,
+        "completenessJobId": 142120080933,
+        "tests": 177,
+        "files": 23,
+        "inputTests": 26
+      },
+      "vanguard": {
+        "runId": 46495541622,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 148,
+        "aggregateJobId": 142120680431,
+        "artifactId": 15413799723,
+        "digest": "sha256:b17a204cf96d7738135b3b376ae4173843c29c70fc1869169c22a4e3e6c28f49",
+        "selected": 65,
+        "executed": 65,
+        "locks": 60,
+        "wins": 60,
+        "detail": 65,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15411479281,
+        "baselineDigest": "sha256:5fbda8748159e9f2af6f1419e60bf8565e795bb38943dace19de451ea3282fdb",
+        "bothDigestsVerified": true,
+        "selectedMatched": 65,
+        "nativeRecordsMatched": 65,
+        "matchedInventoryRecords": 260,
+        "ignoredFields": [
+          "elapsedMs"
+        ]
+      },
+      "structuralStorage": {
+        "jobId": 142119464270,
+        "compatible": true,
+        "reason": null,
+        "counts": {
+          "modified": 51,
+          "retired": 121,
+          "added": 215
+        },
+        "control": "p7:fresh:p6-linear-01",
+        "trialWork": 16000000
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-p4-vanguard-46495541622-summary.json"
+    },
+    "ascensionBatchIIFinale": {
+      "version": 1,
+      "head": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
+      "fast": {
+        "runId": 46496708920,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 94,
+        "completenessJobId": 142124335635,
+        "tests": 179,
+        "files": 23,
+        "inputTests": 28
+      },
+      "scout": {
+        "runId": 46496708965,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 74,
+        "aggregateJobId": 142124010519,
+        "artifactId": 15413988308,
+        "digest": "sha256:7cb118fbe1ea5da5e20f0799a2af3f427687580755256a1a9301ca855e243e1b",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15413799723,
+        "baselineDigest": "sha256:b17a204cf96d7738135b3b376ae4173843c29c70fc1869169c22a4e3e6c28f49",
+        "bothDigestsVerified": true,
+        "selectedMatched": 8,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ]
+      },
+      "unifiedPortfolio": {
+        "jobId": 142123585263,
+        "control": "p7:fresh:p6-linear-01",
+        "arms": [
+          "p6-strict",
+          "sre-preservation",
+          "p4-land",
+          "p5-land",
+          "sre-retirement",
+          "p4-retirement",
+          "structural"
+        ],
+        "status": "verified-detached-structural-city",
+        "normalStorage": true,
+        "counts": {
+          "modified": 51,
+          "retired": 121,
+          "added": 215
+        },
+        "work": 8901124,
+        "expansions": 513,
+        "rootWork": 64000000,
+        "rootExpansions": 262144
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json"
+    },
+    "ascensionBatchIIIDeploymentCompile": {
+      "source": "b20dbe623f16e9c512eb4861fcdd84b31c9aa6c1",
+      "runId": 46497896638,
+      "compileJobId": 142127618204,
+      "conclusion": "failure",
+      "reason": "Unsupported cyclic ARES module dependency: src/core/building-validation.js",
+      "record": "skipped"
+    },
+    "ascensionBatchIIIHostedBuild": {
+      "source": "c771fe8fa476589e555c79095ef50c2a366187e6",
+      "generated": "ec7ac2f32c57b3bf7b1108f0bb885b1363a96017",
+      "runId": 46498550698,
+      "attempt": 1,
+      "compileJobId": 142129946240,
+      "recordJobId": 142130103750,
+      "wallSeconds": 31,
+      "artifactId": 15413969018,
+      "artifactSha256": "18b3006adc53436eb57c4759d6df742820394f9f298aacd6a0f405d431e2aab7",
+      "htmlSha256": "577fcdcc74916a3ad0cf15123b97dd867b0206298f420f9cc67c5ff8971e2001",
+      "htmlBlob": "44af7fcc6fb1024cfb897fa9412f697f235066c9",
+      "bytes": 5903555,
+      "paths": [
+        "index.html",
+        "dist/mappo-0.2.25-dev.html"
+      ],
+      "deterministicRebuild": true,
+      "downloadedArchiveVerified": true,
+      "generatedParentVerified": true
+    },
+    "ascensionCampaignCAllocationPreflight": {
+      "head": "44a26767d9882f3d20170b8b7d6e612719c1b324",
+      "fast": {
+        "runId": 46517698712,
+        "jobs": 10,
+        "tests": 206,
+        "files": 28,
+        "wallSeconds": 102,
+        "conclusion": "success"
+      }
+    },
+    "ascensionCampaignCAtomicCommitment": {
+      "source": "8c7ebc27905fe1664dfa45ace03470b6ac6ddd27",
+      "generated": "7b41280726b4293ab3ec8d6cf6c143d8e161f9df",
+      "buildRun": 46519908502,
+      "qaRun": 46519908438,
+      "buildSeconds": 52,
+      "qaSeconds": 86,
+      "tests": 26,
+      "browsers": [
+        "chromium",
+        "firefox"
+      ],
+      "htmlBlob": "e5d09e19cb9cb2c5d3a47decbb499dbeaca3a093",
+      "htmlBytes": 6031516,
+      "htmlSha256": "07e8725bded436ab8a837a965a3217116aa59e1b37f8e895a4c0f8bab5790bae",
+      "artifactId": 15424929083,
+      "artifactSha256": "6706b924d14f0e63574d4b35a92310eadfb539760b057fc95e011c7d98facb39",
+      "hostedArtifactDownloadDigestVerified": true
+    },
+    "ascensionCampaignCExactFast": {
+      "head": "a30df10a6d63e12895ddbcdecbc22d6e285015b3",
+      "run": 46520410023,
+      "completenessJob": 142208431593,
+      "wallSeconds": 122,
+      "jobs": 18,
+      "files": 72,
+      "tests": 657
+    },
+    "ascensionCampaignDRoyalInspection": {
+      "head": "a30df10a6d63e12895ddbcdecbc22d6e285015b3",
+      "scratchHead": "0b46ca0893842e15d4ebf1dca519c05c9dc14a47",
+      "run": 46522660887,
+      "job": 142215298246,
+      "wallSeconds": 67,
+      "path": "docs/research/evidence/p7-ascension-royal-inspection-46522660887-summary.json"
+    },
+    "ascensionCampaignDGrandFinale": {
+      "head": "30ac2a3d6a0eb298f210e8ad30b3f05edb6d20fe",
+      "run": 46523190917,
+      "wallSeconds": 620,
+      "native": 500,
+      "locks": 255,
+      "recordsCompared": 2000,
+      "deterministicDifferences": 0,
+      "path": "docs/research/evidence/p7-ascension-grand-finale-46523190917-summary.json"
+    }
+  },
+  "rollback": {
+    "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
+    "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
+  },
+  "nextAction": "Present exact evidence and experimental limitations; request owner approval for final review-ready/full regression or separately defined release preparation. No repeated Treasury on documentation-only changes."
+}

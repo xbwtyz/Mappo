@@ -1,0 +1,137 @@
+// Ascension D-07.2E2: operation-bound interior computation.
+// No direct corpus or archive admission. The historical adapter owns source,
+// prior-result verification, permission policy, shared root and result freeze.
+// Preserve the original algorithm, independent checks and charge order.
+import {prepareP7RetainedReplay} from './ares-p7-retained-replay.mjs';
+import {visitP7SourceReferences} from './ares-p7-source-references.mjs';
+import {digestAresValueSync} from './ares-p7-operation-digest-sync.mjs';
+import {fixedOutlineSegment,perimeterViolations} from './ares-p7-operation-fixed-boundary.mjs';
+import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
+import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
+import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
+import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
+import {riFreeze} from '../../../src/core/road-impact-model.js';
+export const sha=x=>digestAresValueSync(x);
+const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
+const cmp=(a,z)=>a<z?-1:a>z?1:0;
+const charge=(b,n)=>b.spend(Math.max(1,n));
+const shape=g=>({valid:g.valid,issues:g.issues.map(i=>({code:i.code,roadIds:i.roadIds,nodeIds:i.nodeIds})),nodes:g.nodesById.size,roads:g.roadsById.size,components:g.components.length});
+const edge=(a,z)=>a<z?a+'|'+z:z+'|'+a;
+const conflict=i=>['unnormalized-crossing','overlapping-roads'].includes(i.code);
+function oracle(city,b){
+ charge(b,city.nodes.length+city.roads.length);const it=iterateRoadGraph(city);let charged=0;
+ try{for(;;){const s=it.next();if(s.done){if(s.value.work>charged)b.spend(s.value.work-charged);return s.value;}
+ if(s.value.stage==='road-graph-intersections'){b.spend(64);charged+=64;}else b.spend();}}finally{it.return();}
+}
+function onRing(p,ring,b){charge(b,ring.length);return ring.some((a,i)=>distanceToSegment(p,a,ring[(i+1)%ring.length])<1e-6);}
+export function segmentOnRing(a,z,ring,b){
+ if(!onRing(a,ring,b)||!onRing(z,ring,b))return false;
+ const cuts=[0,1];
+ for(let i=0;i<ring.length;i++){b.spend();cuts.push(...segmentCuts(a,z,ring[i],ring[(i+1)%ring.length]));}
+ charge(b,cuts.length*Math.ceil(Math.log2(cuts.length+1))*8);cuts.sort((x,y)=>x-y);
+ for(let i=1;i<cuts.length;i++)if(!onRing(lerpPoint(a,z,(cuts[i-1]+cuts[i])/2),ring,b))return false;
+ return true;
+}
+
+
+const topology=i=>['orphan-junction','dangling-junction','disconnected-graph','protected-terminal-corridor'].includes(i.code);
+const penalty=g=>Math.max(0,g.components.length-1)*4+g.issues.filter(topology).length;
+const keys=g=>new Set(g.issues.filter(conflict).map(i=>i.code+':'+[...i.roadIds].sort(cmp).join('|')));
+function intersects(p,q,index,b){
+ b.spend(8);const a=index.get(p.a),z=index.get(p.b),c=index.get(q.a),d=index.get(q.b);
+ const shared=[p.a,p.b].filter(id=>id===q.a||id===q.b);
+ if(shared.length===2)return true;
+ if(Math.max(a.x,z.x)+1e-6<Math.min(c.x,d.x)||Math.max(c.x,d.x)+1e-6<Math.min(a.x,z.x)||Math.max(a.y,z.y)+1e-6<Math.min(c.y,d.y)||Math.max(c.y,d.y)+1e-6<Math.min(a.y,z.y))return false;
+ const ab=segmentCuts(a,z,c,d),ba=segmentCuts(c,d,a,z);
+ return !!(ab.length||ba.length)&&(!shared.length||[...ab,...ba].some(t=>t>1e-9&&t<1-1e-9));
+}
+export function runOperationBoundaryInterior({city,context,root,fresh,buildGraph,finish,trials,outlineFits,outlineOnRing,input,old,outlineEvidence,reconnect,sourceReferenceMemo}){
+  if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
+  const selected=new Set(context.operation.editedRefs.map(r=>r.id)),offset=context.operation.geometry.offset,moved=new Set(),originalRoads=new Map(city.roads.map(r=>[r.id,r])),originalNodes=new Map(city.nodes.map(n=>[n.id,n]));
+  charge(root,city.nodes.length+city.roads.length+selected.size);
+  for(const r of city.roads){root.spend();if(selected.has(r.id)){moved.add(r.a);moved.add(r.b);}}
+  const translated=city.nodes.map(n=>moved.has(n.id)?{...n,x:offset.x===0?n.x:n.x+offset.x,y:offset.y===0?n.y:n.y+offset.y}:n);
+  if(perimeterViolations(city,{...city,nodes:translated},root).length)return finish('protected-movement-held');
+  const protectedAnchors=new Set(city.plaza?.vertices??[]);
+  for(const r of city.roads){root.spend();if(classifyRoad(r).reasons.some(x=>x!=='boundary')){protectedAnchors.add(r.a);protectedAnchors.add(r.b);}}
+  const originalGraph=buildGraph({nodes:city.nodes,roads:city.roads},root);
+  const terminal=new Set(originalGraph.terminalRoadIds);
+  const originalAnchors=new Set(protectedAnchors);
+  for(const r of city.roads){root.spend();if(classifyRoad(r).protected||terminal.has(r.id)){originalAnchors.add(r.a);originalAnchors.add(r.b);}}
+  const blockEdges=new Map();
+  for(const block of city.blocks){const vs=block.vertices;for(let i=0;i<vs.length;i++){root.spend();const k=edge(vs[i],vs[(i+1)%vs.length]);blockEdges.set(k,(blockEdges.get(k)??0)+1);}}
+  for(const prior of old.trials.filter(t=>Number.isFinite(t.conflicts))){
+   const connected=reconnect.trials.find(t=>t.strategy===prior.strategy);
+   if(!connected||connected.components!==1||!Number.isFinite(connected.conflicts)){if(fresh){trials.push({strategy:prior.strategy,status:'refused',reason:'prior-connected-unavailable',verifiedGraph:false});continue;}throw Error('Missing connected research candidate.');}
+   const rem=root.snapshot();if(fresh&&(!rem.remainingWork||!rem.remainingExpansions))return finish('budget-refused','root');const b=createLareBudget({work:Math.min(4000000,rem.remainingWork),stateExpansions:Math.min(16384,rem.remainingExpansions)},{parent:root,ceiling:LARE_PRESERVATION_LIMITS});
+   const t={strategy:prior.strategy,status:'refused',reason:null,priorVerified:connected.verifiedGraph,priorConflicts:connected.conflicts,priorComponents:connected.components,conflicts:null,components:null,perimeterConflicts:null,issues:null,links:connected.links,removedInterior:[],deferredRefs:[],held:[],residual:[],screen:{graphTrials:0,topologyHeld:0},verifiedGraph:false,stats:null};
+   trials.push(t);
+   try{
+    b.expand();const proposal=outlineEvidence.proposals.find(p=>p.strategy===prior.strategy&&p.status==='outline-feasible-only');if(!proposal)throw Error('Missing outline proposal.');
+    let {ring,removed,reclass,retired,off,knownFields,nodes,index,roads,ringEdges,g}=prepareP7RetainedReplay({root,input,city,prior,proposal,b,selected,moved,protectedAnchors,originalRoads,originalNodes,translated,outlineFits,outlineOnRing,buildGraph});
+    // Exact archived connector replay; no new links or node movement.
+    const linkedIds=new Set(roads.map(r=>r.id));
+    for(const r of connected.links){
+     b.spend();if(linkedIds.has(r.id)||originalRoads.has(r.id)||r.boundary||r.kind!=='secondary'||!index.has(r.a)||!index.has(r.b)||r.a===r.b||protectedAnchors.has(r.a)||protectedAnchors.has(r.b)||!outlineFits(index.get(r.a),index.get(r.b),ring,b))throw Error('Unsafe archived connector.');
+     linkedIds.add(r.id);roads.push(r);
+    }
+    g=buildGraph({nodes,roads},b);
+    if(g.components.length!==1||g.issues.filter(conflict).length!==connected.conflicts||!equal([...new Set(g.issues.map(i=>i.code))].sort(cmp),connected.issues))throw Error('Connected candidate replay mismatch.');
+    if(connected.verifiedGraph&&(!g.valid||sha({nodes,roads})!==connected.fingerprint))throw Error('Prior verified fingerprint lost.');
+    const obstructionIds=new Set(g.issues.filter(conflict).flatMap(i=>i.roadIds));
+    const refs=new Map();
+    function scan(value,collection,owner,path){
+     b.spend();
+     if(typeof value==='string'&&obstructionIds.has(value)){
+      if(collection==='roads'&&owner===value&&path==='id')return;
+      if(!refs.has(value))refs.set(value,[]);
+      refs.get(value).push({road:value,collection,owner,path,known:['properties','plots','buildings'].includes(collection)&&path==='frontageRoadId'});
+     }else if(value&&typeof value==='object')for(const [k,v] of Object.entries(value))scan(v,collection,owner,path?path+'.'+k:k);
+    }
+    if(obstructionIds.size)visitP7SourceReferences(city,obstructionIds,b,sourceReferenceMemo,scan);
+    const eligible=new Set(),why=new Map();
+    for(const rid of [...obstructionIds].sort(cmp)){
+     b.spend();const r=originalRoads.get(rid);let reason=null;
+     if(!r||selected.has(rid)||classifyRoad(r).protected||terminal.has(rid)||originalAnchors.has(r.a)||originalAnchors.has(r.b))reason='protected-selected-or-nonoriginal';
+     else if(r.kind==='primary')reason='major-road-held';
+     else if(Object.keys(r).some(k=>!knownFields.has(k))||[r.a,r.b].some(id=>Object.keys(originalNodes.get(id)).some(k=>!['id','x','y'].includes(k))))reason='opaque-record';
+     else if((refs.get(rid)??[]).some(x=>!x.known))reason='unclassified-reference';
+     else if(blockEdges.get(edge(r.a,r.b))!==2)reason='block-edge-ambiguity';
+     if(reason){why.set(rid,reason);t.held.push({id:rid,reason});}else eligible.add(rid);
+    }
+    // Accept a removal only when it eliminates at least one existing collision
+    // and leaves a single connected graph with no new noncollision issue.
+    // Rejected removals are never applied. No additional junction retirement.
+    const topologyKeys=g=>new Set(g.issues.filter(i=>!conflict(i)).map(i=>i.code+':'+i.nodeIds.join('|')+':'+i.roadIds.join('|')));
+    while(g.issues.some(conflict)&&t.screen.graphTrials<24&&t.removedInterior.length<16){
+     const counts=new Map();
+     for(const i of g.issues.filter(conflict))for(const rid of i.roadIds){b.spend();if(eligible.has(rid))counts.set(rid,(counts.get(rid)??0)+1);}
+     const ranked=[...counts].sort((a,z)=>z[1]-a[1]||cmp(a[0],z[0]));
+     const current=keys(g),oldTopo=topologyKeys(g);let improved=false;
+     for(const [rid] of ranked){
+      if(t.screen.graphTrials>=24)break;
+      b.expand();t.screen.graphTrials++;
+      const attempt=roads.filter(r=>r.id!==rid),next=buildGraph({nodes,roads:attempt},b),nextKeys=keys(next);
+      if(next.components.length!==1||[...topologyKeys(next)].some(k=>!oldTopo.has(k))||nextKeys.size>=current.size||[...nextKeys].some(k=>!current.has(k))){t.screen.topologyHeld++;continue;}
+      roads=attempt;g=next;eligible.delete(rid);t.removedInterior.push(rid);t.deferredRefs.push(...(refs.get(rid)??[]));improved=true;break;
+     }
+     if(!improved)break;
+    }
+    t.residual=g.issues.filter(conflict).map(i=>({code:i.code,roads:i.roadIds.map(id=>({id,reason:why.get(id)??(eligible.has(id)?'eligible-survivor':'held')}))}));
+    t.conflicts=g.issues.filter(conflict).length;t.components=g.components.length;t.issues=[...new Set(g.issues.map(i=>i.code))].sort(cmp);
+    const boundaryIds=new Set(roads.filter(r=>r.boundary).map(r=>r.id));
+    t.perimeterConflicts=g.issues.filter(i=>conflict(i)&&i.roadIds.some(id=>boundaryIds.has(id))).length;
+    if(t.conflicts>connected.conflicts||t.perimeterConflicts!==0||t.components!==1)throw Error('Connector regression.');
+    if(!g.valid){t.reason='graph-invalid';continue;}
+    const independent={nodes:[...translated.filter(n=>!retired.has(n.id)),...prior.addedNodes],roads:[...city.roads.filter(r=>!removed.has(r.id)&&!t.removedInterior.includes(r.id)).map(r=>{if(!reclass.has(r.id))return r;const {boundary,...rest}=r;return rest;}),...prior.addedRoads,...t.links]};
+    const order=new Map(roads.map((r,i)=>[r.id,i]));charge(b,roads.length*Math.ceil(Math.log2(roads.length+1))*8);independent.roads.sort((a,z)=>order.get(a.id)-order.get(z.id));
+    if(!equal(independent,{nodes,roads}))throw Error('Connector reconstruction mismatch.');
+    const verify=oracle(independent,b);
+    if(!equal(shape(g),shape(verify)))throw Error('Connector independent graph mismatch.');
+    if(!verify.valid||verify.components.length!==1||roads.some(r=>!outlineFits(index.get(r.a),index.get(r.b),ring,b))){t.reason='independent-refused';continue;}
+    t.fingerprint=sha(independent);t.status='verified-graph-only';t.verifiedGraph=true;
+   }catch(err){if(!(err instanceof LareBudgetExceeded))throw err;t.reason='budget-exhausted:'+err.resource;}
+   finally{t.stats=b.snapshot();}
+  }
+  return finish('measured');
+}

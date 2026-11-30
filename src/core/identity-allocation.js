@@ -3,10 +3,14 @@ export const IDENTITY_ALLOCATION_VERSION = 1;
 export const ALLOCATION_TYPES = Object.freeze({
   building: 'BLD',
   property: 'PROP',
-  plot: 'PLOT'
+  plot: 'PLOT',
+  node: 'N',
+  road: 'RD',
+  block: 'BLK'
 });
 const idaNamespacePattern = /^[0-9a-f]{32}$/;
-const idaIdPattern = /^(BLD|PROP|PLOT)-IDA-([0-9a-f]{32})-([0-9]+)$/;
+export const STRUCTURAL_ALLOCATION_TYPES = Object.freeze(['node','road','block']);
+const idaIdPattern = /^(BLD|PROP|PLOT|N|RD|BLK)-IDA-([0-9a-f]{32})-([0-9]+)$/;
 const idaTypeByPrefix = Object.freeze(Object.fromEntries(
   Object.entries(ALLOCATION_TYPES).map(([type, prefix]) => [prefix, type])
 ));

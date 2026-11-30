@@ -21,7 +21,7 @@ import {
   generateDistricts
 } from '../generators/districts.js';
 import {
-  APP_VERSION,
+  GENERATOR_VERSION,
   PROJECT_SCHEMA_VERSION
 } from './version.js';
 import {
@@ -91,7 +91,7 @@ export function createProject(options = {}) {
     // The generator's existing flat shape output is a transient input to the
     // pure canonical geometry and identity migrations; no legacy city is published.
     schemaVersion: 9,
-    generatorVersion: APP_VERSION,
+    generatorVersion: GENERATOR_VERSION,
     seed,
     options: {
       size,

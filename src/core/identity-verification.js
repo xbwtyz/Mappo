@@ -2,10 +2,11 @@ import { ALLOCATION_TYPES, parseAllocatedIdentity, validateAllocationNamespace,
   validateAllocationCounter, validateIdentityAllocationState, iterateIdentityAllocationStateValidation } from './identity-allocation.js';
 import { normalizeIdentityRequests, reserveAllocatedIdentities } from './identity-reservations.js';
 
-const idaInventoryCollections=Object.freeze({building:'buildings',property:'properties',plot:'plots'});
-const idaOtherCollections=['nodes','roads','blocks','districts','walls','gates','towers',
+const idaInventoryCollections=Object.freeze({building:'buildings',property:'properties',plot:'plots',node:'nodes',road:'roads',block:'blocks'});
+const idaOptionalStructural=new Set(['node','road','block']);
+const idaOtherCollections=['districts','walls','gates','towers',
   'waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','openSpaces'];
-const idaReservedPattern=/^(BLD|PROP|PLOT)-IDA-/;
+const idaReservedPattern=/^(BLD|PROP|PLOT|N|RD|BLK)-IDA-/;
 const idaVerifyHas=(o,k)=>Object.hasOwn(o,k);
 function idaVerifyFields(o,keys,label){
   if(!o||typeof o!=='object'||Array.isArray(o)||
@@ -31,14 +32,16 @@ function* idaIterateInventory(state,city,spend=()=>{}){
   if(!city||typeof city!=='object'||Array.isArray(city))throw Error('Missing identity inventory');
   const index=new Map();
   for(const [type,collection] of Object.entries(idaInventoryCollections)){
-    if(!Array.isArray(city[collection]))throw Error('Missing identity inventory collection');
+    const records=city[collection]??(idaOptionalStructural.has(type)?[]:null);
+    if(!Array.isArray(records))throw Error('Missing identity inventory collection');
     const ids=new Set();
-    for(const row of city[collection]){
+    for(const row of records){
       spend(1);
       if(++scanned%256===0)yield {stage:'project-identity-inventory'};
       const id=row?.id;
-      if(typeof id!=='string'||!id.trim()||id.length>128||ids.has(id))
-        throw Error('Invalid or duplicate active identity');
+      if(typeof id!=='string'||!id.trim()||id.length>128)
+        throw Error('Invalid active identity');
+      if(ids.has(id))throw Error('Duplicate active identity');
       ids.add(id);
       if(idaReservedPattern.test(id)){
         const parsed=parseAllocatedIdentity(id);
@@ -77,19 +80,19 @@ export function validateActiveIdentityInventory(state,city){
   return true;
 }
 
-export function issueIdentityReservation(state,city,context,requests){
+export function issueIdentityReservation(state,city,context,requests,options){
   const binding=idaNormalizeContext(context);
   idaIndexInventory(state,city);
-  const proposed=reserveAllocatedIdentities(state,binding.namespace,requests);
+  const proposed=reserveAllocatedIdentities(state,binding.namespace,requests,options);
   return Object.freeze({version:1,binding,allocations:proposed.allocations,nextState:proposed.nextState});
 }
 
 // Independent arithmetic and identity checks, NOT a call back into the
 // reservation producer. The context and requests must originate with the host,
 // never from the untrusted receipt. Host revision must advance on accepted edits.
-export function verifyIdentityReservation(state,city,context,requests,receipt){
+export function verifyIdentityReservation(state,city,context,requests,receipt,options){
   const binding=idaNormalizeContext(context),index=idaIndexInventory(state,city);
-  const expected=normalizeIdentityRequests(requests);
+  const expected=normalizeIdentityRequests(requests,options);
   idaVerifyFields(receipt,['version','binding','allocations','nextState'],'reservation receipt');
   const actual=idaNormalizeContext(receipt.binding);
   if(receipt.version!==1||Object.keys(binding).some(k=>binding[k]!==actual[k]))
@@ -135,12 +138,13 @@ export function verifyIdentityReservation(state,city,context,requests,receipt){
 
 // Verify exact new membership in the registered collections. Does not
 // authorize retirement, survivor changes, ownership, geometry or Apply.
-export function verifyIdentityAdditions(state,before,context,requests,receipt,candidate){
-  const next=verifyIdentityReservation(state,before,context,requests,receipt);
+export function verifyIdentityAdditions(state,before,context,requests,receipt,candidate,options){
+  const next=verifyIdentityReservation(state,before,context,requests,receipt,options);
   const oldIndex=idaIndexInventory(state,before),newIndex=idaIndexInventory(next,candidate);
   const expected=new Set(receipt.allocations.map(row=>row.id));
   for(const [type,ids] of newIndex)for(const id of ids){
     if(oldIndex.get(type).has(id))continue;
+    if(idaOptionalStructural.has(type)&&options?.structural!==true&&!idaReservedPattern.test(id))continue;
     if(!expected.delete(id))throw Error('Unreserved identity addition');
   }
   if(expected.size)throw Error('Reserved identity missing from candidate');

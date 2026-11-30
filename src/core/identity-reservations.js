@@ -1,5 +1,5 @@
 import {
-  IDENTITY_ALLOCATION_VERSION, formatAllocatedIdentity,
+  IDENTITY_ALLOCATION_VERSION, STRUCTURAL_ALLOCATION_TYPES, formatAllocatedIdentity,
   validateAllocationNamespace, validateAllocationType, validateIdentityAllocationState
 } from './identity-allocation.js';
 
@@ -10,7 +10,7 @@ const idaReservationCompare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
 const idaRequestKeyPattern = /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$/;
 const idaRequestHas = (value,key) => Object.hasOwn(value,key);
 
-export function normalizeIdentityRequests(requests) {
+export function normalizeIdentityRequests(requests,{structural=false}={}) {
   if (!Array.isArray(requests) || requests.length > MAX_IDENTITY_RESERVATION_REQUESTS)
     throw Error('Invalid identity reservation request count');
   const seen = new Set(), normalized = [];
@@ -21,6 +21,8 @@ export function normalizeIdentityRequests(requests) {
       throw Error('Invalid identity reservation request');
     const {type,key} = request;
     validateAllocationType(type);
+    if(STRUCTURAL_ALLOCATION_TYPES.includes(type)&&structural!==true)throw Error('Structural identity reservation requires explicit authorization');
+    if(structural===true&&!STRUCTURAL_ALLOCATION_TYPES.includes(type))throw Error('Structural reservation cannot allocate land identities');
     if (typeof key !== 'string' || !idaRequestKeyPattern.test(key) || seen.has(key))
       throw Error('Invalid or duplicate identity reservation key');
     seen.add(key);
@@ -37,10 +39,10 @@ function idaCanonicalStateCopy(state) {
   ]));
 }
 
-export function reserveAllocatedIdentities(state, namespace, requests) {
+export function reserveAllocatedIdentities(state, namespace, requests, options) {
   validateIdentityAllocationState(state);
   validateAllocationNamespace(namespace);
-  const normalized = normalizeIdentityRequests(requests);
+  const normalized = normalizeIdentityRequests(requests,options);
   const namespaces = idaCanonicalStateCopy(state);
   const prior = namespaces[namespace] ?? {};
   const counts = new Map();

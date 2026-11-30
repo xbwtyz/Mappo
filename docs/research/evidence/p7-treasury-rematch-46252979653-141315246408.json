@@ -1,0 +1,471 @@
+{
+  "source": "dcecfbf6f0ea082480c542272353deaa3a553d89",
+  "runId": 46252979653,
+  "jobId": 141315246408,
+  "completenessJob": 141316183379,
+  "wallSeconds": 245,
+  "records": [
+    {
+      "id": "p7:fresh:p6-linear-16",
+      "trialWork": 8000000,
+      "source": "ddbc7eb18d33a0fa1e407acdd360143fee26fccd8f07fb6025484c2166da7f7c",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 16683916,
+        "expansions": 3633,
+        "remainingWork": 47316084,
+        "remainingExpansions": 258511
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-16",
+      "trialWork": 16000000,
+      "source": "ddbc7eb18d33a0fa1e407acdd360143fee26fccd8f07fb6025484c2166da7f7c",
+      "status": "verified-detached-structural-city",
+      "reason": null,
+      "landVerified": true,
+      "recoveryArm": "structural-reconstruction",
+      "counts": {
+        "modified": 147,
+        "retired": 129,
+        "added": 19
+      },
+      "stats": {
+        "work": 19867525,
+        "expansions": 5820,
+        "remainingWork": 44132475,
+        "remainingExpansions": 256324
+      },
+      "structuralTrials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "verified-detached-structural-city",
+            "reason": null
+          },
+          "stats": {
+            "work": 11085650,
+            "expansions": 5749,
+            "remainingWork": 4914350,
+            "remainingExpansions": 10635
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:fresh:p6-linear-17",
+      "trialWork": 8000000,
+      "source": "224fdbff344034cfa7ac218a8f4590434003c42861b4e6cf90fd0fd3dd69665d",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 24491228,
+        "expansions": 1301,
+        "remainingWork": 39508772,
+        "remainingExpansions": 260843
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-17",
+      "trialWork": 16000000,
+      "source": "224fdbff344034cfa7ac218a8f4590434003c42861b4e6cf90fd0fd3dd69665d",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 30491228,
+        "expansions": 2452,
+        "remainingWork": 33508772,
+        "remainingExpansions": 259692
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-18",
+      "trialWork": 8000000,
+      "source": "61541392a9dce65233ee30c422083bad2d0f5c6702235919931a6710648a4739",
+      "status": "refused",
+      "reason": "work",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 63999997,
+        "expansions": 6925,
+        "remainingWork": 3,
+        "remainingExpansions": 255219
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-18",
+      "trialWork": 16000000,
+      "source": "61541392a9dce65233ee30c422083bad2d0f5c6702235919931a6710648a4739",
+      "status": "refused",
+      "reason": "work",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 63999997,
+        "expansions": 6925,
+        "remainingWork": 3,
+        "remainingExpansions": 255219
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-19",
+      "trialWork": 8000000,
+      "source": "825c6048afeba2dec9e9a064436ec98cf0a8828d43c58d5e01d016b5774cfceb",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 30892603,
+        "expansions": 3137,
+        "remainingWork": 33107397,
+        "remainingExpansions": 259007
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-19",
+      "trialWork": 16000000,
+      "source": "825c6048afeba2dec9e9a064436ec98cf0a8828d43c58d5e01d016b5774cfceb",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 30892603,
+        "expansions": 3137,
+        "remainingWork": 33107397,
+        "remainingExpansions": 259007
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-20",
+      "trialWork": 8000000,
+      "source": "61de3779a1f78dbc6979b19e2539216d0e138f05f6b8ab55b17d226a961f5c43",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 54454063,
+        "expansions": 2431,
+        "remainingWork": 9545937,
+        "remainingExpansions": 259713
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-20",
+      "trialWork": 16000000,
+      "source": "61de3779a1f78dbc6979b19e2539216d0e138f05f6b8ab55b17d226a961f5c43",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 61165893,
+        "expansions": 3597,
+        "remainingWork": 2834107,
+        "remainingExpansions": 258547
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-21",
+      "trialWork": 8000000,
+      "source": "dfc0ca0548deeee10df01eecb1d22ba095e9537f00fcfc7d300c07ff7178dd67",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 29928460,
+        "expansions": 550,
+        "remainingWork": 34071540,
+        "remainingExpansions": 261594
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-21",
+      "trialWork": 16000000,
+      "source": "dfc0ca0548deeee10df01eecb1d22ba095e9537f00fcfc7d300c07ff7178dd67",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 29928460,
+        "expansions": 550,
+        "remainingWork": 34071540,
+        "remainingExpansions": 261594
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-22",
+      "trialWork": 8000000,
+      "source": "6fb46717f8ff2b2ced1af662214bfe67be37ba2040da41f1e8541e6fe7d4f74d",
+      "status": "verified-detached-structural-city",
+      "reason": null,
+      "landVerified": true,
+      "recoveryArm": "structural-reconstruction",
+      "counts": {
+        "modified": 55,
+        "retired": 64,
+        "added": 15
+      },
+      "stats": {
+        "work": 24745731,
+        "expansions": 1187,
+        "remainingWork": 39254269,
+        "remainingExpansions": 260957
+      },
+      "structuralTrials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "structural-verification-refused",
+            "reason": "stored-project:District Willow Commons is disconnected."
+          },
+          "stats": {
+            "work": 4061515,
+            "expansions": 543,
+            "remainingWork": 3938485,
+            "remainingExpansions": 15841
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "verified-detached-structural-city",
+            "reason": null
+          },
+          "stats": {
+            "work": 4205642,
+            "expansions": 543,
+            "remainingWork": 3794358,
+            "remainingExpansions": 15841
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:fresh:p6-radial-22",
+      "trialWork": 16000000,
+      "source": "6fb46717f8ff2b2ced1af662214bfe67be37ba2040da41f1e8541e6fe7d4f74d",
+      "status": "verified-detached-structural-city",
+      "reason": null,
+      "landVerified": true,
+      "recoveryArm": "structural-reconstruction",
+      "counts": {
+        "modified": 55,
+        "retired": 64,
+        "added": 15
+      },
+      "stats": {
+        "work": 24745731,
+        "expansions": 1187,
+        "remainingWork": 39254269,
+        "remainingExpansions": 260957
+      },
+      "structuralTrials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "structural-verification-refused",
+            "reason": "stored-project:District Willow Commons is disconnected."
+          },
+          "stats": {
+            "work": 4061515,
+            "expansions": 543,
+            "remainingWork": 11938485,
+            "remainingExpansions": 15841
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "verified-detached-structural-city",
+            "reason": null
+          },
+          "stats": {
+            "work": 4205642,
+            "expansions": 543,
+            "remainingWork": 11794358,
+            "remainingExpansions": 15841
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:fresh:p6-radial-23",
+      "trialWork": 8000000,
+      "source": "7ffa353adb8355f885d2705bfd9b591d166af0465c27d304b1771417ef140530",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 14237802,
+        "expansions": 98,
+        "remainingWork": 49762198,
+        "remainingExpansions": 262046
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-23",
+      "trialWork": 16000000,
+      "source": "7ffa353adb8355f885d2705bfd9b591d166af0465c27d304b1771417ef140530",
+      "status": "refused",
+      "reason": "no-verified-road-candidate",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 14237802,
+        "expansions": 98,
+        "remainingWork": 49762198,
+        "remainingExpansions": 262046
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-24",
+      "trialWork": 8000000,
+      "source": "b5f7f88905ee0d502e4a4b3c4081f2e076080415e3a8339ba707b24613b3a21d",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 63821007,
+        "expansions": 1077,
+        "remainingWork": 178993,
+        "remainingExpansions": 261067
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-24",
+      "trialWork": 16000000,
+      "source": "b5f7f88905ee0d502e4a4b3c4081f2e076080415e3a8339ba707b24613b3a21d",
+      "status": "refused",
+      "reason": "root",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 64000000,
+        "expansions": 1564,
+        "remainingWork": 0,
+        "remainingExpansions": 260580
+      },
+      "structuralTrials": []
+    },
+    {
+      "id": "p7:fresh:p6-radial-25",
+      "trialWork": 8000000,
+      "source": "a05aea0cf88533333f5c9b40be65303466d978131574a69f79dbc84f7ebc9919",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 18139022,
+        "expansions": 905,
+        "remainingWork": 45860978,
+        "remainingExpansions": 261239
+      },
+      "structuralTrials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "structural-verification-refused",
+            "reason": "stored-project:A terminal corridor cannot grant new property frontage."
+          },
+          "stats": {
+            "work": 4896335,
+            "expansions": 811,
+            "remainingWork": 3103665,
+            "remainingExpansions": 15573
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:fresh:p6-radial-25",
+      "trialWork": 16000000,
+      "source": "a05aea0cf88533333f5c9b40be65303466d978131574a69f79dbc84f7ebc9919",
+      "status": "refused",
+      "reason": "schema11-virtual-face-edges",
+      "landVerified": false,
+      "recoveryArm": null,
+      "counts": null,
+      "stats": {
+        "work": 18139022,
+        "expansions": 905,
+        "remainingWork": 45860978,
+        "remainingExpansions": 261239
+      },
+      "structuralTrials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "physical-perimeter",
+          "reason": null,
+          "verification": {
+            "status": "structural-verification-refused",
+            "reason": "stored-project:A terminal corridor cannot grant new property frontage."
+          },
+          "stats": {
+            "work": 4896335,
+            "expansions": 811,
+            "remainingWork": 11103665,
+            "remainingExpansions": 15573
+          }
+        }
+      ]
+    }
+  ]
+}

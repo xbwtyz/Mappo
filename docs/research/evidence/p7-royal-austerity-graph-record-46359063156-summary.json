@@ -1,0 +1,289 @@
+{
+  "head": "570a8fea837d8d91555f7a9149540ecc32e81813",
+  "run": 46359063156,
+  "attempt": 1,
+  "summary": [
+    {
+      "stage": "grand",
+      "selected": 200,
+      "executed": 200,
+      "locks": 60,
+      "wins": 60,
+      "detail": 200,
+      "truncatedDetail": 0
+    },
+    {
+      "stage": "treasury",
+      "selected": 300,
+      "executed": 300,
+      "locks": 195,
+      "wins": 195,
+      "detail": 300,
+      "truncatedDetail": 0
+    }
+  ],
+  "wallSeconds": 575,
+  "jobCount": 17,
+  "aggregateJob": 141653067294,
+  "fastChecks": {
+    "run": 46359063177,
+    "jobs": 6,
+    "tests": 155,
+    "files": 23,
+    "wallSeconds": 109,
+    "newGraphRecordMemoTests": 4
+  },
+  "artifact": {
+    "id": 15349099812,
+    "name": "ares-qualified-46359063156-1",
+    "digest": "sha256:396506c495bc8b2dcbde77dcd73b60d58448abd292837d7e158e41c62f88160e",
+    "size": 1307005
+  },
+  "inspection": {
+    "digestMatched": true,
+    "reports": 32,
+    "nativePasses": 500,
+    "uniqueScoreKeys": 500,
+    "allEvidenceInventoriesMatchSelection": true,
+    "all500SourceOutcomesCountsAndCertificatesUnchanged": true,
+    "all255LocksRetained": true,
+    "exactPreparationPurposePresent": true,
+    "fullTrialLedgerReconciles": true
+  },
+  "budgets": {
+    "8000000": {
+      "cases": 100,
+      "wins": 26,
+      "baselineWork": 3423225503,
+      "previousWork": 2472541342,
+      "actualWork": 2448697448,
+      "reductionPercentFromRA01": 28.468123240667502,
+      "reductionPercentFromBoundaryMemo": 0.9643476367805865,
+      "averageWork": 24486974.48,
+      "medianCaseMs": 9349.5,
+      "previousMedianCaseMs": 7295.5,
+      "graphRecords": {
+        "recordHits": 1224091,
+        "recordMisses": 83910,
+        "recordBypasses": 0,
+        "recordEntries": 83910,
+        "recordKeyChars": 6609864,
+        "recordLookupWork": 24506947,
+        "recordStorageWork": 141999,
+        "recordGrossWorkAvoided": 61869795
+      },
+      "boundaryMemo": {
+        "hits": 661932,
+        "misses": 188379,
+        "bypasses": 0,
+        "lookupWork": 7689448,
+        "storageWork": 375750,
+        "grossWorkAvoided": 206842566,
+        "entries": 188379,
+        "keyChars": 14792193,
+        "rings": 186,
+        "functions": 740
+      },
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 360192117,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 167004043,
+          "combined-road-recovery": 49601561,
+          "historical-envelope": 253751934
+        },
+        "trialWork": 718137493,
+        "otherWork": 2904462
+      }
+    },
+    "16000000": {
+      "cases": 100,
+      "wins": 34,
+      "baselineWork": 3606890990,
+      "previousWork": 2743496314,
+      "actualWork": 2726224753,
+      "reductionPercentFromRA01": 24.41621439188546,
+      "reductionPercentFromBoundaryMemo": 0.6295456243867947,
+      "averageWork": 27262247.53,
+      "medianCaseMs": 10337.0,
+      "previousMedianCaseMs": 8881.5,
+      "graphRecords": {
+        "recordHits": 1202785,
+        "recordMisses": 81541,
+        "recordBypasses": 0,
+        "recordEntries": 81541,
+        "recordKeyChars": 6418367,
+        "recordLookupWork": 24078520,
+        "recordStorageWork": 137261,
+        "recordGrossWorkAvoided": 60837368
+      },
+      "boundaryMemo": {
+        "hits": 661932,
+        "misses": 188379,
+        "bypasses": 0,
+        "lookupWork": 7689448,
+        "storageWork": 375750,
+        "grossWorkAvoided": 206842566,
+        "entries": 188379,
+        "keyChars": 14792193,
+        "rings": 186,
+        "functions": 740
+      },
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 360192117,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 167004043,
+          "combined-road-recovery": 49601561,
+          "historical-envelope": 242875022
+        },
+        "trialWork": 1078653735,
+        "otherWork": 2782747
+      }
+    },
+    "32000000": {
+      "cases": 100,
+      "wins": 52,
+      "baselineWork": 4129533620,
+      "previousWork": 3088919359,
+      "actualWork": 3085511950,
+      "reductionPercentFromRA01": 25.28183000965615,
+      "reductionPercentFromBoundaryMemo": 0.11031071400656789,
+      "averageWork": 30855119.5,
+      "medianCaseMs": 10160.0,
+      "previousMedianCaseMs": 8459.5,
+      "graphRecords": {
+        "recordHits": 1134515,
+        "recordMisses": 75566,
+        "recordBypasses": 0,
+        "recordEntries": 75566,
+        "recordKeyChars": 5937159,
+        "recordLookupWork": 22714115,
+        "recordStorageWork": 125608,
+        "recordGrossWorkAvoided": 57467376
+      },
+      "boundaryMemo": {
+        "hits": 646476,
+        "misses": 185621,
+        "bypasses": 0,
+        "lookupWork": 7525010,
+        "storageWork": 370234,
+        "grossWorkAvoided": 201923630,
+        "entries": 185621,
+        "keyChars": 14575283,
+        "rings": 184,
+        "functions": 732
+      },
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 357344689,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 165109574,
+          "combined-road-recovery": 49337933,
+          "historical-envelope": 189315100
+        },
+        "trialWork": 1423332779,
+        "otherWork": 2306160
+      }
+    },
+    "64000000": {
+      "cases": 100,
+      "wins": 71,
+      "baselineWork": 4637246336,
+      "previousWork": 2553438136,
+      "actualWork": 2523105997,
+      "reductionPercentFromRA01": 45.5904255632798,
+      "reductionPercentFromBoundaryMemo": 1.1878940230569188,
+      "averageWork": 25231059.97,
+      "medianCaseMs": 10047.0,
+      "previousMedianCaseMs": 8171.0,
+      "graphRecords": {
+        "recordHits": 1040266,
+        "recordMisses": 69984,
+        "recordBypasses": 0,
+        "recordEntries": 69984,
+        "recordKeyChars": 5485236,
+        "recordLookupWork": 20859371,
+        "recordStorageWork": 114444,
+        "recordGrossWorkAvoided": 52746489
+      },
+      "boundaryMemo": {
+        "hits": 646476,
+        "misses": 185621,
+        "bypasses": 0,
+        "lookupWork": 7525010,
+        "storageWork": 370234,
+        "grossWorkAvoided": 201923630,
+        "entries": 185621,
+        "keyChars": 14575283,
+        "rings": 184,
+        "functions": 732
+      },
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 357344689,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 165109574,
+          "combined-road-recovery": 49337933,
+          "historical-envelope": 69851711
+        },
+        "trialWork": 981245017,
+        "otherWork": 1451358
+      }
+    },
+    "128000000": {
+      "cases": 100,
+      "wins": 72,
+      "baselineWork": 3918581893,
+      "previousWork": 2525821946,
+      "actualWork": 2495545683,
+      "reductionPercentFromRA01": 36.31508154881376,
+      "reductionPercentFromBoundaryMemo": 1.198669726025098,
+      "averageWork": 24955456.83,
+      "medianCaseMs": 9778.5,
+      "previousMedianCaseMs": 8528.0,
+      "graphRecords": {
+        "recordHits": 1036812,
+        "recordMisses": 69717,
+        "recordBypasses": 0,
+        "recordEntries": 69717,
+        "recordKeyChars": 5463281,
+        "recordLookupWork": 20789960,
+        "recordStorageWork": 113910,
+        "recordGrossWorkAvoided": 52573748
+      },
+      "boundaryMemo": {
+        "hits": 646476,
+        "misses": 185621,
+        "bypasses": 0,
+        "lookupWork": 7525010,
+        "storageWork": 370234,
+        "grossWorkAvoided": 201923630,
+        "entries": 185621,
+        "keyChars": 14575283,
+        "rings": 184,
+        "functions": 732
+      },
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 357344689,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 165109574,
+          "combined-road-recovery": 49337933,
+          "historical-envelope": 65846745
+        },
+        "trialWork": 957702806,
+        "otherWork": 1438221
+      }
+    }
+  },
+  "uniqueCities": 72,
+  "successfulCombinations": 255,
+  "limitations": [
+    "128M work is 36.3151% below RA-01 and 1.1987% below boundary memo; 50% goal remains unmet.",
+    "Observed 128M median 9778.5 ms versus previous 8528 ms did not improve; runner contention is uncontrolled.",
+    "All 500 outcome/count/delta/certificate records are unchanged. Small work benefit does not justify indefinite record-cache tuning.",
+    "Original graph/P6 unit suites were not selected by this Fast Checks run; new record-memo parity tests and all 500 native cases passed.",
+    "No Schema 12, live integration, merge or publication."
+  ]
+}

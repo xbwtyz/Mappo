@@ -214,8 +214,8 @@ function riTopologyDependencies(city, faceIds, emit) {
       );
 }
 
-export function* iterateRoadImpact(project, proposal) {
-  return yield* iterateRoadImpactReport(project, proposal);
+export function* iterateRoadImpact(project, proposal, {sameTopology=false}={}) {
+  return yield* iterateRoadImpactReport(project, proposal, null, sameTopology);
 }
 
 export function* iterateRoadGroupImpactB1(project, draft) {
@@ -224,7 +224,7 @@ export function* iterateRoadGroupImpactB1(project, draft) {
   return yield* iterateRoadImpactReport(project, { operation: 'translate-road', graph: topology.graph }, topology);
 }
 
-function* iterateRoadImpactReport(project, proposal, topology = null) {
+function* iterateRoadImpactReport(project, proposal, topology = null, sameTopology=false) {
   const { emit, items } = riReporter(),
     spend = riBudget(),
     city = project?.city;
@@ -432,7 +432,7 @@ function* iterateRoadImpactReport(project, proposal, topology = null) {
       );
       return finish();
     }
-    identity = topology?.identity ?? (yield* iterateRoadFaceIdentity(city, extraction, accepted));
+    identity = topology?.identity ?? (yield* iterateRoadFaceIdentity(city, extraction, accepted,{sameTopology}));
     const kinds = new Map(riRecords(city).map((r) => [r.id, r.kind]));
     const faceKinds = new Map([
       ...city.blocks.map((f) => [f.id, 'block']),

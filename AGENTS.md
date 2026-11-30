@@ -62,3 +62,6 @@ Use the [DEV-OPT bounded work-cycle policy](docs/contributing/dev-opt-work-cycle
 - [Current release notes](docs/releases/v0.2.0.md)
 
 **Documentation reconciliation:** current-facing guides now identify published v0.2.0. Future legacy-save support is optional while current v0.2.0 migrations/tests remain supported. Existing workflow guards, archival distributions and historical acceptance reports are preserved.
+
+## Current ARES policy amendment
+[Project Deregulation](docs/plans/0.3x/ares-project-deregulation.md) is owner-approved on PR164 for R01–R04/R06–R09. R05/Schema 12 is separate and excluded. Refer to this amendment for bounded generated-content reconstruction, early strategy scheduling, experimental budgets, cohesive batching, staged CI/evidence and isolated experimental integration. Keep SAFE-01–15, authored/hard infrastructure protection, exact intent, independent verification, full review-ready/main gates and separate production/merge/publication authorization. New tooling is not active until independently qualified.

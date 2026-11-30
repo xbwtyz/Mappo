@@ -1,0 +1,178 @@
+{
+  "head": "d9618710c3c4b736466585f51ab893c685177b48",
+  "run": 46354783547,
+  "attempt": 1,
+  "summary": [
+    {
+      "stage": "grand",
+      "selected": 200,
+      "executed": 200,
+      "locks": 60,
+      "wins": 60,
+      "detail": 200,
+      "truncatedDetail": 0
+    },
+    {
+      "stage": "treasury",
+      "selected": 300,
+      "executed": 300,
+      "locks": 195,
+      "wins": 195,
+      "detail": 300,
+      "truncatedDetail": 0
+    }
+  ],
+  "wallSeconds": 652,
+  "jobCount": 17,
+  "aggregateJob": 141639653395,
+  "fastChecks": {
+    "run": 46354783551,
+    "jobs": 6,
+    "tests": 153,
+    "files": 23,
+    "wallSeconds": 105,
+    "newExactPreparationTests": 2
+  },
+  "artifact": {
+    "id": 15347998168,
+    "name": "ares-qualified-46354783547-1",
+    "digest": "sha256:89c436a6ccea60ea5acdb48a261a869e1a6e5b7f1316555d71b449e07d49abd9",
+    "size": 1264148
+  },
+  "inspection": {
+    "digestMatched": true,
+    "reports": 32,
+    "nativePasses": 500,
+    "uniqueScoreKeys": 500,
+    "allEvidenceInventoriesMatchSelection": true,
+    "all500SourceOutcomesCountsAndCertificatesUnchanged": true,
+    "all255LocksRetained": true,
+    "exactPreparationPurposePresent": true,
+    "fullTrialLedgerReconciles": true
+  },
+  "budgets": {
+    "8000000": {
+      "cases": 100,
+      "wins": 26,
+      "baselineWork": 3423225503,
+      "previousWork": 2772248070,
+      "actualWork": 2663351335,
+      "reductionPercentFromRA01": 22.19760770460701,
+      "reductionPercentFromSpatial": 3.9281021124491216,
+      "averageWork": 26633513.35,
+      "medianCaseMs": 7338.0,
+      "previousMedianCaseMs": 7370.5,
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 388462879,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 317512518,
+          "combined-road-recovery": 94438343,
+          "historical-envelope": 248540673
+        },
+        "trialWork": 714470357,
+        "otherWork": 2820727
+      }
+    },
+    "16000000": {
+      "cases": 100,
+      "wins": 34,
+      "baselineWork": 3606890990,
+      "previousWork": 3046664412,
+      "actualWork": 2936362707,
+      "reductionPercentFromRA01": 18.590200947547906,
+      "reductionPercentFromSpatial": 3.620408751470984,
+      "averageWork": 29363627.07,
+      "medianCaseMs": 10915.0,
+      "previousMedianCaseMs": 10217.5,
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 388462879,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 317512518,
+          "combined-road-recovery": 94438343,
+          "historical-envelope": 237509054
+        },
+        "trialWork": 1070582325,
+        "otherWork": 2742060
+      }
+    },
+    "32000000": {
+      "cases": 100,
+      "wins": 52,
+      "baselineWork": 4129533620,
+      "previousWork": 3392087393,
+      "actualWork": 3281785688,
+      "reductionPercentFromRA01": 20.528902535003457,
+      "reductionPercentFromSpatial": 3.251735354095578,
+      "averageWork": 32817856.88,
+      "medianCaseMs": 9994.5,
+      "previousMedianCaseMs": 9486.0,
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 384953360,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 313022038,
+          "combined-road-recovery": 94438343,
+          "historical-envelope": 186371595
+        },
+        "trialWork": 1401962239,
+        "otherWork": 2272398
+      }
+    },
+    "64000000": {
+      "cases": 100,
+      "wins": 71,
+      "baselineWork": 4637246336,
+      "previousWork": 2856606170,
+      "actualWork": 2746304465,
+      "reductionPercentFromRA01": 40.77725732015113,
+      "reductionPercentFromSpatial": 3.8612849807014173,
+      "averageWork": 27463044.65,
+      "medianCaseMs": 9838.5,
+      "previousMedianCaseMs": 9584.0,
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 384953360,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 313022038,
+          "combined-road-recovery": 94438343,
+          "historical-envelope": 70438857
+        },
+        "trialWork": 983234794,
+        "otherWork": 1451358
+      }
+    },
+    "128000000": {
+      "cases": 100,
+      "wins": 72,
+      "baselineWork": 3918581893,
+      "previousWork": 2828989980,
+      "actualWork": 2718688275,
+      "reductionPercentFromRA01": 30.620608443667916,
+      "reductionPercentFromSpatial": 3.898978284822345,
+      "averageWork": 27186882.75,
+      "medianCaseMs": 9865.5,
+      "previousMedianCaseMs": 8795.0,
+      "boundary": {
+        "prior": {
+          "perimeter-retention": 384953360,
+          "boundary-reclaim": 0,
+          "anchor-relaxation": 313022038,
+          "combined-road-recovery": 94438343,
+          "historical-envelope": 66433920
+        },
+        "trialWork": 959636678,
+        "otherWork": 1438221
+      }
+    }
+  },
+  "uniqueCities": 72,
+  "successfulCombinations": 255,
+  "limitations": [
+    "64M accounted-work reduction is 40.7773%, 128M 30.6206%; the 50% milestone remains unmet.",
+    "Observed 128M median 9865.5 ms versus previous 8795 ms did not improve; runner contention is uncontrolled.",
+    "Standalone fractional diagnostics remain available; every official native complete-city benchmark case still executed.",
+    "Next immutable-outline geometry memo is an unqualified preparation optimization and never used by stored-city verification."
+  ]
+}

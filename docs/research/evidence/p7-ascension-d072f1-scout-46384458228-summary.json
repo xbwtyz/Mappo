@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "head": "13f3ec73316e5adb4bb8f879e83dfe202e21e416",
+  "fast": {
+    "runId": 46384458218,
+    "attempt": 1,
+    "jobs": 6,
+    "wallSeconds": 112,
+    "completenessJobId": 141731989769,
+    "tests": 164,
+    "files": 23,
+    "inputTests": 13
+  },
+  "scout": {
+    "runId": 46384458228,
+    "attempt": 1,
+    "jobs": 17,
+    "wallSeconds": 69,
+    "aggregateJobId": 141731567793,
+    "artifactId": 15359329239,
+    "digest": "sha256:326826886fc645895600c55a7a4f4d43cfbf942957cc44a17267734d9bc867d5",
+    "selected": 8,
+    "executed": 8,
+    "locks": 4,
+    "wins": 4,
+    "detail": 8,
+    "truncatedDetail": 0
+  },
+  "comparison": {
+    "baselineHead": "20e2810ada022d72892155dad953b9d6cab7c3c2",
+    "baselineArtifactId": 15359347930,
+    "baselineDigest": "sha256:85e28d97922cac876a10e608efba296b3fc59568198b55e0b2e8ec044d078711",
+    "bothZipDigestsVerified": true,
+    "nativeRecordsMatched": 8,
+    "matchedInventoryRecords": 32,
+    "inventories": [
+      "P7_GRAND_SCORE",
+      "P7_CD_CENSUS",
+      "P7_RL_CENSUS",
+      "P7_GRAND_SCHEMA11"
+    ],
+    "ignoredFields": [
+      "elapsedMs"
+    ],
+    "scope": "Scout cohort only"
+  }
+}

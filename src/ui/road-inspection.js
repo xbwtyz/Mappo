@@ -4,6 +4,7 @@ import { roadRecoveryGuidanceD3, roadRecoveryIssueD3 } from './road-recovery-d3.
 import { ROAD_BEND_LIMIT } from '../core/road-shape.js';
 import { RoadPreviewSession, scheduleLareSlice } from '../editor/road-preview.js';
 import { createMountedSpatialRoadRecovery } from '../editor/spatial-recovery-mounted.js';
+import {createMountedAresRoadRecovery,createRoadRecoveryModes} from '../editor/ares-road-recovery-mounted.js';
 import { roadInspectionDetails, roadReconciliationPreviewB3 } from '../core/road-inspection.js';
 
 
@@ -282,7 +283,11 @@ export class RoadInspectionWorkspace {
         this.draw();
       },
     });
-    this.sre = recoveryHost ? createMountedSpatialRoadRecovery(recoveryHost,()=>this.sreDraft(getSavedDistrictCount),()=>{this.render();this.draw();}) : null;
+    const readRecoveryDraft=()=>this.sreDraft(getSavedDistrictCount);
+    const recoveryChanged=()=>{this.render();this.draw();};
+    this.sre = recoveryHost ? createRoadRecoveryModes(
+      createMountedSpatialRoadRecovery(recoveryHost,readRecoveryDraft,recoveryChanged),
+      createMountedAresRoadRecovery(recoveryHost,readRecoveryDraft,recoveryChanged)) : null;
     this.session.invalidateRecovery=()=>this.sre?.invalidate();
     this.limit = 50;
     this.reconciliationLimit = 50;
@@ -453,6 +458,35 @@ export class RoadInspectionWorkspace {
       if(this.usesDesktopPanel&&!this.desktopReview)this.setDesktopReview(true);
       this.sre.start();
     });
+    // Mount one isolated experimental action beside the existing SRE controls.
+    // The existing static panel, progress and review layout are reused.
+    const start=this.$('roadSreStart'),actions=start.parentElement;
+    if(actions){
+      const button=document.createElement('button');
+      button.id='roadAresStart';button.type='button';button.className='minor-button';
+      button.textContent='Preview ARES recovery (16M)';
+      button.title='Preview exact host-allocated changes; Apply requires authorization and fresh verification. Uses the 16M matched trial tier.';
+      actions.insertBefore(button,start.nextSibling);
+      this.aresButton=button;
+      const review=this.$('roadSreReview');
+      this.sreReviewHint=review.lastElementChild;
+      const consent=document.createElement('button');
+      consent.id='roadAresAuthorize';consent.type='button';consent.className='minor-button';consent.hidden=true;
+      review.insertBefore(consent,this.sreReviewHint);
+      this.aresConsentButton=consent;
+      consent.addEventListener('click',()=>{
+        if(!this.sreEligible()||this.sre.mode!=='ares'||this.sre.busy||this.drafts.read('road').status==='applying')return;
+        if(this.sre.state?.authorized)this.sre.revokeAres();
+        else this.sre.authorizeAres(this.aresRenderedPreview);
+      });
+      button.addEventListener('click',async()=>{
+        if(!this.sreEligible()||!this.sre.aresAllowed||this.sre.busy||this.drafts.read('road').status==='applying')return;
+        this.session.clearLareDemolition();
+        if(this.usesDesktopPanel&&!this.desktopReview)this.setDesktopReview(true);
+        try{await this.sre.startAres();}
+        catch(error){this.sre.cancel();this.applyError=String(error?.message??error);this.applyErrorRevision=this.session.revision;this.render();}
+      });
+    }
     this.$('roadSreStop').addEventListener('click',()=>this.sre.stop());
     this.$('roadSreContinue').addEventListener('click',()=>this.sre.resume());
     this.$('roadSreReviewBest').addEventListener('click',()=>this.sre.reviewBest());
@@ -463,7 +497,12 @@ export class RoadInspectionWorkspace {
     this.$('roadSrePanel').hidden=!show;
     if(!show)return;
     const {permissions:p,quality}=this.sre.policy;
-    const busy=this.sre.busy||applying;
+    const busy=this.sre.busy||applying,ares=this.sre.mode==='ares';
+    if(this.aresButton){
+      this.aresButton.disabled=busy||!this.sre.aresAllowed||recovery?.phase==='paused';
+      this.aresButton.title=this.sre.aresAllowed?'Review and authorize exact recovery changes; 16M matched trial tier.':'ARES preview does not support alternative frontage, scaling or optional regeneration.';
+      this.aresButton.textContent=ares?'Restart ARES preview (16M)':'Preview ARES recovery (16M)';
+    }
     for(const [id,value] of [['roadSreFrontage',p.alternativeFrontage],['roadSreScale',p.uniformScaling],
         ['roadSreDestruction',p.destruction],['roadSreRegeneration',p.regeneration]]){
       this.$(id).checked=value;this.$(id).disabled=busy||(id==='roadSreRegeneration'&&!p.destruction);
@@ -474,32 +513,45 @@ export class RoadInspectionWorkspace {
     this.$('roadSreQuality').disabled=busy||!p.destruction||p.regeneration;
     this.$('roadSreStart').disabled=busy||recovery?.phase==='paused';
     this.$('roadSreStart').textContent=recovery?'Restart recovery':'Search recovery options';
-    this.$('roadSreStop').hidden=!['searching','stopping'].includes(recovery?.phase);
+    this.$('roadSreStop').hidden=ares||!['searching','stopping'].includes(recovery?.phase);
     this.$('roadSreStop').disabled=recovery?.phase!=='searching'||applying;
     this.$('roadSreContinue').hidden=recovery?.phase!=='paused';
     this.$('roadSreReviewBest').hidden=recovery?.phase!=='paused'||recovery.incumbent?.status!=='verified-witness';
     this.$('roadSreCancel').hidden=!recovery;
     this.$('roadSreCancel').disabled=applying;
+    this.$('roadSreCancel').textContent=ares?'Cancel ARES preview':'Cancel recovery';
     this.$('roadSreStatus').textContent=recovery?.message??'Search only the permitted changes. Nothing is applied automatically.';
     const stats=recovery?.progress?.stats,bar=this.$('roadSreProgress');
     bar.hidden=!stats;
     if(stats){bar.max=stats.work+stats.remainingWork;bar.value=stats.work;}
     this.$('roadSreWork').textContent=stats?recovery.progress.phase+' · '+stats.work.toLocaleString()+' / '+(stats.work+stats.remainingWork).toLocaleString()+' work units (not elapsed time)':'';
-    const summary=recovery?.review?.summary,audit=recovery?.review?.restorationAudit;
+    const summary=recovery?.review?.summary??recovery?.preview?.summary,audit=recovery?.review?.restorationAudit;
+    this.aresRenderedPreview=ares&&recovery?.phase==='preview-ready'?recovery.preview:null;
+    if(this.aresConsentButton){
+      this.aresConsentButton.hidden=!this.aresRenderedPreview;
+      this.aresConsentButton.disabled=busy;
+      this.aresConsentButton.textContent=recovery?.authorized?'Revoke ARES review authorization':'Authorize these exact recovery changes';
+    }
+    if(this.sreReviewHint)this.sreReviewHint.textContent=ares?
+      (recovery?.authorized?'Exact recovery authorized. Apply independently verifies the same result.':
+       'Review all changes before authorizing this result. Authorization does not apply changes.'):
+      'Apply accepts this exact result. Reset or change the draft to discard it.';
     this.$('roadSreReview').hidden=!summary;
     if(summary&&this.sreLastSummary!==summary){
       this.sreLastSummary=summary;
+      const boundary=ares&&summary.boundaryChanged?' · city boundary changes':'';
       const restoration=audit?.status==='unavailable'?
         ' · Restoration statistics unavailable ('+(audit.reason==='witness-limit'?'evidence limit':'audit work limit')+'); final changes verified':
         audit?' · '+audit.grossRetired.length+' temporarily retired (selected path) · '+audit.restored.length+' restored and retained':
         audit===null?' · 0 restored (no retirement)':'';
-      this.$('roadSreTotals').textContent=summary.retired.length+' removed · '+summary.added.length+' added · '+summary.scaledBuildings.length+' scaled · '+summary.frontageSwitches.length+' frontage changes'+restoration;
+      this.$('roadSreTotals').textContent=(ares?summary.modified.length+' modified · ':'')+summary.retired.length+' removed · '+summary.added.length+' added · '+summary.scaledBuildings.length+(ares?' footprint reductions':' scaled')+' · '+summary.frontageSwitches.length+' frontage changes'+restoration+boundary;
       this.$('roadSreAreas').textContent='Demolished footprint '+summary.demolishedFootprint.toFixed(2)+' · scaling loss '+summary.scaleLoss.toFixed(2)+' · regenerated footprint '+summary.regeneratedFootprint.toFixed(2);
       const rows=[
         ...summary.retired.map(r=>'Remove '+r.collection+' · '+r.id),
         ...(audit?.restored??[]).map(r=>'Restored and retained '+r.collection+' · '+r.id),
         ...summary.added.map(r=>'Add '+r.collection+' · '+r.id),
-        ...summary.scaledBuildings.map(r=>'Scale '+r.buildingId+' to '+(r.factor*100).toFixed(1)+'% · lost footprint '+r.footprintLoss.toFixed(2)),
+        ...(ares?summary.modified.map(r=>'Modify '+r.collection+' · '+r.id):[]),
+        ...summary.scaledBuildings.map(r=>ares?'Footprint reduction '+r.buildingId+' · lost footprint '+r.footprintLoss.toFixed(2):'Scale '+r.buildingId+' to '+(r.factor*100).toFixed(1)+'% · lost footprint '+r.footprintLoss.toFixed(2)),
         ...summary.frontageSwitches.map(r=>'Frontage '+r.propertyId+' · '+r.from+' → '+r.to)
       ];
       this.$('roadSreChanges').replaceChildren(...rows.map(text=>{
@@ -843,11 +895,12 @@ export class RoadInspectionWorkspace {
     }
     const recovery=this.sre?.state??null;
     s.previewGeometry = recovery ? recovery.geometry : this.cachedPreviewGeometry;
-    s.srePreviewSummary=recovery?.review?.summary??null;
+    s.srePreviewSummary=recovery?.review?.summary??recovery?.preview?.summary??null;
     if(this.applyError && this.applyErrorRevision!==s.revision)this.applyError='';
     const demolition = s.demolition;
     const destructive = Boolean(demolition?.candidate && demolition.authorization);
-    const verified = recovery ? Boolean(recovery.phase==='ready'&&recovery.review&&s.current()) : Boolean(s.current() && s.pending && !s.checking && !s.drag && !s.error &&
+    const aresMode=this.sre?.mode==='ares';
+    const verified = aresMode ? Boolean(recovery?.phase==='preview-ready'&&recovery.authorized&&this.sreEligible()) : recovery ? Boolean(recovery.phase==='ready'&&recovery.review&&s.current()) : Boolean(s.current() && s.pending && !s.checking && !s.drag && !s.error &&
       !s.roadIntentInputError && !s.reconciliationError && !demolition?.running &&
       (destructive || (s.hasApplyCandidate && s.reconciliation?.status==='candidate-only' &&
         !s.reconciliation.unresolved?.length && s.previewGeometry?.verified)) && s.settledRevision===s.revision &&
@@ -867,7 +920,7 @@ export class RoadInspectionWorkspace {
       this.$('roadMenuReviewCount').textContent = String(count);
     }
     this.$('roadApplyB4').classList.toggle('road-demolition-apply', Boolean(demolition?.candidate));
-    this.$('roadApplyB4').textContent = recovery ? 'Apply reviewed recovery' : demolition?.candidate ? 'Apply and demolish' : this.usesDesktopPanel && s.roadConnectionEdit?.kind === 'remove'
+    this.$('roadApplyB4').textContent = aresMode ? 'Apply authorized ARES recovery' : recovery ? 'Apply reviewed recovery' : demolition?.candidate ? 'Apply and demolish' : this.usesDesktopPanel && s.roadConnectionEdit?.kind === 'remove'
       ? 'Apply deletion' : groupB1?'Apply road group':'Apply road edit';
     const problem = this.applyError || s.roadIntentInputError || s.error || s.reconciliationError;
     const topologyOnly = s.previewGeometry?.mode==='topology-only';
@@ -1087,12 +1140,13 @@ export class RoadInspectionWorkspace {
       return 'Reset the out-of-date road draft to compare again.';
     if (s.checking || s.drag) return 'Waiting for the current road preview…';
     if (!s.pending) return 'Move a road or junction to create a proposal.';
-    if (!s.roadPreviewVerifiedD1) return 'Resolve blockers and placement choices to compare a verified proposal.';
+    const detached=this.sre?.state;
+    if (!s.roadPreviewVerifiedD1&&!(detached?.phase==='preview-ready'&&detached.geometry?.verified)) return 'Resolve blockers and placement choices to compare a verified proposal.';
     return '';
   }
   comparisonCandidate() {
     if (!this.comparisonOpen || this.comparisonUnavailable()) return null;
-    const recovered=this.sre?.state?.review?.candidate;
+    const recovered=this.sre?.state?.review?.candidate??this.sre?.state?.preview?.candidate;
     if(recovered)return recovered;
     const result = this.session.reconciliation;
     if (result !== this.comparisonResult) {

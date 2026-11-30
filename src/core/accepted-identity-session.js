@@ -92,7 +92,7 @@ export class AcceptedIdentitySession {
     const {project,context}=this.#state;
     return issueIdentityReservation(project.identityAllocation,project.city,context,requests);
   }
-  commit({requests,receipt,candidateCity,transaction,validateDomain,historyPolicy='required'}={}){
+  commit({requests,receipt,candidateCity,transaction,validateDomain,historyPolicy='required',aresCommit}={}){
     if(this.#busy)throw Error('Reentrant identity transaction refused');
     this.#busy=true;
     try{
@@ -101,7 +101,7 @@ export class AcceptedIdentitySession {
         throw Error('Accepted history serial exhausted');
       const prepared=prepareAcceptedIdentityTransaction({
         project:current.project,context:current.context,requests,receipt,
-        candidateCity,transaction,history:current.history,validateDomain,historyPolicy
+        candidateCity,transaction,history:current.history,validateDomain,historyPolicy,aresCommit
       });
       const history=forkAcceptedHistoryD01(current.history);
       // The prepared project is owned, detached and fully validated. Freeze

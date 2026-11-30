@@ -1,4 +1,15 @@
 import { restoreDistrictSnapshot } from './districts.js';
+import { copyJson } from '../data/project-format.js';
+import { riEqual } from '../core/road-impact-model.js';
+
+// Follow an accepted boundary change only for a clean outline that mirrors
+// the outgoing city. Preserve authored independent drafts and their history.
+export function reconcileRoadBoundaryWorkspace(workspace,before,after){
+  const outline=workspace.editor;
+  if(!outline||outline.dirty||riEqual(before.survey.boundary,after.survey.boundary)||
+    !riEqual(outline.boundary,before.survey.boundary))return workspace;
+  return {...workspace,editor:{...outline,boundary:copyJson(after.survey.boundary)}};
+}
 
 // Reflow can retire block IDs. Update the district editor for the candidate
 // before validating its portable save, and use the same state on commit.

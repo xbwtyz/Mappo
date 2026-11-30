@@ -1,0 +1,3242 @@
+{
+  "version": 1,
+  "source": "7932e96973319841a2ec5608f2da9c3645b7cf99",
+  "runId": 46206476668,
+  "completenessJob": 141170727651,
+  "reportedTests": 240,
+  "files": 41,
+  "wallSeconds": 139,
+  "rows": [
+    {
+      "id": "p7:strict:p6-linear-01",
+      "source": "b7e6d9092a5b74ce96ae3eec2c308d9b6fbb373b48e48ea6e7f258a0872418b8",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-01",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -100,
+        "y": -100
+      },
+      "group": "quad",
+      "selectedRoadIds": [
+        "RD-0125",
+        "RD-0126",
+        "RD-0128",
+        "RD-0139"
+      ],
+      "city": {
+        "properties": 186,
+        "plots": 274,
+        "buildings": 209
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 267089,
+          "expansions": 0,
+          "remainingWork": 7732911,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 534179,
+          "expansions": 0,
+          "remainingWork": 63465821,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 802.421249,
+      "jobId": 141170339148
+    },
+    {
+      "id": "p7:strict:p6-linear-02",
+      "source": "261e3578c25fa18f1579151550d2894266e4781bf22e5f0ffb6bb38eb068f1c5",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-02",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -100,
+        "y": -50
+      },
+      "group": "eight-chain",
+      "selectedRoadIds": [
+        "RD-0137",
+        "RD-0139",
+        "RD-0141",
+        "RD-0143",
+        "RD-0145",
+        "RD-0148",
+        "RD-0161",
+        "RD-0163"
+      ],
+      "city": {
+        "properties": 461,
+        "plots": 639,
+        "buildings": 512
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 601262,
+          "expansions": 0,
+          "remainingWork": 7398738,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 1202525,
+          "expansions": 0,
+          "remainingWork": 62797475,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 1295.421535,
+      "jobId": 141170339148
+    },
+    {
+      "id": "p7:strict:p6-linear-03",
+      "source": "e8e81a5dd0baf42205ba39598dda053215db4e8ed065cd8b3398b3c1cd4a2db3",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-03",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -100,
+        "y": 0
+      },
+      "group": "five-chain",
+      "selectedRoadIds": [
+        "RD-0158",
+        "RD-0160",
+        "RD-0162",
+        "RD-0164",
+        "RD-0166"
+      ],
+      "city": {
+        "properties": 1001,
+        "plots": 1370,
+        "buildings": 1108
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 1241413,
+          "expansions": 0,
+          "remainingWork": 6758587,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 2482827,
+          "expansions": 0,
+          "remainingWork": 61517173,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 2646.152321,
+      "jobId": 141170339148
+    },
+    {
+      "id": "p7:strict:p6-linear-04",
+      "source": "94516373fa9868f04fb3e9fcd031605249a885f0666abcef7332ad79c7a7f262",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-04",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -100,
+        "y": 50
+      },
+      "group": "five-branch",
+      "selectedRoadIds": [
+        "RD-0126",
+        "RD-0127",
+        "RD-0128",
+        "RD-0129",
+        "RD-0130"
+      ],
+      "city": {
+        "properties": 163,
+        "plots": 248,
+        "buildings": 183
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "candidate-limit",
+        "counts": null,
+        "stats": {
+          "work": 1161854,
+          "expansions": 256,
+          "remainingWork": 6838146,
+          "remainingExpansions": 32512
+        },
+        "roadSearch": "search-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 2293345,
+          "expansions": 512,
+          "remainingWork": 61706655,
+          "remainingExpansions": 261632
+        },
+        "road": {
+          "status": "search-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 1345.3284779999994,
+      "jobId": 141170339148
+    },
+    {
+      "id": "p7:strict:p6-linear-05",
+      "source": "75d437aa0869d9f3ec0f7658d15395defc27822bb4be17db360429a5a48ad76c",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-05",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -100,
+        "y": 100
+      },
+      "group": "eight-chain",
+      "selectedRoadIds": [
+        "RD-0142",
+        "RD-0144",
+        "RD-0146",
+        "RD-0148",
+        "RD-0150",
+        "RD-0152",
+        "RD-0155",
+        "RD-0172"
+      ],
+      "city": {
+        "properties": 467,
+        "plots": 628,
+        "buildings": 499
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 606608,
+          "expansions": 0,
+          "remainingWork": 7393392,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 1213217,
+          "expansions": 0,
+          "remainingWork": 62786783,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 1485.3283919999994,
+      "jobId": 141170339148
+    },
+    {
+      "id": "p7:strict:p6-linear-06",
+      "source": "1dd69f4a16c4dde4abc241fc4df68cfad328002d29d0a45c4222c174fa37f063",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-06",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -50,
+        "y": -100
+      },
+      "group": "eight-loop",
+      "selectedRoadIds": [
+        "RD-0155",
+        "RD-0156",
+        "RD-0157",
+        "RD-0159",
+        "RD-0162",
+        "RD-0186",
+        "RD-0188",
+        "RD-0190"
+      ],
+      "city": {
+        "properties": 923,
+        "plots": 1236,
+        "buildings": 1020
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 1147576,
+          "expansions": 0,
+          "remainingWork": 6852424,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 2295153,
+          "expansions": 0,
+          "remainingWork": 61704847,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 3226.992181,
+      "jobId": 141170339134
+    },
+    {
+      "id": "p7:strict:p6-linear-07",
+      "source": "f1d731cff82f605af70169128a96688c62724e4e291a4363f600333fa3e6a96f",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-07",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -50,
+        "y": -50
+      },
+      "group": "quad",
+      "selectedRoadIds": [
+        "RD-0125",
+        "RD-0126",
+        "RD-0128",
+        "RD-0145"
+      ],
+      "city": {
+        "properties": 188,
+        "plots": 270,
+        "buildings": 208
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 264791,
+          "expansions": 0,
+          "remainingWork": 7735209,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 529583,
+          "expansions": 0,
+          "remainingWork": 63470417,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 588.2108159999998,
+      "jobId": 141170339134
+    },
+    {
+      "id": "p7:strict:p6-linear-08",
+      "source": "2e971313bcca965e65813fe8217afb1d9789f41880e92ffcb8531dfc3d59d3ec",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-08",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -50,
+        "y": 0
+      },
+      "group": "eight-chain",
+      "selectedRoadIds": [
+        "RD-0144",
+        "RD-0146",
+        "RD-0148",
+        "RD-0150",
+        "RD-0152",
+        "RD-0154",
+        "RD-0156",
+        "RD-0159"
+      ],
+      "city": {
+        "properties": 445,
+        "plots": 627,
+        "buildings": 501
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 593284,
+          "expansions": 0,
+          "remainingWork": 7406716,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 1186569,
+          "expansions": 0,
+          "remainingWork": 62813431,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 1273.969293,
+      "jobId": 141170339134
+    },
+    {
+      "id": "p7:strict:p6-linear-09",
+      "source": "3d0132e6386bfa845745100971f3e6be60c63622bbab25e5f2dfbcb8c25c400c",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-09",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -50,
+        "y": 50
+      },
+      "group": "five-chain",
+      "selectedRoadIds": [
+        "RD-0160",
+        "RD-0162",
+        "RD-0164",
+        "RD-0166",
+        "RD-0168"
+      ],
+      "city": {
+        "properties": 1017,
+        "plots": 1349,
+        "buildings": 1107
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "work-limit",
+        "counts": null,
+        "stats": {
+          "work": 3999997,
+          "expansions": 165,
+          "remainingWork": 4000003,
+          "remainingExpansions": 32603
+        },
+        "roadSearch": "work-limit",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "retirement-trial",
+        "reason": "no-compatible-combination",
+        "counts": null,
+        "stats": {
+          "work": 31551439,
+          "expansions": 15432,
+          "remainingWork": 32448561,
+          "remainingExpansions": 246712
+        },
+        "road": {
+          "status": "baseline-valid",
+          "neighbors": 0,
+          "audit": {
+            "status": "geometry-verified",
+            "reason": null,
+            "sweptUnresolved": 0,
+            "fingerprint": "dcf2d8e5074413ce7a841199e0c57a32041bd6ad07edadf4ea5eb217232440b4"
+          }
+        },
+        "eligible": {
+          "buildings": 88,
+          "properties": 81
+        },
+        "attempts": [
+          {
+            "tier": "building",
+            "reason": "collective-budget-exhausted",
+            "retired": {
+              "buildings": 1
+            },
+            "stats": {
+              "work": 4513115,
+              "expansions": 2524,
+              "remainingWork": 1486885,
+              "remainingExpansions": 63012
+            },
+            "unresolved": 64,
+            "observedEligible": null
+          },
+          {
+            "tier": "property",
+            "reason": "blocked-owner",
+            "retired": {
+              "properties": 1,
+              "plots": 1,
+              "buildings": 1
+            },
+            "stats": {
+              "work": 7739943,
+              "expansions": 5712,
+              "remainingWork": 2260057,
+              "remainingExpansions": 59824
+            },
+            "unresolved": 63,
+            "observedEligible": null
+          },
+          {
+            "tier": "neighborhood",
+            "reason": "blocked-owner",
+            "retired": {
+              "properties": 8,
+              "plots": 8,
+              "buildings": 8
+            },
+            "stats": {
+              "work": 7568775,
+              "expansions": 5378,
+              "remainingWork": 8431225,
+              "remainingExpansions": 60158
+            },
+            "unresolved": 56,
+            "observedEligible": null
+          },
+          {
+            "tier": "neighborhood-deep",
+            "reason": "no-compatible-combination",
+            "retired": {
+              "properties": 54,
+              "plots": 66,
+              "buildings": 58
+            },
+            "stats": {
+              "work": 4202720,
+              "expansions": 1653,
+              "remainingWork": 11797280,
+              "remainingExpansions": 63883
+            },
+            "unresolved": 10,
+            "observedEligible": 64
+          }
+        ],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 8441.30177,
+      "jobId": 141170339134
+    },
+    {
+      "id": "p7:strict:p6-linear-10",
+      "source": "b6ae4306cd8919205f509c39a12ea7eb33295025faa11e502f1d93ddf195a04a",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-10",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": -50,
+        "y": 100
+      },
+      "group": "five-branch",
+      "selectedRoadIds": [
+        "RD-0122",
+        "RD-0123",
+        "RD-0124",
+        "RD-0125",
+        "RD-0126"
+      ],
+      "city": {
+        "properties": 180,
+        "plots": 263,
+        "buildings": 209
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 264350,
+          "expansions": 0,
+          "remainingWork": 7735650,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 528701,
+          "expansions": 0,
+          "remainingWork": 63471299,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 666.724295,
+      "jobId": 141170339134
+    },
+    {
+      "id": "p7:strict:p6-linear-11",
+      "source": "9cd121b0e0f25b010ba2dadfa2fd5b7a5da8687412bc9933fb1b8178451073a5",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-11",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 0,
+        "y": -100
+      },
+      "group": "eight-chain",
+      "selectedRoadIds": [
+        "RD-0141",
+        "RD-0143",
+        "RD-0145",
+        "RD-0147",
+        "RD-0149",
+        "RD-0151",
+        "RD-0153",
+        "RD-0155"
+      ],
+      "city": {
+        "properties": 458,
+        "plots": 630,
+        "buildings": 516
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 608814,
+          "expansions": 0,
+          "remainingWork": 7391186,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 1217629,
+          "expansions": 0,
+          "remainingWork": 62782371,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 1886.9607099999998,
+      "jobId": 141170339172
+    },
+    {
+      "id": "p7:strict:p6-linear-12",
+      "source": "b9f13f4644a693da763a3f77e3aef9bdd1ef5ba84442533db67936546c07ce72",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-12",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 0,
+        "y": -50
+      },
+      "group": "eight-loop",
+      "selectedRoadIds": [
+        "RD-0157",
+        "RD-0158",
+        "RD-0159",
+        "RD-0161",
+        "RD-0164",
+        "RD-0176",
+        "RD-0178",
+        "RD-0180"
+      ],
+      "city": {
+        "properties": 1022,
+        "plots": 1364,
+        "buildings": 1117
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 1244527,
+          "expansions": 0,
+          "remainingWork": 6755473,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 2489055,
+          "expansions": 0,
+          "remainingWork": 61510945,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 3902.115119,
+      "jobId": 141170339172
+    },
+    {
+      "id": "p7:strict:p6-linear-13",
+      "source": "bf8cb681194cfaa0910e2bedfd2887f6261c2d78f11eeb24cb4b540db0d73059",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-13",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 75,
+        "y": -25
+      },
+      "group": "quad",
+      "selectedRoadIds": [
+        "RD-0123",
+        "RD-0124",
+        "RD-0126",
+        "RD-0142"
+      ],
+      "city": {
+        "properties": 151,
+        "plots": 220,
+        "buildings": 174
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 230765,
+          "expansions": 0,
+          "remainingWork": 7769235,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 461531,
+          "expansions": 0,
+          "remainingWork": 63538469,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 766.4100580000004,
+      "jobId": 141170339172
+    },
+    {
+      "id": "p7:strict:p6-linear-14",
+      "source": "372ce07188252c55d58c1eea91fffce74ab356a7b692845224ac4e1d1a957375",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-14",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 0,
+        "y": 50
+      },
+      "group": "eight-chain",
+      "selectedRoadIds": [
+        "RD-0138",
+        "RD-0140",
+        "RD-0142",
+        "RD-0144",
+        "RD-0146",
+        "RD-0148",
+        "RD-0150",
+        "RD-0152"
+      ],
+      "city": {
+        "properties": 417,
+        "plots": 604,
+        "buildings": 465
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "candidate-limit",
+        "counts": null,
+        "stats": {
+          "work": 2600821,
+          "expansions": 256,
+          "remainingWork": 5399179,
+          "remainingExpansions": 32512
+        },
+        "roadSearch": "search-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 5164785,
+          "expansions": 512,
+          "remainingWork": 58835215,
+          "remainingExpansions": 261632
+        },
+        "road": {
+          "status": "search-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 3381.701742000001,
+      "jobId": 141170339172
+    },
+    {
+      "id": "p7:strict:p6-linear-15",
+      "source": "c3e150a0d3f77cde18df01447ca28435213ac3246cec1411547f92fd29d4436e",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-15",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 0,
+        "y": 100
+      },
+      "group": "five-chain",
+      "selectedRoadIds": [
+        "RD-0152",
+        "RD-0154",
+        "RD-0156",
+        "RD-0158",
+        "RD-0160"
+      ],
+      "city": {
+        "properties": 1003,
+        "plots": 1331,
+        "buildings": 1113
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "work-limit",
+        "counts": null,
+        "stats": {
+          "work": 3999969,
+          "expansions": 211,
+          "remainingWork": 4000031,
+          "remainingExpansions": 32557
+        },
+        "roadSearch": "work-limit",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 7999970,
+          "expansions": 424,
+          "remainingWork": 56000030,
+          "remainingExpansions": 261720
+        },
+        "road": {
+          "status": "work-limit",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 5034.467022999999,
+      "jobId": 141170339172
+    },
+    {
+      "id": "p7:strict:p6-linear-16",
+      "source": "f74225af162e11f1fe87c116089224b14661b9cbe7286cafcd08599d81b43994",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-16",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 50,
+        "y": -100
+      },
+      "group": "five-branch",
+      "selectedRoadIds": [
+        "RD-0123",
+        "RD-0124",
+        "RD-0125",
+        "RD-0126",
+        "RD-0127"
+      ],
+      "city": {
+        "properties": 185,
+        "plots": 254,
+        "buildings": 197
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 259486,
+          "expansions": 0,
+          "remainingWork": 7740514,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 518973,
+          "expansions": 0,
+          "remainingWork": 63481027,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 995.925868,
+      "jobId": 141170339151
+    },
+    {
+      "id": "p7:strict:p6-linear-17",
+      "source": "ccb1c252b96368146a89e23c3f75fd7c88a77fb1ccd4a50cb0eab68095105187",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-17",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 50,
+        "y": -50
+      },
+      "group": "eight-chain",
+      "selectedRoadIds": [
+        "RD-0142",
+        "RD-0144",
+        "RD-0146",
+        "RD-0148",
+        "RD-0150",
+        "RD-0152",
+        "RD-0155",
+        "RD-0176"
+      ],
+      "city": {
+        "properties": 406,
+        "plots": 567,
+        "buildings": 456
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 546131,
+          "expansions": 0,
+          "remainingWork": 7453869,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 1092263,
+          "expansions": 0,
+          "remainingWork": 62907737,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 1871.431924,
+      "jobId": 141170339151
+    },
+    {
+      "id": "p7:strict:p6-linear-18",
+      "source": "cabbd8192e7cd4d1b067e279cab505eda9d7c5ba793516955bdfe5fe90e88104",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-18",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 50,
+        "y": 0
+      },
+      "group": "eight-loop",
+      "selectedRoadIds": [
+        "RD-0159",
+        "RD-0160",
+        "RD-0161",
+        "RD-0163",
+        "RD-0166",
+        "RD-0178",
+        "RD-0180",
+        "RD-0182"
+      ],
+      "city": {
+        "properties": 1023,
+        "plots": 1372,
+        "buildings": 1143
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 1260651,
+          "expansions": 0,
+          "remainingWork": 6739349,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 2521303,
+          "expansions": 0,
+          "remainingWork": 61478697,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 4040.499079,
+      "jobId": 141170339151
+    },
+    {
+      "id": "p7:strict:p6-linear-19",
+      "source": "1ee4a207a3c1a5b991c61a42cbc055572cb79c64c009be430b34d2a8798974e7",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-19",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 50,
+        "y": 50
+      },
+      "group": "quad",
+      "selectedRoadIds": [
+        "RD-0123",
+        "RD-0124",
+        "RD-0126",
+        "RD-0140"
+      ],
+      "city": {
+        "properties": 184,
+        "plots": 272,
+        "buildings": 209
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "land-reconstruction",
+        "reason": "blocked-owner",
+        "counts": null,
+        "stats": {
+          "work": 5934308,
+          "expansions": 3787,
+          "remainingWork": 2065692,
+          "remainingExpansions": 28981
+        },
+        "roadSearch": "geometry-recovered",
+        "audit": {
+          "status": "geometry-verified",
+          "reason": null,
+          "sweptUnresolved": 0,
+          "fingerprint": "fcfbd487a0d4109f4fee07367fbe0f8d276d9769befe37aaba2c5a51d420b649"
+        }
+      },
+      "candidate": {
+        "status": "verified-detached-retirement",
+        "stage": "complete",
+        "reason": null,
+        "counts": {
+          "modified": 63,
+          "added": 0,
+          "retired": 147
+        },
+        "stats": {
+          "work": 33591198,
+          "expansions": 20823,
+          "remainingWork": 30408802,
+          "remainingExpansions": 241321
+        },
+        "road": {
+          "status": "geometry-recovered",
+          "neighbors": 4,
+          "audit": {
+            "status": "geometry-verified",
+            "reason": null,
+            "sweptUnresolved": 0,
+            "fingerprint": "786578e57b241d0c3e867b966584e5f1e6f42cbbfad724b5bef4c1c6f635b918"
+          }
+        },
+        "eligible": {
+          "buildings": 61,
+          "properties": 53
+        },
+        "attempts": [
+          {
+            "tier": "building",
+            "reason": "collective-budget-exhausted",
+            "retired": {
+              "buildings": 1
+            },
+            "stats": {
+              "work": 4504700,
+              "expansions": 4373,
+              "remainingWork": 1495300,
+              "remainingExpansions": 61163
+            },
+            "unresolved": 41,
+            "observedEligible": null
+          },
+          {
+            "tier": "property",
+            "reason": "blocked-owner",
+            "retired": {
+              "properties": 1,
+              "plots": 1,
+              "buildings": 1
+            },
+            "stats": {
+              "work": 5033176,
+              "expansions": 4647,
+              "remainingWork": 4966824,
+              "remainingExpansions": 60889
+            },
+            "unresolved": 40,
+            "observedEligible": null
+          },
+          {
+            "tier": "neighborhood",
+            "reason": "blocked-owner",
+            "retired": {
+              "properties": 8,
+              "plots": 11,
+              "buildings": 8
+            },
+            "stats": {
+              "work": 4838193,
+              "expansions": 4281,
+              "remainingWork": 11161807,
+              "remainingExpansions": 61255
+            },
+            "unresolved": 32,
+            "observedEligible": null
+          },
+          {
+            "tier": "neighborhood-deep",
+            "reason": null,
+            "retired": {
+              "properties": 43,
+              "plots": 62,
+              "buildings": 51
+            },
+            "stats": {
+              "work": 1849825,
+              "expansions": 220,
+              "remainingWork": 14150175,
+              "remainingExpansions": 65316
+            },
+            "unresolved": 0,
+            "observedEligible": 41
+          }
+        ],
+        "ledger": {
+          "retired": [
+            {
+              "collection": "properties",
+              "id": "PROP-00059"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00060"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00068"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00069"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00070"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00071"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00072"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00073"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00074"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00078"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00084"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00086"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00087"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00088"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00089"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00090"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00091"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00092"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00093"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00094"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00095"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00096"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00097"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00098"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00099"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00100"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00101"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00104"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00105"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00106"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00107"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00108"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00118"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00122"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00123"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00124"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00125"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00126"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00127"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00128"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00086"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00087"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00088"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00089"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00102"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00103"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00104"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00105"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00106"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00107"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00108"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00109"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00110"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00111"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00112"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00117"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00125"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00126"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00127"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00129"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00130"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00131"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00132"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00133"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00134"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00135"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00136"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00137"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00138"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00139"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00140"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00141"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00142"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00143"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00144"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00145"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00146"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00147"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00148"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00151"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00152"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00153"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00154"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00155"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00156"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00157"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00173"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00174"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00178"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00179"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00180"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00181"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00182"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00183"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00184"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00185"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00186"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00187"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00188"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00068"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00069"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00077"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00078"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00079"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00080"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00081"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00082"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00083"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00084"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00085"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00089"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00095"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00096"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00097"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00099"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00100"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00101"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00102"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00103"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00104"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00105"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00106"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00107"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00108"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00109"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00110"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00111"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00112"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00113"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00114"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00115"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00116"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00119"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00120"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00121"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00122"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00123"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00135"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00139"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00140"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00141"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00142"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00143"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00144"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00145"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00146"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00147"
+            }
+          ],
+          "demolishedFootprint": 8997.450303505027
+        },
+        "seedLedger": {
+          "retired": [
+            {
+              "collection": "properties",
+              "id": "PROP-00059"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00060"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00068"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00069"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00070"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00071"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00072"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00073"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00074"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00075"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00078"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00084"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00086"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00087"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00088"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00089"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00090"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00091"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00092"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00093"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00094"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00095"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00096"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00097"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00098"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00099"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00100"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00101"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00102"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00103"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00104"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00105"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00106"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00107"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00108"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00118"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00122"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00123"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00124"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00125"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00126"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00127"
+            },
+            {
+              "collection": "properties",
+              "id": "PROP-00128"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00086"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00087"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00088"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00089"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00102"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00103"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00104"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00105"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00106"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00107"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00108"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00109"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00110"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00111"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00112"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00113"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00117"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00125"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00126"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00127"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00129"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00130"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00131"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00132"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00133"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00134"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00135"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00136"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00137"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00138"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00139"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00140"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00141"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00142"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00143"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00144"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00145"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00146"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00147"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00148"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00149"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00150"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00151"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00152"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00153"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00154"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00155"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00156"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00157"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00173"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00174"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00178"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00179"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00180"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00181"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00182"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00183"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00184"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00185"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00186"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00187"
+            },
+            {
+              "collection": "plots",
+              "id": "PLOT-00188"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00068"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00069"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00077"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00078"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00079"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00080"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00081"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00082"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00083"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00084"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00085"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00086"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00089"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00095"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00096"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00097"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00099"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00100"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00101"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00102"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00103"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00104"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00105"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00106"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00107"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00108"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00109"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00110"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00111"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00112"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00113"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00114"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00115"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00116"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00117"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00118"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00119"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00120"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00121"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00122"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00123"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00135"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00139"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00140"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00141"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00142"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00143"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00144"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00145"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00146"
+            },
+            {
+              "collection": "buildings",
+              "id": "BLD-00147"
+            }
+          ],
+          "demolishedFootprint": 9291.036565960798
+        },
+        "restoration": {
+          "stop": "trial-limit",
+          "attempts": [
+            {
+              "restore": [
+                "PROP-00103",
+                "PROP-00102",
+                "PROP-00097",
+                "PROP-00075"
+              ],
+              "accepted": false,
+              "reason": "incomplete-joint-selection",
+              "stats": {
+                "work": 1116840,
+                "expansions": 326,
+                "remainingWork": 14883160,
+                "remainingExpansions": 65210
+              }
+            },
+            {
+              "restore": [
+                "PROP-00103",
+                "PROP-00102",
+                "PROP-00075"
+              ],
+              "accepted": true,
+              "reason": null,
+              "stats": {
+                "work": 1925871,
+                "expansions": 277,
+                "remainingWork": 14074129,
+                "remainingExpansions": 65259
+              }
+            },
+            {
+              "restore": [
+                "PROP-00123",
+                "PROP-00122",
+                "PROP-00095",
+                "PROP-00101"
+              ],
+              "accepted": false,
+              "reason": "incomplete-joint-selection",
+              "stats": {
+                "work": 1186793,
+                "expansions": 484,
+                "remainingWork": 14813207,
+                "remainingExpansions": 65052
+              }
+            },
+            {
+              "restore": [
+                "PROP-00123",
+                "PROP-00122"
+              ],
+              "accepted": false,
+              "reason": "incomplete-joint-selection",
+              "stats": {
+                "work": 1134175,
+                "expansions": 388,
+                "remainingWork": 14865825,
+                "remainingExpansions": 65148
+              }
+            },
+            {
+              "restore": [
+                "PROP-00123"
+              ],
+              "accepted": false,
+              "reason": "incomplete-joint-selection",
+              "stats": {
+                "work": 1101129,
+                "expansions": 329,
+                "remainingWork": 14898871,
+                "remainingExpansions": 65207
+              }
+            },
+            {
+              "restore": [
+                "PROP-00100",
+                "PROP-00099",
+                "PROP-00098",
+                "PROP-00068"
+              ],
+              "accepted": false,
+              "reason": "blocked-owner",
+              "stats": {
+                "work": 1377277,
+                "expansions": 645,
+                "remainingWork": 14622723,
+                "remainingExpansions": 64891
+              }
+            },
+            {
+              "restore": [
+                "PROP-00100",
+                "PROP-00099"
+              ],
+              "accepted": false,
+              "reason": "blocked-owner",
+              "stats": {
+                "work": 1342952,
+                "expansions": 541,
+                "remainingWork": 14657048,
+                "remainingExpansions": 64995
+              }
+            },
+            {
+              "restore": [
+                "PROP-00100"
+              ],
+              "accepted": false,
+              "reason": "blocked-owner",
+              "stats": {
+                "work": 1307578,
+                "expansions": 482,
+                "remainingWork": 14692422,
+                "remainingExpansions": 65054
+              }
+            }
+          ]
+        }
+      },
+      "elapsedMs": 6014.037753999999,
+      "jobId": 141170339151
+    },
+    {
+      "id": "p7:strict:p6-linear-20",
+      "source": "f7c7fb9294a9cd1d33a8e482040d3c11d474f605c3084f25d4c4c79e4cd880b6",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-20",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 50,
+        "y": 100
+      },
+      "group": "eight-chain",
+      "selectedRoadIds": [
+        "RD-0146",
+        "RD-0148",
+        "RD-0150",
+        "RD-0153",
+        "RD-0161",
+        "RD-0163",
+        "RD-0165",
+        "RD-0167"
+      ],
+      "city": {
+        "properties": 430,
+        "plots": 593,
+        "buildings": 476
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 571145,
+          "expansions": 0,
+          "remainingWork": 7428855,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 1142291,
+          "expansions": 0,
+          "remainingWork": 62857709,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 1475.805221999999,
+      "jobId": 141170339151
+    },
+    {
+      "id": "p7:strict:p6-linear-21",
+      "source": "10a346a6dff930429d18f11ef0bdcbb07996480fabdad1d7709f77b3b078f198",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-21",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 100,
+        "y": -100
+      },
+      "group": "five-chain",
+      "selectedRoadIds": [
+        "RD-0155",
+        "RD-0157",
+        "RD-0159",
+        "RD-0161",
+        "RD-0163"
+      ],
+      "city": {
+        "properties": 994,
+        "plots": 1342,
+        "buildings": 1104
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 1221250,
+          "expansions": 0,
+          "remainingWork": 6778750,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 2442501,
+          "expansions": 0,
+          "remainingWork": 61557499,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 2960.1665510000003,
+      "jobId": 141170339186
+    },
+    {
+      "id": "p7:strict:p6-linear-22",
+      "source": "a5c94cece1cb5286c1fa535c1ca0342e629a700cf53449369e1b7dd00fa49ad6",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-22",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 100,
+        "y": -50
+      },
+      "group": "five-branch",
+      "selectedRoadIds": [
+        "RD-0123",
+        "RD-0124",
+        "RD-0125",
+        "RD-0126",
+        "RD-0127"
+      ],
+      "city": {
+        "properties": 172,
+        "plots": 243,
+        "buildings": 194
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 252858,
+          "expansions": 0,
+          "remainingWork": 7747142,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 505717,
+          "expansions": 0,
+          "remainingWork": 63494283,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 505.65131100000053,
+      "jobId": 141170339186
+    },
+    {
+      "id": "p7:strict:p6-linear-23",
+      "source": "4abf43dbf99f3d17b5a15ac772ed45f24043e99365f74dbf5a7985253a633d0c",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-23",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 100,
+        "y": 0
+      },
+      "group": "eight-chain",
+      "selectedRoadIds": [
+        "RD-0142",
+        "RD-0144",
+        "RD-0146",
+        "RD-0149",
+        "RD-0161",
+        "RD-0163",
+        "RD-0165",
+        "RD-0167"
+      ],
+      "city": {
+        "properties": 465,
+        "plots": 641,
+        "buildings": 524
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 608495,
+          "expansions": 0,
+          "remainingWork": 7391505,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 1216991,
+          "expansions": 0,
+          "remainingWork": 62783009,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 1274.9618449999998,
+      "jobId": 141170339186
+    },
+    {
+      "id": "p7:strict:p6-linear-24",
+      "source": "126a0ec58818634c540aede9d5fd7823511395a7966eeae20987211d5fd3916c",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-24",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 100,
+        "y": 50
+      },
+      "group": "eight-loop",
+      "selectedRoadIds": [
+        "RD-0161",
+        "RD-0162",
+        "RD-0163",
+        "RD-0165",
+        "RD-0168",
+        "RD-0198",
+        "RD-0200",
+        "RD-0202"
+      ],
+      "city": {
+        "properties": 1000,
+        "plots": 1333,
+        "buildings": 1103
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "work-limit",
+        "counts": null,
+        "stats": {
+          "work": 3999983,
+          "expansions": 143,
+          "remainingWork": 4000017,
+          "remainingExpansions": 32625
+        },
+        "roadSearch": "work-limit",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "retirement-trial",
+        "reason": "incomplete-joint-selection",
+        "counts": null,
+        "stats": {
+          "work": 30841979,
+          "expansions": 15237,
+          "remainingWork": 33158021,
+          "remainingExpansions": 246907
+        },
+        "road": {
+          "status": "baseline-valid",
+          "neighbors": 0,
+          "audit": {
+            "status": "geometry-verified",
+            "reason": null,
+            "sweptUnresolved": 0,
+            "fingerprint": "85941f721bc7cbc91b915ca8254ff54a464be1445ec092e838e73be096e3f3e0"
+          }
+        },
+        "eligible": {
+          "buildings": 85,
+          "properties": 72
+        },
+        "attempts": [
+          {
+            "tier": "building",
+            "reason": "collective-budget-exhausted",
+            "retired": {
+              "buildings": 1
+            },
+            "stats": {
+              "work": 4514115,
+              "expansions": 2702,
+              "remainingWork": 1485885,
+              "remainingExpansions": 62834
+            },
+            "unresolved": 65,
+            "observedEligible": null
+          },
+          {
+            "tier": "property",
+            "reason": "blocked-owner",
+            "retired": {
+              "properties": 1,
+              "plots": 1,
+              "buildings": 1
+            },
+            "stats": {
+              "work": 7848008,
+              "expansions": 5900,
+              "remainingWork": 2151992,
+              "remainingExpansions": 59636
+            },
+            "unresolved": 64,
+            "observedEligible": null
+          },
+          {
+            "tier": "neighborhood",
+            "reason": "blocked-owner",
+            "retired": {
+              "properties": 8,
+              "plots": 10,
+              "buildings": 9
+            },
+            "stats": {
+              "work": 7674122,
+              "expansions": 5502,
+              "remainingWork": 8325878,
+              "remainingExpansions": 60034
+            },
+            "unresolved": 57,
+            "observedEligible": null
+          },
+          {
+            "tier": "neighborhood-deep",
+            "reason": "incomplete-joint-selection",
+            "retired": {
+              "properties": 54,
+              "plots": 72,
+              "buildings": 65
+            },
+            "stats": {
+              "work": 3281689,
+              "expansions": 990,
+              "remainingWork": 12718311,
+              "remainingExpansions": 64546
+            },
+            "unresolved": 11,
+            "observedEligible": 65
+          }
+        ],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 6960.989911000001,
+      "jobId": 141170339186
+    },
+    {
+      "id": "p7:strict:p6-linear-25",
+      "source": "d3ba5ab89bf69c9d37139be965df64020e9a9c6bafc94925bf654b9cc9c84659",
+      "recipe": {
+        "seed": "ares-p6-holdout-17fdad62-linear-25",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "offset": {
+        "x": 100,
+        "y": 100
+      },
+      "group": "quad",
+      "selectedRoadIds": [
+        "RD-0120",
+        "RD-0121",
+        "RD-0123",
+        "RD-0137"
+      ],
+      "city": {
+        "properties": 207,
+        "plots": 278,
+        "buildings": 218
+      },
+      "baseline": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "preflight",
+        "counts": null,
+        "stats": {
+          "work": 278876,
+          "expansions": 0,
+          "remainingWork": 7721124,
+          "remainingExpansions": 32768
+        },
+        "roadSearch": "preflight-refused",
+        "audit": null
+      },
+      "candidate": {
+        "status": "refused",
+        "stage": "road-search",
+        "reason": "no-retirement-road-witness",
+        "counts": null,
+        "stats": {
+          "work": 557753,
+          "expansions": 0,
+          "remainingWork": 63442247,
+          "remainingExpansions": 262144
+        },
+        "road": {
+          "status": "preflight-refused",
+          "neighbors": 0,
+          "audit": null
+        },
+        "eligible": null,
+        "attempts": [],
+        "ledger": null,
+        "seedLedger": null,
+        "restoration": null
+      },
+      "elapsedMs": 585.2178739999999,
+      "jobId": 141170339186
+    }
+  ]
+}

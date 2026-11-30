@@ -1,0 +1,125 @@
+{
+  "head": "1a4ad51a92a1fbe761ca379f2c2f6c4d0f2d0736",
+  "run": 46371950677,
+  "attempt": 1,
+  "wallSeconds": 542,
+  "jobCount": 17,
+  "fast": {
+    "run": 46371951002,
+    "wallSeconds": 126,
+    "jobs": 6,
+    "tests": 153,
+    "files": 23,
+    "newTests": 2
+  },
+  "artifact": {
+    "id": 15355685528,
+    "digest": "sha256:34c734d21dd1f64aeb4721660123c2eb5276fe52fa7aa98249ecc988b6cb7abe",
+    "size": 1162025
+  },
+  "previousArtifact": {
+    "id": 15353988789,
+    "digest": "sha256:62f69c331ba64e44d18b60cd8fd1e0843499c12c5a3930016c664073f943855f"
+  },
+  "inspection": {
+    "bothDigestsMatched": true,
+    "reports": 32,
+    "nativePasses": 500,
+    "nativeNamesAndAllFourRecordInventoriesMatched": true,
+    "locksRetained": 255,
+    "detailRecords": 500,
+    "truncated": 0,
+    "all500SourceOutcomesCountsDeltaHashesCertificatesUnchanged": true
+  },
+  "budgets": [
+    {
+      "tier": 8000000,
+      "wins": 26,
+      "work": 2273359590,
+      "previousWork": 2374573152,
+      "netSavings": 101213562,
+      "reductionPercent": 4.262389723169918,
+      "districtChecks": 110,
+      "disconnectedDistrictProofs": 21,
+      "preflightWork": 202300,
+      "medianCaseMs": 7794,
+      "previousMedianCaseMs": 9682
+    },
+    {
+      "tier": 16000000,
+      "wins": 34,
+      "work": 2457919826,
+      "previousWork": 2652100457,
+      "netSavings": 194180631,
+      "reductionPercent": 7.321767563045219,
+      "districtChecks": 106,
+      "disconnectedDistrictProofs": 21,
+      "preflightWork": 198138,
+      "medianCaseMs": 7852.5,
+      "previousMedianCaseMs": 10199.5
+    },
+    {
+      "tier": 32000000,
+      "wins": 52,
+      "work": 2633064568,
+      "previousWork": 3011387625,
+      "netSavings": 378323057,
+      "reductionPercent": 12.563080682779919,
+      "districtChecks": 99,
+      "disconnectedDistrictProofs": 21,
+      "preflightWork": 185390,
+      "medianCaseMs": 7997,
+      "previousMedianCaseMs": 10315.5
+    },
+    {
+      "tier": 64000000,
+      "wins": 71,
+      "work": 2070713767,
+      "previousWork": 2448981672,
+      "netSavings": 378267905,
+      "reductionPercent": 15.445926334396837,
+      "districtChecks": 86,
+      "disconnectedDistrictProofs": 21,
+      "preflightWork": 146563,
+      "medianCaseMs": 7827,
+      "previousMedianCaseMs": 9839
+    },
+    {
+      "tier": 128000000,
+      "wins": 72,
+      "work": 2043156499,
+      "previousWork": 2421421358,
+      "netSavings": 378264859,
+      "reductionPercent": 15.621604135532698,
+      "districtChecks": 86,
+      "disconnectedDistrictProofs": 21,
+      "preflightWork": 146563,
+      "medianCaseMs": 7823,
+      "previousMedianCaseMs": 10273
+    }
+  ],
+  "uniqueCities": 72,
+  "successfulCombinations": 255,
+  "baseline128M": 3918581893,
+  "target128M": 1959290946,
+  "remainingWorkReductionNeeded": 83865553,
+  "cumulativeReductionPercent": 47.85979839671556,
+  "phaseCosts128M": {
+    "perimeter-retention": 338869340,
+    "anchor-relaxation": 114865299,
+    "combined-road-recovery": 43933232,
+    "historical-envelope": 65846745,
+    "boundary-trials": 579437947
+  },
+  "trialWork128M": {
+    "physical-success": 529858950,
+    "physical-disconnected-district-successor": 14088309,
+    "physical-whole-inventory-access": 11309373,
+    "physical-face-extraction-refused": 350118,
+    "virtual-retain-all-schema11": 14995029,
+    "virtual-selective-schema11": 5501044,
+    "virtual-retain-all-face-extraction-refused": 1863467,
+    "virtual-selective-face-extraction-refused": 1471657
+  },
+  "decision": "Retain district preflight. Next remove diagnostic-only virtual portfolio in explicitly scored structural pilot; standalone diagnostic path unchanged."
+}

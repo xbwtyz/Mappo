@@ -2,6 +2,7 @@ import { APP_VERSION } from '../src/core/version.js';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
+import {bundleIsolatedWorker} from './bundle-isolated-worker.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const entry = join(root, 'src/app.js');
@@ -30,9 +31,11 @@ const workerScript = "(function(){\n'use strict';" +
   await bundle(join(root, 'src/worker/junction-preview-worker.js')) + "\n})();";
 const sreWorkerScript = "(function(){\n'use strict';" +
   await bundle(join(root, 'src/worker/spatial-recovery-worker.js')) + "\n})();";
+const aresWorkerScript = await bundleIsolatedWorker(root,join(root,'src/worker/ares-recovery-worker.js'));
 const script = "(function(){\n'use strict';\nconst ROAD_JUNCTION_WORKER_SOURCE_P1 = " +
   JSON.stringify(workerScript) + ";\nconst SRE_ROAD_WORKER_SOURCE_V1 = " +
-  JSON.stringify(sreWorkerScript) + ";" + await bundle(entry) + "\n})();";
+  JSON.stringify(sreWorkerScript) + ";\nconst ARES_RECOVERY_WORKER_SOURCE_V1 = " +
+  JSON.stringify(aresWorkerScript) + ";" + await bundle(entry) + "\n})();";
 const css = await readFile(join(root, 'styles/app.css'), 'utf8');
 const template = (await readFile(join(root, 'index.template.html'), 'utf8')).replaceAll('{{APP_VERSION}}', APP_VERSION);
 if (!template.includes('<!-- INLINE_CSS -->') || !template.includes('<!-- INLINE_JS -->')) throw new Error('HTML template markers missing');

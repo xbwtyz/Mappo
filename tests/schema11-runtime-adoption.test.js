@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProject } from '../src/core/city-model.js';
-import { APP_VERSION, PROJECT_SCHEMA_VERSION } from '../src/core/version.js';
+import { APP_VERSION, GENERATOR_VERSION, ARES_SOURCE_VERSION, PROJECT_SCHEMA_VERSION } from '../src/core/version.js';
 import { copyJson, createProjectDocument, encodeProjectDocument, decodeProjectDocument } from '../src/data/project-format.js';
 import { validateStoredProject, iterateStoredProjectValidation } from '../src/data/project-validation.js';
 import { createIdentityAllocationState, formatAllocatedIdentity } from '../src/core/identity-allocation.js';
@@ -11,10 +11,15 @@ const namespace='0123456789abcdef0123456789abcdef';
 const base=createProject(options);
 const clone=x=>JSON.parse(JSON.stringify(x));
 test('runtime generates deterministic Schema 11 projects with empty persistent state',()=>{
-  assert.equal(APP_VERSION,'0.2.25-dev');
+  assert.equal(APP_VERSION,'0.3.0');
+  assert.equal(GENERATOR_VERSION,'0.2.25-dev');
+  assert.equal(ARES_SOURCE_VERSION,'0.2.25-dev');
   assert.equal(PROJECT_SCHEMA_VERSION,11);
   assert.equal(base.schemaVersion,11);
-  assert.equal(base.generatorVersion,APP_VERSION);
+  assert.equal(base.generatorVersion,GENERATOR_VERSION);
+  const document=createProjectDocument(base);
+  assert.equal(document.appVersion,APP_VERSION);
+  assert.equal(decodeProjectDocument(encodeProjectDocument(document)).project.generatorVersion,GENERATOR_VERSION);
   assert.deepEqual(base.identityAllocation,createIdentityAllocationState());
   assert.deepEqual(clone(base),clone(createProject(options)));
   validateStoredProject(base);

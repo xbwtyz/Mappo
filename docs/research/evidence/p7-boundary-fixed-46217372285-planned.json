@@ -1,0 +1,3300 @@
+{
+  "version": 1,
+  "source": "cec8ddc461286ef5f843c4578729edf4c20a7cac",
+  "runId": 46217372285,
+  "completenessJob": 141204745169,
+  "rows": [
+    {
+      "id": "p7:strict:p6-planned-01",
+      "source": "111b1873c871355ab50c73636efc20ec7ef8315767aadb386c460eb5ca1fc17d",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0107",
+          "N-0108",
+          "N-0115",
+          "N-0116"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0107",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0108",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0116",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0117",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0118",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0119",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0132",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0134",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0135",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0136",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0137",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 11,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 11,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 11,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 11,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 11,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 11,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 3,
+            "outsideRoads": 9,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 3,
+            "outsideRoads": 9,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 3,
+            "outsideRoads": 9,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.0080108642578125,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.0080108642578125,
+          "offset": {
+            "x": -0.80108642578125,
+            "y": -0.80108642578125
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 80341,
+            "expansions": 1,
+            "remainingWork": 3919659,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "ee099f26df071d7aa2f40ec742cad4957fb5000e92440ff19a0c578151afb8e1"
+        }
+      ],
+      "stats": {
+        "work": 484605,
+        "expansions": 29,
+        "remainingWork": 63515395,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-02",
+      "source": "29650c435df17921c0d443a23e1e2404ddb6b6e72d65771f1fcdc09f851eb8a1",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0115",
+          "N-0116",
+          "N-0117",
+          "N-0118",
+          "N-0129"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0115",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0116",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0118",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0119",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0120",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0122",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0132",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0133",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0134",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0135",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0136",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0157",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0158",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0159",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 5,
+            "outsideRoads": 14,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 5,
+            "outsideRoads": 14,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": false,
+            "outsideNodes": 3,
+            "outsideRoads": 9,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 5,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 5,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 5,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 5,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 5,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.0079803466796875,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.0079803466796875,
+          "offset": {
+            "x": -0.79803466796875,
+            "y": -0.399017333984375
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 121267,
+            "expansions": 1,
+            "remainingWork": 3878733,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "7540169e88cea81398a5954bb71e27f399d80af90a1f280f85d872c4db313372"
+        }
+      ],
+      "stats": {
+        "work": 739264,
+        "expansions": 29,
+        "remainingWork": 63260736,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-03",
+      "source": "ad48587fde886782b139af4c21601effc8c81693f8f98d51c4c49d348cff00d3",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0127"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0127",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0142",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0143",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0144",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.3717193603515625,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.3717193603515625,
+          "offset": {
+            "x": -37.17193603515625,
+            "y": 0
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 161360,
+            "expansions": 1,
+            "remainingWork": 3838640,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "3b9c5bcea33e1852b0293478c92f33b5fa02cc8c9d088f7ce381293037828eb7"
+        }
+      ],
+      "stats": {
+        "work": 904729,
+        "expansions": 29,
+        "remainingWork": 63095271,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-04",
+      "source": "a11a7b60439f4fcfe739a53e172ade01cc081e76199ba313a86205a1c3893f1e",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0105",
+          "N-0113"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0105",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0113",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0114",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0115",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0130",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0131",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0132",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.669769287109375,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.669769287109375,
+          "offset": {
+            "x": -66.9769287109375,
+            "y": 33.48846435546875
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 83173,
+            "expansions": 1,
+            "remainingWork": 3916827,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "413db1af746e91e8705d93730a77ed675c73cf25466841b4b1c0a143ee497032"
+        }
+      ],
+      "stats": {
+        "work": 558023,
+        "expansions": 29,
+        "remainingWork": 63441977,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-05",
+      "source": "9a7354644137f6ffd97b2ad4e456d492b97b9a2b453ac847235a3e7c6d5c8a13",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0124",
+          "N-0136"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0125",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0140",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0141",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0142",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0165",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0166",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0167",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.6728973388671875,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.6728973388671875,
+          "offset": {
+            "x": -67.28973388671875,
+            "y": 67.28973388671875
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 127647,
+            "expansions": 1,
+            "remainingWork": 3872353,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "f1efb06e2d746874b95085c916a511181ed4476b099cb1fc11f9c30290920400"
+        }
+      ],
+      "stats": {
+        "work": 797326,
+        "expansions": 29,
+        "remainingWork": 63202674,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-06",
+      "source": "74f344e84f62f978db856fc2db3fdb6f1d9f144cc8db73bdc2388c2252d21542",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0131",
+          "N-0132",
+          "N-0133",
+          "N-0134",
+          "N-0145",
+          "N-0146",
+          "N-0147",
+          "N-0148"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0131",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0132",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0133",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0134",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0144",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0146",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0147",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0148",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0149",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0150",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0151",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0152",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0153",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0175",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0177",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0178",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0179",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0180",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0181",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0182",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0183",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0184",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 8,
+            "outsideRoads": 22,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 6,
+            "outsideRoads": 18,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 5,
+            "outsideRoads": 16,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.0307159423828125,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.0307159423828125,
+          "offset": {
+            "x": -1.535797119140625,
+            "y": -3.07159423828125
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 179389,
+            "expansions": 1,
+            "remainingWork": 3820611,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "c8ec7724ea6d7255f0d12f27a0e8eac099f196f1d54c7eb465091450477ec7b7"
+        }
+      ],
+      "stats": {
+        "work": 971568,
+        "expansions": 29,
+        "remainingWork": 63028432,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-07",
+      "source": "f4c560d89b143bb0cc7b87b0ba25724c0797dae196bac89d94a890a113ee4fad",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0109",
+          "N-0118"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0110",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0119",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0120",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0121",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0138",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0139",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0140",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.486419677734375,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.486419677734375,
+          "offset": {
+            "x": -24.32098388671875,
+            "y": -24.32098388671875
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 77806,
+            "expansions": 1,
+            "remainingWork": 3922194,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "abd650207e5fedf6b01256cda799a0fc2614aa26a886b46ef1c4e3f03eaef221"
+        }
+      ],
+      "stats": {
+        "work": 496807,
+        "expansions": 29,
+        "remainingWork": 63503193,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-11",
+      "source": "56ac95213bf7929e3bd2a80f2b3d79489fca6a4e1e825b456c6d984bd1fd5be8",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0115",
+          "N-0116",
+          "N-0117",
+          "N-0118",
+          "N-0119",
+          "N-0120",
+          "N-0121",
+          "N-0122",
+          "N-0123"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0115",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0116",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0117",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0118",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0119",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0120",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0121",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0122",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0123",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0127",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0128",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0129",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0130",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0131",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0132",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0133",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0134",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0135",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0136",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0137",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0138",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0139",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0140",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0141",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0142",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0143",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0144",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0145",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 9,
+            "outsideRoads": 28,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 9,
+            "outsideRoads": 28,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 9,
+            "outsideRoads": 28,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 9,
+            "outsideRoads": 28,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 9,
+            "outsideRoads": 28,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 9,
+            "outsideRoads": 28,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 22,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 6,
+            "outsideRoads": 19,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 3,
+            "outsideRoads": 10,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.1827392578125,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.1827392578125,
+          "offset": {
+            "x": 0,
+            "y": -18.27392578125
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 129131,
+            "expansions": 1,
+            "remainingWork": 3870869,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "b2b9119100d8485aafd77c9ac4631e81ac3c62181835bb8e17e9796f0bd71b09"
+        }
+      ],
+      "stats": {
+        "work": 793228,
+        "expansions": 29,
+        "remainingWork": 63206772,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-12",
+      "source": "73f783c4ff767493a18b1a94f509e77b2bed4f174c1f471979647329d07ad773",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0131",
+          "N-0132",
+          "N-0133",
+          "N-0134"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0131",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0132",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0133",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0134",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0147",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0148",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0149",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0150",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0151",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0152",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0153",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0154",
+            "selected": true,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 12,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 3,
+            "outsideRoads": 9,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 3,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 3,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 3,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 3,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 3,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 3,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 3,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.0761566162109375,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.0761566162109375,
+          "offset": {
+            "x": 0,
+            "y": -3.807830810546875
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 176008,
+            "expansions": 1,
+            "remainingWork": 3823992,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "49b6ed6dd5321ea0f5cd32b41a2687a05533135bc10614e57907c53507dd0067"
+        }
+      ],
+      "stats": {
+        "work": 970210,
+        "expansions": 29,
+        "remainingWork": 63029790,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-16",
+      "source": "9c9ff62dc0065a12509a6e5ffe1e5fbf0921141c92a7d52430f80f6a207cde9f",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0107",
+          "N-0108",
+          "N-0109",
+          "N-0110"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0107",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0108",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0109",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0110",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0118",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0120",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0121",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0122",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0123",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0124",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0125",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0126",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0127",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 3,
+            "outsideRoads": 10,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 7,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.43499755859375,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.43499755859375,
+          "offset": {
+            "x": 21.7498779296875,
+            "y": -43.499755859375
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 78463,
+            "expansions": 1,
+            "remainingWork": 3921537,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "86931fa7496600cb8c64f099d88d63c56b15d6468de1b8a4ecb9682d7319640f"
+        }
+      ],
+      "stats": {
+        "work": 525690,
+        "expansions": 29,
+        "remainingWork": 63474310,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-17",
+      "source": "d3c840489a2f90bd8c00be73b33fbac16375cf3e5af4213f7f4393bf6fd17609",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0117",
+          "N-0118",
+          "N-0119",
+          "N-0120",
+          "N-0121",
+          "N-0122",
+          "N-0123"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0117",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0118",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0119",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0120",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0121",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0122",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0123",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0127",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0128",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0129",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0130",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0131",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0132",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0133",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0134",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0135",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0136",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0137",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0138",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0140",
+            "selected": true,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": false,
+            "outsideNodes": 7,
+            "outsideRoads": 20,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": false,
+            "outsideNodes": 5,
+            "outsideRoads": 15,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.0142364501953125,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.0142364501953125,
+          "offset": {
+            "x": 0.711822509765625,
+            "y": -0.711822509765625
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 122291,
+            "expansions": 1,
+            "remainingWork": 3877709,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "08036302e37169a68056d99fe9f7156593d6e33df6a8c6c97d0868c9a8e2d6e2"
+        }
+      ],
+      "stats": {
+        "work": 733519,
+        "expansions": 29,
+        "remainingWork": 63266481,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-21",
+      "source": "c356b356280ace349894672c8aa4a1177619a175dd762f0fff05a099ac37d83f",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0133",
+          "N-0142",
+          "N-0143",
+          "N-0144",
+          "N-0145",
+          "N-0146"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0133",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0142",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0143",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0144",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0146",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0148",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0166",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0168",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0169",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0170",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0171",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0172",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0173",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0174",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0175",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0176",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0177",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 6,
+            "outsideRoads": 17,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 6,
+            "outsideRoads": 17,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 6,
+            "outsideRoads": 17,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 3,
+            "outsideRoads": 9,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 2,
+            "outsideRoads": 6,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 2,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.002288818359375,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.002288818359375,
+          "offset": {
+            "x": 0.2288818359375,
+            "y": -0.2288818359375
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 174529,
+            "expansions": 1,
+            "remainingWork": 3825471,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "36e175c4b81274b9107e713680bac248a949a49787f49a63ec60e49777d542a5"
+        }
+      ],
+      "stats": {
+        "work": 942795,
+        "expansions": 29,
+        "remainingWork": 63057205,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-22",
+      "source": "d840deb072d80470e3dcc6eb3078a6e75a4477b26ca3ac3f48f34e91e12c141f",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0107",
+          "N-0108",
+          "N-0109",
+          "N-0110"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0107",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0108",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0109",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0110",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0115",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0117",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0118",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0119",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0120",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0121",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0122",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0123",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0124",
+            "selected": false,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": false,
+            "outsideNodes": 4,
+            "outsideRoads": 13,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.18536376953125,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.18536376953125,
+          "offset": {
+            "x": 18.536376953125,
+            "y": -9.2681884765625
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 89885,
+            "expansions": 1,
+            "remainingWork": 3910115,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "76a09e49d18fc10d44635cc0b0396f00232c0efb2f89c9ebeb479d62d1ba19b0"
+        }
+      ],
+      "stats": {
+        "work": 566536,
+        "expansions": 29,
+        "remainingWork": 63433464,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-planned-23",
+      "source": "44f3cda0f0add762fa426da389857deb8bdcc7dd0bda3c8306266ff439a43ecb",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "control": false,
+      "exact": {
+        "fraction": 1,
+        "outsideNodes": [
+          "N-0118"
+        ],
+        "outsideRoads": [
+          {
+            "id": "RD-0118",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0121",
+            "selected": true,
+            "protected": false
+          },
+          {
+            "id": "RD-0123",
+            "selected": false,
+            "protected": false
+          },
+          {
+            "id": "RD-0124",
+            "selected": true,
+            "protected": false
+          }
+        ],
+        "protectedMoved": [],
+        "protectedChanges": [],
+        "allowed": false
+      },
+      "geometry": {
+        "sampled": [
+          {
+            "fraction": 1,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.9375,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.8125,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.75,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.6875,
+            "allowed": false,
+            "outsideNodes": 1,
+            "outsideRoads": 4,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.5,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.4375,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.375,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.3125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.25,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.1875,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.125,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          },
+          {
+            "fraction": 0.0625,
+            "allowed": true,
+            "outsideNodes": 0,
+            "outsideRoads": 0,
+            "protectedChanges": 0
+          }
+        ],
+        "maxTestedFraction": 0.656036376953125,
+        "exactSelectedEscape": true,
+        "exactConnectorEscape": true,
+        "exactProtectedChange": false
+      },
+      "trials": [
+        {
+          "fraction": 0.656036376953125,
+          "offset": {
+            "x": 65.6036376953125,
+            "y": 0
+          },
+          "exactIntent": false,
+          "conflicts": 0,
+          "issues": [],
+          "verifiedGraph": true,
+          "reason": null,
+          "perimeter": [],
+          "stats": {
+            "work": 123036,
+            "expansions": 1,
+            "remainingWork": 3876964,
+            "remainingExpansions": 16383
+          },
+          "fingerprint": "29be3c95dbc91fef026a08a66c51a61d7a0031ee3de0d33a12d0367e12336a8c"
+        }
+      ],
+      "stats": {
+        "work": 783927,
+        "expansions": 29,
+        "remainingWork": 63216073,
+        "remainingExpansions": 262115
+      }
+    }
+  ]
+}

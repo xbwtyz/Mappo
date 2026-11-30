@@ -5,7 +5,7 @@ import { validateActiveIdentityInventory } from './identity-verification.js';
 // Visual-only workspace changes are not transactions.
 import { copyJson, createProjectDocument, encodeProjectDocument, decodeProjectDocument } from '../data/project-format.js';
 import { validateStoredProject } from '../data/project-validation.js';
-import { reconcileRoadWorkspace } from '../editor/road-workspace.js';
+import { reconcileRoadWorkspace,reconcileRoadBoundaryWorkspace } from '../editor/road-workspace.js';
 import { historyWorkspaceForReplay } from './accepted-history-workspace-a5.js';
 
 const d01Same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -172,6 +172,8 @@ export class AcceptedEditHistoryD01 {
       // Full road transactions may change face, selection and district IDs.
       if (item.family === 'road' && !item.editorHistory)
         nextWorkspace=reconcileRoadWorkspace(nextWorkspace,project.city,candidate.city);
+      if(item.family==='road'&&item.operation==='ares-road-recovery')
+        nextWorkspace=reconcileRoadBoundaryWorkspace(nextWorkspace,project.city,candidate.city);
       nextWorkspace = historyWorkspaceForReplay(nextWorkspace, candidate.city, item.editorHistory, direction);
       const ref=nextWorkspace?.ui?.selection;
       if(ref?.kind==='property'&&!candidate.city.properties.some(p=>p.id===ref.id))

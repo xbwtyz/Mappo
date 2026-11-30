@@ -1,0 +1,4874 @@
+{
+  "version": 1,
+  "source": "1a6ce2e69b3a12f32f071246bb3ed639d31739a8",
+  "runId": 46208814173,
+  "completenessJob": 141178082571,
+  "reportedTests": 168,
+  "files": 25,
+  "wallSeconds": 126,
+  "rows": [
+    {
+      "id": "p7:strict:p6-radial-01",
+      "source": "f69321afa416aac1a2f64ec3486dd382b97e5cd43115eccb6d122d02f0c95567",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 24,
+      "baseline": {
+        "conflicts": 43,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0105",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113880,
+            "expansions": 1,
+            "remainingWork": 3886120,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0140",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113942,
+            "expansions": 1,
+            "remainingWork": 3886058,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0144",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113648,
+            "expansions": 1,
+            "remainingWork": 3886352,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0148",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113881,
+            "expansions": 1,
+            "remainingWork": 3886119,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0149",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113659,
+            "expansions": 1,
+            "remainingWork": 3886341,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0150",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113924,
+            "expansions": 1,
+            "remainingWork": 3886076,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0152",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 112883,
+            "expansions": 1,
+            "remainingWork": 3887117,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0154",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 114216,
+            "expansions": 1,
+            "remainingWork": 3885784,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0177",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 114215,
+            "expansions": 1,
+            "remainingWork": 3885785,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0178",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 114203,
+            "expansions": 1,
+            "remainingWork": 3885797,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0179",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 114205,
+            "expansions": 1,
+            "remainingWork": 3885795,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0187",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113384,
+            "expansions": 1,
+            "remainingWork": 3886616,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0188",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113669,
+            "expansions": 1,
+            "remainingWork": 3886331,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0189",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113982,
+            "expansions": 1,
+            "remainingWork": 3886018,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0190",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113405,
+            "expansions": 1,
+            "remainingWork": 3886595,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0191",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113660,
+            "expansions": 1,
+            "remainingWork": 3886340,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0218",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 114203,
+            "expansions": 1,
+            "remainingWork": 3885797,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0223",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113918,
+            "expansions": 1,
+            "remainingWork": 3886082,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0224",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113942,
+            "expansions": 1,
+            "remainingWork": 3886058,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0226",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113935,
+            "expansions": 1,
+            "remainingWork": 3886065,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0227",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 114196,
+            "expansions": 1,
+            "remainingWork": 3885804,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0256",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113973,
+            "expansions": 1,
+            "remainingWork": 3886027,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0259",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113941,
+            "expansions": 1,
+            "remainingWork": 3886059,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0276",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 113963,
+            "expansions": 1,
+            "remainingWork": 3886037,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 265230,
+          "expansions": 0,
+          "remainingWork": 7734770,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 3061485,
+        "expansions": 24,
+        "remainingWork": 60938515,
+        "remainingExpansions": 262120
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-02",
+      "source": "f01f5252336f43d3eff4119ef24d728f8c99efd1fd054bfd28761a41f4a94899",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 22,
+      "baseline": {
+        "conflicts": 42,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0117",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182485,
+            "expansions": 1,
+            "remainingWork": 3817515,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0201",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181468,
+            "expansions": 1,
+            "remainingWork": 3818532,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0206",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 36,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181216,
+            "expansions": 1,
+            "remainingWork": 3818784,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0248",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182576,
+            "expansions": 1,
+            "remainingWork": 3817424,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0249",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182582,
+            "expansions": 1,
+            "remainingWork": 3817418,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0250",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182570,
+            "expansions": 1,
+            "remainingWork": 3817430,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0253",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 37,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181468,
+            "expansions": 1,
+            "remainingWork": 3818532,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0254",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182011,
+            "expansions": 1,
+            "remainingWork": 3817989,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0299",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182325,
+            "expansions": 1,
+            "remainingWork": 3817675,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0300",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182594,
+            "expansions": 1,
+            "remainingWork": 3817406,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0301",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182012,
+            "expansions": 1,
+            "remainingWork": 3817988,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0302",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182278,
+            "expansions": 1,
+            "remainingWork": 3817722,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0304",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182328,
+            "expansions": 1,
+            "remainingWork": 3817672,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0305",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182573,
+            "expansions": 1,
+            "remainingWork": 3817427,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0348",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182339,
+            "expansions": 1,
+            "remainingWork": 3817661,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0349",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182028,
+            "expansions": 1,
+            "remainingWork": 3817972,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0350",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182295,
+            "expansions": 1,
+            "remainingWork": 3817705,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0352",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182281,
+            "expansions": 1,
+            "remainingWork": 3817719,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0353",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182299,
+            "expansions": 1,
+            "remainingWork": 3817701,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0396",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182604,
+            "expansions": 1,
+            "remainingWork": 3817396,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0397",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182045,
+            "expansions": 1,
+            "remainingWork": 3817955,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0436",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182572,
+            "expansions": 1,
+            "remainingWork": 3817428,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 555972,
+          "expansions": 0,
+          "remainingWork": 7444028,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 4662632,
+        "expansions": 22,
+        "remainingWork": 59337368,
+        "remainingExpansions": 262122
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-03",
+      "source": "33d6b2528b541e2b3863a30b08959113712d888320a127c7839c186cf660c5c1",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 9,
+      "baseline": {
+        "conflicts": 19,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0292",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 15,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 296564,
+            "expansions": 1,
+            "remainingWork": 3703436,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0293",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297481,
+            "expansions": 1,
+            "remainingWork": 3702519,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0294",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297212,
+            "expansions": 1,
+            "remainingWork": 3702788,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0357",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 16,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 296824,
+            "expansions": 1,
+            "remainingWork": 3703176,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0358",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297135,
+            "expansions": 1,
+            "remainingWork": 3702865,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0359",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297241,
+            "expansions": 1,
+            "remainingWork": 3702759,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0423",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297380,
+            "expansions": 1,
+            "remainingWork": 3702620,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0424",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297411,
+            "expansions": 1,
+            "remainingWork": 3702589,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0489",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297406,
+            "expansions": 1,
+            "remainingWork": 3702594,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 1023254,
+          "expansions": 0,
+          "remainingWork": 6976746,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 3850520,
+        "expansions": 9,
+        "remainingWork": 60149480,
+        "remainingExpansions": 262135
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-04",
+      "source": "dbaebbcbe52a06e4940431aca8084cfeab916dafc539cf740a8b30fe42c701a7",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 10,
+      "baseline": {
+        "conflicts": 22,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0104",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107683,
+            "expansions": 1,
+            "remainingWork": 3892317,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0108",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107941,
+            "expansions": 1,
+            "remainingWork": 3892059,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0152",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 15,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106422,
+            "expansions": 1,
+            "remainingWork": 3893578,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0154",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 108005,
+            "expansions": 1,
+            "remainingWork": 3891995,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0158",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107989,
+            "expansions": 1,
+            "remainingWork": 3892011,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0163",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 108000,
+            "expansions": 1,
+            "remainingWork": 3892000,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0164",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 108012,
+            "expansions": 1,
+            "remainingWork": 3891988,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0185",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107684,
+            "expansions": 1,
+            "remainingWork": 3892316,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0188",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107728,
+            "expansions": 1,
+            "remainingWork": 3892272,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0222",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107716,
+            "expansions": 1,
+            "remainingWork": 3892284,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 239412,
+          "expansions": 0,
+          "remainingWork": 7760588,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 1374102,
+        "expansions": 10,
+        "remainingWork": 62625898,
+        "remainingExpansions": 262134
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-05",
+      "source": "23815f20690f495b8c9e117a9013ffb2afa322a01089781cc37e6d23527bd79c",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 29,
+      "baseline": {
+        "conflicts": 43,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0119",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182012,
+            "expansions": 1,
+            "remainingWork": 3817988,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0120",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181785,
+            "expansions": 1,
+            "remainingWork": 3818215,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0121",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 39,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181546,
+            "expansions": 1,
+            "remainingWork": 3818454,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0122",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182303,
+            "expansions": 1,
+            "remainingWork": 3817697,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0123",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182325,
+            "expansions": 1,
+            "remainingWork": 3817675,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0126",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182021,
+            "expansions": 1,
+            "remainingWork": 3817979,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0127",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182281,
+            "expansions": 1,
+            "remainingWork": 3817719,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0133",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181800,
+            "expansions": 1,
+            "remainingWork": 3818200,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0208",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181259,
+            "expansions": 1,
+            "remainingWork": 3818741,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0219",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182353,
+            "expansions": 1,
+            "remainingWork": 3817647,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0220",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182341,
+            "expansions": 1,
+            "remainingWork": 3817659,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0221",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182379,
+            "expansions": 1,
+            "remainingWork": 3817621,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0255",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 38,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181258,
+            "expansions": 1,
+            "remainingWork": 3818742,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0256",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181804,
+            "expansions": 1,
+            "remainingWork": 3818196,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0262",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182369,
+            "expansions": 1,
+            "remainingWork": 3817631,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0303",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 40,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 181803,
+            "expansions": 1,
+            "remainingWork": 3818197,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0304",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182327,
+            "expansions": 1,
+            "remainingWork": 3817673,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0306",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182367,
+            "expansions": 1,
+            "remainingWork": 3817633,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0307",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182118,
+            "expansions": 1,
+            "remainingWork": 3817882,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0351",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182326,
+            "expansions": 1,
+            "remainingWork": 3817674,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0352",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182092,
+            "expansions": 1,
+            "remainingWork": 3817908,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0353",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182393,
+            "expansions": 1,
+            "remainingWork": 3817607,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0354",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182124,
+            "expansions": 1,
+            "remainingWork": 3817876,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0399",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182091,
+            "expansions": 1,
+            "remainingWork": 3817909,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0400",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182097,
+            "expansions": 1,
+            "remainingWork": 3817903,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0401",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182148,
+            "expansions": 1,
+            "remainingWork": 3817852,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0403",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182375,
+            "expansions": 1,
+            "remainingWork": 3817625,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0433",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 41,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182096,
+            "expansions": 1,
+            "remainingWork": 3817904,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0438",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 42,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 182389,
+            "expansions": 1,
+            "remainingWork": 3817611,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 572536,
+          "expansions": 0,
+          "remainingWork": 7427464,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 5950846,
+        "expansions": 29,
+        "remainingWork": 58049154,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-06",
+      "source": "ff75b8674c297a07d913cbf40418b57479e72c5be5498100fe749cee19e53dac",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 12,
+      "baseline": {
+        "conflicts": 35,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0133",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302764,
+            "expansions": 1,
+            "remainingWork": 3697236,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0262",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 32,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302303,
+            "expansions": 1,
+            "remainingWork": 3697697,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0269",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 33,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302518,
+            "expansions": 1,
+            "remainingWork": 3697482,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0286",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 32,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302269,
+            "expansions": 1,
+            "remainingWork": 3697731,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0287",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302805,
+            "expansions": 1,
+            "remainingWork": 3697195,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0297",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 29,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 301563,
+            "expansions": 1,
+            "remainingWork": 3698437,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0346",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 32,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302390,
+            "expansions": 1,
+            "remainingWork": 3697610,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0350",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302909,
+            "expansions": 1,
+            "remainingWork": 3697091,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0359",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 29,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 301575,
+            "expansions": 1,
+            "remainingWork": 3698425,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0363",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302885,
+            "expansions": 1,
+            "remainingWork": 3697115,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0420",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 34,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302913,
+            "expansions": 1,
+            "remainingWork": 3697087,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0425",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 33,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302636,
+            "expansions": 1,
+            "remainingWork": 3697364,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 1017477,
+          "expansions": 0,
+          "remainingWork": 6982523,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 4803929,
+        "expansions": 12,
+        "remainingWork": 59196071,
+        "remainingExpansions": 262132
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-08",
+      "source": "d9e809239d164e55b90d5b3bfea9882483b66a251bf8342cb999ae97e7d8972e",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 2,
+      "baseline": {
+        "conflicts": 3,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0210",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 2,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 175912,
+            "expansions": 1,
+            "remainingWork": 3824088,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0257",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 2,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 175907,
+            "expansions": 1,
+            "remainingWork": 3824093,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 515413,
+          "expansions": 0,
+          "remainingWork": 7484587,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 956429,
+        "expansions": 2,
+        "remainingWork": 63043571,
+        "remainingExpansions": 262142
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-09",
+      "source": "ea515d48553530b541c82bc1a89911386597ea2fb651030878741b9ed0c84083",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 12,
+      "baseline": {
+        "conflicts": 19,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0134",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298074,
+            "expansions": 1,
+            "remainingWork": 3701926,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0135",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298340,
+            "expansions": 1,
+            "remainingWork": 3701660,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0143",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298324,
+            "expansions": 1,
+            "remainingWork": 3701676,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0294",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 16,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297898,
+            "expansions": 1,
+            "remainingWork": 3702102,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0301",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298460,
+            "expansions": 1,
+            "remainingWork": 3701540,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0359",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 16,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297899,
+            "expansions": 1,
+            "remainingWork": 3702101,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0360",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298429,
+            "expansions": 1,
+            "remainingWork": 3701571,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0363",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298464,
+            "expansions": 1,
+            "remainingWork": 3701536,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0425",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298430,
+            "expansions": 1,
+            "remainingWork": 3701570,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0428",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298462,
+            "expansions": 1,
+            "remainingWork": 3701538,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0493",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298487,
+            "expansions": 1,
+            "remainingWork": 3701513,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0559",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298497,
+            "expansions": 1,
+            "remainingWork": 3701503,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 1022465,
+          "expansions": 0,
+          "remainingWork": 6977535,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 4755001,
+        "expansions": 12,
+        "remainingWork": 59244999,
+        "remainingExpansions": 262132
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-10",
+      "source": "995dac12ced46f52810be5be1c5f20309203340bd95b68ddab439815fb53c708",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 16,
+      "baseline": {
+        "conflicts": 24,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0105",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 22,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107371,
+            "expansions": 1,
+            "remainingWork": 3892629,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0106",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107148,
+            "expansions": 1,
+            "remainingWork": 3892852,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0110",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 22,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107380,
+            "expansions": 1,
+            "remainingWork": 3892620,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0111",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 22,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107399,
+            "expansions": 1,
+            "remainingWork": 3892601,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0152",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106927,
+            "expansions": 1,
+            "remainingWork": 3893073,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0156",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107697,
+            "expansions": 1,
+            "remainingWork": 3892303,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0158",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107703,
+            "expansions": 1,
+            "remainingWork": 3892297,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0159",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107672,
+            "expansions": 1,
+            "remainingWork": 3892328,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0185",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106926,
+            "expansions": 1,
+            "remainingWork": 3893074,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0188",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106953,
+            "expansions": 1,
+            "remainingWork": 3893047,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0191",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107715,
+            "expansions": 1,
+            "remainingWork": 3892285,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0192",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 22,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107445,
+            "expansions": 1,
+            "remainingWork": 3892555,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0222",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107691,
+            "expansions": 1,
+            "remainingWork": 3892309,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0223",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107704,
+            "expansions": 1,
+            "remainingWork": 3892296,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0224",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107729,
+            "expansions": 1,
+            "remainingWork": 3892271,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0258",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 107703,
+            "expansions": 1,
+            "remainingWork": 3892297,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 237774,
+          "expansions": 0,
+          "remainingWork": 7762226,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 2014396,
+        "expansions": 16,
+        "remainingWork": 61985604,
+        "remainingExpansions": 262128
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-11",
+      "source": "a0d4bb8bb9159d1df0a6d0af80da54d34edd4139146cb740f87dadfc210ad1b1",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 21,
+      "baseline": {
+        "conflicts": 22,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0195",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173670,
+            "expansions": 1,
+            "remainingWork": 3826330,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0196",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173940,
+            "expansions": 1,
+            "remainingWork": 3826060,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0201",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173660,
+            "expansions": 1,
+            "remainingWork": 3826340,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0202",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173682,
+            "expansions": 1,
+            "remainingWork": 3826318,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0203",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173208,
+            "expansions": 1,
+            "remainingWork": 3826792,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0206",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 19,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173514,
+            "expansions": 1,
+            "remainingWork": 3826486,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0246",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174024,
+            "expansions": 1,
+            "remainingWork": 3825976,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0251",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174014,
+            "expansions": 1,
+            "remainingWork": 3825986,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0253",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173766,
+            "expansions": 1,
+            "remainingWork": 3826234,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0254",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173770,
+            "expansions": 1,
+            "remainingWork": 3826230,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0295",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174012,
+            "expansions": 1,
+            "remainingWork": 3825988,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0299",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174020,
+            "expansions": 1,
+            "remainingWork": 3825980,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0301",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174022,
+            "expansions": 1,
+            "remainingWork": 3825978,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0302",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173770,
+            "expansions": 1,
+            "remainingWork": 3826230,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0346",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174020,
+            "expansions": 1,
+            "remainingWork": 3825980,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0347",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174020,
+            "expansions": 1,
+            "remainingWork": 3825980,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0349",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174030,
+            "expansions": 1,
+            "remainingWork": 3825970,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0350",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174028,
+            "expansions": 1,
+            "remainingWork": 3825972,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0393",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174038,
+            "expansions": 1,
+            "remainingWork": 3825962,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0395",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 20,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 173778,
+            "expansions": 1,
+            "remainingWork": 3826222,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0422",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 21,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 174028,
+            "expansions": 1,
+            "remainingWork": 3825972,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 534250,
+          "expansions": 0,
+          "remainingWork": 7465750,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 4275707,
+        "expansions": 21,
+        "remainingWork": 59724293,
+        "remainingExpansions": 262123
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-12",
+      "source": "f08cb98dfb21c0051b9ad7ffdc2db904cf50a3d2fc0eeb6bf598098f6e206033",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 10,
+      "baseline": {
+        "conflicts": 18,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0287",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 15,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297881,
+            "expansions": 1,
+            "remainingWork": 3702119,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0288",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 15,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 297899,
+            "expansions": 1,
+            "remainingWork": 3702101,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0298",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 16,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298280,
+            "expansions": 1,
+            "remainingWork": 3701720,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0355",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298522,
+            "expansions": 1,
+            "remainingWork": 3701478,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0357",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298528,
+            "expansions": 1,
+            "remainingWork": 3701472,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0358",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298530,
+            "expansions": 1,
+            "remainingWork": 3701470,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0360",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 15,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298023,
+            "expansions": 1,
+            "remainingWork": 3701977,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0423",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298536,
+            "expansions": 1,
+            "remainingWork": 3701464,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0425",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298552,
+            "expansions": 1,
+            "remainingWork": 3701448,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0426",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298538,
+            "expansions": 1,
+            "remainingWork": 3701462,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 1013133,
+          "expansions": 0,
+          "remainingWork": 6986867,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 4148895,
+        "expansions": 10,
+        "remainingWork": 59851105,
+        "remainingExpansions": 262134
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-14",
+      "source": "a9ec4c93f742bf0b0dcc8f02d9c5e4744a572bdb4e4ae90364cb0c660e5e27e2",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 8,
+      "baseline": {
+        "conflicts": 9,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0125",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 6,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 176681,
+            "expansions": 1,
+            "remainingWork": 3823319,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0213",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 177293,
+            "expansions": 1,
+            "remainingWork": 3822707,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0217",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 177303,
+            "expansions": 1,
+            "remainingWork": 3822697,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0260",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 177299,
+            "expansions": 1,
+            "remainingWork": 3822701,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0263",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 177293,
+            "expansions": 1,
+            "remainingWork": 3822707,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0310",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 177319,
+            "expansions": 1,
+            "remainingWork": 3822681,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0358",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 177319,
+            "expansions": 1,
+            "remainingWork": 3822681,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0406",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 177329,
+            "expansions": 1,
+            "remainingWork": 3822671,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 513657,
+          "expansions": 0,
+          "remainingWork": 7486343,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 2021960,
+        "expansions": 8,
+        "remainingWork": 61978040,
+        "remainingExpansions": 262136
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-15",
+      "source": "066c4fce69fe087e3ec58be6f9a7aef7c1653afee13cfc734cac294ad88ef5fc",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 29,
+      "baseline": {
+        "conflicts": 32,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0137",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 30,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302338,
+            "expansions": 1,
+            "remainingWork": 3697662,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0138",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 30,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302364,
+            "expansions": 1,
+            "remainingWork": 3697636,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0139",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 30,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302398,
+            "expansions": 1,
+            "remainingWork": 3697602,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0140",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 29,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302152,
+            "expansions": 1,
+            "remainingWork": 3697848,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0147",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 30,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302348,
+            "expansions": 1,
+            "remainingWork": 3697652,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0148",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 29,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302114,
+            "expansions": 1,
+            "remainingWork": 3697886,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0156",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 28,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 301840,
+            "expansions": 1,
+            "remainingWork": 3698160,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0298",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 29,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302236,
+            "expansions": 1,
+            "remainingWork": 3697764,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0299",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302744,
+            "expansions": 1,
+            "remainingWork": 3697256,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0306",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302720,
+            "expansions": 1,
+            "remainingWork": 3697280,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0363",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 28,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 301984,
+            "expansions": 1,
+            "remainingWork": 3698016,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0364",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 30,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302492,
+            "expansions": 1,
+            "remainingWork": 3697508,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0365",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302750,
+            "expansions": 1,
+            "remainingWork": 3697250,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0371",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302744,
+            "expansions": 1,
+            "remainingWork": 3697256,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0429",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 29,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302240,
+            "expansions": 1,
+            "remainingWork": 3697760,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0430",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302748,
+            "expansions": 1,
+            "remainingWork": 3697252,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0431",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302754,
+            "expansions": 1,
+            "remainingWork": 3697246,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0434",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302742,
+            "expansions": 1,
+            "remainingWork": 3697258,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0495",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 30,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302494,
+            "expansions": 1,
+            "remainingWork": 3697506,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0496",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302750,
+            "expansions": 1,
+            "remainingWork": 3697250,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0497",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302756,
+            "expansions": 1,
+            "remainingWork": 3697244,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0499",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302744,
+            "expansions": 1,
+            "remainingWork": 3697256,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0561",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 30,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302496,
+            "expansions": 1,
+            "remainingWork": 3697504,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0563",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302762,
+            "expansions": 1,
+            "remainingWork": 3697238,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0564",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302742,
+            "expansions": 1,
+            "remainingWork": 3697258,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0627",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302752,
+            "expansions": 1,
+            "remainingWork": 3697248,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0629",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302762,
+            "expansions": 1,
+            "remainingWork": 3697238,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0630",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302752,
+            "expansions": 1,
+            "remainingWork": 3697248,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0692",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 31,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 302752,
+            "expansions": 1,
+            "remainingWork": 3697248,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 1081559,
+          "expansions": 0,
+          "remainingWork": 6918441,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 10011381,
+        "expansions": 29,
+        "remainingWork": 53988619,
+        "remainingExpansions": 262115
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-16",
+      "source": "b146d0e3010b0c601115faa4c09014f467022ab1d45923700d9cfc72468d8680",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 13,
+      "baseline": {
+        "conflicts": 19,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0148",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106447,
+            "expansions": 1,
+            "remainingWork": 3893553,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0149",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106723,
+            "expansions": 1,
+            "remainingWork": 3893277,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0150",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106459,
+            "expansions": 1,
+            "remainingWork": 3893541,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0153",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106519,
+            "expansions": 1,
+            "remainingWork": 3893481,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0184",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106765,
+            "expansions": 1,
+            "remainingWork": 3893235,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0186",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 16,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106269,
+            "expansions": 1,
+            "remainingWork": 3893731,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0219",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106537,
+            "expansions": 1,
+            "remainingWork": 3893463,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0220",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106764,
+            "expansions": 1,
+            "remainingWork": 3893236,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0223",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106521,
+            "expansions": 1,
+            "remainingWork": 3893479,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0224",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106764,
+            "expansions": 1,
+            "remainingWork": 3893236,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0256",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 17,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106529,
+            "expansions": 1,
+            "remainingWork": 3893471,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0257",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106781,
+            "expansions": 1,
+            "remainingWork": 3893219,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0259",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 18,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 106770,
+            "expansions": 1,
+            "remainingWork": 3893230,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 238170,
+          "expansions": 0,
+          "remainingWork": 7761830,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 1680365,
+        "expansions": 13,
+        "remainingWork": 62319635,
+        "remainingExpansions": 262131
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-21",
+      "source": "3e163dda50ff3718a51d75594eab9980e1bea8e276f55bbc733423d3d24271f6",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 28,
+      "baseline": {
+        "conflicts": 25,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0285",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298936,
+            "expansions": 1,
+            "remainingWork": 3701064,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0286",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299219,
+            "expansions": 1,
+            "remainingWork": 3700781,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0287",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299247,
+            "expansions": 1,
+            "remainingWork": 3700753,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0288",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299259,
+            "expansions": 1,
+            "remainingWork": 3700741,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0294",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299014,
+            "expansions": 1,
+            "remainingWork": 3700986,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0355",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299341,
+            "expansions": 1,
+            "remainingWork": 3700659,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0359",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299012,
+            "expansions": 1,
+            "remainingWork": 3700988,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0360",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299033,
+            "expansions": 1,
+            "remainingWork": 3700967,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0421",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 22,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298845,
+            "expansions": 1,
+            "remainingWork": 3701155,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0425",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299031,
+            "expansions": 1,
+            "remainingWork": 3700969,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0426",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299296,
+            "expansions": 1,
+            "remainingWork": 3700704,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0487",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299345,
+            "expansions": 1,
+            "remainingWork": 3700655,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0488",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299335,
+            "expansions": 1,
+            "remainingWork": 3700665,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0489",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299341,
+            "expansions": 1,
+            "remainingWork": 3700659,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0491",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299294,
+            "expansions": 1,
+            "remainingWork": 3700706,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0492",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299308,
+            "expansions": 1,
+            "remainingWork": 3700692,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0554",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299341,
+            "expansions": 1,
+            "remainingWork": 3700659,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0555",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299095,
+            "expansions": 1,
+            "remainingWork": 3700905,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0557",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299306,
+            "expansions": 1,
+            "remainingWork": 3700694,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0558",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299327,
+            "expansions": 1,
+            "remainingWork": 3700673,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0621",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299089,
+            "expansions": 1,
+            "remainingWork": 3700911,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0622",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299357,
+            "expansions": 1,
+            "remainingWork": 3700643,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0623",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299325,
+            "expansions": 1,
+            "remainingWork": 3700675,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0624",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299331,
+            "expansions": 1,
+            "remainingWork": 3700669,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0687",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299349,
+            "expansions": 1,
+            "remainingWork": 3700651,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0688",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 23,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299119,
+            "expansions": 1,
+            "remainingWork": 3700881,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0689",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 24,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 299329,
+            "expansions": 1,
+            "remainingWork": 3700671,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0721",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 22,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298873,
+            "expansions": 1,
+            "remainingWork": 3701127,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 1053749,
+          "expansions": 0,
+          "remainingWork": 6946251,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 9585466,
+        "expansions": 28,
+        "remainingWork": 54414534,
+        "remainingExpansions": 262116
+      }
+    },
+    {
+      "id": "p7:strict:p6-radial-24",
+      "source": "8293e007278109530cbab7b77221b3855761c7d9dd1a0ecf6400a5362f94aa70",
+      "status": "measured",
+      "reason": null,
+      "authority": "none",
+      "delta": null,
+      "eligible": 10,
+      "baseline": {
+        "conflicts": 9,
+        "issues": [
+          "unnormalized-crossing"
+        ],
+        "valid": false
+      },
+      "trials": [
+        {
+          "road": "RD-0135",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298715,
+            "expansions": 1,
+            "remainingWork": 3701285,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0300",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298735,
+            "expansions": 1,
+            "remainingWork": 3701265,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0301",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298818,
+            "expansions": 1,
+            "remainingWork": 3701182,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0366",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 7,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298484,
+            "expansions": 1,
+            "remainingWork": 3701516,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0367",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 7,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298564,
+            "expansions": 1,
+            "remainingWork": 3701436,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0428",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298749,
+            "expansions": 1,
+            "remainingWork": 3701251,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0430",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298828,
+            "expansions": 1,
+            "remainingWork": 3701172,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0431",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298819,
+            "expansions": 1,
+            "remainingWork": 3701181,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0432",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298813,
+            "expansions": 1,
+            "remainingWork": 3701187,
+            "remainingExpansions": 16383
+          }
+        },
+        {
+          "road": "RD-0433",
+          "kind": "secondary",
+          "status": "refused",
+          "reason": "translated-graph-invalid",
+          "conflicts": 8,
+          "issues": [
+            "unnormalized-crossing"
+          ],
+          "verifiedGraph": false,
+          "stats": {
+            "work": 298826,
+            "expansions": 1,
+            "remainingWork": 3701174,
+            "remainingExpansions": 16383
+          }
+        }
+      ],
+      "audit": {
+        "status": "observed",
+        "stats": {
+          "work": 1033820,
+          "expansions": 0,
+          "remainingWork": 6966180,
+          "remainingExpansions": 32768
+        }
+      },
+      "stats": {
+        "work": 4172799,
+        "expansions": 10,
+        "remainingWork": 59827201,
+        "remainingExpansions": 262134
+      }
+    }
+  ]
+}

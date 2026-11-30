@@ -1,0 +1,1423 @@
+{
+  "version": 1,
+  "protocol": "ares-p6-complete-city-holdout-v1",
+  "reference": "17fdad626c07635637862d4be5a17d4aca51504c",
+  "appVersion": "0.2.25-dev",
+  "schemaVersion": 11,
+  "morphologies": [
+    "radial",
+    "organic",
+    "linear",
+    "planned"
+  ],
+  "perMorphology": 25,
+  "selection": "Existing bounded G selection, preferred group then eight-chain then five-chain then five-branch then quad then eight-loop then pentagon; choose first available independently of movement or recovery. Retain every unavailable slot; never replace seed after observing recovery.",
+  "offsets": "Same signed Cartesian 5x5 grid per morphology, replacing zero-zero with +75,-25; axis cap 100, vector cap sqrt(20000).",
+  "arms": [
+    "strict",
+    "explicit-alternative-frontage"
+  ],
+  "notes": "One independently bounded operation per arm on the same accepted source and requested translation; no P5 adaptive road search or legacy SRE recovery substitution. All slots counted including generation/selection unavailable.",
+  "rows": [
+    {
+      "id": "p6-radial-01",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-01",
+        "size": "small",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": -100,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-radial-02",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-02",
+        "size": "medium",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": -100,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-radial-03",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-03",
+        "size": "large",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": -100,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-radial-04",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-04",
+        "size": "small",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": -100,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-radial-05",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-05",
+        "size": "medium",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": -100,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-radial-06",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-06",
+        "size": "large",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": -50,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-radial-07",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-07",
+        "size": "small",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": -50,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-radial-08",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-08",
+        "size": "medium",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": -50,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-radial-09",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-09",
+        "size": "large",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": -50,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-radial-10",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-10",
+        "size": "small",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": -50,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-radial-11",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-11",
+        "size": "medium",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 0,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-radial-12",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-12",
+        "size": "large",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 0,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-radial-13",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-13",
+        "size": "small",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 75,
+        "y": -25
+      }
+    },
+    {
+      "id": "p6-radial-14",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-14",
+        "size": "medium",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": 0,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-radial-15",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-15",
+        "size": "large",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": 0,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-radial-16",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-16",
+        "size": "small",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": 50,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-radial-17",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-17",
+        "size": "medium",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 50,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-radial-18",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-18",
+        "size": "large",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 50,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-radial-19",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-19",
+        "size": "small",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 50,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-radial-20",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-20",
+        "size": "medium",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": 50,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-radial-21",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-21",
+        "size": "large",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": 100,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-radial-22",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-22",
+        "size": "small",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": 100,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-radial-23",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-23",
+        "size": "medium",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 100,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-radial-24",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-24",
+        "size": "large",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 100,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-radial-25",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-radial-25",
+        "size": "small",
+        "morphology": "radial",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 100,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-organic-01",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-01",
+        "size": "small",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": -100,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-organic-02",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-02",
+        "size": "medium",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": -100,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-organic-03",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-03",
+        "size": "large",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": -100,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-organic-04",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-04",
+        "size": "small",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": -100,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-organic-05",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-05",
+        "size": "medium",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": -100,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-organic-06",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-06",
+        "size": "large",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": -50,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-organic-07",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-07",
+        "size": "small",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": -50,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-organic-08",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-08",
+        "size": "medium",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": -50,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-organic-09",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-09",
+        "size": "large",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": -50,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-organic-10",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-10",
+        "size": "small",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": -50,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-organic-11",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-11",
+        "size": "medium",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 0,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-organic-12",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-12",
+        "size": "large",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 0,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-organic-13",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-13",
+        "size": "small",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 75,
+        "y": -25
+      }
+    },
+    {
+      "id": "p6-organic-14",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-14",
+        "size": "medium",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": 0,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-organic-15",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-15",
+        "size": "large",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": 0,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-organic-16",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-16",
+        "size": "small",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": 50,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-organic-17",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-17",
+        "size": "medium",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 50,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-organic-18",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-18",
+        "size": "large",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 50,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-organic-19",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-19",
+        "size": "small",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 50,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-organic-20",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-20",
+        "size": "medium",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": 50,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-organic-21",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-21",
+        "size": "large",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": 100,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-organic-22",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-22",
+        "size": "small",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": 100,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-organic-23",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-23",
+        "size": "medium",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 100,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-organic-24",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-24",
+        "size": "large",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 100,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-organic-25",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-organic-25",
+        "size": "small",
+        "morphology": "organic",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 100,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-linear-01",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-01",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": -100,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-linear-02",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-02",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": -100,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-linear-03",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-03",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": -100,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-linear-04",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-04",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": -100,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-linear-05",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-05",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": -100,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-linear-06",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-06",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": -50,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-linear-07",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-07",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": -50,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-linear-08",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-08",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": -50,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-linear-09",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-09",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": -50,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-linear-10",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-10",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": -50,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-linear-11",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-11",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 0,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-linear-12",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-12",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 0,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-linear-13",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-13",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 75,
+        "y": -25
+      }
+    },
+    {
+      "id": "p6-linear-14",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-14",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": 0,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-linear-15",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-15",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": 0,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-linear-16",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-16",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": 50,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-linear-17",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-17",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 50,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-linear-18",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-18",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 50,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-linear-19",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-19",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 50,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-linear-20",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-20",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": 50,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-linear-21",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-21",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": 100,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-linear-22",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-22",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": 100,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-linear-23",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-23",
+        "size": "medium",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 100,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-linear-24",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-24",
+        "size": "large",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 100,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-linear-25",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-linear-25",
+        "size": "small",
+        "morphology": "linear",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 100,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-planned-01",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-01",
+        "size": "small",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": -100,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-planned-02",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-02",
+        "size": "medium",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": -100,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-planned-03",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-03",
+        "size": "large",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": -100,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-planned-04",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-04",
+        "size": "small",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": -100,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-planned-05",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-05",
+        "size": "medium",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": -100,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-planned-06",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-06",
+        "size": "large",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": -50,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-planned-07",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-07",
+        "size": "small",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": -50,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-planned-08",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-08",
+        "size": "medium",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": -50,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-planned-09",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-09",
+        "size": "large",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": -50,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-planned-10",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-10",
+        "size": "small",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": -50,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-planned-11",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-11",
+        "size": "medium",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 0,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-planned-12",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-12",
+        "size": "large",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 0,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-planned-13",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-13",
+        "size": "small",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 75,
+        "y": -25
+      }
+    },
+    {
+      "id": "p6-planned-14",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-14",
+        "size": "medium",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": 0,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-planned-15",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-15",
+        "size": "large",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": 0,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-planned-16",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-16",
+        "size": "small",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": 50,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-planned-17",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-17",
+        "size": "medium",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 50,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-planned-18",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-18",
+        "size": "large",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 50,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-planned-19",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-19",
+        "size": "small",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 50,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-planned-20",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-20",
+        "size": "medium",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "pentagon",
+      "offset": {
+        "x": 50,
+        "y": 100
+      }
+    },
+    {
+      "id": "p6-planned-21",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-21",
+        "size": "large",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-chain",
+      "offset": {
+        "x": 100,
+        "y": -100
+      }
+    },
+    {
+      "id": "p6-planned-22",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-22",
+        "size": "small",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "five-branch",
+      "offset": {
+        "x": 100,
+        "y": -50
+      }
+    },
+    {
+      "id": "p6-planned-23",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-23",
+        "size": "medium",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-chain",
+      "offset": {
+        "x": 100,
+        "y": 0
+      }
+    },
+    {
+      "id": "p6-planned-24",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-24",
+        "size": "large",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "eight-loop",
+      "offset": {
+        "x": 100,
+        "y": 50
+      }
+    },
+    {
+      "id": "p6-planned-25",
+      "options": {
+        "seed": "ares-p6-holdout-17fdad62-planned-25",
+        "size": "small",
+        "morphology": "planned",
+        "irregularProperties": false
+      },
+      "preferredGroup": "quad",
+      "offset": {
+        "x": 100,
+        "y": 100
+      }
+    }
+  ]
+}

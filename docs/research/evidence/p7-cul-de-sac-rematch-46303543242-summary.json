@@ -1,0 +1,213 @@
+{
+  "source": "d7abd31271782ed56fbcab4819ea57e4c294d1d7",
+  "runId": 46303543242,
+  "attempt": "1",
+  "wallSeconds": 773,
+  "expectedJobs": 18,
+  "passedJobs": 18,
+  "focusedFiles": 1145,
+  "focusedTests": 7293,
+  "wrappers": [
+    {
+      "file": "tests/ares-p7-grand-schema11-linear-1.test.js",
+      "ms": 148337.388954,
+      "tests": 10,
+      "shard": 6
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-linear-2.test.js",
+      "ms": 221289.725225,
+      "tests": 10,
+      "shard": 5
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-linear-3.test.js",
+      "ms": 325749.937018,
+      "tests": 10,
+      "shard": 4
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-linear-4.test.js",
+      "ms": 210632.626365,
+      "tests": 10,
+      "shard": 10
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-linear-5.test.js",
+      "ms": 263799.637117,
+      "tests": 10,
+      "shard": 11
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-organic-1.test.js",
+      "ms": 218746.399077,
+      "tests": 10,
+      "shard": 12
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-organic-2.test.js",
+      "ms": 211365.465271,
+      "tests": 10,
+      "shard": 13
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-organic-3.test.js",
+      "ms": 239275.550583,
+      "tests": 10,
+      "shard": 14
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-organic-4.test.js",
+      "ms": 174257.203851,
+      "tests": 10,
+      "shard": 15
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-organic-5.test.js",
+      "ms": 182327.205437,
+      "tests": 10,
+      "shard": 16
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-planned-1.test.js",
+      "ms": 211025.492501,
+      "tests": 10,
+      "shard": 9
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-planned-2.test.js",
+      "ms": 336552.990079,
+      "tests": 10,
+      "shard": 3
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-planned-3.test.js",
+      "ms": 348008.147754,
+      "tests": 10,
+      "shard": 8
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-planned-4.test.js",
+      "ms": 326677.187976,
+      "tests": 10,
+      "shard": 2
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-planned-5.test.js",
+      "ms": 197186.510967,
+      "tests": 10,
+      "shard": 1
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-radial-1.test.js",
+      "ms": 154316.303133,
+      "tests": 10,
+      "shard": 7
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-radial-2.test.js",
+      "ms": 193462.104949,
+      "tests": 10,
+      "shard": 6
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-radial-3.test.js",
+      "ms": 196850.755957,
+      "tests": 10,
+      "shard": 5
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-radial-4.test.js",
+      "ms": 292265.575653,
+      "tests": 10,
+      "shard": 4
+    },
+    {
+      "file": "tests/ares-p7-grand-schema11-radial-5.test.js",
+      "ms": 160373.047334,
+      "tests": 10,
+      "shard": 10
+    }
+  ],
+  "matchedScenarios": 200,
+  "uniquePerBudget": 100,
+  "perMorphologyPerBudget": 25,
+  "previous": {
+    "8": 7,
+    "16": 9
+  },
+  "results": {
+    "8": {
+      "total": 11,
+      "structural": 6,
+      "roadMovement": 5,
+      "radial": 6,
+      "organic": 1,
+      "linear": 1,
+      "planned": 3,
+      "new": [
+        "radial-25",
+        "radial-01",
+        "radial-16",
+        "radial-13"
+      ],
+      "lost": [],
+      "refusals": {
+        "schema11VirtualFaceEdges": 50,
+        "work": 4,
+        "noVerifiedRoadCandidate": 28,
+        "boundaryLandUnverified": 4,
+        "root": 3
+      }
+    },
+    "16": {
+      "total": 14,
+      "structural": 9,
+      "roadMovement": 5,
+      "radial": 7,
+      "organic": 1,
+      "linear": 3,
+      "planned": 3,
+      "new": [
+        "radial-25",
+        "radial-01",
+        "linear-22",
+        "radial-16",
+        "radial-13"
+      ],
+      "lost": [],
+      "refusals": {
+        "schema11VirtualFaceEdges": 38,
+        "work": 7,
+        "noVerifiedRoadCandidate": 28,
+        "boundaryLandUnverified": 4,
+        "root": 9
+      }
+    }
+  },
+  "remainingVerificationRefusals": [
+    {
+      "budget": 8,
+      "city": "radial-22",
+      "reason": "District Willow Commons is disconnected"
+    },
+    {
+      "budget": 16,
+      "city": "radial-22",
+      "reason": "District Willow Commons is disconnected"
+    },
+    {
+      "budget": 16,
+      "city": "radial-19",
+      "reason": "District Rook Reach is disconnected"
+    }
+  ],
+  "limitations": [
+    {
+      "jobId": 141473718832,
+      "missingDetailedRecords": 1,
+      "compactScoresComplete": true
+    }
+  ],
+  "next": "Prioritize evidence-driven recovery of unresolved budget or road candidate failures; remaining district refusal trials are in cities already verified at 16M. Preserve existing authorization."
+}

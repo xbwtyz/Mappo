@@ -1,0 +1,441 @@
+{
+  "source": "42f0ef1ef01c19907587df3ce017dff8e153c3fc",
+  "runId": 46236750676,
+  "attempt": 1,
+  "jobId": 141264472715,
+  "wallSeconds": 106,
+  "marker": "P7_GRAND_ADAPTATION_DEMOLITION",
+  "records": [
+    {
+      "id": "p7:fresh:p6-radial-01",
+      "status": "measured",
+      "reason": null,
+      "stats": {
+        "work": 44723983,
+        "expansions": 4201,
+        "remainingWork": 19276017,
+        "remainingExpansions": 257943
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "x",
+          "initial": "incomplete-land-inventory",
+          "failures": 21,
+          "retry": "retry-refused",
+          "retiredGroups": 21,
+          "retiredRecords": 74,
+          "blocked": 0,
+          "result": "whole-inventory-access",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3028223,
+            "expansions": 520,
+            "remainingWork": 971777,
+            "remainingExpansions": 15864
+          }
+        },
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "y",
+          "initial": "incomplete-land-inventory",
+          "failures": 21,
+          "retry": "retry-refused",
+          "retiredGroups": 21,
+          "retiredRecords": 74,
+          "blocked": 0,
+          "result": "whole-inventory-access",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3035592,
+            "expansions": 520,
+            "remainingWork": 964408,
+            "remainingExpansions": 15864
+          }
+        },
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "selective",
+          "axis": "x",
+          "initial": "incomplete-land-inventory",
+          "failures": 27,
+          "retry": "retry-refused",
+          "retiredGroups": 27,
+          "retiredRecords": 93,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 4000000,
+            "expansions": 501,
+            "remainingWork": 0,
+            "remainingExpansions": 15883
+          }
+        },
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "selective",
+          "axis": "y",
+          "initial": "incomplete-land-inventory",
+          "failures": 27,
+          "retry": "retry-refused",
+          "retiredGroups": 27,
+          "retiredRecords": 93,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 4000000,
+            "expansions": 487,
+            "remainingWork": 0,
+            "remainingExpansions": 15897
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "x",
+          "initial": "incomplete-land-inventory",
+          "failures": 21,
+          "retry": "retry-refused",
+          "retiredGroups": 21,
+          "retiredRecords": 74,
+          "blocked": 0,
+          "result": "whole-inventory-access",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3082191,
+            "expansions": 520,
+            "remainingWork": 917809,
+            "remainingExpansions": 15864
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "y",
+          "initial": "incomplete-land-inventory",
+          "failures": 21,
+          "retry": "retry-refused",
+          "retiredGroups": 21,
+          "retiredRecords": 74,
+          "blocked": 0,
+          "result": "whole-inventory-access",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3126956,
+            "expansions": 520,
+            "remainingWork": 873044,
+            "remainingExpansions": 15864
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "selective",
+          "axis": "x",
+          "initial": "incomplete-land-inventory",
+          "failures": 27,
+          "retry": "retry-refused",
+          "retiredGroups": 27,
+          "retiredRecords": 93,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3999735,
+            "expansions": 499,
+            "remainingWork": 265,
+            "remainingExpansions": 15885
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "selective",
+          "axis": "y",
+          "initial": "incomplete-land-inventory",
+          "failures": 27,
+          "retry": "retry-refused",
+          "retiredGroups": 27,
+          "retiredRecords": 93,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3999886,
+            "expansions": 499,
+            "remainingWork": 114,
+            "remainingExpansions": 15885
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:fresh:p6-organic-01",
+      "status": "measured",
+      "reason": null,
+      "stats": {
+        "work": 41877793,
+        "expansions": 10002,
+        "remainingWork": 22122207,
+        "remainingExpansions": 252142
+      },
+      "trials": [
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "x",
+          "initial": "incomplete-land-inventory",
+          "failures": 17,
+          "retry": "retry-refused",
+          "retiredGroups": 17,
+          "retiredRecords": 63,
+          "blocked": 0,
+          "result": "whole-inventory-access",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3357169,
+            "expansions": 1258,
+            "remainingWork": 642831,
+            "remainingExpansions": 15126
+          }
+        },
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "y",
+          "initial": "incomplete-land-inventory",
+          "failures": 17,
+          "retry": "retry-refused",
+          "retiredGroups": 17,
+          "retiredRecords": 63,
+          "blocked": 0,
+          "result": "whole-inventory-access",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3391167,
+            "expansions": 1258,
+            "remainingWork": 608833,
+            "remainingExpansions": 15126
+          }
+        },
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "selective",
+          "axis": "x",
+          "initial": "incomplete-land-inventory",
+          "failures": 18,
+          "retry": "retry-refused",
+          "retiredGroups": 18,
+          "retiredRecords": 68,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 4000000,
+            "expansions": 1165,
+            "remainingWork": 0,
+            "remainingExpansions": 15219
+          }
+        },
+        {
+          "strategy": "reclaimed-envelope",
+          "projection": "selective",
+          "axis": "y",
+          "initial": "incomplete-land-inventory",
+          "failures": 18,
+          "retry": "retry-refused",
+          "retiredGroups": 18,
+          "retiredRecords": 68,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 4000000,
+            "expansions": 1165,
+            "remainingWork": 0,
+            "remainingExpansions": 15219
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "x",
+          "initial": "incomplete-land-inventory",
+          "failures": 17,
+          "retry": "retry-refused",
+          "retiredGroups": 17,
+          "retiredRecords": 63,
+          "blocked": 0,
+          "result": "whole-inventory-access",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3396362,
+            "expansions": 1258,
+            "remainingWork": 603638,
+            "remainingExpansions": 15126
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "y",
+          "initial": "incomplete-land-inventory",
+          "failures": 17,
+          "retry": "retry-refused",
+          "retiredGroups": 17,
+          "retiredRecords": 63,
+          "blocked": 0,
+          "result": "whole-inventory-access",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3503225,
+            "expansions": 1258,
+            "remainingWork": 496775,
+            "remainingExpansions": 15126
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "selective",
+          "axis": "x",
+          "initial": "incomplete-land-inventory",
+          "failures": 18,
+          "retry": "retry-refused",
+          "retiredGroups": 18,
+          "retiredRecords": 68,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 4000000,
+            "expansions": 1267,
+            "remainingWork": 0,
+            "remainingExpansions": 15117
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "selective",
+          "axis": "y",
+          "initial": "incomplete-land-inventory",
+          "failures": 18,
+          "retry": "retry-refused",
+          "retiredGroups": 18,
+          "retiredRecords": 68,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 3999625,
+            "expansions": 1267,
+            "remainingWork": 375,
+            "remainingExpansions": 15117
+          }
+        }
+      ]
+    },
+    {
+      "id": "p7:fresh:p6-planned-01",
+      "status": "road-refused",
+      "reason": "no-verified-road-candidate",
+      "stats": {
+        "work": 5149719,
+        "expansions": 66,
+        "remainingWork": 58850281,
+        "remainingExpansions": 262078
+      },
+      "trials": []
+    },
+    {
+      "id": "p7:fresh:p6-linear-01",
+      "status": "measured",
+      "reason": null,
+      "stats": {
+        "work": 22645012,
+        "expansions": 3590,
+        "remainingWork": 41354988,
+        "remainingExpansions": 258554
+      },
+      "trials": [
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "x",
+          "initial": "incomplete-selected-access",
+          "failures": 1,
+          "retry": "retry-refused",
+          "retiredGroups": 1,
+          "retiredRecords": 5,
+          "blocked": 0,
+          "result": "incomplete-land-inventory",
+          "landStatus": "assembly-refused",
+          "stats": {
+            "work": 3112182,
+            "expansions": 919,
+            "remainingWork": 887818,
+            "remainingExpansions": 15465
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "retain-all",
+          "axis": "y",
+          "initial": "incomplete-selected-access",
+          "failures": 1,
+          "retry": "retry-refused",
+          "retiredGroups": 1,
+          "retiredRecords": 5,
+          "blocked": 0,
+          "result": "incomplete-land-inventory",
+          "landStatus": "assembly-refused",
+          "stats": {
+            "work": 3222033,
+            "expansions": 919,
+            "remainingWork": 777967,
+            "remainingExpansions": 15465
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "selective",
+          "axis": "x",
+          "initial": "incomplete-land-inventory",
+          "failures": 10,
+          "retry": "retry-refused",
+          "retiredGroups": 10,
+          "retiredRecords": 32,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 4000000,
+            "expansions": 837,
+            "remainingWork": 0,
+            "remainingExpansions": 15547
+          }
+        },
+        {
+          "strategy": "padded-reclaimed-envelope",
+          "projection": "selective",
+          "axis": "y",
+          "initial": "incomplete-land-inventory",
+          "failures": 10,
+          "retry": "retry-refused",
+          "retiredGroups": 10,
+          "retiredRecords": 32,
+          "blocked": 0,
+          "result": "work",
+          "landStatus": "land-refused",
+          "stats": {
+            "work": 4000000,
+            "expansions": 837,
+            "remainingWork": 0,
+            "remainingExpansions": 15547
+          }
+        }
+      ]
+    }
+  ]
+}

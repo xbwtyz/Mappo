@@ -39,7 +39,7 @@ export function createAcceptanceFixture(scenario){
     JSON.stringify(restored.project)===JSON.stringify(document.project),'Fixture round trip altered accepted project');
   return text;
 }
-function checklist(source,liveRecovery){
+function checklist(source,liveRecovery,liveAres){
   return [
     '# Mappo manual acceptance — '+APP_VERSION,
     '', 'Source checkout: '+source, '',
@@ -81,6 +81,15 @@ function checklist(source,liveRecovery){
       '- [ ] Stop with a verified incumbent, Review best, inspect the exact restoration counts and accepted-state isolation, then change the road intent. Confirm that the stale review disappears and no old result can be applied. Repeat offline in Firefox and Chromium.',
       '- [ ] Record any missing restored-identity audit or other incomplete acceptance criterion as BLOCKED; do not treat this checklist alone as approval to merge.'
     ]:[]),
+    ...(liveAres?[
+      '', '## Opt-in ARES recovery',
+      '', '- [ ] In Roads, use an eligible connected group with a nonzero movement. Confirm ordinary recovery remains available and ARES is a separate 16M action; destruction defaults off.',
+      '- [ ] Start ARES; cancel and restart. Verify accepted city and history remain unchanged; alternate frontage, scaling and regeneration do not grant ARES authority.',
+      '- [ ] Review the exact candidate, authorize and revoke; confirm Apply is disabled until current authorization. Authorize again, Apply, Undo, Redo and download/reopen a separate project.',
+      '- [ ] On a suitable independently reproducible generated city, explicitly enable destruction and inspect additions, removals and any boundary change before authorizing. If no verified structural candidate is found, record BLOCKED or refusal rather than PASS.',
+      '- [ ] After an accepted reconstruction, select a currently eligible road group for a preservation-only preview. Cancel and verify no stale authorization or unintended membership change.',
+      '- [ ] Repeat offline in Firefox and Chromium. Cross-browser generated-source reproduction can refuse; do not treat nonmatching source as authority.'
+    ]:[]),
     '', '## Result',
     '', 'Record PASS / FAIL / BLOCKED separately for each scenario and browser, using BUG-REPORT.md. A checkbox or generated package is not evidence of a completed manual test. Do not submit private cities or credentials.'
   ].join('\n')+'\n';
@@ -100,7 +109,7 @@ export function buildAcceptancePackage({source,prHead=null,html,distHtml}){
     'regular.mappo.json':Buffer.from(createAcceptanceFixture(scenarios[0])),
     'irregular.mappo.json':Buffer.from(createAcceptanceFixture(scenarios[1])),
     'scenarios.json':Buffer.from(JSON.stringify({version:1,scenarios},null,2)+'\n'),
-    'CHECKLIST.md':Buffer.from(checklist(source,html.includes(Buffer.from('id="roadSrePanel"')))),
+    'CHECKLIST.md':Buffer.from(checklist(source,html.includes(Buffer.from('id="roadSrePanel"')),html.includes(Buffer.from('roadAresStart')))),
     'BUG-REPORT.md':Buffer.from(bugReport)
   };
   const manifest={version:1,source,prHead,appVersion:APP_VERSION,projectSchema:PROJECT_SCHEMA_VERSION,

@@ -36,6 +36,11 @@ const smoke = [
 ];
 const profiles = {
   infrastructure:/^(ci-|dev-opt-|h1-release-policy)/,
+  'ares-isolated-worker':/^(?:build|ares-road-commit-plan|ares-road-recovery-mounted|ares-p7-operation-input|ares-diagnostic-replay|ares-p7-retained-replay|ares-standard-refusal-replay)\.test\.js$/,
+  'ares-interactive-roads':/^(?:draft-engine|input-controller-a2|pending-changes|road-application|road-editor-acceptance|road-group-b1|road-group-intent-b1|road-preview|road-reconciliation-preview|selection-a1|selection-information|spatial-recovery-mounted|spatial-recovery-review-gate|spatial-recovery-worker|undo-context|workspace-menus|workspace-presentation|workspace)\.test\.js$/,
+  'ares-atomic-commit':/^(?:accepted-edit-history-d01|accepted-identity-session|secure-identity-host|identity-allocation|identity-reservations|identity-structural-reservations|identity-verification|identity-transaction|identity-road-bridge|identity-road-delta|identity-central-publication|identity-history-replay|identity-live-adoption|identity-local-editor-record|identity-mounted-activation|identity-mounted-transaction|identity-publication-view|identity-staged-adoption|identity-editor-batch1|allocated-land-edit|allocated-land-subdivision|allocated-property-creation|district-workspace|schema11-runtime-adoption|schema11-runtime-audit|schema11-bundle-preflight|persistence|transaction-profile)\.test\.js$/,
+  'ares-bb02-topology':/^ares-p7-border-broadening-topology-(?:linear|organic|planned|radial)\.test\.js$/,
+  'research-visualization':/^research-(?:atlas-|city-|roadkill-replay\.|visuals-export\.)/,
   'compression-partition':/^spatial-recovery-compression(?:\.test|-single-pass-history|-fixed-reuse|-unified-progressive|-unified-history|-inventory-reuse)/,
   geometry:/^(geometry|adjustment-audit|road-|property-|plot-|building|courtyard|local-reconciliation|spatial-recovery|neighborhood-reflow|parcel-reconciliation|dead-end|junction-|c7-)/,
   sre:/^(spatial-recovery|local-reconciliation|lare-|neighborhood-reflow|parcel-reconciliation|road-group|road-reconciliation|identity-qualification|identity-generation)/,
@@ -46,12 +51,50 @@ const profiles = {
   serialization:/^(persistence|h2-|schema|identity-|accepted-|whole-city-png|dev4f-|workspace)/,
   ui:/^(canvas-|input-|inspector-|selection-|shortcut-|map-interaction|workspace|responsive-|readability|editing-precision|draft-engine|pending-changes|undo-context|validation-feedback|inspection-|phase7-|.*-workflow|.*-application|road-preview|road-editor|property-selection|building-selection)/
 };
+// Explicitly approved draft integration route, never a full-CI exemption.
+// The shared Roads inspector is narrowed only for an opted-in, bounded ARES
+// push; any other production source retains the established broad profiles.
+// Royal Commitment's exact shared-path exceptions. Ordinary broad
+// classification is retained without the bounded current-head marker.
+const aresCommitSharedPaths=new Set([
+  'src/app.js','src/core/identity-transaction.js','src/core/accepted-identity-session.js',
+  'src/core/accepted-edit-history-d01.js','src/editor/road-workspace.js'
+]);
+const aresInteractivePaths=new Set([
+  ...aresCommitSharedPaths,
+  'scripts/ci-focused.mjs','scripts/ares-road-preview-browser-qa.mjs',
+  'src/editor/ares-road-recovery-mounted.js','src/editor/ares-recovery-worker-client.js','src/editor/ares-road-commit-plan.js',
+  'src/ui/road-inspection.js'
+]);
+function aresInteractiveScope(paths,requested) {
+  return requested===true&&paths.every(path=>aresInteractivePaths.has(path)||
+    path.startsWith('docs/')||/^tests\/[^/]+\.test\.js$/.test(path)||
+    path==='index.html'||/^dist\/mappo-[^/]+\.html$/.test(path));
+}
 function classify(path) {
   if (path.startsWith('docs/') || /^(AGENTS|README|LICENSE|CHANGELOG)(\..*)?$/.test(path)) return [];
+  // Explicitly scoped detached atlas infrastructure. Unknown workflows and
+  // unclassified shared production files retain the conservative fallback.
+  if (path==='.github/workflows/ares-qualification-pilot.yml') return ['infrastructure'];
+  if (path==='scripts/ares-road-preview-browser-qa.mjs') return ['infrastructure','ares-isolated-worker','ares-interactive-roads','ares-atomic-commit'];
+  // Only the isolated ARES worker boundary has scoped draft checks. Shared
+  // build.mjs, unknown source, missing ranges and review/main gates stay broad.
+  if (['scripts/bundle-isolated-worker.mjs','src/worker/ares-recovery-worker.js',
+      'src/editor/ares-recovery-worker-client.js','src/editor/ares-road-recovery-mounted.js','src/editor/ares-road-commit-plan.js','scripts/development/research/ares-p7-browser-recovery.mjs'].includes(path))
+    return ['infrastructure','ares-isolated-worker'];
+  // Preserve all four historical BB02 suites for the Node-only archive reader.
+  if (['scripts/development/research/ares-p7-border-broadening-topology.mjs',
+      'scripts/development/research/ares-p7-border-broadening-topology-register.mjs'].includes(path))
+    return ['infrastructure','ares-bb02-topology'];
+  if (path==='.github/workflows/research-visuals.yml' ||
+      /^scripts\/development\/research\/visualization\/(?:atlas-browser-qa|atlas-html|city-svg|export-roadkill-atlas|roadkill-replay|verify-atlas)\.mjs$/.test(path))
+    return ['infrastructure','research-visualization'];
+  if (/^tests\/research-(?:atlas-|city-|roadkill-replay\.|visuals-export\.).*test\.js$/.test(path))
+    return ['infrastructure','research-visualization'];
   if (path==='tests/spatial-recovery-compression-support.js') return ['compression-partition'];
   if (/^tests\/[^/]+\.test\.js$/.test(path)) return [];
   if (path==='index.html' || /^dist\/mappo-[^/]+\.html$/.test(path)) return [];
-  if (/^(scripts\/ci-(trigger|focused|full-contract|node-timing|node-timing-reporter)\.mjs|\.github\/workflows\/(ci(-fast|-node-timing|-evidence)?|release)\.yml|scripts\/ci-node-weights\.json|scripts\/browser-suites\.json|scripts\/run-browser-suite\.mjs|scripts\/development\/.+)$/.test(path)) return ['infrastructure'];
+  if (/^(scripts\/ci-(trigger|focused|archive|full-contract|node-timing|node-timing-reporter)\.mjs|\.github\/workflows\/(ci(-fast|-node-timing|-evidence)?|release)\.yml|scripts\/ci-node-weights\.json|scripts\/browser-suites\.json|scripts\/run-browser-suite\.mjs|scripts\/development\/.+)$/.test(path)) return ['infrastructure'];
   if (/^src\/core\/(geometry|validate-|identity|secure-identity|accepted-|city-model|project-schema|prng|boundary|placement|reconciliation-|neighborhood-reflow|parcel-reconciliation|road-group-preservation)/.test(path) ||
       /^src\/data\/project-validation/.test(path)) return ['all'];
   if (/^src\/core\/spatial-recovery-/.test(path)) return ['sre','roads','schema'];
@@ -64,14 +107,18 @@ function classify(path) {
   // tooling may affect anything. Never silently narrow them.
   return ['all'];
 }
-export function selectTests(paths, inventory, broad=false) {
+export function selectTests(paths, inventory, broad=false, aresInteractive=false) {
   if (!Array.isArray(paths) || !Array.isArray(inventory) || !inventory.length ||
       inventory.some(p=>typeof p!=='string'||!/^tests\/[^/]+\.test\.js$/.test(p)) ||
       paths.some(p=>typeof p!=='string'||!p)) throw Error('Invalid incremental inventory');
   const names = new Set(inventory);
   if (names.size!==inventory.length) throw Error('Duplicate test inventory');
   const deletedTest=paths.some(p=>/^tests\/[^/]+\.test\.js$/.test(p)&&!names.has(p));
-  const tags = new Set(broad||deletedTest?['all']:paths.flatMap(classify));
+  const scoped=!broad&&!deletedTest&&aresInteractiveScope(paths,aresInteractive);
+  const tags = new Set(broad||deletedTest?['all']:paths.flatMap(path=>
+    scoped&&aresCommitSharedPaths.has(path)?['ares-atomic-commit']:
+    scoped&&path==='src/ui/road-inspection.js'?['ares-interactive-roads']:classify(path)));
+  if(scoped)for(const profile of ['infrastructure','ares-isolated-worker','ares-interactive-roads','ares-atomic-commit'])tags.add(profile);
   const selected = new Set(smoke.map(n=>'tests/'+n+'.test.js').filter(p=>names.has(p)));
   // Required base smoke tests cannot disappear silently.
   for(const n of smoke.slice(0,4)) if(!selected.has('tests/'+n+'.test.js')) throw Error('Missing required smoke: '+n);
@@ -114,10 +161,11 @@ export function adaptiveFocusGroups(manifest,tests,{broad=false}={}){
 }
 function exactInventory(){return trackedNodeInventory();}
 const manifest=()=>JSON.parse(readFileSync('scripts/ci-node-weights.json','utf8'));
-export function verifyFocusPlan(selection,{head,runId,attempt,inventory,weights}){
+export function verifyFocusPlan(selection,{head,runId,attempt,inventory,weights,aresInteractive=false}){
   if(selection?.version!==2||selection.head!==head||selection.runId!==runId||selection.attempt!==attempt||
      !VALID(head)||!Array.isArray(selection.changedPaths))throw Error('Stale or invalid focus plan');
-  const selected=selectTests(selection.changedPaths,inventory,!selection.base);
+  if((selection.aresInteractive??false)!==aresInteractive)throw Error('Focused ARES request differs from exact head');
+  const selected=selectTests(selection.changedPaths,inventory,!selection.base,aresInteractive);
   const expected=adaptiveFocusGroups(weights,selected.tests,{broad:selected.profiles.includes('all')});
   if(JSON.stringify(selection.tests)!==JSON.stringify(selected.tests)||
      JSON.stringify(selection.profiles)!==JSON.stringify(selected.profiles)||
@@ -138,6 +186,12 @@ function planPath(env) {
   if (!env.RUNNER_TEMP) throw Error('Missing runner temporary directory');
   return join(env.RUNNER_TEMP,'mappo-focus-plan.json');
 }
+// Literal opt-in on the exact checked-out draft branch head. Never inferred
+// from a prior commit or a downloaded plan. Ready/full routing is independent.
+function requestedAresInteractive(env,head) {
+  return env.GITHUB_REF_NAME==='feature/ares-p1-diagnostics'&&
+    git(['show','-s','--format=%B',head]).toLowerCase().includes('[ares-interactive]');
+}
 function deriveFocusPlan(env) {
   const event=JSON.parse(readFileSync(env.GITHUB_EVENT_PATH,'utf8'));
   const head=git(['rev-parse','HEAD']).trim();
@@ -152,9 +206,10 @@ function deriveFocusPlan(env) {
     verifiedMain:mainEvidence(mainAncestor,env),isAncestor:ancestor});
   const inventory=exactInventory();
   const paths=range.base?nul(git(['diff','--no-renames','--name-only','-z',range.base,head,'--'])):nul(git(['ls-files','-z']));
-  const selection=selectTests(paths,inventory,!range.base);
+  const aresInteractive=requestedAresInteractive(env,head);
+  const selection=selectTests(paths,inventory,!range.base,aresInteractive);
   const execution=adaptiveFocusGroups(manifest(),selection.tests,{broad:selection.profiles.includes('all')});
-  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...selection,execution};
+  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...selection,execution};
   return output;
 }
 function plan(env){
@@ -173,7 +228,7 @@ function runCLI(mode,env=process.env) {
   const selection=JSON.parse(readFileSync(planPath(env),'utf8'));
   const head=git(['rev-parse','HEAD']).trim();
   if(head!==env.GITHUB_SHA)throw Error('Stale focus checkout');
-  const execution=verifyFocusPlan(selection,{head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,inventory:exactInventory(),weights:manifest()});
+  const execution=verifyFocusPlan(selection,{head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,inventory:exactInventory(),weights:manifest(),aresInteractive:requestedAresInteractive(env,head)});
   // Independent reconstruction from the event and exact checked-out history.
   // A self-consistent but narrowed artifact must not omit changed tests.
   const independentlyDerived=deriveFocusPlan(env);

@@ -168,7 +168,7 @@ function sreRetirementContext(project,input,budget){
   const eligibility=sreFinishMetered(iterateLareSpatialRetirementEligibility(project,draft,budget),budget);
   return {operation,preserving,eligibility,topology};
 }
-function sreReducedRetirementBase(project,refs,eligibility,budget){
+export function sreReducedRetirementBase(project,refs,eligibility,budget){
   const keys=new Set(refs.map(spatialRefKey));
   if(!keys.size||keys.size!==refs.length)throw Error('Missing or duplicate retirement membership.');
   const allowed=new Set(eligibility.buildingRefs.map(spatialRefKey));

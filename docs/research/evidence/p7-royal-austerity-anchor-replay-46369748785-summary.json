@@ -1,0 +1,157 @@
+{
+  "head": "f8eabafc840fba75ae46cf794b9247713460cba1",
+  "run": 46369748785,
+  "attempt": 1,
+  "wallSeconds": 570,
+  "jobCount": 17,
+  "fast": {
+    "run": 46369748788,
+    "wallSeconds": 103,
+    "jobs": 6,
+    "tests": 153,
+    "files": 23,
+    "newTests": 2
+  },
+  "artifact": {
+    "id": 15353988789,
+    "digest": "sha256:62f69c331ba64e44d18b60cd8fd1e0843499c12c5a3930016c664073f943855f",
+    "size": 1318004
+  },
+  "previousArtifact": {
+    "id": 15353561027,
+    "digest": "sha256:f3f8a0b60dc3d10d7d99450dfc27bf6f2358a2f3a9a98d716d567a8ac421fb83"
+  },
+  "inspection": {
+    "bothDigestsMatched": true,
+    "reports": 32,
+    "nativePasses": 500,
+    "nativeNamesAndAllFourRecordInventoriesMatched": true,
+    "locksRetained": 255,
+    "detailRecords": 500,
+    "truncated": 0,
+    "all500SourceOutcomesCountsDeltaHashesCertificatesUnchanged": true
+  },
+  "budgets": [
+    {
+      "tier": 8000000,
+      "wins": 26,
+      "work": 2374573152,
+      "previousWork": 2430222127,
+      "netSavings": 55648975,
+      "reductionPercent": 2.2898719578648623,
+      "medianCaseMs": 9682,
+      "previousMedianCaseMs": 7550.5,
+      "retainedReplay": {
+        "entries": 153,
+        "records": 147660,
+        "hits": 760,
+        "misses": 153,
+        "lookupWork": 1903743,
+        "storageWork": 467216,
+        "grossWorkAvoided": 67317145
+      }
+    },
+    {
+      "tier": 16000000,
+      "wins": 34,
+      "work": 2652100457,
+      "previousWork": 2707749432,
+      "netSavings": 55648975,
+      "reductionPercent": 2.0551744685953643,
+      "medianCaseMs": 10199.5,
+      "previousMedianCaseMs": 10517,
+      "retainedReplay": {
+        "entries": 153,
+        "records": 147660,
+        "hits": 760,
+        "misses": 153,
+        "lookupWork": 1903743,
+        "storageWork": 467216,
+        "grossWorkAvoided": 67317145
+      }
+    },
+    {
+      "tier": 32000000,
+      "wins": 52,
+      "work": 3011387625,
+      "previousWork": 3067036601,
+      "netSavings": 55648976,
+      "reductionPercent": 1.8144216466753538,
+      "medianCaseMs": 10315.5,
+      "previousMedianCaseMs": 8761,
+      "retainedReplay": {
+        "entries": 151,
+        "records": 145422,
+        "hits": 750,
+        "misses": 151,
+        "lookupWork": 1874681,
+        "storageWork": 460186,
+        "grossWorkAvoided": 66280725
+      }
+    },
+    {
+      "tier": 64000000,
+      "wins": 71,
+      "work": 2448981672,
+      "previousWork": 2504630648,
+      "netSavings": 55648976,
+      "reductionPercent": 2.221843609732911,
+      "medianCaseMs": 9839,
+      "previousMedianCaseMs": 8884,
+      "retainedReplay": {
+        "entries": 151,
+        "records": 145422,
+        "hits": 750,
+        "misses": 151,
+        "lookupWork": 1874681,
+        "storageWork": 460186,
+        "grossWorkAvoided": 66280725
+      }
+    },
+    {
+      "tier": 128000000,
+      "wins": 72,
+      "work": 2421421358,
+      "previousWork": 2477070334,
+      "netSavings": 55648976,
+      "reductionPercent": 2.2465642269485917,
+      "medianCaseMs": 10273,
+      "previousMedianCaseMs": 8635,
+      "retainedReplay": {
+        "entries": 151,
+        "records": 145422,
+        "hits": 750,
+        "misses": 151,
+        "lookupWork": 1874681,
+        "storageWork": 460186,
+        "grossWorkAvoided": 66280725
+      }
+    }
+  ],
+  "uniqueCities": 72,
+  "successfulCombinations": 255,
+  "baseline128M": 3918581893,
+  "target128M": 1959290946,
+  "remainingWorkReductionNeeded": 462130412,
+  "batchANet128M": 74124325,
+  "cumulativeReductionPercent": 38.20669251992585,
+  "phaseCosts128M": {
+    "perimeter-retention": 338869340,
+    "anchor-relaxation": 114865299,
+    "historical-envelope": 65846745,
+    "combined-road-recovery": 43933232,
+    "boundary-reclaim": 0,
+    "boundary-trials": 957702806
+  },
+  "physicalTrials128M": {
+    "reclaimed": {
+      "work": 487417484,
+      "count": 48
+    },
+    "padded": {
+      "work": 446454125,
+      "count": 44
+    }
+  },
+  "decision": "Retain qualified Batch A. Median case timing at 128M worsened; no wall-time improvement claimed. Batch B requires owner continuation; propose evidence-driven strategy scheduling, early proven infeasibility and exact candidate equivalence without new permission, thresholds or independent verifier changes."
+}

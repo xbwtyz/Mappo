@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "head": "6ddd6e37da489e77a9066cc037b5ee023bb9e7da",
+  "fast": {
+    "runId": 46379803280,
+    "jobs": 6,
+    "wallSeconds": 98,
+    "completenessJobId": 141716553687,
+    "tests": 158,
+    "files": 23,
+    "inputTests": 7
+  },
+  "scout": {
+    "runId": 46379803035,
+    "attempt": 1,
+    "jobs": 17,
+    "wallSeconds": 63,
+    "aggregateJobId": 141716303491,
+    "artifactId": 15358221813,
+    "digest": "sha256:a7798fc407e9ace6b5a3ad5695818e48bf975772d463b56e0d999f722dbb61fb",
+    "selected": 8,
+    "executed": 8,
+    "locks": 4,
+    "wins": 4,
+    "detail": 8,
+    "truncatedDetail": 0
+  },
+  "comparison": {
+    "digestsVerified": true,
+    "baselineArtifactIds": [
+      15358345678,
+      15357901170,
+      15357066815,
+      15356340834
+    ],
+    "nativeRecordsMatched": 8,
+    "recordsPerInventory": 8,
+    "matchedRecordsPerBaseline": 32,
+    "inventories": [
+      "P7_GRAND_SCORE",
+      "P7_CD_CENSUS",
+      "P7_RL_CENSUS",
+      "P7_GRAND_SCHEMA11"
+    ],
+    "ignoredFields": [
+      "elapsedMs"
+    ],
+    "deterministicParity": true,
+    "scope": "Scout cohort only"
+  }
+}

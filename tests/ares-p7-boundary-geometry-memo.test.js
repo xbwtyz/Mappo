@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {riFreeze} from '../src/core/road-impact-model.js';
+import {createLareBudget,LareBudgetExceeded} from '../src/core/reconciliation-budget.js';
+import {fixedOutlineSegment} from '../scripts/development/research/ares-p7-boundary-fixed.mjs';
+import {createP7BoundaryGeometryMemo,P7_BOUNDARY_MEMO_LIMITS} from '../scripts/development/research/ares-p7-boundary-geometry-memo.mjs';
+const budget=work=>createLareBudget({work:work??8000000,stateExpansions:1000},{ceiling:{work:8000000,stateExpansions:1000}});
+const square=()=>riFreeze([{x:0,y:0},{x:20,y:0},{x:20,y:20},{x:0,y:20}]);
+test('Exact completed true and false predicates are reused with charged lookup and independent raw parity',()=>{
+ const memo=createP7BoundaryGeometryMemo(),ring=square(),b=budget(),a={x:1,y:1},z={x:5,y:5};
+ assert.equal(memo.check(fixedOutlineSegment,a,z,ring,b),true);
+ const before=b.snapshot().work;assert.equal(memo.check(fixedOutlineSegment,{...a,id:'other'},z,ring,b),true);
+ const raw=budget();assert.equal(fixedOutlineSegment(a,z,ring,raw),true);
+ assert.ok(b.snapshot().work-before<raw.snapshot().work);assert.equal(memo.snapshot().grossWorkAvoided,raw.snapshot().work);
+ assert.equal(memo.check(fixedOutlineSegment,a,{x:30,y:5},ring,b),false);
+ assert.equal(memo.check(fixedOutlineSegment,a,{x:30,y:5},ring,b),false);assert.equal(memo.snapshot().hits,2);
+ const concave=riFreeze([{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:7,y:10},{x:7,y:3},{x:3,y:3},{x:3,y:10},{x:0,y:10}]);
+ const left={x:1,y:8},right={x:9,y:8};assert.equal(memo.check(fixedOutlineSegment,left,right,concave,b),false);
+ assert.equal(memo.check(fixedOutlineSegment,left,right,concave,b),fixedOutlineSegment(left,right,concave,budget()));
+});
+test('Endpoint changes, signed zero, ring identities and predicate identities cannot alias',()=>{
+ const memo=createP7BoundaryGeometryMemo(),ring=square(),b=budget(),a={x:0,y:1},z={x:5,y:5};
+ memo.check(fixedOutlineSegment,a,z,ring,b);a.x=-0;memo.check(fixedOutlineSegment,a,z,ring,b);
+ assert.equal(memo.snapshot().hits,0);a.x=30;assert.equal(memo.check(fixedOutlineSegment,a,z,ring,b),false);
+ const other=square();assert.equal(memo.check(fixedOutlineSegment,{x:1,y:1},z,other,b),true);
+ const invert=(a,z,r,b)=>!fixedOutlineSegment(a,z,r,b);
+ assert.equal(memo.check(invert,{x:1,y:1},z,other,b),false);
+ assert.equal(memo.check(fixedOutlineSegment,{x:1,y:1},z,other,b),true);
+ assert.equal(memo.snapshot().functions,2);
+});
+test('Mutable rings or point accessors retain raw computation, and exhaustion cannot publish a partial result',()=>{
+ const mutable=[{x:0,y:0},{x:20,y:0},{x:20,y:20},{x:0,y:20}],a={x:1,y:1},z={x:5,y:5},memo=createP7BoundaryGeometryMemo(),b=budget();
+ memo.check(fixedOutlineSegment,a,z,mutable,b);mutable[1].x=2;
+ assert.equal(memo.check(fixedOutlineSegment,a,z,mutable,b),fixedOutlineSegment(a,z,mutable,budget()));assert.equal(memo.snapshot().entries,0);
+ let x=0;const accessor=Object.freeze({get x(){return x;},y:0});
+ const unsafe=Object.freeze([accessor,Object.freeze({x:20,y:0}),Object.freeze({x:20,y:20}),Object.freeze({x:0,y:20})]);
+ memo.check(fixedOutlineSegment,a,z,unsafe,b);x=30;
+ assert.equal(memo.check(fixedOutlineSegment,a,z,unsafe,b),fixedOutlineSegment(a,z,unsafe,budget()));assert.equal(memo.snapshot().entries,0);
+ const ring=square(),probe=createP7BoundaryGeometryMemo();probe.check(fixedOutlineSegment,a,z,ring,budget());
+ const interrupted=createP7BoundaryGeometryMemo();assert.throws(()=>interrupted.check(fixedOutlineSegment,a,z,ring,budget(probe.snapshot().lookupWork+2)),LareBudgetExceeded);
+ assert.equal(interrupted.snapshot().entries,0);assert.equal(interrupted.check(fixedOutlineSegment,a,z,ring,budget()),true);
+ const expanding=(a,z,r,b)=>{b.expand();return true;};const noStateReuse=createP7BoundaryGeometryMemo();noStateReuse.check(expanding,a,z,ring,budget());assert.equal(noStateReuse.snapshot().entries,0);
+});
+test('Memo storage and outline bindings remain bounded',()=>{
+ const memo=createP7BoundaryGeometryMemo(),ring=square(),b=budget();
+ for(let i=0;i<P7_BOUNDARY_MEMO_LIMITS.entries+1;i++)memo.check(fixedOutlineSegment,{x:i/1000,y:1},{x:i/1000,y:2},ring,b);
+ assert.equal(memo.snapshot().entries,P7_BOUNDARY_MEMO_LIMITS.entries);assert.ok(memo.snapshot().keyChars<=P7_BOUNDARY_MEMO_LIMITS.chars);
+ const outlines=createP7BoundaryGeometryMemo();for(let i=0;i<P7_BOUNDARY_MEMO_LIMITS.rings+1;i++)outlines.check(fixedOutlineSegment,{x:1,y:1},{x:2,y:2},square(),b);
+ assert.equal(outlines.snapshot().rings,P7_BOUNDARY_MEMO_LIMITS.rings);assert.ok(outlines.snapshot().bypasses>0);
+});
