@@ -6,6 +6,9 @@ import {normalizeSpatialRoadGroup} from '../src/core/spatial-recovery-road-adapt
 import {APP_VERSION} from '../src/core/version.js';
 import {aresReplayJson} from '../src/core/ares-diagnostic-replay.js';
 import {buildP7OperationRoadCandidate,hashP7OperationValue,rankP7OperationRoadCandidates} from '../scripts/development/research/ares-p7-operation-road-composition.mjs';
+import {observeRtreOperationNeighborhood,classifyRtreOperationNeighborhood} from '../scripts/development/research/ares-rtre-operation-neighborhood.mjs';
+import {inspectFreshRtreNeighborhood} from '../scripts/development/research/ares-rtre-fresh-neighborhood.mjs';
+import {P7_SMALL_CONTROL,materializeP7TournamentCase} from '../scripts/development/research/ares-p7-tournament-lock.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
 import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
@@ -83,4 +86,22 @@ test('Operation-bound scheduler independently binds source fingerprint before ra
  assert.throws(()=>rankP7OperationRoadCandidates(project,context.operation,'0'.repeat(64),[],b),/Scheduling source mismatch/);
  assert.ok(b.snapshot().work>0);
  assert.equal(hashP7OperationValue(project,budget()),expected);
+});
+
+test('Operation-bound RTRE observation and eligibility reproduce frozen wrapper on a separate snapshot without transferring authorship',async()=>{
+ const id=P7_SMALL_CONTROL,f=materializeP7TournamentCase(id),op=f.context.operation;
+ const req={version:1,research:true,operation:{sessionId:f.context.sessionId,revision:op.revision,selectedRoadIds:op.editedRefs.map(r=>r.id),offset:op.geometry.offset,permissions:{alternativeFrontage:false}},budgetProfile:profile};
+ const input=prepareAresOperationInput(f.project,req),options={mode:'adaptive',maxObjects:10000,maxHops:6};
+ const budget=()=>createLareBudget(f.limits,{ceiling:f.limits});
+ const old=await inspectFreshRtreNeighborhood(id,options,budget());
+ const b=budget(),before=aresReplayJson(input.project),fingerprint=hashP7OperationValue(input.project,b);
+ const {geometry,neighborhood,limits}=await observeRtreOperationNeighborhood(input.project,input.context,options,b,fingerprint);
+ const result=classifyRtreOperationNeighborhood(input.project,geometry,neighborhood,options,b);
+ assert.deepEqual(input.context,old.context);
+ assert.deepEqual(limits,old.limits);assert.equal(fingerprint,old.snapshotFingerprint);
+ assert.deepEqual(geometry.requested,old.requested);assert.deepEqual(neighborhood.entries,old.entries);
+ assert.deepEqual(result,{status:old.status,eligibleJunctions:old.eligibleJunctions,excluded:old.excluded});
+ assert.equal(Object.hasOwn(result,'authorship'),false);assert.equal(input.authority,'none');
+ assert.equal(aresReplayJson(input.project),before);
+ await assert.rejects(observeRtreOperationNeighborhood(input.project,input.context,options,budget(),'0'.repeat(64)),/Inconsistent RTRE research evidence/);
 });
