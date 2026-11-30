@@ -28,7 +28,7 @@ import {measureFrontageContinuity} from './ares-p7-border-broadening-frontage-co
 import {observeTerminalBuildingAdaptation} from './ares-p7-border-broadening-terminal-building-adaptation.mjs';
 import {observeTerminalParcelAdaptation} from './ares-p7-border-broadening-terminal-adaptation.mjs';
 import {observeTerminalFrontage,terminalFrontageGeometry,segmentInFace} from './ares-p7-border-broadening-terminal-frontage.mjs';
-const limits={work:64000000,stateExpansions:262144};
+import {treasuryRootLimits,treasuryTrialExpansions,EXPERIMENTAL_TRIAL_WORK} from './ares-p7-treasury-tiers.mjs';
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
 const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
@@ -149,10 +149,10 @@ export function measureBlockAncestry(city,faces,b){
 // Detached research-only Treasury allocation. Preparation cannot spend
 // the verification reserve; the final verifier may use all remaining work.
 // Both debit the same cumulative operation parent.
-export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical=false,fresh=true,landAllocation=false}={}){
- if(![4000000,8000000,16000000].includes(requestedWork))throw Error('Unsupported Treasury trial allowance');
+export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical=false,fresh=true,landAllocation=false,experimentalTreasury=false}={}){
+ treasuryRootLimits(requestedWork,experimentalTreasury);
  const expanded=physical&&fresh&&requestedWork>4000000;
- const ceiling={work:expanded?requestedWork:4000000,stateExpansions:16384};
+ const ceiling={work:expanded?requestedWork:4000000,stateExpansions:treasuryTrialExpansions(requestedWork,expanded,experimentalTreasury)};
  const remaining=root.snapshot();
  const work=fresh?Math.min(ceiling.work,remaining.remainingWork):ceiling.work;
  const stateExpansions=fresh?Math.min(ceiling.stateExpansions,remaining.remainingExpansions):ceiling.stateExpansions;
@@ -164,22 +164,25 @@ export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical
  const originalReserve=expanded?Math.floor(work/4):0;
  const verificationReserve=expanded&&landAllocation?Math.min(originalReserve,Math.max(1000000,Math.floor(work/8))):originalReserve;
  const preparationWork=work-verificationReserve;
- const preparation=verificationReserve?createLareBudget({work:preparationWork,stateExpansions},{parent:trial,ceiling}):trial;
- return {trial,preparation,allocation:{requestedWork:ceiling.work,work,stateExpansions,preparationWork,verificationReserve}};
+ const verificationExpansionReserve=experimentalTreasury&&expanded?Math.floor(stateExpansions/4):0;
+ const preparationExpansions=stateExpansions-verificationExpansionReserve;
+ if(verificationReserve&&preparationExpansions<1)throw new LareBudgetExceeded('stateExpansions');
+ const preparation=verificationReserve?createLareBudget({work:preparationWork,stateExpansions:preparationExpansions},{parent:trial,ceiling}):trial;
+ return {trial,preparation,allocation:{requestedWork:ceiling.work,work,stateExpansions,preparationWork,verificationReserve,...(experimentalTreasury?{preparationExpansions,verificationExpansionReserve}:{})}};
 }
 // One bounded early reconstruction attempt. Never borrow the reserved
 // independent-verification work or consume the entire fallback allowance.
-export function createP7EarlyReconstructionBudget(preparation,initial,requestedWork){
+export function createP7EarlyReconstructionBudget(preparation,initial,requestedWork,experimentalTreasury=false){
  // The 8M matched trial cannot fund two competing preparation paths
  // without risking its qualified fallback. Keep the original path intact.
  // This is a uniform resource-tier policy, not a corpus-ID exception.
- if(requestedWork!==16000000)return null;
+ if(requestedWork!==16000000&&!(experimentalTreasury===true&&EXPERIMENTAL_TRIAL_WORK.includes(requestedWork)))return null;
  if(!initial||!['land-refused','assembly-refused'].includes(initial.status)||!initial.adaptationFailures?.length)return null;
  const left=preparation.snapshot();
  const limits={work:Math.floor(left.remainingWork/2),stateExpansions:Math.floor(left.remainingExpansions/2)};
  return limits.work>=1000000&&limits.stateExpansions>=1?createLareBudget(limits,{parent:preparation,ceiling:limits}):null;
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,experimentalTreasury=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  if(regionalRegeneration&&(!regionalLandClearance||!structuralVerification||!dependentDemolition))throw Error('Regional regeneration requires complete authorized structural research');
  if(regionalLandClearance&&!royalReconstruction)throw Error('Regional land clearance requires approved road reconstruction');
@@ -198,7 +201,8 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  if(treasuryReform===true&&(!fresh||!structuralVerification||!retainedTerminalFrontage||structuralTrialWork<8000000))throw Error('Treasury reform requires complete fresh structural research');
  if(physicalDemolitionBridge===true&&(!fresh||!schema11Screen||!dependentDemolition||!adaptationDemolition||!wholeLand||!combinedFrontage))throw Error('Physical demolition bridge requires cumulative fresh Schema 11 land recovery');
  if(retainedTerminalFrontage===true&&(!fresh||!structuralVerification||!physicalDemolitionBridge))throw Error('Retained terminal frontage requires fresh detached structural verification');
- if(![4000000,8000000,16000000].includes(structuralTrialWork))throw Error('Unsupported Treasury trial allowance');
+ const limits=treasuryRootLimits(structuralTrialWork,experimentalTreasury);
+ if(experimentalTreasury&&(!fresh||!treasuryReform||!regionalRegeneration))throw Error('Expanded Treasury requires complete detached reconstruction');
  if(structuralTrialWork!==4000000&&(!fresh||!physicalDemolitionBridge||!structuralVerification||!repeatedAdaptationDemolition||!generatedRedistricting))throw Error('Treasury requires complete fresh structural research');
  if(repeatedAdaptationDemolition===true&&(!fresh||!structuralVerification||!adaptationDemolition))throw Error('Repeated adaptation demolition requires fresh complete structural verification and existing demolition permissions');
  if(generatedRedistricting===true&&(!fresh||!structuralVerification))throw Error('Generated redistricting requires fresh complete structural verification');
@@ -301,7 +305,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
    const ids=new Set(physical.roads.map(r=>r.id));
    for(const axis of (real?['physical']:['x','y'])){
     const remaining=root.snapshot();if(fresh&&(!remaining.remainingWork||!remaining.remainingExpansions))return finish('budget-refused','root');
-    const {trial,preparation:b,allocation}=createP7BoundaryTrialBudget(root,structuralTrialWork,{physical:real,fresh,landAllocation});
+    const {trial,preparation:b,allocation}=createP7BoundaryTrialBudget(root,structuralTrialWork,{physical:real,fresh,landAllocation,experimentalTreasury});
     const t={strategy:saved.strategy,axis,...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds,...(structuralTrialWork!==4000000?{budgetAllocation:allocation}:{})};trials.push(t);
     const clearanceMemo=treasuryEfficiency&&real?createUrbanParcelClearanceMemo():null;
     const failedMemo=landLiberation&&real?createFailedParcelProposalMemo():null;
@@ -373,7 +377,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       // Hold authored, opaque, hard and unrelated records using the existing
       // retirement and independent verification contracts. An unsuccessful
       // branch cannot modify the source or consume the full fallback budget.
-      const early=regionalRegeneration&&real&&archive.actualRemoved.length&&t.structuralBlocks?.status==='blocks-reconstructed'?createP7EarlyReconstructionBudget(b,initial,structuralTrialWork):null;
+      const early=regionalRegeneration&&real&&archive.actualRemoved.length&&t.structuralBlocks?.status==='blocks-reconstructed'?createP7EarlyReconstructionBudget(b,initial,structuralTrialWork,experimentalTreasury):null;
       if(early){
        const start=early.snapshot();
        const diagnostic=t.earlyReconstruction={status:'started',initialReason:initial.reason??null,allowance:start.remainingWork,expansionAllowance:start.remainingExpansions};

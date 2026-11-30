@@ -1,10 +1,11 @@
 // Detached scheduling only: no new ceilings or authority.
 import {createLareBudget,LareBudgetExceeded,LARE_DEMOLITION_LIMITS} from '../../../src/core/reconciliation-budget.js';
+import {EXPERIMENTAL_TRIAL_WORK} from './ares-p7-treasury-tiers.mjs';
 export const TREASURY_BOUNDARY_RESERVE=8000000;
 export const TREASURY_REPLAY_RESERVE=2000000;
 export function treasuryPhysicalReserve(trialWork,enabled=false){
  if(!enabled)return TREASURY_BOUNDARY_RESERVE;
- if(![8000000,16000000].includes(trialWork))throw Error('Unsupported physical scheduling allowance');
+ if(![8000000,16000000,...EXPERIMENTAL_TRIAL_WORK].includes(trialWork))throw Error('Unsupported physical scheduling allowance');
  return 2*trialWork;
 }
 // TS-1/2: keep SRE's proven allowance; only an explicit topology admission
@@ -16,7 +17,7 @@ export function treasuryAdaptiveP4Reserve(trialWork,remaining,armRemaining,stric
  // preparation before a physical trial begins. Preserve an additional 16M
  // preflight target only on the existing topology-admission branch. The
  // original P4 minimum and shared arm/root ceilings remain unchanged.
- const preflight=expandedPreflight&&trialWork===16000000?24000000:TREASURY_BOUNDARY_RESERVE;
+ const preflight=expandedPreflight&&trialWork>=16000000?24000000:TREASURY_BOUNDARY_RESERVE;
  const desired=treasuryPhysicalReserve(trialWork,true)+preflight;
  if(strictReason!=='unresolved-road-intent'||sreReason!=='unsupported-or-unresolved-road-topology')return TREASURY_BOUNDARY_RESERVE;
  const baseline=treasuryDemolitionWork(remaining,armRemaining,true);

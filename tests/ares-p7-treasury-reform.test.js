@@ -124,3 +124,34 @@ test('TS-3 expanded physical preflight protects P4 minimum and preserves all oth
  assert.equal(treasuryDemolitionWork(54134220,31990918,true,treasuryAdaptiveP4Reserve(16000000,54134220,31990918,strict,sre,true,true)),8000000);
  assert.equal(treasuryDemolitionWork(50274175,31994966,true,treasuryAdaptiveP4Reserve(16000000,50274175,31994966,strict,sre,true,true)),8000000);
 });
+
+import {treasuryRootLimits} from '../scripts/development/research/ares-p7-treasury-tiers.mjs';
+test('D-06 experimental roots and physical trial budgets are finite, shared and reserve verifier work and expansions',()=>{
+ for(const requested of [32000000,64000000,128000000]){
+  assert.throws(()=>treasuryRootLimits(requested),/Unsupported/);
+  const limits=treasuryRootLimits(requested,true);
+  assert.equal(limits.work,4*requested);assert.equal(limits.stateExpansions,262144*requested/16000000);
+  const root=createLareBudget(limits,{ceiling:limits});
+  assert.throws(()=>createP7BoundaryTrialBudget(root,requested,{physical:true}),/Unsupported/);
+  const {trial,preparation,allocation:a}=createP7BoundaryTrialBudget(root,requested,{physical:true,experimentalTreasury:true});
+  assert.equal(a.work,requested);assert.equal(a.verificationReserve,requested/4);
+  assert.equal(a.stateExpansions,16384*requested/16000000);
+  assert.equal(a.verificationExpansionReserve,a.stateExpansions/4);
+  preparation.spend(a.preparationWork);
+  assert.throws(()=>preparation.spend(),LareBudgetExceeded);
+  assert.equal(trial.snapshot().remainingWork,a.verificationReserve);
+  trial.spend(a.verificationReserve);assert.throws(()=>trial.spend(),LareBudgetExceeded);
+  assert.equal(root.snapshot().work,requested);
+  const b=createP7BoundaryTrialBudget(root,requested,{physical:true,experimentalTreasury:true});
+  for(let i=0;i<b.allocation.preparationExpansions;i++)b.preparation.expand();
+  assert.throws(()=>b.preparation.expand(),LareBudgetExceeded);
+  assert.equal(b.trial.snapshot().remainingExpansions,b.allocation.verificationExpansionReserve);
+  b.trial.expand();
+  assert.equal(root.snapshot().expansions,b.allocation.preparationExpansions+1);
+  const v=createP7BoundaryTrialBudget(root,requested,{experimentalTreasury:true});
+  assert.equal(v.allocation.work,4000000);assert.equal(v.allocation.stateExpansions,16384);
+  assert.equal(treasuryPhysicalReserve(requested,true),2*requested);
+ }
+ assert.deepEqual(treasuryRootLimits(16000000),{work:64000000,stateExpansions:262144});
+ assert.throws(()=>treasuryRootLimits(256000000,true),/Unsupported/);
+});

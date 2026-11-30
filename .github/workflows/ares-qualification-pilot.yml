@@ -10,10 +10,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   pilot:
-    if: (contains(github.event.head_commit.message, '[ares-qualification-pilot]') || contains(github.event.head_commit.message, '[ares-qualification-scout]') || contains(github.event.head_commit.message, '[ares-qualification-vanguard]') || contains(github.event.head_commit.message, '[ares-qualification-grand]'))
+    if: (contains(github.event.head_commit.message, '[ares-qualification-pilot]') || contains(github.event.head_commit.message, '[ares-qualification-scout]') || contains(github.event.head_commit.message, '[ares-qualification-vanguard]') || contains(github.event.head_commit.message, '[ares-qualification-grand]') || contains(github.event.head_commit.message, '[ares-qualification-treasury]'))
     name: Qualification pilot (shard ${{ matrix.shard }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 16
@@ -43,7 +43,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
   verify:
-    if: ${{ always() && (contains(github.event.head_commit.message, '[ares-qualification-pilot]') || contains(github.event.head_commit.message, '[ares-qualification-scout]') || contains(github.event.head_commit.message, '[ares-qualification-vanguard]') || contains(github.event.head_commit.message, '[ares-qualification-grand]')) }}
+    if: ${{ always() && (contains(github.event.head_commit.message, '[ares-qualification-pilot]') || contains(github.event.head_commit.message, '[ares-qualification-scout]') || contains(github.event.head_commit.message, '[ares-qualification-vanguard]') || contains(github.event.head_commit.message, '[ares-qualification-grand]') || contains(github.event.head_commit.message, '[ares-qualification-treasury]')) }}
     needs: pilot
     name: Exact staged case and evidence completeness
     runs-on: ubuntu-24.04

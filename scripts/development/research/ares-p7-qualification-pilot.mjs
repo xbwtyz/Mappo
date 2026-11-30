@@ -4,28 +4,29 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:
 import {resolve} from 'node:path';
 import {spawnSync,execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
-import {qualificationPlan,verifyCompactEvidence,UNIVERSE,LOCKS} from './ares-p7-qualification.mjs';
+import {qualificationPlan,verifyCompactEvidence,UNIVERSE,TREASURY_UNIVERSE} from './ares-p7-qualification.mjs';
 export const SHARDS=16;
 export const STAGES=Object.freeze(['scout','vanguard','grand']);
 // Exactly one explicit marker is allowed; the original all-cohort pilot remains reproducible.
 export function requestedStages(message){
- const markers=String(message).toLowerCase().match(/\[ares-qualification-(?:pilot|scout|vanguard|grand)\]/g)??[];
+ const markers=String(message).toLowerCase().match(/\[ares-qualification-(?:pilot|scout|vanguard|grand|treasury)\]/g)??[];
  assert.equal(markers.length,1,'Expected exactly one explicit ARES qualification marker');
  const stage=markers[0].slice('[ares-qualification-'.length,-1);
- return stage==='pilot'?[...STAGES]:[stage];
+ return stage==='pilot'?[...STAGES]:stage==='treasury'?['grand','treasury']:[stage];
 }
 function exactStages(){
  return requestedStages(execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}));
 }
 function validateStages(stages){
  assert.ok(Array.isArray(stages)&&(stages.length===1&&STAGES.includes(stages[0])||
-   JSON.stringify(stages)===JSON.stringify(STAGES)),'Invalid qualification stages');
+   JSON.stringify(stages)===JSON.stringify(STAGES)||JSON.stringify(stages)===JSON.stringify(['grand','treasury'])),'Invalid qualification stages');
 }
 const TARGET='p7:fresh:p6-linear-03:16000000';
-export const pilotPlan=stage=>qualificationPlan(stage,stage==='vanguard'?[TARGET]:[]);
+export const pilotPlan=stage=>qualificationPlan(stage,stage==='vanguard'?[TARGET]:[],2);
 export function assigned(plan,shard){
  assert.ok(Number.isSafeInteger(shard)&&shard>=1&&shard<=SHARDS);
- return plan.selected.filter(k=>UNIVERSE.indexOf(k)%SHARDS===shard-1);
+ const universe=plan.stage==='treasury'?TREASURY_UNIVERSE:UNIVERSE;
+ return plan.selected.filter(k=>universe.indexOf(k)%SHARDS===shard-1);
 }
 const types=['P7_GRAND_SCORE','P7_CD_CENSUS','P7_RL_CENSUS','P7_GRAND_SCHEMA11'];
 const key=r=>r.id+':'+r.trialWork;
@@ -102,7 +103,7 @@ function runShard(shard){
 }
 function aggregate(directory){
  const id=identity();
- const reports=readdirSync(directory).filter(f=>/^(scout|vanguard|grand)-\d+\.json$/.test(f)).map(f=>JSON.parse(readFileSync(resolve(directory,f),'utf8')));
+ const reports=readdirSync(directory).filter(f=>/^(scout|vanguard|grand|treasury)-\d+\.json$/.test(f)).map(f=>JSON.parse(readFileSync(resolve(directory,f),'utf8')));
  const summary=verifyPilot(reports,id,exactStages());
  mkdirSync('artifacts/ares-qualification',{recursive:true});
  writeFileSync('artifacts/ares-qualification/qualified.json',JSON.stringify({...id,summary,reports})+'\n');

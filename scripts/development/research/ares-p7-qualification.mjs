@@ -2,7 +2,8 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const protocol=JSON.parse(readFileSync(new URL('../../../tests/fixtures/ares-p6-tournament-v1.json',import.meta.url),'utf8'));
-const budgets=[8000000,16000000];
+import {MATCHED_TRIAL_WORK,EXPERIMENTAL_TRIAL_WORK} from './ares-p7-treasury-tiers.mjs';
+const budgets=MATCHED_TRIAL_WORK;
 const short8='linear-01 linear-04 linear-08 linear-10 linear-18 linear-19 organic-01 organic-07 organic-10 organic-12 organic-13 organic-16 organic-22 planned-09 planned-14 planned-16 planned-19 radial-01 radial-04 radial-13 radial-16 radial-18 radial-19 radial-22 radial-25'.split(' ');
 const short16=[...short8,...'linear-07 linear-16 linear-22 organic-04 organic-19 planned-10 planned-22'.split(' ')];
 const key=(id,trialWork)=>id+':'+trialWork;
@@ -11,21 +12,27 @@ export const LOCKS=Object.freeze([...short8.map(s=>shortKey(s,budgets[0])),...sh
 export const UNIVERSE=Object.freeze(protocol.rows.flatMap(r=>budgets.map(b=>key('p7:fresh:'+r.id,b))).sort());
 assert.equal(UNIVERSE.length,200);assert.equal(new Set(UNIVERSE).size,200);
 assert.equal(LOCKS.length,57);assert.ok(LOCKS.every(k=>UNIVERSE.includes(k)));
+export const CURRENT_LOCKS=Object.freeze([...LOCKS,...['linear-13','planned-04'].map(s=>shortKey(s,budgets[1]))].sort());
+export const TREASURY_UNIVERSE=Object.freeze(protocol.rows.flatMap(r=>EXPERIMENTAL_TRIAL_WORK.map(b=>key('p7:fresh:'+r.id,b))).sort());
+assert.equal(CURRENT_LOCKS.length,59);assert.equal(new Set(CURRENT_LOCKS).size,59);assert.equal(TREASURY_UNIVERSE.length,300);assert.equal(new Set(TREASURY_UNIVERSE).size,300);
 const lockSet=new Set(LOCKS), universe=new Set(UNIVERSE);
 const controls=['linear-02','organic-02','planned-01','radial-02'].map(s=>shortKey(s,budgets[1]));
 const positives=['linear-01','organic-01','planned-09','radial-01'].map(s=>shortKey(s,budgets[0]));
 assert.ok(controls.every(k=>universe.has(k)&&!lockSet.has(k)));
 assert.ok(positives.every(k=>lockSet.has(k)));
-export function qualificationPlan(stage,targets=[]){
+export function qualificationPlan(stage,targets=[],version=1){
+ assert.ok([1,2].includes(version),'Unknown qualification oracle version');
+ if(stage==='treasury'){assert.equal(version,2);assert.deepEqual(targets,[]);return Object.freeze({version,stage,targets:Object.freeze([]),selected:TREASURY_UNIVERSE,locks:Object.freeze([])});}
+ const locks=version===2?CURRENT_LOCKS:LOCKS,lockSet=new Set(locks);
  assert.ok(['scout','vanguard','grand'].includes(stage),'Unknown qualification stage');
  assert.ok(Array.isArray(targets)&&new Set(targets).size===targets.length&&targets.every(k=>universe.has(k)&&!lockSet.has(k)),'Invalid targeted failure cohort');
  if(stage==='grand')assert.equal(targets.length,0,'Grand always uses the complete matched cohort');
  if(stage==='vanguard')assert.ok(targets.length>0,'Vanguard requires predeclared targeted failures');
- const selected=stage==='grand'?[...UNIVERSE]:[...new Set([...(stage==='vanguard'?LOCKS:positives),...controls,...targets])].sort();
- return Object.freeze({version:1,stage,targets:Object.freeze([...targets].sort()),selected:Object.freeze(selected),locks:Object.freeze(selected.filter(k=>lockSet.has(k)))});
+ const selected=stage==='grand'?[...UNIVERSE]:[...new Set([...(stage==='vanguard'?locks:positives),...controls,...targets])].sort();
+ return Object.freeze({version,stage,targets:Object.freeze([...targets].sort()),selected:Object.freeze(selected),locks:Object.freeze(selected.filter(k=>lockSet.has(k)))});
 }
 export function verifyCompactEvidence(plan,archive,identity){
- const expected=qualificationPlan(plan.stage,plan.targets);
+ const expected=qualificationPlan(plan.stage,plan.targets,plan.version);
  assert.deepEqual(plan,expected,'Altered selection or lock oracle');
  assert.match(identity.head,/^[0-9a-f]{40}$/);assert.ok(Number.isSafeInteger(identity.run)&&identity.run>0);assert.ok(Number.isSafeInteger(identity.attempt)&&identity.attempt>0);
  for(const field of ['head','run','attempt'])assert.equal(archive[field],identity[field],'Wrong evidence '+field);
@@ -55,7 +62,7 @@ export function verifyCompactEvidence(plan,archive,identity){
   assert.equal(r.configVersion,1);assert.match(r.source,/^[0-9a-f]{64}$/);
   assert.equal(typeof r.landVerified,'boolean');
   assert.ok(r.landVerified?['verified-detached-road-movement','verified-detached-structural-city'].includes(r.status):r.status==='refused','Inconsistent score '+k);
-  if(lockSet.has(k))assert.equal(r.landVerified,true,'Locked victory lost: '+k);
+  if(expected.locks.includes(k))assert.equal(r.landVerified,true,'Locked victory lost: '+k);
  }
  return {stage:expected.stage,selected:selected.size,executed:scores.size,locks:expected.locks.length,wins:[...scores.values()].filter(r=>r.landVerified).length,detail,truncatedDetail};
 }

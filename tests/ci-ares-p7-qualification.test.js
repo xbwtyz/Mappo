@@ -36,13 +36,13 @@ test('shadow verification refuses missing, duplicate, stale, altered and regress
 });
 
 import {assigned,pilotPlan,SHARDS,STAGES,caseName,verifyShard,verifyPilot,requestedStages} from '../scripts/development/research/ares-p7-qualification-pilot.mjs';
-test('pilot partitions every stage exactly once and preserves 57 Vanguard locks',()=>{
+test('pilot partitions every matched stage exactly once and preserves 59 Vanguard locks',()=>{
  for(const stage of STAGES){
   const p=pilotPlan(stage),parts=Array.from({length:SHARDS},(_,i)=>assigned(p,i+1)).flat();
   assert.deepEqual(parts.sort(),p.selected);assert.equal(new Set(parts).size,p.selected.length);
  }
- assert.equal(pilotPlan('vanguard').locks.length,57);
- assert.equal(pilotPlan('scout').selected.length,8);assert.equal(pilotPlan('vanguard').selected.length,62);
+ assert.equal(pilotPlan('vanguard').locks.length,59);
+ assert.equal(pilotPlan('scout').selected.length,8);assert.equal(pilotPlan('vanguard').selected.length,64);
 });
 test('pilot rejects skipped native tests, missing evidence and stale shard identity',()=>{
  const stage='scout',shard=Array.from({length:SHARDS},(_,i)=>i+1).find(i=>assigned(pilotPlan(stage),i).length);
@@ -84,4 +84,18 @@ test('native reporter retains failed case and wrapper assertions while excluding
  const rows=[];for await(const line of nativeReporter(events))rows.push(JSON.parse(line));
  assert.equal(rows.length,3);assert.equal(rows[0].type,'test:pass');assert.equal(rows[1].error.cause.message,'specific failed assertion');assert.equal(rows[2].name,'file-wrapper');
  assert.equal(rows[2].type,'test:fail');
+});
+
+test('D-06 treasury marker preserves the matched grand and adds an exact independent 300-case cohort',()=>{
+ assert.deepEqual(requestedStages('[ares-qualification-treasury]'),['grand','treasury']);
+ assert.throws(()=>requestedStages('[ares-qualification-treasury] [ares-qualification-grand]'));
+ const matched=pilotPlan('grand'),expanded=pilotPlan('treasury');
+ assert.equal(matched.selected.length,200);assert.equal(matched.locks.length,59);
+ assert.ok(matched.locks.includes('p7:fresh:p6-linear-13:16000000'));
+ assert.ok(matched.locks.includes('p7:fresh:p6-planned-04:16000000'));
+ assert.equal(expanded.selected.length,300);assert.equal(expanded.locks.length,0);
+ const all=Array.from({length:SHARDS},(_,i)=>assigned(expanded,i+1)).flat();
+ assert.deepEqual(all.sort(),expanded.selected);assert.equal(new Set(all).size,300);
+ for(const tier of [32000000,64000000,128000000])assert.equal(all.filter(k=>k.endsWith(':'+tier)).length,100);
+ assert.ok(expanded.selected.every(k=>!matched.selected.includes(k)));
 });

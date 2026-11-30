@@ -12,9 +12,9 @@ import {createLareBudget,LARE_PRESERVATION_LIMITS,LARE_DEMOLITION_LIMITS,LareBud
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {treasuryDemolitionWork,treasurySearchBudget,treasuryStopOptional,treasuryPhysicalReserve,treasuryAdaptiveP4Reserve} from './ares-p7-treasury-reform.mjs';
-const limits={work:64000000,stateExpansions:262144};
+import {treasuryRootLimits} from './ares-p7-treasury-tiers.mjs';
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
-export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,physicalScheduling=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,parent=null}={}){
+export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,physicalScheduling=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,experimentalTreasury=false,parent=null}={}){
  if(physicalScheduling===true&&(!coordinatedFailureCensus||!treasuryReform||!structuralVerification))throw Error('CD-4 requires the complete CD-3 research path.');
  if(wholeLandReuse===true&&(!landLiberation||landAllocation))throw Error('LL-4 requires LL-1 and original allocation.');
  if(landAllocation===true&&!landLiberation)throw Error('Land allocation requires LL-1.');
@@ -27,7 +27,7 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
  if(sreDemolition===true&&(!schema11Tournament||!adaptiveFixed||!coordinatedP5))throw Error('SRE demolition requires cumulative Grand tournament.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',landVerified:false,delta:null};
  const {project,source,context,group}=materializeFreshBoundaryCase(id);
- const root=freshStageBudget(limits,parent);
+ const root=freshStageBudget(treasuryRootLimits(structuralTrialWork,experimentalTreasury),parent);
  const reserve=treasuryPhysicalReserve(structuralTrialWork,false);
  const scheduling=physicalScheduling?{policy:'topology-adaptive-p4',reserve,sre:null,p4:null}:null;
  let strict=null,sre=null,adaptive=null,topology=null,destructive=null,p4Destructive=null,adaptiveHints=[],boundary=null,verified=null;
@@ -175,7 +175,7 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
   }
   // Do not start a boundary stage with a depleted cumulative budget.
   if(sreDemolition&&(!root.snapshot().remainingWork||!root.snapshot().remainingExpansions))return finish('refused','cumulative-budget-exhausted');
-  const r=await measureNewLands(id,{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen:schema11Tournament,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,landAllocation,wholeLandReuse,coordinatedFailureCensus,roadLiberation,royalReconstruction,regionalLandClearance,regionalRegeneration,parent:root});
+  const r=await measureNewLands(id,{research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,optimizedFrontage:true,wholeLand:true,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen:schema11Tournament,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,landAllocation,wholeLandReuse,coordinatedFailureCensus,roadLiberation,royalReconstruction,regionalLandClearance,regionalRegeneration,experimentalTreasury,parent:root});
   if(r.source!==source||r.authority!=='none'||r.delta!==null)throw Error('Grand boundary source mismatch');
   boundary={status:r.status,reason:r.reason,...(roadLiberation?{roadCensus:r.roadCensus??null}:{}),trials:r.trials.map(t=>{
    const complete=t.combinedFrontage?.completeCandidate;
