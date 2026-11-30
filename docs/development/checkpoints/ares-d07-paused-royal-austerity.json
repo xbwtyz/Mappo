@@ -7,7 +7,7 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-royal-deployment-correction-pending",
+  "state": "active-ascension-batch-III-lexical-guard-qualification-pending",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
@@ -61,7 +61,7 @@
     "Batch II Engine Liberation qualified at 05a7285d5fd10d9cafabdcd6cd08572a26a05f97 Fast 179/23, Scout 8/4, 32 inventories exact; unified structural normal storage and replay verified, 8,901,124 work/513 expansions. docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json"
   ],
   "pending": [
-    "Royal Deployment candidate f8ac4cff failed broad Fast run 46499069823; Scout 46499069573 green. Owner approved focused correction for BB02 missing import, lexical-cycle fixture and scoped CI selection. Exact corrective Fast + Scout pending; verify all four BB02 suites, compiled worker/cancellation/cycle tests, generated parity and complete selected execution before editor wiring.",
+    "Exact 41677cc8 Fast failed one lexical-cycle regression; Scout 17/17, four topology suites selected and their shards green. Hosted lexical guard compile 46502643727 passed, generated pair and source blob verified; transfer into PR then exact Fast + Scout before editor wiring.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
   "decisions": [
