@@ -1342,3 +1342,19 @@ test('ARES single-worker controller cancels and rejects stale responses without 
  workers[1].handlers.message({data:{version:1,requestId:2,kind:'search',sessionId:'test',resultJson:'{"authority":"none","status":"refused"}'}});await stale;assert.equal(workers[1].terminated,true);
  client.dispose();
 });
+
+import {bundleIsolatedWorker} from '../scripts/bundle-isolated-worker.mjs';
+import {mkdtemp,writeFile,mkdir,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+test('ARES packaging links hoisted functions across cycles without flattening namespaces',async()=>{
+ const dir=await mkdtemp(resolve(tmpdir(),'mappo-ares-link-'));
+ try{
+  await mkdir(resolve(dir,'src'));
+  await writeFile(resolve(dir,'src/a.js'),"import {fromB} from './b.js';\nexport function fromA(){return 'a';}\nconst marker='A';\nexport function run(){return marker+fromB();}");
+  await writeFile(resolve(dir,'src/b.js'),"import {fromA} from './a.js';\nconst marker='B';\nexport function fromB(){return marker+fromA();}");
+  await writeFile(resolve(dir,'src/entry.js'),"import {run} from './a.js';\nif(run()!=='ABa')throw Error('Cyclic binding or isolated namespace failed');");
+  await bundleIsolatedWorker(dir,resolve(dir,'src/entry.js'));
+  await writeFile(resolve(dir,'src/a.js'),"import {fromB} from './b.js';\nexport const fromA=1;\nexport function run(){return fromB();}");
+  await assert.rejects(bundleIsolatedWorker(dir,resolve(dir,'src/entry.js')),/before initialization/);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

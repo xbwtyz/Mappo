@@ -1,10 +1,12 @@
 // Isolated module factories for the ARES worker only. The established app
 // and SRE builds keep their original flat closure and byte semantics.
 // Supported syntax is explicit named imports/re-exports and immutable
-// named declarations. No dynamic loading, external dependencies, or eval.
+// named declarations. Link export getters before dependency evaluation so
+// existing function-only cycles are supported; early lexical reads fail. No dynamic loading, external dependencies, or eval.
 import {readFile} from 'node:fs/promises';
 import {dirname,resolve,relative,sep} from 'node:path';
-import {Script} from 'node:vm';
+import {Script,createContext} from 'node:vm';
+import {webcrypto} from 'node:crypto';
 const idPattern=/^[A-Za-z_$][\w$]*$/;
 function bindings(text,file){
  const clean=text.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'');
@@ -25,7 +27,7 @@ export async function bundleIsolatedWorker(root,entry){
   return dep;
  };
  async function visit(file){
-  if(visiting.has(file))throw Error('Unsupported cyclic ARES module dependency: '+name(file));
+  if(visiting.has(file))return; // graph edge; linking occurs before evaluation
   if(modules.has(file))return;
   visiting.add(file);
   let source=await readFile(file,'utf8');
@@ -55,16 +57,16 @@ export async function bundleIsolatedWorker(root,entry){
   // into another module's namespace. Dependencies are executed once.
   for(const dep of deps)await visit(dep);
   const setters=[...exports].map(([key,value])=>'Object.defineProperty(__mappoAresExports,'+JSON.stringify(key)+',{enumerable:true,get:()=>'+value+'});');
-  modules.set(file,'__mappoAresFactories['+JSON.stringify(name(file))+']=function(__mappoAresExports){\n'+prelude.join('\n')+'\n'+source+'\n'+setters.join('\n')+'\n};');
+  modules.set(file,'__mappoAresFactories['+JSON.stringify(name(file))+']=function*(__mappoAresExports){\n'+setters.join('\n')+'\nyield;\n'+prelude.join('\n')+'\n'+source+'\n};');
   visiting.delete(file);
  }
  await visit(entry);
  const code="(function(){\n'use strict';\nconst __mappoAresFactories=Object.create(null),__mappoAresModules=Object.create(null);\n"+
   [...modules.values()].join('\n')+
   "\nfunction __mappoAresRequire(id,names=[]){\n"+
-  "if(!Object.hasOwn(__mappoAresModules,id)){const factory=__mappoAresFactories[id];if(!factory)throw Error('Missing ARES module '+id);const e=Object.create(null);factory(e);__mappoAresModules[id]=Object.freeze(e);}\n"+
+  "if(!Object.hasOwn(__mappoAresModules,id)){const factory=__mappoAresFactories[id];if(!factory)throw Error('Missing ARES module '+id);const e=Object.create(null),iterator=factory(e);if(iterator.next().done)throw Error('Missing ARES link phase '+id);__mappoAresModules[id]=Object.freeze(e);if(!iterator.next().done)throw Error('Unexpected ARES module suspension '+id);}\n"+
   "const e=__mappoAresModules[id];for(const key of names)if(!Object.hasOwn(e,key))throw Error('Missing ARES export '+id+' '+key);return e;}\n"+
   "__mappoAresRequire("+JSON.stringify(name(entry))+");\n})();";
- new Script(code,{filename:'mappo-ares-worker.js'});
+ // Execute initialization, not merely parse, during the hosted compile.\n // Existing cycles may link hoisted functions; premature lexical reads\n // remain errors rather than becoming silently undefined exports.\n const sandbox=createContext({crypto:webcrypto,TextEncoder,TextDecoder,console,performance,setTimeout,clearTimeout});\n new Script(code,{filename:'mappo-ares-worker.js'}).runInContext(sandbox,{timeout:10000});
  return code;
 }

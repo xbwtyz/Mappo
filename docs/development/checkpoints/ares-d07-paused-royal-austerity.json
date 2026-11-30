@@ -7,7 +7,7 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-royal-deployment-source",
+  "state": "active-ascension-batch-III-royal-deployment-cycle-correction",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
@@ -1111,11 +1111,19 @@
         "rootExpansions": 262144
       },
       "archive": "docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json"
+    },
+    "ascensionBatchIIIDeploymentCompile": {
+      "source": "b20dbe623f16e9c512eb4861fcdd84b31c9aa6c1",
+      "runId": 46497896638,
+      "compileJobId": 142127618204,
+      "conclusion": "failure",
+      "reason": "Unsupported cyclic ARES module dependency: src/core/building-validation.js",
+      "record": "skipped"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify isolated hosted standalone build run, generated commit and pair blob parity; transfer only verified generated blobs into source candidate on PR #164; then Fast/Scout. Do not hand-edit HTML or claim live activation."
+  "nextAction": "Verify corrected scratch compilation and generated blob transfer. Existing PR remains qualified Batch II until transfer; do not alter historical distributions or CI."
 }
