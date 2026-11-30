@@ -1,3 +1,4 @@
+import {schema11VirtualFaceBlocker} from './ares-p7-schema11-preflight.mjs';
 import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // Operation New Lands: detached virtual arrangement and block ancestry pilot.
 import {createHash} from 'node:crypto';
@@ -259,23 +260,28 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
   const frontage=new Set();for(const k of ['plots','properties','buildings'])for(const r of city[k]??[]){root.spend();if(r.frontageRoadId)frontage.add(r.frontageRoadId);}
   const footprints=city.buildings.flatMap(buildingExteriorRingsS10);
 
-  let incumbent;
-  if(fresh){
-   incumbent=await profilePrior('historical-envelope',()=>freshPrior(root,id,measureHistoricalEnvelope,roadLiberation?{roadLiberation:true,...(royalReconstruction?{royalReconstruction:true}:{})}:{}));
-   if(incumbent.source!==source||incumbent.authority!=='none'||incumbent.delta!==null)throw Error('Fresh physical source mismatch');
-   if(incumbent.status!=='measured')return finish(incumbent.status,incumbent.reason);
-  }else{
-  const ev=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-historical-envelope-46227844590-'+m+'.json',import.meta.url),'utf8'));
-  if(ev.version!==1||ev.source!=='b1dad3252885daddc373a91ff88b484c2cf42756'||ev.runId!==46227844590||ev.completenessJob!==141237142211)throw Error('BB05B archive identity mismatch');
-  incumbent=ev.rows.find(r=>r.id===id);
-  if(!incumbent||incumbent.source!==source||incumbent.status!=='measured'||incumbent.authority!=='none'||incumbent.delta!==null)throw Error('BB05B case mismatch');
-  }
   const positive=combined.trials.filter(t=>t.verifiedGraph);
   if(fresh&&!positive.length)return finish('road-refused','no-verified-road-candidate');
-  if(positive.length!==incumbent.trials.length)throw Error('Historical trial count mismatch');
-  // Try physical candidates first; defer, rather than discard, virtual ones.
-   for(const phase of treasuryPhases(treasuryReform))for(const saved of treasuryOrder(positive,treasuryReform)){
-   const projections=incumbent.trials.find(t=>t.strategy===saved.strategy)?.projections;
+  let incumbent;
+  const deferHistorical=fresh&&treasuryReform&&physicalDemolitionBridge;
+  // Physical candidates use the independently verified combined road result
+  // and reclaimed outline, not the historical virtual projection portfolio.
+  for(const phase of treasuryPhases(treasuryReform)){
+   if(!incumbent&&(!deferHistorical||phase!=='physical')){
+    if(fresh){
+     incumbent=await profilePrior('historical-envelope',()=>freshPrior(root,id,measureHistoricalEnvelope,roadLiberation?{roadLiberation:true,...(royalReconstruction?{royalReconstruction:true}:{})}:{}));
+     if(incumbent.source!==source||incumbent.authority!=='none'||incumbent.delta!==null)throw Error('Fresh physical source mismatch');
+     if(incumbent.status!=='measured')return finish(incumbent.status,incumbent.reason);
+    }else{
+    const ev=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-historical-envelope-46227844590-'+m+'.json',import.meta.url),'utf8'));
+    if(ev.version!==1||ev.source!=='b1dad3252885daddc373a91ff88b484c2cf42756'||ev.runId!==46227844590||ev.completenessJob!==141237142211)throw Error('BB05B archive identity mismatch');
+    incumbent=ev.rows.find(r=>r.id===id);
+    if(!incumbent||incumbent.source!==source||incumbent.status!=='measured'||incumbent.authority!=='none'||incumbent.delta!==null)throw Error('BB05B case mismatch');
+    }
+    if(positive.length!==incumbent.trials.length)throw Error('Historical trial count mismatch');
+   }
+   for(const saved of treasuryOrder(positive,treasuryReform)){
+   const projections=incumbent?.trials.find(t=>t.strategy===saved.strategy)?.projections;
    if(!fresh&&!projections?.some(q=>q.mode==='retain-all'&&q.status==='graph-and-envelope-only'))throw Error('Missing verified retain-all candidate');
    if(fresh&&!physicalDemolitionBridge&&!projections?.some(q=>q.status==='graph-and-envelope-only')){
     trials.push({strategy:saved.strategy,status:'refused',reason:'physical-envelope-unavailable',projectionRefusals:(projections??[]).map(q=>({mode:q.mode,reason:q.reason}))});continue;
@@ -337,18 +343,19 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      t.faces=extraction.faces.filter(f=>f.kind==='block').map(f=>({key:f.key,area:f.area,physicalRoadIds:f.roadIds.filter(id=>ids.has(id)),virtualEdgeIds:f.roadIds.filter(id=>virtual.has(id))}));
      if(t.faces.some(f=>f.physicalRoadIds.some(id=>virtual.has(id))))throw Error('Virtual frontage leak');
      t.noPhysicalFrontage=t.faces.filter(f=>!f.physicalRoadIds.length).length;
+     // The exact existing Schema 11 predicate needs only valid extraction.
+     // Run it before polygon ancestry; no lineage or land witness is claimed.
+     const blocker=schema11Screen===true?schema11VirtualFaceBlocker(extraction,virtual,b):null;
+     if(blocker){
+      t.status='arrangement-only';t.schema11Preflight=blocker;
+      t.schema11Gate='virtual-face-edges';t.reason='schema11-virtual-face-edges';continue;
+     }
      const ancestry=measureBlockAncestry(city,extraction.faces,b);
      t.lineage=ancestry;
      if(!ancestry.valid){t.reason=ancestry.reason;continue;}
      const growth=area(archive.outline)-area(city.survey.boundary);
      if(!closeArea(ancestry.newArea,growth)){t.reason='new-land-area-mismatch';continue;}
      t.status='arrangement-and-lineage-only';t.reason=null;t.newArea=growth;t.outline=archive.outline;
-     // Current storage requires each face edge to be a physical road.
-     // Do not spend land work on a candidate that necessarily violates it.
-     // This is a representation refusal, NOT a completed land witness.
-     if(schema11Screen===true&&extraction.faces.some(f=>f.roadIds.some(id=>virtual.has(id)))){
-      t.schema11Gate='virtual-face-edges';t.reason='schema11-virtual-face-edges';continue;
-     }
      if(real&&structuralTransport===true){
       t.structuralTransport=prepareP7StructuralTransport(project,context.operation,physical,{physicalFingerprint:archive.fingerprint,outline:archive.outline,retiredRoads:archive.actualRemoved,retiredNodes:[...retired],reclassified:[...reclass]},b);
      }
@@ -501,6 +508,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
     }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;t.reason='budget-exhausted:'+e.resource;}
     finally{t.stats=trial.snapshot();if(clearanceMemo)t.clearanceMemo=clearanceMemo.snapshot();if(localGeometryMemo)t.wholeMemo=localGeometryMemo.snapshot();if(failedMemo){t.failedMemo=failedMemo.snapshot();t.landProfile=landProfile;}}
     if(t.structuralVerification?.status==='verified-detached-structural-city')return finish('verified-detached-structural-city');
+   }
    }
    }
   }

@@ -86,3 +86,5 @@ Owner approved efficiency campaign before live integration and requested an expl
 
 
 RA-01 profiling qualified on exact source 92f5dcfb87e4655235a4f36b5fc0f2b32d94cde0: all 500 cases and 236 locks, deterministic parity with D-06. Royal Austerity now evaluates bounded exact graph/index reuse in detached preparation; no savings qualified yet. See its plan and permanent RA-01 evidence. D-07 remains paused.
+
+RA-02/03 graph reuse qualified at bbec3ab9d9bdddb4b59e6f81dad7e78f9d8209fa: all 500 cases/236 locks, 3.4961% actual work reduction at 128M, no measured median case-time improvement. RA-05/06 now targets deferred virtual-envelope preparation and exact earlier Schema 11 refusal; see Royal Austerity for evidence and acceptance. No D-07 implementation.
