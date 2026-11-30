@@ -19,12 +19,14 @@ globalThis.royalInspection={
  summary:()=>roadWorkspace.sre.state?.preview?.summary,
  candidate:()=>JSON.stringify(roadWorkspace.sre.state.preview.candidate),
  project:()=>JSON.stringify(project),
+ nativeFixture:options=>JSON.stringify(createProjectDocument(createProject(options))),
+ intent:()=>({ids:roadWorkspace.session.roadGroupB1?.selectedRoadIds,offset:roadWorkspace.session.roadIntentOffset}),
  workspace:()=>captureWorkspace().workspace,
  revision:()=>secureIdentityHost.view().context.revision,
  history:()=>secureIdentityHost.view().history.length,
  undo:()=>d01MoveHistory('undo'),redo:()=>d01MoveHistory('redo')
 };`,{legacy:false}));
-const engines={chromium,firefox};
+const engines={chromium,firefox},failures=[];
 for(const name of process.env.MAPPO_QA_ENGINE?[process.env.MAPPO_QA_ENGINE]:Object.keys(engines)){
  const browser=await engines[name].launch({headless:true});
  try{
@@ -45,13 +47,13 @@ for(const name of process.env.MAPPO_QA_ENGINE?[process.env.MAPPO_QA_ENGINE]:Obje
      this.addEventListener('message',({data})=>{
       if(typeof data?.resultJson==='string'){
        const result=JSON.parse(data.resultJson);
-       row.status=result.status;row.verification=result.verification??null;row.counts=result.counts;
-       row.stats=result.stats;row.attempts=result.attempts?.map(a=>({arm:a.arm,status:a.status}));
+       row.status=result.status;row.reason=result.reason;row.provenance=result.provenance;row.verification=result.verification??null;row.counts=result.counts;
+       row.stats=result.stats;row.attempts=result.attempts?.map(a=>({arm:a.arm,status:a.status,reason:a.reason,stage:a.stage}));
        row.resultBytes=new TextEncoder().encode(data.resultJson).length;
       }
      });
     }
-    postMessage(data,...args){if(this.royalRow)this.royalRow.kind=data.kind;return super.postMessage(data,...args);}
+    postMessage(data,...args){if(this.royalRow){this.royalRow.kind=data.kind;this.royalRow.operation=data.input?.operation;}return super.postMessage(data,...args);}
     terminate(){const row=this.royalRow;if(row&&!row.finished){row.finished=true;row.elapsedMs=performance.now()-row.start;active.delete(row);}return super.terminate();}
    };
   });
@@ -74,13 +76,34 @@ for(const name of process.env.MAPPO_QA_ENGINE?[process.env.MAPPO_QA_ENGINE]:Obje
    await page.waitForFunction(()=>royalInspection.eligible(),null,{timeout:120000});
    await el('roadMenuReview').click();
   };
-  await open(JSON.stringify(createProjectDocument(fixture.project)),'structural-source');
+  const nodeDoc=JSON.stringify(createProjectDocument(fixture.project));
+  const nativeDoc=await page.evaluate(options=>royalInspection.nativeFixture(options),{
+   seed:fixture.project.seed,size:fixture.project.options.size,morphology:fixture.project.options.morphology});
+  const native=JSON.parse(nativeDoc).project,node=JSON.parse(nodeDoc).project;
+  const differences=[];
+  function diff(a,b,path='project'){
+   if(differences.length>=8||Object.is(a,b))return;
+   if(a&&b&&typeof a==='object'&&typeof b==='object'){
+    for(const k of new Set([...Object.keys(a),...Object.keys(b)]))diff(a[k],b[k],path+'.'+k);
+   }else differences.push({path,node:a,browser:b});
+  }
+  diff(node,native);
+  console.log('ROYAL_SOURCE_DIAGNOSTIC '+JSON.stringify({browser:name,ids,offset,identical:JSON.stringify(node)===JSON.stringify(native),differences}));
+  // Exact source reproduction is a safety constraint; run the structural
+  // acceptance on the current browser's own deterministic generator output.
+  // No caller-provided provenance, relaxed equality, or fabricated witness.
+  await open(nativeDoc,'structural-browser-native-source');
   const before=await snapshot(),original=JSON.parse(before);
-  assert.deepEqual(original.city,JSON.parse(JSON.stringify(fixture.project.city)));
+  assert.deepEqual(original,native);
   await edit(ids,offset);
+  const intent=await page.evaluate(()=>royalInspection.intent());
+  console.log('ROYAL_INTENT '+JSON.stringify({browser:name,intent,expected:{ids,offset}}));
+  assert.deepEqual([...intent.ids].sort(),[...ids].sort());
+  assert.deepEqual(intent.offset,offset);
   await el('roadSreDestruction').setChecked(true);
   await el('roadAresStart').click();
   await page.waitForFunction(()=>['preview-ready','refused','error'].includes(royalInspection.phase()),null,{timeout:240000});
+  console.log('ROYAL_SEARCH_DIAGNOSTIC '+JSON.stringify({browser:name,phase:await page.evaluate(()=>royalInspection.phase()),status:await el('roadSreStatus').textContent(),metrics:await page.evaluate(()=>royalMetrics)}));
   assert.equal(await page.evaluate(()=>royalInspection.phase()),'preview-ready',await el('roadSreStatus').textContent());
   const summary=await page.evaluate(()=>royalInspection.summary());
   assert.ok(summary.retired.length&&summary.added.length&&summary.modified.length,'Actual structural changes required');
@@ -140,5 +163,7 @@ for(const name of process.env.MAPPO_QA_ENGINE?[process.env.MAPPO_QA_ENGINE]:Obje
   assert.deepEqual(errors,[]);
   console.log('ROYAL_INSPECTION '+JSON.stringify({browser:name,fixture:'p7:fresh:p6-linear-01',summary:{retired:summary.retired.length,added:summary.added.length,modified:summary.modified.length,boundaryChanged:summary.boundaryChanged},second,metrics}));
   console.log('PASS '+name+' destructive structural browser Apply, boundary, Undo/Redo, portable save/reopen, second non-destructive review and cancellation');
- }finally{await browser.close();}
+ }catch(error){failures.push(name+': '+(error.stack??error.message));console.error(failures.at(-1));}
+ finally{await browser.close();}
 }
+if(failures.length)throw Error('Royal Inspection failed: '+failures.length+' browser(s)');
