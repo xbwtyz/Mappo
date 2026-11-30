@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createProject} from '../src/core/city-model.js';
 import {aresReplayJson} from '../src/core/ares-diagnostic-replay.js';
-import {createMountedAresRoadRecovery} from '../src/editor/ares-road-recovery-mounted.js';
+import {createMountedAresRoadRecovery,createRoadRecoveryModes} from '../src/editor/ares-road-recovery-mounted.js';
 import {recoverAresDetachedCity} from '../scripts/development/research/ares-p7-browser-recovery.mjs';
 import {replayAresDetachedCity} from '../scripts/development/research/ares-p7-detached-replay.mjs';
 
@@ -62,4 +62,24 @@ test('mounted ARES refusal and unsupported policy never expose a candidate',asyn
  assert.equal(session.state.preview,null);assert.equal(replayCalls,0);
  await assert.rejects(session.start({trialWork:128000000}),/Unsupported/);
  assert.equal(session.state,null);
+});
+
+test('recovery mode routes explicit preview, keeps ordinary SRE Apply, and never borrows its token',async()=>{
+ let spatialState=null,aresState=null,policy={permissions:{destruction:true}},applyCalls=0,invalidations=0;
+ const spatial={get state(){return spatialState;},get policy(){return policy;},busy:false,
+  start(){spatialState={phase:'ready',review:{token:'sre-only'}};return true;},
+  cancel(){spatialState=null;},invalidate(){spatialState=null;invalidations++;},
+  setPolicy(input){policy=input;spatialState=null;},stop:()=>true,resume:()=>true,reviewBest:()=>true,
+  async apply(){applyCalls++;return {ok:true};}};
+ const ares={get state(){return aresState;},busy:false,
+  async start(input){assert.deepEqual(input,{destruction:true,trialWork:16000000});aresState={phase:'preview-ready',preview:{authority:'none'}};return true;},
+  invalidate(){aresState=null;},cancel(){aresState=null;return true;}};
+ const modes=createRoadRecoveryModes(spatial,ares);
+ assert.equal(modes.start(),true);assert.equal((await modes.apply()).ok,true);assert.equal(applyCalls,1);
+ assert.equal(await modes.startAres(),true);assert.equal(modes.mode,'ares');assert.equal(spatialState,null);
+ assert.equal(modes.state.phase,'preview-ready');assert.equal(modes.stop(),false);assert.equal(modes.resume(),false);
+ await assert.rejects(modes.apply(),/no Apply authority/);assert.equal(applyCalls,1);
+ assert.equal(modes.cancel(),true);assert.equal(modes.mode,'spatial');assert.equal(modes.state,null);
+ modes.setPolicy({permissions:{destruction:true,alternativeFrontage:true}});assert.equal(modes.aresAllowed,false);assert.equal(modes.startAres(),false);
+ modes.invalidate();assert.equal(invalidations,1);
 });
