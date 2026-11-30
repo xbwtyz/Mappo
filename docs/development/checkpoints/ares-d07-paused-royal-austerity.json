@@ -7,7 +7,7 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-campaign-b-targeted-fast-pending",
+  "state": "active-ascension-batch-III-campaign-c-host-allocation-preflight-pending",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
@@ -63,10 +63,11 @@
     "Mounted ARES adapter exact 95e30ed6 Fast 46506520874 10/10, 201 tests/27 files including all three adapter tests, 92s.",
     "Campaign A hosted source 0887cce0 build 46507374306 green; Chromium preview passed in 46507376349, Firefox-only infrastructure retry 46507983084 green on identical application and generated source. Four mounted tests passed; no Apply authority.",
     "Campaign A exact correction 64756be1 Fast 46510558845 75/8, corrected browser inventory passed; broad prior application checks and dual-browser evidence retained. Campaign A qualified.",
-    "Campaign B source 86a31383 hosted build 46513218572 green; 46513218724 green with 8 tests including real structural recovery consent and both offline browser authorization scenarios. No Apply authority."
+    "Campaign B source 86a31383 hosted build 46513218572 green; 46513218724 green with 8 tests including real structural recovery consent and both offline browser authorization scenarios. No Apply authority.",
+    "Campaign B exact corrected Fast 46515952265 10/10, 301 tests/44 files, 100s; qualified."
   ],
   "pending": [
-    "Owner canceled broad Campaign B Fast 46514128321 and approved bounded targeted CI routing. [ares-interactive] correction/retry selects full relevant ARES/roads/SRE/infrastructure profile, no app or HTML changes. Verify exact selected inventory and execution; no credit for canceled run; then Campaign C.",
+    "Campaign C: detached host-side strict structural/land rekey allocation preflight and real accepted host replay tests pending. Ordinary host commit cannot consume research namespaces or change paired boundary; do not bypass. Connect exact host preview, atomic two-stage verification/commit, history/portable/browser after preflight. No Apply yet.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
   "decisions": [

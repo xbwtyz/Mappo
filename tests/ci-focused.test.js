@@ -143,11 +143,11 @@ test('isolated visualization workflow and renderer changes select all visual and
 });
 
 test('isolated ARES worker and BB02 archive changes select their exact draft regression suites',()=>{
-  const worker=['ares-road-recovery-mounted','ares-p7-operation-input','ares-diagnostic-replay','ares-p7-retained-replay','ares-standard-refusal-replay'].map(n=>'tests/'+n+'.test.js');
+  const worker=['ares-road-commit-plan','ares-road-recovery-mounted','ares-p7-operation-input','ares-diagnostic-replay','ares-p7-retained-replay','ares-standard-refusal-replay'].map(n=>'tests/'+n+'.test.js');
   const topology=['linear','organic','planned','radial'].map(n=>'tests/ares-p7-border-broadening-topology-'+n+'.test.js');
   const inventory=[...inv,...worker,...topology];
   const base=selectTests(['scripts/ci-focused.mjs'],inventory).tests;
-  for(const path of ['scripts/bundle-isolated-worker.mjs','src/worker/ares-recovery-worker.js','src/editor/ares-recovery-worker-client.js','src/editor/ares-road-recovery-mounted.js','scripts/development/research/ares-p7-browser-recovery.mjs']){
+  for(const path of ['scripts/bundle-isolated-worker.mjs','src/worker/ares-recovery-worker.js','src/editor/ares-recovery-worker-client.js','src/editor/ares-road-recovery-mounted.js','src/editor/ares-road-commit-plan.js','scripts/development/research/ares-p7-browser-recovery.mjs']){
     const p=selectTests([path],inventory);
     assert.deepEqual(p.profiles,['ares-isolated-worker','infrastructure']);
     assert.deepEqual(p.tests,[...new Set([...base,...worker])].sort());
@@ -165,7 +165,7 @@ test('isolated ARES worker and BB02 archive changes select their exact draft reg
 });
 
 test('explicit bounded ARES interactive route includes exact Roads/SRE coverage and retry selection',()=>{
-  const names=['ares-road-recovery-mounted','ares-p7-operation-input','ares-diagnostic-replay','ares-p7-retained-replay','ares-standard-refusal-replay','ci-browser-suites','road-editor-acceptance','road-application','road-group-intent-b1','road-reconciliation-preview','spatial-recovery-mounted','spatial-recovery-review-gate','spatial-recovery-worker','draft-engine','selection-a1','undo-context','workspace-presentation'];
+  const names=['ares-road-commit-plan','ares-road-recovery-mounted','ares-p7-operation-input','ares-diagnostic-replay','ares-p7-retained-replay','ares-standard-refusal-replay','ci-browser-suites','road-editor-acceptance','road-application','road-group-intent-b1','road-reconciliation-preview','spatial-recovery-mounted','spatial-recovery-review-gate','spatial-recovery-worker','draft-engine','selection-a1','undo-context','workspace-presentation'];
   const inventory=[...new Set([...inv,...names.map(n=>'tests/'+n+'.test.js')])];
   const changed=['src/ui/road-inspection.js','src/editor/ares-road-recovery-mounted.js','scripts/ares-road-preview-browser-qa.mjs','tests/ares-road-recovery-mounted.test.js','index.html','dist/mappo-0.2.25-dev.html'];
   const expected=['ares-interactive-roads','ares-isolated-worker','infrastructure'];

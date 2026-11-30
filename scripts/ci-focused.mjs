@@ -36,7 +36,7 @@ const smoke = [
 ];
 const profiles = {
   infrastructure:/^(ci-|dev-opt-|h1-release-policy)/,
-  'ares-isolated-worker':/^(?:build|ares-road-recovery-mounted|ares-p7-operation-input|ares-diagnostic-replay|ares-p7-retained-replay|ares-standard-refusal-replay)\.test\.js$/,
+  'ares-isolated-worker':/^(?:build|ares-road-commit-plan|ares-road-recovery-mounted|ares-p7-operation-input|ares-diagnostic-replay|ares-p7-retained-replay|ares-standard-refusal-replay)\.test\.js$/,
   'ares-interactive-roads':/^(?:draft-engine|input-controller-a2|pending-changes|road-application|road-editor-acceptance|road-group-b1|road-group-intent-b1|road-preview|road-reconciliation-preview|selection-a1|selection-information|spatial-recovery-mounted|spatial-recovery-review-gate|spatial-recovery-worker|undo-context|workspace-menus|workspace-presentation|workspace)\.test\.js$/,
   'ares-bb02-topology':/^ares-p7-border-broadening-topology-(?:linear|organic|planned|radial)\.test\.js$/,
   'research-visualization':/^research-(?:atlas-|city-|roadkill-replay\.|visuals-export\.)/,
@@ -55,7 +55,7 @@ const profiles = {
 // push; any other production source retains the established broad profiles.
 const aresInteractivePaths=new Set([
   'scripts/ci-focused.mjs','scripts/ares-road-preview-browser-qa.mjs',
-  'src/editor/ares-road-recovery-mounted.js','src/editor/ares-recovery-worker-client.js',
+  'src/editor/ares-road-recovery-mounted.js','src/editor/ares-recovery-worker-client.js','src/editor/ares-road-commit-plan.js',
   'src/ui/road-inspection.js'
 ]);
 function aresInteractiveScope(paths,requested) {
@@ -72,7 +72,7 @@ function classify(path) {
   // Only the isolated ARES worker boundary has scoped draft checks. Shared
   // build.mjs, unknown source, missing ranges and review/main gates stay broad.
   if (['scripts/bundle-isolated-worker.mjs','src/worker/ares-recovery-worker.js',
-      'src/editor/ares-recovery-worker-client.js','src/editor/ares-road-recovery-mounted.js','scripts/development/research/ares-p7-browser-recovery.mjs'].includes(path))
+      'src/editor/ares-recovery-worker-client.js','src/editor/ares-road-recovery-mounted.js','src/editor/ares-road-commit-plan.js','scripts/development/research/ares-p7-browser-recovery.mjs'].includes(path))
     return ['infrastructure','ares-isolated-worker'];
   // Preserve all four historical BB02 suites for the Node-only archive reader.
   if (['scripts/development/research/ares-p7-border-broadening-topology.mjs',
