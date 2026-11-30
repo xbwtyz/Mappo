@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-II-structural-witness-tier-correction",
+  "state": "active-ascension-batch-II-p4-retirement-candidate",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "e7554566542c8bbc7d63591415402641b841bcc3",
+    "sha": "fa4079cbaf9e71d9a6f919d7f9d41f6c5b64b636",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -55,10 +55,11 @@
     "Batch I qualified at 8acebabeba593cb92267ff2ba193e3a87ffac7c9: Fast 166/23 including all 15 input tests; Scout 8 native/4 locks/zero truncation, both ZIP digests verified, exact eight native/32 deterministic inventory parity. docs/research/evidence/p7-ascension-batch-i-scout-46386349596-summary.json",
     "Refusal UTF8 correction qualified at 2ae7d540ecb5b5e10da3da72c8a474b481c047dc Fast 169/23, Scout eight native/four locks and 32 inventories exact; both ZIP digests verified. docs/research/evidence/p7-ascension-batch-ii-utf8-scout-46389105724-summary.json",
     "Road engine liberation qualified at dd092afe6561fbf59e6c1d41e9f13370bdf5897a: Fast 170/23, Vanguard all 65 native and 60 locks, both ZIP digests verified, all 260 deterministic inventories matched. docs/research/evidence/p7-ascension-batch-ii-road-vanguard-46489998005-summary.json",
-    "Structural liberation qualified at 5c5b6a8dd6e5d6d46302ea84191814d79af32510: Fast 173/23, Vanguard 65/60, verified 260 deterministic inventory records and ZIP digests. docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json"
+    "Structural liberation qualified at 5c5b6a8dd6e5d6d46302ea84191814d79af32510: Fast 173/23, Vanguard 65/60, verified 260 deterministic inventory records and ZIP digests. docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json",
+    "Structural witness tier correction qualified at fa4079cbaf9e71d9a6f919d7f9d41f6c5b64b636: Fast 176/23, Scout 8/4, both ZIP hashes verified, 32 inventories identical. docs/research/evidence/p7-ascension-batch-ii-tier-scout-46494184497-summary.json"
   ],
   "pending": [
-    "Batch II structural witness clearance-tier correction; Fast + Scout. Remaining P4 retirement/rematch integration, complete portfolio scheduling and normal-storage compatibility.",
+    "Batch II P4 retirement extraction + shared SRE/P4 demolition scheduling; Fast + Vanguard. Confirm direct operation retirement, historical parity, actual ordinary structural storage compatibility and complete entrypoint smoke before Batch III.",
     "Batch III — Interactive Integration: D-07.6–8; Fast + Vanguard and targeted browser tests.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
@@ -950,11 +951,52 @@
         ]
       },
       "archive": "docs/research/evidence/p7-ascension-batch-ii-witness-scout-46493419081-summary.json"
+    },
+    "ascensionBatchIIWitnessTier": {
+      "version": 1,
+      "head": "fa4079cbaf9e71d9a6f919d7f9d41f6c5b64b636",
+      "fast": {
+        "runId": 46494184600,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 141,
+        "completenessJobId": 142115775530,
+        "tests": 176,
+        "files": 23,
+        "inputTests": 25
+      },
+      "scout": {
+        "runId": 46494184497,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 87,
+        "aggregateJobId": 142115147532,
+        "artifactId": 15412789914,
+        "digest": "sha256:b1f522e467b3112275dffd4e8a770420f4cea2780b5ef94c3c8a44349918dc08",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15411479281,
+        "baselineDigest": "sha256:5fbda8748159e9f2af6f1419e60bf8565e795bb38943dace19de451ea3282fdb",
+        "bothDigestsVerified": true,
+        "selectedMatched": 8,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ]
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-tier-scout-46494184497-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify exact-head Fast (25 direct tests), Scout (8 native/4 locks, 32 inventories), confirm the suspected matched-16M clearance binding cause and actual storage compatibility. Continue P4 retirement only after qualification."
+  "nextAction": "Verify Fast (26 direct input tests), Vanguard 65 native/60 locks and 260 inventory parity; inspect ARES_STRUCTURAL_STORAGE log. Do not claim Batch II complete until actual entrypoint and storage limitations are resolved or explicitly scoped."
 }

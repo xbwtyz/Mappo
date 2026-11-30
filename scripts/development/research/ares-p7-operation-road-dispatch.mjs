@@ -35,22 +35,17 @@ async function observe(input,mode,b){
  aresReplayJson(report,b);
  return {report,before,options};
 }
-export async function dispatchOperationRtre(input,root,generated){
- const {project,context,source}=input,id=context.sessionId;
- const arm=operationChild(root),mode=generated?'adaptive':'strict';
- let search=null,audit=null;
- const finish=(status,reason=null)=>riFreeze({id,source,status,reason,authority:'none',delta:null,search,audit,stats:arm.snapshot()});
- try{
-  const b=operationChild(arm,{work:4000000,stateExpansions:16384});
+export async function searchOperationRtre(input,b,generated,{retirement=false}={}){
+ const {project,context}=input,id=context.sessionId,mode=generated?'adaptive':'strict';
   const {report,before,options}=await observe(input,mode,b);
-  search=await probeCoordinatedOperation(id,{report,f:input,source:project,before},b,{
+  return probeCoordinatedOperation(id,{report,f:input,source:project,before},b,{
    maxCandidates:options.maxCandidates,maxNeighbors:options.maxNeighbors,constrained:true,reuseIncidentChecks:true,ranked:false,
-   preferBaseline:true,breadth:false,directional:false,combined:generated?'adaptive-portfolio':null,minimumRecipe:null,
-   radial:null,diagnostic:null,residual:false,landAware:generated,retainAlternatives:false,targetedLand:false
+   preferBaseline:true,breadth:false,directional:false,combined:generated&&!retirement?'adaptive-portfolio':null,minimumRecipe:null,
+   radial:null,diagnostic:null,residual:false,landAware:generated&&!retirement,retainAlternatives:false,targetedLand:false
   });
-  if(!['baseline-valid','geometry-recovered'].includes(search.status))return finish('refused',search.termination??search.status);
-  if(!generated&&search.adjustedWitness!==null)throw Error('Unknown-source neighbor adjustment refused');
-  const independent=operationChild(arm);
+}
+export async function auditOperationRtreSearch(input,search,independent,generated){
+ const {project,context,source}=input,id=context.sessionId,mode=generated?'adaptive':'strict',options=optionsFor(mode);
   const result={version:1,caseId:id,status:'unverified',reason:null,changedRoadIds:[],finalChecked:0,sweptUnresolved:0};
   try{
    const checked=await observe(input,mode,independent);
@@ -61,7 +56,19 @@ export async function dispatchOperationRtre(input,root,generated){
     minimumRecipe:null,radial:null,reform:null,holdout:false,p7:true},independent,result);
   }catch(e){if(e instanceof Refusal){result.status='rejected';result.reason=e.message;}
    else if(e instanceof LareBudgetExceeded){result.status='unverified';result.reason='work-limit';}else throw e;}
-  audit=riFreeze({...result,stats:independent.snapshot()});
+ return riFreeze({...result,stats:independent.snapshot()});
+}
+export async function dispatchOperationRtre(input,root,generated){
+ const {project,context,source}=input,id=context.sessionId;
+ const arm=operationChild(root),mode=generated?'adaptive':'strict';
+ let search=null,audit=null;
+ const finish=(status,reason=null)=>riFreeze({id,source,status,reason,authority:'none',delta:null,search,audit,stats:arm.snapshot()});
+ try{
+  const b=operationChild(arm,{work:4000000,stateExpansions:16384});
+  search=await searchOperationRtre(input,b,generated);
+  if(!['baseline-valid','geometry-recovered'].includes(search.status))return finish('refused',search.termination??search.status);
+  if(!generated&&search.adjustedWitness!==null)throw Error('Unknown-source neighbor adjustment refused');
+  audit=await auditOperationRtreSearch(input,search,operationChild(arm),generated);
   return finish(audit.status==='geometry-verified'&&audit.sweptUnresolved===0?'geometry-verified':'unverified',audit.reason);
  }catch(e){if(e instanceof LareBudgetExceeded)return finish('budget-refused',e.resource);throw e;}
 }

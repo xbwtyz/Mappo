@@ -436,7 +436,7 @@ test('Detached structural witness transport replays the complete certificate on 
  assert.equal(verifyP7StructuralWitness(p,req,noRegional).reason,'structural-witness-clearance-tier');
  const checked=verifyP7StructuralWitness(p,req,w);
  assert.equal(checked.status,'verified-detached-structural-city',checked.reason);assert.equal(checked.authority,'none');
- assert.equal(typeof checked.storageCompatible,'boolean');assert.deepEqual(checked.certificate,w.proof.certificate);
+ assert.equal(typeof checked.storageCompatible,'boolean');console.log('ARES_STRUCTURAL_STORAGE '+JSON.stringify({compatible:checked.storageCompatible,reason:checked.reason,counts:checked.counts}));assert.deepEqual(checked.certificate,w.proof.certificate);
  assert.deepEqual(checked.counts,result.counts);
  if(checked.storageCompatible){assert.equal(checked.candidate.schemaVersion,11);assert.equal(digestAresValueSync(checked.candidate),w.proof.certificate.candidateFingerprint);}
  else{assert.equal(checked.candidate,null);assert.ok(checked.reason);}
@@ -456,4 +456,31 @@ test('Detached structural witness transport replays the complete certificate on 
 import {allowsP7EarlyReconstruction} from '../scripts/development/research/ares-p7-operation-new-lands.mjs';
 test('Structural transport uses the same expanded-clearance tier policy as the recovery engine',()=>{
  for(const [work,experimental,allowed] of [[4000000,false,false],[8000000,false,false],[16000000,false,true],[32000000,false,false],[32000000,true,true],[64000000,true,true],[128000000,true,true]])assert.equal(allowsP7EarlyReconstruction(work,experimental),allowed);
+});
+
+import {recoverOperationP4Retirement,replayOperationP4Retirement} from '../scripts/development/research/ares-p7-operation-retirement.mjs';
+import {bindP7ReproducedInput} from '../scripts/development/research/ares-p7-structural-witness.mjs';
+test('Operation-bound P4 retirement exercises the shared portfolio and preserves explicit permission', {timeout:240000},async()=>{
+ const f=materializeP7TournamentCase(P7_SMALL_CONTROL),p=f.project,op=f.context.operation,before=aresReplayJson(p);
+ const req={version:1,research:true,operation:{sessionId:'editor-p4-retirement',revision:17,selectedRoadIds:op.editedRefs.map(r=>r.id),offset:op.geometry.offset,permissions:{destruction:true}},budgetProfile:profile};
+ const input=prepareAresOperationInput(p,req);
+ const caps={work:32000000,stateExpansions:131072},budget=()=>createLareBudget(caps,{ceiling:caps});
+ const bound=bindP7ReproducedInput(input,budget());assert.ok(bound);
+ const denied=await recoverOperationP4Retirement({...input,source:bound.source},budget());
+ assert.equal(denied.reason,'generated-road-proof-required');assert.equal(denied.delta,null);
+ const noConsent=prepareAresOperationInput(p,{...req,operation:{...req.operation,permissions:{destruction:false}}});
+ assert.equal((await recoverOperationP4Retirement(noConsent,budget())).reason,'explicit-strict-destruction-required');
+ const root=budget(),result=await recoverOperationP4Retirement(bound,root);
+ assert.equal(result.authority,'none');assert.equal(result.source,bound.source);
+ assert.equal(result.road.audit.status,'geometry-verified',result.reason);
+ assert.ok(result.eligible.buildings+result.eligible.properties>0);
+ assert.ok(result.attempts.length>0);
+ assert.equal(result.status,'verified-detached-retirement',JSON.stringify({reason:result.reason,attempts:result.attempts.map(a=>({tier:a.tier,reason:a.reason}))}));
+ assert.ok(result.witness&&result.delta.retired.length&&!result.delta.added.length);
+ const witness=JSON.parse(aresReplayJson(result.witness));
+ const checked=await replayOperationP4Retirement(bound,witness,budget());
+ assert.equal(checked.schemaVersion,11);
+ const stale=structuredClone(witness);stale.operation.revision++;
+ await assert.rejects(()=>replayOperationP4Retirement(bound,stale,budget()),/binding mismatch/);
+ assert.equal(aresReplayJson(p),before);assert.equal(root.snapshot().work+root.snapshot().remainingWork,caps.work);
 });

@@ -39,7 +39,7 @@ export async function qualifyOperationRoadLand(input,root,generated,kind){
   if(await digestAresValue(records,b)!==audit.p7RoadFingerprint)throw Error('Operation audited road fingerprint mismatch');
   stage='land-reconstruction';
   const result=observeP6DryPipeline(project.city,records,b,{collective:true,landscape:true,sameTopology,efficientStrict:true});
-  land={diagnosticsComplete:result.diagnosticsComplete,reason:result.reason??null,assembly:result.assembly?.status??null,assemblyReason:result.assembly?.reason??null};
+  land={diagnosticsComplete:result.diagnosticsComplete,reason:result.reason??null,assembly:result.assembly?.status??null,assemblyReason:result.assembly?.reason??null,unresolved:Array.isArray(result.relocationExtension?.unresolved)?[...result.relocationExtension.unresolved]:[]};
   if(!result.diagnosticsComplete)return finish(result.reason??'land-diagnostics-refused');
   if(result.assembly?.status!=='candidate-assembled')return finish(result.assembly?.reason??'missing-assembly');
   stage='independent-verification';

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "head": "fa4079cbaf9e71d9a6f919d7f9d41f6c5b64b636",
+  "fast": {
+    "runId": 46494184600,
+    "attempt": 1,
+    "jobs": 6,
+    "wallSeconds": 141,
+    "completenessJobId": 142115775530,
+    "tests": 176,
+    "files": 23,
+    "inputTests": 25
+  },
+  "scout": {
+    "runId": 46494184497,
+    "attempt": 1,
+    "jobs": 17,
+    "wallSeconds": 87,
+    "aggregateJobId": 142115147532,
+    "artifactId": 15412789914,
+    "digest": "sha256:b1f522e467b3112275dffd4e8a770420f4cea2780b5ef94c3c8a44349918dc08",
+    "selected": 8,
+    "executed": 8,
+    "locks": 4,
+    "wins": 4,
+    "detail": 8,
+    "truncatedDetail": 0
+  },
+  "comparison": {
+    "baselineArtifactId": 15411479281,
+    "baselineDigest": "sha256:5fbda8748159e9f2af6f1419e60bf8565e795bb38943dace19de451ea3282fdb",
+    "bothDigestsVerified": true,
+    "selectedMatched": 8,
+    "nativeRecordsMatched": 8,
+    "matchedInventoryRecords": 32,
+    "ignoredFields": [
+      "elapsedMs"
+    ]
+  }
+}
