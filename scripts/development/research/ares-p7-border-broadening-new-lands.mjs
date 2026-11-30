@@ -4,7 +4,7 @@ import {schema11VirtualFaceBlocker} from './ares-p7-schema11-preflight.mjs';
 import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // Operation New Lands: detached virtual arrangement and block ancestry pilot.
 import {createHash} from 'node:crypto';
-import {treasuryOrder,treasuryPhases,treasuryAllowsProjection} from './ares-p7-treasury-reform.mjs';
+import {treasuryOrder,treasuryPhases,treasuryAllowsProjection,treasuryStructuralPortfolio} from './ares-p7-treasury-reform.mjs';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
@@ -185,7 +185,7 @@ export function createP7EarlyReconstructionBudget(preparation,initial,requestedW
  const limits={work:Math.floor(left.remainingWork/2),stateExpansions:Math.floor(left.remainingExpansions/2)};
  return limits.work>=1000000&&limits.stateExpansions>=1?createLareBudget(limits,{parent:preparation,ceiling:limits}):null;
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,experimentalTreasury=false,profileTreasury=false,reconstructionFirst=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,experimentalTreasury=false,profileTreasury=false,reconstructionFirst=false,structuralCandidatesOnly=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
  if(reconstructionFirst&&(!experimentalTreasury||!regionalRegeneration||!structuralVerification))throw Error('Reconstruction-first requires complete experimental regional verification');
  if(regionalRegeneration&&(!regionalLandClearance||!structuralVerification||!dependentDemolition))throw Error('Regional regeneration requires complete authorized structural research');
@@ -227,13 +227,14 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  const {project,context}=input,city=project.city,source=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');
- const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];let roadCensus=null;
+ const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];let roadCensus=null,virtualPortfolio=null;
+ const structuralOnly=treasuryStructuralPortfolio({requested:structuralCandidatesOnly,research,fresh,exact:freshExactIntentPreparation(root),schema11Screen,treasuryReform,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification});
  const graphMemo=fresh?freshGraphMemo(root):null;
  const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const profileStart=profileTreasury?root.snapshot():null,phaseCosts={};
  const profilePrior=async(name,fn)=>{if(!profileStart)return fn();const before=root.snapshot(),started=performance.now();try{return await fn();}finally{const after=root.snapshot();phaseCosts[name]={work:after.work-before.work,expansions:after.expansions-before.expansions,elapsedMs:Math.round(performance.now()-started)};}};
  const treasuryProfile=()=>{const end=root.snapshot();const totalWork=end.work-profileStart.work,totalExpansions=end.expansions-profileStart.expansions;const trialWork=trials.reduce((n,t)=>n+(t.stats?.work??0),0),trialExpansions=trials.reduce((n,t)=>n+(t.stats?.expansions??0),0);const priorWork=Object.values(phaseCosts).reduce((n,t)=>n+t.work,0),priorExpansions=Object.values(phaseCosts).reduce((n,t)=>n+t.expansions,0);return {totalWork,totalExpansions,prior:phaseCosts,trialWork,trialExpansions,otherWork:totalWork-priorWork-trialWork,otherExpansions:totalExpansions-priorExpansions-trialExpansions};};
- const finish=(status,reason=null)=>{if(sha(project)!==source)throw Error('Source mutated');return riFreeze({id,source,control,status,reason,authority:'none',delta:null,trials,...(roadLiberation?{roadCensus}:{}),...(profileStart?{treasuryProfile:treasuryProfile()}:{}),stats:root.snapshot()});};
+ const finish=(status,reason=null)=>{if(sha(project)!==source)throw Error('Source mutated');return riFreeze({id,source,control,status,reason,authority:'none',delta:null,trials,...(roadLiberation?{roadCensus}:{}),...(virtualPortfolio?{virtualPortfolio}:{}),...(profileStart?{treasuryProfile:treasuryProfile()}:{}),stats:root.snapshot()});};
  try{
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
   let retention,outline,base,combined;
@@ -271,6 +272,11 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
   // Physical candidates use the independently verified combined road result
   // and reclaimed outline, not the historical virtual projection portfolio.
   for(const phase of treasuryPhases(treasuryReform)){
+   if(structuralOnly&&phase==='virtual'){
+    root.spend();
+    virtualPortfolio={status:'not-evaluated',reason:'no-structural-verification-path',physicalStrategies:positive.length};
+    break;
+   }
    if(!incumbent&&(!deferHistorical||phase!=='physical')){
     if(fresh){
      incumbent=await profilePrior('historical-envelope',()=>freshPrior(root,id,measureHistoricalEnvelope,roadLiberation?{roadLiberation:true,...(royalReconstruction?{royalReconstruction:true}:{})}:{}));

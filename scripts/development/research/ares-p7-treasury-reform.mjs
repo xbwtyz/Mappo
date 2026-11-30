@@ -43,3 +43,14 @@ const priority=s=>s==='reclaimed-envelope'?0:s==='padded-reclaimed-envelope'?1:2
 export function treasuryOrder(rows,enabled){
  return enabled?[...rows].sort((a,b)=>priority(a.strategy)-priority(b.strategy)):rows;
 }
+
+// Only the complete opt-in physical structural scoring path may omit the
+// virtual diagnostic portfolio. Virtual arrangements have no structural
+// transport/assembly/verification arm in measureNewLands. This does not
+// assert any specific virtual face obstruction or authorize acceptance.
+export function treasuryStructuralPortfolio({requested=false,research=false,fresh=false,exact=false,schema11Screen=false,treasuryReform=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false}={}){
+ if(typeof requested!=='boolean')throw Error('Invalid structural portfolio option');
+ if(!requested)return false;
+ if(![research,fresh,exact,schema11Screen,treasuryReform,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification].every(v=>v===true))throw Error('Structural-only portfolio requires complete exact physical qualification');
+ return true;
+}

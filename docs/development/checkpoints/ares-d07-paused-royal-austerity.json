@@ -39,10 +39,11 @@
     "Graph-record copies qualified at 570a8fea837d8d91555f7a9149540ecc32e81813: 500 native cases, all 255 locks and certificates unchanged; 64M 45.5904% and 128M 36.3151% reduction from RA-01. Fast 155 tests/23 files; no median runtime improvement.",
     "Overlap rejection/graph-test correction exact head acbaced7 qualified Fast Checks 18/18 jobs, 7370 tests/1161 files, 684 seconds, run46364910791. Executable research source identical to 570a8f; original graph/P6 suites confirmed.",
     "Perimeter prefix qualified at 9239f4e3: 500/500 cases, 255 locks, all outcomes and certificates unchanged; 128M work 2,477,070,334, 0.7403% incremental reduction; Fast 153 tests/23 files.",
-    "Batch A anchor replay qualified at f8eabafc840fba75ae46cf794b9247713460cba1: all 500 cases, 255 locks, 500 complete records, 72 cities; 128M 2,421,421,358 work, 55,648,976 incremental savings, cumulative 38.2067%; Fast 153/23. Both artifact digests and all native/record inventories and outcomes/certificates compared."
+    "Batch A anchor replay qualified at f8eabafc840fba75ae46cf794b9247713460cba1: all 500 cases, 255 locks, 500 complete records, 72 cities; 128M 2,421,421,358 work, 55,648,976 incremental savings, cumulative 38.2067%; Fast 153/23. Both artifact digests and all native/record inventories and outcomes/certificates compared.",
+    "District preflight exact 1a4ad51a92a1fbe761ca379f2c2f6c4d0f2d0736 qualified run46371950677: all 500 cases/255 locks, unchanged outcomes/certificates; 128M work 2,043,156,499, savings 378,264,859 (15.6216%), cumulative 47.8598%, gap 83,865,553; Fast 153 tests/23 files."
   ],
   "pending": [
-    "Batch B candidate: exact assigned-district connectivity rejection before physical land attempts; all fallback candidates and independent checks retained. Verify full Treasury and focused CI before retention. Further ordering/equivalence require evidence; D-07 paused.",
+    "Batch B structural-only scored portfolio candidate: omit virtual diagnostic arms only with explicit full exact physical qualification; preserve standalone diagnostics. Verify all500/all255 and certificate parity, actual work, changed refusal reasons explicitly. D-07 paused.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -86,16 +87,16 @@
       }
     },
     "royalAusterity": {
-      "head": "f8eabafc840fba75ae46cf794b9247713460cba1",
-      "runId": 46369748785,
+      "head": "1a4ad51a92a1fbe761ca379f2c2f6c4d0f2d0736",
+      "runId": 46371950677,
       "attempt": 1,
-      "fastRunId": 46369748788,
-      "archive": "docs/research/evidence/p7-royal-austerity-anchor-replay-46369748785-summary.json"
+      "fastRunId": 46371951002,
+      "archive": "docs/research/evidence/p7-royal-austerity-district-preflight-46371950677-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify district preflight candidate, compare all500 outcomes/certificates and work per tier, inspect proof counts and any changed refusal diagnostics. Never skip distinct/budget-refused candidates on conjecture."
+  "nextAction": "Verify exact-head Fast Checks/Treasury. If 50% achieved, do not assume further work authorized or automatically resume D-07; record results and consult owner regarding remaining B/C/D/E."
 }
