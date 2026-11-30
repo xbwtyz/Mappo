@@ -1,5 +1,7 @@
 # GA-03 — Laws of the Kingdom / preliminary authority, identity and relationship audit
 
+**Scope amendment — owner directive, 2026-11-29:** No Schema 11 or older save migration/compatibility work during Schema 12 development. Any proposed legacy-save conversion, mapping, fixture migration or migration acceptance test below is superseded; retain the source evidence and native Schema 12 invariants. Use native Schema 12 fixtures and historical behavioral comparisons, without converting old saves. See the [amended constitution](../schema-12-constitution.md).
+
 Date: 2026-11-29. Owner authorized Great Audit and continuation; documentation branch only. Pinned main 0c068b4a42389164618aac8f42e2f018cc9edaed, supplementary draft ARES d9618710c3c4b736466585f51ab893c685177b48; no new baseline qualification. No application, CI, PR or main writes.
 
 ## Evidence and dispositions
