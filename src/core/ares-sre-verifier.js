@@ -3,7 +3,7 @@ import { aresReplayJson } from './ares-diagnostic-replay.js';
 import { hydrateProjectS10 } from './building-project-s10.js';
 import { verifySpatialUnifiedRoadWitness } from './spatial-recovery-coordinator.js';
 import { ROAD_IMPACT_COLLECTIONS, riFreeze } from './road-impact-model.js';
-import { APP_VERSION } from './version.js';
+import { ARES_SOURCE_VERSION } from './version.js';
 
 // Research consequences from verified before/after persisted records only.
 // These are not production scoring weights or new write authority.
@@ -64,7 +64,7 @@ function consequences(before,after,budget){
 export async function createAresSreVerifier(project,contextInput,budget){
   requireBudget(budget);
   const context=createAresDiagnosticContext(contextInput);
-  if(context.sourceVersion!==APP_VERSION||project?.schemaVersion!==11||
+  if(context.sourceVersion!==ARES_SOURCE_VERSION||project?.schemaVersion!==11||
      (project.id??project.city?.id)!==context.operation.projectId)
     throw Error('Invalid ARES SRE source.');
   if(context.operation.permissions.regeneration)throw Error('ARES SRE regeneration research unsupported.');

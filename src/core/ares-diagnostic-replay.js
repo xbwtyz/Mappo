@@ -1,4 +1,4 @@
-import { APP_VERSION } from './version.js';
+import { ARES_SOURCE_VERSION } from './version.js';
 import { hydrateProjectS10 } from './building-project-s10.js';
 import { MAX_PROJECT_BYTES, validateJsonTree, validateStoredProject } from '../data/project-validation.js';
 import { utf8Size } from '../data/project-format.js';
@@ -69,7 +69,7 @@ export function aresReplayJson(value,budget=null){
 }
 function aresReplayContext(input){
   const context=createAresDiagnosticContext(input);
-  if(context.sourceVersion!==APP_VERSION)throw Error('Unsupported ARES replay application version.');
+  if(context.sourceVersion!==ARES_SOURCE_VERSION)throw Error('Unsupported ARES replay application version.');
   return context;
 }
 function aresReplayProject(raw,context){
