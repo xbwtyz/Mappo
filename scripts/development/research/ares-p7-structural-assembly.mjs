@@ -25,7 +25,8 @@ export function assembleP7StructuralCity(project,transport,blocks,land,retiremen
  for(const c of landCollections){
   const old=index(city[c],b),next=index(land[c],b),missing=[...old.keys()].filter(id=>!next.has(id));
   b.spend(Math.max(1,old.size+next.size));
-  if(!sameIds(missing,[...retired.get(c)],b)||[...next.keys()].some(id=>!old.has(id)))return refuse('land-retirement-census-mismatch');
+  const added=[...next.keys()].filter(id=>!old.has(id));
+  if(!sameIds(missing,[...retired.get(c)],b)||!sameIds(added,land.regeneration?.added?.[c]??[],b))return refuse('land-retirement-census-mismatch');
   for(const id of missing)allRetired.add(id);
  }
  const oldBlocks=index(city.blocks,b),nextBlocks=index(blocks.blocks,b);
@@ -67,7 +68,7 @@ export function assembleP7StructuralCity(project,transport,blocks,land,retiremen
  }
  // Schema 11 stores the same current boundary in options and survey.
  // Transport's independently checked outline supplies both, not regeneration.
- const raw={...project,...(project.options?{options:{...project.options,boundary:nextCity.survey.boundary}}:{}),identityAllocation:blocks.identityAllocation,city:nextCity};
+ const raw={...project,...(project.options?{options:{...project.options,boundary:nextCity.survey.boundary}}:{}),identityAllocation:land.regeneration?.identityAllocation??blocks.identityAllocation,city:nextCity};
  // Any remaining exact reference or opaque key to a retired ID blocks
  // transport. No blind global replacement of user-authored fields.
  if(containsRetired(raw,allRetired,b))return refuse('unresolved-retirement-reference');

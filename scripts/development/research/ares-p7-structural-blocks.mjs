@@ -126,7 +126,12 @@ export function reconstructP7Blocks(project,transport,extraction,ancestry,b,{gen
 // All members move together; no property, plot or building identity is added.
 export function reassignP7Land(blockPlan,land,witness,b,project=null){
  if(blockPlan?.status!=='blocks-reconstructed'||witness?.status!=='complete-detached-land-witness'||!land)return refuse('incomplete-land-witness');
- const faces=index(blockPlan.assignments,b,'key'),ownership=index(witness.faceOwnership,b),props=index(land.properties,b),plots=index(land.plots,b),buildings=index(land.buildings,b);
+ return reassignP7LandByOwnership(blockPlan,land,witness.faceOwnership,b,project);
+}
+// Detached ownership proposal only; its caller must independently verify the complete city.
+export function reassignP7LandByOwnership(blockPlan,land,faceOwnership,b,project=null){
+ if(blockPlan?.status!=='blocks-reconstructed'||!land||!Array.isArray(faceOwnership))return refuse('incomplete-land-ownership');
+ const faces=index(blockPlan.assignments,b,'key'),ownership=index(faceOwnership,b),props=index(land.properties,b),plots=index(land.plots,b),buildings=index(land.buildings,b);
  if(ownership.size!==props.size)return refuse('incomplete-property-assignment');
  const redistrict=blockPlan.generatedRedistricting===true;
  if(redistrict&&!isFreshGeneratedClassification(project,b))return refuse('unverified-generated-classification');

@@ -21,6 +21,7 @@ import {verifyUnifiedLand,assembleUnifiedLand,createUnifiedLocalGeometryMemo} fr
 import {prepareDependentRetirement,retryDependentAdaptation} from './ares-p7-dependent-retirement.mjs';
 import {prepareP7StructuralTransport} from './ares-p7-structural-transport.mjs';
 import {reconstructP7Blocks,reassignP7Land} from './ares-p7-structural-blocks.mjs';
+import {prepareP7RegionalRegeneration} from './ares-p7-regional-regeneration.mjs';
 import {assembleP7StructuralCity} from './ares-p7-structural-assembly.mjs';
 import {verifyP7StructuralCity} from './ares-p7-structural-verification.mjs';
 import {measureFrontageContinuity} from './ares-p7-border-broadening-frontage-continuity.mjs';
@@ -166,8 +167,9 @@ export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical
  const preparation=verificationReserve?createLareBudget({work:preparationWork,stateExpansions},{parent:trial,ceiling}):trial;
  return {trial,preparation,allocation:{requestedWork:ceiling.work,work,stateExpansions,preparationWork,verificationReserve}};
 }
-export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,parent=null}={}){
+export async function measureNewLands(id,{research=false,urbanRenewal=false,unification=false,frontageContinuity=false,terminalFrontage=false,terminalAdaptation=false,terminalBuildingAdaptation=false,combinedFrontage=false,optimizedFrontage=false,wholeLand=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Screen=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
+ if(regionalRegeneration&&(!regionalLandClearance||!structuralVerification||!dependentDemolition))throw Error('Regional regeneration requires complete authorized structural research');
  if(regionalLandClearance&&!royalReconstruction)throw Error('Regional land clearance requires approved road reconstruction');
  if(royalReconstruction&&!roadLiberation)throw Error('Regional reconstruction requires Road Liberation');
  if(roadLiberation&&(!fresh||!schema11Screen||!structuralVerification||!physicalDemolitionBridge))throw Error('Road Liberation requires detached Schema 11 verification');
@@ -333,7 +335,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      // In the scored opt-in path, do not spend land work on a refused storage
      // structure. This remains a refusal, not permission to demolish owners.
      if(real&&structuralVerification===true&&t.structuralBlocks.status!=='blocks-reconstructed'){t.reason=t.structuralBlocks.reason;continue;}
-     let landSource=city;const acceptedRetirements=[];
+     let landSource=city,regionalFallback=null;const acceptedRetirements=[];
      if(dependentDemolition===true){
       const retirement=prepareDependentRetirement(project,physical,real?archive.actualRemoved:[...removed],b,{approved:true});
       t.dependentRetirement=retirement.plan;
@@ -386,6 +388,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
        const regional=prepareDependentRetirement({...project,city:landSource},physical,archive.actualRemoved,b,{approved:true,regionalClearance:true});
        t.regionalClearance={status:regional.plan.status,blocks:regional.plan.regionalBlocks??[],groups:regional.plan.groups.length,held:regional.plan.held??[],result:null};
        if(regional.plan.status==='retirement-verified-on-source'){
+        if(regionalRegeneration)regionalFallback={city:regional.city,plans:[...acceptedRetirements,regional.plan]};
         const retry={};adapt(regional.city,retry,true);
         const complete=retry.combinedFrontage?.completeCandidate;
         t.regionalClearance.result={status:complete?.status??null,reason:complete?.reason??retry.combinedFrontage?.reason??null};
@@ -404,6 +407,19 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
         if(structuralTrialWork!==4000000)t.verificationStart=before;
         try{t.structuralVerification=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,t.structuralLand,t.structuralAssembly,acceptedRetirements,trial,{retainedTerminalFrontage});}
         finally{if(structuralTrialWork!==4000000)t.verificationEnd=trial.snapshot();}
+        if(regionalFallback&&t.structuralAssembly?.status!=='structural-city-assembled'&&t.structuralVerification?.status!=='verified-detached-structural-city'&&b.snapshot().remainingWork&&b.snapshot().remainingExpansions){
+         try{
+         const rebuilt=prepareP7RegionalRegeneration(project,t.structuralTransport,t.structuralBlocks,regionalFallback.city,regionalFallback.plans,b,{approved:true});
+         t.regionalRegeneration={status:rebuilt.status,reason:rebuilt.reason??null,added:rebuilt.regeneration?Object.fromEntries(Object.entries(rebuilt.regeneration.added).map(([k,v])=>[k,v.length])):null};
+         if(rebuilt.status==='land-reassigned'){
+          const assembled=assembleP7StructuralCity(project,t.structuralTransport,t.structuralBlocks,rebuilt,regionalFallback.plans,b);
+          const checked=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,rebuilt,assembled,regionalFallback.plans,trial,{retainedTerminalFrontage,regionalRegeneration:true});
+          t.regionalRegeneration.verification={status:checked.status,reason:checked.reason??null};
+          t.verificationEnd=trial.snapshot();
+          if(checked.status==='verified-detached-structural-city'){t.structuralLand=rebuilt;t.structuralAssembly=assembled;t.structuralVerification=checked;t.reason=null;}
+         }
+         }finally{t.verificationEnd=trial.snapshot();}
+        }
        }
       }
      }else if(frontageContinuity===true){

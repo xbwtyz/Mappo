@@ -18,6 +18,7 @@ import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {fixedOutlineSegment} from './ares-p7-boundary-fixed.mjs';
 import {equalP6BlockRecord as equal} from './ares-p6-block-record-plan.mjs';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
+import {verifyP7RegionalRegeneration} from './ares-p7-regional-regeneration.mjs';
 import {verifyGeneratedBlockMetadata} from './ares-p7-structural-blocks.mjs';
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
 const collections=['nodes','roads','blocks','properties','plots','buildings','districts','openSpaces'];
@@ -111,8 +112,9 @@ export function verifyP7StoredStructuralProject(project,b,{retainedTerminalSourc
 export function verifyP7ReassignedRigidGeometry(before,after,b,{redistrict=false}={}){
  return verifyLareRigidGeometry(before,{...after,blockId:before.blockId,...(redistrict?{districtId:before.districtId}:{})},b);
 }
-export function verifyP7StructuralCity(project,operation,transport,blocks,land,assembly,plans,b,{retainedTerminalFrontage=false}={}){
+export function verifyP7StructuralCity(project,operation,transport,blocks,land,assembly,plans,b,{retainedTerminalFrontage=false,regionalRegeneration=false}={}){
  if(assembly?.status!=='structural-city-assembled'||!assembly.candidate||transport?.status!=='structural-transport-prepared'||blocks?.status!=='blocks-reconstructed'||land?.status!=='land-reassigned')return refuse('incomplete-structural-assembly');
+ if(land.regeneration&&!regionalRegeneration)return refuse('regional-regeneration-not-authorized');
  const candidate=assembly.candidate,old=project.city,next=candidate.city;
  const redistrict=blocks.generatedRedistricting===true;
  if(redistrict&&!verifyGeneratedBlockMetadata(project,next,b))return refuse('independent-generated-classification-mismatch');
@@ -125,7 +127,7 @@ export function verifyP7StructuralCity(project,operation,transport,blocks,land,a
  for(const city of [old,staged,next])for(const rows of Object.values(city)){b.spend();if(Array.isArray(rows)&&rows.length)b.spend(8*rows.length);}
  const a=verifyIdentityAdditions(project.identityAllocation,old,transport.binding,transport.requests,transport.receipt,staged,{structural:true});
  const z=verifyIdentityAdditions(a,staged,transport.binding,blocks.requests,blocks.receipt,{...staged,blocks:next.blocks},{structural:true});
- if(transport.binding.projectId!==operation.projectId||transport.binding.revision!==operation.revision||!equal(z,candidate.identityAllocation,b)||!equal(a,transport.identityAllocation,b))return refuse('structural-allocation-mismatch');
+ if(transport.binding.projectId!==operation.projectId||transport.binding.revision!==operation.revision||(!land.regeneration&&!equal(z,candidate.identityAllocation,b))||!equal(a,transport.identityAllocation,b))return refuse('structural-allocation-mismatch');
  const before=new Map(),after=new Map(),retired=[],added=[],modified=[];
  for(const c of collections){
   const o=index(old[c],b),n=index(next[c],b);before.set(c,o);after.set(c,n);
@@ -157,7 +159,8 @@ export function verifyP7StructuralCity(project,operation,transport,blocks,land,a
   for(const r of p.retired){b.spend();if(!landRetired.has(r.collection))return refuse('retirement-plan-scope');landRetired.get(r.collection).push(r.id);}
  }
  for(const [c,ids] of landRetired)if(!sameIds(ids,[...expectedRetirement.get(c)],b))return refuse('retirement-plan-mismatch');
- if(added.some(r=>!['nodes','roads','blocks','openSpaces'].includes(r.collection))||retired.some(r=>r.collection==='districts'))return refuse('unapproved-membership-change');
+ if(land.regeneration&&!verifyP7RegionalRegeneration(project,transport,blocks,land,candidate,plans,z,b))return refuse('independent-regeneration-proof');
+ if(added.some(r=>!['nodes','roads','blocks','openSpaces',...(land.regeneration?['properties','plots','buildings']:[])].includes(r.collection))||retired.some(r=>r.collection==='districts'))return refuse('unapproved-membership-change');
  const selected=new Set(operation.editedRefs.map(r=>r.id)),moved=new Set(),protectedNodes=new Set(old.plaza.vertices);
  for(const [id,r] of before.get('roads')){
   b.spend();const n=after.get('roads').get(id),hard=classifyRoad(r).reasons.some(x=>x!=='boundary');
