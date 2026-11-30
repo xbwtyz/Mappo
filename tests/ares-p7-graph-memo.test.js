@@ -57,4 +57,5 @@ test('Record-reuse option remains scoped to its own graph memo and default graph
  assert.deepEqual(plain(g),plain(h));assert.deepEqual(plain(g),plain(raw));
  assert.notEqual(g.nodesById.get('a'),h.nodesById.get('a'));assert.notEqual(g.nodesById.get('a'),raw.nodesById.get('a'));
  assert.equal(ordinary.snapshot().recordHits,undefined);
+ assert.equal(a.snapshot().recordHits,0);assert.equal(z.snapshot().recordHits,0);
 });

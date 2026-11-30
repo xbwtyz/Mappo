@@ -37,6 +37,12 @@ test('P6 ordinary graph and face extraction remain independent after optional P7
  const memo=createP7GraphRecordMemo(),a=root(8000000),z=root(8000000);
  const prepared=buildP6BudgetedRoadGraph(city,a,{recordMemo:memo}),ordinary=buildP6BudgetedRoadGraph(city,z);
  assert.deepEqual(comparable(prepared),comparable(ordinary));
- assert.deepEqual(extractP6BudgetedDryFaces(prepared,city,a),extractP6BudgetedDryFaces(ordinary,city,z));
+ const pFaces=extractP6BudgetedDryFaces(prepared,city,a),oFaces=extractP6BudgetedDryFaces(ordinary,city,z);
+ assert.equal(pFaces.valid,true);assert.equal(oFaces.valid,true);
+ assert.equal(pFaces.graph,prepared);assert.equal(oFaces.graph,ordinary);
+ assert.notEqual(pFaces.graph,oFaces.graph);
+ // Index facades contain distinct closure identities, not geometric data.
+ const {graph:pGraph,...pGeometry}=pFaces,{graph:oGraph,...oGeometry}=oFaces;
+ assert.deepEqual(pGeometry,oGeometry);assert.deepEqual(comparable(pGraph),comparable(oGraph));
  assert.ok(memo.snapshot().recordEntries>0);
 });

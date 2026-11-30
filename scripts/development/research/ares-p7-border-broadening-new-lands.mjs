@@ -7,7 +7,7 @@ import {treasuryOrder,treasuryPhases,treasuryAllowsProjection} from './ares-p7-t
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo,freshOverlapPreparation} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measureBoundaryAnchorRelaxation} from './ares-p7-boundary-anchor-relax.mjs';
@@ -128,7 +128,7 @@ export function virtualArrangement(physical,ring,axis,b){
  return {nodes:[...physical.nodes,...expanded],roads:[...physical.roads,...closure,...links],virtualIds:[...closure,...links].map(r=>r.id),seams:links,ring:expanded.map(({x,y})=>({x,y}))};
 }
 function overlapBounds(a,z){return a.minX<=z.maxX&&z.minX<=a.maxX&&a.minY<=z.maxY&&z.minY<=a.maxY;}
-export function measureBlockAncestry(city,faces,b,{overlapPreparation=null}={}){
+export function measureBlockAncestry(city,faces,b){
  const nodes=new Map(city.nodes.map(n=>[n.id,n]));
  const old=city.blocks.map(r=>{b.spend(Math.max(1,r.vertices.length));const polygon=r.vertices.map(id=>nodes.get(id));return {id:r.id,polygon,area:area(polygon),bounds:boundsOf(polygon),usage:r.usage,districtId:r.districtId??null};});
  const totals=new Map(old.map(r=>[r.id,0])),out=[];
@@ -136,7 +136,7 @@ export function measureBlockAncestry(city,faces,b,{overlapPreparation=null}={}){
   b.spend(Math.max(1,f.polygon.length));const bounds=boundsOf(f.polygon),predecessors=[];let covered=0;
   for(const r of old){
    b.spend();if(!overlapBounds(bounds,r.bounds))continue;
-   const overlap=overlapPreparation?overlapPreparation.overlap(r.polygon,f.polygon,b):roadFaceOverlapArea(r.polygon,f.polygon,n=>b.spend(n??1));
+   const overlap=roadFaceOverlapArea(r.polygon,f.polygon,n=>b.spend(n??1));
    if(overlap<=1e-6)continue;
    covered+=overlap;totals.set(r.id,totals.get(r.id)+overlap);predecessors.push({id:r.id,overlap,usage:r.usage,districtId:r.districtId});
   }
@@ -352,7 +352,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
       t.status='arrangement-only';t.schema11Preflight=blocker;
       t.schema11Gate='virtual-face-edges';t.reason='schema11-virtual-face-edges';continue;
      }
-     const ancestry=measureBlockAncestry(city,extraction.faces,b,{overlapPreparation:fresh?freshOverlapPreparation(root):null});
+     const ancestry=measureBlockAncestry(city,extraction.faces,b);
      t.lineage=ancestry;
      if(!ancestry.valid){t.reason=ancestry.reason;continue;}
      const growth=area(archive.outline)-area(city.survey.boundary);
