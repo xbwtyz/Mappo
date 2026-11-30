@@ -11,6 +11,7 @@ const pkg=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
 // Frozen A2 full-CI inventory. Extend deliberately when adding scheduled QA.
 // This independent inventory prevents accidental deletion during rebalancing.
 const baseline=[
+  "scripts/ares-road-preview-browser-qa.mjs",
   "scripts/browser-qa.mjs",
   "scripts/building-browser-qa.mjs",
   "scripts/building-components-browser-qa.mjs",

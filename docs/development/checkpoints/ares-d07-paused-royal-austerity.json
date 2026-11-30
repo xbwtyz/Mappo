@@ -7,7 +7,7 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-campaign-a-pr-fast-pending",
+  "state": "active-ascension-batch-III-campaign-a-inventory-correction-pending",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
@@ -64,7 +64,7 @@
     "Campaign A hosted source 0887cce0 build 46507374306 green; Chromium preview passed in 46507376349, Firefox-only infrastructure retry 46507983084 green on identical application and generated source. Four mounted tests passed; no Apply authority."
   ],
   "pending": [
-    "Campaign A transfer exact source and generated pair; PR Fast pending. Then Campaign B exact destructive review and candidate authorization, Campaign C atomic commitment. No Treasury until final Campaign D.",
+    "Campaign A Fast 46508386623: build and 15/16 shards green, one frozen browser inventory assertion missing the new ARES script; completeness consequential failure. Add only expected entry, exact static manifest equality confirmed 38 unique scripts. Focused Fast pending, no application or generated changes; then Campaign B.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
   "decisions": [
