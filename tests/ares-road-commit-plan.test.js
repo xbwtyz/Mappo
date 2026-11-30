@@ -46,6 +46,17 @@ test('real structural ARES witness is rekeyed into separate strict host reservat
  assert.equal(Object.keys(plan.candidate.identityAllocation.namespaces).length,1);
  assert.ok(plan.identityMap.every(r=>plan.candidate.city[r.collection].some(row=>row.id===r.id)&&
   !plan.candidate.city[r.collection].some(row=>row.id===r.prior)));
+ const nodeMap=new Map(plan.identityMap.filter(r=>r.type==='node').map(r=>[r.prior,r.id]));
+ const propertyMap=new Map(plan.identityMap.filter(r=>r.type==='property').map(r=>[r.prior,r.id]));
+ const framed=checked.candidate.city.properties.filter(r=>nodeMap.has(r.frame?.origin?.id));
+ assert.ok(framed.length>0,'Structural fixture must exercise provisional frame origins');
+ for(const row of framed){
+  const next=plan.candidate.city.properties.find(r=>r.id===(propertyMap.get(row.id)??row.id));
+  assert.deepEqual(next.frame.origin,{...row.frame.origin,id:nodeMap.get(row.frame.origin.id)});
+ }
+ const opaque=copyJson(checked.candidate);
+ opaque.city.properties[0].unrecognizedIdentityMetadata=framed[0].frame.origin.id;
+ assert.throws(()=>prepareAresRoadCommitPlan(view,opaque),/Unsupported provisional ARES identity at city.properties/);
  assert.deepEqual(plan,prepareAresRoadCommitPlan(view,checked.candidate));
  validateStoredProject(plan.candidate);
  const workspace=reconcileRoadWorkspace(defaultWorkspace(view.project),view.project.city,plan.candidate.city);

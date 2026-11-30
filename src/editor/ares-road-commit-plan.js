@@ -78,6 +78,10 @@ export function prepareAresRoadCommitPlan(view,replayed){
  for(const row of city.properties){
   field(row,'id','property');field(row,'blockId','block');field(row,'frontageRoadId','road');
   list(row,'plotIds','plot');list(row,'buildingIds','building');
+  // Generator frontage frames retain the entire originating graph node
+  // (src/generators/buildings.js: origin: edge.a). Preserve coordinates
+  // and metadata, replacing only its known typed identity reference.
+  if(row.frame?.origin&&Object.hasOwn(row.frame.origin,'id'))field(row.frame.origin,'id','node');
  }
  for(const row of city.plots){
   field(row,'id','plot');field(row,'blockId','block');field(row,'propertyId','property');field(row,'frontageRoadId','road');
