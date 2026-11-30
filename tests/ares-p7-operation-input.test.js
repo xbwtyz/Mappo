@@ -9,6 +9,8 @@ import {buildP7OperationRoadCandidate,hashP7OperationValue,rankP7OperationRoadCa
 import {observeRtreOperationNeighborhood,classifyRtreOperationNeighborhood} from '../scripts/development/research/ares-rtre-operation-neighborhood.mjs';
 import {inspectFreshRtreNeighborhood} from '../scripts/development/research/ares-rtre-fresh-neighborhood.mjs';
 import {P7_SMALL_CONTROL,materializeP7TournamentCase} from '../scripts/development/research/ares-p7-tournament-lock.mjs';
+import {probeFreshRtreFirstValid} from '../scripts/development/research/ares-rtre-single-junction.mjs';
+import {verifyFreshRtreWitness} from '../scripts/development/research/ares-rtre-verify.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
 import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
@@ -104,4 +106,17 @@ test('Operation-bound RTRE observation and eligibility reproduce frozen wrapper 
  assert.equal(Object.hasOwn(result,'authorship'),false);assert.equal(input.authority,'none');
  assert.equal(aresReplayJson(input.project),before);
  await assert.rejects(observeRtreOperationNeighborhood(input.project,input.context,options,budget(),'0'.repeat(64)),/Inconsistent RTRE research evidence/);
+});
+
+test('RTRE search and independent audit still bind the same frozen operation and reject tampered witness identity',async()=>{
+ const id=P7_SMALL_CONTROL,f=materializeP7TournamentCase(id),options={mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4};
+ const budget=()=>createLareBudget(f.limits,{ceiling:f.limits});
+ const witness=await probeFreshRtreFirstValid(id,options,budget());
+ assert.equal(witness.status,'baseline-valid');
+ const checked=await verifyFreshRtreWitness(id,options,witness,budget());
+ assert.equal(checked.status,'geometry-verified',checked.reason);
+ assert.equal(checked.sweptUnresolved,0);
+ assert.match(checked.p7RoadFingerprint,/^[a-f0-9]{64}$/);
+ const wrong=await verifyFreshRtreWitness(id,options,{...witness,snapshotFingerprint:'0'.repeat(64)},budget());
+ assert.equal(wrong.status,'rejected');assert.equal(wrong.reason,'evidence-mismatch');
 });

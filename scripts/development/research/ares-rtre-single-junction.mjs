@@ -557,7 +557,13 @@ async function probeCoordinated(caseId,o,budget,constrained,reuseIncidentChecks=
     !['mode','maxObjects','maxHops','maxCandidates','maxNeighbors'].every(k=>Object.hasOwn(o,k)&&Object.hasOwn(Object.getOwnPropertyDescriptor(o,k),'value'))||
     !Number.isSafeInteger(o.maxNeighbors)||o.maxNeighbors<2)throw Error('Explicit bounded coordinated RTRE options required.');
   const {maxNeighbors,...single}=o,{maxCandidates,...options}=readOptions(single);
-  const {report,f,source,before}=await openFreshRtre(caseId,options,budget);
+  const opened=await openFreshRtre(caseId,options,budget);
+  return probeCoordinatedOperation(caseId,opened,budget,{maxCandidates,maxNeighbors,constrained,reuseIncidentChecks,ranked,preferBaseline,breadth,directional,combined,minimumRecipe,radial,diagnostic,residual,landAware,retainAlternatives,targetedLand});
+}
+// Private operation-bound search body. The frozen wrapper owns options,
+// provenance and source admission. No externally supplied neighborhood or
+// witness is admitted. Historical residual diagnostics keep their case key.
+async function probeCoordinatedOperation(caseId,{report,f,source,before},budget,{maxCandidates,maxNeighbors,constrained,reuseIncidentChecks,ranked,preferBaseline,breadth,directional,combined,minimumRecipe,radial,diagnostic,residual,landAware,retainAlternatives,targetedLand}){
   const result={version:1,caseId,context:f.context,snapshotFingerprint:report.snapshotFingerprint,
     limits:report.limits,maxCandidates,maxNeighbors,eligibilityStatus:report.status,status:'preflight-refused',
     baseline:null,attempts:0,adjustedWitness:null,termination:'preflight'};
