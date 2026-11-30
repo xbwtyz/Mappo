@@ -30,10 +30,11 @@
     "D-07 design checkpoint only; no implementation.",
     "RA-01 qualified: 500 native cases, 236 locks and exact per-case deterministic parity with D-06; source 92f5dcfb87e4655235a4f36b5fc0f2b32d94cde0.",
     "RA-02/03 qualified on bbec3ab9d9bdddb4b59e6f81dad7e78f9d8209fa: 500 cases/236 locks, 3.4961% 128M work reduction; median time did not improve.",
-    "RA-05/06 qualified at 1e3ebd7e29aef7132f9a166cbd9814401e5446a8: 500 cases/236 locks, 10.6775% 128M work reduction versus RA-01; no median runtime improvement."
+    "RA-05/06 qualified at 1e3ebd7e29aef7132f9a166cbd9814401e5446a8: 500 cases/236 locks, 10.6775% 128M work reduction versus RA-01; no median runtime improvement.",
+    "Shared preparation qualified at 69f6584cca015c59cc6948f9f4a411e95baf6f62: 500 cases, prior 236 certificates/counts unchanged, 71 cities/237 successes, 16.3650% work reduction at 128M, observed median case 10593 ms."
   ],
   "pending": [
-    "Qualify shared immutable source preparation, bounded source-reference indexing and extended graph reuse; then remaining measured optimizations and RA-10.",
+    "Qualify bounded reconstruction-first experimental scheduling and the v4 237-lock rematch; then evidence-directed physical spatial indexing and remaining approved Austerity roadmap.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -77,16 +78,16 @@
       }
     },
     "royalAusterity": {
-      "head": "1e3ebd7e29aef7132f9a166cbd9814401e5446a8",
-      "runId": 46345044618,
+      "head": "69f6584cca015c59cc6948f9f4a411e95baf6f62",
+      "runId": 46347358449,
       "attempt": 1,
-      "fastRunId": 46345044731,
-      "archive": "docs/research/evidence/p7-royal-austerity-ra0506-46345044618-summary.json"
+      "fastRunId": 46347358463,
+      "archive": "docs/research/evidence/p7-royal-austerity-source-reuse-46347358449-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Qualify shared source-preparation candidate with full 500-case Treasury tournament and focused safety/parity tests. D-07 stays paused until RA-10 and owner continuation on the qualified descendant; reconstruct custom staged evidence independently."
+  "nextAction": "Qualify reconstruction-first scheduling at experimental tiers with the full 500-case Treasury run and all 237 v4 locks. D-07 remains paused until Austerity closeout and owner continuation; preserve independent live reconstruction of custom staged evidence."
 }
