@@ -4,9 +4,9 @@ import {visitP7SourceReferences} from './ares-p7-source-references.mjs';
 // BC03F — conservative interior collision repair on archived connected candidates.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
-import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshBoundaryGeometryMemo,freshGraphMemo,freshSourceReferenceMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
+import {admitBoundaryResearchSource} from './ares-p7-boundary-admission.mjs';
+import {isFreshBoundaryId,freshStageBudget,freshPrior,freshBoundaryGeometryMemo,freshGraphMemo,freshSourceReferenceMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measurePerimeterReconnect} from './ares-p7-boundary-reconnect.mjs';
@@ -57,15 +57,9 @@ function intersects(p,q,index,b){
 }
 export async function measurePerimeterInterior(id,{research=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
- const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
- if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
- const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
- if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
- if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const input=fresh?materializeFreshBoundaryCase(id,parent):materializeP7TournamentCase(id);
- const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
- if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
- if(before!==lock.source||historical&&historical.source!==before)throw Error('Connector source mismatch.');
+ const admitted=admitBoundaryResearchSource(id,{fresh,consent:research===true,parent,sha,collection:'trials',sourceMismatch:'Connector source mismatch.'});
+ if(admitted.refusal)return admitted.refusal;
+ const {m,control,input,project,context,city,before}=admitted;
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];
  const sourceReferenceMemo=fresh?freshSourceReferenceMemo(root):null;
  const graphMemo=fresh?freshGraphMemo(root):null;

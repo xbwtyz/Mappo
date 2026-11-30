@@ -3,9 +3,9 @@ import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {envelope} from './ares-p7-boundary-expansion.mjs';
-import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
-import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
+import {admitBoundaryResearchSource} from './ares-p7-boundary-admission.mjs';
+import {isFreshBoundaryId,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measureBoundaryExpansion} from './ares-p7-boundary-expansion.mjs';
 import {classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,insideOrOn,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
@@ -73,15 +73,9 @@ export function reclaimOutlineArcs(original,hull,changedSegments,b,report){
 }
 export async function measureBoundaryReclaim(id,{research=false,parent=null}={}){
  const fresh=isFreshBoundaryId(id);
- const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
- if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
- const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
- if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
- if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,proposals:[]};
- const input=fresh?materializeFreshBoundaryCase(id,parent):materializeP7TournamentCase(id);
- const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
- if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,proposals:[]};
- if(before!==lock.source||historical&&historical.source!==before)throw Error('Expansion source mismatch.');
+ const admitted=admitBoundaryResearchSource(id,{fresh,consent:research===true,parent,sha,collection:'proposals',sourceMismatch:'Expansion source mismatch.'});
+ if(admitted.refusal)return admitted.refusal;
+ const {m,control,input,project,context,city,before}=admitted;
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),proposals=[];
  let exact=null,prior=null,previous=null;
  const graphMemo=fresh?freshGraphMemo(root):null;

@@ -14,6 +14,8 @@ import {verifyFreshRtreWitness} from '../scripts/development/research/ares-rtre-
 import {prepareP5OperationScope} from '../scripts/development/research/ares-p5-operation-scope.mjs';
 import {constructP5OperationWitness} from '../scripts/development/research/ares-p5-operation-construction.mjs';
 import {searchP5OperationProposal} from '../scripts/development/research/ares-p5-operation-proposal.mjs';
+import {admitBoundaryResearchSource} from '../scripts/development/research/ares-p7-boundary-admission.mjs';
+import {measureOperationFixedBoundary,sha as fixedBoundaryHash} from '../scripts/development/research/ares-p7-operation-fixed-boundary.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
 import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
@@ -146,4 +148,15 @@ test('P5 operation-bound construction and search retain early scope refusal with
  assert.deepEqual(constructP5OperationWitness({evidence:{source:'fixture',scope:{mandatoryComplete:false}},combined:null},budget,state,finish),{status:'preflight-refused',reason:'contact-closure',authority:'none'});
  assert.deepEqual(searchP5OperationProposal({selectedClosure:false},{x:1,y:0},budget,base,true,false,finish),{status:'refused',reason:'selected-closure',authority:'none'});
  assert.deepEqual(budget.snapshot(),before);assert.equal(state.attempts,0);assert.equal(state.translationEvidence,null);
+});
+
+test('Boundary admission refuses missing consent before generation; operation-bound fixed diagnosis preserves source and budget refusal',()=>{
+ const deny=admitBoundaryResearchSource('p7:fresh:unmaterialized',{fresh:true,consent:false,parent:null,sha:()=>{throw Error('unexpected materialization')},collection:'proposals',sourceMismatch:'test'});
+ assert.deepEqual(deny.refusal,{id:'p7:fresh:unmaterialized',status:'permission-refused',authority:'none',delta:null,proposals:[]});
+ assert.throws(()=>admitBoundaryResearchSource('not-a-recipe',{fresh:false,consent:false}),/Frozen boundary recipe/);
+ const p=make(),input=prepareAresOperationInput(p,request(p)),{project,context}=input;
+ const before=fixedBoundaryHash(project),limits={work:1,stateExpansions:1},root=createLareBudget(limits,{ceiling:limits});
+ const result=measureOperationFixedBoundary({id:'explicit-operation',project,context,before,control:false,fresh:false,root,graphMemo:null});
+ assert.equal(result.status,'budget-refused');assert.equal(result.authority,'none');assert.equal(result.delta,null);
+ assert.equal(fixedBoundaryHash(project),before);
 });
