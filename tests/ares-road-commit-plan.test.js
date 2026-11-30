@@ -6,7 +6,7 @@ import {parseAllocatedIdentity} from '../src/core/identity-allocation.js';
 import {verifyIdentityAdditions} from '../src/core/identity-verification.js';
 import {validateStoredProject} from '../src/data/project-validation.js';
 import {defaultWorkspace,roundTripProjectDocument,copyJson} from '../src/data/project-format.js';
-import {reconcileRoadWorkspace} from '../src/editor/road-workspace.js';
+import {reconcileRoadWorkspace,reconcileRoadBoundaryWorkspace} from '../src/editor/road-workspace.js';
 import {prepareAresRoadCommitPlan} from '../src/editor/ares-road-commit-plan.js';
 import {recoverAresDetachedCity} from '../scripts/development/research/ares-p7-browser-recovery.mjs';
 import {replayAresDetachedCity} from '../scripts/development/research/ares-p7-detached-replay.mjs';
@@ -59,10 +59,23 @@ test('real structural ARES witness is rekeyed into separate strict host reservat
  assert.throws(()=>prepareAresRoadCommitPlan(view,opaque),/Unsupported provisional ARES identity at city.properties/);
  assert.deepEqual(plan,prepareAresRoadCommitPlan(view,checked.candidate));
  validateStoredProject(plan.candidate);
- const workspace=reconcileRoadWorkspace(defaultWorkspace(view.project),view.project.city,plan.candidate.city);
+ const originalWorkspace=defaultWorkspace(view.project);
+ const workspace=reconcileRoadBoundaryWorkspace(reconcileRoadWorkspace(originalWorkspace,view.project.city,plan.candidate.city),view.project.city,plan.candidate.city);
+ const dirty={...originalWorkspace,editor:{...originalWorkspace.editor,dirty:true}};
+ assert.equal(reconcileRoadBoundaryWorkspace(dirty,view.project.city,plan.candidate.city),dirty);
  const canonical=roundTripProjectDocument(plan.candidate,workspace);
  assert.equal(JSON.stringify(canonical.project),JSON.stringify(plan.candidate));
  assert.equal(host.view(),view);assert.equal(JSON.stringify(view.project),before);assert.equal(view.history.length,0);
+ const transaction={family:'road',operation:'ares-road-recovery',label:'ARES',targetIds:op.editedRefs.map(r=>r.id)};
+ const command={requests:plan.landRequests,receipt:plan.landReceipt,candidateCity:plan.candidate.city,
+  aresCommit:{structuralRequests:plan.structuralRequests,structuralReceipt:plan.structuralReceipt},
+  transaction,validateDomain:()=>true};
+ assert.throws(()=>host.commit({...command,aresCommit:undefined}),/two-stage reservation/);
+ assert.throws(()=>host.commit({...command,transaction:{...transaction,operation:'road-reflow'}}),/two-stage reservation/);
+ const tampered=copyJson(plan.structuralReceipt);tampered.binding.revision++;
+ assert.throws(()=>host.commit({...command,aresCommit:{...command.aresCommit,structuralReceipt:tampered}}),/Stale/);
+ assert.throws(()=>host.commit({...command,validateDomain:()=>false}),/domain validation refused/);
+ assert.equal(host.view(),view);assert.equal(view.history.length,0);
  const bad=copyJson(checked.candidate);bad.options.center={x:0,y:0};
  assert.throws(()=>prepareAresRoadCommitPlan(view,bad),/protected project metadata/);
 });

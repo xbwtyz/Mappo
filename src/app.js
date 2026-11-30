@@ -2650,7 +2650,7 @@ function applyRoadEditB4(session,baselineRevision,current){
     finally{publishAcceptedStateD01(accepted.historyStatus);idaLifecycleActive=false;}
     return commitRoadEditB4(accepted,junctionId);
   };
-  if(roadWorkspace.sre?.state){
+  if(roadWorkspace.sre?.mode==='ares'||roadWorkspace.sre?.state){
     if(!current()||baselineRevision!==revision||session.revision!==draftRevision)
       return {ok:false,message:'The reviewed recovery is stale.'};
     return roadWorkspace.sre.apply().then(publish,error=>({ok:false,message:error.message}));
@@ -2681,6 +2681,10 @@ function applyRoadEditB4(session,baselineRevision,current){
 }
 
 function refreshRoadDistrictWorkspace(workspace) {
+  // Follow the portable workspace's clean outline, including Undo/Redo.
+  // Leave independently authored unsaved outlines and their history alone.
+  if(workspace.editor&&!editor.dirty&&JSON.stringify(editor.boundary)!==JSON.stringify(workspace.editor.boundary))
+    editor.boundary=copyJson(workspace.editor.boundary);
   if (workspace.districtEditor) {
     const olderHistory = districtPanel.editor.history.length;
     districtPanel.editor.load(workspace.districtEditor);

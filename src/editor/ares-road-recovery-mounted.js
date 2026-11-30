@@ -1,8 +1,10 @@
-// Detached Roads draft adapter. Explicit review authorization binds exact
-// replay evidence, but confers no accepted-city writes or Apply authority.
+// Host-owned Roads recovery gate. Review binds the final allocated candidate;
+// Apply consumes consent and independently replays before a single host commit.
 import {aresReplayJson} from '../core/ares-diagnostic-replay.js';
 import {ROAD_IMPACT_COLLECTIONS,riEqual,riFreeze} from '../core/road-impact-model.js';
-import {hydrateProjectS10} from '../core/building-project-s10.js';
+import {copyJson,roundTripProjectDocument} from '../data/project-format.js';
+import {prepareAresRoadCommitPlan} from './ares-road-commit-plan.js';
+import {reconcileRoadWorkspace,reconcileRoadBoundaryWorkspace} from './road-workspace.js';
 import {roadReconciliationPreviewB3} from '../core/road-inspection.js';
 import {spatialRoadReviewSummary,spatialRoadReviewFingerprint} from '../core/spatial-recovery-review-summary.js';
 import {createAresRecoveryWorkerClient} from './ares-recovery-worker-client.js';
@@ -32,6 +34,8 @@ export function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
   try{return !!d&&draftKey(d)===t.draftKey;}catch{return false;}
  };
  const notify=()=>changed();
+ const need=(ok,message)=>{if(!ok)throw Error(message);};
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const current=()=>bound(task)?task:null;
  const clear=()=>{
   const old=task;task=null;old?.client?.dispose();
@@ -57,7 +61,7 @@ export function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
    revision:view.context.revision,selectedRoadIds:[...d.roadIds],offset:{...d.offset},permissions:{destruction}},
    budgetProfile:{trialWork,experimental:false}};
   const binding=riFreeze({projectJson:aresReplayJson(view.project),input});
-  const t={view,draftKey:draftKey(d),binding,client:null,phase:'searching',
+  const t={view,draft:riFreeze(copyJson(d)),draftKey:draftKey(d),binding,client:null,phase:'searching',
    message:'Searching detached ARES recovery…',progress:null,preview:null,geometry:null,authorization:null,evidence:null};
   task=t;
   try{
@@ -79,16 +83,16 @@ export function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
       !riEqual(result.counts,found.result.counts)){
     t.phase='refused';t.message=result?.reason??'Detached replay did not verify the candidate.';notify();return false;
    }
-   // The independent worker performed ordinary stored-project validation.
-   // Hydrate only a private copy for map preview; no accepted-state mutation.
-   const candidate=hydrateProjectS10(JSON.parse(aresReplayJson(result.candidate)));
+   // Review the final host allocation, never provisional research IDs.
+   const plan=prepareAresRoadCommitPlan(view,result.candidate);
+   const candidate=plan.candidate;
    if((candidate.id??candidate.city.id)!==(view.project.id??view.project.city.id))
     throw Error('Detached candidate project identity differs');
    const inventory=aresMountedChanges(view.project,candidate);
    if(!destruction&&(inventory.retired.length||inventory.added.length))
     throw Error('Unexpected detached membership change without destruction permission');
    const land=spatialRoadReviewSummary(view.project,candidate);
-   const summary=riFreeze({...land,modified:inventory.modified,retired:inventory.retired,added:inventory.added});
+   const summary=riFreeze({...land,modified:inventory.modified,retired:inventory.retired,added:inventory.added,boundaryChanged:plan.boundaryChanged});
    const geometry=roadReconciliationPreviewB3(view.project,{candidateProject:candidate,
     validation:{project:'valid'},unresolved:[],changed:inventory.changed});
    // Bind the complete independently replayed snapshot, not only the
@@ -96,39 +100,90 @@ export function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
    const candidateJson=aresReplayJson(candidate);
    const candidateFingerprint=await spatialRoadReviewFingerprint(candidateJson);
    if(!bound(t))return false;
-   t.evidence=riFreeze({binding,resultJson:found.resultJson,candidateJson,candidateFingerprint,summary});
+   t.evidence=riFreeze({binding,resultJson:found.resultJson,candidateJson,candidateFingerprint,summary,plan});
    t.preview=riFreeze({authority:'none',candidate,summary,counts:result.counts,candidateFingerprint});
    t.geometry=riFreeze(geometry);t.phase='preview-ready';
-   t.message='Review the exact detached recovery changes. Apply is not available yet.';notify();return true;
+   t.message='Review the exact host-allocated recovery changes before authorizing Apply.';notify();return true;
   }catch(error){fail(t,error);return false;}
   finally{t.client?.dispose();}
  };
- // Consent is only a private, revocable review record. Keep the worker
- // client, accepted view and evidence out of the public state projection.
+ // Consent is a private, revocable, one-use review record. Keep the worker,
+ // accepted view and evidence outside the public projection.
  const authorize=preview=>{
   const t=current();
   if(!t||t.phase!=='preview-ready'||!t.evidence||t.authorization||preview!==t.preview||
      preview.authority!=='none'||preview.candidateFingerprint!==t.evidence.candidateFingerprint||
      preview.summary!==t.evidence.summary)return false;
   t.authorization=Object.freeze({evidence:t.evidence,preview:t.preview});
-  t.message='Exact recovery changes authorized for review. Apply remains unavailable.';notify();return true;
+  t.message='Exact recovery changes authorized. Apply will independently verify them again.';notify();return true;
  };
  const revoke=()=>{
   const t=current();if(!t?.authorization)return false;
   t.authorization=null;t.message='Review authorization revoked. Apply is not available.';notify();return true;
  };
- return Object.freeze({start,authorize,revoke,get state(){
+ const apply=async()=>{
+  const t=current();
+  need(t?.phase==='preview-ready'&&t.authorization?.evidence===t.evidence&&
+    t.authorization?.preview===t.preview,'Current exact ARES review authorization required.');
+  const evidence=t.evidence;
+  t.authorization=null;t.phase='applying';t.message='Independently verifying authorized ARES recovery…';
+  let client;
+  try{
+   notify();
+   need(bound(t),'Stale ARES recovery draft.');
+   client=makeClient(()=>bound(t)?t.binding:null,{});
+   t.client=client;
+   const checked=await client.replay(evidence.resultJson);
+   need(bound(t),'Accepted project or ARES draft changed during Apply.');
+   const result=checked.result;
+   need(result?.authority==='none'&&result.status==='verified-detached-candidate'&&
+     riEqual(result.counts,t.preview.counts),'Fresh ARES replay refused or changed.');
+   const plan=prepareAresRoadCommitPlan(t.view,result.candidate);
+   need(riEqual(plan,evidence.plan)&&aresReplayJson(plan.candidate)===evidence.candidateJson,
+     'Fresh host allocation differs from the authorized ARES candidate.');
+   const original=t.view.project,candidate=plan.candidate;
+   let workspace=reconcileRoadWorkspace(t.draft.workspace,original.city,candidate.city);
+   workspace=reconcileRoadBoundaryWorkspace(workspace,original.city,candidate.city);
+   need(same(t.draft.workspace.fortificationEditor?.history??[],workspace.fortificationEditor?.history??[]),
+     'ARES recovery changed defense restoration history.');
+   const transaction={family:'road',operation:'ares-road-recovery',label:'Apply ARES road recovery',
+     targetIds:[...t.draft.roadIds]};
+   const before=t.draft.workspace.districtEditor?.history??[],after=workspace.districtEditor?.history??[];
+   if(!same(before,after)){
+    const count=t.draft.savedDistrictCount;
+    need(Number.isSafeInteger(count)&&count>=0&&count<=before.length&&after.length<=before.length,
+      'Trusted district saved-history count required.');
+    transaction.editorHistory={key:'districtEditor',before:{history:copyJson(before),savedCount:count},
+      after:{history:copyJson(after),savedCount:Math.max(0,count-(before.length-after.length))}};
+   }
+   const canonical=roundTripProjectDocument(candidate,workspace);
+   need(same(canonical.project,candidate)&&same(canonical.workspace,workspace),
+     'ARES portable roundtrip changed the authorized result.');
+   need(bound(t),'Stale ARES recovery draft before commitment.');
+   const beforeJson=JSON.stringify(original),afterJson=JSON.stringify(candidate);
+   const accepted=host.commit({requests:plan.landRequests,receipt:plan.landReceipt,
+     aresCommit:{structuralRequests:plan.structuralRequests,structuralReceipt:plan.structuralReceipt},
+     candidateCity:candidate.city,transaction,historyPolicy:'required',
+     validateDomain:(a,b)=>bound(t)&&JSON.stringify(a)===beforeJson&&JSON.stringify(b)===afterJson});
+   // The existing publication bridge reconciles the new view synchronously.
+   // Do not notify the outgoing render alias after the host commits.
+   if(task===t)task=null;
+   return {...accepted,workspace:canonical.workspace,summary:evidence.summary};
+  }catch(error){fail(t,error);throw error;}
+  finally{client?.dispose();}
+ };
+ return Object.freeze({start,authorize,revoke,apply,get state(){
    const t=current();if(!t)return null;
    return Object.freeze({phase:t.phase,message:t.message,progress:t.progress,preview:t.preview,
     geometry:t.geometry,authorized:!!t.authorization});
   },
-  get busy(){return ['searching','verifying'].includes(current()?.phase);},
+  get busy(){return ['searching','verifying','applying'].includes(current()?.phase);},
   cancel(){const had=!!task;clear();notify();return had;},
   invalidate(){clear();},dispose(){disposed=true;clear();}});
 }
 
-// Single explicit recovery mode. The established SRE gate retains its
-// authority; a detached ARES preview cannot obtain or borrow an Apply token.
+// Single explicit recovery mode. Each gate owns its consent; a missing
+// or stale ARES preview must never borrow ordinary/SRE Apply.
 export function createRoadRecoveryModes(spatial,ares){
  let mode='spatial';
  const invalidate=()=>{mode='spatial';ares.invalidate();spatial.invalidate();};
@@ -151,6 +206,6 @@ export function createRoadRecoveryModes(spatial,ares){
   revokeAres(){return mode==='ares'&&ares.revoke();},
   cancel(){if(mode==='ares'){mode='spatial';return ares.cancel();}return spatial.cancel();},
   invalidate,
-  async apply(){if(mode==='ares')throw Error('Detached ARES preview has no Apply authority.');return spatial.apply();}
+  async apply(){if(mode==='ares')return ares.apply();return spatial.apply();}
  });
 }

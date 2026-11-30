@@ -46,7 +46,7 @@ function idaTxnHistoryPolicy(policy,metadata){
   return true;
 }
 export function prepareAcceptedIdentityTransaction({
-  project,context,requests,receipt,candidateCity,transaction,history,validateDomain,historyPolicy='required'
+  project,context,requests,receipt,candidateCity,transaction,history,validateDomain,historyPolicy='required',aresCommit
 }={}){
   if(project?.schemaVersion!==11||!project.city)
     throw Error('Identity transaction requires an accepted Schema 11 project');
@@ -60,7 +60,23 @@ export function prepareAcceptedIdentityTransaction({
   // invalid values or accept a worker-supplied project root/allocator.
   validateJsonTree(candidateCity);
   const before=copyJson(project),city=copyJson(candidateCity);
-  const nextState=verifyIdentityAdditions(before.identityAllocation,before.city,
+  // Only ARES may stage strict structural identities before ordinary land
+  // reservations. Neither intermediate state is published.
+  const isAres=metadata.family==='road'&&metadata.operation==='ares-road-recovery';
+  if(isAres!==(aresCommit!==undefined)||isAres&&historyPolicy!=='required')
+    throw Error('ARES transaction requires explicit two-stage reservation and reversible history');
+  let nextState;
+  if(isAres){
+    if(!aresCommit||typeof aresCommit!=='object'||Array.isArray(aresCommit)||
+      Reflect.ownKeys(aresCommit).length!==2||!Object.hasOwn(aresCommit,'structuralRequests')||
+      !Object.hasOwn(aresCommit,'structuralReceipt')||
+      !idaTxnSame(before.options.boundary,before.city.survey.boundary))
+      throw Error('Invalid ARES structural reservation or accepted boundary');
+    const staged={...before.city,nodes:city.nodes,roads:city.roads,blocks:city.blocks};
+    const structuralState=verifyIdentityAdditions(before.identityAllocation,before.city,context,
+      aresCommit.structuralRequests,aresCommit.structuralReceipt,staged,{structural:true});
+    nextState=verifyIdentityAdditions(structuralState,staged,context,requests,receipt,city);
+  }else nextState=verifyIdentityAdditions(before.identityAllocation,before.city,
     context,requests,receipt,city);
   if(idaTxnSame(before.city,city))
     throw Error('Identity transaction has no city change');
@@ -70,6 +86,9 @@ export function prepareAcceptedIdentityTransaction({
   // order and opaque root fields, without hydrating an incomplete project.
   const beforeJson=JSON.stringify(before);
   const root=JSON.parse(JSON.stringify({...before,city:null}));
+  // Only independently reviewed ARES may change the paired physical outline.
+  // Every other option and root field stays host-owned.
+  if(isAres)root.options={...root.options,boundary:copyJson(city.survey.boundary)};
   const candidate={...root,city,identityAllocation:nextState};
   validateJsonTree(candidate);
   validateStoredProject(candidate);

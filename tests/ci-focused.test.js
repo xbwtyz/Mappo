@@ -165,10 +165,10 @@ test('isolated ARES worker and BB02 archive changes select their exact draft reg
 });
 
 test('explicit bounded ARES interactive route includes exact Roads/SRE coverage and retry selection',()=>{
-  const names=['ares-road-commit-plan','ares-road-recovery-mounted','ares-p7-operation-input','ares-diagnostic-replay','ares-p7-retained-replay','ares-standard-refusal-replay','ci-browser-suites','road-editor-acceptance','road-application','road-group-intent-b1','road-reconciliation-preview','spatial-recovery-mounted','spatial-recovery-review-gate','spatial-recovery-worker','draft-engine','selection-a1','undo-context','workspace-presentation'];
+  const names=['ares-road-commit-plan','ares-road-recovery-mounted','ares-p7-operation-input','ares-diagnostic-replay','ares-p7-retained-replay','ares-standard-refusal-replay','ci-browser-suites','road-editor-acceptance','road-application','road-group-intent-b1','road-reconciliation-preview','spatial-recovery-mounted','spatial-recovery-review-gate','spatial-recovery-worker','draft-engine','selection-a1','undo-context','workspace-presentation','accepted-edit-history-d01','accepted-identity-session','secure-identity-host','identity-transaction','identity-verification','identity-structural-reservations','identity-road-bridge','district-workspace'];
   const inventory=[...new Set([...inv,...names.map(n=>'tests/'+n+'.test.js')])];
   const changed=['src/ui/road-inspection.js','src/editor/ares-road-recovery-mounted.js','scripts/ares-road-preview-browser-qa.mjs','tests/ares-road-recovery-mounted.test.js','index.html','dist/mappo-0.2.25-dev.html'];
-  const expected=['ares-interactive-roads','ares-isolated-worker','infrastructure'];
+  const expected=['ares-atomic-commit','ares-interactive-roads','ares-isolated-worker','infrastructure'];
   const selected=selectTests(changed,inventory,false,true);
   assert.deepEqual(selected.profiles,expected);
   for(const n of names)assert.ok(selected.tests.includes('tests/'+n+'.test.js'),n);
@@ -178,10 +178,15 @@ test('explicit bounded ARES interactive route includes exact Roads/SRE coverage 
   assert.deepEqual(selectTests(['scripts/ci-focused.mjs','tests/ci-focused.test.js'],inventory,false,true),selected);
   assert.ok(selectTests(changed,inventory).profiles.includes('buildings'));
   assert.deepEqual(selectTests(['scripts/ares-road-preview-browser-qa.mjs'],inventory).profiles,expected);
-  for(const extra of ['src/app.js','src/core/geometry.js','scripts/build.mjs','tests/fixtures/changed.json','scripts/unknown.mjs']){
+  for(const extra of ['src/core/geometry.js','scripts/build.mjs','tests/fixtures/changed.json','scripts/unknown.mjs']){
     const p=selectTests([...changed,extra],inventory,false,true);
     assert.ok(p.profiles.includes('all'),extra);assert.deepEqual(p.tests,[...inventory].sort());
   }
+  const shared=['src/app.js','src/core/identity-transaction.js','src/core/accepted-identity-session.js',
+    'src/core/accepted-edit-history-d01.js','src/editor/road-workspace.js'];
+  assert.deepEqual(selectTests([...changed,...shared],inventory,false,true),selected);
+  assert.deepEqual(selectTests([...changed,...shared],inventory).tests,[...inventory].sort());
+  assert.deepEqual(selectTests([...changed,...shared,'src/core/secure-identity-host.js'],inventory,false,true).tests,[...inventory].sort());
   assert.ok(selectTests([...changed,'src/ui/controllers.js'],inventory,false,true).profiles.includes('buildings'));
   assert.deepEqual(selectTests(changed,inventory,true,true).tests,[...inventory].sort());
   assert.deepEqual(selectTests([...changed,'tests/deleted.test.js'],inventory,false,true).tests,[...inventory].sort());
