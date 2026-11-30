@@ -15,7 +15,7 @@ import { analyzeRoadImpact } from '../src/core/road-impact.js';
 import { buildRoadGraph } from '../src/core/road-graph.js';
 import { aresReplayJson } from '../src/core/ares-diagnostic-replay.js';
 import { stampRoadGenerated } from '../src/core/road-provenance.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 
 // Read-only research fixture: the same frozen original seed, IDs, exact
 // movements and permission choices as hosted refusal forensics 45934318758.
@@ -26,7 +26,7 @@ const project=createProject(fixture.options);
 const sha=p=>createHash('sha256').update(JSON.stringify(p)).digest('hex');
 const budget=()=>createSpatialDestructionBudget();
 const before=sha(project);
-const context=(operation,id)=>({version:1,sourceVersion:APP_VERSION,sessionId:'p2-e1-'+id,operation});
+const context=(operation,id)=>({version:1,sourceVersion:ARES_SOURCE_VERSION,sessionId:'p2-e1-'+id,operation});
 test('P2 historical corpus reproduces the exact persisted frozen source project',()=>{
   validateStoredProject(project);assert.equal(before,fixture.historicalBaseline);
   assert.equal(fixture.cases.length,4);

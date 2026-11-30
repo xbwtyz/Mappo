@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProject } from '../src/core/city-model.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 import { createSpatialPreservationBudget, createSpatialDestructionBudget } from '../src/core/spatial-recovery-contract.js';
 import { normalizeSpatialRoadGroup } from '../src/core/spatial-recovery-road-adapter.js';
 import { searchSpatialUnifiedRoadGroup } from '../src/core/spatial-recovery-coordinator.js';
@@ -12,7 +12,7 @@ const project=createProject({seed:'mappo-001',size:'medium',morphology:'organic'
   shapeOptions:{profile:'balanced',stretch:30,asymmetry:58,bend:44},irregularProperties:false});
 const roads=['RD-0184','RD-0186'];
 const context=(permissions={alternativeFrontage:true,uniformScaling:true,maxLinearReduction:.2})=>({
-  version:1,sessionId:'standard-refusal',sourceVersion:APP_VERSION,
+  version:1,sessionId:'standard-refusal',sourceVersion:ARES_SOURCE_VERSION,
   operation:normalizeSpatialRoadGroup(project,7,roads,
     {x:-3.005274072121821*-.5,y:-37.39896113564458*-.5},permissions)
 });

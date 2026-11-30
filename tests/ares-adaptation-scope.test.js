@@ -8,7 +8,7 @@ import { createSpatialPreservationBudget, spatialRefKey } from '../src/core/spat
 import { discoverAresAdaptationScope, verifyAresOutsideScope } from '../src/core/ares-adaptation-scope.js';
 import { createAresDependencyObservation } from '../src/core/ares-dependency-observation.js';
 import { aresReplayJson } from '../src/core/ares-diagnostic-replay.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 
 const make=()=>createProject({seed:'ares-p2-planned',size:'small',morphology:'planned'});
 const project=make(),graph=buildRoadGraph(project.city);
@@ -16,7 +16,7 @@ let ids;
 outer:for(const incident of graph.incidentRoads.values())for(let i=0;i<incident.length;i++)for(let j=i+1;j<incident.length;j++){
   const pair=[incident[i],incident[j]];if(resolveRoadGroupB1(graph,pair).eligible){ids=pair;break outer;}
 }
-const ctx=(p=project,permissions={},offset={x:0,y:75})=>({version:1,sessionId:'p2-c',sourceVersion:APP_VERSION,
+const ctx=(p=project,permissions={},offset={x:0,y:75})=>({version:1,sessionId:'p2-c',sourceVersion:ARES_SOURCE_VERSION,
   operation:normalizeSpatialRoadGroup(p,7,ids,offset,permissions)});
 const budget=()=>createSpatialPreservationBudget();
 const limits={maxObjects:10000,maxHops:8};

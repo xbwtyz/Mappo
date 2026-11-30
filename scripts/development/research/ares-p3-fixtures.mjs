@@ -7,7 +7,7 @@ import { resolveRoadGroupB1 } from '../../../src/core/road-group-b1.js';
 import { normalizeSpatialRoadGroup } from '../../../src/core/spatial-recovery-road-adapter.js';
 import { validateStoredProject } from '../../../src/data/project-validation.js';
 import { createAresDiagnosticContext } from '../../../src/core/ares-diagnostic-contract.js';
-import { APP_VERSION } from '../../../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../../../src/core/version.js';
 import { riFreeze } from '../../../src/core/road-impact-model.js';
 
 // Frozen research inputs only; not a runtime fixture generator or solver.
@@ -36,7 +36,7 @@ function select(graph,selection){
 export function materializeAresP3Case(id){
   const c=ARES_P3_MANIFEST.cases.find(row=>row.id===id);
   if(!c)throw Error('Unknown frozen P3 case.');
-  if(APP_VERSION!==ARES_P3_MANIFEST.appVersion)throw Error('P3 source version changed.');
+  if(ARES_SOURCE_VERSION!==ARES_P3_MANIFEST.appVersion)throw Error('P3 source version changed.');
   const project=c.recipe==='mixed'?mixed(c.options):createProject(c.options);
   validateStoredProject(project);
   const graph=buildRoadGraph(project.city),ids=select(graph,c.selection);
@@ -49,7 +49,7 @@ export function materializeAresP3Case(id){
     const point=river.path[Math.floor(river.path.length/2)];
     offset={x:point.x-(a.x+b.x)/2,y:point.y-(a.y+b.y)/2};
   }
-  const context=createAresDiagnosticContext({version:1,sessionId:'ares-p3-'+id,sourceVersion:APP_VERSION,
+  const context=createAresDiagnosticContext({version:1,sessionId:'ares-p3-'+id,sourceVersion:ARES_SOURCE_VERSION,
     operation:normalizeSpatialRoadGroup(project,1,ids,offset,c.permissions)});
   return {case:c,project,context,limits:ARES_P3_MANIFEST.rootLimits[c.permissions.destruction?'destruction':'preservation']};
 }

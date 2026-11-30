@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {createProject} from '../../../src/core/city-model.js';
 import {buildRoadGraph} from '../../../src/core/road-graph.js';
 import {validateStoredProject} from '../../../src/data/project-validation.js';
-import {APP_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
+import {ARES_SOURCE_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
 import {bindAresOperationContext} from './ares-p7-operation-input.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
@@ -82,7 +82,7 @@ export function materializeP7TournamentCase(id){
   return {project:input.project,context:input.context,limits:lock.limits};
  }
  const lock=p7TournamentLock(id);
- if(APP_VERSION!==manifest.appVersion||PROJECT_SCHEMA_VERSION!==manifest.schemaVersion)throw Error('P7 source version changed.');
+ if(ARES_SOURCE_VERSION!==manifest.appVersion||PROJECT_SCHEMA_VERSION!==manifest.schemaVersion)throw Error('P7 source version changed.');
  const project=createProject(lock.recipe);validateStoredProject(project);
  if(createHash('sha256').update(aresReplayJson(project),'utf8').digest('hex')!==lock.source)throw Error('P7 regenerated source mismatch.');
  const graph=buildRoadGraph(project.city);

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { G_MANIFEST,enumerateGSlots,materializeGCorpusCity } from './ares-p4-g-corpus.mjs';
 import { createAresDiagnosticContext } from '../../../src/core/ares-diagnostic-contract.js';
 import { normalizeSpatialRoadGroup } from '../../../src/core/spatial-recovery-road-adapter.js';
-import { APP_VERSION } from '../../../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../../../src/core/version.js';
 import { aresReplayJson } from '../../../src/core/ares-diagnostic-replay.js';
 import { riFreeze } from '../../../src/core/road-impact-model.js';
 import { materializeAresP3Case } from './ares-p3-fixtures.mjs';
@@ -44,6 +44,6 @@ export function materializeLockedRtreCase(id){
      aresReplayJson(operation.geometry.offset)!==aresReplayJson(lock.slot.offset)||
      aresReplayJson(operation.permissions)!==aresReplayJson(G_MANIFEST.permissions))
     throw Error('Frozen G operation differs from preregistered intent.');
-  const context=createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation});
+  const context=createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:ARES_SOURCE_VERSION,operation});
   return {project,context,limits:lock.limits};
 }

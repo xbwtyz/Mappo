@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {createProject} from '../../../src/core/city-model.js';
 import {buildRoadGraph} from '../../../src/core/road-graph.js';
 import {validateStoredProject} from '../../../src/data/project-validation.js';
-import {APP_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
+import {ARES_SOURCE_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {G_MANIFEST,selectGCorpusGroup} from './ares-p4-g-corpus.mjs';
@@ -19,7 +19,7 @@ export function holdoutRecipe(id){
 }
 export function materializeHoldoutCity(id){
   const row=holdoutRecipe(id);
-  if(APP_VERSION!==HOLDOUT_MANIFEST.appVersion||PROJECT_SCHEMA_VERSION!==HOLDOUT_MANIFEST.schemaVersion)throw Error('Holdout version changed.');
+  if(ARES_SOURCE_VERSION!==HOLDOUT_MANIFEST.appVersion||PROJECT_SCHEMA_VERSION!==HOLDOUT_MANIFEST.schemaVersion)throw Error('Holdout version changed.');
   const project=createProject(row.options);validateStoredProject(project);
   if(project.options.size!==row.options.size||project.options.morphology!==row.options.morphology)throw Error('Holdout recipe normalization changed.');
   return project;

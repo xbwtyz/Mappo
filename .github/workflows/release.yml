@@ -1,7 +1,7 @@
-name: Publish Mappo 0.2.0 GitHub Release (manual)
+name: Publish Mappo 0.3.0 GitHub Release (manual)
 
 # H1: Release is an explicit owner action; neither merging nor passing CI
-# starts publishing. The existing published v0.1.0 release is never modified.
+# starts publishing. Existing published v0.1.0 and v0.2.0 releases are never modified.
 on:
   workflow_dispatch:
     inputs:
@@ -9,9 +9,9 @@ on:
         description: Version to publish (must match app and package, without v prefix)
         type: choice
         required: true
-        options: ['0.2.0']
+        options: ['0.3.0']
       confirmation:
-        description: Type PUBLISH-0.2.0 to authorize a stable GitHub Release
+        description: Type PUBLISH-0.3.0 to authorize a stable GitHub Release
         type: string
         required: true
 
@@ -20,14 +20,14 @@ permissions:
   actions: read
 
 concurrency:
-  group: mappo-release-v0.2.0
+  group: mappo-release-v0.3.0
   cancel-in-progress: false
 
 jobs:
   publish:
     # Feature-branch dispatches cannot produce tags or releases.
     if: github.repository == 'xbwtyz/Mappo' && github.ref == 'refs/heads/main'
-    name: Verify exact main commit and publish v0.2.0
+    name: Verify exact main commit and publish v0.3.0
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -36,8 +36,8 @@ jobs:
           RELEASE_VERSION: ${{ inputs.release_version }}
           CONFIRMATION: ${{ inputs.confirmation }}
         run: |
-          test "$RELEASE_VERSION" = '0.2.0'
-          test "$CONFIRMATION" = 'PUBLISH-0.2.0'
+          test "$RELEASE_VERSION" = '0.3.0'
+          test "$CONFIRMATION" = 'PUBLISH-0.3.0'
 
       - name: Check out the explicitly selected main commit
         uses: actions/checkout@v4
@@ -55,10 +55,10 @@ jobs:
         run: |
           app_version="$(node --input-type=module -e "import { APP_VERSION } from './src/core/version.js'; process.stdout.write(APP_VERSION)")"
           package_version="$(node -p "require('./package.json').version")"
-          test "$app_version" = '0.2.0'
-          test "$package_version" = '0.2.0'
-          test -s docs/releases/v0.2.0.md
-          test -f dist/mappo-0.2.0.html
+          test "$app_version" = '0.3.0'
+          test "$package_version" = '0.3.0'
+          test -s docs/releases/v0.3.0.md
+          test -f dist/mappo-0.3.0.html
 
       - name: Require successful main-branch CI for this exact commit
         env:
@@ -88,8 +88,8 @@ jobs:
         run: |
           set -euo pipefail
           npm run check
-          cmp index.html dist/mappo-0.2.0.html
-          git diff --exit-code -- index.html dist/mappo-0.2.0.html
+          cmp index.html dist/mappo-0.3.0.html
+          git diff --exit-code -- index.html dist/mappo-0.3.0.html
 
       - name: Publish new stable release without overwriting a tag
         env:
@@ -98,18 +98,18 @@ jobs:
           set -euo pipefail
           actual_main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           test "$actual_main" = "$GITHUB_SHA"
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.2.0" >/dev/null 2>&1; then
-            echo 'v0.2.0 tag already exists: refusing to move or overwrite it.' >&2
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.3.0" >/dev/null 2>&1; then
+            echo 'v0.3.0 tag already exists: refusing to move or overwrite it.' >&2
             exit 1
           fi
-          if gh release view v0.2.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo 'v0.2.0 release already exists: refusing to overwrite it.' >&2
+          if gh release view v0.3.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'v0.3.0 release already exists: refusing to overwrite it.' >&2
             exit 1
           fi
-          gh release create v0.2.0 \
-            "dist/mappo-0.2.0.html#Mappo 0.2.0 offline HTML" \
+          gh release create v0.3.0 \
+            "dist/mappo-0.3.0.html#Mappo 0.3.0 offline HTML" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title 'Mappo 0.2.0 — 2D City Designer' \
-            --notes-file docs/releases/v0.2.0.md \
+            --title 'Mappo 0.3.0 — Ascension' \
+            --notes-file docs/releases/v0.3.0.md \
             --latest

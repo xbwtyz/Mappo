@@ -19,7 +19,7 @@ import {createSpatialPreservationBudget} from '../../../src/core/spatial-recover
 import {observeAresRtreGeometry} from '../../../src/core/ares-rtre-geometry.js';
 import {observeAresRtreNeighborhood} from '../../../src/core/ares-rtre-neighborhood.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
-import {APP_VERSION} from '../../../src/core/version.js';
+import {ARES_SOURCE_VERSION} from '../../../src/core/version.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {materializeSquarePilotLayouts} from './square-trial-pilot.mjs';
 const lock=riFreeze(JSON.parse(readFileSync(new URL('../../../tests/fixtures/square-trial-admission-v1.json',import.meta.url),'utf8')));
@@ -56,7 +56,7 @@ export function materializeSquareAdmission(id){
  }
  if(raw(project.city.nodes)!==raw(l.nodes)||raw(project.city.roads)!==raw(l.roads))throw Error('Square canonical road source mismatch.');
  if(!buildRoadGraph(project.city).valid)throw Error('Square canonical graph invalid.');
- const context=createAresDiagnosticContext({version:1,sessionId:'square:'+id,sourceVersion:APP_VERSION,
+ const context=createAresDiagnosticContext({version:1,sessionId:'square:'+id,sourceVersion:ARES_SOURCE_VERSION,
   operation:normalizeSpatialRoadGroup(project,1,row.selected,row.offset,{})});
  return {row,project,context,source:hash(aresReplayJson(project))};
 }

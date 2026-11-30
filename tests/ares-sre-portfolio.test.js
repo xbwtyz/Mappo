@@ -9,11 +9,11 @@ import { createSpatialHighQualityBudget } from '../src/core/spatial-recovery-qua
 import { runAresSrePortfolio } from '../src/core/ares-sre-portfolio.js';
 import { createAresDiagnostic } from '../src/core/ares-diagnostic-contract.js';
 import { aresReplayJson } from '../src/core/ares-diagnostic-replay.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 const project=createProject({seed:'mappo-001',size:'medium',morphology:'organic',
   shapeOptions:{profile:'balanced',stretch:30,asymmetry:58,bend:44},irregularProperties:false});
 const original=aresReplayJson(project),flex={alternativeFrontage:true,uniformScaling:true,maxLinearReduction:.2};
-const ctx=(factor,permissions=flex)=>({version:1,sessionId:'p3-d2',sourceVersion:APP_VERSION,
+const ctx=(factor,permissions=flex)=>({version:1,sessionId:'p3-d2',sourceVersion:ARES_SOURCE_VERSION,
   operation:normalizeSpatialRoadGroup(project,1,['RD-0184','RD-0186'],
     {x:-3.005274072121821*factor,y:-37.39896113564458*factor},permissions)});
 const profile={id:'research-only',version:1,criteria:['retiredProperties','retiredPlots','retiredBuildings',

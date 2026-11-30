@@ -8,12 +8,12 @@ import { searchSpatialUnifiedRoadGroup } from '../src/core/spatial-recovery-coor
 import { createAresSreVerifier, ARES_SRE_METRICS } from '../src/core/ares-sre-verifier.js';
 import { createAresCandidateRetention } from '../src/core/ares-candidate-retention.js';
 import { aresReplayJson } from '../src/core/ares-diagnostic-replay.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 const project=createProject({seed:'mappo-001',size:'medium',morphology:'organic',
   shapeOptions:{profile:'balanced',stretch:30,asymmetry:58,bend:44},irregularProperties:false});
 const original=aresReplayJson(project);
 const flex={alternativeFrontage:true,uniformScaling:true,maxLinearReduction:.2};
-const context=(factor,permissions=flex)=>({version:1,sessionId:'p3-c2',sourceVersion:APP_VERSION,
+const context=(factor,permissions=flex)=>({version:1,sessionId:'p3-c2',sourceVersion:ARES_SOURCE_VERSION,
   operation:normalizeSpatialRoadGroup(project,1,['RD-0184','RD-0186'],
     {x:-3.005274072121821*factor,y:-37.39896113564458*factor},permissions)});
 const budget=()=>createSpatialDestructionBudget();

@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {createProject} from '../../../src/core/city-model.js';
 import {buildRoadGraph} from '../../../src/core/road-graph.js';
 import {validateStoredProject} from '../../../src/data/project-validation.js';
-import {APP_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
+import {ARES_SOURCE_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
 import {bindAresOperationContext} from './ares-p7-operation-input.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
@@ -21,7 +21,7 @@ export {isFreshGeneratedClassification} from './ares-p7-generated-source.mjs';
 function materializeFreshBoundaryCaseUncached(id){
  const recipe=recipes.find(r=>r.id===id);
  if(!recipe)throw Error('Unknown Grand Tournament recipe.');
- if(APP_VERSION!==protocol.appVersion||PROJECT_SCHEMA_VERSION!==protocol.schemaVersion)throw Error('Grand Tournament source version changed.');
+ if(ARES_SOURCE_VERSION!==protocol.appVersion||PROJECT_SCHEMA_VERSION!==protocol.schemaVersion)throw Error('Grand Tournament source version changed.');
  const {project,source}=createP7GeneratedSource(recipe.options);
  const graph=buildRoadGraph(project.city);
  if(!graph.valid)throw Error('Grand Tournament source graph invalid.');

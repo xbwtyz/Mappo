@@ -4,7 +4,7 @@ import { createProject } from '../../../src/core/city-model.js';
 import { buildRoadGraph } from '../../../src/core/road-graph.js';
 import { resolveRoadGroupB1 } from '../../../src/core/road-group-b1.js';
 import { validateStoredProject } from '../../../src/data/project-validation.js';
-import { APP_VERSION,PROJECT_SCHEMA_VERSION } from '../../../src/core/version.js';
+import { ARES_SOURCE_VERSION,PROJECT_SCHEMA_VERSION } from '../../../src/core/version.js';
 import { aresReplayJson } from '../../../src/core/ares-diagnostic-replay.js';
 import { riFreeze,riCompare } from '../../../src/core/road-impact-model.js';
 
@@ -72,7 +72,7 @@ export function materializeGCorpusCity(id){
   if(typeof id!=='string')throw Error('Frozen G city recipe ID required.');
   const recipe=G_MANIFEST.cities.find(c=>c.id===id);
   if(!recipe)throw Error('Unknown frozen G city recipe.');
-  if(APP_VERSION!==G_MANIFEST.appVersion||PROJECT_SCHEMA_VERSION!==G_MANIFEST.schemaVersion)throw Error('G corpus source version changed.');
+  if(ARES_SOURCE_VERSION!==G_MANIFEST.appVersion||PROJECT_SCHEMA_VERSION!==G_MANIFEST.schemaVersion)throw Error('G corpus source version changed.');
   const project=createProject(recipe.options);validateStoredProject(project);
   if(project.options.size!==recipe.options.size||project.options.morphology!==recipe.options.morphology)throw Error('G recipe normalized unexpectedly.');
   return project;

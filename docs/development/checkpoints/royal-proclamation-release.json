@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "repository": "xbwtyz/Mappo",
+  "operation": "Royal Proclamation",
+  "state": "release-candidate-full-pr-qualification-pending",
+  "source": {
+    "branch": "feature/ares-p1-diagnostics",
+    "pr": 164,
+    "sha": "0bc69450a7c32b1e0119c503181ba5c186f548b5",
+    "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed"
+  },
+  "appVersion": "0.3.0",
+  "schema": 11,
+  "portableFormat": 1,
+  "workspaceFormat": 1,
+  "generatorVersion": "0.2.25-dev",
+  "aresSourceVersion": "0.2.25-dev",
+  "approval": "Owner authorized release preparation and continuation; no merge, publication or deployment authority.",
+  "evidence": {
+    "ascension": {
+      "run": 46525777013,
+      "tests": 7419,
+      "files": 1168,
+      "ownerAcceptanceComment": 7294330112
+    },
+    "treasury": {
+      "run": 46523190917,
+      "native": 500,
+      "locks": 255
+    },
+    "versionAudit": {
+      "run": 46530990500
+    },
+    "candidate": {
+      "source": "ad3765f817b8f403e0fd6bc8a33236be1327efd3",
+      "generated": "0a2f1595585374302ed917621f658eb5510b2cbe",
+      "run": 46531827438,
+      "attempt": 1,
+      "tests": 161,
+      "files": 26,
+      "artifactId": 15433005952,
+      "artifactDigest": "sha256:b0b46a95dc90d728f62beb4792f9c64d620519d04bf16fd5a964f95e28d8bf33",
+      "htmlBlob": "766425807b0bd848d40d6f30a9b61bad29d80edd"
+    }
+  },
+  "scope": "Transfer exact candidate source and compiled pair excluding temporary build workflow; update manual release workflow to v0.3.0 preserving all gates. No additional Treasury.",
+  "pending": [
+    "Exact review-ready full regression and browser QA",
+    "Owner acceptance of new versioned candidate",
+    "Separate merge approval and exact-main full CI",
+    "Separate release and Pages authorization"
+  ],
+  "limitations": [
+    "Generator and ARES identities intentionally pinned to qualified 0.2.25-dev contracts; no historical fixture rewrite.",
+    "Cross-browser exact generated-source reproduction limitations remain.",
+    "Release notes refer to an unpublished candidate until separately authorized publication."
+  ],
+  "rollback": "Reviewed revert; retain historical distributions and qualified evidence."
+}

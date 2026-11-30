@@ -11,7 +11,7 @@ import { solidWallSegments, measureWall, WALL_EDGE_WIDTH } from '../src/core/for
 import { gatePosts } from '../src/core/gate-geometry.js';
 import { segmentDistance, STREET_WIDTHS, STREET_EDGE_WIDTH } from '../src/core/placement.js';
 import { distanceToSegment } from '../src/core/boundary.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 const p=createProject({seed:'wall-settings',morphology:'planned',fortifications:{enabled:true}});
 validateStoredProject(p);
 const g=buildRoadGraph(p.city);
@@ -24,7 +24,7 @@ function eligible(graph){
 }
 const ids=eligible(g),wall=p.city.walls[0],tower=p.city.towers[0],gate=p.city.gates[0];
 const budget=()=>createSpatialPreservationBudget();
-const ctx=(project,selected,offset,permissions={})=>({version:1,sessionId:'p2-d2',sourceVersion:APP_VERSION,
+const ctx=(project,selected,offset,permissions={})=>({version:1,sessionId:'p2-d2',sourceVersion:ARES_SOURCE_VERSION,
   operation:normalizeSpatialRoadGroup(project,7,selected,offset,permissions)});
 const run=(project=p,selected=ids,offset={x:1,y:0},permissions={})=>discoverAresDefense(project,ctx(project,selected,offset,permissions),budget());
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});

@@ -7,7 +7,7 @@ import { iterateRoadGraph } from './road-graph.js';
 import { proposeRoadGroupNodesB1 } from './road-group-b1.js';
 import { insideOrOn } from './boundary.js';
 import { riFreeze, riCompare } from './road-impact-model.js';
-import { APP_VERSION } from './version.js';
+import { ARES_SOURCE_VERSION } from './version.js';
 
 // P4-A: exact, detached geometry observation. No candidate city, editable
 // neighbor, topology change or Apply authority is returned. Mode is explicit
@@ -78,7 +78,7 @@ async function fingerprint(text,budget){
 }
 export async function observeAresRtreGeometry(project,contextInput,options,budget){
   const mode=explicitMode(options),context=createAresDiagnosticContext(contextInput);
-  if(context.sourceVersion!==APP_VERSION)throw Error('Unsupported RTRE source version.');
+  if(context.sourceVersion!==ARES_SOURCE_VERSION)throw Error('Unsupported RTRE source version.');
   if(context.operation.permissions.regeneration)throw Error('RTRE regeneration unsupported.');
   if(typeof budget?.spend!=='function')throw Error('Shared RTRE budget required.');
   // Own the entire accepted snapshot and normalized context before any await.

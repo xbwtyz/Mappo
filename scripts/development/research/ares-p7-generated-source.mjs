@@ -1,6 +1,6 @@
 // Fresh generator object admission. No caller-supplied stamp, source digest,
 // arbitrary snapshot, or historical case identifier can populate this registry.
-import {APP_VERSION} from '../../../src/core/version.js';
+import {GENERATOR_VERSION} from '../../../src/core/version.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {createProject} from '../../../src/core/city-model.js';
 import {validateStoredProject} from '../../../src/data/project-validation.js';
@@ -23,7 +23,7 @@ export function isFreshGeneratedClassification(project,b){
 // in Schema 11 remain conservative. Only one bounded preset generation;
 // the existing generator itself is not LARE-metered.
 export function reproduceP7GeneratedSource(snapshot,b){
- if(snapshot?.generatorVersion!==APP_VERSION||typeof snapshot.seed!=='string'||!snapshot.seed.length||
+ if(snapshot?.generatorVersion!==GENERATOR_VERSION||typeof snapshot.seed!=='string'||!snapshot.seed.length||
   snapshot.seed.length>200||!['small','medium','large'].includes(snapshot.options?.size)||
   !['radial','organic','linear','planned'].includes(snapshot.options?.morphology))return null;
  if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers']

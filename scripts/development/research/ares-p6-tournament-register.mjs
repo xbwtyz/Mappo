@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {createProject} from '../../../src/core/city-model.js';
 import {buildRoadGraph} from '../../../src/core/road-graph.js';
 import {validateStoredProject} from '../../../src/data/project-validation.js';
-import {APP_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
+import {ARES_SOURCE_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {createSpatialPreservationBudget} from '../../../src/core/spatial-recovery-contract.js';
@@ -19,7 +19,7 @@ export function registerP6Tournament(morphology,part){
  const rows=P6_TOURNAMENT.rows.filter(r=>r.options.morphology===morphology).slice(part*5,(part+1)*5);
  assert.equal(rows.length,5);
  for(const row of rows)test('P6 Royal Tournament '+row.id,async()=>{
-  assert.equal(APP_VERSION,P6_TOURNAMENT.appVersion);assert.equal(PROJECT_SCHEMA_VERSION,P6_TOURNAMENT.schemaVersion);
+  assert.equal(ARES_SOURCE_VERSION,P6_TOURNAMENT.appVersion);assert.equal(PROJECT_SCHEMA_VERSION,P6_TOURNAMENT.schemaVersion);
   let project,graph,source=null;
   const base={id:row.id,recipe:row.options,offset:row.offset,preferredGroup:row.preferredGroup,authority:'none'};
   const unavailable=(reason,detail)=>console.log('P6_TOURNAMENT_RESULT '+JSON.stringify({...base,source,group:null,selectedRoadIds:[],selection:reason,detail,strict:{status:'unavailable',reason},frontage:{status:'unavailable',reason}}));
