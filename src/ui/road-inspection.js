@@ -468,7 +468,17 @@ export class RoadInspectionWorkspace {
       button.title='Detached preview only; no Apply. Uses the existing 16M matched trial tier.';
       actions.insertBefore(button,start.nextSibling);
       this.aresButton=button;
-      this.sreReviewHint=this.$('roadSreReview').lastElementChild;
+      const review=this.$('roadSreReview');
+      this.sreReviewHint=review.lastElementChild;
+      const consent=document.createElement('button');
+      consent.id='roadAresAuthorize';consent.type='button';consent.className='minor-button';consent.hidden=true;
+      review.insertBefore(consent,this.sreReviewHint);
+      this.aresConsentButton=consent;
+      consent.addEventListener('click',()=>{
+        if(!this.sreEligible()||this.sre.mode!=='ares'||this.sre.busy||this.drafts.read('road').status==='applying')return;
+        if(this.sre.state?.authorized)this.sre.revokeAres();
+        else this.sre.authorizeAres(this.aresRenderedPreview);
+      });
       button.addEventListener('click',async()=>{
         if(!this.sreEligible()||!this.sre.aresAllowed||this.sre.busy||this.drafts.read('road').status==='applying')return;
         this.session.clearLareDemolition();
@@ -516,7 +526,16 @@ export class RoadInspectionWorkspace {
     if(stats){bar.max=stats.work+stats.remainingWork;bar.value=stats.work;}
     this.$('roadSreWork').textContent=stats?recovery.progress.phase+' · '+stats.work.toLocaleString()+' / '+(stats.work+stats.remainingWork).toLocaleString()+' work units (not elapsed time)':'';
     const summary=recovery?.review?.summary??recovery?.preview?.summary,audit=recovery?.review?.restorationAudit;
-    if(this.sreReviewHint)this.sreReviewHint.textContent=ares?'Preview only. Apply is not available; cancel or change the draft to discard it.':'Apply accepts this exact result. Reset or change the draft to discard it.';
+    this.aresRenderedPreview=ares&&recovery?.phase==='preview-ready'?recovery.preview:null;
+    if(this.aresConsentButton){
+      this.aresConsentButton.hidden=!this.aresRenderedPreview;
+      this.aresConsentButton.disabled=busy;
+      this.aresConsentButton.textContent=recovery?.authorized?'Revoke ARES review authorization':'Authorize these exact recovery changes';
+    }
+    if(this.sreReviewHint)this.sreReviewHint.textContent=ares?
+      (recovery?.authorized?'Exact recovery changes authorized for review. Apply remains unavailable.':
+       'Review all changes before authorizing this result. Authorization does not apply changes.'):
+      'Apply accepts this exact result. Reset or change the draft to discard it.';
     this.$('roadSreReview').hidden=!summary;
     if(summary&&this.sreLastSummary!==summary){
       this.sreLastSummary=summary;
@@ -524,13 +543,14 @@ export class RoadInspectionWorkspace {
         ' · Restoration statistics unavailable ('+(audit.reason==='witness-limit'?'evidence limit':'audit work limit')+'); final changes verified':
         audit?' · '+audit.grossRetired.length+' temporarily retired (selected path) · '+audit.restored.length+' restored and retained':
         audit===null?' · 0 restored (no retirement)':'';
-      this.$('roadSreTotals').textContent=summary.retired.length+' removed · '+summary.added.length+' added · '+summary.scaledBuildings.length+' scaled · '+summary.frontageSwitches.length+' frontage changes'+restoration;
+      this.$('roadSreTotals').textContent=(ares?summary.modified.length+' modified · ':'')+summary.retired.length+' removed · '+summary.added.length+' added · '+summary.scaledBuildings.length+(ares?' footprint reductions':' scaled')+' · '+summary.frontageSwitches.length+' frontage changes'+restoration;
       this.$('roadSreAreas').textContent='Demolished footprint '+summary.demolishedFootprint.toFixed(2)+' · scaling loss '+summary.scaleLoss.toFixed(2)+' · regenerated footprint '+summary.regeneratedFootprint.toFixed(2);
       const rows=[
         ...summary.retired.map(r=>'Remove '+r.collection+' · '+r.id),
         ...(audit?.restored??[]).map(r=>'Restored and retained '+r.collection+' · '+r.id),
         ...summary.added.map(r=>'Add '+r.collection+' · '+r.id),
-        ...summary.scaledBuildings.map(r=>'Scale '+r.buildingId+' to '+(r.factor*100).toFixed(1)+'% · lost footprint '+r.footprintLoss.toFixed(2)),
+        ...(ares?summary.modified.map(r=>'Modify '+r.collection+' · '+r.id):[]),
+        ...summary.scaledBuildings.map(r=>ares?'Footprint reduction '+r.buildingId+' · lost footprint '+r.footprintLoss.toFixed(2):'Scale '+r.buildingId+' to '+(r.factor*100).toFixed(1)+'% · lost footprint '+r.footprintLoss.toFixed(2)),
         ...summary.frontageSwitches.map(r=>'Frontage '+r.propertyId+' · '+r.from+' → '+r.to)
       ];
       this.$('roadSreChanges').replaceChildren(...rows.map(text=>{

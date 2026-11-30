@@ -1,10 +1,10 @@
-// Detached Roads draft adapter. No accepted-city writes, identity allocation,
-// or Apply token. The mounted UI must explicitly opt in to this preview.
+// Detached Roads draft adapter. Explicit review authorization binds exact
+// replay evidence, but confers no accepted-city writes or Apply authority.
 import {aresReplayJson} from '../core/ares-diagnostic-replay.js';
 import {ROAD_IMPACT_COLLECTIONS,riEqual,riFreeze} from '../core/road-impact-model.js';
 import {hydrateProjectS10} from '../core/building-project-s10.js';
 import {roadReconciliationPreviewB3} from '../core/road-inspection.js';
-import {spatialRoadReviewSummary} from '../core/spatial-recovery-review-summary.js';
+import {spatialRoadReviewSummary,spatialRoadReviewFingerprint} from '../core/spatial-recovery-review-summary.js';
 import {createAresRecoveryWorkerClient} from './ares-recovery-worker-client.js';
 
 function aresMountedChanges(before,after){
@@ -39,7 +39,7 @@ export function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
  const fail=(t,error)=>{
   if(!bound(t))return;
   t.client?.dispose();t.phase='error';t.message=String(error?.message??error);
-  t.preview=null;t.geometry=null;notify();
+  t.preview=null;t.geometry=null;t.authorization=null;t.evidence=null;notify();
  };
  const start=async({destruction=false,trialWork=16000000}={})=>{
   clear();
@@ -58,7 +58,7 @@ export function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
    budgetProfile:{trialWork,experimental:false}};
   const binding=riFreeze({projectJson:aresReplayJson(view.project),input});
   const t={view,draftKey:draftKey(d),binding,client:null,phase:'searching',
-   message:'Searching detached ARES recovery…',progress:null,preview:null,geometry:null};
+   message:'Searching detached ARES recovery…',progress:null,preview:null,geometry:null,authorization:null,evidence:null};
   task=t;
   try{
    t.client=makeClient(()=>bound(t)?binding:null,{onProgress:p=>{
@@ -91,14 +91,37 @@ export function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
    const summary=riFreeze({...land,modified:inventory.modified,retired:inventory.retired,added:inventory.added});
    const geometry=roadReconciliationPreviewB3(view.project,{candidateProject:candidate,
     validation:{project:'valid'},unresolved:[],changed:inventory.changed});
+   // Bind the complete independently replayed snapshot, not only the
+   // search witness or selected membership changes. Preserve signed zero.
+   const candidateJson=aresReplayJson(candidate);
+   const candidateFingerprint=await spatialRoadReviewFingerprint(candidateJson);
    if(!bound(t))return false;
-   t.preview=riFreeze({authority:'none',candidate,summary,counts:result.counts});
+   t.evidence=riFreeze({binding,resultJson:found.resultJson,candidateJson,candidateFingerprint,summary});
+   t.preview=riFreeze({authority:'none',candidate,summary,counts:result.counts,candidateFingerprint});
    t.geometry=riFreeze(geometry);t.phase='preview-ready';
-   t.message='Detached recovery preview only. Apply is not available.';notify();return true;
+   t.message='Review the exact detached recovery changes. Apply is not available yet.';notify();return true;
   }catch(error){fail(t,error);return false;}
   finally{t.client?.dispose();}
  };
- return Object.freeze({start,get state(){return current();},
+ // Consent is only a private, revocable review record. Keep the worker
+ // client, accepted view and evidence out of the public state projection.
+ const authorize=preview=>{
+  const t=current();
+  if(!t||t.phase!=='preview-ready'||!t.evidence||t.authorization||preview!==t.preview||
+     preview.authority!=='none'||preview.candidateFingerprint!==t.evidence.candidateFingerprint||
+     preview.summary!==t.evidence.summary)return false;
+  t.authorization=Object.freeze({evidence:t.evidence,preview:t.preview});
+  t.message='Exact recovery changes authorized for review. Apply remains unavailable.';notify();return true;
+ };
+ const revoke=()=>{
+  const t=current();if(!t?.authorization)return false;
+  t.authorization=null;t.message='Review authorization revoked. Apply is not available.';notify();return true;
+ };
+ return Object.freeze({start,authorize,revoke,get state(){
+   const t=current();if(!t)return null;
+   return Object.freeze({phase:t.phase,message:t.message,progress:t.progress,preview:t.preview,
+    geometry:t.geometry,authorized:!!t.authorization});
+  },
   get busy(){return ['searching','verifying'].includes(current()?.phase);},
   cancel(){const had=!!task;clear();notify();return had;},
   invalidate(){clear();},dispose(){disposed=true;clear();}});
@@ -124,6 +147,8 @@ export function createRoadRecoveryModes(spatial,ares){
   stop(){return mode==='ares'?false:spatial.stop();},
   resume(){return mode==='ares'?false:spatial.resume();},
   reviewBest(){return mode==='ares'?false:spatial.reviewBest();},
+  authorizeAres(preview){return mode==='ares'&&ares.authorize(preview);},
+  revokeAres(){return mode==='ares'&&ares.revoke();},
   cancel(){if(mode==='ares'){mode='spatial';return ares.cancel();}return spatial.cancel();},
   invalidate,
   async apply(){if(mode==='ares')throw Error('Detached ARES preview has no Apply authority.');return spatial.apply();}

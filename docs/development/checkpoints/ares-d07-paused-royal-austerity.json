@@ -7,7 +7,7 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-campaign-a-inventory-correction-pending",
+  "state": "active-ascension-batch-III-campaign-b-hosted-build",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
@@ -61,10 +61,11 @@
     "Batch II Engine Liberation qualified at 05a7285d5fd10d9cafabdcd6cd08572a26a05f97 Fast 179/23, Scout 8/4, 32 inventories exact; unified structural normal storage and replay verified, 8,901,124 work/513 expansions. docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json",
     "Royal Deployment packaging qualified exact 2126691b4f8211ae968d745c5c4febafd8918a8d Fast 46505263601 10/10, 198/26, actual cycle negative and positive plus compiled worker/replay/cancel passed; embedded bytes unchanged from Scout-qualified 5dc6aa63.",
     "Mounted ARES adapter exact 95e30ed6 Fast 46506520874 10/10, 201 tests/27 files including all three adapter tests, 92s.",
-    "Campaign A hosted source 0887cce0 build 46507374306 green; Chromium preview passed in 46507376349, Firefox-only infrastructure retry 46507983084 green on identical application and generated source. Four mounted tests passed; no Apply authority."
+    "Campaign A hosted source 0887cce0 build 46507374306 green; Chromium preview passed in 46507376349, Firefox-only infrastructure retry 46507983084 green on identical application and generated source. Four mounted tests passed; no Apply authority.",
+    "Campaign A exact correction 64756be1 Fast 46510558845 75/8, corrected browser inventory passed; broad prior application checks and dual-browser evidence retained. Campaign A qualified."
   ],
   "pending": [
-    "Campaign A Fast 46508386623: build and 15/16 shards green, one frozen browser inventory assertion missing the new ARES script; completeness consequential failure. Add only expected entry, exact static manifest equality confirmed 38 unique scripts. Focused Fast pending, no application or generated changes; then Campaign B.",
+    "Campaign B exact review authorization candidate hosted compile + both browsers + real structural consent tests pending. No Apply yet; Campaign C secure atomic commit/history/persistence after qualification.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
   "decisions": [

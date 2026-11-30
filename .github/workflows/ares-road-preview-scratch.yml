@@ -1,0 +1,29 @@
+name: Mappo ARES Authorization Scratch QA
+on:
+  push:
+    branches:
+      - 'build/standalone/ares-royal-authorization'
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: contains(github.event.head_commit.message, '[ares-road-preview-qa]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run build
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: node --test tests/ares-road-recovery-mounted.test.js tests/ci-browser-suites.test.js
+      - name: Offline Chromium and Firefox authorization QA
+        env:
+          HOME: /root
+        run: node scripts/ares-road-preview-browser-qa.mjs

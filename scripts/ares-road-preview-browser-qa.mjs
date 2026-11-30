@@ -50,10 +50,18 @@ for(const name of process.env.MAPPO_QA_ENGINE?[process.env.MAPPO_QA_ENGINE]:Obje
   assert.equal(await snapshot(),before);
   await el('roadComparisonToggle').click();
   assert.equal(await page.evaluate(()=>!!__buildingQA.state().roadWorkspace.comparisonCandidate()),true);
+  await el('roadAresAuthorize').click();
+  assert.equal(await page.evaluate(()=>__buildingQA.state().roadWorkspace.sre.state.authorized),true);
+  assert.equal(await el('roadApplyB4').isDisabled(),true);
+  assert.equal(await snapshot(),before);
+  await el('roadAresAuthorize').click();
+  assert.equal(await page.evaluate(()=>__buildingQA.state().roadWorkspace.sre.state.authorized),false);
+  await el('roadAresAuthorize').click();
   await el('roadSreCancel').click();
   assert.equal(await page.evaluate(()=>aresRoadQA.phase()),undefined);
+  assert.equal(await el('roadAresAuthorize').isVisible(),false);
   assert.equal(await snapshot(),before);
   assert.deepEqual(errors,[]);
-  console.log('PASS '+name+' ARES offline connected Roads preview, policy guard, cancellation, independent review, comparison and disabled Apply');
+  console.log('PASS '+name+' ARES offline connected Roads preview, policy guard, cancellation, independent review, comparison, exact review authorization/revocation and disabled Apply');
  }finally{await browser.close();}
 }
