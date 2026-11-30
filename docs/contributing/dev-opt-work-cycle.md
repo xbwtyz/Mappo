@@ -59,3 +59,7 @@ Exact f0b526cd08c25ec3865c453f13ea2a9bcceed3d0, Fast Checks 46215264932, 10/10, 
 
 ## Project Deregulation — cohesive batching and staged qualification (owner approved)
 The [approved amendment](../plans/0.3x/ares-project-deregulation.md) supersedes conflicting earlier isolation/cadence defaults for PR164 within its bounded scope. OPT-01 permits cohesive high-risk demolition/regeneration/identity/verification batches with explicit shared rollback and independent acceptance. OPT-02 covers R01–R04/R06–R09, not R05/Schema 12, stable integration, merge or publication. R06/R08 authorize staged exact-head tournament infrastructure and automated evidence; existing selector and completeness policy stays operative until qualified implementation. Keep full review-ready/exact-main gates, all locked successes, separate approval for out-of-scope changes and exact source evidence.
+
+
+## Ascension D-07 — owner-approved staged cadence
+See [the current Ascension qualification amendment](../plans/0.3x/ares-project-deregulation.md#owner-approved-ascension-staged-qualification-cadence). Incremental D-07.2–D-07.5 extractions use Fast Checks plus Scout by default; significant changes escalate to Vanguard and behavior-sensitive completed architectural milestones to Treasury. D-07.6–D-07.8 use Vanguard plus interactive tests; D-07.9 requires Treasury and browser qualification. Existing exact-head evidence, all safety and review-ready/main gates, separate merge/publish approvals, and baseline protections remain unchanged. No automatic Treasury rerun after every extraction.

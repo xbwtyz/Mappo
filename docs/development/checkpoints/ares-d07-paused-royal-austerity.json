@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-d07-2a-road-composition-candidate",
+  "state": "active-d07-2a-scout-retry",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "dfab5e2a55fec93a9be7117325fa12d167d2894b",
+    "sha": "5fbd3677ba8330269fa8f6ee14ef32f402750317",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -46,13 +46,14 @@
     "D-07.1 qualified at dfab5e2a55fec93a9be7117325fa12d167d2894b: Fast Checks 6/6, 154 tests/23 files, all 3 input tests executed; Treasury 17/17, 500 native cases, 255 locks, zero truncated detail. Both artifact digests verified, four record inventories match baseline ignoring only elapsedMs. Archive docs/research/evidence/p7-ascension-d071-46376117090-summary.json"
   ],
   "pending": [
-    "D-07.2A candidate: extract operation-bound road candidate composition, source hash and scheduling from corpus-driven P4/P6 wrapper. Shared charges, search/audit gates and materialization calls remain intact. Verify exact-head Fast Checks and 500/255 parity before adoption.",
+    "D-07.2A executable candidate unchanged; exact executable-head Fast Checks passed (156 tests/23 files). Owner cancelled Treasury; retry with existing Scout marker on docs-only descendant. Verify 8 native cases, four locks and complete diagnostics; Scout is not whole-population parity.",
     "D-07.2B+ detach P4/P5 search and independently replayed neighborhood inputs, then boundary materializers, root/cache ownership and permissions; browser worker and Apply/Undo later."
   ],
   "decisions": [
     "Pause D-07 until optimization closeout and owner continuation; keep 128M emergency allowance and all five existing tiers.",
     "Resume from current qualified optimization descendant, not by resetting branch to this historical SHA.",
-    "Royal Austerity formally concluded by owner after achieving first 50% work reduction target; defer 75%/90% stretch and unfinished optional optimization roadmap, retain all qualified optimizations and evidence."
+    "Royal Austerity formally concluded by owner after achieving first 50% work reduction target; defer 75%/90% stretch and unfinished optional optimization roadmap, retain all qualified optimizations and evidence.",
+    "Owner explicitly approved staged Ascension qualification and cancelled the previous Treasury run. Fast + Scout for incremental D-07.2–D-07.5, escalate for significant changes/regressions and behavior-sensitive milestone gates; Vanguard + interactive tests D-07.6–D-07.8; full Treasury + browser qualification D-07.9. Full review/main gates unchanged."
   ],
   "blockers": [
     "No arbitrary operation execution yet. P4/P5 search, witness audit and upstream materializers still depend on benchmark IDs; Node crypto remains. No live editor changes."
@@ -180,11 +181,30 @@
         "note": "All native case selections and records matched. All four inventories matched after recursively excluding only elapsedMs; full Schema11 and both census inventories matched without exclusions."
       },
       "archive": "docs/research/evidence/p7-ascension-d071-46376117090-summary.json"
+    },
+    "ascensionD072A": {
+      "head": "5fbd3677ba8330269fa8f6ee14ef32f402750317",
+      "fast": {
+        "runId": 46378065629,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 93,
+        "completionJobId": 141710848504,
+        "tests": 156,
+        "files": 23,
+        "operationInputTests": 5
+      },
+      "treasury": {
+        "runId": 46378065673,
+        "status": "cancelled",
+        "qualified": false
+      },
+      "requiredRetry": "scout"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify D-07.2A exact-head Fast Checks including both new tests, 500 native Treasury cases/255 locks, exact deterministic parity with D-07.1. Then extract deeper search/audit materialization dependencies without loosening provenance."
+  "nextAction": "Verify docs-only retry head, its Fast Checks routing, exact Scout run native 8 cases/four locks and complete inventories; compare selected evidence with applicable baseline and stage policy, then continue D-07.2B if no regression. Do not claim all 255 locks re-executed."
 }
