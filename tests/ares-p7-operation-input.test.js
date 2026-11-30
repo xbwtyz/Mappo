@@ -12,6 +12,8 @@ import {P7_SMALL_CONTROL,materializeP7TournamentCase} from '../scripts/developme
 import {probeFreshRtreFirstValid} from '../scripts/development/research/ares-rtre-single-junction.mjs';
 import {verifyFreshRtreWitness} from '../scripts/development/research/ares-rtre-verify.mjs';
 import {prepareP5OperationScope} from '../scripts/development/research/ares-p5-operation-scope.mjs';
+import {constructP5OperationWitness} from '../scripts/development/research/ares-p5-operation-construction.mjs';
+import {searchP5OperationProposal} from '../scripts/development/research/ares-p5-operation-proposal.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
 import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
@@ -134,4 +136,14 @@ test('P5 operation-bound preflight independently checks exact boundary escape an
  assert.ok(b.snapshot().work>0);assert.equal(aresReplayJson(project),before);
  const wrong=prepareP5OperationScope({...input,report:{...report,requested:[]}},budget());
  assert.equal(wrong.early,'preflight-refused');assert.equal(wrong.reason,'boundary-observer-disagreement');
+});
+
+test('P5 operation-bound construction and search retain early scope refusal without charging or authorizing proposals',()=>{
+ const budget=createLareBudget({work:8000000,stateExpansions:32768},{ceiling:{work:8000000,stateExpansions:32768}});
+ const state={attempts:0,translationEvidence:null},base={authority:'none',attempts:0};
+ const finish=(status,reason)=>({status,reason,authority:'none'});
+ const before=budget.snapshot();
+ assert.deepEqual(constructP5OperationWitness({evidence:{source:'fixture',scope:{mandatoryComplete:false}},combined:null},budget,state,finish),{status:'preflight-refused',reason:'contact-closure',authority:'none'});
+ assert.deepEqual(searchP5OperationProposal({selectedClosure:false},{x:1,y:0},budget,base,true,false,finish),{status:'refused',reason:'selected-closure',authority:'none'});
+ assert.deepEqual(budget.snapshot(),before);assert.equal(state.attempts,0);assert.equal(state.translationEvidence,null);
 });
