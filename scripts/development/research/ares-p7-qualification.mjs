@@ -15,15 +15,20 @@ assert.equal(LOCKS.length,57);assert.ok(LOCKS.every(k=>UNIVERSE.includes(k)));
 export const CURRENT_LOCKS=Object.freeze([...LOCKS,...['linear-13','planned-04'].map(s=>shortKey(s,budgets[1]))].sort());
 export const TREASURY_UNIVERSE=Object.freeze(protocol.rows.flatMap(r=>EXPERIMENTAL_TRIAL_WORK.map(b=>key('p7:fresh:'+r.id,b))).sort());
 assert.equal(CURRENT_LOCKS.length,59);assert.equal(new Set(CURRENT_LOCKS).size,59);assert.equal(TREASURY_UNIVERSE.length,300);assert.equal(new Set(TREASURY_UNIVERSE).size,300);
+// D-06 exact-run archive is a test oracle, never imported by solver code.
+const treasuryEvidence=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-deregulation-d06-46338580342-summary.json',import.meta.url),'utf8'));
+assert.equal(treasuryEvidence.head,'b6c2505d3207fadf3a17e4a100672981a56d23bc');assert.equal(treasuryEvidence.run,46338580342);
+export const TREASURY_LOCKS=Object.freeze(EXPERIMENTAL_TRIAL_WORK.flatMap(b=>treasuryEvidence.budgets[b].winnerIds.map(s=>shortKey(s,b))).sort());
+assert.equal(TREASURY_LOCKS.length,177);assert.equal(new Set(TREASURY_LOCKS).size,177);assert.ok(TREASURY_LOCKS.every(k=>TREASURY_UNIVERSE.includes(k)));
 const lockSet=new Set(LOCKS), universe=new Set(UNIVERSE);
 const controls=['linear-02','organic-02','planned-01','radial-02'].map(s=>shortKey(s,budgets[1]));
 const positives=['linear-01','organic-01','planned-09','radial-01'].map(s=>shortKey(s,budgets[0]));
 assert.ok(controls.every(k=>universe.has(k)&&!lockSet.has(k)));
 assert.ok(positives.every(k=>lockSet.has(k)));
 export function qualificationPlan(stage,targets=[],version=1){
- assert.ok([1,2].includes(version),'Unknown qualification oracle version');
- if(stage==='treasury'){assert.equal(version,2);assert.deepEqual(targets,[]);return Object.freeze({version,stage,targets:Object.freeze([]),selected:TREASURY_UNIVERSE,locks:Object.freeze([])});}
- const locks=version===2?CURRENT_LOCKS:LOCKS,lockSet=new Set(locks);
+ assert.ok([1,2,3].includes(version),'Unknown qualification oracle version');
+ if(stage==='treasury'){assert.ok(version>=2);assert.deepEqual(targets,[]);return Object.freeze({version,stage,targets:Object.freeze([]),selected:TREASURY_UNIVERSE,locks:version===3?TREASURY_LOCKS:Object.freeze([])});}
+ const locks=version>=2?CURRENT_LOCKS:LOCKS,lockSet=new Set(locks);
  assert.ok(['scout','vanguard','grand'].includes(stage),'Unknown qualification stage');
  assert.ok(Array.isArray(targets)&&new Set(targets).size===targets.length&&targets.every(k=>universe.has(k)&&!lockSet.has(k)),'Invalid targeted failure cohort');
  if(stage==='grand')assert.equal(targets.length,0,'Grand always uses the complete matched cohort');

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {LOCKS,UNIVERSE,qualificationPlan,verifyTournamentEvidence} from '../scripts/development/research/ares-p7-qualification.mjs';
+import {LOCKS,UNIVERSE,qualificationPlan,verifyTournamentEvidence,verifyCompactEvidence} from '../scripts/development/research/ares-p7-qualification.mjs';
 const archive=JSON.parse(readFileSync(new URL('../docs/research/evidence/p7-deregulation-d01-46331906404-compact.json',import.meta.url),'utf8'));
 const identity={head:'443798a2e7dca8ad85407062252197672bb2b4e2',run:46331906404,attempt:1};
 const grand=qualificationPlan('grand');
@@ -93,9 +93,19 @@ test('D-06 treasury marker preserves the matched grand and adds an exact indepen
  assert.equal(matched.selected.length,200);assert.equal(matched.locks.length,59);
  assert.ok(matched.locks.includes('p7:fresh:p6-linear-13:16000000'));
  assert.ok(matched.locks.includes('p7:fresh:p6-planned-04:16000000'));
- assert.equal(expanded.selected.length,300);assert.equal(expanded.locks.length,0);
+ assert.equal(expanded.selected.length,300);assert.equal(expanded.locks.length,177);
+ assert.equal(qualificationPlan('treasury',[],2).locks.length,0);
  const all=Array.from({length:SHARDS},(_,i)=>assigned(expanded,i+1)).flat();
  assert.deepEqual(all.sort(),expanded.selected);assert.equal(new Set(all).size,300);
  for(const tier of [32000000,64000000,128000000])assert.equal(all.filter(k=>k.endsWith(':'+tier)).length,100);
  assert.ok(expanded.selected.every(k=>!matched.selected.includes(k)));
+});
+
+test('D-06 experimental lock oracle rejects a lost verified higher-budget victory',()=>{
+ const p=pilotPlan('treasury'),locked=p.locks[0];
+ const records=Object.fromEntries(['P7_GRAND_SCORE','P7_CD_CENSUS','P7_RL_CENSUS'].map(t=>[t,p.selected.map(k=>({id:k.slice(0,k.lastIndexOf(':')),trialWork:Number(k.slice(k.lastIndexOf(':')+1)),configVersion:1,source:'a'.repeat(64),landVerified:p.locks.includes(k),status:p.locks.includes(k)?'verified-detached-structural-city':'refused'}))]));
+ const evidence={...identity,jobs:[{id:1,records,detail:300,truncatedDetail:0}]};
+ assert.equal(verifyCompactEvidence(p,evidence,identity).wins,177);
+ const r=records.P7_GRAND_SCORE.find(r=>r.id+':'+r.trialWork===locked);r.landVerified=false;r.status='refused';
+ assert.throws(()=>verifyCompactEvidence(p,evidence,identity),/Locked victory lost/);
 });
