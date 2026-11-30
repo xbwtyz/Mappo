@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {createProject} from '../src/core/city-model.js';
-import {prepareP7RegionalRegeneration,verifyP7RegionalRegeneration,findP7StrandedProperties,fitsP7Replacement} from '../scripts/development/research/ares-p7-regional-regeneration.mjs';
+import {stampRoadGenerated} from '../src/core/road-provenance.js';
+import {classifyLareProperty,classifyLareBuilding} from '../src/core/reconciliation-policy.js';
+import {prepareP7RegionalRegeneration,verifyP7RegionalRegeneration,findP7StrandedProperties,fitsP7Replacement,repairP7SurvivorAccess} from '../scripts/development/research/ares-p7-regional-regeneration.mjs';
 const budget=()=>createLareBudget({work:64000000,stateExpansions:262144},{ceiling:{work:64000000,stateExpansions:262144}});
 test('RR-3 is explicitly gated and cannot generate without a verified clearance region',()=>{
  const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'}),before=JSON.stringify(p);
@@ -38,6 +40,21 @@ test('Detached vacant-block generator reserves fresh complete property groups an
  assert.equal(verifyP7RegionalRegeneration(project,transport,blocks,land,candidate,plans,project.identityAllocation,budget()),true);
  const forged={...land,regeneration:{...land.regeneration,blocks:['BLK-OTHER']}};
  assert.equal(verifyP7RegionalRegeneration(project,transport,blocks,forged,candidate,plans,project.identityAllocation,budget()),false);
+ // A generated house with an invalid stored path must be repairable without
+ // moving its walls. The same record without its provenance is not editable.
+ const city=JSON.parse(JSON.stringify(candidate.city));
+ const h=city.buildings.find(h=>{const p=city.properties.find(p=>p.id===h.propertyId);return classifyLareBuilding(h,classifyLareProperty(p,city.plots.filter(q=>q.propertyId===p.id))).mode==='rigid';});
+ assert.ok(h,'generated fixture must include an ordinary eligible building');
+ h.accessPath=[h.entrance,{x:-1000,y:-1000}];stampRoadGenerated(h);
+ const repaired=repairP7SurvivorAccess(city,budget());
+ const after=repaired.buildings.find(q=>q.id===h.id);
+ assert.equal(repaired.failed.length,0);assert.ok(repaired.repaired>0);
+ assert.deepEqual(after.geometry,h.geometry);assert.equal(after.frontageRoadId,h.frontageRoadId);
+ assert.notDeepEqual(after.accessPath,h.accessPath);
+ const untrusted={...h};delete untrusted.roadProvenance;
+ const protectedCity={...city,buildings:city.buildings.map(q=>q.id===h.id?untrusted:q)};
+ const held=repairP7SurvivorAccess(protectedCity,budget());
+ assert.ok(held.failed.includes(h.propertyId));assert.deepEqual(held.buildings.find(q=>q.id===h.id),untrusted);
  assert.equal(JSON.stringify(project),before);
 });
 

@@ -412,8 +412,11 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
          const rebuilt=prepareP7RegionalRegeneration(project,t.structuralTransport,t.structuralBlocks,regionalFallback.city,regionalFallback.plans,b,{approved:true});
          t.regionalRegeneration={status:rebuilt.status,reason:rebuilt.reason??null,added:rebuilt.regeneration?Object.fromEntries(Object.entries(rebuilt.regeneration.added).map(([k,v])=>[k,v.length])):null};
          if(rebuilt.status==='land-reassigned'){
-          const reconstructionPlans=rebuilt.additionalRetirement?[...regionalFallback.plans,rebuilt.additionalRetirement]:regionalFallback.plans;
-          t.regionalRegeneration.strandedRetired=rebuilt.additionalRetirement?.groups.length??0;
+          const additions=rebuilt.additionalRetirements??[];
+          const reconstructionPlans=[...regionalFallback.plans,...additions];
+          t.regionalRegeneration.strandedRetired=additions.filter(p=>p.regenerationStranded===true).reduce((n,p)=>n+p.groups.length,0);
+          t.regionalRegeneration.accessRetired=additions.filter(p=>p.regenerationAccess===true).reduce((n,p)=>n+p.groups.length,0);
+          t.regionalRegeneration.repairedSurvivors=rebuilt.regeneration.repairedSurvivors;
           const assembled=assembleP7StructuralCity(project,t.structuralTransport,t.structuralBlocks,rebuilt,reconstructionPlans,b);
           const checked=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,rebuilt,assembled,reconstructionPlans,trial,{retainedTerminalFrontage,regionalRegeneration:true});
           t.regionalRegeneration.verification={status:checked.status,reason:checked.reason??null,detail:checked.detail??null};
