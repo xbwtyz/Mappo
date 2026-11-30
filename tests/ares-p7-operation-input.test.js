@@ -17,6 +17,7 @@ import {searchP5OperationProposal} from '../scripts/development/research/ares-p5
 import {admitBoundaryResearchSource} from '../scripts/development/research/ares-p7-boundary-admission.mjs';
 import {measureOperationFixedBoundary,sha as fixedBoundaryHash} from '../scripts/development/research/ares-p7-operation-fixed-boundary.mjs';
 import {runOperationBoundaryExpansion} from '../scripts/development/research/ares-p7-operation-boundary-expansion.mjs';
+import {regionalRetirableJunctions,runOperationBoundaryAnchorRelax} from '../scripts/development/research/ares-p7-operation-boundary-anchor-relax.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
 import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
@@ -169,4 +170,17 @@ test('Operation-bound boundary computation retains unsupported-landscape refusal
  const result=runOperationBoundaryExpansion({city,context:null,root,fresh:true,buildGraph:unexpected,proposals,recordExact:unexpected,finish:(status,reason=null)=>({status,reason,authority:'none',delta:null})});
  assert.deepEqual(result,{status:'unsupported-landscape',reason:null,authority:'none',delta:null});
  assert.deepEqual(root.snapshot(),before);assert.equal(aresReplayJson(city),snapshot);assert.deepEqual(proposals,[]);
+});
+
+test('Regional retirement retains full-project reference protection and anchor relaxation refuses unsupported landscapes before prior dispatch',()=>{
+ const project={city:{nodes:[{id:'free',x:0,y:0},{id:'referenced',x:1,y:0},{id:'held',x:2,y:0},{id:'authored',x:3,y:0,label:'custom'}],roads:[{id:'r',a:'free',b:'referenced'}],blocks:[{id:'b',vertices:['free','held']}]},opaque:{reference:'referenced'}};
+ const before=aresReplayJson(project),limits={work:8000000,stateExpansions:32768},root=createLareBudget(limits,{ceiling:limits});
+ assert.deepEqual([...regionalRetirableJunctions(project,new Set(project.city.nodes.map(n=>n.id)),new Set(['held']),root)],['free']);
+ assert.equal(aresReplayJson(project),before);
+ const landscape={...project,city:{...project.city,waterFeatures:[{id:'unsupported-water'}]}},snapshot=aresReplayJson(landscape),budgetBefore=root.snapshot();
+ const unexpected=()=>{throw Error('unexpected computation after refusal');};
+ const result=runOperationBoundaryAnchorRelax({project:landscape,city:landscape.city,context:null,root,fresh:true,buildGraph:unexpected,trials:[],finish:(status,reason=null)=>({status,reason,authority:'none',delta:null})});
+ assert.deepEqual(result,{status:'unsupported-landscape',reason:null,authority:'none',delta:null});
+ assert.deepEqual(root.snapshot(),budgetBefore);
+ assert.equal(aresReplayJson(landscape),snapshot);
 });
