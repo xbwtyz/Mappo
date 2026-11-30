@@ -10,7 +10,7 @@ import { normalizeSpatialRoadGroup } from '../src/core/spatial-recovery-road-ada
 import { createSpatialPreservationBudget } from '../src/core/spatial-recovery-contract.js';
 import { discoverAresLandscape } from '../src/core/ares-landscape-observation.js';
 import { waterSetContains, waterSetBoundary, waterSetIntervals } from '../src/core/water-geometry.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 const base=createProject({seed:'mountains',morphology:'organic'});
 function mixed(){
   const water=new WaterEditor();
@@ -29,7 +29,7 @@ let ids;
 outer:for(const incident of g.incidentRoads.values())for(let i=0;i<incident.length;i++)for(let j=i+1;j<incident.length;j++){
   const pair=[incident[i],incident[j]];if(resolveRoadGroupB1(g,pair).eligible){ids=pair;break outer;}
 }
-const context=(project,selected,offset,permissions={})=>({version:1,sessionId:'p2-d1',sourceVersion:APP_VERSION,
+const context=(project,selected,offset,permissions={})=>({version:1,sessionId:'p2-d1',sourceVersion:ARES_SOURCE_VERSION,
   operation:normalizeSpatialRoadGroup(project,7,selected,offset,permissions)});
 const budget=()=>createSpatialPreservationBudget();
 const run=(project,selected,offset,permissions={})=>discoverAresLandscape(project,context(project,selected,offset,permissions),budget());

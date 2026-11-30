@@ -6,7 +6,7 @@ import { resolveRoadGroupB1 } from '../src/core/road-group-b1.js';
 import { createSpatialPreservationBudget } from '../src/core/spatial-recovery-contract.js';
 import { normalizeSpatialRoadGroup } from '../src/core/spatial-recovery-road-adapter.js';
 import { discoverAresRoadSetbacks } from '../src/core/ares-road-discovery.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 import { STREET_WIDTHS, STREET_EDGE_WIDTH, PROPERTY_SETBACK, segmentDistance } from '../src/core/placement.js';
 
 function fixture(morphology='planned'){
@@ -20,7 +20,7 @@ function fixture(morphology='planned'){
   }
   throw Error('Expected eligible connected roads with attachments.');
 }
-const context=(f,offset,permissions={})=>({version:1,sourceVersion:APP_VERSION,sessionId:'p2-test',
+const context=(f,offset,permissions={})=>({version:1,sourceVersion:ARES_SOURCE_VERSION,sessionId:'p2-test',
   operation:normalizeSpatialRoadGroup(f.project,7,f.ids,offset,permissions)});
 const run=(f,c,algorithm='indexed')=>discoverAresRoadSetbacks(f.project,c,createSpatialPreservationBudget(),{algorithm});
 const f=fixture();

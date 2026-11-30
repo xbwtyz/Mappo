@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createProject} from '../src/core/city-model.js';
 import {createAresDiagnosticContext} from '../src/core/ares-diagnostic-contract.js';
 import {normalizeSpatialRoadGroup} from '../src/core/spatial-recovery-road-adapter.js';
-import {APP_VERSION} from '../src/core/version.js';
+import {ARES_SOURCE_VERSION} from '../src/core/version.js';
 import {aresReplayJson} from '../src/core/ares-diagnostic-replay.js';
 import {buildP7OperationRoadCandidate,hashP7OperationValue,rankP7OperationRoadCandidates} from '../scripts/development/research/ares-p7-operation-road-composition.mjs';
 import {observeRtreOperationNeighborhood,classifyRtreOperationNeighborhood} from '../scripts/development/research/ares-rtre-operation-neighborhood.mjs';
@@ -61,7 +61,7 @@ test('Existing fresh recipe uses the same exact context; external snapshot never
  const {id}=freshBoundaryRecipes()[0],input=materializeFreshBoundaryCase(id);
  assert.ok(input.context);
  const old=input.context.operation,req={sessionId:id,revision:old.revision,selectedRoadIds:old.editedRefs.map(r=>r.id),offset:old.geometry.offset,permissions:{alternativeFrontage:false}};
- const previous=createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation:normalizeSpatialRoadGroup(input.project,1,req.selectedRoadIds,req.offset,req.permissions)});
+ const previous=createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:ARES_SOURCE_VERSION,operation:normalizeSpatialRoadGroup(input.project,1,req.selectedRoadIds,req.offset,req.permissions)});
  assert.deepEqual(input.context,previous);
  const separate=prepareAresOperationInput(input.project,{version:1,research:true,operation:req,budgetProfile:profile});
  assert.deepEqual(separate.context,input.context);
