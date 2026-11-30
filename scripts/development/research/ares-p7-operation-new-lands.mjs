@@ -168,11 +168,16 @@ export function createP7BoundaryTrialBudget(root,requestedWork=4000000,{physical
 }
 // One bounded early reconstruction attempt. Never borrow the reserved
 // independent-verification work or consume the entire fallback allowance.
+// Shared admission policy for early expanded regional reconstruction and
+// independent transport replay. Keep the existing tier boundary exact.
+export function allowsP7EarlyReconstruction(requestedWork,experimentalTreasury=false){
+ return requestedWork===16000000||(experimentalTreasury===true&&EXPERIMENTAL_TRIAL_WORK.includes(requestedWork));
+}
 export function createP7EarlyReconstructionBudget(preparation,initial,requestedWork,experimentalTreasury=false){
  // The 8M matched trial cannot fund two competing preparation paths
  // without risking its qualified fallback. Keep the original path intact.
  // This is a uniform resource-tier policy, not a corpus-ID exception.
- if(requestedWork!==16000000&&!(experimentalTreasury===true&&EXPERIMENTAL_TRIAL_WORK.includes(requestedWork)))return null;
+ if(!allowsP7EarlyReconstruction(requestedWork,experimentalTreasury))return null;
  if(!initial||!['land-refused','assembly-refused'].includes(initial.status)||!initial.adaptationFailures?.length)return null;
  const left=preparation.snapshot();
  const limits={work:Math.floor(left.remainingWork/2),stateExpansions:Math.floor(left.remainingExpansions/2)};

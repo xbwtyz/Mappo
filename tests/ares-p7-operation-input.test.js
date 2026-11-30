@@ -427,7 +427,14 @@ test('Detached structural witness transport replays the complete certificate on 
  const result=await recoverP7StructuralWitness(input,root);
  assert.equal(result.status,'verified-detached-structural-city',result.reason);
  assert.equal(result.authority,'none');assert.equal(result.landVerified,true);assert.ok(result.counts.retired>0);
- const w=JSON.parse(aresReplayJson(result.witness)),checked=verifyP7StructuralWitness(p,req,w);
+ const w=JSON.parse(aresReplayJson(result.witness));
+ assert.equal(w.proof.options.expandedRegionalClearance,true,'Matched 16M early reconstruction exercises expanded clearance');
+ assert.equal(w.proof.options.regionalRegeneration,true);
+ const smaller={...req,budgetProfile:{trialWork:8000000,experimental:false}};
+ assert.equal(verifyP7StructuralWitness(p,smaller,w).reason,'structural-witness-clearance-tier');
+ const noRegional=structuredClone(w);noRegional.proof.options.regionalRegeneration=false;
+ assert.equal(verifyP7StructuralWitness(p,req,noRegional).reason,'structural-witness-clearance-tier');
+ const checked=verifyP7StructuralWitness(p,req,w);
  assert.equal(checked.status,'verified-detached-structural-city',checked.reason);assert.equal(checked.authority,'none');
  assert.equal(typeof checked.storageCompatible,'boolean');assert.deepEqual(checked.certificate,w.proof.certificate);
  assert.deepEqual(checked.counts,result.counts);
@@ -444,4 +451,9 @@ test('Detached structural witness transport replays the complete certificate on 
  assert.equal(verifyP7StructuralWitness(edited,req,w).reason,'generated-structural-proof-required');
  assert.equal(aresReplayJson(p),before);
  assert.equal(root.snapshot().work+root.snapshot().remainingWork,64000000);
+});
+
+import {allowsP7EarlyReconstruction} from '../scripts/development/research/ares-p7-operation-new-lands.mjs';
+test('Structural transport uses the same expanded-clearance tier policy as the recovery engine',()=>{
+ for(const [work,experimental,allowed] of [[4000000,false,false],[8000000,false,false],[16000000,false,true],[32000000,false,false],[32000000,true,true],[64000000,true,true],[128000000,true,true]])assert.equal(allowsP7EarlyReconstruction(work,experimental),allowed);
 });

@@ -1,6 +1,7 @@
 // Detached structural witness transport. This is deliberately distinct
 // from SRE delta v2, whose contract cannot represent survey/road/block
 // changes. No Apply authority, accepted identity reservation, or schema change.
+import {allowsP7EarlyReconstruction} from './ares-p7-operation-new-lands.mjs';
 import {prepareAresOperationInput,bindAresOperationContext} from './ares-p7-operation-input.mjs';
 import {reproduceP7GeneratedSource,isFreshGeneratedClassification} from './ares-p7-generated-source.mjs';
 import {executeOperationResearch,newRoot} from './ares-p7-operation-research-session.mjs';
@@ -64,9 +65,14 @@ export function verifyP7StructuralWitness(project,request,witness){
   if(copy.version!==1||copy.kind!=='detached-structural-project'||copy.source!==bound.source||
     aresReplayJson(copy.operation,root)!==aresReplayJson(op,root)||!p||
     p.blocks?.generatedRedistricting!==true||p.options?.retainedTerminalFrontage!==true||
-    typeof p.options.regionalRegeneration!=='boolean'||typeof p.options.expandedRegionalClearance!=='boolean'||
-    (p.options.expandedRegionalClearance&&(!input.budgetProfile.experimental||!p.options.regionalRegeneration)))
+    typeof p.options.regionalRegeneration!=='boolean'||typeof p.options.expandedRegionalClearance!=='boolean')
    return refuse('structural-witness-binding');
+  // The qualified matched 16M early-reconstruction arm also permits expanded
+  // clearance; only reconstruction-FIRST is experimental-only. Use the same
+  // predicate as the original early arm, not the experimental flag alone.
+  if(p.options.expandedRegionalClearance&&(!p.options.regionalRegeneration||
+    !allowsP7EarlyReconstruction(input.budgetProfile.trialWork,input.budgetProfile.experimental)))
+   return refuse('structural-witness-clearance-tier');
   const verified=verifyP7StructuralCity(bound.project,op,p.transport,p.blocks,p.land,p.assembly,p.plans,root,p.options);
   if(verified.status!=='verified-detached-structural-city'||aresReplayJson(verified.certificate,root)!==aresReplayJson(p.certificate,root)||
     aresReplayJson(verified.counts,root)!==aresReplayJson(p.counts,root))return refuse(verified.reason??'structural-certificate-mismatch');

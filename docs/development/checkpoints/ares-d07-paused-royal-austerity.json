@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-II-structural-witness-candidate",
+  "state": "active-ascension-batch-II-structural-witness-tier-correction",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "5c5b6a8dd6e5d6d46302ea84191814d79af32510",
+    "sha": "e7554566542c8bbc7d63591415402641b841bcc3",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -58,7 +58,7 @@
     "Structural liberation qualified at 5c5b6a8dd6e5d6d46302ea84191814d79af32510: Fast 173/23, Vanguard 65/60, verified 260 deterministic inventory records and ZIP digests. docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json"
   ],
   "pending": [
-    "Batch II reproduced-source and structural witness candidate: full bound structural replay, generated SRE retirement and safe pristine-source admission; Fast + Scout. Remaining P4 retirement integration, portfolio scheduling and normal storage compatibility.",
+    "Batch II structural witness clearance-tier correction; Fast + Scout. Remaining P4 retirement/rematch integration, complete portfolio scheduling and normal-storage compatibility.",
     "Batch III — Interactive Integration: D-07.6–8; Fast + Vanguard and targeted browser tests.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
@@ -908,11 +908,53 @@
         "attribution": "Uncontrolled runner comparison; browser-compatible synchronous hashing may contribute, no isolated causal measurement."
       },
       "archive": "docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json"
+    },
+    "ascensionBatchIIWitnessScout": {
+      "version": 1,
+      "head": "e7554566542c8bbc7d63591415402641b841bcc3",
+      "fast": {
+        "runId": 46493418998,
+        "attempt": 1,
+        "jobs": 6,
+        "passed": 4,
+        "failed": 2,
+        "wallSeconds": 110,
+        "failedJob": 142111908980,
+        "completenessJob": 142112831582,
+        "reason": "Detached structural witness replay refused at binding gate after successful structural search"
+      },
+      "scout": {
+        "runId": 46493419081,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 70,
+        "aggregateJobId": 142112414073,
+        "artifactId": 15413212103,
+        "digest": "sha256:a9473a591ee57ff2301be9abfc479d02e408e28e7bbbcf4fa71558fa2f53c926",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15411479281,
+        "baselineDigest": "sha256:5fbda8748159e9f2af6f1419e60bf8565e795bb38943dace19de451ea3282fdb",
+        "bothDigestsVerified": true,
+        "selectedMatched": 8,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ]
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-witness-scout-46493419081-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify exact-head Fast (24 direct tests), Scout 8 cases/4 locks and 32 overlapping deterministic records; inspect actual structural replay storage compatibility; complete remaining Batch II P4 retirement and portfolio scheduling. No routine full tournament."
+  "nextAction": "Verify exact-head Fast (25 direct tests), Scout (8 native/4 locks, 32 inventories), confirm the suspected matched-16M clearance binding cause and actual storage compatibility. Continue P4 retirement only after qualification."
 }
