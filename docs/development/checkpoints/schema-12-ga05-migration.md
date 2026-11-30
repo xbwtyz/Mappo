@@ -1,5 +1,7 @@
 # GA-05 — The Great Migration / preliminary persistence and migration audit
 
+**SUPERSEDED SCOPE — owner directive, 2026-11-29:** Legacy-save migration (Schema 11 and older) is excluded for the entire Schema 12 development cycle. The conversion mapping, upgrade protocol, original-save backup workflow and legacy migration acceptance cases below are historical findings only, not active tasks, prerequisites or release gates. Retain source evidence about native persistence, recovery, validation, identity and safe version rejection. Use a freshly generated native Schema 12 world for the first integrated slice. See the [amended constitution](../schema-12-constitution.md).
+
 Date: 2026-11-29. Authorized Great Audit, docs-only. Pinned main 0c068b4a42389164618aac8f42e2f018cc9edaed; supplementary ARES draft d9618710c3c4b736466585f51ab893c685177b48. No application, main, PR, ARES or CI writes. No tests executed.
 
 ## Source evidence and provisional disposition
