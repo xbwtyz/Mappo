@@ -16,6 +16,7 @@ import {constructP5OperationWitness} from '../scripts/development/research/ares-
 import {searchP5OperationProposal} from '../scripts/development/research/ares-p5-operation-proposal.mjs';
 import {admitBoundaryResearchSource} from '../scripts/development/research/ares-p7-boundary-admission.mjs';
 import {measureOperationFixedBoundary,sha as fixedBoundaryHash} from '../scripts/development/research/ares-p7-operation-fixed-boundary.mjs';
+import {runOperationBoundaryExpansion} from '../scripts/development/research/ares-p7-operation-boundary-expansion.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
 import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
@@ -159,4 +160,13 @@ test('Boundary admission refuses missing consent before generation; operation-bo
  const result=measureOperationFixedBoundary({id:'explicit-operation',project,context,before,control:false,fresh:false,root,graphMemo:null});
  assert.equal(result.status,'budget-refused');assert.equal(result.authority,'none');assert.equal(result.delta,null);
  assert.equal(fixedBoundaryHash(project),before);
+});
+
+test('Operation-bound boundary computation retains unsupported-landscape refusal without consulting prior archives or spending work',()=>{
+ const limits={work:8000000,stateExpansions:32768},root=createLareBudget(limits,{ceiling:limits}),before=root.snapshot();
+ const city={...make().city,waterFeatures:[{id:'unsupported-water'}]},snapshot=aresReplayJson(city),proposals=[];
+ const unexpected=()=>{throw Error('unexpected computation after refusal');};
+ const result=runOperationBoundaryExpansion({city,context:null,root,fresh:true,buildGraph:unexpected,proposals,recordExact:unexpected,finish:(status,reason=null)=>({status,reason,authority:'none',delta:null})});
+ assert.deepEqual(result,{status:'unsupported-landscape',reason:null,authority:'none',delta:null});
+ assert.deepEqual(root.snapshot(),before);assert.equal(aresReplayJson(city),snapshot);assert.deepEqual(proposals,[]);
 });
