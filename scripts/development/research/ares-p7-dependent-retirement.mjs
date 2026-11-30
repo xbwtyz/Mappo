@@ -19,15 +19,47 @@ export function regionalDemolitionBlocks(city,physical,removedRoadIds,b){
  for(const block of city.blocks){b.spend(Math.max(1,block.vertices.length));if(block.vertices.some((id,i)=>edges.has(edge(id,block.vertices[(i+1)%block.vertices.length]))))region.add(block.id);}
  return region;
 }
+// D-05: expand by at most one source block adjacency hop, and only to
+// neighbours whose original junction actually moved or was removed in the
+// physical candidate. No caller-provided target identities or recursive flood.
+export function expandP7DemolitionRegion(city,physical,seed,b){
+ const region=new Set(seed);
+ if(!seed.size||seed.size>12)return region;
+ const oldNodes=index(city.nodes,b),newNodes=index(physical.nodes,b);
+ const edge=(a,z)=>JSON.stringify([a,z].sort(cmp));
+ const boundaryEdges=new Set();
+ for(const block of city.blocks){
+  b.spend();
+  if(!seed.has(block.id))continue;
+  for(let i=0;i<block.vertices.length;i++){b.spend();boundaryEdges.add(edge(block.vertices[i],block.vertices[(i+1)%block.vertices.length]));}
+ }
+ const additions=[];
+ for(const block of city.blocks){
+  b.spend();if(seed.has(block.id))continue;
+  let adjacent=false,changed=false;
+  for(let i=0;i<block.vertices.length;i++){
+   b.spend();const id=block.vertices[i],old=oldNodes.get(id),next=newNodes.get(id);
+   if(!old)throw Error('Unknown source block junction');
+   if(!next||old.x!==next.x||old.y!==next.y)changed=true;
+   if(boundaryEdges.has(edge(id,block.vertices[(i+1)%block.vertices.length])))adjacent=true;
+  }
+  if(adjacent&&changed)additions.push(block.id);
+ }
+ // Decline the expansion altogether rather than select arbitrary IDs.
+ if(additions.length<=4&&region.size+additions.length<=16)for(const id of additions){b.spend();region.add(id);}
+ return region;
+}
 // The source project must be the unmodified internally generated project.
 // The removal set comes from the already fingerprint-verified road arm.
-export function planDependentRetirement(project,physical,removedRoadIds,b,{approved=false,adaptationDemolition=false,adaptationFailures=[],regionalClearance=false}={}){
+export function planDependentRetirement(project,physical,removedRoadIds,b,{approved=false,adaptationDemolition=false,adaptationFailures=[],regionalClearance=false,expandedRegionalClearance=false}={}){
  const empty={authority:'none',groups:[],blocked:[],missingOwners:0};
  if(!approved)return {...empty,status:'permission-refused'};
  const city=project.city,oldRoads=index(city.roads,b),roads=index(physical.roads,b),removed=new Set(removedRoadIds);
  const props=index(city.properties,b),plots=index(city.plots,b),buildings=index(city.buildings,b);
  const groups=new Map(),members=new Map(),blocked=new Map(),held=new Map(),optional=new Set();let missingOwners=0;
- const region=regionalClearance?regionalDemolitionBlocks(city,physical,removedRoadIds,b):new Set();
+ if(expandedRegionalClearance&&!regionalClearance)throw Error('Expanded clearance requires regional clearance');
+ const seed=regionalClearance?regionalDemolitionBlocks(city,physical,removedRoadIds,b):new Set();
+ const region=expandedRegionalClearance?expandP7DemolitionRegion(city,physical,seed,b):seed;
  const holdGroup=(id,reason,roadIds)=>{(optional.has(id)?held:blocked).set(id,{id,reason,roadIds});};
  const failureReasons=new Set(['property-face-or-frontage','property-road-clearance','incomplete-selected-access','incomplete-baseline-terminal-access','whole-inventory-route','terminal-route-outside-face']);
  const failed=new Map();
@@ -90,7 +122,7 @@ export function planDependentRetirement(project,physical,removedRoadIds,b,{appro
   if(group&&!members.has(q.id))holdGroup(group.propertyId,'incomplete-group',group.roadIds);
  }
  const eligible=[...groups.values()].filter(g=>!blocked.has(g.propertyId)&&!held.has(g.propertyId)).sort((a,z)=>cmp(a.propertyId,z.propertyId));
- return {status:blocked.size?'protected-dependents-held':eligible.length?'retirement-planned':'nothing-to-retire',authority:'none',groups:eligible,blocked:[...blocked.values()].sort((a,z)=>cmp(a.id,z.id)),missingOwners,...(adaptationDemolition?{failedOwners:failed.size}:{}),...(regionalClearance?{regionalClearance:true,regionalBlocks:[...region].sort(cmp),held:[...held.values()].sort((a,z)=>cmp(a.id,z.id))}:{})};
+ return {status:blocked.size?'protected-dependents-held':eligible.length?'retirement-planned':'nothing-to-retire',authority:'none',groups:eligible,blocked:[...blocked.values()].sort((a,z)=>cmp(a.id,z.id)),missingOwners,...(adaptationDemolition?{failedOwners:failed.size}:{}),...(regionalClearance?{regionalClearance:true,...(expandedRegionalClearance?{expandedRegionalClearance:true,seedRegionalBlocks:[...seed].sort(cmp)}:{}),regionalBlocks:[...region].sort(cmp),held:[...held.values()].sort((a,z)=>cmp(a.id,z.id))}:{})};
 }
 export function prepareDependentRetirement(project,physical,removedRoadIds,b,options){
  const plan=planDependentRetirement(project,physical,removedRoadIds,b,options);

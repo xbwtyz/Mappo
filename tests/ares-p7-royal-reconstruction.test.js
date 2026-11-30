@@ -99,3 +99,17 @@ test('D-03/D-04 early rebuild competes only after actual owner failure and share
  assert.equal(b.snapshot().remainingWork,1500000);
  assert.equal(createP7EarlyReconstructionBudget(b,failure,16000000),null);
 });
+
+import {expandP7DemolitionRegion} from '../scripts/development/research/ares-p7-dependent-retirement.mjs';
+test('D-05 expansion is a single adjacency hop through actual changed source junctions only',()=>{
+ const nodes=Array.from({length:10},(_,i)=>({id:String(i),x:i%5,y:Math.floor(i/5)}));
+ const city={nodes,blocks:[{id:'A',vertices:['0','1','6','5']},{id:'B',vertices:['1','2','7','6']},{id:'C',vertices:['2','3','8','7']},{id:'D',vertices:['3','4','9','8']}]};
+ const physical={nodes:nodes.map(n=>['2','3','4'].includes(n.id)?{...n,y:n.y+.1}:n)};
+ const seed=new Set(['A']),before=JSON.stringify(city);
+ assert.deepEqual([...expandP7DemolitionRegion(city,physical,seed,budget())],['A','B']);
+ assert.deepEqual([...expandP7DemolitionRegion(city,{nodes},seed,budget())],['A']);
+ assert.deepEqual([...expandP7DemolitionRegion(city,physical,new Set(),budget())],[]);
+ assert.deepEqual([...seed],['A']);assert.equal(JSON.stringify(city),before);
+ const wide={nodes,blocks:[city.blocks[0],...Array.from({length:5},(_,i)=>({...city.blocks[1],id:'B'+i}))]};
+ assert.deepEqual([...expandP7DemolitionRegion(wide,physical,seed,budget())],['A']);
+});

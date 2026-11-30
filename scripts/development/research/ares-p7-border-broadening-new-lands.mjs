@@ -378,8 +378,8 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
        const start=early.snapshot();
        const diagnostic=t.earlyReconstruction={status:'started',initialReason:initial.reason??null,allowance:start.remainingWork,expansionAllowance:start.remainingExpansions};
        try{
-        const regional=prepareDependentRetirement({...project,city:landSource},physical,archive.actualRemoved,early,{approved:true,regionalClearance:true});
-        diagnostic.clearance={status:regional.plan.status,groups:regional.plan.groups.length,held:regional.plan.held??[],blocks:regional.plan.regionalBlocks??[]};
+        const regional=prepareDependentRetirement({...project,city:landSource},physical,archive.actualRemoved,early,{approved:true,regionalClearance:true,expandedRegionalClearance:true});
+        diagnostic.clearance={status:regional.plan.status,groups:regional.plan.groups.length,held:regional.plan.held??[],blocks:regional.plan.regionalBlocks??[],seedBlocks:regional.plan.seedRegionalBlocks??[]};
         diagnostic.status=regional.plan.status;
         if(regional.plan.status==='retirement-verified-on-source'){
          const basePlans=[...acceptedRetirements,regional.plan];
@@ -389,7 +389,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
           const additions=rebuilt.additionalRetirements??[],plans=[...basePlans,...additions];
           const assembled=assembleP7StructuralCity(project,t.structuralTransport,t.structuralBlocks,rebuilt,plans,early);
           const before=trial.snapshot();
-          const checked=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,rebuilt,assembled,plans,early,{retainedTerminalFrontage,regionalRegeneration:true});
+          const checked=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,rebuilt,assembled,plans,early,{retainedTerminalFrontage,regionalRegeneration:true,expandedRegionalClearance:true});
           diagnostic.status=checked.status;diagnostic.reason=checked.reason??null;diagnostic.detail=checked.detail??null;
           if(checked.status==='verified-detached-structural-city'){
            t.structuralLand=rebuilt;t.structuralAssembly=assembled;t.structuralVerification=checked;t.reason=null;

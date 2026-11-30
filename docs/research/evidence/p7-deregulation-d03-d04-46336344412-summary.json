@@ -1,0 +1,152 @@
+{
+  "head": "933a793f04d5ffa4292a5212bd0f1217be77ec76",
+  "run": 46336344412,
+  "attempt": 1,
+  "summary": [
+    {
+      "stage": "grand",
+      "selected": 200,
+      "executed": 200,
+      "locks": 57,
+      "wins": 57,
+      "detail": 200,
+      "truncatedDetail": 0
+    }
+  ],
+  "wallSeconds": 337,
+  "jobCount": 17,
+  "aggregateJob": 141579131839,
+  "fastChecks": {
+    "run": 46336344455,
+    "wallSeconds": 110,
+    "jobs": 6,
+    "tests": 155,
+    "files": 23
+  },
+  "budgetWins": {
+    "8000000": 25,
+    "16000000": 32
+  },
+  "uniqueCities": 32,
+  "artifacts": [
+    {
+      "id": 15341085016,
+      "name": "ares-pilot-46336344412-1-11",
+      "digest": "sha256:247d08e9ee38f8c56c2daf6fc3c40fc05006e5dd5179451f7e962a9098195ad2",
+      "size": 30879,
+      "expiresAt": "2026-12-30T01:46:34Z"
+    },
+    {
+      "id": 15340960056,
+      "name": "ares-pilot-46336344412-1-9",
+      "digest": "sha256:45d3ea65593df50cab013436a8251a09691068c3e271d918efe5d73ebd242843",
+      "size": 27828,
+      "expiresAt": "2026-12-30T01:44:36Z"
+    },
+    {
+      "id": 15340915003,
+      "name": "ares-pilot-46336344412-1-14",
+      "digest": "sha256:f352ac8730495c295b11f65c0a326d07dfddb3f2263b3aea722da1a51f9f43d0",
+      "size": 20422,
+      "expiresAt": "2026-12-30T01:44:13Z"
+    },
+    {
+      "id": 15340691001,
+      "name": "ares-pilot-46336344412-1-13",
+      "digest": "sha256:588f4376d74973692c27a4d1a8536448f4a6bb7d063b86702c989ba29f838a9f",
+      "size": 22123,
+      "expiresAt": "2026-12-30T01:45:10Z"
+    },
+    {
+      "id": 15340630776,
+      "name": "ares-pilot-46336344412-1-2",
+      "digest": "sha256:100ee00de720b7256af1bdcaaccb40464dac2b65944b4e6e07c567cd89a139eb",
+      "size": 21791,
+      "expiresAt": "2026-12-30T01:44:34Z"
+    },
+    {
+      "id": 15340560952,
+      "name": "ares-pilot-46336344412-1-6",
+      "digest": "sha256:0062bc43384e9ba6fda8d7ceec511556b5bd0cae3810d7acb088ccd5d7f9e32f",
+      "size": 22283,
+      "expiresAt": "2026-12-30T01:45:14Z"
+    },
+    {
+      "id": 15340496139,
+      "name": "ares-pilot-46336344412-1-16",
+      "digest": "sha256:dce1b0ee75d6fbaa5680c638b86ea2c89f0cf7283bf3b3b842bc9a1553aad8bb",
+      "size": 21140,
+      "expiresAt": "2026-12-30T01:45:41Z"
+    },
+    {
+      "id": 15340461008,
+      "name": "ares-pilot-46336344412-1-15",
+      "digest": "sha256:f8aad3aa697dbea18fdb85a0bfa6908b0dafb454c3683929435d9d699c7ca060",
+      "size": 23602,
+      "expiresAt": "2026-12-30T01:44:01Z"
+    },
+    {
+      "id": 15340301105,
+      "name": "ares-pilot-46336344412-1-3",
+      "digest": "sha256:647d59285946a3e38517cfbed716b7d1a53c0a8d8d837933edfb5aad4c539156",
+      "size": 23479,
+      "expiresAt": "2026-12-30T01:44:39Z"
+    },
+    {
+      "id": 15340226370,
+      "name": "ares-pilot-46336344412-1-12",
+      "digest": "sha256:f2f448a11c5a0aa00cd392880de6eeb8cefe9e9ae223bdd2b94a77ff98631819",
+      "size": 27235,
+      "expiresAt": "2026-12-30T01:44:12Z"
+    },
+    {
+      "id": 15340057392,
+      "name": "ares-pilot-46336344412-1-10",
+      "digest": "sha256:f0bff5e4b7568a049327ff0e177e96fd5dc8354366b06e9470410db96a904911",
+      "size": 24684,
+      "expiresAt": "2026-12-30T01:45:46Z"
+    },
+    {
+      "id": 15340057351,
+      "name": "ares-pilot-46336344412-1-4",
+      "digest": "sha256:f7b0c50b52892c77282652a70b88e78088b1ed315bd009a2ab555d1cf4c4bd45",
+      "size": 24191,
+      "expiresAt": "2026-12-30T01:45:29Z"
+    },
+    {
+      "id": 15339894385,
+      "name": "ares-qualified-46336344412-1",
+      "digest": "sha256:d7a405f8d5cce6f6360721310a0bf1055670c0d3dc2f7b74e10a3cff7910706e",
+      "size": 382704,
+      "expiresAt": "2026-12-30T01:46:46Z"
+    },
+    {
+      "id": 15339874170,
+      "name": "ares-pilot-46336344412-1-8",
+      "digest": "sha256:5e3d94fd9ae1d41ca505d6d3001060872006985762e56e83d700dc5d757914a7",
+      "size": 25750,
+      "expiresAt": "2026-12-30T01:44:43Z"
+    },
+    {
+      "id": 15339849404,
+      "name": "ares-pilot-46336344412-1-5",
+      "digest": "sha256:56819c7a5af085bd6993261cd85451310696f23955d33d297b20c8c55e75b2d0",
+      "size": 21532,
+      "expiresAt": "2026-12-30T01:44:19Z"
+    },
+    {
+      "id": 15339834423,
+      "name": "ares-pilot-46336344412-1-1",
+      "digest": "sha256:f5dc058235eaf7d04c48d591c801ded99cc8a7735b70dae4e1b43c71bedd289e",
+      "size": 23504,
+      "expiresAt": "2026-12-30T01:44:54Z"
+    },
+    {
+      "id": 15339734815,
+      "name": "ares-pilot-46336344412-1-7",
+      "digest": "sha256:205b0c66c8035ff1d6137dfb6796b5532c1441bc8d59d3f4fa829440d7327d3a",
+      "size": 31289,
+      "expiresAt": "2026-12-30T01:44:38Z"
+    }
+  ]
+}

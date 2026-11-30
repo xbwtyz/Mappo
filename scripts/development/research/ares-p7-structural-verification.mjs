@@ -19,6 +19,7 @@ import {fixedOutlineSegment} from './ares-p7-boundary-fixed.mjs';
 import {equalP6BlockRecord as equal} from './ares-p6-block-record-plan.mjs';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {verifyP7RegionalRegeneration} from './ares-p7-regional-regeneration.mjs';
+import {expandP7DemolitionRegion} from './ares-p7-dependent-retirement.mjs';
 import {verifyGeneratedBlockMetadata} from './ares-p7-structural-blocks.mjs';
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
 const collections=['nodes','roads','blocks','properties','plots','buildings','districts','openSpaces'];
@@ -112,7 +113,7 @@ export function verifyP7StoredStructuralProject(project,b,{retainedTerminalSourc
 export function verifyP7ReassignedRigidGeometry(before,after,b,{redistrict=false}={}){
  return verifyLareRigidGeometry(before,{...after,blockId:before.blockId,...(redistrict?{districtId:before.districtId}:{})},b);
 }
-export function verifyP7StructuralCity(project,operation,transport,blocks,land,assembly,plans,b,{retainedTerminalFrontage=false,regionalRegeneration=false}={}){
+export function verifyP7StructuralCity(project,operation,transport,blocks,land,assembly,plans,b,{retainedTerminalFrontage=false,regionalRegeneration=false,expandedRegionalClearance=false}={}){
  if(assembly?.status!=='structural-city-assembled'||!assembly.candidate||transport?.status!=='structural-transport-prepared'||blocks?.status!=='blocks-reconstructed'||land?.status!=='land-reassigned')return refuse('incomplete-structural-assembly');
  if(land.regeneration&&!regionalRegeneration)return refuse('regional-regeneration-not-authorized');
  const candidate=assembly.candidate,old=project.city,next=candidate.city;
@@ -152,8 +153,12 @@ export function verifyP7StructuralCity(project,operation,transport,blocks,land,a
    for(const id of transport.retired.roads){b.spend();const road=before.get('roads').get(id);if(!road||after.get('roads').has(id)||classifyRoad(road).reasons.some(x=>x!=='boundary'))return refuse('regional-road-retirement-mismatch');removedEdges.add(edge(road.a,road.b));}
    const region=new Set();
    for(const block of before.get('blocks').values()){b.spend(Math.max(1,block.vertices.length));if(block.vertices.some((id,i)=>removedEdges.has(edge(id,block.vertices[(i+1)%block.vertices.length]))))region.add(block.id);}
-   if(!sameIds(p.regionalBlocks??[],[...region],b))return refuse('regional-block-census-mismatch');
-   for(const g of p.groups??[]){b.spend();const owner=before.get('properties').get(g.propertyId);if(!owner||!region.has(owner.blockId)||g.regionalBlockId!==owner.blockId)return refuse('regional-owner-outside-cleared-block');}
+   // Derive expansion from the actual candidate junctions and independently
+   // established seed, not a list supplied by the retirement planner.
+   if(p.expandedRegionalClearance===true&&(!expandedRegionalClearance||!sameIds(p.seedRegionalBlocks??[],[...region],b)))return refuse('expanded-regional-clearance-not-authorized');
+   const scope=p.expandedRegionalClearance===true?expandP7DemolitionRegion(old,next,region,b):region;
+   if(!sameIds(p.regionalBlocks??[],[...scope],b))return refuse('regional-block-census-mismatch');
+   for(const g of p.groups??[]){b.spend();const owner=before.get('properties').get(g.propertyId);if(!owner||!scope.has(owner.blockId)||g.regionalBlockId!==owner.blockId)return refuse('regional-owner-outside-cleared-block');}
    if(!sameIds((p.groups??[]).map(g=>g.propertyId),p.retired.filter(r=>r.collection==='properties').map(r=>r.id),b))return refuse('regional-owner-census-mismatch');
   }
   for(const r of p.retired){b.spend();if(!landRetired.has(r.collection))return refuse('retirement-plan-scope');landRetired.get(r.collection).push(r.id);}
