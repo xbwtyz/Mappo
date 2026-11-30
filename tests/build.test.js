@@ -1291,3 +1291,70 @@ test('standalone app downloads, previews and restores complete projects and reco
   assert.deepEqual(copy(reloaded.state().project), selectedSave.project);
 
 });
+
+import {createProject} from '../src/core/city-model.js';
+import {aresReplayJson} from '../src/core/ares-diagnostic-replay.js';
+import {createAresRecoveryWorkerController} from '../src/editor/ares-recovery-worker-client.js';
+import {Worker as NodeWorker} from 'node:worker_threads';
+test('compiled ARES worker runs and independently replays a real offline detached operation',{timeout:240000},async()=>{
+ const html=await readFile(resolve(root,'index.html'),'utf8');
+ const match=html.match(/const ARES_RECOVERY_WORKER_SOURCE_V1 = ("(?:[^"\\]|\\[\s\S])*");/);
+ assert.ok(match,'Missing embedded ARES worker');
+ const source=JSON.parse(match[1]);
+ // Use a real isolated Node thread and native message cloning; only the
+ // worker-global API bridge differs from the offline browser environment.
+ const bridge="const {parentPort}=require('node:worker_threads');"+
+  "globalThis.crypto??=require('node:crypto').webcrypto;globalThis.WorkerGlobalScope=class {};"+
+  "globalThis.self=new WorkerGlobalScope();self.addEventListener=(name,cb)=>{if(name==='message')parentPort.on('message',data=>cb({data}));};"+
+  "self.postMessage=data=>parentPort.postMessage(data);\n";
+ const worker=new NodeWorker(bridge+source,{eval:true});
+ const progress=[];
+ const call=data=>new Promise((resolve,reject)=>{
+  const cleanup=()=>{worker.off('message',receive);worker.off('error',fail);worker.off('exit',exit);};
+  const fail=error=>{cleanup();reject(error);};
+  const exit=code=>fail(Error('ARES worker exited '+code));
+  const receive=message=>{
+   if(message.requestId!==data.requestId)return;
+   if(message.progress){progress.push(message.progress);return;}
+   cleanup();resolve(message);
+  };
+  worker.on('message',receive);worker.on('error',fail);worker.on('exit',exit);worker.postMessage(data);
+ });
+ try{
+  const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'}),projectJson=aresReplayJson(p);
+  const input={version:1,research:true,operation:{sessionId:'offline-ares',revision:17,selectedRoadIds:['RD-0113','RD-0114'],offset:{x:.05,y:0},permissions:{destruction:true}},budgetProfile:{trialWork:16000000,experimental:false}};
+  const found=await call({version:1,requestId:1,kind:'search',projectJson,input});
+  assert.equal(found.error,undefined,found.error);
+  const result=JSON.parse(found.resultJson);assert.equal(result.status,'verified-detached-road-movement',result.reason);
+  assert.ok(progress.some(m=>m.phase==='p6-strict'));
+  const checked=await call({version:1,requestId:2,kind:'replay',projectJson,input,resultJson:found.resultJson});
+  assert.equal(checked.error,undefined,checked.error);
+  const replay=JSON.parse(checked.resultJson);assert.equal(replay.status,'verified-detached-candidate',replay.reason);assert.equal(replay.candidate.schemaVersion,11);
+  assert.equal(aresReplayJson(p),projectJson);
+ }finally{await worker.terminate();}
+});
+test('ARES single-worker controller cancels and rejects stale responses without accepting a candidate',async()=>{
+ let binding={projectJson:'{}',input:{operation:{sessionId:'test',revision:1}}};const workers=[];
+ const factory=()=>{const w={handlers:{},addEventListener(name,cb){this.handlers[name]=cb;},postMessage(data){this.sent=data;},terminate(){this.terminated=true;}};workers.push(w);return w;};
+ const client=createAresRecoveryWorkerController(factory,()=>binding);
+ const first=client.search();const canceled=assert.rejects(first,{name:'AbortError'});assert.equal(client.cancel(),true);await canceled;assert.equal(workers[0].terminated,true);
+ const second=client.search();const stale=assert.rejects(second,{name:'AbortError'});binding={...binding,input:{operation:{sessionId:'test',revision:2}}};
+ workers[1].handlers.message({data:{version:1,requestId:2,kind:'search',sessionId:'test',resultJson:'{"authority":"none","status":"refused"}'}});await stale;assert.equal(workers[1].terminated,true);
+ client.dispose();
+});
+
+import {bundleIsolatedWorker} from '../scripts/bundle-isolated-worker.mjs';
+import {mkdtemp,writeFile,mkdir,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+test('ARES packaging links hoisted functions across cycles without flattening namespaces',async()=>{
+ const dir=await mkdtemp(resolve(tmpdir(),'mappo-ares-link-'));
+ try{
+  await mkdir(resolve(dir,'src'));
+  await writeFile(resolve(dir,'src/a.js'),"import {fromB} from './b.js';\nexport function fromA(){return 'a';}\nconst marker='A';\nexport function run(){return marker+fromB();}");
+  await writeFile(resolve(dir,'src/b.js'),"import {fromA} from './a.js';\nconst marker='B';\nexport function fromB(){return marker+fromA();}");
+  await writeFile(resolve(dir,'src/entry.js'),"import {run} from './a.js';\nif(run()!=='ABa')throw Error('Cyclic binding or isolated namespace failed');");
+  await bundleIsolatedWorker(dir,resolve(dir,'src/entry.js'));
+  await writeFile(resolve(dir,'src/a.js'),"import {fromB} from './b.js';\nexport const fromA=1;\nexport function run(){return fromB();}");
+  await assert.rejects(bundleIsolatedWorker(dir,resolve(dir,'src/entry.js')),/before initialization/);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
