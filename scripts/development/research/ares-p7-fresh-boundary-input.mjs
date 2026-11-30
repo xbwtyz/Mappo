@@ -85,12 +85,18 @@ export const freshSourceReferenceMemo=root=>freshReferenceMemos.get(root)??null;
 // One fresh execution owns its budget and in-memory upstream results. A new
 // top-level invocation creates a new session even if it has an external parent.
 // Stage results are never imported from disk or supplied as candidate authority.
-const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap(),freshInputMemos=new WeakMap(),freshReferenceMemos=new WeakMap();
+const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap(),freshInputMemos=new WeakMap(),freshReferenceMemos=new WeakMap(),freshPurposes=new WeakMap();
 export const freshGraphMemo=root=>freshGraphMemos.get(root)??null;
-export function freshStageBudget(limits,parent){
- if(parent&&freshSessions.has(parent))return parent;
+export const freshExactIntentPreparation=root=>freshPurposes.get(root)?.exactIntentPreparation===true;
+export function freshStageBudget(limits,parent,{exactIntentPreparation=false}={}){
+ if(typeof exactIntentPreparation!=='boolean')throw Error('Invalid fresh preparation purpose');
+ if(parent&&freshSessions.has(parent)){
+  if(exactIntentPreparation&&!freshExactIntentPreparation(parent))throw Error('Cannot change an active fresh session purpose');
+  return parent;
+ }
  const root=createLareBudget(limits,{ceiling:limits,parent});
  freshSessions.set(root,new Map());
+ freshPurposes.set(root,Object.freeze({exactIntentPreparation}));
  freshGraphMemos.set(root,createP7GraphMemo());
  freshInputMemos.set(root,{id:null,input:null,hits:0,materializations:0,elapsedMs:0,freezeWork:0,lookupWork:0});
  freshReferenceMemos.set(root,createP7SourceReferenceMemo());

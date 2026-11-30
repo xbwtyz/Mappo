@@ -36,13 +36,13 @@ test('shadow verification refuses missing, duplicate, stale, altered and regress
 });
 
 import {assigned,pilotPlan,SHARDS,STAGES,caseName,verifyShard,verifyPilot,requestedStages} from '../scripts/development/research/ares-p7-qualification-pilot.mjs';
-test('pilot partitions every matched stage exactly once and preserves 59 Vanguard locks',()=>{
+test('pilot partitions every matched stage exactly once and preserves 60 Vanguard locks',()=>{
  for(const stage of STAGES){
   const p=pilotPlan(stage),parts=Array.from({length:SHARDS},(_,i)=>assigned(p,i+1)).flat();
   assert.deepEqual(parts.sort(),p.selected);assert.equal(new Set(parts).size,p.selected.length);
  }
- assert.equal(pilotPlan('vanguard').locks.length,59);
- assert.equal(pilotPlan('scout').selected.length,8);assert.equal(pilotPlan('vanguard').selected.length,64);
+ assert.equal(pilotPlan('vanguard').locks.length,60);
+ assert.equal(pilotPlan('scout').selected.length,8);assert.equal(pilotPlan('vanguard').selected.length,65);
 });
 test('pilot rejects skipped native tests, missing evidence and stale shard identity',()=>{
  const stage='scout',shard=Array.from({length:SHARDS},(_,i)=>i+1).find(i=>assigned(pilotPlan(stage),i).length);
@@ -90,10 +90,13 @@ test('D-06 treasury marker preserves the matched grand and adds an exact indepen
  assert.deepEqual(requestedStages('[ares-qualification-treasury]'),['grand','treasury']);
  assert.throws(()=>requestedStages('[ares-qualification-treasury] [ares-qualification-grand]'));
  const matched=pilotPlan('grand'),expanded=pilotPlan('treasury');
- assert.equal(matched.selected.length,200);assert.equal(matched.locks.length,59);
+ assert.equal(matched.selected.length,200);assert.equal(matched.locks.length,60);
  assert.ok(matched.locks.includes('p7:fresh:p6-linear-13:16000000'));
  assert.ok(matched.locks.includes('p7:fresh:p6-planned-04:16000000'));
- assert.equal(expanded.selected.length,300);assert.equal(expanded.locks.length,181);
+ assert.equal(expanded.selected.length,300);assert.equal(expanded.locks.length,195);
+ assert.equal(qualificationPlan('treasury',[],5).locks.length,181);
+ assert.equal(qualificationPlan('grand',[],5).locks.length,59);
+ assert.ok(matched.locks.includes('p7:fresh:p6-planned-22:8000000'));
  assert.equal(qualificationPlan('treasury',[],4).locks.length,178);
  assert.equal(qualificationPlan('treasury',[],3).locks.length,177);
  assert.ok(expanded.locks.includes('p7:fresh:p6-radial-21:128000000'));
@@ -104,14 +107,24 @@ test('D-06 treasury marker preserves the matched grand and adds an exact indepen
  assert.ok(expanded.selected.every(k=>!matched.selected.includes(k)));
 });
 
-test('Reconstruction version 5 retains historical oracles and rejects loss of the new Linear-06 win',()=>{
- const p=pilotPlan('treasury'),locked='p7:fresh:p6-linear-06:128000000';
- assert.equal(p.version,5);assert.equal(qualificationPlan('treasury',[],4).locks.includes(locked),false);
+test('Spatial version 6 retains historical oracles and rejects loss of the new Organic-18 tier win',()=>{
+ const p=pilotPlan('treasury'),locked='p7:fresh:p6-organic-18:64000000';
+ assert.equal(p.version,6);assert.equal(qualificationPlan('treasury',[],5).locks.includes(locked),false);
+ assert.ok(qualificationPlan('treasury',[],5).locks.includes('p7:fresh:p6-linear-06:128000000'));
  assert.ok(qualificationPlan('treasury',[],4).locks.includes('p7:fresh:p6-radial-21:128000000'));
  const records=Object.fromEntries(['P7_GRAND_SCORE','P7_CD_CENSUS','P7_RL_CENSUS'].map(t=>[t,p.selected.map(k=>({id:k.slice(0,k.lastIndexOf(':')),trialWork:Number(k.slice(k.lastIndexOf(':')+1)),configVersion:1,source:'a'.repeat(64),landVerified:p.locks.includes(k),status:p.locks.includes(k)?'verified-detached-structural-city':'refused'}))]));
  const evidence={...identity,jobs:[{id:1,records,detail:300,truncatedDetail:0}]};
- assert.equal(verifyCompactEvidence(p,evidence,identity).wins,181);
+ assert.equal(verifyCompactEvidence(p,evidence,identity).wins,195);
  const r=records.P7_GRAND_SCORE.find(r=>r.id+':'+r.trialWork===locked);r.landVerified=false;r.status='refused';
  assert.throws(()=>verifyCompactEvidence(p,evidence,identity),/Locked victory lost/);
 });
 
+
+test('Spatial version 6 rejects loss of the additional matched Planned-22 win',()=>{
+ const p=pilotPlan('grand'),locked='p7:fresh:p6-planned-22:8000000';
+ const records=Object.fromEntries(['P7_GRAND_SCORE','P7_CD_CENSUS','P7_RL_CENSUS'].map(t=>[t,p.selected.map(k=>({id:k.slice(0,k.lastIndexOf(':')),trialWork:Number(k.slice(k.lastIndexOf(':')+1)),configVersion:1,source:'a'.repeat(64),landVerified:p.locks.includes(k),status:p.locks.includes(k)?'verified-detached-structural-city':'refused'}))]));
+ const evidence={...identity,jobs:[{id:1,records,detail:200,truncatedDetail:0}]};
+ assert.equal(verifyCompactEvidence(p,evidence,identity).wins,60);
+ const lost=records.P7_GRAND_SCORE.find(r=>r.id+':'+r.trialWork===locked);lost.landVerified=false;lost.status='refused';
+ assert.throws(()=>verifyCompactEvidence(p,evidence,identity),/Locked victory lost/);
+});

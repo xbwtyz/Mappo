@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshExactIntentPreparation,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measureFixedBoundary} from './ares-p7-boundary-fixed.mjs';
 import {classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,insideOrOn,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
@@ -80,10 +80,17 @@ export async function measureBoundaryExpansion(id,{research=false,parent=null}={
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Expansion source mutated.');return riFreeze({id,source:before,status,reason,control,authority:'none',delta:null,exact,prior,proposals,stats:root.snapshot()});};
  try{
   if(fresh){
+   if(freshExactIntentPreparation(root)){
+    // These fractional-movement diagnostics are not consumed by any exact
+    // expansion/reclaim/reconstruction decision. Do not report zero as a
+    // measured result; standalone diagnostics retain their original path.
+    prior={status:'not-requested',reason:'exact-intent-preparation',fraction:null,geometryFraction:null};
+   }else{
    const row=await freshPrior(root,id,measureFixedBoundary);
    if(row.source!==before||row.authority!=='none'||row.delta!==null)throw Error('Fresh fixed-boundary source mismatch.');
    if(row.status!=='measured')return finish(row.status,row.reason);
    prior={fraction:row.trials.find(t=>t.verifiedGraph)?.fraction??0,geometryFraction:row.geometry.maxTestedFraction};
+   }
   }else{
   const evidence=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-boundary-fixed-46217372285-'+m+'.json',import.meta.url),'utf8'));
   if(evidence.version!==1||evidence.source!=='cec8ddc461286ef5f843c4578729edf4c20a7cac'||evidence.runId!==46217372285||evidence.completenessJob!==141204745169)throw Error('Fixed-boundary evidence mismatch.');

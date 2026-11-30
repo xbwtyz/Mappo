@@ -30,15 +30,21 @@ const reconstructionEvidence=JSON.parse(readFileSync(new URL('../../../docs/rese
 assert.equal(reconstructionEvidence.head,'3bd242e13d9aee7a18eac0ebdf84b8ce1f2fd819');assert.equal(reconstructionEvidence.run,46349584894);
 export const RECONSTRUCTION_TREASURY_LOCKS=Object.freeze([...AUSTERITY_TREASURY_LOCKS,...reconstructionEvidence.newWins.map(r=>key(r.id,r.trialWork))].sort());
 assert.equal(RECONSTRUCTION_TREASURY_LOCKS.length,181);assert.equal(new Set(RECONSTRUCTION_TREASURY_LOCKS).size,181);assert.ok(RECONSTRUCTION_TREASURY_LOCKS.every(k=>TREASURY_UNIVERSE.includes(k)));
+const spatialEvidence=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-royal-austerity-physical-route-46352673568-summary.json',import.meta.url),'utf8'));
+assert.equal(spatialEvidence.head,'83c7c2188259115b3e1e207b870a6abcaaa7322e');assert.equal(spatialEvidence.run,46352673568);
+export const SPATIAL_MATCHED_LOCKS=Object.freeze([...CURRENT_LOCKS,...spatialEvidence.newWins.filter(r=>MATCHED_TRIAL_WORK.includes(r.trialWork)).map(r=>key(r.id,r.trialWork))].sort());
+export const SPATIAL_TREASURY_LOCKS=Object.freeze([...RECONSTRUCTION_TREASURY_LOCKS,...spatialEvidence.newWins.filter(r=>EXPERIMENTAL_TRIAL_WORK.includes(r.trialWork)).map(r=>key(r.id,r.trialWork))].sort());
+assert.equal(SPATIAL_MATCHED_LOCKS.length,60);assert.equal(new Set(SPATIAL_MATCHED_LOCKS).size,60);assert.ok(SPATIAL_MATCHED_LOCKS.every(k=>UNIVERSE.includes(k)));
+assert.equal(SPATIAL_TREASURY_LOCKS.length,195);assert.equal(new Set(SPATIAL_TREASURY_LOCKS).size,195);assert.ok(SPATIAL_TREASURY_LOCKS.every(k=>TREASURY_UNIVERSE.includes(k)));
 const lockSet=new Set(LOCKS), universe=new Set(UNIVERSE);
 const controls=['linear-02','organic-02','planned-01','radial-02'].map(s=>shortKey(s,budgets[1]));
 const positives=['linear-01','organic-01','planned-09','radial-01'].map(s=>shortKey(s,budgets[0]));
 assert.ok(controls.every(k=>universe.has(k)&&!lockSet.has(k)));
 assert.ok(positives.every(k=>lockSet.has(k)));
 export function qualificationPlan(stage,targets=[],version=1){
- assert.ok([1,2,3,4,5].includes(version),'Unknown qualification oracle version');
- if(stage==='treasury'){assert.ok(version>=2);assert.deepEqual(targets,[]);return Object.freeze({version,stage,targets:Object.freeze([]),selected:TREASURY_UNIVERSE,locks:version===5?RECONSTRUCTION_TREASURY_LOCKS:version===4?AUSTERITY_TREASURY_LOCKS:version===3?TREASURY_LOCKS:Object.freeze([])});}
- const locks=version>=2?CURRENT_LOCKS:LOCKS,lockSet=new Set(locks);
+ assert.ok([1,2,3,4,5,6].includes(version),'Unknown qualification oracle version');
+ if(stage==='treasury'){assert.ok(version>=2);assert.deepEqual(targets,[]);return Object.freeze({version,stage,targets:Object.freeze([]),selected:TREASURY_UNIVERSE,locks:version===6?SPATIAL_TREASURY_LOCKS:version===5?RECONSTRUCTION_TREASURY_LOCKS:version===4?AUSTERITY_TREASURY_LOCKS:version===3?TREASURY_LOCKS:Object.freeze([])});}
+ const locks=version>=6?SPATIAL_MATCHED_LOCKS:version>=2?CURRENT_LOCKS:LOCKS,lockSet=new Set(locks);
  assert.ok(['scout','vanguard','grand'].includes(stage),'Unknown qualification stage');
  assert.ok(Array.isArray(targets)&&new Set(targets).size===targets.length&&targets.every(k=>universe.has(k)&&!lockSet.has(k)),'Invalid targeted failure cohort');
  if(stage==='grand')assert.equal(targets.length,0,'Grand always uses the complete matched cohort');

@@ -1,7 +1,7 @@
 // Grand Tournament: preserve the independently qualified P6 strict path
 // before escalating to the detached boundary/land portfolio. No new authority.
 import {createHash} from 'node:crypto';
-import {materializeFreshBoundaryCase,freshStageBudget,freshGraphMemo,freshInputStats,freshSourceReferenceMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {materializeFreshBoundaryCase,freshStageBudget,freshGraphMemo,freshInputStats,freshSourceReferenceMemo,freshExactIntentPreparation} from './ares-p7-fresh-boundary-input.mjs';
 import {measureNewLands} from './ares-p7-border-broadening-new-lands.mjs';
 import {discoverSpatialRoadScope} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {searchSpatialUnifiedRoadGroup,verifySpatialUnifiedRoadWitness} from '../../../src/core/spatial-recovery-coordinator.js';
@@ -14,7 +14,8 @@ import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {treasuryDemolitionWork,treasurySearchBudget,treasuryStopOptional,treasuryPhysicalReserve,treasuryAdaptiveP4Reserve} from './ares-p7-treasury-reform.mjs';
 import {treasuryRootLimits} from './ares-p7-treasury-tiers.mjs';
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
-export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,physicalScheduling=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,experimentalTreasury=false,profileTreasury=false,reconstructionFirst=false,parent=null}={}){
+export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,physicalScheduling=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,experimentalTreasury=false,profileTreasury=false,reconstructionFirst=false,exactPreparation=false,parent=null}={}){
+ if(exactPreparation&&(!research||!schema11Tournament))throw Error('Exact preparation requires detached Schema 11 research');
  if(physicalScheduling===true&&(!coordinatedFailureCensus||!treasuryReform||!structuralVerification))throw Error('CD-4 requires the complete CD-3 research path.');
  if(wholeLandReuse===true&&(!landLiberation||landAllocation))throw Error('LL-4 requires LL-1 and original allocation.');
  if(landAllocation===true&&!landLiberation)throw Error('Land allocation requires LL-1.');
@@ -26,12 +27,12 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
  if(p4Demolition===true&&!sreDemolition)throw Error('P4 demolition requires cumulative SRE demolition arm.');
  if(sreDemolition===true&&(!schema11Tournament||!adaptiveFixed||!coordinatedP5))throw Error('SRE demolition requires cumulative Grand tournament.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',landVerified:false,delta:null};
- const root=freshStageBudget(treasuryRootLimits(structuralTrialWork,experimentalTreasury),parent);
+ const root=freshStageBudget(treasuryRootLimits(structuralTrialWork,experimentalTreasury),parent,{exactIntentPreparation:exactPreparation});
  const {project,source,context,group}=materializeFreshBoundaryCase(id,root);
  const reserve=treasuryPhysicalReserve(structuralTrialWork,false);
  const scheduling=physicalScheduling?{policy:'topology-adaptive-p4',reserve,sre:null,p4:null}:null;
  let strict=null,sre=null,adaptive=null,topology=null,destructive=null,p4Destructive=null,adaptiveHints=[],boundary=null,verified=null;
- const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,...(structuralVerification?{certificate:verified?.certificate??null}:{}),strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,sourceReuse:freshInputStats(root),sourceReferences:freshSourceReferenceMemo(root).snapshot(),graphMemo:freshGraphMemo(root).snapshot(),...(scheduling?{scheduling}:{}),stats:root.snapshot()});};
+ const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,...(structuralVerification?{certificate:verified?.certificate??null}:{}),strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,exactPreparation:freshExactIntentPreparation(root),sourceReuse:freshInputStats(root),sourceReferences:freshSourceReferenceMemo(root).snapshot(),graphMemo:freshGraphMemo(root).snapshot(),...(scheduling?{scheduling}:{}),stats:root.snapshot()});};
  if(!context)return finish('refused','selection-unavailable');
  try{
   const op=context.operation,rem=root.snapshot();

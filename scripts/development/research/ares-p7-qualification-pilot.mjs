@@ -22,7 +22,7 @@ function validateStages(stages){
    JSON.stringify(stages)===JSON.stringify(STAGES)||JSON.stringify(stages)===JSON.stringify(['grand','treasury'])),'Invalid qualification stages');
 }
 const TARGET='p7:fresh:p6-linear-03:16000000';
-export const pilotPlan=stage=>qualificationPlan(stage,stage==='vanguard'?[TARGET]:[],5);
+export const pilotPlan=stage=>qualificationPlan(stage,stage==='vanguard'?[TARGET]:[],6);
 export function assigned(plan,shard){
  assert.ok(Number.isSafeInteger(shard)&&shard>=1&&shard<=SHARDS);
  const universe=plan.stage==='treasury'?TREASURY_UNIVERSE:UNIVERSE;
