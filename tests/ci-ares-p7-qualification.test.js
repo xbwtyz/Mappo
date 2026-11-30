@@ -35,7 +35,7 @@ test('shadow verification refuses missing, duplicate, stale, altered and regress
  const bad={...grand,selected:grand.selected.slice(1)};assert.throws(()=>verifyTournamentEvidence(bad,archive,identity));
 });
 
-import {assigned,pilotPlan,SHARDS,STAGES,caseName,verifyShard} from '../scripts/development/research/ares-p7-qualification-pilot.mjs';
+import {assigned,pilotPlan,SHARDS,STAGES,caseName,verifyShard,verifyPilot,requestedStages} from '../scripts/development/research/ares-p7-qualification-pilot.mjs';
 test('pilot partitions every stage exactly once and preserves 57 Vanguard locks',()=>{
  for(const stage of STAGES){
   const p=pilotPlan(stage),parts=Array.from({length:SHARDS},(_,i)=>assigned(p,i+1)).flat();
@@ -51,4 +51,27 @@ test('pilot rejects skipped native tests, missing evidence and stale shard ident
  const report={...identity,stage,shard,selected,exitCode:0,native:selected.map(k=>({type:'test:pass',name:caseName(k),skip:false,todo:false})),records,detail:selected.length,truncatedDetail:0};
  verifyShard(report,identity,stage,shard);
  for(const mutate of [x=>x.native.pop(),x=>x.native[0].skip=true,x=>x.records.P7_GRAND_SCORE.pop(),x=>x.attempt++,x=>x.shard++,x=>x.selected.pop(),x=>x.truncatedDetail++]){const b=structuredClone(report);mutate(b);assert.throws(()=>verifyShard(b,identity,stage,shard));}
+});
+
+test('explicit qualification markers select only their exact stage and reject ambiguity',()=>{
+ assert.deepEqual(requestedStages('baseline [ares-qualification-pilot]'),STAGES);
+ for(const stage of STAGES)assert.deepEqual(requestedStages('batch [ares-qualification-'+stage+']'),[stage]);
+ for(const message of ['', '[ares-qualification-unknown]', '[ares-qualification-scout] [ares-qualification-grand]', '[ares-qualification-scout] [ares-qualification-scout]'])assert.throws(()=>requestedStages(message));
+});
+test('staged aggregation requires every exact requested shard and rejects mixed or incomplete cohorts',()=>{
+ const stage='scout',p=pilotPlan(stage);
+ const source=Object.fromEntries(['P7_GRAND_SCORE','P7_CD_CENSUS','P7_RL_CENSUS'].map(t=>[t,new Map(archive.jobs.flatMap(j=>j.records[t]).map(r=>[r.id+':'+r.trialWork,r]))]));
+ const reports=Array.from({length:SHARDS},(_,i)=>{
+  const shard=i+1,selected=assigned(p,shard);
+  const records=Object.fromEntries(Object.entries(source).map(([t,rows])=>[t,selected.map(k=>rows.get(k))]));
+  records.P7_GRAND_SCHEMA11=selected.map(k=>({id:k.slice(0,k.lastIndexOf(':')),trialWork:Number(k.slice(k.lastIndexOf(':')+1))}));
+  return {...identity,stage,shard,selected,exitCode:0,native:selected.map(k=>({type:'test:pass',name:caseName(k),skip:false,todo:false})),records,detail:selected.length,truncatedDetail:0};
+ });
+ assert.deepEqual(verifyPilot(reports,identity,[stage]),[{stage,selected:8,executed:8,locks:4,wins:4,detail:8,truncatedDetail:0}]);
+ assert.throws(()=>verifyPilot(reports,identity));
+ assert.throws(()=>verifyPilot(reports,identity,['grand']));
+ assert.throws(()=>verifyPilot(reports.slice(1),identity,[stage]));
+ assert.throws(()=>verifyPilot([...reports.slice(1),reports[1]],identity,[stage]));
+ assert.throws(()=>verifyPilot(reports,identity,[]));
+ assert.throws(()=>verifyPilot(reports,identity,['scout','grand']));
 });

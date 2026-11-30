@@ -1,4 +1,4 @@
-// Isolated pilot. Ordinary wrappers and review/main CI always run unfiltered.
+// Staged detached qualification. Ordinary wrappers and review/main CI always run unfiltered.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -7,6 +7,20 @@ import {pathToFileURL} from 'node:url';
 import {qualificationPlan,verifyCompactEvidence,UNIVERSE,LOCKS} from './ares-p7-qualification.mjs';
 export const SHARDS=16;
 export const STAGES=Object.freeze(['scout','vanguard','grand']);
+// Exactly one explicit marker is allowed; the original all-cohort pilot remains reproducible.
+export function requestedStages(message){
+ const markers=String(message).toLowerCase().match(/\[ares-qualification-(?:pilot|scout|vanguard|grand)\]/g)??[];
+ assert.equal(markers.length,1,'Expected exactly one explicit ARES qualification marker');
+ const stage=markers[0].slice('[ares-qualification-'.length,-1);
+ return stage==='pilot'?[...STAGES]:[stage];
+}
+function exactStages(){
+ return requestedStages(execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}));
+}
+function validateStages(stages){
+ assert.ok(Array.isArray(stages)&&(stages.length===1&&STAGES.includes(stages[0])||
+   JSON.stringify(stages)===JSON.stringify(STAGES)),'Invalid qualification stages');
+}
 const TARGET='p7:fresh:p6-linear-03:16000000';
 export const pilotPlan=stage=>qualificationPlan(stage,stage==='vanguard'?[TARGET]:[]);
 export function assigned(plan,shard){
@@ -33,10 +47,11 @@ export function verifyShard(report,identity,stage,shard){
  assert.equal(report.detail,selected.length);assert.equal(report.truncatedDetail,0);
  return report;
 }
-export function verifyPilot(reports,identity){
- assert.equal(reports.length,SHARDS*STAGES.length);
+export function verifyPilot(reports,identity,stages=STAGES){
+ validateStages(stages);
+ assert.equal(reports.length,SHARDS*stages.length);
  const summaries=[];
- for(const stage of STAGES){
+ for(const stage of stages){
   const rows=reports.filter(r=>r.stage===stage);
   assert.equal(rows.length,SHARDS);
   for(let shard=1;shard<=SHARDS;shard++){
@@ -58,7 +73,7 @@ function identity(){
 }
 function runShard(shard){
  const id=identity();const dir=resolve('artifacts/ares-qualification');mkdirSync(dir,{recursive:true});
- for(const stage of STAGES){
+ for(const stage of exactStages()){
   const selected=assigned(pilotPlan(stage),shard);
   const prefix=resolve(dir,stage+'-'+shard);
   const records=Object.fromEntries(types.map(t=>[t,[]]));
@@ -82,7 +97,7 @@ function runShard(shard){
 function aggregate(directory){
  const id=identity();
  const reports=readdirSync(directory).filter(f=>/^(scout|vanguard|grand)-\d+\.json$/.test(f)).map(f=>JSON.parse(readFileSync(resolve(directory,f),'utf8')));
- const summary=verifyPilot(reports,id);
+ const summary=verifyPilot(reports,id,exactStages());
  mkdirSync('artifacts/ares-qualification',{recursive:true});
  writeFileSync('artifacts/ares-qualification/qualified.json',JSON.stringify({...id,summary,reports})+'\n');
  console.log('ARES_PILOT_QUALIFICATION '+JSON.stringify({...id,summary}));
