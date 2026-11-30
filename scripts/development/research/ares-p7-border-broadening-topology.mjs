@@ -1,5 +1,6 @@
 // BB02: detached virtual closure and physical retention. No Apply.
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
 import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';

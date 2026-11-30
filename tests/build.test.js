@@ -1354,7 +1354,11 @@ test('ARES packaging links hoisted functions across cycles without flattening na
   await writeFile(resolve(dir,'src/b.js'),"import {fromA} from './a.js';\nconst marker='B';\nexport function fromB(){return marker+fromA();}");
   await writeFile(resolve(dir,'src/entry.js'),"import {run} from './a.js';\nif(run()!=='ABa')throw Error('Cyclic binding or isolated namespace failed');");
   await bundleIsolatedWorker(dir,resolve(dir,'src/entry.js'));
-  await writeFile(resolve(dir,'src/a.js'),"import {fromB} from './b.js';\nexport const fromA=1;\nexport function run(){return fromB();}");
-  await assert.rejects(bundleIsolatedWorker(dir,resolve(dir,'src/entry.js')),/before initialization/);
+  // Separate lexical-cycle fixture: each module's initialization explicitly
+  // reads the other's uninitialized const. The entry itself does not throw.
+  await writeFile(resolve(dir,'src/a.js'),"import {fromB} from './b.js';\nexport const fromA=fromB;");
+  await writeFile(resolve(dir,'src/b.js'),"import {fromA} from './a.js';\nexport const fromB=fromA;");
+  await writeFile(resolve(dir,'src/entry.js'),"import {fromA} from './a.js';\nvoid fromA;");
+  await assert.rejects(bundleIsolatedWorker(dir,resolve(dir,'src/entry.js')),error=>error?.name==='ReferenceError'&&/before initialization/.test(error.message));
  }finally{await rm(dir,{recursive:true,force:true});}
 });

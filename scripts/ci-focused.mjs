@@ -36,6 +36,8 @@ const smoke = [
 ];
 const profiles = {
   infrastructure:/^(ci-|dev-opt-|h1-release-policy)/,
+  'ares-isolated-worker':/^(?:build|ares-p7-operation-input|ares-diagnostic-replay|ares-p7-retained-replay|ares-standard-refusal-replay)\.test\.js$/,
+  'ares-bb02-topology':/^ares-p7-border-broadening-topology-(?:linear|organic|planned|radial)\.test\.js$/,
   'research-visualization':/^research-(?:atlas-|city-|roadkill-replay\.|visuals-export\.)/,
   'compression-partition':/^spatial-recovery-compression(?:\.test|-single-pass-history|-fixed-reuse|-unified-progressive|-unified-history|-inventory-reuse)/,
   geometry:/^(geometry|adjustment-audit|road-|property-|plot-|building|courtyard|local-reconciliation|spatial-recovery|neighborhood-reflow|parcel-reconciliation|dead-end|junction-|c7-)/,
@@ -52,6 +54,15 @@ function classify(path) {
   // Explicitly scoped detached atlas infrastructure. Unknown workflows and
   // unclassified shared production files retain the conservative fallback.
   if (path==='.github/workflows/ares-qualification-pilot.yml') return ['infrastructure'];
+  // Only the isolated ARES worker boundary has scoped draft checks. Shared
+  // build.mjs, unknown source, missing ranges and review/main gates stay broad.
+  if (['scripts/bundle-isolated-worker.mjs','src/worker/ares-recovery-worker.js',
+      'src/editor/ares-recovery-worker-client.js','scripts/development/research/ares-p7-browser-recovery.mjs'].includes(path))
+    return ['infrastructure','ares-isolated-worker'];
+  // Preserve all four historical BB02 suites for the Node-only archive reader.
+  if (['scripts/development/research/ares-p7-border-broadening-topology.mjs',
+      'scripts/development/research/ares-p7-border-broadening-topology-register.mjs'].includes(path))
+    return ['infrastructure','ares-bb02-topology'];
   if (path==='.github/workflows/research-visuals.yml' ||
       /^scripts\/development\/research\/visualization\/(?:atlas-browser-qa|atlas-html|city-svg|export-roadkill-atlas|roadkill-replay|verify-atlas)\.mjs$/.test(path))
     return ['infrastructure','research-visualization'];
