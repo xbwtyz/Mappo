@@ -5,9 +5,13 @@
 **Scope:** Mappo 0.4.0 planning (proposed milestone), separate from the ongoing 0.3.0/ARES implementation and Schema 11.  
 **Authority:** Owner's explicit design ballots through D83 and AC01–AC05; subsequent recommended design defaults delegated to the assistant in the same discussion. This record does not authorize implementation, schema migration, CI changes, merging, releases, or deployment. Existing repository contracts remain effective until separately approved changes are implemented. The documentation branch is isolated from active ARES work.
 
+## Owner directive — legacy saves excluded (2026-11-29)
+
+**At no time during Schema 12 development shall compatibility with or migration of Schema 11 or older saves be a concern.** This explicit owner directive supersedes all earlier migration requirements, proposed migration milestones, fixture conversion, legacy compatibility design constraints and migration-related qualification gates. Do not plan, implement, test, or optimize legacy-save migration in this development cycle. Start with native Schema 12 worlds and fixtures; legacy saves are unsupported by Schema 12, with clear safe rejection and no modification of their bytes. Any future legacy conversion would require a separate explicit owner decision, outside this scope; it is not a promised deliverable. This does not remove native Schema 12 save/load, recovery, identity/preservation, safety, versioning, or performance requirements. Schema 11/ARES source and research may still be reused as a code/behavior reference, and historical tournament evidence may be retained and compared using native Schema 12 equivalents without converting old saves. No application or CI work is authorized here.
+
 ## 1. Foundational direction
 
-The owner selected **Route B — Architectural Foundation** and explicitly approved **world-centric architecture**. A project represents one expandable world with independent physical and conceptual entities, potentially containing multiple settlements. Retain a city-centered initial UI as a proposed UX direction, not a separately ratified decision. Design common persistent identity, geometry, relationships and permission contracts; preserve a single authoritative accepted world and nondestructive, independently validated atomic edits. Support future engines without speculative implementation. Schema 11 migration compatibility is a stated planning requirement for this transition, subject to a concrete migration plan and separate implementation approval; this is not a blanket obligation to support every historical schema.
+The owner selected **Route B — Architectural Foundation** and explicitly approved **world-centric architecture**. A project represents one expandable world with independent physical and conceptual entities, potentially containing multiple settlements. Retain a city-centered initial UI as a proposed UX direction, not a separately ratified decision. Design common persistent identity, geometry, relationships and permission contracts; preserve a single authoritative accepted world and nondestructive, independently validated atomic edits. Support future engines without speculative implementation. Legacy save migration and compatibility are explicitly excluded for the entire Schema 12 development cycle per the owner directive above.
 
 Proposed target: 0.4.0 after 0.3.0 qualification. No dates or performance improvements are promised. Reuse existing working code and qualification evidence after auditing the actual implementation baseline, including ARES once its work is complete. Do not infer current repository state from historical discussion.
 
@@ -52,7 +56,7 @@ All seven decisions ratified YES. Implementation classifications were not indivi
 | D12 | Retain planar Cartesian world geometry | No native planetary curvature requirement. |
 | D13 | Share authoritative geometry across editing scales | Zoom and derived representations do not alter the underlying world. |
 
-Suggested proofs (not additional votes): save/load physical dimensions, world expansion preserving coordinates, local/global round-trip, and the bounded vertical demonstration in D32. Handedness, origin, scale migration, numerical tolerances, and practical extent limits require explicit technical specification.
+Suggested proofs (not additional votes): save/load physical dimensions, world expansion preserving coordinates, local/global round-trip, and the bounded vertical demonstration in D32. Handedness, origin, coordinate scale, numerical tolerances, and practical extent limits require explicit technical specification.
 
 ## 5. Chapter III — Revised spatial partitioning and computational efficiency
 
@@ -79,7 +83,7 @@ All eleven decisions ratified YES under AC01–AC05.
 |---|---|---|---|
 | D24 | Shared geometry vocabulary | A | Common typed primitives and validation shared across roads, land, buildings and districts; retain appropriate entity-specific geometry. Native parametric curves separately scoped by D29. |
 | D25 | Irregular and concave polygons | A | No universal rectangular/four-corner envelope or straight-frontage requirement; generate, edit, serialize and reconcile valid irregular land. |
-| D26 | First-class holes and multi-part geometry | A | Preserve migrated courtyard buildings and support disconnected conceptual regions without identity loss; entity-specific validity remains. |
+| D26 | First-class holes and multi-part geometry | A | Support native courtyard buildings and support disconnected conceptual regions without identity loss; entity-specific validity remains. |
 | D27 | Independent virtual boundaries and physical attachments | A | Land boundaries can exist without physical road closure, with explicit optional attachments; remove a road while preserving valid land and independently reconcile required access. |
 | D28 | Demonstrate optional shared boundaries | B | Move a shared edge between two properties with coordinated geometry, permissions, validation and undo; no mandatory universal topology graph. |
 | D29 | Demonstrate native parametric curves | B | Create, edit, serialize and reliably approximate at least one curved road or environmental path for validation; defer universal spline editor and advanced curve generation. |
@@ -104,7 +108,7 @@ All ten decisions explicitly ratified YES under AC01–AC05.
 | D41 | Demonstrate independent asset customization | B | Detach or use simple copy-on-write; customizing one instance leaves others unchanged. Definition changes must not silently alter existing instances. |
 | D42 | Isolate provisional entities within detached transactions | A | Keep candidates and pending removals outside authoritative data until validated commit; interrupt complex recovery without mutating accepted state. |
 | D43 | Bounded retirement history; defer permanent historical simulation | A + C | Retired geometry not retained indefinitely in active world; retain what bounded undo/integrity require. Repeated reconstruction does not grow active historical records without bound. |
-| D44 | Deterministic and collision-safe identity allocation | A | Same deterministic inputs produce equivalent ID relationships, independently of worker order; copies and replacements obtain new IDs. Preserve migrated IDs where possible. |
+| D44 | Deterministic and collision-safe identity allocation | A | Same deterministic inputs produce equivalent ID relationships, independently of worker order; copies and replacements obtain new IDs. Preserve IDs across native Schema 12 edits and round trips. |
 
 ## 8. Chapter VI — Relationship and dependency architecture
 
@@ -138,7 +142,7 @@ All thirteen decisions explicitly ratified YES; one coherent Level A permission 
 | D59 | Inherit, allow and deny permission states | A | Dynamic inheritance without duplicating defaults; changes preserve explicit overrides. |
 | D60 | Deterministic precedence and explicit hard protections | A | More specific ordinary policies override broader defaults; equal-priority conflicts deny; hard protections require explicit protection changes. Test overlapping regions and landmark locks. Define scope resolution precisely before coding. |
 | D61 | Separate manual and automated authority | A | Manual editing can remain available while automated adaptation is prohibited; both respect applicable hard locks and integrity. |
-| D62 | Provenance-based but configurable permission defaults | A | Generated content flexible by default, authored/imported content conservatively preserved; origin is not permanent authority. Preserve existing protection intent during migration; actual destructive transactions still require applicable authorization. |
+| D62 | Provenance-based but configurable permission defaults | A | Generated content flexible by default, authored/imported content conservatively preserved; origin is not permanent authority. Preserve protection intent across native Schema 12 transactions; actual destructive transactions still require applicable authorization. |
 | D63 | Configurable recovery permission presets | A | Preservation, adaptive and reconstruction-style profiles configure the same permission resolver; exact names/default UX remain design details; no bypass of locks. |
 | D64 | Demolition independent of mandatory reconstruction | A | Eligible demolition can leave valid open land or a different arrangement; prove road movement succeeds when replacement cannot fit, without violating mandatory requirements. |
 | D65 | Temporary transaction-scoped permissions | A | Explicit scope/actions; expire on commit/cancel without changing persistent policy or bypassing hard locks. |
@@ -174,22 +178,22 @@ Most of this chapter concerns runtime contracts, not persisted fields. No distri
 
 ## 11. Chapter IX — Save formats, migration and extensibility
 
-**Decision authority:** On 2026-11-29 the owner explicitly delegated future recommended defaults in this convention to the assistant and authorized updating this documentation branch. Chapter IX had only begun in the chat. The following defaults are selected under that delegation, not represented as individually answered owner ballots. All are YES. This is design authorization only.
+**Decision authority:** On 2026-11-29 the owner explicitly delegated future recommended defaults in this convention to the assistant and authorized updating this documentation branch. Chapter IX had only begun in the chat. The following defaults are selected under that delegation, not represented as individually answered owner ballots. All were initially YES; D85 and D86 are superseded by the later explicit owner directive. This is design authorization only.
 
 | ID | Selected default | Level | Scope and acceptance proof |
 |---|---|---|---|
 | D84 | Separate application, project schema, portable container and workspace versions | A | Independently version each contract; increment container/workspace formats only if their own representations require it. Reject unsupported required versions clearly; no gratuitous format bump. |
-| D85 | Explicit Schema 11 to 12 migration | A | Audit final qualified Schema 11 source/fixtures, migrate deterministically on a detached copy, preserve IDs, authored geometry, components, permissions and meaningful relationships; resolve unit/origin mapping and virtual boundaries explicitly. Never regenerate from seed as a substitute for migration. |
-| D86 | Non-destructive upgrade and backup | A | Keep original Schema 11 files unchanged, offer backup and separate Schema 12 output, validate entire migrated world before acceptance; report incompatible/unmapped data and refuse unsafe migration rather than dropping it. No promise of downgrade. |
+| D85 | Explicit Schema 11 to 12 migration — superseded | C / excluded | Owner withdrew this requirement. No legacy migration work, compatibility gates, or conversion planning during Schema 12 development. Not a future commitment. |
+| D86 | Legacy upgrade and backup — superseded | C / excluded | Legacy upgrade workflow excluded. Unsupported older files must be safely rejected without overwriting them under D91; native portable backup/recovery remains D92. |
 | D87 | Portable self-contained project saves | A | Retain downloadable offline project saves and existing portable workflow; include all authoritative world data and required asset definitions. Opening on another supported machine must not need the originating browser, account, network or cache. |
 | D88 | Persist authoritative data only | A | Canonical data, typed relationships, policies, required asset definitions and supported metadata; reconstruct runtime indexes, caches, workers, diagnostics and derived rendering. Persist bounded undo/workspace information only under its separately defined contract. |
 | D89 | Stable, validated serialization and deterministic round trips | A | Defined numeric precision, ordering/normalization and finite values; save/load/save yields equivalent authoritative content and reproducible canonical comparison. Preserve intentional geometry and IDs; do not silently round away detail. |
 | D90 | Typed and namespaced extension data | A | Small explicit extension contract; preserve supported unknown metadata when safely round-trippable. Distinguish optional opaque data from required semantic capabilities; refuse unsupported required semantics. No arbitrary executable plugins or general schema registry. |
 | D91 | Safe import with resource limits | A | Treat input as untrusted data; validate shape, version, sizes, geometry, IDs and references in isolation. Bound nesting, entity counts and decompression if used; invalid/truncated/malicious input cannot execute code or replace the accepted world. |
 | D92 | Browser recovery and portable backup remain independent | A | Preserve existing latest/previous recovery behavior, recover safely after interrupted writes, and retain downloadable backups; browser storage quotas/failures reported. Do not assume browser recovery is permanent archival storage. |
-| D93 | Benchmark save size and optional lossless compression | B | Compare existing representative city and larger synthetic world saves; verify exact semantic round trips, memory/time cost and malformed-input limits. Keep plain portable representation available; adopt compression only if useful and separately specify any container change. |
+| D93 | Benchmark save size and optional lossless compression | B | Compare representative native Schema 12 city and larger synthetic world saves; verify exact semantic round trips, memory/time cost and malformed-input limits. Keep plain portable representation available; adopt compression only if useful and separately specify any container change. |
 | D94 | Demonstrate portable reusable asset definitions | B | Save multiple instances plus required definition once, restore independent identities and overrides offline, handle missing/invalid references safely. No external marketplace, remote dependency or arbitrary binary asset system required. |
-| D95 | Forward-compatible evolution without blanket historical support | A | Document supported schema versions, migration fixtures, required/optional feature semantics and rejection behavior; future migrations allowed under AC05. Preserve existing shipped migrations and archives unless separately approved; Schema 11 migration is the specific current requirement. |
+| D95 | Forward-compatible evolution without blanket historical support | A | Document native Schema 12 supported versions, required/optional semantics and rejection behavior. Future schema evolution allowed under AC05, but no Schema 11 or older save migration or compatibility work in Schema 12 development. Historical archives remain untouched. |
 
 Persistence policy: no mandatory cloud storage, speculative streaming container, permanent event log, opaque executable extension system or universal asset archive. Existing portable/workspace format versions must be inspected rather than inferred. A full field-level serialization specification and explicit supported-version matrix follow the repository audit.
 
@@ -200,23 +204,23 @@ All following recommended defaults are YES under the same delegated design autho
 | ID | Selected default | Level | Scope and acceptance proof |
 |---|---|---|---|
 | D96 | Baseline audit and decision traceability | A | Freeze an exact qualified Schema 11/ARES source revision; map D01–D108 and AC01–AC05 to existing code, adaptation, minimal demonstration or deferral. Record gaps, conflicts and measurable baseline before new work. |
-| D97 | Vertical-slice integration before breadth | A | Prove one migrated world can generate/edit/render/save/load, reconcile roads/land/buildings, preview/cancel/apply/undo/redo using shared contracts before expanding scope. No isolated engine milestone substitutes for integration. |
-| D98 | Migration and preservation gates | A | Frozen valid/invalid Schema 11 fixtures, actual authored city samples where available, complex courtyards, protected connections and geometry. Require valid migrated content and explicit handling of every loss/conflict; no silent destructive conversion. |
+| D97 | Vertical-slice integration before breadth | A | Prove one natively generated Schema 12 world can generate/edit/render/save/load, reconcile roads/land/buildings, preview/cancel/apply/undo/redo using shared contracts before expanding scope. No isolated engine milestone substitutes for integration. |
+| D98 | Native Schema 12 preservation gates (amended) | A | Native valid/invalid fixtures, authored cities, complex courtyards, protected connections and geometry. Verify native save/load and transaction preservation; no legacy migration fixtures or conversion gates. |
 | D99 | Mandatory integrity and failure-path qualification | A | Test invalid geometry, dangling required relations, cycles, permissions, stale candidates, cancellation, budget exhaustion, worker failure, late validation failure and atomicity. Zero unauthorized commits or accepted invalid fixtures in the qualification suite. |
 | D100 | Determinism and independent validation | A | Compare repeat seeded generation and equivalent fixed-work recovery runs; validate independently of candidate search; compare incremental/full validation. D76 worker equivalence is a bounded B demonstration. Explicitly distinguish interrupted and equivalent runs. |
-| D101 | Preserve the Grand Tournament corpus | A | Archive exact seeds, start worlds, edit intents, profiles, work budgets, candidate revisions and execution evidence; compare matched Schema 11 and Schema 12 cases, preserving prior verified wins as a regression gate unless a documented semantic change is separately approved. Keep historical outcomes unchanged. |
+| D101 | Preserve the Grand Tournament corpus | A | Archive exact seeds, start worlds, edit intents, profiles, work budgets, candidate revisions and execution evidence; compare equivalent native Schema 12 scenarios against historical Schema 11 results without converting saved projects, preserving prior verified wins where applicable as a regression gate unless a documented semantic change is separately approved. Keep historical outcomes unchanged. |
 | D102 | Measure useful recovery rather than research volume | A | Report full case denominators, verified complete recoveries, preservation, authorized demolition, reconstruction, open land, failures by reason and protected-case regressions; no inflated partial successes or omitted refusals. |
 | D103 | Performance and scaling qualification | A | Measure deterministic work units, elapsed time distributions, cache hits, repeated work, memory where measurable and affected scope on matched cases. Include dense/sparse and cross-boundary cases plus larger synthetic worlds; establish numerical targets after baseline and before optimization. No arbitrary promised speedup. |
 | D104 | Prove each Level B capability minimally and independently | B | Maintain executable bounded demonstrations for vertical occupation, curves, shared boundaries, adaptive indexes, workers, LOD, reusable assets, alternatives and coordinated edits, with integration and persistence where relevant. Failed demonstrations require repair, justified reclassification or explicit scope review; no automatic full product rollout. |
 | D105 | Keep Level C deferred and enforce scope control | A | Track deferred opportunities without speculative fields/engines; require evidence and separate approval for expansion; no full streaming, arbitrary meshes, planetary geometry or permanent historical simulation. |
 | D106 | Retain offline desktop distribution and existing CI safeguards | A | Preserve modular source, deterministic single-file offline HTML, Firefox/Chromium and supported desktop/ultrawide interactions; use GitHub-first qualification, targeted checks for development and exact-head required review/main gates. No weakening of checks to manufacture success; CI policy changes need explicit approval. |
 | D107 | Require evidence-backed milestone exit and release separation | A | Acceptance matrix records implemented/demonstrated/deferred, exact revision, test/benchmark evidence, limitations and unresolved items. Documentation or green CI is not merge/release/Pages approval; implementation, merge and publication remain separately authorized. |
-| D108 | Stop at a bounded release scope | A | Freeze the 0.4.0 acceptance baseline before implementation, batch safely, reuse working code and do not chase every imaginable improvement. Unresolved noncritical feature requests move to later milestones; mandatory integrity and migration failures block release. |
+| D108 | Stop at a bounded release scope | A | Freeze the 0.4.0 acceptance baseline before implementation, batch safely, reuse working code and do not chase every imaginable improvement. Unresolved noncritical feature requests move to later milestones; mandatory integrity and native persistence failures block release. |
 
 ### Proposed qualification matrix
 
 - Correctness: authoritative accepted state always valid; no unauthorized edits; exact intent or explicit refusal; candidate failure/cancel does not mutate world.
-- Migration: supported Schema 11 data survives without unapproved semantic loss; deterministic conversion; preserved original backup and safe rejection of unsupported files.
+- Native persistence: Schema 12 round trips preserve authoritative content; safe rejection of unsupported files, including Schema 11 and older, without legacy conversion.
 - Core integrated workload: move and delete roads, reassign indirect access, preserve protected structures, use valid independent land/open space, apply and undo/redo, save and reopen.
 - World proof: at least two settlements, a cross-settlement connection, an independent entity outside a settlement, overlapping regions, and expansion without moving existing content; no full regional generation required.
 - Performance: matched corpus and budgets with complete execution accounting; compare median/tail latency, work, memory where available, and outcome quality. Set measurable thresholds after exact baseline audit; separate research from release gates.
@@ -232,27 +236,27 @@ These defaults were not separately balloted in the early chapters; selected unde
 | A — utilize | D01–D07, D10–D13 (core world model, organizational independence, boundaries, units, local/global frames, precision and consistent scale). |
 | B — demonstrate | D08 (expand world without rescaling), D09 (native XYZ with planar existing content and D32 vertical proof). Multiple settlement support under D01 is proven with a bounded two-settlement world; full regional generation is deferred. |
 
-The coordinate convention is meters, planar Cartesian, X/Y horizontal and Z up. Exact handedness, screen mapping, precision thresholds, coordinate bounds and migration scale are technical design details to verify against existing code before implementation. Do not invent field shapes or numeric limits without the audit.
+The coordinate convention is meters, planar Cartesian, X/Y horizontal and Z up. Exact handedness, screen mapping, precision thresholds, coordinate bounds and native scale are technical design details to verify against existing code before implementation. Do not invent field shapes or numeric limits without the audit.
 
 ## 14. Execution roadmap and approval boundary
 
 Proposed sequence, not authorization to execute:
 
-1. Freeze the final qualified 0.3.0/Schema 11 and ARES baseline when the independent work concludes; verify repository contracts, existing engines and saved fixtures.
+1. Freeze the final qualified 0.3.0/Schema 11 and ARES baseline when the independent work concludes; verify repository contracts, existing engines and historical behavioral evidence; no legacy-save migration work.
 2. Build a traceability matrix, consolidate overlapping decisions, classify what already exists, resolve conflicting legacy assumptions, establish release scope and benchmark thresholds.
-3. Specify the smallest persistent world/entity/geometry/relationship/permission data contract and a deterministic migration plan; review both before coding.
-4. Implement the first end-to-end migrated world slice with existing renderer and editor, using nondestructive transactions and portable persistence.
+3. Specify the smallest persistent world/entity/geometry/relationship/permission data contract and native generation/persistence plan; review before coding.
+4. Implement the first end-to-end native Schema 12 world slice with existing renderer and editor, using nondestructive transactions and portable persistence.
 5. Integrate independent land, virtual boundaries, indirect access and recovery permissions with existing ARES; demonstrate actual road/land/structure edits.
 6. Consolidate runtime coordination, localized computation, accounting, cancellation, caching and cross-engine undo; reuse existing systems and qualify incrementally.
 7. Run bounded Level B demonstrations against the integrated model, including multiple settlements/expansion and vertical occupation; do not build deferred systems.
-8. Qualify migration, regression, matched Grand Tournament, performance, offline build and supported browsers; archive exact evidence and release limitations.
+8. Qualify native persistence, regression, matched Grand Tournament scenarios, performance, offline build and supported browsers; archive exact evidence and release limitations.
 9. Prepare 0.4.0 review, obtain explicit merge authorization and follow separately approved release/Pages gates.
 
 Do not interleave this implementation with active ARES development without explicit coordination. No schema code, source, CI, release, main or active ARES branch changes are authorized by this document. No work is claimed implemented or tested by design ratification.
 
 ## 15. Convention status
 
-**Ten chapters complete at design level. 113 recorded decisions: 88 explicitly ratified YES (D01–D83 and AC01–AC05), plus 25 recommended YES defaults selected under delegated authority (D84–D108).** Route B and world-centric architecture were separately explicitly approved and are not counted. The early chapter classifications above are delegated refinements, not additional numbered votes.
+**Ten chapters complete at design level. 113 historical numbered decisions: 88 originally explicitly ratified YES (D01–D83 and AC01–AC05), plus 25 original delegated YES defaults (D84–D108).** Subsequent explicit owner directive supersedes D85/D86 and amends affected proofs, especially D95/D97/D98/D101/D108. Keep all 113 rows for traceability, marking excluded requirements rather than silently deleting them. Route B and world-centric architecture were separately explicitly approved and are not counted. The early chapter classifications above are delegated refinements, not additional numbered votes.
 
 The owner's delegation is limited to recommended design choices in this convention; it does not supersede separate approval requirements for implementation, merge, deployment, or future unrelated decisions. The exact implementation specification, audited baseline, quantitative targets and evidence remain outstanding. This is a planning constitution, not a technical implementation contract or acceptance report.
 
