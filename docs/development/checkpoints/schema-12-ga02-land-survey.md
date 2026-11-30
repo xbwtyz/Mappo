@@ -1,4 +1,6 @@
 # GA-02 — Survey of the Lands / preliminary source audit
+
+**Scope amendment — owner directive, 2026-11-29:** No Schema 11 or older save migration/compatibility work during Schema 12 development. Any proposed legacy-save conversion, mapping, fixture migration or migration acceptance test below is superseded; retain the source evidence and native Schema 12 invariants. Use native Schema 12 fixtures and historical behavioral comparisons, without converting old saves. See the [amended constitution](../schema-12-constitution.md).
 Date: 2026-11-29. Authorized Great Audit, documentation only. Same frozen main 0c068b4a42389164618aac8f42e2f018cc9edaed and supplementary draft ARES d9618710c3c4b736466585f51ab893c685177b48 as GA-01; no moving-baseline claims. No source, CI, PR or main writes; no test execution.
 
 ## Confirmed restrictions, responsible layers and proposed direction
