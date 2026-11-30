@@ -36,10 +36,11 @@
     "Physical-route indexing qualified at 83c7c2188259115b3e1e207b870a6abcaaa7322e: 500 cases, all 240 previous certificates unchanged, 255 combinations/72 cities; 64M 38.3987% and 128M 27.8058% work reduction versus RA-01.",
     "Exact preparation qualified at d9618710c3c4b736466585f51ab893c685177b48: all 500 outcomes and 255 winning certificates unchanged; 64M 40.7773% and 128M 30.6206% work reduction versus RA-01.",
     "Immutable-outline reuse qualified at 389d4e66dab07809973290ebb0d1d495bcc76352: all 500 outcomes and 255 certificates unchanged; 64M 44.9363% and 128M 35.5424% work reduction versus RA-01; another 7.0941% at 128M versus exact preparation.",
-    "Graph-record copies qualified at 570a8fea837d8d91555f7a9149540ecc32e81813: 500 native cases, all 255 locks and certificates unchanged; 64M 45.5904% and 128M 36.3151% reduction from RA-01. Fast 155 tests/23 files; no median runtime improvement."
+    "Graph-record copies qualified at 570a8fea837d8d91555f7a9149540ecc32e81813: 500 native cases, all 255 locks and certificates unchanged; 64M 45.5904% and 128M 36.3151% reduction from RA-01. Fast 155 tests/23 files; no median runtime improvement.",
+    "Overlap rejection/graph-test correction exact head acbaced7 qualified Fast Checks 18/18 jobs, 7370 tests/1161 files, 684 seconds, run46364910791. Executable research source identical to 570a8f; original graph/P6 suites confirmed."
   ],
   "pending": [
-    "Overlap candidate rejected after complete tournament (0.04281% marginal savings); restored graph-record executable source and corrected P6 regression assertion. Verify exact-head Fast Checks, then investigate perimeter retention and strategy scheduling.",
+    "Same-operation completed perimeter prefix reuse candidate: exact preparation only; standalone and incomplete paths retained. Verify exact-head focused and full 500/255 Treasury gates, measure net savings and phase prefix reuse.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -94,5 +95,5 @@
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify restored source matches qualified570a8f and exact-head focused checks including P6/graph memo suites. Next substantive optimization requires full Treasury qualification. D-07 remains paused."
+  "nextAction": "Verify candidate CI and artifact; retain only if meaningful savings and preserved outcomes. D-07 remains paused."
 }

@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshBoundaryGeometryMemo,freshSourceReferenceMemo,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshBoundaryGeometryMemo,freshSourceReferenceMemo,freshGraphMemo,freshExactIntentPreparation} from './ares-p7-fresh-boundary-input.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measurePerimeterReconstruction} from './ares-p7-boundary-perimeter.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
@@ -78,8 +78,9 @@ function buildPerimeterRing(nodes,roads,ring,b){
  if(boundary.length!==expected.size||boundary.some(r=>!expected.has(edge(r.a,r.b))))return {reason:'perimeter-cycle-mismatch'};
  return {nodes:retained,roads:full,addedNodes,addedRoads,cycle};
 }
-export async function measurePerimeterRetention(id,{research=false,parent=null}={}){
+export async function measurePerimeterRetention(id,{research=false,parent=null,reusePerimeterPrefix=true}={}){
  const fresh=isFreshBoundaryId(id);
+ if(typeof reusePerimeterPrefix!=='boolean')throw Error('Invalid perimeter prefix option.');
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!fresh&&!m)throw Error('Frozen boundary recipe required.');
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
@@ -91,12 +92,13 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Perimeter source mismatch.');
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];let baseline=null,previous=null;
  const graphMemo=fresh?freshGraphMemo(root):null;
+ const prefixReuse=fresh&&freshExactIntentPreparation(root)&&reusePerimeterPrefix;
  const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const sourceReferenceMemo=fresh?freshSourceReferenceMemo(root):null;
  const outlineMemo=fresh?freshBoundaryGeometryMemo(root):null;
  const outlineFits=(a,z,ring,b)=>outlineMemo?outlineMemo.check(fixedOutlineSegment,a,z,ring,b):fixedOutlineSegment(a,z,ring,b);
  const outlineOnRing=(a,z,ring,b)=>outlineMemo?outlineMemo.check(segmentOnRing,a,z,ring,b):segmentOnRing(a,z,ring,b);
- const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Perimeter source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,baseline,previous,trials,stats:root.snapshot()});};
+ const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Perimeter source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,baseline,previous,trials,...(freshExactIntentPreparation(root)?{prefixReused:trials.filter(t=>t.prefixReused).length}:{}),stats:root.snapshot()});};
  try{
   let prior,old;
   if(fresh){
@@ -133,11 +135,30 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
    const t={strategy:proposal.strategy,status:'refused',reason:null,removed:[],reclassified:[],retired:[],deferredNodeRefs:[],heldNodeRefs:[],addedNodes:[],addedRoads:[],cycle:[],deferredRefs:[],unknownRefs:[],conflicts:null,issues:null,components:null,initialComponents:null,initialConflicts:null,perimeterConflicts:null,verifiedGraph:false,stats:null};
    trials.push(t);
    try{
-    b.expand();const ring=proposal.outline;charge(b,ring.length*ring.length*8);validateBoundary(ring);
+    b.expand();const ring=proposal.outline;
+    const oldTrial=old.trials.find(x=>x.strategy===t.strategy);
+    let built,off,removed;
+    // This is the completed prefix of the same in-memory operation, not an
+    // imported witness. The earlier stage performed all prefix checks against
+    // the same immutable source, exact movement and reclaim proposal. A finite
+    // graph census is only written after that prefix completed. Keep the
+    // original path for incomplete results and ordinary/historical diagnostics.
+    if(prefixReuse&&oldTrial&&Number.isFinite(oldTrial.conflicts)&&Number.isFinite(oldTrial.components)){
+     off=[...oldTrial.removed];removed=new Set(off);
+     charge(b,city.roads.length+nodes.length+off.length+oldTrial.addedNodes.length+oldTrial.addedRoads.length+oldTrial.cycle.length+oldTrial.deferredRefs.length+oldTrial.unknownRefs.length);
+     if(!Object.isFrozen(oldTrial)||oldTrial.unknownRefs.length||!equal(off,[...proposal.perimeterRoadsOffNewOutline].sort(cmp)))throw Error('Completed perimeter prefix mismatch.');
+     const knownFields=new Set('id a b kind boundary plaza bank bridgeId waterBoundary foothill passId terrainBoundary'.split(' '));
+     if(off.some(id=>{b.spend();const r=roadsById.get(id);return !r||!r.boundary||selected.has(id)||classifyRoad(r).reasons.some(x=>x!=='boundary')||Object.keys(r).some(k=>!knownFields.has(k));}))throw Error('Completed perimeter prefix protection mismatch.');
+     t.deferredRefs=[...oldTrial.deferredRefs];t.removed=off;
+     built={nodes:[...nodes,...oldTrial.addedNodes],roads:[...city.roads.filter(r=>!removed.has(r.id)),...oldTrial.addedRoads],addedNodes:oldTrial.addedNodes,addedRoads:oldTrial.addedRoads,cycle:oldTrial.cycle};
+     t.addedNodes=built.addedNodes;t.addedRoads=built.addedRoads;t.cycle=built.cycle;
+     t.initialComponents=oldTrial.components;t.initialConflicts=oldTrial.conflicts;t.prefixReused=true;
+    }else{
+    charge(b,ring.length*ring.length*8);validateBoundary(ring);
     if(!city.survey.boundary.every((p,i)=>outlineFits(p,city.survey.boundary[(i+1)%city.survey.boundary.length],ring,b))){t.reason='old-domain-loss';continue;}
-    const off=city.roads.filter(r=>r.boundary&&!outlineOnRing(byId.get(r.a),byId.get(r.b),ring,b)).map(r=>r.id).sort(cmp);
+    off=city.roads.filter(r=>r.boundary&&!outlineOnRing(byId.get(r.a),byId.get(r.b),ring,b)).map(r=>r.id).sort(cmp);
     if(!equal(off,[...proposal.perimeterRoadsOffNewOutline].sort(cmp)))throw Error('Perimeter archive geometry mismatch.');
-    const removed=new Set(off);
+    removed=new Set(off);
     // Frozen generator source is the provenance authority; never authorize
     // caller records. Only pure boundary flags, never selected or other protected.
     const knownFields=new Set('id a b kind boundary plaza bank bridgeId waterBoundary foothill passId terrainBoundary'.split(' '));
@@ -154,7 +175,7 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
     visitP7SourceReferences(city,removed,b,sourceReferenceMemo,scan);
     if(t.unknownRefs.length){t.reason='unclassified-road-reference';continue;}
     t.removed=off;
-    const retained=city.roads.filter(r=>!removed.has(r.id)),built=buildPerimeterRing(nodes,retained,ring,b);
+    const retained=city.roads.filter(r=>!removed.has(r.id));built=buildPerimeterRing(nodes,retained,ring,b);
     if(built.reason){t.reason=built.reason;continue;}
     t.addedNodes=built.addedNodes;t.addedRoads=built.addedRoads;t.cycle=built.cycle;
     const index=new Map(built.nodes.map(n=>[n.id,n]));
@@ -164,9 +185,9 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
     // those that collide or overlap. Never change any non-perimeter road.
     const initial=buildGraph(built,b);
     t.initialComponents=initial.components.length;t.initialConflicts=initial.issues.filter(conflict).length;
-    const oldTrial=old.trials.find(x=>x.strategy===t.strategy);
     if(fresh&&(!oldTrial||!Number.isFinite(oldTrial.conflicts)||!Number.isFinite(oldTrial.components))){t.reason='prior-perimeter-unavailable';continue;}
     if(!oldTrial||oldTrial.conflicts!==t.initialConflicts||oldTrial.components!==t.initialComponents||!equal(oldTrial.cycle,t.cycle)||!equal(oldTrial.addedRoads,t.addedRoads)||!equal(oldTrial.addedNodes,t.addedNodes))throw Error('Prior perimeter reconstruction parity mismatch.');
+    }
     const proposed=off.map(id=>{const {boundary,...r}=roadsById.get(id);return r;});
     const combined={nodes:built.nodes,roads:[...built.roads,...proposed]};
     const combinedGraph=buildGraph(combined,b);

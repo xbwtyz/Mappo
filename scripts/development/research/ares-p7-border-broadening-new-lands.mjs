@@ -238,6 +238,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
   let retention,outline,base,combined;
   if(fresh){
    retention=await profilePrior('perimeter-retention',()=>freshPrior(root,id,measurePerimeterRetention));
+   if(profileStart&&retention.prefixReused!==undefined)phaseCosts['perimeter-retention'].prefixReused=retention.prefixReused;
    outline=await profilePrior('boundary-reclaim',()=>freshPrior(root,id,measureBoundaryReclaim));
    base=await profilePrior('anchor-relaxation',()=>freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true}));
    combined=await profilePrior('combined-road-recovery',()=>freshPrior(root,id,measureBoundaryAnchorRelaxation,{relaxBoundaryAnchors:true,looseyGooseyMode:'combined',relaxAdditionalProtections:true,...(roadLiberation?{roadLiberation:true,...(royalReconstruction?{royalReconstruction:true}:{})}:{})}));
