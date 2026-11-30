@@ -36,7 +36,7 @@ const smoke = [
 ];
 const profiles = {
   infrastructure:/^(ci-|dev-opt-|h1-release-policy)/,
-  'ares-isolated-worker':/^(?:build|ares-p7-operation-input|ares-diagnostic-replay|ares-p7-retained-replay|ares-standard-refusal-replay)\.test\.js$/,
+  'ares-isolated-worker':/^(?:build|ares-road-recovery-mounted|ares-p7-operation-input|ares-diagnostic-replay|ares-p7-retained-replay|ares-standard-refusal-replay)\.test\.js$/,
   'ares-bb02-topology':/^ares-p7-border-broadening-topology-(?:linear|organic|planned|radial)\.test\.js$/,
   'research-visualization':/^research-(?:atlas-|city-|roadkill-replay\.|visuals-export\.)/,
   'compression-partition':/^spatial-recovery-compression(?:\.test|-single-pass-history|-fixed-reuse|-unified-progressive|-unified-history|-inventory-reuse)/,
@@ -57,7 +57,7 @@ function classify(path) {
   // Only the isolated ARES worker boundary has scoped draft checks. Shared
   // build.mjs, unknown source, missing ranges and review/main gates stay broad.
   if (['scripts/bundle-isolated-worker.mjs','src/worker/ares-recovery-worker.js',
-      'src/editor/ares-recovery-worker-client.js','scripts/development/research/ares-p7-browser-recovery.mjs'].includes(path))
+      'src/editor/ares-recovery-worker-client.js','src/editor/ares-road-recovery-mounted.js','scripts/development/research/ares-p7-browser-recovery.mjs'].includes(path))
     return ['infrastructure','ares-isolated-worker'];
   // Preserve all four historical BB02 suites for the Node-only archive reader.
   if (['scripts/development/research/ares-p7-border-broadening-topology.mjs',

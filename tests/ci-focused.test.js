@@ -143,11 +143,11 @@ test('isolated visualization workflow and renderer changes select all visual and
 });
 
 test('isolated ARES worker and BB02 archive changes select their exact draft regression suites',()=>{
-  const worker=['ares-p7-operation-input','ares-diagnostic-replay','ares-p7-retained-replay','ares-standard-refusal-replay'].map(n=>'tests/'+n+'.test.js');
+  const worker=['ares-road-recovery-mounted','ares-p7-operation-input','ares-diagnostic-replay','ares-p7-retained-replay','ares-standard-refusal-replay'].map(n=>'tests/'+n+'.test.js');
   const topology=['linear','organic','planned','radial'].map(n=>'tests/ares-p7-border-broadening-topology-'+n+'.test.js');
   const inventory=[...inv,...worker,...topology];
   const base=selectTests(['scripts/ci-focused.mjs'],inventory).tests;
-  for(const path of ['scripts/bundle-isolated-worker.mjs','src/worker/ares-recovery-worker.js','src/editor/ares-recovery-worker-client.js','scripts/development/research/ares-p7-browser-recovery.mjs']){
+  for(const path of ['scripts/bundle-isolated-worker.mjs','src/worker/ares-recovery-worker.js','src/editor/ares-recovery-worker-client.js','src/editor/ares-road-recovery-mounted.js','scripts/development/research/ares-p7-browser-recovery.mjs']){
     const p=selectTests([path],inventory);
     assert.deepEqual(p.profiles,['ares-isolated-worker','infrastructure']);
     assert.deepEqual(p.tests,[...new Set([...base,...worker])].sort());

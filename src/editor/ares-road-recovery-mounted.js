@@ -1,0 +1,105 @@
+// Detached Roads draft adapter. No accepted-city writes, identity allocation,
+// or Apply token. The mounted UI must explicitly opt in to this preview.
+import {aresReplayJson} from '../core/ares-diagnostic-replay.js';
+import {ROAD_IMPACT_COLLECTIONS,riEqual,riFreeze} from '../core/road-impact-model.js';
+import {hydrateProjectS10} from '../core/building-project-s10.js';
+import {roadReconciliationPreviewB3} from '../core/road-inspection.js';
+import {spatialRoadReviewSummary} from '../core/spatial-recovery-review-summary.js';
+import {createAresRecoveryWorkerClient} from './ares-recovery-worker-client.js';
+
+function aresMountedChanges(before,after){
+ const modified=[],retired=[],added=[],changed=[];
+ for(const [collection,kind] of ROAD_IMPACT_COLLECTIONS){
+  const a=new Map((before.city[collection]??[]).map(row=>[row.id,row]));
+  const b=new Map((after.city[collection]??[]).map(row=>[row.id,row]));
+  for(const [id,row] of a){
+   if(!b.has(id)){retired.push({collection,id});changed.push({kind,id,fields:[]});}
+   else if(!riEqual(row,b.get(id))){modified.push({collection,id});changed.push({kind,id,fields:[]});}
+  }
+  for(const id of b.keys())if(!a.has(id)){added.push({collection,id});changed.push({kind,id,fields:[]});}
+ }
+ return {modified,retired,added,changed};
+}
+
+export function createMountedAresRoadRecovery(host,readDraft,changed=()=>{},
+ {makeClient=createAresRecoveryWorkerClient}={}){
+ let task=null,sequence=0,disposed=false;
+ const draftKey=d=>aresReplayJson({draftRevision:d.draftRevision,roadIds:d.roadIds,offset:d.offset,
+  workspace:d.workspace,savedDistrictCount:d.savedDistrictCount});
+ const bound=t=>{
+  if(!t||task!==t||host.view()!==t.view)return false;
+  const d=readDraft();
+  try{return !!d&&draftKey(d)===t.draftKey;}catch{return false;}
+ };
+ const notify=()=>changed();
+ const current=()=>bound(task)?task:null;
+ const clear=()=>{
+  const old=task;task=null;old?.client?.dispose();
+ };
+ const fail=(t,error)=>{
+  if(!bound(t))return;
+  t.client?.dispose();t.phase='error';t.message=String(error?.message??error);
+  t.preview=null;t.geometry=null;notify();
+ };
+ const start=async({destruction=false,trialWork=16000000}={})=>{
+  clear();
+  if(disposed)throw Error('ARES mounted recovery disposed');
+  if(typeof destruction!=='boolean'||![4000000,8000000,16000000].includes(trialWork))
+   throw Error('Unsupported mounted ARES policy');
+  const d=readDraft();if(!d)return false;
+  const view=host.view();
+  if(!Number.isSafeInteger(d.draftRevision)||!Number.isSafeInteger(view.context.revision)||
+     typeof view.context.projectId!=='string'||!Array.isArray(d.roadIds)||!d.roadIds.length||
+     !Number.isFinite(d.offset?.x)||!Number.isFinite(d.offset?.y))
+   throw Error('Invalid mounted ARES draft');
+  if(sequence===Number.MAX_SAFE_INTEGER)throw Error('ARES mounted session sequence exhausted');
+  const input={version:1,research:true,operation:{sessionId:view.context.projectId+':ares:'+ ++sequence,
+   revision:view.context.revision,selectedRoadIds:[...d.roadIds],offset:{...d.offset},permissions:{destruction}},
+   budgetProfile:{trialWork,experimental:false}};
+  const binding=riFreeze({projectJson:aresReplayJson(view.project),input});
+  const t={view,draftKey:draftKey(d),binding,client:null,phase:'searching',
+   message:'Searching detached ARES recovery…',progress:null,preview:null,geometry:null};
+  task=t;
+  try{
+   t.client=makeClient(()=>bound(t)?binding:null,{onProgress:p=>{
+    if(bound(t)&&t.phase==='searching'){t.progress=p;notify();}
+   }});
+   notify();
+   const found=await t.client.search();
+   if(!bound(t))return false;
+   if(!['verified-detached-road-movement','verified-detached-structural-city'].includes(found.result?.status)){
+    t.phase='refused';t.message=found.result?.reason??'No verified detached recovery.';notify();return false;
+   }
+   t.phase='verifying';t.message='Independently replaying detached ARES recovery…';notify();
+   const checked=await t.client.replay(found.resultJson);
+   if(!bound(t))return false;
+   const result=checked.result;
+   if(result?.authority!=='none'||result.status!=='verified-detached-candidate'||!result.candidate||
+      result.candidate.schemaVersion!==view.project.schemaVersion||
+      !riEqual(result.counts,found.result.counts)){
+    t.phase='refused';t.message=result?.reason??'Detached replay did not verify the candidate.';notify();return false;
+   }
+   // The independent worker performed ordinary stored-project validation.
+   // Hydrate only a private copy for map preview; no accepted-state mutation.
+   const candidate=hydrateProjectS10(JSON.parse(aresReplayJson(result.candidate)));
+   if((candidate.id??candidate.city.id)!==(view.project.id??view.project.city.id))
+    throw Error('Detached candidate project identity differs');
+   const inventory=aresMountedChanges(view.project,candidate);
+   if(!destruction&&(inventory.retired.length||inventory.added.length))
+    throw Error('Unexpected detached membership change without destruction permission');
+   const land=spatialRoadReviewSummary(view.project,candidate);
+   const summary=riFreeze({...land,modified:inventory.modified,retired:inventory.retired,added:inventory.added});
+   const geometry=roadReconciliationPreviewB3(view.project,{candidateProject:candidate,
+    validation:{project:'valid'},unresolved:[],changed:inventory.changed});
+   if(!bound(t))return false;
+   t.preview=riFreeze({authority:'none',candidate,summary,counts:result.counts});
+   t.geometry=riFreeze(geometry);t.phase='preview-ready';
+   t.message='Detached recovery preview only. Apply is not available.';notify();return true;
+  }catch(error){fail(t,error);return false;}
+  finally{t.client?.dispose();}
+ };
+ return Object.freeze({start,get state(){return current();},
+  get busy(){return ['searching','verifying'].includes(current()?.phase);},
+  cancel(){const had=!!task;clear();notify();return had;},
+  invalidate(){clear();},dispose(){disposed=true;clear();}});
+}

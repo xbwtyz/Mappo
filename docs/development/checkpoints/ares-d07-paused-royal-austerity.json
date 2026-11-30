@@ -7,7 +7,7 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-cycle-preflight-qualification-pending",
+  "state": "active-ascension-batch-III-mounted-ares-adapter-pending",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
@@ -58,10 +58,11 @@
     "Structural liberation qualified at 5c5b6a8dd6e5d6d46302ea84191814d79af32510: Fast 173/23, Vanguard 65/60, verified 260 deterministic inventory records and ZIP digests. docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json",
     "Structural witness tier correction qualified at fa4079cbaf9e71d9a6f919d7f9d41f6c5b64b636: Fast 176/23, Scout 8/4, both ZIP hashes verified, 32 inventories identical. docs/research/evidence/p7-ascension-batch-ii-tier-scout-46494184497-summary.json",
     "P4 retirement liberation and shared scheduling qualified at 14e84287d539112c2350a23d3484e20bc509bc84: Fast 177/23, Vanguard 65/60, 260 inventory records exact, ordinary structural storage compatibility positive (51 modified, 121 retired, 215 added). docs/research/evidence/p7-ascension-batch-ii-p4-vanguard-46495541622-summary.json",
-    "Batch II Engine Liberation qualified at 05a7285d5fd10d9cafabdcd6cd08572a26a05f97 Fast 179/23, Scout 8/4, 32 inventories exact; unified structural normal storage and replay verified, 8,901,124 work/513 expansions. docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json"
+    "Batch II Engine Liberation qualified at 05a7285d5fd10d9cafabdcd6cd08572a26a05f97 Fast 179/23, Scout 8/4, 32 inventories exact; unified structural normal storage and replay verified, 8,901,124 work/513 expansions. docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json",
+    "Royal Deployment packaging qualified exact 2126691b4f8211ae968d745c5c4febafd8918a8d Fast 46505263601 10/10, 198/26, actual cycle negative and positive plus compiled worker/replay/cancel passed; embedded bytes unchanged from Scout-qualified 5dc6aa63."
   ],
   "pending": [
-    "6e19f115 diagnostic native ESM rejected while packager returned. Eager graph preflight hosted compile 46504886998 green, existing standalone pair byte-identical. Transfer packager source only; focused Fast pending, prior Scout retained as unchanged runtime evidence; no further editor wiring before lexical regression passes.",
+    "Mounted detached Roads adapter candidate: focused Fast pending. Explicitly wire to UI only after adapter qualification, retain preview-only and then independent Apply gate.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
   "decisions": [
