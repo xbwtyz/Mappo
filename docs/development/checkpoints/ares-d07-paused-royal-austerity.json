@@ -7,7 +7,7 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-lexical-diagnostic-pending",
+  "state": "active-ascension-batch-III-cycle-preflight-qualification-pending",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
@@ -61,7 +61,7 @@
     "Batch II Engine Liberation qualified at 05a7285d5fd10d9cafabdcd6cd08572a26a05f97 Fast 179/23, Scout 8/4, 32 inventories exact; unified structural normal storage and replay verified, 8,901,124 work/513 expansions. docs/research/evidence/p7-ascension-batch-ii-finale-scout-46496708965-summary.json"
   ],
   "pending": [
-    "Exact 5dc6aa63 Fast failed same lexical regression; Scout eight native/four locks/four wins. Test-only fresh isolated fixture with native ESM control and diagnostic output; Fast pending. Prior exact executable Scout remains separate evidence. No editor integration until resolved.",
+    "6e19f115 diagnostic native ESM rejected while packager returned. Eager graph preflight hosted compile 46504886998 green, existing standalone pair byte-identical. Transfer packager source only; focused Fast pending, prior Scout retained as unchanged runtime evidence; no further editor wiring before lexical regression passes.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
   "decisions": [
