@@ -31,10 +31,11 @@
     "RA-01 qualified: 500 native cases, 236 locks and exact per-case deterministic parity with D-06; source 92f5dcfb87e4655235a4f36b5fc0f2b32d94cde0.",
     "RA-02/03 qualified on bbec3ab9d9bdddb4b59e6f81dad7e78f9d8209fa: 500 cases/236 locks, 3.4961% 128M work reduction; median time did not improve.",
     "RA-05/06 qualified at 1e3ebd7e29aef7132f9a166cbd9814401e5446a8: 500 cases/236 locks, 10.6775% 128M work reduction versus RA-01; no median runtime improvement.",
-    "Shared preparation qualified at 69f6584cca015c59cc6948f9f4a411e95baf6f62: 500 cases, prior 236 certificates/counts unchanged, 71 cities/237 successes, 16.3650% work reduction at 128M, observed median case 10593 ms."
+    "Shared preparation qualified at 69f6584cca015c59cc6948f9f4a411e95baf6f62: 500 cases, prior 236 certificates/counts unchanged, 71 cities/237 successes, 16.3650% work reduction at 128M, observed median case 10593 ms.",
+    "Reconstruction-first qualified at 3bd242e13d9aee7a18eac0ebdf84b8ce1f2fd819: all 237 old outcomes unchanged, 72 cities/240 successes, 19.0402% 128M work reduction versus RA-01."
   ],
   "pending": [
-    "Qualify bounded reconstruction-first experimental scheduling and the v4 237-lock rematch; then evidence-directed physical spatial indexing and remaining approved Austerity roadmap.",
+    "Qualify detached physical-route spatial indexing and v5 240-lock rematch; then incremental/dependency-aware reuse and remaining measured Austerity work.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -78,16 +79,16 @@
       }
     },
     "royalAusterity": {
-      "head": "69f6584cca015c59cc6948f9f4a411e95baf6f62",
-      "runId": 46347358449,
+      "head": "3bd242e13d9aee7a18eac0ebdf84b8ce1f2fd819",
+      "runId": 46349584894,
       "attempt": 1,
-      "fastRunId": 46347358463,
-      "archive": "docs/research/evidence/p7-royal-austerity-source-reuse-46347358449-summary.json"
+      "fastRunId": 46349584907,
+      "archive": "docs/research/evidence/p7-royal-austerity-reconstruction-first-46349584894-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Qualify reconstruction-first scheduling at experimental tiers with the full 500-case Treasury run and all 237 v4 locks. D-07 remains paused until Austerity closeout and owner continuation; preserve independent live reconstruction of custom staged evidence."
+  "nextAction": "Qualify physical-route broad-phase index using exact-head Fast Checks and all 500 Treasury cases/240 v5 locks; inspect root work, timing and index overhead. D-07 remains paused until Austerity closeout and owner continuation."
 }

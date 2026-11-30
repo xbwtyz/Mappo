@@ -26,14 +26,18 @@ const austerityEvidence=JSON.parse(readFileSync(new URL('../../../docs/research/
 assert.equal(austerityEvidence.head,'69f6584cca015c59cc6948f9f4a411e95baf6f62');assert.equal(austerityEvidence.run,46347358449);
 export const AUSTERITY_TREASURY_LOCKS=Object.freeze([...TREASURY_LOCKS,...austerityEvidence.newWins.map(r=>key(r.id,r.trialWork))].sort());
 assert.equal(AUSTERITY_TREASURY_LOCKS.length,178);assert.equal(new Set(AUSTERITY_TREASURY_LOCKS).size,178);assert.ok(AUSTERITY_TREASURY_LOCKS.every(k=>TREASURY_UNIVERSE.includes(k)));
+const reconstructionEvidence=JSON.parse(readFileSync(new URL('../../../docs/research/evidence/p7-royal-austerity-reconstruction-first-46349584894-summary.json',import.meta.url),'utf8'));
+assert.equal(reconstructionEvidence.head,'3bd242e13d9aee7a18eac0ebdf84b8ce1f2fd819');assert.equal(reconstructionEvidence.run,46349584894);
+export const RECONSTRUCTION_TREASURY_LOCKS=Object.freeze([...AUSTERITY_TREASURY_LOCKS,...reconstructionEvidence.newWins.map(r=>key(r.id,r.trialWork))].sort());
+assert.equal(RECONSTRUCTION_TREASURY_LOCKS.length,181);assert.equal(new Set(RECONSTRUCTION_TREASURY_LOCKS).size,181);assert.ok(RECONSTRUCTION_TREASURY_LOCKS.every(k=>TREASURY_UNIVERSE.includes(k)));
 const lockSet=new Set(LOCKS), universe=new Set(UNIVERSE);
 const controls=['linear-02','organic-02','planned-01','radial-02'].map(s=>shortKey(s,budgets[1]));
 const positives=['linear-01','organic-01','planned-09','radial-01'].map(s=>shortKey(s,budgets[0]));
 assert.ok(controls.every(k=>universe.has(k)&&!lockSet.has(k)));
 assert.ok(positives.every(k=>lockSet.has(k)));
 export function qualificationPlan(stage,targets=[],version=1){
- assert.ok([1,2,3,4].includes(version),'Unknown qualification oracle version');
- if(stage==='treasury'){assert.ok(version>=2);assert.deepEqual(targets,[]);return Object.freeze({version,stage,targets:Object.freeze([]),selected:TREASURY_UNIVERSE,locks:version===4?AUSTERITY_TREASURY_LOCKS:version===3?TREASURY_LOCKS:Object.freeze([])});}
+ assert.ok([1,2,3,4,5].includes(version),'Unknown qualification oracle version');
+ if(stage==='treasury'){assert.ok(version>=2);assert.deepEqual(targets,[]);return Object.freeze({version,stage,targets:Object.freeze([]),selected:TREASURY_UNIVERSE,locks:version===5?RECONSTRUCTION_TREASURY_LOCKS:version===4?AUSTERITY_TREASURY_LOCKS:version===3?TREASURY_LOCKS:Object.freeze([])});}
  const locks=version>=2?CURRENT_LOCKS:LOCKS,lockSet=new Set(locks);
  assert.ok(['scout','vanguard','grand'].includes(stage),'Unknown qualification stage');
  assert.ok(Array.isArray(targets)&&new Set(targets).size===targets.length&&targets.every(k=>universe.has(k)&&!lockSet.has(k)),'Invalid targeted failure cohort');

@@ -319,7 +319,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
    for(const axis of (real?['physical']:['x','y'])){
     const remaining=root.snapshot();if(fresh&&(!remaining.remainingWork||!remaining.remainingExpansions))return finish('budget-refused','root');
     const {trial,preparation:b,allocation}=createP7BoundaryTrialBudget(root,structuralTrialWork,{physical:real,fresh,landAllocation,experimentalTreasury});
-    const t={strategy:saved.strategy,axis,...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds,...(structuralTrialWork!==4000000?{budgetAllocation:allocation}:{})};trials.push(t);
+    const t={strategy:saved.strategy,axis,routeSpatial:[],...(unification?{projection:archive.mode}:{}),status:'refused',reason:null,physicalFingerprint:archive.fingerprint,missingFrontageIds:archive.missingFrontageIds,...(structuralTrialWork!==4000000?{budgetAllocation:allocation}:{})};trials.push(t);
     const clearanceMemo=treasuryEfficiency&&real?createUrbanParcelClearanceMemo():null;
     const failedMemo=landLiberation&&real?createFailedParcelProposalMemo():null;
     const localGeometryMemo=wholeLandReuse&&real?createUnifiedLocalGeometryMemo():null;
@@ -392,7 +392,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
         diagnostic.status=regional.plan.status;
         if(regional.plan.status==='retirement-verified-on-source'){
          const basePlans=[...acceptedRetirements,regional.plan];
-         const rebuilt=prepareP7RegionalRegeneration(project,t.structuralTransport,t.structuralBlocks,regional.city,basePlans,early,{approved:true});
+         const rebuilt=prepareP7RegionalRegeneration(project,t.structuralTransport,t.structuralBlocks,regional.city,basePlans,early,{approved:true,spatialRoutes:true,onSpatial:p=>t.routeSpatial.push(p)});
          diagnostic.status=rebuilt.status;diagnostic.reason=rebuilt.reason??null;
          if(rebuilt.status==='land-reassigned'){
           const additions=rebuilt.additionalRetirements??[],plans=[...basePlans,...additions];
@@ -479,7 +479,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
         finally{if(structuralTrialWork!==4000000)t.verificationEnd=trial.snapshot();}
         if(regionalFallback&&t.structuralAssembly?.status!=='structural-city-assembled'&&t.structuralVerification?.status!=='verified-detached-structural-city'&&b.snapshot().remainingWork&&b.snapshot().remainingExpansions){
          try{
-         const rebuilt=prepareP7RegionalRegeneration(project,t.structuralTransport,t.structuralBlocks,regionalFallback.city,regionalFallback.plans,b,{approved:true});
+         const rebuilt=prepareP7RegionalRegeneration(project,t.structuralTransport,t.structuralBlocks,regionalFallback.city,regionalFallback.plans,b,{approved:true,spatialRoutes:true,onSpatial:p=>t.routeSpatial.push(p)});
          t.regionalRegeneration={status:rebuilt.status,reason:rebuilt.reason??null,added:rebuilt.regeneration?Object.fromEntries(Object.entries(rebuilt.regeneration.added).map(([k,v])=>[k,v.length])):null};
          if(rebuilt.status==='land-reassigned'){
           const additions=rebuilt.additionalRetirements??[];

@@ -93,7 +93,8 @@ test('D-06 treasury marker preserves the matched grand and adds an exact indepen
  assert.equal(matched.selected.length,200);assert.equal(matched.locks.length,59);
  assert.ok(matched.locks.includes('p7:fresh:p6-linear-13:16000000'));
  assert.ok(matched.locks.includes('p7:fresh:p6-planned-04:16000000'));
- assert.equal(expanded.selected.length,300);assert.equal(expanded.locks.length,178);
+ assert.equal(expanded.selected.length,300);assert.equal(expanded.locks.length,181);
+ assert.equal(qualificationPlan('treasury',[],4).locks.length,178);
  assert.equal(qualificationPlan('treasury',[],3).locks.length,177);
  assert.ok(expanded.locks.includes('p7:fresh:p6-radial-21:128000000'));
  assert.equal(qualificationPlan('treasury',[],2).locks.length,0);
@@ -103,12 +104,13 @@ test('D-06 treasury marker preserves the matched grand and adds an exact indepen
  assert.ok(expanded.selected.every(k=>!matched.selected.includes(k)));
 });
 
-test('Austerity version 4 retains historical oracles and rejects loss of the new Radial-21 win',()=>{
- const p=pilotPlan('treasury'),locked='p7:fresh:p6-radial-21:128000000';
- assert.equal(p.version,4);assert.equal(qualificationPlan('treasury',[],3).locks.includes(locked),false);
+test('Reconstruction version 5 retains historical oracles and rejects loss of the new Linear-06 win',()=>{
+ const p=pilotPlan('treasury'),locked='p7:fresh:p6-linear-06:128000000';
+ assert.equal(p.version,5);assert.equal(qualificationPlan('treasury',[],4).locks.includes(locked),false);
+ assert.ok(qualificationPlan('treasury',[],4).locks.includes('p7:fresh:p6-radial-21:128000000'));
  const records=Object.fromEntries(['P7_GRAND_SCORE','P7_CD_CENSUS','P7_RL_CENSUS'].map(t=>[t,p.selected.map(k=>({id:k.slice(0,k.lastIndexOf(':')),trialWork:Number(k.slice(k.lastIndexOf(':')+1)),configVersion:1,source:'a'.repeat(64),landVerified:p.locks.includes(k),status:p.locks.includes(k)?'verified-detached-structural-city':'refused'}))]));
  const evidence={...identity,jobs:[{id:1,records,detail:300,truncatedDetail:0}]};
- assert.equal(verifyCompactEvidence(p,evidence,identity).wins,178);
+ assert.equal(verifyCompactEvidence(p,evidence,identity).wins,181);
  const r=records.P7_GRAND_SCORE.find(r=>r.id+':'+r.trialWork===locked);r.landVerified=false;r.status='refused';
  assert.throws(()=>verifyCompactEvidence(p,evidence,identity),/Locked victory lost/);
 });

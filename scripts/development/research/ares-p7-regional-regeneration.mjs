@@ -1,3 +1,4 @@
+import {createP7PhysicalRouteIndex} from './ares-p7-physical-route-index.mjs';
 // RR-3: detached regional regeneration. No live authority or new schema.
 import {generateBuildings} from '../../../src/generators/buildings.js';
 import {adoptNewBuildingS10} from '../../../src/core/building-project-s10.js';
@@ -32,27 +33,40 @@ function retiredRegion(project,plans,b){
  for(const p of project.city.properties){b.spend();if(region.has(p.blockId)&&retired.has(p.id))vacant.add(p.blockId);}
  return {region,vacant};
 }
-function route(city,h,b,repair=false){
+function route(city,h,b,repair=false,routeIndex=null){
  if(h.geometry?.courtyardAccess)return null;
- return resolveSameFrontageAccessB1R(city,buildingPrimaryRouteViewS10(h),{allowRepair:repair,allowEntranceMove:repair,spend:(n=1)=>{if(n>0)b.spend(n);}}).route;
+ const candidate=buildingPrimaryRouteViewS10(h);
+ return resolveSameFrontageAccessB1R(routeIndex?routeIndex.view(candidate):city,candidate,{allowRepair:repair,allowEntranceMove:repair,spend:(n=1)=>{if(n>0)b.spend(n);}}).route;
+}
+function routeIndexFor(city,b,{spatialRoutes,onSpatial,phase}){
+ if(!spatialRoutes)return null;
+ const start=b.snapshot().work;
+ try{return createP7PhysicalRouteIndex(city,b);}
+ catch(e){
+  if(onSpatial)onSpatial({phase,aborted:1,queries:0,fallbacks:0,visitedNodes:0,testedRecords:0,returnedRecords:0,buildWork:b.snapshot().work-start,queryWork:0,records:city.buildings.length+city.properties.length,indexedRecords:0,snapshotChars:0});
+  throw e;
+ }
 }
 // Repair only generated rigid owners on their existing frontage, without moving
 // the building or changing its property. The actual complete city is checked again.
-export function repairP7SurvivorAccess(city,b){
+export function repairP7SurvivorAccess(city,b,{spatialRoutes=false,onSpatial=null,phase='survivor'}={}){
+ const routeIndex=routeIndexFor(city,b,{spatialRoutes,onSpatial,phase});
+ try{
  const props=index(city.properties,b),plots=index(city.plots,b),failed=new Set(),buildings=[];let repaired=0;
  for(const h of city.buildings){
-  b.spend();const retained=route(city,h,b,false);
+  b.spend();const retained=route(city,h,b,false,routeIndex);
   if(retained){buildings.push(h);continue;}
   const p=props.get(h.propertyId),own=p?.plotIds.map(id=>plots.get(id));
   if(!p||own.some(q=>!q)){failed.add(h.propertyId);buildings.push(h);continue;}
   const policy=classifyLareProperty(p,own);
   if(p.buildingCompounds?.length||classifyLareBuilding(h,policy,!!h.geometry?.courtyardAccess).mode!=='rigid'){failed.add(p.id);buildings.push(h);continue;}
-  const fixed=route(city,h,b,true);
+  const fixed=route(city,h,b,true,routeIndex);
   if(!fixed){failed.add(p.id);buildings.push(h);continue;}
   const next={...copy(h,b),entrance:fixed.entrance,accessPath:fixed.accessPath};
   stampRoadGenerated(next);buildings.push(next);repaired++;
  }
  return {buildings,failed:[...failed].sort(cmp),repaired};
+ }finally{if(routeIndex&&onSpatial)onSpatial({phase,...routeIndex.snapshot()});}
 }
 // No containing physical successor: a candidate for source-audited retirement.
 // Multiple containing successors are ambiguous, not permission to demolish.
@@ -113,7 +127,7 @@ export function createP7AccessReservation(buildings,b){
 export function fitsP7Replacement(property,occupied,b){
  return !occupied.some(p=>{b.spend();return p.blockId===property.blockId&&roadFaceOverlapArea(p.boundary,property.boundary,n=>b.spend(n??1))>1e-6;});
 }
-export function prepareP7RegionalRegeneration(project,transport,blocks,reduced,plans,b,{approved=false}={}){
+export function prepareP7RegionalRegeneration(project,transport,blocks,reduced,plans,b,{approved=false,spatialRoutes=false,onSpatial=null}={}){
  if(!approved||transport?.status!=='structural-transport-prepared'||blocks?.status!=='blocks-reconstructed'||!reduced)return refuse('regeneration-permission-or-input');
  let scope=retiredRegion(project,plans,b);if(!scope?.vacant.size)return refuse('no-cleared-region');
  const nodes=index(transport.nodes,b),byBlock=index(blocks.blocks,b);
@@ -141,7 +155,7 @@ export function prepareP7RegionalRegeneration(project,transport,blocks,reduced,p
  let survivors=reassignP7LandByOwnership(blocks,reduced,ownership,b,project);
  if(survivors.status!=='land-reassigned')return refuse(survivors.reason);
  const physicalCity=land=>({...project.city,nodes:transport.nodes,roads:transport.roads,blocks:blocks.blocks,...Object.fromEntries(kinds.map(k=>[k,land[k]]))});
- let access=repairP7SurvivorAccess(physicalCity(survivors),b);
+ let access=repairP7SurvivorAccess(physicalCity(survivors),b,{spatialRoutes,onSpatial,phase:'survivor'});
  if(access.failed.length){
   // Only actual failed same-frontage repair before any new construction can
   // authorize access-based retirement. Preserve source records for the audit.
@@ -155,7 +169,7 @@ export function prepareP7RegionalRegeneration(project,transport,blocks,reduced,p
   if(!scope?.vacant.size)return refuse('no-cleared-region');
   survivors=reassignP7LandByOwnership(blocks,reduced,ownership.filter(r=>!failed.has(r.id)),b,project);
   if(survivors.status!=='land-reassigned')return refuse(survivors.reason);
-  access=repairP7SurvivorAccess(physicalCity(survivors),b);
+  access=repairP7SurvivorAccess(physicalCity(survivors),b,{spatialRoutes,onSpatial,phase:'survivor'});
   if(access.failed.length)return refuse('survivor-access-after-retirement');
  }
  survivors={...survivors,buildings:access.buildings};
@@ -200,11 +214,14 @@ export function prepareP7RegionalRegeneration(project,transport,blocks,reduced,p
  const originalBuildings=index(project.city.buildings,b);
  const combined={...project.city,nodes:transport.nodes,roads:transport.roads,blocks:blocks.blocks,
   ...Object.fromEntries(kinds.map(k=>[k,[...survivors[k],...added[k]]]))};
- for(const h of added.buildings){b.spend();const r=route(combined,h,b,true);if(!r)return refuse('generated-access-unavailable');Object.assign(h,{entrance:r.entrance,accessPath:r.accessPath});stampRoadGenerated(h);}
+ const generatedRouteIndex=routeIndexFor(combined,b,{spatialRoutes,onSpatial,phase:'generated'});
+ try{
+ for(const h of added.buildings){b.spend();const r=route(combined,h,b,true,generatedRouteIndex);if(!r)return refuse('generated-access-unavailable');Object.assign(h,{entrance:r.entrance,accessPath:r.accessPath});stampRoadGenerated(h);}
+ }finally{if(generatedRouteIndex&&onSpatial)onSpatial({phase:'generated',...generatedRouteIndex.snapshot()});}
  // New parcels may obstruct an otherwise valid retained path. Reflow again
  // on the actual final geometry; do not retire survivors for new construction.
  const addedIds=new Set(added.buildings.map(h=>h.id));
- const finalAccess=repairP7SurvivorAccess(combined,b);
+ const finalAccess=repairP7SurvivorAccess(combined,b,{spatialRoutes,onSpatial,phase:'final'});
  if(finalAccess.failed.length)return refuse('final-access-unavailable');
  combined.buildings=finalAccess.buildings;
  const repairedSurvivors=combined.buildings.filter(h=>!addedIds.has(h.id)).reduce((n,h)=>{b.spend();const before=originalBuildings.get(h.id);return n+(before&&(aresReplayJson(h.entrance,b)!==aresReplayJson(before.entrance,b)||aresReplayJson(h.accessPath,b)!==aresReplayJson(before.accessPath,b))?1:0);},0);
@@ -286,3 +303,4 @@ export function verifyP7RegionalRegeneration(project,transport,blocks,land,candi
  for(const h of next.buildings){b.spend();const actual=route(next,h,b,false);if(!actual||aresReplayJson(actual.accessPath,b)!==aresReplayJson(h.accessPath,b))return reject('access:'+(ids.buildings.has(h.id)?'new':'survivor'));}
  return true;
 }
+
