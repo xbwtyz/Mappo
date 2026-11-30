@@ -1,0 +1,31 @@
+name: Mappo Royal Proclamation Version Audit
+on:
+  push:
+    branches:
+      - 'build/standalone/royal-proclamation-audit'
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[royal-proclamation-audit]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Inventory exact version and provenance dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          echo '=== APP VERSION DEPENDENCIES ==='
+          git grep -n -E 'APP_VERSION|GENERATOR_VERSION' -- src scripts tests ':!tests/fixtures/**' ':!scripts/ci-node-weights.json' | cut -c1-420
+          echo '=== LITERAL DEVELOPMENT VERSION FILES ==='
+          git grep -l -F '0.2.25-dev' -- src scripts tests .github ':!scripts/ci-node-weights.json' ':!tests/fixtures/**' || true
+          echo '=== FIXTURE FILES WITH PINNED DEVELOPMENT VERSION ==='
+          git grep -l -F '0.2.25-dev' -- tests/fixtures | cut -c1-260 || true
+          echo '=== PUBLICATION WORKFLOW GUARDS ==='
+          git grep -n -E 'release_version|PUBLISH-|DEPLOY-|0\.2\.0|workflow_dispatch:' -- .github/workflows/release.yml .github/workflows/pages.yml
+          echo 'ROYAL_PROCLAMATION_AUDIT_COMPLETE'
