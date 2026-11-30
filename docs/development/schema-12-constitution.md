@@ -1,5 +1,7 @@
 # Schema 12 — Architectural Constitution (working decision record)
 
+> **Royal Simplification — authorized focused technical correction (2026-11-29):** Read [the corrective amendment](checkpoints/schema-12-royal-simplification.md) with Genesis before native implementation. It refines eight technical defaults/acceptance checks within the existing constitutional decisions, including controlled generated clearance, actual interaction rules, scoped intrinsic effects and verified evidence reuse. No constitutional decision numbering or mandatory integrity/CI/approval gate is changed. No legacy-save migration; implementation separately gated.
+
 **Date:** 2026-11-29  
 **Status:** Design convention complete under delegated defaults; documentation only.  
 **Scope:** Mappo 0.4.0 planning (proposed milestone), separate from the ongoing 0.3.0/ARES implementation and Schema 11.  
