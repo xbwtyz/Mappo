@@ -1354,11 +1354,35 @@ test('ARES packaging links hoisted functions across cycles without flattening na
   await writeFile(resolve(dir,'src/b.js'),"import {fromA} from './a.js';\nconst marker='B';\nexport function fromB(){return marker+fromA();}");
   await writeFile(resolve(dir,'src/entry.js'),"import {run} from './a.js';\nif(run()!=='ABa')throw Error('Cyclic binding or isolated namespace failed');");
   await bundleIsolatedWorker(dir,resolve(dir,'src/entry.js'));
-  // Separate lexical-cycle fixture: each module's initialization explicitly
-  // reads the other's uninitialized const. The entry itself does not throw.
-  await writeFile(resolve(dir,'src/a.js'),"import {fromB} from './b.js';\nexport const fromA=fromB;");
-  await writeFile(resolve(dir,'src/b.js'),"import {fromA} from './a.js';\nexport const fromB=fromA;");
-  await writeFile(resolve(dir,'src/entry.js'),"import {fromA} from './a.js';\nvoid fromA;");
-  await assert.rejects(bundleIsolatedWorker(dir,resolve(dir,'src/entry.js')),error=>error?.name==='ReferenceError'&&/before initialization/.test(error.message));
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+// Use a fresh directory and native ESM as a semantic control. Never rewrite
+// the positive function-cycle fixture in place or silently accept a bundle.
+import {pathToFileURL} from 'node:url';
+test('ARES packaging rejects premature lexical export access in a fresh module cycle',async()=>{
+ const dir=await mkdtemp(resolve(tmpdir(),'mappo-ares-tdz-'));
+ try{
+  const src=resolve(dir,'src');
+  await mkdir(src);
+  const fixtures={
+   'lexical-a.mjs':"import {lexicalB} from './lexical-b.mjs';\nexport const lexicalA=lexicalB;",
+   'lexical-b.mjs':"import {lexicalA} from './lexical-a.mjs';\nexport const lexicalB=lexicalA;",
+   'entry.mjs':"import {lexicalA} from './lexical-a.mjs';\nvoid lexicalA;"
+  };
+  for(const [name,content] of Object.entries(fixtures))await writeFile(resolve(src,name),content);
+  for(const [name,content] of Object.entries(fixtures))assert.equal(await readFile(resolve(src,name),'utf8'),content);
+  const entry=resolve(src,'entry.mjs');
+  const isTDZ=error=>error?.name==='ReferenceError'&&/before initialization/.test(error.message);
+  await assert.rejects(()=>import(pathToFileURL(entry).href),isTDZ,'Native ESM control must reject the same lexical cycle');
+  let code;
+  try{code=await bundleIsolatedWorker(dir,entry);}
+  catch(error){
+   console.log('ARES_LEXICAL_GUARD_DIAGNOSTIC '+JSON.stringify({nativeRejected:true,bundleError:{name:error.name,message:error.message}}));
+   assert.ok(isTDZ(error),'Expected ReferenceError before initialization; got '+error.name+': '+error.message);
+   return;
+  }
+  console.log('ARES_LEXICAL_GUARD_DIAGNOSTIC '+JSON.stringify({nativeRejected:true,unexpectedBundle:code}));
+  assert.fail('Packager accepted the native-rejected lexical cycle');
  }finally{await rm(dir,{recursive:true,force:true});}
 });
