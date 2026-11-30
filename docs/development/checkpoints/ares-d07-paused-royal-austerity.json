@@ -7,7 +7,7 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-campaign-b-pr-fast-pending",
+  "state": "active-ascension-batch-III-campaign-b-targeted-fast-pending",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
@@ -66,7 +66,7 @@
     "Campaign B source 86a31383 hosted build 46513218572 green; 46513218724 green with 8 tests including real structural recovery consent and both offline browser authorization scenarios. No Apply authority."
   ],
   "pending": [
-    "Campaign B exact source and generated pair transferred; final PR Fast pending. Campaign C secure atomic commitment, identity allocation, undo/redo and persistence next.",
+    "Owner canceled broad Campaign B Fast 46514128321 and approved bounded targeted CI routing. [ares-interactive] correction/retry selects full relevant ARES/roads/SRE/infrastructure profile, no app or HTML changes. Verify exact selected inventory and execution; no credit for canceled run; then Campaign C.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
   "decisions": [
