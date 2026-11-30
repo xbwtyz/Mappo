@@ -38,10 +38,11 @@
     "Immutable-outline reuse qualified at 389d4e66dab07809973290ebb0d1d495bcc76352: all 500 outcomes and 255 certificates unchanged; 64M 44.9363% and 128M 35.5424% work reduction versus RA-01; another 7.0941% at 128M versus exact preparation.",
     "Graph-record copies qualified at 570a8fea837d8d91555f7a9149540ecc32e81813: 500 native cases, all 255 locks and certificates unchanged; 64M 45.5904% and 128M 36.3151% reduction from RA-01. Fast 155 tests/23 files; no median runtime improvement.",
     "Overlap rejection/graph-test correction exact head acbaced7 qualified Fast Checks 18/18 jobs, 7370 tests/1161 files, 684 seconds, run46364910791. Executable research source identical to 570a8f; original graph/P6 suites confirmed.",
-    "Perimeter prefix qualified at 9239f4e3: 500/500 cases, 255 locks, all outcomes and certificates unchanged; 128M work 2,477,070,334, 0.7403% incremental reduction; Fast 153 tests/23 files."
+    "Perimeter prefix qualified at 9239f4e3: 500/500 cases, 255 locks, all outcomes and certificates unchanged; 128M work 2,477,070,334, 0.7403% incremental reduction; Fast 153 tests/23 files.",
+    "Batch A anchor replay qualified at f8eabafc840fba75ae46cf794b9247713460cba1: all 500 cases, 255 locks, 500 complete records, 72 cities; 128M 2,421,421,358 work, 55,648,976 incremental savings, cumulative 38.2067%; Fast 153/23. Both artifact digests and all native/record inventories and outcomes/certificates compared."
   ],
   "pending": [
-    "Batch A step 2 retained replay consolidation candidate submitted; verify all 500/255 exact qualification, focused parity and actual net work before adoption. D-07 remains paused.",
+    "Batch A complete, retained. Proposed Batch B: strategy ordering, proven early infeasibility and exact equivalent candidate elimination; await owner continuation. D-07 remains paused.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -85,16 +86,16 @@
       }
     },
     "royalAusterity": {
-      "head": "9239f4e360531c3f80fba5f947aa8bf5a395a3ee",
-      "runId": 46367134185,
+      "head": "f8eabafc840fba75ae46cf794b9247713460cba1",
+      "runId": 46369748785,
       "attempt": 1,
-      "fastRunId": 46367134186,
-      "archive": "docs/research/evidence/p7-royal-austerity-perimeter-prefix-46367134185-summary.json"
+      "fastRunId": 46369748788,
+      "archive": "docs/research/evidence/p7-royal-austerity-anchor-replay-46369748785-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify live candidate and complete qualification; close Batch A if worthwhile, then proceed only on owner continuation with Batch B."
+  "nextAction": "Resume from qualified Batch A executable descendant; inspect actual strategy-level spend and candidate preconditions, combine compatible changes for full 500/255 qualification. Batch B pending owner continuation."
 }
