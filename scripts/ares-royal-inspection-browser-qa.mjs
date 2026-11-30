@@ -4,6 +4,8 @@ import {chromium,firefox} from 'playwright';
 import {observeBuildingApp} from '../tests/helpers/building-app.js';
 import {materializeFreshBoundaryCase} from './development/research/ares-p7-fresh-boundary-input.mjs';
 import {createProjectDocument} from '../src/data/project-format.js';
+import {buildRoadGraph} from '../src/core/road-graph.js';
+import {resolveRoadGroupB1} from '../src/core/road-group-b1.js';
 
 const fixture=materializeFreshBoundaryCase('p7:fresh:p6-linear-01'),op=fixture.context.operation;
 const ids=op.editedRefs.map(r=>r.id),offset=op.geometry.offset;
@@ -137,10 +139,33 @@ for(const name of process.env.MAPPO_QA_ENGINE?[process.env.MAPPO_QA_ENGINE]:Obje
   await open(exported,'structural-roundtrip');
   assert.equal(await snapshot(),reviewed);
   assert.equal(await page.evaluate(()=>royalInspection.history()),0);
+  console.log('PASS '+name+' destructive structural Apply, paired boundary, Undo/Redo, high-water and real portable download/reopen');
   // A second edit on the already edited city must rebind and not import
   // stale authorization or destructively regenerate unknown source data.
   assert.ok(ids.every(id=>expected.city.roads.some(r=>r.id===id)));
-  await edit(ids,{x:-offset.x,y:-offset.y});
+  // Reconstructing the neighborhood can change the selected roads' adjacency
+  // or protected attachments even when all original IDs survive. Resolve
+  // a legal group against the actual reopened graph, not the old topology.
+  const graph=buildRoadGraph(expected.city);
+  const originalGroup=resolveRoadGroupB1(graph,ids);
+  let followup=originalGroup.eligible?ids:null;
+  if(!followup){
+   for(const road of expected.city.roads){
+    const neighbors=new Set([...(graph.incidentRoads.get(road.a)??[]),...(graph.incidentRoads.get(road.b)??[])]);
+    for(const neighbor of neighbors){
+     if(neighbor===road.id)continue;
+     const pair=[road.id,neighbor];
+     if(resolveRoadGroupB1(graph,pair).eligible){followup=pair;break;}
+    }
+    if(followup)break;
+   }
+  }
+  assert.ok(followup,'Expected an eligible group in reopened reconstructed city');
+  console.log('ROYAL_FOLLOWUP '+JSON.stringify({browser:name,originalEligible:originalGroup.eligible,issues:originalGroup.issues,followup}));
+  await edit(followup,{x:0.05,y:0});
+  const nextIntent=await page.evaluate(()=>royalInspection.intent());
+  assert.deepEqual([...nextIntent.ids].sort(),[...followup].sort());
+  assert.deepEqual(nextIntent.offset,{x:0.05,y:0});
   await el('roadSreDestruction').setChecked(false);
   await el('roadAresStart').click();
   await page.waitForFunction(()=>['preview-ready','refused','error'].includes(royalInspection.phase()),null,{timeout:240000});
@@ -150,6 +175,7 @@ for(const name of process.env.MAPPO_QA_ENGINE?[process.env.MAPPO_QA_ENGINE]:Obje
    const next=await page.evaluate(()=>royalInspection.summary());
    assert.equal(next.retired.length,0);assert.equal(next.added.length,0);
   }
+  assert.equal(await page.evaluate(()=>__buildingQA.state().roadWorkspace.sre.state?.authorized??false),false);
   assert.equal(await el('roadApplyB4').isDisabled(),true);
   await el('roadSreCancel').click();
   assert.equal(await snapshot(),reviewed);
