@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // U2: distinguish reference loss from topology/ownership failure, and
 // screen physical replacement streets without granting frontage authority.
 import {classifyRoad} from '../../../src/core/road-graph.js';
@@ -100,7 +101,7 @@ export function measureFrontageContinuity(city,physical,extraction,ancestry,virt
    if(options.some(o=>o.aligned))out.counts.replacementAlignedOwners++;
    out.rows.push({id:p.id,states:[...states],originalFrontage:p.frontageRoadId,originalInFace,containedInFace,policyEligible:movable,permission:out.permission?'existing-operation-permission':'not-granted',optionCount:options.length,alignedCount:options.filter(o=>o.aligned).length,options:options.slice(0,8).map(o=>o.id)});
   }
-  const serialized=aresReplayJson(out,b);charge(b,Math.ceil(Buffer.byteLength(serialized)/64));
+  const serialized=aresReplayJson(out,b);charge(b,Math.ceil(utf8Size(serialized)/64));
   return finish('frontage-census-observed');
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
 }

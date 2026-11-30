@@ -2,7 +2,7 @@
 // No direct corpus or archive admission. The historical adapter owns source,
 // prior-result verification, permission policy, shared root and result freeze.
 // Preserve the original algorithm, independent checks and charge order.
-import {createHash} from 'node:crypto';
+import {digestAresValueSync} from './ares-p7-operation-digest-sync.mjs';
 import {envelope} from './ares-p7-operation-boundary-expansion.mjs';
 import {fixedOutlineSegment,perimeterViolations} from './ares-p7-operation-fixed-boundary.mjs';
 import {classifyRoad} from '../../../src/core/road-graph.js';
@@ -11,7 +11,7 @@ import {polygonSignedArea} from '../../../src/core/geometry.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
-export const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
+export const sha=x=>digestAresValueSync(x);
 const cross=(a,z,p)=>(z.x-a.x)*(p.y-a.y)-(z.y-a.y)*(p.x-a.x);
 const area=p=>Math.abs(polygonSignedArea(p));
 const cmp=(a,z)=>a<z?-1:a>z?1:0;

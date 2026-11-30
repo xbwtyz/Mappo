@@ -16,22 +16,13 @@ const equal=(a,b)=>aresReplayJson(a)===aresReplayJson(b);
 export const isFreshBoundaryId=id=>typeof id==='string'&&id.startsWith('p7:fresh:');
 const recipes=riFreeze(protocol.rows.map(r=>({id:'p7:fresh:'+r.id,options:{...r.options,seed:'ares-grand-tournament-v1-'+r.id},preferredGroup:r.preferredGroup,offset:{...r.offset}})));
 export function freshBoundaryRecipes(){return recipes;}
-// Only the exact object produced by the fresh generator, with unchanged
-// persisted fingerprint, can authorize this detached classification policy.
-const freshClassificationSources=new WeakMap();
-export function isFreshGeneratedClassification(project,b){
- const expected=freshClassificationSources.get(project);
- if(!expected)return false;
- const encoded=aresReplayJson(project,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(encoded)/64)));
- return createHash('sha256').update(encoded).digest('hex')===expected;
-}
+import {createP7GeneratedSource,isFreshGeneratedClassification} from './ares-p7-generated-source.mjs';
+export {isFreshGeneratedClassification} from './ares-p7-generated-source.mjs';
 function materializeFreshBoundaryCaseUncached(id){
  const recipe=recipes.find(r=>r.id===id);
  if(!recipe)throw Error('Unknown Grand Tournament recipe.');
  if(APP_VERSION!==protocol.appVersion||PROJECT_SCHEMA_VERSION!==protocol.schemaVersion)throw Error('Grand Tournament source version changed.');
- const project=createProject(recipe.options);validateStoredProject(project);
- const source=createHash('sha256').update(aresReplayJson(project)).digest('hex');
- freshClassificationSources.set(project,source);
+ const {project,source}=createP7GeneratedSource(recipe.options);
  const graph=buildRoadGraph(project.city);
  if(!graph.valid)throw Error('Grand Tournament source graph invalid.');
  let chosen=null;

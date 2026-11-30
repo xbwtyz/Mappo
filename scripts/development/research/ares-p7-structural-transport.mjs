@@ -1,16 +1,15 @@
 // Internal detached transfer of the exact fresh physical-demolition witness.
 // Called only after source-bound replay, eligibility, graph, and perimeter
 // verification. This is not an admission API or a complete city candidate.
-import {createHash} from 'node:crypto';
+import {digestAresTraversalSync as hash} from './ares-p7-operation-digest-sync.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {issueIdentityReservation,verifyIdentityAdditions} from '../../../src/core/identity-verification.js';
 import {classifyRoad} from '../../../src/core/road-graph.js';
 import {validateBoundary} from '../../../src/core/boundary.js';
-import {fixedOutlineSegment} from './ares-p7-boundary-fixed.mjs';
+import {fixedOutlineSegment} from './ares-p7-operation-fixed-boundary.mjs';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
 const equal=(a,z,b)=>aresReplayJson(a,b)===aresReplayJson(z,b);
-const hash=(value,b)=>createHash('sha256').update(aresReplayJson(value,b)).digest('hex');
 function index(rows,b){
  const m=new Map();
  for(const row of rows){b.spend();if(typeof row.id!=='string'||m.has(row.id))throw Error('Invalid structural inventory');m.set(row.id,row);}

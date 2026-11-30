@@ -19,11 +19,8 @@ function independent(city,b){
  try{for(;;){const s=it.next();if(s.done){if(s.value.work>charged)b.spend(s.value.work-charged);return s.value;}
  if(s.value.stage==='road-graph-intersections'){b.spend(64);charged+=64;}else b.spend();}}finally{it.return();}
 }
-export function projectPhysicalGraph(nodes,roads,b){
- b.spend(Math.max(1,roads.length+nodes.length));
- const incident=new Set(roads.flatMap(r=>[r.a,r.b]));
- return {nodes:nodes.filter(n=>incident.has(n.id)),roads};
-}
+import {projectPhysicalGraph} from './ares-p7-operation-physical-graph.mjs';
+export {projectPhysicalGraph} from './ares-p7-operation-physical-graph.mjs';
 export async function measureBorderBroadening(id,{research=false}={}){
  const m=typeof id==='string'&&id.match(/^p7:strict:p6-(radial|organic|planned|linear)-\d{2}$/)?.[1];
  if(!m)throw Error('Frozen boundary recipe required.');

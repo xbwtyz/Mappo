@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // U3: owner-approved detached legalization of same-road terminal frontage.
 // A terminal is a physical corridor inside a face, never a virtual face edge.
 // No new frontage ID, demolition, persisted schema change, or Apply.
@@ -107,7 +108,7 @@ export function observeTerminalFrontage(city,physical,extraction,ancestry,virtua
    }
   }
   out.counts.remainingTerminalOwners=owners.size-out.counts.retainedOwners-out.counts.repairedRouteOwners;
-  const serialized=aresReplayJson(out,b);charge(b,Math.ceil(Buffer.byteLength(serialized)/64));
+  const serialized=aresReplayJson(out,b);charge(b,Math.ceil(utf8Size(serialized)/64));
   return finish('terminal-frontage-observed');
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
 }

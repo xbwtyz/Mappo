@@ -288,7 +288,7 @@ test('Browser recovery import closure excludes Node and fixtures and preserves e
   }
   assert.deepEqual(requests("const message='No clear access from ' + building.id;"),[]);
   assert.deepEqual(requests("import 'node:fs'; export {x} from './a.js';"),['node:fs','./a.js']);
-  const seen=new Set(),pending=[new URL(process.argv[1])];
+  const seen=new Set(),pending=process.argv.slice(1).map(value=>new URL(value));
   while(pending.length){
    const url=pending.pop(),path=fileURLToPath(url);
    if(seen.has(path))continue;seen.add(path);
@@ -306,7 +306,8 @@ test('Browser recovery import closure excludes Node and fixtures and preserves e
   assert.ok(seen.size>30);
  `;
  execFileSync(process.execPath,['--experimental-vm-modules','--input-type=module','-e',script,
-  new URL('../scripts/development/research/ares-p7-browser-recovery.mjs',import.meta.url).href],{stdio:'pipe'});
+  new URL('../scripts/development/research/ares-p7-browser-recovery.mjs',import.meta.url).href,
+  new URL('../scripts/development/research/ares-p7-operation-research-session.mjs',import.meta.url).href],{stdio:'pipe'});
  for(const s of ['ascii','雪と街','😃','\ud800','x\u0000y'])assert.equal(utf8Size(s),Buffer.byteLength(s,'utf8'));
 });
 
@@ -354,4 +355,54 @@ test('Liberated P4 and P5 road-land arms bind one snapshot and independently gat
  assert.equal(p5.road.construction,null);assert.equal(p5.road.audit,null);
  assert.ok(['generated-topology-proof-required','fixed-boundary','boundary-observer-disagreement','required-scope-incomplete','preflight-refused'].includes(p5.reason),p5.reason);
  assert.equal(aresReplayJson(p),before);assert.equal(root.snapshot().work+root.snapshot().remainingWork,64000000);
+});
+
+import {digestAresTextSync,digestAresValueSync,digestAresTraversalSync} from '../scripts/development/research/ares-p7-operation-digest-sync.mjs';
+import {createP7GeneratedSource,isFreshGeneratedClassification as generatedSourceClassification} from '../scripts/development/research/ares-p7-generated-source.mjs';
+test('Synchronous boundary and structural digests match native SHA256 and historical budget charges',()=>{
+ const limits={work:8000000,stateExpansions:32768};
+ const budget=()=>createLareBudget(limits,{ceiling:limits});
+ const vectors=['','abc','雪😃','\ud800','x\u0000y',...([55,56,57,63,64,65,119,120,127,128,129,4096].map(n=>'a'.repeat(n)))];
+ for(const text of vectors){
+  const b=budget(),actual=digestAresTextSync(text,b);
+  assert.equal(actual,createHash('sha256').update(text,'utf8').digest('hex'));
+  assert.equal(b.snapshot().work,Math.max(1,Math.ceil(Buffer.byteLength(text,'utf8')/64)));
+ }
+ assert.equal(digestAresTextSync('abc'),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+ const value={zero:-0,words:['雪','city'],count:7},a=budget(),b=budget(),c=budget(),encoded=aresReplayJson(value,b);
+ const expected=createHash('sha256').update(encoded).digest('hex');
+ assert.equal(digestAresTraversalSync(value,a),expected);assert.equal(a.snapshot().work,b.snapshot().work);
+ b.spend(Math.max(1,Math.ceil(Buffer.byteLength(encoded)/64)));
+ assert.equal(digestAresValueSync(value,c),expected);assert.equal(c.snapshot().work,b.snapshot().work);
+});
+test('Generated-source registry only admits its own unchanged generated object',()=>{
+ const options={seed:'c2-planned',size:'small',morphology:'planned'};
+ const {project,source}=createP7GeneratedSource(options),b=createLareBudget({work:8000000,stateExpansions:32768},{ceiling:{work:8000000,stateExpansions:32768}});
+ assert.equal(source,createHash('sha256').update(aresReplayJson(project)).digest('hex'));
+ assert.equal(generatedSourceClassification(project,b),true);
+ assert.equal(generatedSourceClassification(createProject(options),b),false);
+ assert.equal(generatedSourceClassification(structuredClone(project),b),false);
+ project.city.name+=' changed';
+ assert.equal(generatedSourceClassification(project,b),false);
+});
+test('Liberated structural-only operation runs the complete physical road-land pipeline without archive priors', {timeout:240000},async()=>{
+ const id='p7:fresh:p6-linear-01',f=materializeFreshBoundaryCase(id),p=f.project,op=f.context.operation;
+ const req={version:1,research:true,operation:{sessionId:f.context.sessionId,revision:op.revision,selectedRoadIds:op.editedRefs.map(r=>r.id),offset:op.geometry.offset,permissions:{destruction:true}},budgetProfile:profile};
+ const denied=await runAresOperationResearch(p,req,['structural']);
+ assert.equal(denied.provenance,'unknown');assert.equal(denied.results[0].result.status,'provenance-unavailable');assert.equal(denied.results[0].result.delta,null);
+ const result=await runFreshAresOperationResearch(id,{research:true,budgetProfile:profile},['structural','retention']);
+ assert.equal(result.provenance,'fresh-generator-object');assert.equal(result.source,f.source);assert.equal(result.delta,null);
+ const measured=result.results[0].result;
+ assert.equal(measured.status,'verified-detached-structural-city',JSON.stringify(measured));
+ assert.equal(measured.authority,'none');assert.equal(measured.delta,null);
+ const accepted=measured.trials.find(x=>x.verification==='verified-detached-structural-city');
+ assert.ok(accepted,'Missing independent structural certificate');
+ assert.equal(accepted.projection,'physical-perimeter');assert.equal(accepted.certificate.sourceFingerprint,f.source);
+ assert.equal(accepted.certificate.kind,'detached-structural-project');
+ assert.ok(accepted.counts.retired>0);assert.ok(accepted.counts.modified>0);
+ assert.equal(Object.hasOwn(accepted,'candidate'),false);
+ const names=result.execution.map(x=>x.stage);
+ assert.equal(new Set(names).size,names.length);assert.ok(names.includes('reconstruction'));assert.ok(names.includes('structural'));
+ assert.equal(result.stats.work+result.stats.remainingWork,64000000);
+ assert.equal(result.stats.expansions+result.stats.remainingExpansions,262144);
 });

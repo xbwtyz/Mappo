@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // BB07: detached P6 land/access composition on a BB06 dual graph.
 // Virtual edges close geometry only. No virtual street access, ownership
 // reassignment, new destruction, allocation of identities or Apply authority.
@@ -287,7 +288,7 @@ export function observeUrbanRenewal(city,physical,extraction,ancestry,virtual,b,
   // unaffected inventory. No ID assignment, missing-frontage changes or Apply.
   report.activeStage=null;
   if(complete)report.completeCandidate=complete({reshapes,fixed:finalFixed,rigid,extended,access,baselineRechecks});
-  const serialized=aresReplayJson(report,b);charge(b,Math.ceil(Buffer.byteLength(serialized)/64));
+  const serialized=aresReplayJson(report,b);charge(b,Math.ceil(utf8Size(serialized)/64));
   return finish('local-witnesses-observed');
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-refused',e.resource);}
 }

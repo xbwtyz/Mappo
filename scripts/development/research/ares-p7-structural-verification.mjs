@@ -1,6 +1,7 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // Independent detached verification of the composed structural project.
 // Not SRE delta v2, not a live transaction or an authorization receipt.
-import {createHash} from 'node:crypto';
+import {digestAresTraversalSync as hash} from './ares-p7-operation-digest-sync.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {verifyIdentityAdditions} from '../../../src/core/identity-verification.js';
 import {classifyRoad,iterateRoadGraph} from '../../../src/core/road-graph.js';
@@ -15,7 +16,7 @@ import {classifyRoadProvenance} from '../../../src/core/road-provenance.js';
 import {iterateJsonTreeValidation,iterateStoredProjectValidation} from '../../../src/data/project-validation.js';
 import {iterateStoredProjectValidation as iterateRetainedTerminalStorage,retainedTerminalFrontageMatches} from './ares-p7-retained-terminal-storage.mjs';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
-import {fixedOutlineSegment} from './ares-p7-boundary-fixed.mjs';
+import {fixedOutlineSegment} from './ares-p7-operation-fixed-boundary.mjs';
 import {equalP6BlockRecord as equal} from './ares-p6-block-record-plan.mjs';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {verifyP7RegionalRegeneration} from './ares-p7-regional-regeneration.mjs';
@@ -24,7 +25,6 @@ import {verifyGeneratedBlockMetadata} from './ares-p7-structural-blocks.mjs';
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
 const collections=['nodes','roads','blocks','properties','plots','buildings','districts','openSpaces'];
 const refuse=reason=>({status:'structural-verification-refused',reason,authority:'none',landVerified:false,certificate:null});
-const hash=(v,b)=>createHash('sha256').update(aresReplayJson(v,b)).digest('hex');
 function index(rows,b){const out=new Map();for(const r of rows){b.spend();if(typeof r.id!=='string'||out.has(r.id))throw Error('Invalid verification inventory');out.set(r.id,r);}return out;}
 function without(record,keys){return Object.fromEntries(Object.entries(record).filter(([k])=>!keys.includes(k)));}
 function sameIds(a,z,b){b.spend(Math.max(1,a.length+z.length));const s=new Set(a);return s.size===a.length&&z.length===s.size&&new Set(z).size===z.length&&z.every(id=>s.has(id));}
@@ -86,7 +86,7 @@ export function verifyP7RetainedTerminalFrontage(source,candidate,b){
 }
 export function verifyP7StoredStructuralProject(project,b,{retainedTerminalSource=null}={}){
  try{
-  const text=aresReplayJson(project,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(text)/64)));
+  const text=aresReplayJson(project,b);b.spend(Math.max(1,Math.ceil(utf8Size(text)/64)));
   const detached=JSON.parse(text);
   for(const _ of iterateJsonTreeValidation(detached))b.spend(256);
   b.spend();

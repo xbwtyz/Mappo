@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {buildingExteriorRingsS10} from '../../../src/core/building-geometry-adapter-s10.js';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
@@ -34,7 +35,7 @@ export function createP7PhysicalRouteIndex(city,b){
  if(!fallbackAll){
   try{
    const raw={...city,buildings:city.buildings.map(h=>({...h,...(Array.isArray(h.footprint)?{footprint:h.footprint}:{})}))};
-   const encoded=aresReplayJson(raw,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(encoded)/64)));snapshotChars=encoded.length;
+   const encoded=aresReplayJson(raw,b);b.spend(Math.max(1,Math.ceil(utf8Size(encoded)/64)));snapshotChars=encoded.length;
    if(snapshotChars>P7_ROUTE_INDEX_LIMITS.chars){fallbackAll=true;snapshotChars=0;}
    else{
     snapshot=freeze(JSON.parse(encoded),b);

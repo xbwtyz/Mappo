@@ -5,7 +5,7 @@ import {classifyLareProperty,classifyLareBuilding} from '../../../src/core/recon
 import {stampRoadGenerated} from '../../../src/core/road-provenance.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
-import {isFreshGeneratedClassification} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshGeneratedClassification} from './ares-p7-generated-source.mjs';
 import {roadFaceOverlapArea} from '../../../src/core/road-face-geometry.js';
 import {boundsOf} from '../../../src/core/geometry.js';
 const cmp=(a,z)=>a<z?-1:a>z?1:0;

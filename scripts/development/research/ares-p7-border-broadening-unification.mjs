@@ -1,3 +1,4 @@
+import {utf8Size} from '../../../src/data/project-format.js';
 // Operation Unification: full inventory, detached dual-graph land witnesses.
 // A candidate is NOT a stored project. No virtual road may serve as frontage,
 // no new land retirement, no new block IDs, no live authority.
@@ -34,7 +35,7 @@ export function createUnifiedLocalGeometryMemo(){
  const costs=new Map();
  return Object.freeze({
   check(kind,input,b,verify){
-   const key=aresReplayJson([kind,input],b),size=Buffer.byteLength(key);
+   const key=aresReplayJson([kind,input],b),size=utf8Size(key);
    b.spend(Math.max(1,Math.ceil(size/64)));b.spend();
    if(cache.has(key)){hits++;grossWorkAvoided+=costs.get(key);return null;}
    misses++;

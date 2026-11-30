@@ -3,13 +3,13 @@
 // permission token or live candidate. Original independent checks and
 // metered geometry, graph and fractional trial scheduling remain intact.
 import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
-import {createHash} from 'node:crypto';
+import {digestAresValueSync} from './ares-p7-operation-digest-sync.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,insideOrOn,lerpPoint} from '../../../src/core/boundary.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
-export const sha=(p,b)=>{const s=aresReplayJson(p,b);if(b)b.spend(Math.max(1,Math.ceil(Buffer.byteLength(s)/64)));return createHash('sha256').update(s).digest('hex');};
+export const sha=digestAresValueSync;
 const shape=g=>({valid:g.valid,issues:g.issues.map(i=>({code:i.code,roadIds:i.roadIds,nodeIds:i.nodeIds})),nodes:g.nodesById.size,roads:g.roadsById.size,components:g.components.length});
 const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
 function legacyGraph(city,b){

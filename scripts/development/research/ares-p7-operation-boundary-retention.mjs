@@ -3,14 +3,14 @@
 // prior-result verification, permission policy, shared root and result freeze.
 // Preserve the original algorithm, independent checks and charge order.
 import {visitP7SourceReferences} from './ares-p7-source-references.mjs';
-import {createHash} from 'node:crypto';
+import {digestAresValueSync} from './ares-p7-operation-digest-sync.mjs';
 import {fixedOutlineSegment,perimeterViolations} from './ares-p7-operation-fixed-boundary.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
-export const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
+export const sha=x=>digestAresValueSync(x);
 const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
 const charge=(b,n)=>b.spend(Math.max(1,n));

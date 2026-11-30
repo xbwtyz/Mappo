@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "head": "dd092afe6561fbf59e6c1d41e9f13370bdf5897a",
+  "fast": {
+    "runId": 46489998092,
+    "attempt": 1,
+    "jobs": 6,
+    "wallSeconds": 101,
+    "completenessJobId": 142100637359,
+    "tests": 170,
+    "files": 23,
+    "inputTests": 19
+  },
+  "vanguard": {
+    "runId": 46489998005,
+    "attempt": 1,
+    "jobs": 17,
+    "wallSeconds": 139,
+    "aggregateJobId": 142100935558,
+    "artifactId": 15410234212,
+    "digest": "sha256:5be518ba13a63787c69b0d0acd295dce6f010021623016767082067716ff3d15",
+    "selected": 65,
+    "executed": 65,
+    "locks": 60,
+    "wins": 60,
+    "detail": 65,
+    "truncatedDetail": 0
+  },
+  "comparison": {
+    "baselineHead": "4f6347224ce7cc41fd4c34b887697466abd2a347",
+    "baselineArtifactId": 15361587223,
+    "baselineDigest": "sha256:eced36ae3ac7dffe64d6fe5e5ef578dc209a52df538328cca70df38137d83459",
+    "bothDigestsVerified": true,
+    "nativeRecordsMatched": 65,
+    "matchedInventoryRecords": 260,
+    "counts": {
+      "P7_GRAND_SCORE": 65,
+      "P7_CD_CENSUS": 65,
+      "P7_RL_CENSUS": 65,
+      "P7_GRAND_SCHEMA11": 65
+    },
+    "ignoredFields": [
+      "elapsedMs"
+    ],
+    "scope": "Vanguard only"
+  }
+}
