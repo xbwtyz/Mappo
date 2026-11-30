@@ -1,5 +1,7 @@
 # Mappo project persistence contract
 
+> **0.3.0 release candidate:** project schema 11, portable format 1 and workspace schema 1. The app version is 0.3.0; `project.generatorVersion` retains the qualified generator identity `0.2.25-dev` for newly generated and previously generated matching projects. The ARES `sourceVersion` denotes the qualified diagnostic/engine contract `0.2.25-dev`, not the packaging version. Advance these identities only when their corresponding implementation changes and is requalified. Loaded geometry, IDs and generator provenance are not rewritten. The sections below include historical version-specific notes.
+
 ## Independent versions
 
 `src/core/version.js` owns the app and project-data schema versions. The standalone builder checks the app version against `package.json`, fills the HTML version placeholders and derives the distribution filename. Save-container versions and migration rules live in `src/data/migrations.js`.

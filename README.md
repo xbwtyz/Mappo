@@ -2,6 +2,8 @@
 
 > **Current stable release: [Mappo v0.2.0](https://github.com/xbwtyz/Mappo/releases/tag/v0.2.0).** The 2D City Designer milestone is complete. v0.1.0 remains available as an archived release. The hosted Pages site is deployed separately and may be a different version.
 
+> **0.3.0 release candidate (unpublished):** [ARES and Schema 11 release notes](docs/releases/v0.3.0.md). The official stable download remains v0.2.0 until separately authorized publication.
+
 **Mappo** is an offline-first medieval and fantasy city generator and 2D editor, shipped as **one standalone HTML file**.
 
 **[Download the official v0.2.0 HTML](https://github.com/xbwtyz/Mappo/releases/download/v0.2.0/mappo-0.2.0.html)** · **[0.2.0 release notes](docs/releases/v0.2.0.md)** · **[Hosted Pages site](https://xbwtyz.github.io/Mappo/)** · **[User guide](docs/guides/user-guide.md)** · **[Development roadmap](docs/plans/README.md)**
