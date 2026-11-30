@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-campaign-c-exact-head-fast-pending",
+  "state": "active-ascension-batch-IV-campaign-d-treasury-pending",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "44a26767d9882f3d20170b8b7d6e612719c1b324",
+    "sha": "a30df10a6d63e12895ddbcdecbc22d6e285015b3",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -66,11 +66,13 @@
     "Campaign B source 86a31383 hosted build 46513218572 green; 46513218724 green with 8 tests including real structural recovery consent and both offline browser authorization scenarios. No Apply authority.",
     "Campaign B exact corrected Fast 46515952265 10/10, 301 tests/44 files, 100s; qualified.",
     "Campaign C strict host allocation preflight qualified at 44a26767d9882f3d20170b8b7d6e612719c1b324 Fast 46517698712 10/10, 206 tests/28 files, 102s, two allocation preflight tests and completeness passed.",
-    "Royal Commitment scratch compilation and exact-source QA green: 26/26 direct tests plus offline Chromium and Firefox authorized Apply and chronological Undo/Redo."
+    "Royal Commitment scratch compilation and exact-source QA green: 26/26 direct tests plus offline Chromium and Firefox authorized Apply and chronological Undo/Redo.",
+    "Campaign C exact Fast 46520410023 18/18, 657 tests/72 files, 122s; Campaign C qualified.",
+    "Campaign D Royal Inspection 46522660887, both browser-native structural recovery cases and subsequent nondestructive review after portable save/reopen passed. Exact product source parity verified. D-01–03 completed; D-04 measured work, elapsed, worker lifetimes and heartbeat, not isolated heap."
   ],
   "pending": [
-    "Campaign C host allocation preflight: Fast 46517045372 failed solely on provisional property frame.origin.id. Map known typed generator node reference and test real origin mapping and opaque metadata refusal. Ordinary isolated ARES Fast correction pending; no accepted-state changes.",
-    "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
+    "D-05–07: one final Treasury 500 native cases, all 255 locks, independent deterministic and performance comparison against Royal Austerity 1798fb0d; inspect native records and artifact digest.",
+    "D-08–10: final experimental standalone acceptance, review-ready full regression when authorized, evidence archive and closeout; no merge or release."
   ],
   "decisions": [
     "Pause D-07 until optimization closeout and owner continuation; keep 128M emergency allowance and all five existing tiers.",
@@ -80,7 +82,7 @@
     "Owner approved four cohesive remaining Ascension batches rather than ten separate handoffs on 2026-11-30. Scope and final safety/review/main/production/merge/publication gates retained; no unnecessary per-subtask full tournament. This checkpoint is documentation only."
   ],
   "blockers": [
-    "Exact source reproduction admits only matching default generated snapshots; edited or nonreproducible road/block provenance remains conservative. P5 nonzero-contact topology change remains unsupported by existing Grand storage gate. Runtime storage compatibility required; research-only retained-terminal exception not editor authority. Generator reproduction not fully metered. Single worker/bundle/interactive Apply remains Batch III.",
+    "Exact source reproduction is engine-specific; nonreproducible or edited road/block provenance remains conservative. P5 nonzero-contact topology change remains unsupported by existing Grand storage gate. Runtime storage compatibility required; research-only retained-terminal exception not editor authority. Generator reproduction not fully metered. Isolated worker heap not measured.",
     "Multicore recovery deferred to New World."
   ],
   "evidence": {
@@ -1178,11 +1180,28 @@
       "artifactId": 15424929083,
       "artifactSha256": "6706b924d14f0e63574d4b35a92310eadfb539760b057fc95e011c7d98facb39",
       "hostedArtifactDownloadDigestVerified": true
+    },
+    "ascensionCampaignCExactFast": {
+      "head": "a30df10a6d63e12895ddbcdecbc22d6e285015b3",
+      "run": 46520410023,
+      "completenessJob": 142208431593,
+      "wallSeconds": 122,
+      "jobs": 18,
+      "files": 72,
+      "tests": 657
+    },
+    "ascensionCampaignDRoyalInspection": {
+      "head": "a30df10a6d63e12895ddbcdecbc22d6e285015b3",
+      "scratchHead": "0b46ca0893842e15d4ebf1dca519c05c9dc14a47",
+      "run": 46522660887,
+      "job": 142215298246,
+      "wallSeconds": 67,
+      "path": "docs/research/evidence/p7-ascension-royal-inspection-46522660887-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify exact-head focused Fast Checks on transferred Royal Commitment candidate; then proceed to Campaign D Grand Ascension comprehensive qualification."
+  "nextAction": "Verify the explicitly marked final Treasury run on documentation-only descendant of a30df10a, source parity and all 500 native outcomes/255 locks, then compare Royal Austerity certificates and work. No further tournament unless actual behavior regression requires one."
 }
