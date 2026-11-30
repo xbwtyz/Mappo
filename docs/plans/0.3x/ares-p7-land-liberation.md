@@ -79,3 +79,30 @@ RR-3C addresses this measured blocker within Royal Reconstruction: repair actual
 Exact head 75f242e03fc647ad97f852bbafacabed4ddc7bc5, [run 46329442927](https://github.com/xbwtyz/Mappo/actions/runs/46329442927), 18/18 jobs, 250 seconds, 345 focused tests across 42 files. All 200 compact cases and both censuses read; 196/200 full details (four truncated). Compact score/census/completeness evidence archived in [RR-3C evidence](../../research/evidence/p7-royal-reconstruction-46329442927-compact.json). All 32 locked successes retained (15/100 and 17/100). 8M: 13 land assemblies, 99 stranded retirements, 68 repaired survivors, 269 proposed properties/347 plots/289 buildings, nine ordinary street and four dead-end encroachment refusals; two final-access preparation refusals. 16M: 20 land assemblies, 171 stranded retirements, four access retirements, 120 repaired survivors, 381 proposed properties/491 plots/401 buildings, fourteen ordinary street and six dead-end encroachment refusals; nine final-access preparation refusals and one no cleared successor. Zero independent survivor-access refusals, no new complete recovery. Counts include repeat strategies; no city mutations accepted. Final 16M classifications 51 schema, 11 road, 15 computational (9 work/6 root), six boundary, 17 success.
 
 RR-3D combines actual storage-equivalent block-edge setback and dead-end corridor checks with the existing no-fit retirement pass before regeneration; independently rederive each retired owner's clearance failure from original polygons and final roads, verify exact complete-group census, keep existing protection/reference audit. Reject new parcels that fail those setbacks or use terminal frontage; reserve repaired survivor access against new parcel interiors before identity allocation. Keep final full city verification and the existing one access retirement retry; no demolition after regeneration, no increased ceilings or schema change. Test both setback classes and path reservation, rematch 20 wrappers. No live integration, merge, or publication. RR-3D unqualified; roll back on regression. Prior RR-3A/B raw compact archives remain pending.
+
+### RR-3D breakthrough / RR-4 exact matched closeout rematch
+
+Exact head b6ef4d96ea2f0ef3d2eb9e79411e6d06cff8bb33, [run 46330442752](https://github.com/xbwtyz/Mappo/actions/runs/46330442752), 18/18 jobs, 247 seconds, 347 focused tests in 42 files. All 200 distinct city/budget compact scores and both censuses parsed, 196/200 full detail records (four truncated). No prior lock regressed. 8M recoveries 15 → 25; 16M 17 → 32. 25 additional successful city/budget combinations, 57 total, 32 unique cities. All 25 wins at 8M also won at 16M. Every additional recovery used verified detached regional regeneration and passed independent storage/full-city validation. No live acceptance authority.
+
+| Metric | 8M | 16M |
+|---|---:|---:|
+| Successful cities | 25 | 32 |
+| Schema 11 virtual-face refusals | 52 | 36 |
+| No verified road candidate | 11 | 11 |
+| Boundary land unverified | 6 | 6 |
+| Work refusals | 3 | 9 |
+| Root refusals | 3 | 6 |
+| Regional regeneration assemblies | 12 | 19 |
+| Verified regeneration assemblies | 10 | 15 |
+| Disconnected district refusals | 2 | 4 |
+| Proposed properties/plots/buildings | 344/425/353 | 467/588/482 |
+| Source-audited no-fit and street retirement groups | 105 | 176 |
+| Of which street encroachment | 23 | 41 |
+| Access retirement groups | 1 | 3 |
+| Repaired surviving building paths | 42 | 84 |
+| New street-incompatible parcels rejected | 63 | 90 |
+| New access-obstructing parcels rejected | 4 | 8 |
+
+Proposal counts include repeat strategies, not committed city changes. Successful new 8M cases: linear-01, linear-04, linear-10, linear-19, organic-07, organic-10, organic-13, organic-16, organic-22, planned-16. Additional 16M wins beyond 8M: linear-07, linear-16, linear-22, organic-04, organic-19, planned-10, planned-22 (linear-16/22 were previously locked). Remaining fully reconstructed refusals are planned-25 (Amber Quarter disconnected at both budgets) and radial-10 (Alder Ward disconnected at 16M). Six attempts across three city/budget combinations; preserve as concrete next-campaign targets rather than relaxing district validity. No additional engine modifications in RR-4: lock all 57 wins in test-only assertions, explicitly rematch all 20 wrappers at unchanged 8M/16M and shared 64M ceilings. On exact-head full focused qualification, archive results and close RR; then approved Project Deregulation R01–R04/R06–R09, excluding R05 Schema 12, can proceed. No merge, live integration, or publication authorization. Qualification pending.
+
+Compact evidence archives (all 200 cases each): [RR-3A](../../research/evidence/p7-royal-reconstruction-46326989315-compact.json), [RR-3B](../../research/evidence/p7-royal-reconstruction-46328595930-compact.json), [RR-3C](../../research/evidence/p7-royal-reconstruction-46329442927-compact.json), [RR-3D](../../research/evidence/p7-royal-reconstruction-46330442752-compact.json). Four detailed log records per run were truncated, not silently counted as complete detail; compact score and census completeness independently verified.

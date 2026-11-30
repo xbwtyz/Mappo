@@ -1,3 +1,3 @@
-// RR-3D street-clearance retirement and replacement access reservations; exact-head full tournament rematch.
+// RR-4 exact matched closeout; all 57 RR-3D wins locked, unchanged solver and ceilings.
 import {registerGrandSchema11} from '../scripts/development/research/ares-p7-grand-schema11-register.mjs';
 registerGrandSchema11('organic',1,{adaptiveFixed:true,coordinatedP5:true,sreDemolition:true,demolitionAdmission:true,p4Demolition:true,p4FaceAdmission:true,physicalDemolitionBridge:true,structuralTransport:true,structuralBlocks:true,structuralAssembly:true,structuralVerification:true,generatedRedistricting:true,repeatedAdaptationDemolition:true,treasuryRematch:true,retainedTerminalFrontage:true,treasuryReform:true,treasuryEfficiency:true,landLiberation:true,landAllocation:false,wholeLandReuse:true,coordinatedFailureCensus:true,physicalScheduling:true,roadLiberation:true,royalReconstruction:true,regionalLandClearance:true,regionalRegeneration:true});
