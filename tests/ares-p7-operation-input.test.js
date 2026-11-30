@@ -11,6 +11,7 @@ import {inspectFreshRtreNeighborhood} from '../scripts/development/research/ares
 import {P7_SMALL_CONTROL,materializeP7TournamentCase} from '../scripts/development/research/ares-p7-tournament-lock.mjs';
 import {probeFreshRtreFirstValid} from '../scripts/development/research/ares-rtre-single-junction.mjs';
 import {verifyFreshRtreWitness} from '../scripts/development/research/ares-rtre-verify.mjs';
+import {prepareP5OperationScope} from '../scripts/development/research/ares-p5-operation-scope.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
 import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
@@ -119,4 +120,18 @@ test('RTRE search and independent audit still bind the same frozen operation and
  assert.match(checked.p7RoadFingerprint,/^[a-f0-9]{64}$/);
  const wrong=await verifyFreshRtreWitness(id,options,{...witness,snapshotFingerprint:'0'.repeat(64)},budget());
  assert.equal(wrong.status,'rejected');assert.equal(wrong.reason,'evidence-mismatch');
+});
+
+test('P5 operation-bound preflight independently checks exact boundary escape and observer agreement',()=>{
+ const project=make(),road=project.city.roads[0],selectedRoadIds=[road.id],offset={x:1000000,y:0},before=aresReplayJson(project);
+ const requested=[...new Set([road.a,road.b])].map(id=>{const n=project.city.nodes.find(v=>v.id===id);return {ref:{collection:'nodes',id},point:{x:n.x+offset.x,y:n.y}}});
+ const report={status:'preflight-refused',requested,geometryDiagnostics:[{code:'boundary-escape',reason:'protected-content'}]};
+ const budget=()=>createLareBudget({work:8000000,stateExpansions:32768},{ceiling:{work:8000000,stateExpansions:32768}});
+ const input={project,before,report,selectedRoadIds,offset,tournament:true};
+ const b=budget(),result=prepareP5OperationScope(input,b);
+ assert.equal(result.early,'boundary-refused');assert.equal(result.reason,'fixed-boundary');
+ assert.deepEqual(result.preflight.outside,[...new Set([road.a,road.b])].sort());
+ assert.ok(b.snapshot().work>0);assert.equal(aresReplayJson(project),before);
+ const wrong=prepareP5OperationScope({...input,report:{...report,requested:[]}},budget());
+ assert.equal(wrong.early,'preflight-refused');assert.equal(wrong.reason,'boundary-observer-disagreement');
 });

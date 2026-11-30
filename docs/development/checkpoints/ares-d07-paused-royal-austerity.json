@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-d07-2c-rtre-search-audit-candidate",
+  "state": "active-d07-2d1-p5-scope-audit-candidate",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "df155504ac3d97e365ad996e54980cdcfb533df8",
+    "sha": "6ddd6e37da489e77a9066cc037b5ee023bb9e7da",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -45,11 +45,12 @@
     "Owner directed formal conclusion of Royal Austerity at first 50% milestone (IT SHALL BE CONCLUDED). Qualified executable anchor 1798fb0dd224ae860fdfdc27d8a0cc984aef8706; documentation checkpoint 906d77c7fbb6e73d6cd041ac1f3721ea1a0cbcbc. Stretch target and remaining speculative optimization proposals deferred, not claimed complete.",
     "D-07.1 qualified at dfab5e2a55fec93a9be7117325fa12d167d2894b: Fast Checks 6/6, 154 tests/23 files, all 3 input tests executed; Treasury 17/17, 500 native cases, 255 locks, zero truncated detail. Both artifact digests verified, four record inventories match baseline ignoring only elapsedMs. Archive docs/research/evidence/p7-ascension-d071-46376117090-summary.json",
     "D-07.2A Scout qualified at 62badf6ad499a2995f066d761628e1ee98208cbb: 17/17, 53s, eight native cases, four locks, eight complete detailed records, 32/32 deterministic inventory records match D-07.1 excluding elapsedMs. Archived docs/research/evidence/p7-ascension-d072a-scout-46378525890-summary.json; previous executable Fast Checks 156/23. No full Treasury rematch.",
-    "D-07.2B Scout qualified at df155504ac3d97e365ad996e54980cdcfb533df8: Fast 157/23 including all six input tests; Scout 8/8 native cases, four locks, 32/32 deterministic inventory records match D-07.2A and D-07.1, ZIP digests and native selection verified. Archive docs/research/evidence/p7-ascension-d072b-scout-46379100967-summary.json"
+    "D-07.2B Scout qualified at df155504ac3d97e365ad996e54980cdcfb533df8: Fast 157/23 including all six input tests; Scout 8/8 native cases, four locks, 32/32 deterministic inventory records match D-07.2A and D-07.1, ZIP digests and native selection verified. Archive docs/research/evidence/p7-ascension-d072b-scout-46379100967-summary.json",
+    "D-07.2C qualified at 6ddd6e37da489e77a9066cc037b5ee023bb9e7da: Fast 158 tests/23 files including seven operation tests; Scout eight native cases/four wins, 32 deterministic records and eight native records identical to D-07.2B, D-07.2A, D-07.1 and Austerity; all five ZIP digests verified. Archive docs/research/evidence/p7-ascension-d072c-scout-46379803035-summary.json"
   ],
   "pending": [
-    "D-07.2C candidate: isolate private coordinated search body from fixture admission; separate operation-bound independent audit implementation from frozen wrapper, retain exact checks, charge order, result shape and failure handling. No arbitrary input invocation. Fast + Scout; verify new search/audit identity test.",
-    "D-07.2D+ extract P5 search/audit and remaining boundary materializers; connect shared operation inputs and provenance-safe session ownership before worker/browser/Apply."
+    "D-07.2D1 candidate: operation-bound P5 scope preparation and independent topology audit extraction, frozen admission/observation preserved. Fast + Scout; explicit boundary disagreement test.",
+    "D-07.2D2 remaining P5 construction and coordinated search admission, then boundary dependencies and unified operation input. No arbitrary editor execution."
   ],
   "decisions": [
     "Pause D-07 until optimization closeout and owner continuation; keep 128M emergency allowance and all five existing tiers.",
@@ -309,11 +310,63 @@
         "scope": "Scout cohort only; not a 500-case rematch."
       },
       "archive": "docs/research/evidence/p7-ascension-d072b-scout-46379100967-summary.json"
+    },
+    "ascensionD072C": {
+      "version": 1,
+      "head": "6ddd6e37da489e77a9066cc037b5ee023bb9e7da",
+      "fast": {
+        "runId": 46379803280,
+        "jobs": 6,
+        "wallSeconds": 98,
+        "completenessJobId": 141716553687,
+        "tests": 158,
+        "files": 23,
+        "inputTests": 7
+      },
+      "scout": {
+        "runId": 46379803035,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 63,
+        "aggregateJobId": 141716303491,
+        "artifactId": 15358221813,
+        "digest": "sha256:a7798fc407e9ace6b5a3ad5695818e48bf975772d463b56e0d999f722dbb61fb",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "digestsVerified": true,
+        "baselineArtifactIds": [
+          15358345678,
+          15357901170,
+          15357066815,
+          15356340834
+        ],
+        "nativeRecordsMatched": 8,
+        "recordsPerInventory": 8,
+        "matchedRecordsPerBaseline": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "deterministicParity": true,
+        "scope": "Scout cohort only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072c-scout-46379803035-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify exact-head Fast Checks and Scout incl. new search/audit test; compare all eight selected cases and inventory records; continue P5 extraction if qualified."
+  "nextAction": "Verify exact-head Fast Checks incl. P5 preflight test and all eight Scout cases/32 deterministic records; continue P5 construction/search extraction if qualified."
 }
