@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-IV-campaign-d-treasury-pending",
+  "state": "active-ascension-grand-treasury-qualified-review-ready-pending",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "a30df10a6d63e12895ddbcdecbc22d6e285015b3",
+    "sha": "30ac2a3d6a0eb298f210e8ad30b3f05edb6d20fe",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -68,11 +68,12 @@
     "Campaign C strict host allocation preflight qualified at 44a26767d9882f3d20170b8b7d6e612719c1b324 Fast 46517698712 10/10, 206 tests/28 files, 102s, two allocation preflight tests and completeness passed.",
     "Royal Commitment scratch compilation and exact-source QA green: 26/26 direct tests plus offline Chromium and Firefox authorized Apply and chronological Undo/Redo.",
     "Campaign C exact Fast 46520410023 18/18, 657 tests/72 files, 122s; Campaign C qualified.",
-    "Campaign D Royal Inspection 46522660887, both browser-native structural recovery cases and subsequent nondestructive review after portable save/reopen passed. Exact product source parity verified. D-01–03 completed; D-04 measured work, elapsed, worker lifetimes and heartbeat, not isolated heap."
+    "Campaign D Royal Inspection 46522660887, both browser-native structural recovery cases and subsequent nondestructive review after portable save/reopen passed. Exact product source parity verified. D-01–03 completed; D-04 measured work, elapsed, worker lifetimes and heartbeat, not isolated heap.",
+    "Grand Treasury final 46523190917 qualified 17/17, 620s, 500 native, 255/255 locks; both ZIP digests verified; all 2000 records identical except elapsedMs, all tier work unchanged, 217 structural certificate rows and 72 unique cities. D-05–07 complete.",
+    "D-08 final experimental executable standalone/browser qualification retained on a30df10a: exact source unchanged through docs-only tournament. Full release-ready regression/browser acceptance and manual owner acceptance still pending."
   ],
   "pending": [
-    "D-05–07: one final Treasury 500 native cases, all 255 locks, independent deterministic and performance comparison against Royal Austerity 1798fb0d; inspect native records and artifact digest.",
-    "D-08–10: final experimental standalone acceptance, review-ready full regression when authorized, evidence archive and closeout; no merge or release."
+    "D-09–10: full review-ready regression and supported browser suite on final candidate after explicit owner approval, archive and close Operation Ascension. Separate release candidate/version/promotion decision and owner hands-on Firefox acceptance. No merge or release authorization."
   ],
   "decisions": [
     "Pause D-07 until optimization closeout and owner continuation; keep 128M emergency allowance and all five existing tiers.",
@@ -1197,11 +1198,21 @@
       "job": 142215298246,
       "wallSeconds": 67,
       "path": "docs/research/evidence/p7-ascension-royal-inspection-46522660887-summary.json"
+    },
+    "ascensionCampaignDGrandFinale": {
+      "head": "30ac2a3d6a0eb298f210e8ad30b3f05edb6d20fe",
+      "run": 46523190917,
+      "wallSeconds": 620,
+      "native": 500,
+      "locks": 255,
+      "recordsCompared": 2000,
+      "deterministicDifferences": 0,
+      "path": "docs/research/evidence/p7-ascension-grand-finale-46523190917-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify the explicitly marked final Treasury run on documentation-only descendant of a30df10a, source parity and all 500 native outcomes/255 locks, then compare Royal Austerity certificates and work. No further tournament unless actual behavior regression requires one."
+  "nextAction": "Present exact evidence and experimental limitations; request owner approval for final review-ready/full regression or separately defined release preparation. No repeated Treasury on documentation-only changes."
 }
