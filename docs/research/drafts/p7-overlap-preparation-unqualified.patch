@@ -1,0 +1,164 @@
+--- a/scripts/development/research/ares-p7-fresh-boundary-input.mjs
++++ b/scripts/development/research/ares-p7-fresh-boundary-input.mjs
+@@ -1,4 +1,5 @@
+ import {createP7BoundaryGeometryMemo} from './ares-p7-boundary-geometry-memo.mjs';
++import {createP7OverlapPreparation} from './ares-p7-overlap-preparation.mjs';
+ import {createP7SourceReferenceMemo} from './ares-p7-source-references.mjs';
+ import {createP7GraphMemo} from './ares-p7-graph-memo.mjs';
+ // Grand Tournament inputs only. Use the same sizes, group preferences and
+@@ -86,7 +87,8 @@
+ // One fresh execution owns its budget and in-memory upstream results. A new
+ // top-level invocation creates a new session even if it has an external parent.
+ // Stage results are never imported from disk or supplied as candidate authority.
+-const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap(),freshInputMemos=new WeakMap(),freshReferenceMemos=new WeakMap(),freshPurposes=new WeakMap(),freshBoundaryMemos=new WeakMap();
++const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap(),freshInputMemos=new WeakMap(),freshReferenceMemos=new WeakMap(),freshPurposes=new WeakMap(),freshBoundaryMemos=new WeakMap(),freshOverlapMemos=new WeakMap();
++export const freshOverlapPreparation=root=>freshOverlapMemos.get(root)??null;
+ export const freshBoundaryGeometryMemo=root=>freshBoundaryMemos.get(root)??null;
+ export const freshGraphMemo=root=>freshGraphMemos.get(root)??null;
+ export const freshExactIntentPreparation=root=>freshPurposes.get(root)?.exactIntentPreparation===true;
+@@ -101,6 +103,7 @@
+  freshPurposes.set(root,Object.freeze({exactIntentPreparation}));
+  freshGraphMemos.set(root,createP7GraphMemo({recordReuse:true}));
+  freshBoundaryMemos.set(root,createP7BoundaryGeometryMemo());
++ freshOverlapMemos.set(root,createP7OverlapPreparation());
+  freshInputMemos.set(root,{id:null,input:null,hits:0,materializations:0,elapsedMs:0,freezeWork:0,lookupWork:0});
+  freshReferenceMemos.set(root,createP7SourceReferenceMemo());
+  return root;
+--- a/scripts/development/research/ares-p7-grand-recovery.mjs
++++ b/scripts/development/research/ares-p7-grand-recovery.mjs
+@@ -1,7 +1,7 @@
+ // Grand Tournament: preserve the independently qualified P6 strict path
+ // before escalating to the detached boundary/land portfolio. No new authority.
+ import {createHash} from 'node:crypto';
+-import {materializeFreshBoundaryCase,freshStageBudget,freshGraphMemo,freshBoundaryGeometryMemo,freshInputStats,freshSourceReferenceMemo,freshExactIntentPreparation} from './ares-p7-fresh-boundary-input.mjs';
++import {materializeFreshBoundaryCase,freshStageBudget,freshGraphMemo,freshBoundaryGeometryMemo,freshInputStats,freshSourceReferenceMemo,freshExactIntentPreparation,freshOverlapPreparation} from './ares-p7-fresh-boundary-input.mjs';
+ import {measureNewLands} from './ares-p7-border-broadening-new-lands.mjs';
+ import {discoverSpatialRoadScope} from '../../../src/core/spatial-recovery-road-adapter.js';
+ import {searchSpatialUnifiedRoadGroup,verifySpatialUnifiedRoadWitness} from '../../../src/core/spatial-recovery-coordinator.js';
+@@ -32,7 +32,7 @@
+  const reserve=treasuryPhysicalReserve(structuralTrialWork,false);
+  const scheduling=physicalScheduling?{policy:'topology-adaptive-p4',reserve,sre:null,p4:null}:null;
+  let strict=null,sre=null,adaptive=null,topology=null,destructive=null,p4Destructive=null,adaptiveHints=[],boundary=null,verified=null;
+- const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,...(structuralVerification?{certificate:verified?.certificate??null}:{}),strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,boundaryMemo:freshBoundaryGeometryMemo(root).snapshot(),exactPreparation:freshExactIntentPreparation(root),sourceReuse:freshInputStats(root),sourceReferences:freshSourceReferenceMemo(root).snapshot(),graphMemo:freshGraphMemo(root).snapshot(),...(scheduling?{scheduling}:{}),stats:root.snapshot()});};
++ const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,...(structuralVerification?{certificate:verified?.certificate??null}:{}),strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,overlapPreparation:freshOverlapPreparation(root).snapshot(),boundaryMemo:freshBoundaryGeometryMemo(root).snapshot(),exactPreparation:freshExactIntentPreparation(root),sourceReuse:freshInputStats(root),sourceReferences:freshSourceReferenceMemo(root).snapshot(),graphMemo:freshGraphMemo(root).snapshot(),...(scheduling?{scheduling}:{}),stats:root.snapshot()});};
+  if(!context)return finish('refused','selection-unavailable');
+  try{
+   const op=context.operation,rem=root.snapshot();
+--- a/scripts/development/research/ares-p7-grand-schema11-register.mjs
++++ b/scripts/development/research/ares-p7-grand-schema11-register.mjs
+@@ -162,6 +162,10 @@
+    for(const [k,v] of Object.entries(q))if(k!=='phase')assert.ok(Number.isSafeInteger(v)&&v>=0);
+    assert.ok(q.buildWork+q.queryWork<=r.stats.work);
+   }
++  const overlapPreparation=r.overlapPreparation;
++  assert.ok(overlapPreparation.entries<=2048&&overlapPreparation.keyChars<=2000000&&overlapPreparation.points<=65536);
++  for(const v of Object.values(overlapPreparation))assert.ok(Number.isSafeInteger(v)&&v>=0);
++  assert.ok(overlapPreparation.lookupWork+overlapPreparation.storageWork<=r.stats.work);
+   const boundaryMemo=r.boundaryMemo;
+   assert.ok(boundaryMemo.entries<=8192&&boundaryMemo.keyChars<=2000000&&boundaryMemo.rings<=256&&boundaryMemo.functions<=16);
+   for(const v of Object.values(boundaryMemo))assert.ok(Number.isSafeInteger(v)&&v>=0);
+@@ -193,7 +197,7 @@
+   emit('P7_RL_CENSUS',{id:r.id,trialWork:structuralTrialWork,roadCensus});
+   // Compact per-case retirement evidence survives detailed log line truncation.
+   emit('P7_CD_CENSUS',{id:r.id,trialWork:structuralTrialWork,trials:trials.filter(t=>t.adaptationRetry?.rounds?.length).map(t=>({strategy:t.strategy,projection:t.projection,rounds:t.adaptationRetry.rounds.map(round=>({index:round.index,initialReason:round.initialReason,failures:round.failures.reduce((a,f)=>(a[f.reason]=(a[f.reason]??0)+1,a),{}),owners:new Set(round.failures.map(f=>f.id)).size,planStatus:round.planStatus,groups:round.groups.length,blocked:round.blocked.length,result:round.result,work:round.stats?.work??null}))}))});
+-  emit('P7_GRAND_SCORE',{boundaryMemo,exactPreparation:r.exactPreparation,routeSpatial,reconstructionFirst:experimentalTreasury,firstReconstruction:trials.filter(t=>t.firstReconstruction).map(t=>({strategy:t.strategy,...t.firstReconstruction})),sourceReuse,sourceReferences,graphMemo,boundaryTrials:trials.map(t=>({strategy:t.strategy,projection:t.projection,axis:t.axis,status:t.status,reason:t.reason,work:t.stats?.work??0,expansions:t.stats?.expansions??0,lineageComputed:t.lineageComputed,schema11Preflight:t.schema11Preflight})),...(pilot?{treasuryProfile}:{}),elapsedMs:Math.round(performance.now()-started),configVersion:GRAND_SCHEMA11_CONFIG_VERSION,earlyReconstruction:trials.filter(t=>t.earlyReconstruction).map(t=>({strategy:t.strategy,...t.earlyReconstruction})),regionalRegeneration:trials.filter(t=>t.regionalRegeneration).map(t=>({strategy:t.strategy,...t.regionalRegeneration})),regionalClearance:trials.filter(t=>t.regionalClearance).map(t=>({strategy:t.strategy,...t.regionalClearance})),id:r.id,trialWork:structuralTrialWork,source:r.source,status:r.status,reason:r.reason,landVerified:r.landVerified,recoveryArm,counts:r.counts,stats:r.stats,clearanceMemo,failedMemo,wholeMemo,landProfile,retirementCensus,scheduling:r.scheduling,verificationCosts:trials.filter(t=>t.verificationStart&&t.verificationEnd).map(t=>({strategy:t.strategy,work:t.verificationEnd.work-t.verificationStart.work,allocation:t.budgetAllocation,status:t.structuralStages?.structuralVerification?.status??null})),structuralTrials:trials.filter(t=>t.structuralStages?.structuralAssembly?.status==='structural-city-assembled').map(t=>({strategy:t.strategy,projection:t.projection,reason:t.reason,verification:t.structuralStages.structuralVerification,stats:t.stats}))});
++  emit('P7_GRAND_SCORE',{overlapPreparation,boundaryMemo,exactPreparation:r.exactPreparation,routeSpatial,reconstructionFirst:experimentalTreasury,firstReconstruction:trials.filter(t=>t.firstReconstruction).map(t=>({strategy:t.strategy,...t.firstReconstruction})),sourceReuse,sourceReferences,graphMemo,boundaryTrials:trials.map(t=>({strategy:t.strategy,projection:t.projection,axis:t.axis,status:t.status,reason:t.reason,work:t.stats?.work??0,expansions:t.stats?.expansions??0,lineageComputed:t.lineageComputed,schema11Preflight:t.schema11Preflight})),...(pilot?{treasuryProfile}:{}),elapsedMs:Math.round(performance.now()-started),configVersion:GRAND_SCHEMA11_CONFIG_VERSION,earlyReconstruction:trials.filter(t=>t.earlyReconstruction).map(t=>({strategy:t.strategy,...t.earlyReconstruction})),regionalRegeneration:trials.filter(t=>t.regionalRegeneration).map(t=>({strategy:t.strategy,...t.regionalRegeneration})),regionalClearance:trials.filter(t=>t.regionalClearance).map(t=>({strategy:t.strategy,...t.regionalClearance})),id:r.id,trialWork:structuralTrialWork,source:r.source,status:r.status,reason:r.reason,landVerified:r.landVerified,recoveryArm,counts:r.counts,stats:r.stats,clearanceMemo,failedMemo,wholeMemo,landProfile,retirementCensus,scheduling:r.scheduling,verificationCosts:trials.filter(t=>t.verificationStart&&t.verificationEnd).map(t=>({strategy:t.strategy,work:t.verificationEnd.work-t.verificationStart.work,allocation:t.budgetAllocation,status:t.structuralStages?.structuralVerification?.status??null})),structuralTrials:trials.filter(t=>t.structuralStages?.structuralAssembly?.status==='structural-city-assembled').map(t=>({strategy:t.strategy,projection:t.projection,reason:t.reason,verification:t.structuralStages.structuralVerification,stats:t.stats}))});
+   emit('P7_GRAND_SCHEMA11',{id:r.id,trialWork:structuralTrialWork,source:r.source,morphology,group:r.group??null,offset:row.offset,status:r.status,reason:r.reason,landVerified:r.landVerified,counts:r.counts,recoveryArm,byCollection,structuralCertificate:r.certificate,strict:r.strict,sre:r.sre,adaptive:r.adaptive??null,topology:r.topology??null,destructive:r.destructive??null,p4Destructive:r.p4Destructive??null,boundary:r.boundary?{status:r.boundary.status,reason:r.boundary.reason,trials:trials.length,schemaBlocked:trials.filter(t=>t.schema11Gate==='virtual-face-edges').length,otherReasons:trials.filter(t=>!t.schema11Gate).map(t=>t.reason),structuralTrials:trials.filter(t=>t.structuralStages&&Object.values(t.structuralStages).some(Boolean)).map(t=>({strategy:t.strategy,projection:t.projection,reason:t.reason,landStatus:t.landStatus,stages:t.structuralStages,stats:t.stats,budgetAllocation:t.budgetAllocation,verificationStart:t.verificationStart,verificationEnd:t.verificationEnd})),physicalDemolition:trials.filter(t=>t.roadDemolition).map(t=>({roadDemolition:t.roadDemolition,reason:t.reason,landStatus:t.landStatus,landBlockers:t.landBlockers,retirement:t.retirement,adaptationRetry:t.adaptationRetry,storageGate:t.storageGate,budgetAllocation:t.budgetAllocation,verificationStart:t.verificationStart,verificationEnd:t.verificationEnd}))}:null,stats:r.stats,deltaHash:r.delta?createHash('sha256').update(JSON.stringify(r.delta)).digest('hex'):null});
+   if(!experimentalTreasury&&(structuralTrialWork===8000000?winners8:winners16).has(row.id.replace('p7:fresh:p6-','')))assert.equal(r.landVerified,true,'Royal Reconstruction regressed a locked RR-3D winner: '+row.id);
+  });
+--- a/scripts/development/research/ares-p7-border-broadening-new-lands.mjs
++++ b/scripts/development/research/ares-p7-border-broadening-new-lands.mjs
+@@ -7,7 +7,7 @@
+ import {readFileSync} from 'node:fs';
+ import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
+ import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
+-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
++import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo,freshOverlapPreparation} from './ares-p7-fresh-boundary-input.mjs';
+ import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
+ import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
+ import {measureBoundaryAnchorRelaxation} from './ares-p7-boundary-anchor-relax.mjs';
+@@ -128,7 +128,7 @@
+  return {nodes:[...physical.nodes,...expanded],roads:[...physical.roads,...closure,...links],virtualIds:[...closure,...links].map(r=>r.id),seams:links,ring:expanded.map(({x,y})=>({x,y}))};
+ }
+ function overlapBounds(a,z){return a.minX<=z.maxX&&z.minX<=a.maxX&&a.minY<=z.maxY&&z.minY<=a.maxY;}
+-export function measureBlockAncestry(city,faces,b){
++export function measureBlockAncestry(city,faces,b,{overlapPreparation=null}={}){
+  const nodes=new Map(city.nodes.map(n=>[n.id,n]));
+  const old=city.blocks.map(r=>{b.spend(Math.max(1,r.vertices.length));const polygon=r.vertices.map(id=>nodes.get(id));return {id:r.id,polygon,area:area(polygon),bounds:boundsOf(polygon),usage:r.usage,districtId:r.districtId??null};});
+  const totals=new Map(old.map(r=>[r.id,0])),out=[];
+@@ -136,7 +136,7 @@
+   b.spend(Math.max(1,f.polygon.length));const bounds=boundsOf(f.polygon),predecessors=[];let covered=0;
+   for(const r of old){
+    b.spend();if(!overlapBounds(bounds,r.bounds))continue;
+-   const overlap=roadFaceOverlapArea(r.polygon,f.polygon,n=>b.spend(n??1));
++   const overlap=overlapPreparation?overlapPreparation.overlap(r.polygon,f.polygon,b):roadFaceOverlapArea(r.polygon,f.polygon,n=>b.spend(n??1));
+    if(overlap<=1e-6)continue;
+    covered+=overlap;totals.set(r.id,totals.get(r.id)+overlap);predecessors.push({id:r.id,overlap,usage:r.usage,districtId:r.districtId});
+   }
+@@ -352,7 +352,7 @@
+       t.status='arrangement-only';t.schema11Preflight=blocker;
+       t.schema11Gate='virtual-face-edges';t.reason='schema11-virtual-face-edges';continue;
+      }
+-     const ancestry=measureBlockAncestry(city,extraction.faces,b);
++     const ancestry=measureBlockAncestry(city,extraction.faces,b,{overlapPreparation:fresh?freshOverlapPreparation(root):null});
+      t.lineage=ancestry;
+      if(!ancestry.valid){t.reason=ancestry.reason;continue;}
+      const growth=area(archive.outline)-area(city.survey.boundary);
+--- /dev/null
++++ b/scripts/development/research/ares-p7-overlap-preparation.mjs
+@@ -0,0 +1,55 @@
++import {triangulateRoadFace} from '../../../src/core/road-face-geometry.js';
++import {boundsOf,polygonSignedArea} from '../../../src/core/geometry.js';
++import {clipToConvexPolygon} from '../../../src/core/placement.js';
++// Pure preparation only: exact triangulation, never an overlap/ownership or
++// acceptance verdict. Keep the original triangle order and arithmetic below.
++export const P7_OVERLAP_PREPARATION_LIMITS=Object.freeze({entries:2048,keyChars:2000000,points:65536,ring:1024});
++export function createP7OverlapPreparation(){
++ const cache=new Map();let keyChars=0,points=0,hits=0,misses=0,bypasses=0,lookupWork=0,storageWork=0,grossWorkAvoided=0;
++ function prepare(ring,b){
++  const start=b.snapshot().work;let key=null;
++  try{
++   b.spend();
++   // Tiny polygons are cheaper to triangulate than to audit/key/retain.
++   if(Array.isArray(ring)&&ring.length>8&&ring.length<=P7_OVERLAP_PREPARATION_LIMITS.ring){
++    const parts=[];let safe=true;
++    for(let i=0;i<ring.length;i++){
++     b.spend(3);const d=Object.getOwnPropertyDescriptor(ring,String(i));
++     if(!d||!Object.hasOwn(d,'value')||!d.value||typeof d.value!=='object'){safe=false;break;}
++     const x=Object.getOwnPropertyDescriptor(d.value,'x'),y=Object.getOwnPropertyDescriptor(d.value,'y');
++     if(!x||!y||!Object.hasOwn(x,'value')||!Object.hasOwn(y,'value')||!Number.isFinite(x.value)||!Number.isFinite(y.value)){safe=false;break;}
++     parts.push(Object.is(x.value,-0)?'-0':String(x.value),Object.is(y.value,-0)?'-0':String(y.value));
++    }
++    if(safe){key=parts.join('|');b.spend(Math.max(1,Math.ceil(key.length/64)));}
++   }
++  }finally{lookupWork+=b.snapshot().work-start;}
++  if(key!==null){const saved=cache.get(key);if(saved){hits++;grossWorkAvoided+=saved.work;return saved;}}
++  if(key===null)bypasses++;else misses++;
++  const before=b.snapshot().work,triangles=triangulateRoadFace(ring,n=>b.spend(n??1)),boxes=triangles.map(boundsOf),work=b.snapshot().work-before;
++  const result={triangles,boxes,work},count=triangles.length*3;
++  if(key!==null&&cache.size<P7_OVERLAP_PREPARATION_LIMITS.entries&&keyChars+key.length<=P7_OVERLAP_PREPARATION_LIMITS.keyChars&&points+count<=P7_OVERLAP_PREPARATION_LIMITS.points){
++   // Charge retained coordinates, boxes and key before inserting anything.
++   const cost=count*3+boxes.length*5+Math.max(1,Math.ceil(key.length/64));b.spend(cost);storageWork+=cost;
++   for(const t of triangles){for(const p of t)Object.freeze(p);Object.freeze(t);}for(const box of boxes)Object.freeze(box);
++   Object.freeze(triangles);Object.freeze(boxes);Object.freeze(result);
++   cache.set(key,result);keyChars+=key.length;points+=count;
++  }
++  return result;
++ }
++ return Object.freeze({
++  overlap(a,z,b){
++   const ta=prepare(a,b),tb=prepare(z,b);let area=0;
++   for(const triangle of ta.triangles){
++    const bounds=boundsOf(triangle);
++    for(let i=0;i<tb.triangles.length;i++){
++     b.spend();const box=tb.boxes[i];
++     if(bounds.maxX<=box.minX||bounds.minX>=box.maxX||bounds.maxY<=box.minY||bounds.minY>=box.maxY)continue;
++     const overlap=clipToConvexPolygon(triangle,tb.triangles[i]);
++     if(overlap.length>=3)area+=Math.abs(polygonSignedArea(overlap));
++    }
++   }
++   return area;
++  },
++  snapshot:()=>Object.freeze({hits,misses,bypasses,entries:cache.size,keyChars,points,lookupWork,storageWork,grossWorkAvoided})
++ });
++}

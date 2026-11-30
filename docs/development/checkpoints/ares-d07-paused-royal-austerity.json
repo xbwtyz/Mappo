@@ -35,10 +35,11 @@
     "Reconstruction-first qualified at 3bd242e13d9aee7a18eac0ebdf84b8ce1f2fd819: all 237 old outcomes unchanged, 72 cities/240 successes, 19.0402% 128M work reduction versus RA-01.",
     "Physical-route indexing qualified at 83c7c2188259115b3e1e207b870a6abcaaa7322e: 500 cases, all 240 previous certificates unchanged, 255 combinations/72 cities; 64M 38.3987% and 128M 27.8058% work reduction versus RA-01.",
     "Exact preparation qualified at d9618710c3c4b736466585f51ab893c685177b48: all 500 outcomes and 255 winning certificates unchanged; 64M 40.7773% and 128M 30.6206% work reduction versus RA-01.",
-    "Immutable-outline reuse qualified at 389d4e66dab07809973290ebb0d1d495bcc76352: all 500 outcomes and 255 certificates unchanged; 64M 44.9363% and 128M 35.5424% work reduction versus RA-01; another 7.0941% at 128M versus exact preparation."
+    "Immutable-outline reuse qualified at 389d4e66dab07809973290ebb0d1d495bcc76352: all 500 outcomes and 255 certificates unchanged; 64M 44.9363% and 128M 35.5424% work reduction versus RA-01; another 7.0941% at 128M versus exact preparation.",
+    "Graph-record copies qualified at 570a8fea837d8d91555f7a9149540ecc32e81813: 500 native cases, all 255 locks and certificates unchanged; 64M 45.5904% and 128M 36.3151% reduction from RA-01. Fast 155 tests/23 files; no median runtime improvement."
   ],
   "pending": [
-    "Qualify exact graph-record copy reuse with all 255 v6 locks and complete 500-case evidence; compare actual net work and overhead, then remaining evidence-directed optimization and RA-10.",
+    "Owner-requested handoff: review the non-executable overlap-preparation draft patch, add parity/budget/mutation/capacity tests, then qualify only if worthwhile. No overlap source is installed on the branch; current executable head is graph-record qualification.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -82,16 +83,16 @@
       }
     },
     "royalAusterity": {
-      "head": "389d4e66dab07809973290ebb0d1d495bcc76352",
-      "runId": 46356690062,
+      "head": "570a8fea837d8d91555f7a9149540ecc32e81813",
+      "runId": 46359063156,
       "attempt": 1,
-      "fastRunId": 46356690025,
-      "archive": "docs/research/evidence/p7-royal-austerity-boundary-memo-46356690062-summary.json"
+      "fastRunId": 46359063177,
+      "archive": "docs/research/evidence/p7-royal-austerity-graph-record-46359063156-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Qualify optional immutable graph-record copy reuse in detached preparation. Preserve all graph analysis, original independent graph/stored-city verification, all 255 v6 locks and existing ceilings. D-07 stays paused pending Austerity closeout and owner continuation."
+  "nextAction": "Read docs/development/handoffs/royal-austerity-graph-record-handoff.md, independently verify live head/CI and distinguish the qualified code source from its subsequent documentation-only checkpoint. Review the preserved overlap patch before applying it. D-07 remains paused."
 }
