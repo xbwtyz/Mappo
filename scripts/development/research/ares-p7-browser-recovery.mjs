@@ -1,6 +1,7 @@
 // Browser-compatible detached whole-city recovery admission. No corpus,
 // Node globals, caller-provided witness, or Apply authority. The existing
 // P6 and SRE independent gates remain the sole source of verified deltas.
+import {recoverP7StructuralWitness,bindP7ReproducedInput} from './ares-p7-structural-witness.mjs';
 import {digestAresText} from './ares-p7-operation-digest.mjs';
 import {qualifyOperationRoadLand} from './ares-p7-operation-road-land.mjs';
 import {createAresDiagnosticContext} from '../../../src/core/ares-diagnostic-contract.js';
@@ -9,14 +10,14 @@ import {freshStageBudget} from './ares-p7-operation-session-state.mjs';
 import {qualifyP6RoadMovement} from './ares-p6-road-qualification.mjs';
 import {createSpatialOperation} from '../../../src/core/spatial-recovery-contract.js';
 import {searchSpatialUnifiedRoadGroup,verifySpatialUnifiedRoadWitness} from '../../../src/core/spatial-recovery-coordinator.js';
-import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
+import {createLareBudget,LARE_PRESERVATION_LIMITS,LARE_DEMOLITION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 const cap=LARE_PRESERVATION_LIMITS;
-function child(root){
+function child(root,limits=cap){
  const r=root.snapshot();
  if(!r.remainingWork||!r.remainingExpansions)return null;
- return createLareBudget({work:Math.min(cap.work,r.remainingWork),stateExpansions:Math.min(cap.stateExpansions,r.remainingExpansions)},{parent:root,ceiling:cap});
+ return createLareBudget({work:Math.min(limits.work,r.remainingWork),stateExpansions:Math.min(limits.stateExpansions,r.remainingExpansions)},{parent:root,ceiling:limits});
 }
 export async function recoverAresDetachedCity(project,request){
  const input=prepareAresOperationInput(project,request),snapshot=input.project,requestedOperation=input.context.operation;
@@ -24,13 +25,13 @@ export async function recoverAresDetachedCity(project,request){
  // Preserve all identities for unknown provenance. A caller's destruction
  // intent does not constitute proof of generated ownership.
  const operation=createSpatialOperation({...requestedOperation,permissions:{...requestedOperation.permissions,destruction:false}});
- const attempts=[];let source=null,before=null;
+ const attempts=[];let source=null,before=null,provenance='unknown';
  const finish=(reason,verified=null)=>{
   if(before!==null&&aresReplayJson(snapshot)!==before)throw Error('Detached portfolio source mutated');
-  return riFreeze({status:verified?'verified-detached-road-movement':'refused',reason,source,
-   authority:'none',provenance:'unknown',context:input.context,operation,
-   destructionDeferred:requestedOperation.permissions.destruction,landVerified:!!verified,
-   delta:verified?.delta??null,counts:verified?.counts??null,verification:verified?.verification??null,
+  return riFreeze({status:verified?.status??(verified?'verified-detached-road-movement':'refused'),reason,source,
+   authority:'none',provenance,context:input.context,operation:verified?.operation??operation,
+   destructionDeferred:requestedOperation.permissions.destruction&&!(verified?.operation?.permissions.destruction),landVerified:!!verified,
+   delta:verified?.delta??null,sreWitness:verified?.sreWitness??null,structuralWitness:verified?.structuralWitness??null,counts:verified?.counts??null,verification:verified?.verification??null,
    attempts,stats:root.snapshot()});
  };
  const checkDelta=delta=>{
@@ -63,7 +64,7 @@ export async function recoverAresDetachedCity(project,request){
     const candidate=await verifySpatialUnifiedRoadWitness(snapshot,operation,{kind:found.kind,delta:found.delta,basisDelta:found.basisDelta},b);
     if(candidate.schemaVersion!==11)throw Error('Detached SRE schema mismatch');
     status='verified';attempts.push({arm:'sre-preservation',status,reason:null,stats:b.snapshot()});
-    return finish(null,{delta:found.delta,counts,verification:'sre-independent-stored-city'});
+    return finish(null,{delta:found.delta,counts,verification:'sre-independent-stored-city',sreWitness:{kind:found.kind,delta:found.delta,basisDelta:found.basisDelta}});
    }
    if(found.status!=='refused'||found.delta!==null)throw Error('Unverified SRE result escaped');
    reason=found.exhausted?'budget-exhausted:'+found.exhausted:'no-verified-sre-witness';
@@ -71,16 +72,52 @@ export async function recoverAresDetachedCity(project,request){
   attempts.push({arm:'sre-preservation',status,reason,stats:b.snapshot()});
   // Preserve unknown-source policy: P4 may verify exact translation only;
   // P5 supplies descriptive preflight and cannot authorize topology edits.
-  const roadInput=riFreeze({...input,source,context:createAresDiagnosticContext({...input.context,operation})});
+  const preservationInput=riFreeze({...input,source,context:createAresDiagnosticContext({...input.context,operation})});
+  const reproduced=bindP7ReproducedInput(preservationInput,root);
+  if(reproduced)provenance='reproduced-generator-source';
+  const roadInput=reproduced??preservationInput;
   for(const kind of ['p4','p5']){
    const remaining=root.snapshot();if(!remaining.remainingWork||!remaining.remainingExpansions)break;
-   const road=await qualifyOperationRoadLand(roadInput,root,false,kind);
+   const road=await qualifyOperationRoadLand(roadInput,root,!!reproduced,kind);
    attempts.push({arm:kind+'-land',status:road.status,stage:road.stage,reason:road.reason,stats:road.stats});
    if(road.status==='verified-detached-road-movement'){
     if(road.authority!=='none'||!road.landVerified||road.source!==source)throw Error('Detached road-land verification mismatch');
     return finish(null,{delta:road.delta,counts:checkDelta(road.delta),verification:kind+'-independent-stored-city'});
    }
    if(road.landVerified||road.delta!==null)throw Error('Unverified road-land result escaped');
+  }
+  if(requestedOperation.permissions.destruction){
+   // Existing SRE independently derives generated-only retirement eligibility
+   // from stored per-record provenance, including edited-city snapshots.
+   const demolition=child(root,LARE_DEMOLITION_LIMITS);
+   if(demolition){
+    let status='refused',why=null;
+    try{
+     const found=await searchSpatialUnifiedRoadGroup(snapshot,requestedOperation,demolition,{quality:'standard',schedule:'baseline'});
+     if(aresReplayJson(found.operation,demolition)!==aresReplayJson(requestedOperation,demolition))throw Error('Detached retirement operation mismatch');
+     if(found.status==='verified-witness'){
+      if(!['nondestructive','retirement'].includes(found.kind)||!found.delta||!found.basisDelta||found.provisionalAuthorization!==null||
+       found.delta.added.length||found.delta.retired.some(r=>!['properties','plots','buildings'].includes(r.collection))||
+       (found.kind==='retirement')!==Boolean(found.delta.retired.length))throw Error('Unexpected detached retirement witness');
+      const candidate=await verifySpatialUnifiedRoadWitness(snapshot,requestedOperation,{kind:found.kind,delta:found.delta,basisDelta:found.basisDelta},demolition);
+      if(candidate.schemaVersion!==11)throw Error('Detached retirement schema mismatch');
+      attempts.push({arm:'sre-retirement',status:'verified',reason:null,stats:demolition.snapshot()});
+      return finish(null,{operation:requestedOperation,delta:found.delta,counts:{modified:found.delta.modified.length,added:0,retired:found.delta.retired.length},verification:'sre-independent-retirement',sreWitness:{kind:found.kind,delta:found.delta,basisDelta:found.basisDelta}});
+     }
+     if(found.status!=='refused'||found.delta!==null)throw Error('Unverified retirement escaped');
+     why=found.exhausted?'budget-exhausted:'+found.exhausted:'no-verified-sre-retirement';
+    }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;why='budget-exhausted:'+e.resource;}
+    attempts.push({arm:'sre-retirement',status,reason:why,stats:demolition.snapshot()});
+   }
+   if(reproduced&&root.snapshot().remainingWork&&root.snapshot().remainingExpansions){
+    const structuralInput=riFreeze({...reproduced,context:input.context});
+    const structural=await recoverP7StructuralWitness(structuralInput,root);
+    attempts.push({arm:'structural',status:structural.status,reason:structural.reason,stats:structural.stats});
+    if(structural.status==='verified-detached-structural-city'){
+     return finish(null,{status:structural.status,operation:requestedOperation,structuralWitness:structural.witness,
+      counts:structural.counts,verification:'independent-structural-city'});
+    }
+   }
   }
   return finish(reason);
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-exhausted:'+e.resource);}

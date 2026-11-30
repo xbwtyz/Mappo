@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-II-structural-liberation-candidate",
+  "state": "active-ascension-batch-II-structural-witness-candidate",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "dd092afe6561fbf59e6c1d41e9f13370bdf5897a",
+    "sha": "5c5b6a8dd6e5d6d46302ea84191814d79af32510",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -54,10 +54,11 @@
     "D-07.2F1 qualified at 13f3ec73316e5adb4bb8f879e83dfe202e21e416: Fast 164 tests/23 files including all 13 input tests, Scout 8 native/4 locks/zero truncation, both actual ZIP digests and 32 deterministic inventory records matched E2. docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json",
     "Batch I qualified at 8acebabeba593cb92267ff2ba193e3a87ffac7c9: Fast 166/23 including all 15 input tests; Scout 8 native/4 locks/zero truncation, both ZIP digests verified, exact eight native/32 deterministic inventory parity. docs/research/evidence/p7-ascension-batch-i-scout-46386349596-summary.json",
     "Refusal UTF8 correction qualified at 2ae7d540ecb5b5e10da3da72c8a474b481c047dc Fast 169/23, Scout eight native/four locks and 32 inventories exact; both ZIP digests verified. docs/research/evidence/p7-ascension-batch-ii-utf8-scout-46389105724-summary.json",
-    "Road engine liberation qualified at dd092afe6561fbf59e6c1d41e9f13370bdf5897a: Fast 170/23, Vanguard all 65 native and 60 locks, both ZIP digests verified, all 260 deterministic inventories matched. docs/research/evidence/p7-ascension-batch-ii-road-vanguard-46489998005-summary.json"
+    "Road engine liberation qualified at dd092afe6561fbf59e6c1d41e9f13370bdf5897a: Fast 170/23, Vanguard all 65 native and 60 locks, both ZIP digests verified, all 260 deterministic inventories matched. docs/research/evidence/p7-ascension-batch-ii-road-vanguard-46489998005-summary.json",
+    "Structural liberation qualified at 5c5b6a8dd6e5d6d46302ea84191814d79af32510: Fast 173/23, Vanguard 65/60, verified 260 deterministic inventory records and ZIP digests. docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json"
   ],
   "pending": [
-    "Batch II candidate: corpus-free boundary and structural computation + operation-session physical structural path. Fast + Vanguard. Remaining browser Grand portfolio admission/transport and provenance safety before Batch III.",
+    "Batch II reproduced-source and structural witness candidate: full bound structural replay, generated SRE retirement and safe pristine-source admission; Fast + Scout. Remaining P4 retirement integration, portfolio scheduling and normal storage compatibility.",
     "Batch III — Interactive Integration: D-07.6–8; Fast + Vanguard and targeted browser tests.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
@@ -69,8 +70,8 @@
     "Owner approved four cohesive remaining Ascension batches rather than ten separate handoffs on 2026-11-30. Scope and final safety/review/main/production/merge/publication gates retained; no unnecessary per-subtask full tournament. This checkpoint is documentation only."
   ],
   "blockers": [
-    "External stored snapshots remain unknown provenance; fresh generation registry does not establish authorship for edited cities. Structural research evidence still has no Apply authority. Complete Grand runtime portfolio and candidate transport not yet integrated; actual browser/bundle and worker execution not yet qualified.",
-    "Owner deferred multicore recovery to Operation New World (Schema 12); no concurrency work within Ascension."
+    "Default preset exact reproduction only; non-default generator options and edited roads/blocks remain unproven. Generator admission itself is not fully LARE-metered. Normal stored-project validation may refuse retained-terminal research candidates; no Apply authority. Remaining P4 retirement/rematch liberation and complete portfolio scheduling.",
+    "Multicore recovery deferred to Operation New World."
   ],
   "evidence": {
     "qualification": "historical detached tournament plus exact closeout focused-only; not review-ready/full main",
@@ -851,11 +852,67 @@
         "scope": "Vanguard only"
       },
       "archive": "docs/research/evidence/p7-ascension-batch-ii-road-vanguard-46489998005-summary.json"
+    },
+    "ascensionBatchIIStructural": {
+      "version": 1,
+      "head": "5c5b6a8dd6e5d6d46302ea84191814d79af32510",
+      "fast": {
+        "runId": 46491934783,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 116,
+        "completenessJobId": 142107609927,
+        "tests": 173,
+        "files": 23,
+        "inputTests": 22
+      },
+      "vanguard": {
+        "runId": 46491934768,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 149,
+        "aggregateJobId": 142107964514,
+        "artifactId": 15411479281,
+        "digest": "sha256:5fbda8748159e9f2af6f1419e60bf8565e795bb38943dace19de451ea3282fdb",
+        "selected": 65,
+        "executed": 65,
+        "locks": 60,
+        "wins": 60,
+        "detail": 65,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "dd092afe6561fbf59e6c1d41e9f13370bdf5897a",
+        "baselineArtifactId": 15410234212,
+        "baselineDigest": "sha256:5be518ba13a63787c69b0d0acd295dce6f010021623016767082067716ff3d15",
+        "bothDigestsVerified": true,
+        "nativeRecordsMatched": 65,
+        "matchedInventoryRecords": 260,
+        "counts": {
+          "P7_GRAND_SCORE": 65,
+          "P7_CD_CENSUS": 65,
+          "P7_RL_CENSUS": 65,
+          "P7_GRAND_SCHEMA11": 65
+        },
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Vanguard only"
+      },
+      "timing": {
+        "sampleSize": 65,
+        "previousMedianCaseMs": 3978,
+        "currentMedianCaseMs": 5624,
+        "previousTotalCaseMs": 593176,
+        "currentTotalCaseMs": 744997,
+        "attribution": "Uncontrolled runner comparison; browser-compatible synchronous hashing may contribute, no isolated causal measurement."
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-structural-vanguard-46491934768-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify exact-head Fast (22 direct tests), Vanguard 65 native/60 locks, actual archive parity and runtime; then finish generated-safe Grand admission and structural transport before Batch III. No full tournament."
+  "nextAction": "Verify exact-head Fast (24 direct tests), Scout 8 cases/4 locks and 32 overlapping deterministic records; inspect actual structural replay storage compatibility; complete remaining Batch II P4 retirement and portfolio scheduling. No routine full tournament."
 }

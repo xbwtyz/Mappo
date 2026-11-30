@@ -179,7 +179,7 @@ export function createP7EarlyReconstructionBudget(preparation,initial,requestedW
  return limits.work>=1000000&&limits.stateExpansions>=1?createLareBudget(limits,{parent:preparation,ceiling:limits}):null;
 }
 
-export async function runOperationNewLands({id,fresh,control,input,source,root,loadPrior,loadArchivedPriors,loadEnvelope},{research,urbanRenewal,unification,frontageContinuity,terminalFrontage,terminalAdaptation,terminalBuildingAdaptation,combinedFrontage,optimizedFrontage,wholeLand,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,landAllocation,wholeLandReuse,coordinatedFailureCensus,roadLiberation,royalReconstruction,regionalLandClearance,regionalRegeneration,experimentalTreasury,profileTreasury,reconstructionFirst,structuralCandidatesOnly}){
+export async function runOperationNewLands({id,fresh,control,input,source,root,loadPrior,loadArchivedPriors,loadEnvelope,onVerifiedStructural=null},{research,urbanRenewal,unification,frontageContinuity,terminalFrontage,terminalAdaptation,terminalBuildingAdaptation,combinedFrontage,optimizedFrontage,wholeLand,dependentDemolition,adaptationDemolition,repairWholeRoutes,schema11Screen,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification,generatedRedistricting,repeatedAdaptationDemolition,structuralTrialWork,retainedTerminalFrontage,treasuryReform,treasuryEfficiency,landLiberation,landAllocation,wholeLandReuse,coordinatedFailureCensus,roadLiberation,royalReconstruction,regionalLandClearance,regionalRegeneration,experimentalTreasury,profileTreasury,reconstructionFirst,structuralCandidatesOnly}){
  const {project,context}=input,city=project.city,trials=[];let roadCensus=null,virtualPortfolio=null;
  const structuralOnly=treasuryStructuralPortfolio({requested:structuralCandidatesOnly,research,fresh,exact:freshExactIntentPreparation(root),schema11Screen,treasuryReform,physicalDemolitionBridge,structuralTransport,structuralBlocks,structuralAssembly,structuralVerification});
  const graphMemo=fresh?freshGraphMemo(root):null;
@@ -362,7 +362,7 @@ export async function runOperationNewLands({id,fresh,control,input,source,root,l
           const checked=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,rebuilt,assembled,plans,early,{retainedTerminalFrontage,regionalRegeneration:true,expandedRegionalClearance:true});
           diagnostic.status=checked.status;diagnostic.reason=checked.reason??null;diagnostic.detail=checked.detail??null;
           if(checked.status==='verified-detached-structural-city'){
-           t.structuralLand=rebuilt;t.structuralAssembly=assembled;t.structuralVerification=checked;t.reason=null;
+           t.structuralLand=rebuilt;t.structuralAssembly=assembled;t.structuralVerification=checked;t.reason=null;if(onVerifiedStructural)onVerifiedStructural({transport:t.structuralTransport,blocks:t.structuralBlocks,land:rebuilt,assembly:assembled,plans,options:{retainedTerminalFrontage,regionalRegeneration:true,expandedRegionalClearance:true},certificate:checked.certificate,counts:checked.counts});
            t.verificationStart=before;t.verificationEnd=trial.snapshot();
            t.regionalClearance={...diagnostic.clearance,result:{status:checked.status,reason:null}};
            t.regionalRegeneration={status:rebuilt.status,reason:null,added:Object.fromEntries(Object.entries(rebuilt.regeneration.added).map(([k,v])=>[k,v.length])),strandedRetired:additions.filter(p=>p.regenerationStranded===true).reduce((n,p)=>n+p.groups.length,0),accessRetired:additions.filter(p=>p.regenerationAccess===true).reduce((n,p)=>n+p.groups.length,0),repairedSurvivors:rebuilt.regeneration.repairedSurvivors,rejectedStreet:rebuilt.regeneration.rejectedStreet,rejectedAccess:rebuilt.regeneration.rejectedAccess,streetRetired:additions.flatMap(p=>p.groups).filter(g=>g.adaptationFailures?.includes('property-road-clearance')).length,verification:{status:checked.status,reason:null,detail:null}};
@@ -436,7 +436,7 @@ export async function runOperationNewLands({id,fresh,control,input,source,root,l
        if(structuralVerification===true){
         const before=trial.snapshot();
         if(structuralTrialWork!==4000000)t.verificationStart=before;
-        try{t.structuralVerification=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,t.structuralLand,t.structuralAssembly,acceptedRetirements,trial,{retainedTerminalFrontage});}
+        try{t.structuralVerification=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,t.structuralLand,t.structuralAssembly,acceptedRetirements,trial,{retainedTerminalFrontage});if(onVerifiedStructural&&t.structuralVerification.status==='verified-detached-structural-city')onVerifiedStructural({transport:t.structuralTransport,blocks:t.structuralBlocks,land:t.structuralLand,assembly:t.structuralAssembly,plans:acceptedRetirements,options:{retainedTerminalFrontage,regionalRegeneration:false,expandedRegionalClearance:false},certificate:t.structuralVerification.certificate,counts:t.structuralVerification.counts});}
         finally{if(structuralTrialWork!==4000000)t.verificationEnd=trial.snapshot();}
         if(regionalFallback&&t.structuralAssembly?.status!=='structural-city-assembled'&&t.structuralVerification?.status!=='verified-detached-structural-city'&&b.snapshot().remainingWork&&b.snapshot().remainingExpansions){
          try{
@@ -455,7 +455,7 @@ export async function runOperationNewLands({id,fresh,control,input,source,root,l
           const checked=verifyP7StructuralCity(project,context.operation,t.structuralTransport,t.structuralBlocks,rebuilt,assembled,reconstructionPlans,trial,{retainedTerminalFrontage,regionalRegeneration:true});
           t.regionalRegeneration.verification={status:checked.status,reason:checked.reason??null,detail:checked.detail??null};
           t.verificationEnd=trial.snapshot();
-          if(checked.status==='verified-detached-structural-city'){t.structuralLand=rebuilt;t.structuralAssembly=assembled;t.structuralVerification=checked;t.reason=null;}
+          if(checked.status==='verified-detached-structural-city'){t.structuralLand=rebuilt;t.structuralAssembly=assembled;t.structuralVerification=checked;t.reason=null;if(onVerifiedStructural)onVerifiedStructural({transport:t.structuralTransport,blocks:t.structuralBlocks,land:rebuilt,assembly:assembled,plans:reconstructionPlans,options:{retainedTerminalFrontage,regionalRegeneration:true,expandedRegionalClearance:false},certificate:checked.certificate,counts:checked.counts});}
          }
          }finally{t.verificationEnd=trial.snapshot();}
         }

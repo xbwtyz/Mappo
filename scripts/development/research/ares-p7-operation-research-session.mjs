@@ -40,7 +40,7 @@ export async function runAresOperationResearch(project,request,names){
   return await executeOperationResearch(riFreeze({...prepared,source}),selected,root,false,prepared.budgetProfile);
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return riFreeze({status:'budget-refused',reason:e.resource,authority:'none',delta:null,results:[],execution:[],stats:root.snapshot()});}
 }
-export async function executeOperationResearch(input,selected,root,generated,profile){
+export async function executeOperationResearch(input,selected,root,generated,profile,onVerifiedStructural=null){
  const {project,context,source}=input,city=project.city,id=context.sessionId,execution=[];
  const graphMemo=freshGraphMemo(root),outlineMemo=freshBoundaryGeometryMemo(root),sourceReferenceMemo=freshSourceReferenceMemo(root);
  const buildGraph=(value,b)=>buildP7MemoGraph(value,b,graphMemo);
@@ -115,7 +115,7 @@ export async function executeOperationResearch(input,selected,root,generated,pro
      // Physical-only path: no historical projections or archived priors.
      const archived=()=>{throw Error('Operation structural path cannot read archived projections');};
      const measured=await runOperationNewLands({id,fresh:true,control:false,input,source,root,
-      loadPrior:prior,loadArchivedPriors:archived,loadEnvelope:archived},{
+      loadPrior:prior,loadArchivedPriors:archived,loadEnvelope:archived,onVerifiedStructural},{
       research:true,unification:true,terminalFrontage:true,terminalAdaptation:true,combinedFrontage:true,
       optimizedFrontage:true,wholeLand:true,dependentDemolition:true,adaptationDemolition:true,repairWholeRoutes:true,
       schema11Screen:true,physicalDemolitionBridge:true,structuralTransport:true,structuralBlocks:true,

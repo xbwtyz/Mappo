@@ -406,3 +406,42 @@ test('Liberated structural-only operation runs the complete physical road-land p
  assert.equal(result.stats.work+result.stats.remainingWork,64000000);
  assert.equal(result.stats.expansions+result.stats.remainingExpansions,262144);
 });
+
+import {reproduceP7GeneratedSource} from '../scripts/development/research/ares-p7-generated-source.mjs';
+import {recoverP7StructuralWitness,verifyP7StructuralWitness} from '../scripts/development/research/ares-p7-structural-witness.mjs';
+import {newRoot as newOperationRoot} from '../scripts/development/research/ares-p7-operation-research-session.mjs';
+test('Stored snapshot provenance is independently reproduced and refuses authored edits',()=>{
+ const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'}),before=aresReplayJson(p);
+ const b=newOperationRoot(bindAresBudgetProfile(profile)),f=reproduceP7GeneratedSource(p,b);
+ assert.ok(f);assert.notEqual(f.project,p);assert.equal(aresReplayJson(f.project),before);
+ assert.equal(generatedSourceClassification(f.project,b),true);
+ const edited=structuredClone(p);edited.city.name+=' custom';
+ assert.equal(reproduceP7GeneratedSource(edited,b),null);
+ assert.equal(aresReplayJson(p),before);
+});
+test('Detached structural witness transport replays the complete certificate on a stored snapshot', {timeout:240000},async()=>{
+ const f=materializeFreshBoundaryCase('p7:fresh:p6-linear-01'),p=f.project,op=f.context.operation,before=aresReplayJson(p);
+ const req={version:1,research:true,operation:{sessionId:'stored-editor-structural',revision:17,
+  selectedRoadIds:op.editedRefs.map(r=>r.id),offset:op.geometry.offset,permissions:{destruction:true}},budgetProfile:profile};
+ const input=prepareAresOperationInput(p,req),root=newOperationRoot(input.budgetProfile);
+ const result=await recoverP7StructuralWitness(input,root);
+ assert.equal(result.status,'verified-detached-structural-city',result.reason);
+ assert.equal(result.authority,'none');assert.equal(result.landVerified,true);assert.ok(result.counts.retired>0);
+ const w=JSON.parse(aresReplayJson(result.witness)),checked=verifyP7StructuralWitness(p,req,w);
+ assert.equal(checked.status,'verified-detached-structural-city',checked.reason);assert.equal(checked.authority,'none');
+ assert.equal(typeof checked.storageCompatible,'boolean');assert.deepEqual(checked.certificate,w.proof.certificate);
+ assert.deepEqual(checked.counts,result.counts);
+ if(checked.storageCompatible){assert.equal(checked.candidate.schemaVersion,11);assert.equal(digestAresValueSync(checked.candidate),w.proof.certificate.candidateFingerprint);}
+ else{assert.equal(checked.candidate,null);assert.ok(checked.reason);}
+ const stale={...req,operation:{...req.operation,revision:18}};
+ assert.equal(verifyP7StructuralWitness(p,stale,w).status,'refused');
+ const denied={...req,operation:{...req.operation,permissions:{destruction:false}}};
+ assert.equal(verifyP7StructuralWitness(p,denied,w).status,'refused');
+ assert.equal((await recoverP7StructuralWitness(prepareAresOperationInput(p,denied),newOperationRoot(input.budgetProfile))).reason,'explicit-destruction-permission-required');
+ const changed=structuredClone(w);changed.proof.certificate.candidateFingerprint='0'.repeat(64);
+ assert.equal(verifyP7StructuralWitness(p,req,changed).status,'refused');
+ const edited=structuredClone(p);edited.city.name+=' authored';
+ assert.equal(verifyP7StructuralWitness(edited,req,w).reason,'generated-structural-proof-required');
+ assert.equal(aresReplayJson(p),before);
+ assert.equal(root.snapshot().work+root.snapshot().remainingWork,64000000);
+});
