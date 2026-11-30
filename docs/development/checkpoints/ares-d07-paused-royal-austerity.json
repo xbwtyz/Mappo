@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-II-import-guard-correction",
+  "state": "active-ascension-batch-II-refusal-utf8-correction",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "4f6347224ce7cc41fd4c34b887697466abd2a347",
+    "sha": "b9ce0902e47fdfeb8ee80ce700b029e5abe54571",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -55,7 +55,7 @@
     "Batch I qualified at 8acebabeba593cb92267ff2ba193e3a87ffac7c9: Fast 166/23 including all 15 input tests; Scout 8 native/4 locks/zero truncation, both ZIP digests verified, exact eight native/32 deterministic inventory parity. docs/research/evidence/p7-ascension-batch-i-scout-46386349596-summary.json"
   ],
   "pending": [
-    "Batch II test-only corrective candidate: actual JavaScript module parser for import closure. Prior Vanguard 65/65 and 60 locks, 32 shared inventory matches; Fast failed only import guard. Exact corrected Fast and Scout required, then continue remaining liberation.",
+    "Batch II actual refusal-path UTF8 correction. Fast + Scout; new exact-byte regression and complete module import guard. Prior Vanguard evidence on unchanged preceding executable only, not new head.",
     "Batch III — Interactive Integration: D-07.6–8; Fast + Vanguard and targeted browser tests.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
@@ -731,11 +731,40 @@
         "scope": "Scout subset only; no full-population parity claim"
       },
       "archive": "docs/research/evidence/p7-ascension-batch-ii-vanguard-46387506884-summary.json"
+    },
+    "ascensionBatchIIGuardCorrection": {
+      "head": "b9ce0902e47fdfeb8ee80ce700b029e5abe54571",
+      "fast": {
+        "runId": 46388161120,
+        "status": "failed",
+        "failedJob": 141743839145,
+        "reason": "Actual Buffer.byteLength in P6 refusal evidence"
+      },
+      "scout": {
+        "runId": 46388161029,
+        "aggregateJobId": 141744024324,
+        "artifactId": 15360594736,
+        "digest": "sha256:3c8e6c5cd354781afacd774a853c69c80e459f47978f64d1ed77e895589b14ef",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15361587223,
+        "bothDigestsVerified": true,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ]
+      }
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify corrected exact-head Fast (actual 17 operation-input tests), Scout native and deterministic parity, unchanged executable blobs versus 4f63472 and prior Vanguard evidence. Continue Batch II only after correction qualifies."
+  "nextAction": "Verify exact-head Fast and Scout, 18 direct input tests including invalid-road refusal evidence and full import-closure guard; compare actual Scout artifact to prior matched records. Then finish remaining Batch II liberation. Vanguard at completed Batch II; no full tournament."
 }

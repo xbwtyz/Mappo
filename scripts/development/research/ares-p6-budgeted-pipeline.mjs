@@ -25,6 +25,7 @@ import {observeP6AffectedProperties} from './ares-p6-affected-properties.mjs';
 import {previewP6BlockLabels} from './ares-p6-block-label-preview.mjs';
 import {observeP6BlockOwnership} from './ares-p6-block-ownership.mjs';
 import {planP6BlockRecords} from './ares-p6-block-record-plan.mjs';
+import {utf8Size} from '../../../src/data/project-format.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 
@@ -44,7 +45,7 @@ export function observeP6DryPipeline(source,candidateRoads,budget,{collective=fa
  const refuse=(reason,evidence=null)=>{
   if(evidence)stage('refusal-evidence',()=>{
    const serialized=aresReplayJson(evidence,budget);
-   budget.spend(Math.max(1,Math.ceil(Buffer.byteLength(serialized)/64)));
+   budget.spend(Math.max(1,Math.ceil(utf8Size(serialized)/64)));
   });
   return {valid:false,authority:'none',diagnosticsComplete:false,reason,ledger,...(evidence?{evidence}: {})};
  };

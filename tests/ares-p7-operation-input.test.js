@@ -309,3 +309,20 @@ test('Browser recovery import closure excludes Node and fixtures and preserves e
   new URL('../scripts/development/research/ares-p7-browser-recovery.mjs',import.meta.url).href],{stdio:'pipe'});
  for(const s of ['ascii','雪と街','😃','\ud800','x\u0000y'])assert.equal(utf8Size(s),Buffer.byteLength(s,'utf8'));
 });
+
+import {observeP6DryPipeline} from '../scripts/development/research/ares-p6-budgeted-pipeline.mjs';
+test('P6 browser refusal serializes and charges actual invalid road evidence without Node Buffer',()=>{
+ const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'}),before=aresReplayJson(p);
+ const candidate={nodes:p.city.nodes,roads:p.city.roads.map((r,i)=>i===0?{...r,b:'missing-endpoint'}:r)};
+ const limits={work:8000000,stateExpansions:32768},b=createLareBudget(limits,{ceiling:limits});
+ const result=observeP6DryPipeline(p.city,candidate,b,{landscape:true});
+ assert.equal(result.reason,'invalid-candidate-graph');
+ assert.equal(result.authority,'none');assert.equal(result.diagnosticsComplete,false);
+ assert.ok(result.evidence.issues.length);
+ const charge=createLareBudget(limits,{ceiling:limits});
+ charge.spend();
+ const serialized=aresReplayJson(result.evidence,charge);
+ charge.spend(Math.max(1,Math.ceil(Buffer.byteLength(serialized,'utf8')/64)));
+ assert.equal(result.ledger.find(row=>row.name==='refusal-evidence').work,charge.snapshot().work);
+ assert.equal(aresReplayJson(p),before);
+});
