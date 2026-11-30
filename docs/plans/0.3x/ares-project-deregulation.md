@@ -320,3 +320,8 @@ Campaign B corrected exact head 39c336412f92859778503e65398c9d4ff65bd2b8 Fast 46
 
 
 Campaign C preflight correction: exact Fast 46517045372 failed one test on shard 4 (12/13 passed); preserving case passed, real structural candidate correctly refused at `city.properties.161.frame.origin.id`. Generator buildings.js explicitly constructs frontage frame origin from the full graph node (edge.a), not a coordinate-only point. Rekey only this typed node reference before provenance restamping; preserve its coordinates and fields. Regression checks actual mapped frame origins and fail-closed behavior for opaque metadata. No application, engine, HTML, or CI policy changes. Ordinary isolated ARES profile is sufficient for this preflight-only correction; do not repeat interactive Roads profile or tournament.
+
+
+### Campaign C — atomic commitment candidate (qualification pending)
+
+Preflight correction exact head 44a26767d9882f3d20170b8b7d6e612719c1b324 qualified in Fast 46517698712: 10/10 jobs, 206 tests/28 files, 102s, both allocation preflight tests and completeness passed. Owner green-lighted bounded Royal Commitment CI scope. Candidate connects host-allocated review, one-use consent, fresh independent replay, strict two-stage host allocation, paired physical boundary update, portable workspace and single reversible D01 publication. Clean outline follows accepted boundary; dirty outline remains independent. Explicit ARES mode refuses stale or absent review without falling back. Hosted standalone and dual-browser scratch QA, exact-head focused identity/Roads/persistence qualification pending. No solver changes, Schema 12, tournament, merge or release. Grand Ascension follows only after this candidate qualifies.

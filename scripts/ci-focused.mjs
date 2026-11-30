@@ -38,6 +38,7 @@ const profiles = {
   infrastructure:/^(ci-|dev-opt-|h1-release-policy)/,
   'ares-isolated-worker':/^(?:build|ares-road-commit-plan|ares-road-recovery-mounted|ares-p7-operation-input|ares-diagnostic-replay|ares-p7-retained-replay|ares-standard-refusal-replay)\.test\.js$/,
   'ares-interactive-roads':/^(?:draft-engine|input-controller-a2|pending-changes|road-application|road-editor-acceptance|road-group-b1|road-group-intent-b1|road-preview|road-reconciliation-preview|selection-a1|selection-information|spatial-recovery-mounted|spatial-recovery-review-gate|spatial-recovery-worker|undo-context|workspace-menus|workspace-presentation|workspace)\.test\.js$/,
+  'ares-atomic-commit':/^(?:accepted-edit-history-d01|accepted-identity-session|secure-identity-host|identity-allocation|identity-reservations|identity-structural-reservations|identity-verification|identity-transaction|identity-road-bridge|identity-road-delta|identity-central-publication|identity-history-replay|identity-live-adoption|identity-local-editor-record|identity-mounted-activation|identity-mounted-transaction|identity-publication-view|identity-staged-adoption|identity-editor-batch1|allocated-land-edit|allocated-land-subdivision|allocated-property-creation|district-workspace|schema11-runtime-adoption|schema11-runtime-audit|schema11-bundle-preflight|persistence|transaction-profile)\.test\.js$/,
   'ares-bb02-topology':/^ares-p7-border-broadening-topology-(?:linear|organic|planned|radial)\.test\.js$/,
   'research-visualization':/^research-(?:atlas-|city-|roadkill-replay\.|visuals-export\.)/,
   'compression-partition':/^spatial-recovery-compression(?:\.test|-single-pass-history|-fixed-reuse|-unified-progressive|-unified-history|-inventory-reuse)/,
@@ -53,7 +54,14 @@ const profiles = {
 // Explicitly approved draft integration route, never a full-CI exemption.
 // The shared Roads inspector is narrowed only for an opted-in, bounded ARES
 // push; any other production source retains the established broad profiles.
+// Royal Commitment's exact shared-path exceptions. Ordinary broad
+// classification is retained without the bounded current-head marker.
+const aresCommitSharedPaths=new Set([
+  'src/app.js','src/core/identity-transaction.js','src/core/accepted-identity-session.js',
+  'src/core/accepted-edit-history-d01.js','src/editor/road-workspace.js'
+]);
 const aresInteractivePaths=new Set([
+  ...aresCommitSharedPaths,
   'scripts/ci-focused.mjs','scripts/ares-road-preview-browser-qa.mjs',
   'src/editor/ares-road-recovery-mounted.js','src/editor/ares-recovery-worker-client.js','src/editor/ares-road-commit-plan.js',
   'src/ui/road-inspection.js'
@@ -68,7 +76,7 @@ function classify(path) {
   // Explicitly scoped detached atlas infrastructure. Unknown workflows and
   // unclassified shared production files retain the conservative fallback.
   if (path==='.github/workflows/ares-qualification-pilot.yml') return ['infrastructure'];
-  if (path==='scripts/ares-road-preview-browser-qa.mjs') return ['infrastructure','ares-isolated-worker','ares-interactive-roads'];
+  if (path==='scripts/ares-road-preview-browser-qa.mjs') return ['infrastructure','ares-isolated-worker','ares-interactive-roads','ares-atomic-commit'];
   // Only the isolated ARES worker boundary has scoped draft checks. Shared
   // build.mjs, unknown source, missing ranges and review/main gates stay broad.
   if (['scripts/bundle-isolated-worker.mjs','src/worker/ares-recovery-worker.js',
@@ -108,8 +116,9 @@ export function selectTests(paths, inventory, broad=false, aresInteractive=false
   const deletedTest=paths.some(p=>/^tests\/[^/]+\.test\.js$/.test(p)&&!names.has(p));
   const scoped=!broad&&!deletedTest&&aresInteractiveScope(paths,aresInteractive);
   const tags = new Set(broad||deletedTest?['all']:paths.flatMap(path=>
+    scoped&&aresCommitSharedPaths.has(path)?['ares-atomic-commit']:
     scoped&&path==='src/ui/road-inspection.js'?['ares-interactive-roads']:classify(path)));
-  if(scoped)for(const profile of ['infrastructure','ares-isolated-worker','ares-interactive-roads'])tags.add(profile);
+  if(scoped)for(const profile of ['infrastructure','ares-isolated-worker','ares-interactive-roads','ares-atomic-commit'])tags.add(profile);
   const selected = new Set(smoke.map(n=>'tests/'+n+'.test.js').filter(p=>names.has(p)));
   // Required base smoke tests cannot disappear silently.
   for(const n of smoke.slice(0,4)) if(!selected.has('tests/'+n+'.test.js')) throw Error('Missing required smoke: '+n);

@@ -13,7 +13,11 @@ globalThis.aresRoadQA={
   if(!s.requestSelectionA1({kind:'road',id:'RD-0114'},{toggle:true}))throw Error('Second ARES road unavailable');
  },
  snapshot:()=>JSON.stringify(project),phase:()=>roadWorkspace.sre.state?.phase,
- eligible:()=>roadWorkspace.sreEligible()
+ eligible:()=>roadWorkspace.sreEligible(),
+ candidate:()=>JSON.stringify(roadWorkspace.sre.state.preview.candidate),
+ revision:()=>secureIdentityHost.view().context.revision,
+ history:()=>secureIdentityHost.view().history.length,
+ undo:()=>d01MoveHistory('undo'),redo:()=>d01MoveHistory('redo')
 };`,{legacy:false}));
 const engines={chromium,firefox};
 for(const name of process.env.MAPPO_QA_ENGINE?[process.env.MAPPO_QA_ENGINE]:Object.keys(engines)){
@@ -50,18 +54,26 @@ for(const name of process.env.MAPPO_QA_ENGINE?[process.env.MAPPO_QA_ENGINE]:Obje
   assert.equal(await snapshot(),before);
   await el('roadComparisonToggle').click();
   assert.equal(await page.evaluate(()=>!!__buildingQA.state().roadWorkspace.comparisonCandidate()),true);
+  const reviewed=await page.evaluate(()=>aresRoadQA.candidate());
+  const revision=await page.evaluate(()=>aresRoadQA.revision());
   await el('roadAresAuthorize').click();
   assert.equal(await page.evaluate(()=>__buildingQA.state().roadWorkspace.sre.state.authorized),true);
-  assert.equal(await el('roadApplyB4').isDisabled(),true);
+  assert.equal(await el('roadApplyB4').isDisabled(),false);
   assert.equal(await snapshot(),before);
   await el('roadAresAuthorize').click();
   assert.equal(await page.evaluate(()=>__buildingQA.state().roadWorkspace.sre.state.authorized),false);
+  assert.equal(await el('roadApplyB4').isDisabled(),true);
   await el('roadAresAuthorize').click();
-  await el('roadSreCancel').click();
-  assert.equal(await page.evaluate(()=>aresRoadQA.phase()),undefined);
-  assert.equal(await el('roadAresAuthorize').isVisible(),false);
-  assert.equal(await snapshot(),before);
+  await el('roadApplyB4').click();
+  await page.waitForFunction(r=>aresRoadQA.revision()===r+1,revision,{timeout:240000});
+  assert.equal(await snapshot(),reviewed);
+  assert.equal(await page.evaluate(()=>aresRoadQA.history()),1);
+  assert.equal(await page.evaluate(()=>aresRoadQA.undo()),true);
+  const undone=JSON.parse(await snapshot()),original=JSON.parse(before);
+  assert.deepEqual(undone.city,original.city);assert.deepEqual(undone.options,original.options);
+  assert.equal(await page.evaluate(()=>aresRoadQA.redo()),true);
+  assert.equal(await snapshot(),reviewed);
   assert.deepEqual(errors,[]);
-  console.log('PASS '+name+' ARES offline connected Roads preview, policy guard, cancellation, independent review, comparison, exact review authorization/revocation and disabled Apply');
+  console.log('PASS '+name+' ARES offline preview, cancellation, exact authorization/revocation, independently verified Apply, Undo and Redo');
  }finally{await browser.close();}
 }

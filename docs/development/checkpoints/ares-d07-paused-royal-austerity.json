@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-III-campaign-c-host-allocation-preflight-pending",
+  "state": "active-ascension-batch-III-campaign-c-atomic-commitment-pending",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "05a7285d5fd10d9cafabdcd6cd08572a26a05f97",
+    "sha": "44a26767d9882f3d20170b8b7d6e612719c1b324",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -64,7 +64,8 @@
     "Campaign A hosted source 0887cce0 build 46507374306 green; Chromium preview passed in 46507376349, Firefox-only infrastructure retry 46507983084 green on identical application and generated source. Four mounted tests passed; no Apply authority.",
     "Campaign A exact correction 64756be1 Fast 46510558845 75/8, corrected browser inventory passed; broad prior application checks and dual-browser evidence retained. Campaign A qualified.",
     "Campaign B source 86a31383 hosted build 46513218572 green; 46513218724 green with 8 tests including real structural recovery consent and both offline browser authorization scenarios. No Apply authority.",
-    "Campaign B exact corrected Fast 46515952265 10/10, 301 tests/44 files, 100s; qualified."
+    "Campaign B exact corrected Fast 46515952265 10/10, 301 tests/44 files, 100s; qualified.",
+    "Campaign C strict host allocation preflight qualified at 44a26767d9882f3d20170b8b7d6e612719c1b324 Fast 46517698712 10/10, 206 tests/28 files, 102s, two allocation preflight tests and completeness passed."
   ],
   "pending": [
     "Campaign C host allocation preflight: Fast 46517045372 failed solely on provisional property frame.origin.id. Map known typed generator node reference and test real origin mapping and opaque metadata refusal. Ordinary isolated ARES Fast correction pending; no accepted-state changes.",
@@ -1146,11 +1147,22 @@
       "deterministicRebuild": true,
       "downloadedArchiveVerified": true,
       "generatedParentVerified": true
+    },
+    "ascensionCampaignCAllocationPreflight": {
+      "head": "44a26767d9882f3d20170b8b7d6e612719c1b324",
+      "fast": {
+        "runId": 46517698712,
+        "jobs": 10,
+        "tests": 206,
+        "files": 28,
+        "wallSeconds": 102,
+        "conclusion": "success"
+      }
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify exact-head Fast Checks including compiled worker execution and cancellation regressions, Scout actual case/evidence parity. Then continue Batch III editor wiring; actual browser acceptance still pending."
+  "nextAction": "Qualify Campaign C atomic commitment candidate on exact hosted standalone source and dual-browser QA, transfer only verified source/generated blobs and run exact-head scoped Fast Checks. No tournament until Campaign D."
 }
