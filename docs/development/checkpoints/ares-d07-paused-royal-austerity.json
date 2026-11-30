@@ -1,0 +1,82 @@
+{
+  "version": 2,
+  "repository": "xbwtyz/Mappo",
+  "milestone": "Project Deregulation D-07 / Operation Ascension — paused for Royal Austerity",
+  "appVersion": "0.2.25-dev",
+  "targetVersion": "0.3.0",
+  "schema": 11,
+  "portableFormat": 1,
+  "workspaceFormat": 1,
+  "state": "paused",
+  "source": {
+    "branch": "feature/ares-p1-diagnostics",
+    "sha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
+    "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
+    "pr": 164
+  },
+  "scope": {
+    "approved": [
+      "Owner approved RA-01 through RA-10 optimization campaign and explicitly requested a documented return point; D-07 R09 staged isolated integration remains previously approved."
+    ],
+    "prohibited": [
+      "No production activation, schema 12, merge, publication, weaker accounting, weaker verification or new destructive permission."
+    ],
+    "stopConditions": [
+      "Any lost prior victory, weakened protection, or policy/schema conflict; stop before scope changes."
+    ]
+  },
+  "completed": [
+    "D-06 qualified 500 native cases, 236 successful combinations, 70 unique cities; lock closeout exact head Fast Checks green 6/6, 150 tests/22 files.",
+    "D-07 design checkpoint only; no implementation."
+  ],
+  "pending": [
+    "Royal Austerity RA-01 profiling through RA-10 full 500-case qualification.",
+    "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
+  ],
+  "decisions": [
+    "Pause D-07 until optimization closeout and owner continuation; keep 128M emergency allowance and all five existing tiers.",
+    "Resume from current qualified optimization descendant, not by resetting branch to this historical SHA."
+  ],
+  "blockers": [
+    "128M baseline average 39.1858M work/city, median 11.16 seconds in CI; detached harness not interactive.",
+    "Boundary/reconstruction residual accounts for 77.25% of work; existing land profile covers only part."
+  ],
+  "evidence": {
+    "qualification": "historical detached tournament plus exact closeout focused-only; not review-ready/full main",
+    "fast": {
+      "runId": 46340235190,
+      "attempt": 1,
+      "head": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
+      "jobId": 141589909196,
+      "completionJobId": 141590398302,
+      "shards": 4,
+      "tests": 150,
+      "passed": 150,
+      "failed": 0,
+      "files": 22
+    },
+    "tournament": {
+      "head": "b6c2505d3207fadf3a17e4a100672981a56d23bc",
+      "runId": 46338580342,
+      "attempt": 1,
+      "jobCount": 17,
+      "executed": 500,
+      "locks": 236,
+      "artifactId": 15341970780,
+      "artifactDigest": "sha256:66fd6b932c4fc7a76452544009b47a46dbb9257394bd14e40b3287d73c650b4a",
+      "archive": "docs/research/evidence/p7-deregulation-d06-46338580342-summary.json",
+      "wins": {
+        "8000000": 25,
+        "16000000": 34,
+        "32000000": 52,
+        "64000000": 55,
+        "128000000": 70
+      }
+    }
+  },
+  "rollback": {
+    "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
+    "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
+  },
+  "nextAction": "Run RA-01 exact-head profiling; after RA-10 and owner continuation, resume D-07 input-contract extraction in the qualified descendant. Current generic checkpoint verifier does not cover this custom staged tournament shape; independently reconstruct live evidence instead."
+}
