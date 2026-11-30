@@ -99,7 +99,7 @@ export function freshStageBudget(limits,parent,{exactIntentPreparation=false}={}
  const root=createLareBudget(limits,{ceiling:limits,parent});
  freshSessions.set(root,new Map());
  freshPurposes.set(root,Object.freeze({exactIntentPreparation}));
- freshGraphMemos.set(root,createP7GraphMemo());
+ freshGraphMemos.set(root,createP7GraphMemo({recordReuse:true}));
  freshBoundaryMemos.set(root,createP7BoundaryGeometryMemo());
  freshInputMemos.set(root,{id:null,input:null,hits:0,materializations:0,elapsedMs:0,freezeWork:0,lookupWork:0});
  freshReferenceMemos.set(root,createP7SourceReferenceMemo());

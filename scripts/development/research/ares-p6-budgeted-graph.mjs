@@ -105,7 +105,7 @@ function roadGraphSortIssues(issues) {
   return issues.sort((a, b) => roadGraphCompare(a.code, b.code) || roadGraphCompare(JSON.stringify(a.nodeIds), JSON.stringify(b.nodeIds)) || roadGraphCompare(JSON.stringify(a.roadIds), JSON.stringify(b.roadIds)));
 }
 
-export function* iterateP6BudgetedRoadGraph(city,budget) {
+export function* iterateP6BudgetedRoadGraph(city,budget,{recordMemo=null}={}) {
   if(!budget?.spend||!budget?.snapshot)throw Error('Shared P6 budget required.');
   const spend=(n=1)=>budget.spend(n);
   spend();
@@ -137,7 +137,10 @@ export function* iterateP6BudgetedRoadGraph(city,budget) {
       const group = grouped.get(id);
       if (group.length !== 1) {
         add(`duplicate-${kind}-id`, `ID ${id} is used by multiple ${kind} records.`, kind === 'node' ? [id] : [], kind === 'road' ? [id] : []);
-      } else {recordCharge(group[0],spend);index.set(id, roadGraphFreeze(roadGraphCopy(group[0])));}
+      } else {
+        const copy=()=>{recordCharge(group[0],spend);return roadGraphFreeze(roadGraphCopy(group[0]));};
+        index.set(id,recordMemo?recordMemo.copy(group[0],budget,copy):copy());
+      }
     }
   }
   if (withinLimits) {
@@ -251,10 +254,11 @@ export function* iterateP6BudgetedRoadGraph(city,budget) {
   });
 }
 
-export function buildP6BudgetedRoadGraph(city,budget) {
-  const iterator = iterateP6BudgetedRoadGraph(city,budget);
+export function buildP6BudgetedRoadGraph(city,budget,options={}) {
+  const iterator = iterateP6BudgetedRoadGraph(city,budget,options);
   for (let step = iterator.next(); ; step = iterator.next()) {
     if (step.done) return step.value;
   }
 }
+
 

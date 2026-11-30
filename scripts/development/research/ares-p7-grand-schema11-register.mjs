@@ -178,6 +178,8 @@ export function registerGrandSchema11(morphology,part,{adaptiveFixed,coordinated
   assert.ok(graphMemo&&graphMemo.entries<=64&&graphMemo.keyChars<=4000000);
   for(const v of Object.values(graphMemo))assert.ok(Number.isSafeInteger(v)&&v>=0);
   assert.ok(graphMemo.lookupWork<=r.stats.work);
+  assert.ok(graphMemo.recordEntries<=8192&&graphMemo.recordKeyChars<=4000000);
+  assert.ok(graphMemo.recordLookupWork+graphMemo.recordStorageWork<=r.stats.work);
   for(const t of trials)if(t.schema11Preflight){
    assert.equal(t.schema11Gate,'virtual-face-edges');assert.equal(t.status,'arrangement-only');
    assert.equal(t.lineageComputed,false);assert.ok(t.schema11Preflight.roadId&&t.schema11Preflight.faceKey);
