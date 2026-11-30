@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createProject} from '../src/core/city-model.js';
+import {createAresDiagnosticContext} from '../src/core/ares-diagnostic-contract.js';
+import {normalizeSpatialRoadGroup} from '../src/core/spatial-recovery-road-adapter.js';
+import {APP_VERSION} from '../src/core/version.js';
+import {aresReplayJson} from '../src/core/ares-diagnostic-replay.js';
+import {createLareBudget} from '../src/core/reconciliation-budget.js';
+import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
+import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
+import {treasuryRootLimits} from '../scripts/development/research/ares-p7-treasury-tiers.mjs';
+const profile={trialWork:16000000,experimental:false};
+const make=()=>createProject({seed:'ascension-input-contract',size:'small',morphology:'planned'});
+const operation=p=>({sessionId:'editor-operation-1',revision:17,selectedRoadIds:[p.city.roads[0].id],offset:{x:.05,y:-0},permissions:{destruction:false}});
+const request=p=>({version:1,research:true,operation:operation(p),budgetProfile:profile});
+test('Explicit input owns a separate immutable stored snapshot and exact signed-zero operation',()=>{
+ const p=make(),before=aresReplayJson(p),req=request(p),input=prepareAresOperationInput(p,req);
+ assert.equal(input.authority,'none');assert.notEqual(input.project,p);
+ assert.equal(aresReplayJson(input.project),before);
+ assert.equal(aresReplayJson(p),before);assert.equal(Object.isFrozen(p),false);
+ assert.equal(input.context.operation.revision,17);assert.ok(Object.is(input.context.operation.geometry.offset.y,-0));
+ assert.equal(input.context.operation.permissions.destruction,false);
+ assert.ok(Object.isFrozen(input.project.city.roads[0])&&Object.isFrozen(input.context.operation.geometry.offset)&&Object.isFrozen(input.budgetProfile.limits));
+ req.operation.offset.x=100;req.operation.selectedRoadIds[0]='changed';
+ assert.equal(input.context.operation.geometry.offset.x,.05);assert.notEqual(input.context.operation.editedRefs[0].id,'changed');
+ assert.throws(()=>{input.project.city.roads[0].id='changed'},TypeError);
+ assert.equal(prepareAresOperationInput(p,{...request(p),operation:{...operation(p),permissions:{destruction:true}}}).context.operation.permissions.destruction,true);
+});
+test('Input rejects absent consent, unsupported schema, missing/duplicate targets, wrong tier and unsupported concessions',()=>{
+ const p=make(),req=request(p),op=req.operation;
+ assert.throws(()=>prepareAresOperationInput(p,{...req,research:false}),/consent/);
+ assert.throws(()=>prepareAresOperationInput({...p,schemaVersion:12},req),/Schema 11/);
+ for(const selectedRoadIds of [['missing'],[op.selectedRoadIds[0],op.selectedRoadIds[0]]])
+  assert.throws(()=>bindAresOperationContext(p,{...op,selectedRoadIds}),/missing|Duplicate/);
+ assert.throws(()=>bindAresOperationContext(p,{...op,permissions:null}),/permissions/);
+ assert.throws(()=>bindAresOperationContext(p,{...op,revision:-1}),/revision/);
+ assert.throws(()=>prepareAresOperationInput(p,{...req,operation:{...op,permissions:{regeneration:true}}}),/concession/);
+ assert.throws(()=>bindAresBudgetProfile({trialWork:128000000,experimental:false}),/allowance/);
+ assert.throws(()=>bindAresBudgetProfile({trialWork:16000000,experimental:'yes'}),/flag/);
+ assert.throws(()=>prepareAresOperationInput(p,{...req,candidate:p}),/input request/);
+ for(const trialWork of [4000000,8000000,16000000,32000000,64000000,128000000]){
+  const experimental=trialWork>=32000000;
+  assert.deepEqual(bindAresBudgetProfile({trialWork,experimental}).limits,treasuryRootLimits(trialWork,experimental));
+ }
+});
+test('Existing fresh recipe uses the same exact context; external snapshot never inherits generated-classification authority',()=>{
+ const {id}=freshBoundaryRecipes()[0],input=materializeFreshBoundaryCase(id);
+ assert.ok(input.context);
+ const old=input.context.operation,req={sessionId:id,revision:old.revision,selectedRoadIds:old.editedRefs.map(r=>r.id),offset:old.geometry.offset,permissions:{alternativeFrontage:false}};
+ const previous=createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation:normalizeSpatialRoadGroup(input.project,1,req.selectedRoadIds,req.offset,req.permissions)});
+ assert.deepEqual(input.context,previous);
+ const separate=prepareAresOperationInput(input.project,{version:1,research:true,operation:req,budgetProfile:profile});
+ assert.deepEqual(separate.context,input.context);
+ assert.equal(aresReplayJson(separate.project),aresReplayJson(input.project));
+ const b=createLareBudget({work:8000000,stateExpansions:32768},{ceiling:{work:8000000,stateExpansions:32768}});
+ assert.equal(isFreshGeneratedClassification(input.project,b),true);
+ assert.equal(isFreshGeneratedClassification(separate.project,b),false);
+});

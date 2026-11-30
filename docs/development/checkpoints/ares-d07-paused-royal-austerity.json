@@ -7,7 +7,7 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "ready-for-staged-d07",
+  "state": "active-d07-input-contract",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
@@ -45,8 +45,8 @@
     "Owner directed formal conclusion of Royal Austerity at first 50% milestone (IT SHALL BE CONCLUDED). Qualified executable anchor 1798fb0dd224ae860fdfdc27d8a0cc984aef8706; documentation checkpoint 906d77c7fbb6e73d6cd041ac1f3721ea1a0cbcbc. Stretch target and remaining speculative optimization proposals deferred, not claimed complete."
   ],
   "pending": [
-    "D-07 first increment: extract explicit immutable operation-bound Schema 11 input contract, preserve corpus wrapper and exact solver parity; inventory upstream materialization and per-operation session ownership. No integration implementation in this closeout.",
-    "Subsequent isolated experimental browser-safe worker, preview/review, verified Apply and atomic Undo/Redo milestones remain subject to staged qualification."
+    "D-07.1 candidate: common explicit context and budget binding, private validated frozen external snapshot contract; legacy/fresh corpus wrappers use same context binding; no arbitrary snapshot execution. Verify all 500/255 parity and Fast Checks before adoption.",
+    "D-07.2 inventory and detach every deeper P4/P5/boundary materializer, root/cache ownership and permissions; then worker/browser and Apply/Undo integration."
   ],
   "decisions": [
     "Pause D-07 until optimization closeout and owner continuation; keep 128M emergency allowance and all five existing tiers.",
@@ -107,5 +107,5 @@
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Begin staged D-07 input-contract extraction from the qualified descendant when continuing development; no production activation, merge, release, publication or Schema 12 changes."
+  "nextAction": "Verify exact D-07.1 CI, all 500 native cases and 255 locks, compare all qualified outcomes/certificates/work and investigate any changed input identity. Continue only in staged D-07 scope."
 }

@@ -6,8 +6,7 @@ import {createProject} from '../../../src/core/city-model.js';
 import {buildRoadGraph} from '../../../src/core/road-graph.js';
 import {validateStoredProject} from '../../../src/data/project-validation.js';
 import {APP_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
-import {createAresDiagnosticContext} from '../../../src/core/ares-diagnostic-contract.js';
-import {normalizeSpatialRoadGroup} from '../../../src/core/spatial-recovery-road-adapter.js';
+import {bindAresOperationContext} from './ares-p7-operation-input.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {G_MANIFEST,selectGCorpusGroup,enumerateGSlots} from './ares-p4-g-corpus.mjs';
@@ -95,7 +94,7 @@ export function materializeP7TournamentCase(id){
   if(result.status==='selected'){chosen=result;break;}
  }
  if(!lock.smallControl&&(!chosen||chosen.id!==lock.group||!equal(chosen.selectedRoadIds,lock.selectedRoadIds)))throw Error('P7 selection differs from frozen intent.');
- const operation=normalizeSpatialRoadGroup(project,1,[...lock.selectedRoadIds],lock.slot.offset,lock.permissions);
+ const context=bindAresOperationContext(project,{sessionId:id,revision:1,selectedRoadIds:[...lock.selectedRoadIds],offset:lock.slot.offset,permissions:lock.permissions}),operation=context.operation;
  if(!equal(operation.editedRefs.map(r=>r.id),lock.selectedRoadIds)||!equal(operation.geometry.offset,lock.slot.offset))throw Error('P7 operation differs from frozen intent.');
- return {project,context:createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation}),limits:lock.limits};
+ return {project,context,limits:lock.limits};
 }

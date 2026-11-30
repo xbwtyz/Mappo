@@ -13,7 +13,7 @@ import {createLareBudget,LARE_PRESERVATION_LIMITS,LARE_DEMOLITION_LIMITS,LareBud
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {treasuryDemolitionWork,treasurySearchBudget,treasuryStopOptional,treasuryPhysicalReserve,treasuryAdaptiveP4Reserve} from './ares-p7-treasury-reform.mjs';
-import {treasuryRootLimits} from './ares-p7-treasury-tiers.mjs';
+import {bindAresBudgetProfile} from './ares-p7-operation-input.mjs';
 const sha=x=>createHash('sha256').update(aresReplayJson(x)).digest('hex');
 export async function qualifyGrandRecovery(id,{research=false,dependentDemolition=false,adaptationDemolition=false,repairWholeRoutes=false,schema11Tournament=false,adaptiveFixed=false,coordinatedP5=false,sreDemolition=false,p4Demolition=false,physicalDemolitionBridge=false,structuralTransport=false,structuralBlocks=false,structuralAssembly=false,structuralVerification=false,generatedRedistricting=false,repeatedAdaptationDemolition=false,structuralTrialWork=4000000,retainedTerminalFrontage=false,treasuryReform=false,treasuryEfficiency=false,landLiberation=false,landAllocation=false,wholeLandReuse=false,coordinatedFailureCensus=false,physicalScheduling=false,roadLiberation=false,royalReconstruction=false,regionalLandClearance=false,regionalRegeneration=false,experimentalTreasury=false,profileTreasury=false,reconstructionFirst=false,exactPreparation=false,structuralCandidatesOnly=false,parent=null}={}){
  if(exactPreparation&&(!research||!schema11Tournament))throw Error('Exact preparation requires detached Schema 11 research');
@@ -28,7 +28,8 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
  if(p4Demolition===true&&!sreDemolition)throw Error('P4 demolition requires cumulative SRE demolition arm.');
  if(sreDemolition===true&&(!schema11Tournament||!adaptiveFixed||!coordinatedP5))throw Error('SRE demolition requires cumulative Grand tournament.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',landVerified:false,delta:null};
- const root=freshStageBudget(treasuryRootLimits(structuralTrialWork,experimentalTreasury),parent,{exactIntentPreparation:exactPreparation});
+ const profile=bindAresBudgetProfile({trialWork:structuralTrialWork,experimental:experimentalTreasury});
+ const root=freshStageBudget(profile.limits,parent,{exactIntentPreparation:exactPreparation});
  const {project,source,context,group}=materializeFreshBoundaryCase(id,root);
  const reserve=treasuryPhysicalReserve(structuralTrialWork,false);
  const scheduling=physicalScheduling?{policy:'topology-adaptive-p4',reserve,sre:null,p4:null}:null;

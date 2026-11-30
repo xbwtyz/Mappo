@@ -10,8 +10,7 @@ import {createProject} from '../../../src/core/city-model.js';
 import {buildRoadGraph} from '../../../src/core/road-graph.js';
 import {validateStoredProject} from '../../../src/data/project-validation.js';
 import {APP_VERSION,PROJECT_SCHEMA_VERSION} from '../../../src/core/version.js';
-import {createAresDiagnosticContext} from '../../../src/core/ares-diagnostic-contract.js';
-import {normalizeSpatialRoadGroup} from '../../../src/core/spatial-recovery-road-adapter.js';
+import {bindAresOperationContext} from './ares-p7-operation-input.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {createLareBudget} from '../../../src/core/reconciliation-budget.js';
@@ -46,10 +45,10 @@ function materializeFreshBoundaryCaseUncached(id){
   if(result.status==='selected'){chosen=result;break;}
  }
  if(!chosen)return {project,source,context:null,reason:'selection-unavailable'};
- const operation=normalizeSpatialRoadGroup(project,1,[...chosen.selectedRoadIds],recipe.offset,{alternativeFrontage:false});
+ const context=bindAresOperationContext(project,{sessionId:id,revision:1,selectedRoadIds:[...chosen.selectedRoadIds],offset:recipe.offset,permissions:{alternativeFrontage:false}}),operation=context.operation;
  if(!equal(operation.editedRefs.map(r=>r.id),chosen.selectedRoadIds)||!equal(operation.geometry.offset,recipe.offset))throw Error('Grand Tournament intent changed.');
  if(createHash('sha256').update(aresReplayJson(project)).digest('hex')!==source)throw Error('Grand Tournament source mutated.');
- return {project,source,context:createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation}),group:chosen.id};
+ return {project,source,context,group:chosen.id};
 }
 
 // Reuse only a freshly generated immutable source inside its owning root.
