@@ -78,7 +78,7 @@ export async function measureHistoricalEnvelope(id,{research=false,roadLiberatio
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const input=fresh?materializeFreshBoundaryCase(id,parent):materializeP7TournamentCase(id);
  const {project,context}=input,city=project.city,source=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');

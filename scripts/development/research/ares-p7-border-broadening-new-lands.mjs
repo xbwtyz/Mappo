@@ -220,7 +220,7 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
  if(terminalBuildingAdaptation===true&&terminalAdaptation!==true)throw Error('Terminal building adaptation requires parcel proposals');
  if(terminalAdaptation===true&&terminalFrontage!==true)throw Error('Terminal adaptation requires baseline frontage');
  if((frontageContinuity===true||terminalFrontage===true)&&unification!==true)throw Error('Frontage continuity requires the unified portfolio');
- const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const input=fresh?materializeFreshBoundaryCase(id,parent):materializeP7TournamentCase(id);
  const {project,context}=input,city=project.city,source=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(source!==lock.source||historical&&historical.source!==source)throw Error('Source mismatch');

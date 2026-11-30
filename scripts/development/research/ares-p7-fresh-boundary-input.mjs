@@ -1,3 +1,4 @@
+import {createP7SourceReferenceMemo} from './ares-p7-source-references.mjs';
 import {createP7GraphMemo} from './ares-p7-graph-memo.mjs';
 // Grand Tournament inputs only. Use the same sizes, group preferences and
 // offsets as the prior 100-city protocol, but a new deterministic seed namespace.
@@ -28,7 +29,7 @@ export function isFreshGeneratedClassification(project,b){
  const encoded=aresReplayJson(project,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(encoded)/64)));
  return createHash('sha256').update(encoded).digest('hex')===expected;
 }
-export function materializeFreshBoundaryCase(id){
+function materializeFreshBoundaryCaseUncached(id){
  const recipe=recipes.find(r=>r.id===id);
  if(!recipe)throw Error('Unknown Grand Tournament recipe.');
  if(APP_VERSION!==protocol.appVersion||PROJECT_SCHEMA_VERSION!==protocol.schemaVersion)throw Error('Grand Tournament source version changed.');
@@ -50,16 +51,49 @@ export function materializeFreshBoundaryCase(id){
  return {project,source,context:createAresDiagnosticContext({version:1,sessionId:id,sourceVersion:APP_VERSION,operation}),group:chosen.id};
 }
 
+// Reuse only a freshly generated immutable source inside its owning root.
+// Unscoped callers retain fresh materialization. No external snapshot, prior
+// outcome, candidate or verification certificate can populate this cache.
+function freezeFreshInput(value,budget){
+ budget.spend();
+ if(value&&typeof value==='object'){
+  for(const child of Object.values(value))freezeFreshInput(child,budget);
+  if(!Object.isFrozen(value))Object.freeze(value);
+ }
+ return value;
+}
+export function materializeFreshBoundaryCase(id,root=null){
+ const memo=freshInputMemos.get(root);
+ if(!memo)return materializeFreshBoundaryCaseUncached(id);
+ root.spend();memo.lookupWork++;
+ if(memo.input&&memo.id===id){memo.hits++;return memo.input;}
+ const started=performance.now();memo.materializations++;
+ try{
+  const input=materializeFreshBoundaryCaseUncached(id),before=root.snapshot().work;
+  try{freezeFreshInput(input,root);}finally{memo.freezeWork+=root.snapshot().work-before;}
+  // One retained source per root; a different recipe never aliases it.
+  if(!memo.input){memo.id=id;memo.input=input;}
+  return input;
+ }finally{memo.elapsedMs+=Math.round(performance.now()-started);}
+}
+export function freshInputStats(root){
+ const m=freshInputMemos.get(root);
+ return m?Object.freeze({hits:m.hits,materializations:m.materializations,elapsedMs:m.elapsedMs,freezeWork:m.freezeWork,lookupWork:m.lookupWork}):null;
+}
+export const freshSourceReferenceMemo=root=>freshReferenceMemos.get(root)??null;
+
 // One fresh execution owns its budget and in-memory upstream results. A new
 // top-level invocation creates a new session even if it has an external parent.
 // Stage results are never imported from disk or supplied as candidate authority.
-const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap();
+const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap(),freshInputMemos=new WeakMap(),freshReferenceMemos=new WeakMap();
 export const freshGraphMemo=root=>freshGraphMemos.get(root)??null;
 export function freshStageBudget(limits,parent){
  if(parent&&freshSessions.has(parent))return parent;
  const root=createLareBudget(limits,{ceiling:limits,parent});
  freshSessions.set(root,new Map());
  freshGraphMemos.set(root,createP7GraphMemo());
+ freshInputMemos.set(root,{id:null,input:null,hits:0,materializations:0,elapsedMs:0,freezeWork:0,lookupWork:0});
+ freshReferenceMemos.set(root,createP7SourceReferenceMemo());
  return root;
 }
 export async function freshPrior(root,id,stage,options={}){

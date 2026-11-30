@@ -29,10 +29,11 @@
     "D-06 qualified 500 native cases, 236 successful combinations, 70 unique cities; lock closeout exact head Fast Checks green 6/6, 150 tests/22 files.",
     "D-07 design checkpoint only; no implementation.",
     "RA-01 qualified: 500 native cases, 236 locks and exact per-case deterministic parity with D-06; source 92f5dcfb87e4655235a4f36b5fc0f2b32d94cde0.",
-    "RA-02/03 qualified on bbec3ab9d9bdddb4b59e6f81dad7e78f9d8209fa: 500 cases/236 locks, 3.4961% 128M work reduction; median time did not improve."
+    "RA-02/03 qualified on bbec3ab9d9bdddb4b59e6f81dad7e78f9d8209fa: 500 cases/236 locks, 3.4961% 128M work reduction; median time did not improve.",
+    "RA-05/06 qualified at 1e3ebd7e29aef7132f9a166cbd9814401e5446a8: 500 cases/236 locks, 10.6775% 128M work reduction versus RA-01; no median runtime improvement."
   ],
   "pending": [
-    "RA-05/06 deferred envelope and earlier exact Schema 11 screen candidate, then remaining evidence-directed optimization and RA-10.",
+    "Qualify shared immutable source preparation, bounded source-reference indexing and extended graph reuse; then remaining measured optimizations and RA-10.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -76,16 +77,16 @@
       }
     },
     "royalAusterity": {
-      "head": "bbec3ab9d9bdddb4b59e6f81dad7e78f9d8209fa",
-      "runId": 46343302919,
+      "head": "1e3ebd7e29aef7132f9a166cbd9814401e5446a8",
+      "runId": 46345044618,
       "attempt": 1,
-      "fastRunId": 46343302914,
-      "archive": "docs/research/evidence/p7-royal-austerity-ra0203-46343302919-summary.json"
+      "fastRunId": 46345044731,
+      "archive": "docs/research/evidence/p7-royal-austerity-ra0506-46345044618-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Qualify RA-05/06 scheduling/preflight candidate with full 500-case Treasury tournament and focused tests. Resume D-07 only after RA-10 and owner continuation on the qualified descendant; independently reconstruct custom staged evidence."
+  "nextAction": "Qualify shared source-preparation candidate with full 500-case Treasury tournament and focused safety/parity tests. D-07 stays paused until RA-10 and owner continuation on the qualified descendant; reconstruct custom staged evidence independently."
 }

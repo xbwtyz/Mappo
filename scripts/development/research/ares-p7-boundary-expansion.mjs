@@ -1,11 +1,11 @@
+import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // BC03A — detached outline feasibility only. No city, road, land or Apply changes.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measureFixedBoundary} from './ares-p7-boundary-fixed.mjs';
-import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,insideOrOn,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
 import {polygonSignedArea} from '../../../src/core/geometry.js';
@@ -69,12 +69,14 @@ export async function measureBoundaryExpansion(id,{research=false,parent=null}={
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,proposals:[]};
- const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const input=fresh?materializeFreshBoundaryCase(id,parent):materializeP7TournamentCase(id);
  const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,proposals:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Expansion source mismatch.');
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),proposals=[];
  let exact=null,prior=null;
+ const graphMemo=fresh?freshGraphMemo(root):null;
+ const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Expansion source mutated.');return riFreeze({id,source:before,status,reason,control,authority:'none',delta:null,exact,prior,proposals,stats:root.snapshot()});};
  try{
   if(fresh){
@@ -96,7 +98,7 @@ export async function measureBoundaryExpansion(id,{research=false,parent=null}={
   const nodes=city.nodes.map(n=>moved.has(n.id)?{...n,x:offset.x===0?n.x:n.x+offset.x,y:offset.y===0?n.y:n.y+offset.y}:n);
   const byId=new Map(nodes.map(n=>[n.id,n])),outline=city.survey.boundary,changed=city.roads.filter(r=>moved.has(r.a)||moved.has(r.b));
   const protectedChanges=perimeterViolations(city,{...city,nodes},root);
-  const graph=buildP6BudgetedRoadGraph({nodes,roads:city.roads},root);
+  const graph=buildGraph({nodes,roads:city.roads},root);
   const conflicts=graph.issues.filter(i=>['unnormalized-crossing','overlapping-roads'].includes(i.code));
   exact={offset:{...offset},selected:[...selected].sort(cmp),moved:moved.size,protectedChanges,conflicts:conflicts.length,graphValid:graph.valid,perimeterConflicts:conflicts.filter(i=>i.roadIds.some(id=>city.roads.some(r=>r.id===id&&r.boundary))).length};
   if(protectedChanges.length)return finish('protected-change-held');
@@ -140,3 +142,4 @@ export async function measureBoundaryExpansion(id,{research=false,parent=null}={
   return finish('measured');
  }catch(err){if(!(err instanceof LareBudgetExceeded))throw err;return finish('budget-refused',err.resource);}
 }
+

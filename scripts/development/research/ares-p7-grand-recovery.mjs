@@ -1,7 +1,7 @@
 // Grand Tournament: preserve the independently qualified P6 strict path
 // before escalating to the detached boundary/land portfolio. No new authority.
 import {createHash} from 'node:crypto';
-import {materializeFreshBoundaryCase,freshStageBudget,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {materializeFreshBoundaryCase,freshStageBudget,freshGraphMemo,freshInputStats,freshSourceReferenceMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measureNewLands} from './ares-p7-border-broadening-new-lands.mjs';
 import {discoverSpatialRoadScope} from '../../../src/core/spatial-recovery-road-adapter.js';
 import {searchSpatialUnifiedRoadGroup,verifySpatialUnifiedRoadWitness} from '../../../src/core/spatial-recovery-coordinator.js';
@@ -26,12 +26,12 @@ export async function qualifyGrandRecovery(id,{research=false,dependentDemolitio
  if(p4Demolition===true&&!sreDemolition)throw Error('P4 demolition requires cumulative SRE demolition arm.');
  if(sreDemolition===true&&(!schema11Tournament||!adaptiveFixed||!coordinatedP5))throw Error('SRE demolition requires cumulative Grand tournament.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',landVerified:false,delta:null};
- const {project,source,context,group}=materializeFreshBoundaryCase(id);
  const root=freshStageBudget(treasuryRootLimits(structuralTrialWork,experimentalTreasury),parent);
+ const {project,source,context,group}=materializeFreshBoundaryCase(id,root);
  const reserve=treasuryPhysicalReserve(structuralTrialWork,false);
  const scheduling=physicalScheduling?{policy:'topology-adaptive-p4',reserve,sre:null,p4:null}:null;
  let strict=null,sre=null,adaptive=null,topology=null,destructive=null,p4Destructive=null,adaptiveHints=[],boundary=null,verified=null;
- const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,...(structuralVerification?{certificate:verified?.certificate??null}:{}),strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,graphMemo:freshGraphMemo(root).snapshot(),...(scheduling?{scheduling}:{}),stats:root.snapshot()});};
+ const finish=(status,reason)=>{if(sha(project)!==source)throw Error('Grand recovery source mutated');return riFreeze({id,source,group,status,reason,authority:'none',landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,...(structuralVerification?{certificate:verified?.certificate??null}:{}),strict,...(schema11Tournament?{sre}:{}),...(adaptiveFixed?{adaptive}:{}),...(coordinatedP5?{topology}:{}),...(sreDemolition?{destructive}:{}),...(p4Demolition?{p4Destructive}:{}),boundary,sourceReuse:freshInputStats(root),sourceReferences:freshSourceReferenceMemo(root).snapshot(),graphMemo:freshGraphMemo(root).snapshot(),...(scheduling?{scheduling}:{}),stats:root.snapshot()});};
  if(!context)return finish('refused','selection-unavailable');
  try{
   const op=context.operation,rem=root.snapshot();

@@ -1,10 +1,11 @@
+import {visitP7SourceReferences} from './ares-p7-source-references.mjs';
 import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // BC03D — detached former perimeter retention and orphan cleanup. Not a persisted city or Apply candidate.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshSourceReferenceMemo,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measurePerimeterReconstruction} from './ares-p7-boundary-perimeter.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
@@ -84,13 +85,14 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const input=fresh?materializeFreshBoundaryCase(id,parent):materializeP7TournamentCase(id);
  const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Perimeter source mismatch.');
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];let baseline=null,previous=null;
  const graphMemo=fresh?freshGraphMemo(root):null;
  const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
+ const sourceReferenceMemo=fresh?freshSourceReferenceMemo(root):null;
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Perimeter source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,baseline,previous,trials,stats:root.snapshot()});};
  try{
   let prior,old;
@@ -146,10 +148,7 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
       else t.unknownRefs.push(r);
      }else if(value&&typeof value==='object')for(const [k,v] of Object.entries(value))scan(v,collection,owner,path?path+'.'+k:k);
     }
-    for(const [collection,value] of Object.entries(city)){
-     if(Array.isArray(value))for(let i=0;i<value.length;i++)scan(value[i],collection,value[i]?.id??String(i),'');
-     else scan(value,collection,value?.id??collection,'');
-    }
+    visitP7SourceReferences(city,removed,b,sourceReferenceMemo,scan);
     if(t.unknownRefs.length){t.reason='unclassified-road-reference';continue;}
     t.removed=off;
     const retained=city.roads.filter(r=>!removed.has(r.id)),built=buildPerimeterRing(nodes,retained,ring,b);
@@ -195,10 +194,7 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
       else{held.add(value);t.heldNodeRefs.push(ref);}
      }else if(value&&typeof value==='object')for(const [k,v] of Object.entries(value))scanNode(v,collection,owner,path?path+'.'+k:k);
     }
-    if(eligibleNodes.size)for(const [collection,value] of Object.entries(city)){
-     if(Array.isArray(value))for(let i=0;i<value.length;i++)scanNode(value[i],collection,value[i]?.id??String(i),'');
-     else scanNode(value,collection,value?.id??collection,'');
-    }
+    if(eligibleNodes.size)visitP7SourceReferences(city,eligibleNodes,b,sourceReferenceMemo,scanNode);
     t.retired=[...eligibleNodes].filter(id=>!held.has(id)).sort(cmp);
     const retired=new Set(t.retired);
     t.deferredNodeRefs=t.deferredNodeRefs.filter(r=>retired.has(r.node));

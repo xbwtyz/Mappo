@@ -1,10 +1,11 @@
+import {visitP7SourceReferences} from './ares-p7-source-references.mjs';
 import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // BC03I — detached boundary-anchor-only permission comparison.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshSourceReferenceMemo,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measurePerimeterReconnect} from './ares-p7-boundary-reconnect.mjs';
@@ -161,13 +162,14 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true||relaxBoundaryAnchors!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const input=fresh?materializeFreshBoundaryCase(id,parent):materializeP7TournamentCase(id);
  const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Connector source mismatch.');
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];
  const graphMemo=fresh?freshGraphMemo(root):null;
  const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
+ const sourceReferenceMemo=fresh?freshSourceReferenceMemo(root):null;
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Connector source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
  try{
   let old,outlineEvidence,reconnect,interior,repair,census,baseline;
@@ -274,10 +276,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
       refs.get(value).push({road:value,collection,owner,path,known:['properties','plots','buildings'].includes(collection)&&path==='frontageRoadId'});
      }else if(value&&typeof value==='object')for(const [k,v] of Object.entries(value))scan(v,collection,owner,path?path+'.'+k:k);
     }
-    if(obstructionIds.size)for(const [collection,value] of Object.entries(city)){
-     if(Array.isArray(value))for(let i=0;i<value.length;i++)scan(value[i],collection,value[i]?.id??String(i),'');
-     else scan(value,collection,value?.id??collection,'');
-    }
+    if(obstructionIds.size)visitP7SourceReferences(city,obstructionIds,b,sourceReferenceMemo,scan);
     const eligible=new Set(),why=new Map();
     for(const rid of [...obstructionIds].sort(cmp)){
      b.spend();const r=originalRoads.get(rid);let reason=null;

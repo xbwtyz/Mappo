@@ -1,9 +1,9 @@
+import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // BC01/02A — fixed-outline diagnostic and alternative movement research only.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
-import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,insideOrOn,lerpPoint} from '../../../src/core/boundary.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
@@ -84,12 +84,14 @@ export async function measureFixedBoundary(id,{research=false,parent=null}={}){
  const control=id==='p7:strict:p6-radial-16';
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const input=fresh?materializeFreshBoundaryCase(id,parent):materializeP7TournamentCase(id);
  const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&before!==historical.source)throw Error('Boundary source mismatch.');
  const root=fresh?freshStageBudget(limit,parent):createLareBudget(limit,{ceiling:limit}),trials=[];
  let exact=null,geometry=null;
+ const graphMemo=fresh?freshGraphMemo(root):null;
+ const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Boundary source mutated.');return riFreeze({id,source:before,status,reason,authority:'none',delta:null,control,exact,geometry,trials,stats:root.snapshot()});};
  try{
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
@@ -139,7 +141,7 @@ export async function measureFixedBoundary(id,{research=false,parent=null}={}){
     b.expand();const check=measureGeometry(f,b);row.perimeter=check.protectedChanges;
     if(!check.allowed){row.reason='geometry-held';continue;}
     const nodes=pointsAt(f),candidate={...city,nodes};
-    const g=buildP6BudgetedRoadGraph({nodes,roads:city.roads},b);
+    const g=buildGraph({nodes,roads:city.roads},b);
     row.conflicts=countConflicts(g);row.issues=issueCodes(g);
     if(!g.valid){row.reason='graph-invalid';continue;}
     const target=new Set();
@@ -161,3 +163,4 @@ export async function measureFixedBoundary(id,{research=false,parent=null}={}){
   return finish('measured');
  }catch(err){if(!(err instanceof LareBudgetExceeded))throw err;return finish('budget-refused',err.resource);}
 }
+

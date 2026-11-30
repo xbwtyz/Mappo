@@ -1,12 +1,12 @@
+import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
 // BC03E — detached connector addition on archived perimeter-retention candidates.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
-import {buildP6BudgetedRoadGraph} from './ares-p6-budgeted-graph.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
 import {createLareBudget,LARE_PRESERVATION_LIMITS,LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
@@ -59,11 +59,13 @@ export async function measurePerimeterReconnect(id,{research=false,parent=null}=
  const control=id==='p7:strict:p6-radial-16',historical=fresh?null:boundaryCorpus(m).find(r=>r.id===id);
  if(!fresh&&!historical&&!control)throw Error('Outside frozen boundary corpus.');
  if(research!==true)return {id,status:'permission-refused',authority:'none',delta:null,trials:[]};
- const input=fresh?materializeFreshBoundaryCase(id):materializeP7TournamentCase(id);
+ const input=fresh?materializeFreshBoundaryCase(id,parent):materializeP7TournamentCase(id);
  const {project,context}=input,city=project.city,before=sha(project),lock=fresh?input:p7TournamentLock(id);
  if(fresh&&!context)return {id,source:before,status:'selection-unavailable',reason:input.reason,authority:'none',delta:null,trials:[]};
  if(before!==lock.source||historical&&historical.source!==before)throw Error('Connector source mismatch.');
  const root=fresh?freshStageBudget(limits,parent):createLareBudget(limits,{ceiling:limits}),trials=[];
+ const graphMemo=fresh?freshGraphMemo(root):null;
+ const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Connector source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
  try{
   let old,outlineEvidence;
@@ -115,7 +117,7 @@ export async function measurePerimeterReconnect(id,{research=false,parent=null}=
     const ringEdges=new Set(prior.cycle.map((id,i)=>edge(id,prior.cycle[(i+1)%prior.cycle.length])));
     if(roads.filter(r=>r.boundary).length!==ringEdges.size||roads.some(r=>r.boundary&&(!ringEdges.has(edge(r.a,r.b))||!segmentOnRing(index.get(r.a),index.get(r.b),ring,b))))throw Error('Perimeter ring mismatch.');
     if(roads.some(r=>!fixedOutlineSegment(index.get(r.a),index.get(r.b),ring,b)))throw Error('Archived road containment mismatch.');
-    let g=buildP6BudgetedRoadGraph({nodes,roads},b);
+    let g=buildGraph({nodes,roads},b);
     if(g.issues.filter(conflict).length!==prior.conflicts||g.components.length!==prior.components||!equal([...new Set(g.issues.map(i=>i.code))].sort(cmp),prior.issues))throw Error('Archived retention graph mismatch.');
     if(prior.verifiedGraph&&!g.valid)throw Error('Prior verified graph lost.');
     // Nearby endpoints only: one end must be a surviving endpoint of a
@@ -152,7 +154,7 @@ export async function measurePerimeterReconnect(id,{research=false,parent=null}=
      for(const pair of pool.slice(0,8)){
       if(t.screen.graphTrials>=24)break;
       const r=make(pair,1);b.expand();t.screen.graphTrials++;
-      const next=buildP6BudgetedRoadGraph({nodes,roads:[...roads,r]},b);
+      const next=buildGraph({nodes,roads:[...roads,r]},b);
       if(legal(next,current)&&penalty(next)<beforePenalty){roads.push(r);t.links.push(r);g=next;improved=true;break;}
      }
      if(!improved&&t.links.length<=10){
@@ -160,7 +162,7 @@ export async function measurePerimeterReconnect(id,{research=false,parent=null}=
        b.spend();if(t.screen.graphTrials>=24)break outer;
        if(intersects(pool[i],pool[j],index,b))continue;
        const a=make(pool[i],1),z=make(pool[j],2);b.expand();t.screen.graphTrials++;t.screen.pairTrials++;
-       const next=buildP6BudgetedRoadGraph({nodes,roads:[...roads,a,z]},b);
+       const next=buildGraph({nodes,roads:[...roads,a,z]},b);
        if(legal(next,current)&&penalty(next)<beforePenalty){roads.push(a,z);t.links.push(a,z);g=next;improved=true;break outer;}
       }
      }
@@ -184,3 +186,4 @@ export async function measurePerimeterReconnect(id,{research=false,parent=null}=
   return finish('measured');
  }catch(err){if(!(err instanceof LareBudgetExceeded))throw err;return finish('budget-refused',err.resource);}
 }
+
