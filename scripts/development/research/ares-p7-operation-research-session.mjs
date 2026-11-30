@@ -104,7 +104,7 @@ export async function executeOperationResearch(input,selected,root,generated,pro
    else if(name==='p4-land'||name==='p5-land'){
     const qualified=await qualifyOperationRoadLand(input,root,generated,name.slice(0,2));
     // Research session exposes evidence only; no candidate or delta escapes.
-    result=riFreeze({...qualified,delta:null});
+    result=riFreeze({...qualified,delta:null,witness:null});
    }
    else if(name==='structural'){
     if(!generated||!isFreshGeneratedClassification(project,root))

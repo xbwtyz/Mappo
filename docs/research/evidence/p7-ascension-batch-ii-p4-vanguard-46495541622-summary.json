@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "head": "14e84287d539112c2350a23d3484e20bc509bc84",
+  "fast": {
+    "runId": 46495541460,
+    "attempt": 1,
+    "jobs": 6,
+    "wallSeconds": 91,
+    "completenessJobId": 142120080933,
+    "tests": 177,
+    "files": 23,
+    "inputTests": 26
+  },
+  "vanguard": {
+    "runId": 46495541622,
+    "attempt": 1,
+    "jobs": 17,
+    "wallSeconds": 148,
+    "aggregateJobId": 142120680431,
+    "artifactId": 15413799723,
+    "digest": "sha256:b17a204cf96d7738135b3b376ae4173843c29c70fc1869169c22a4e3e6c28f49",
+    "selected": 65,
+    "executed": 65,
+    "locks": 60,
+    "wins": 60,
+    "detail": 65,
+    "truncatedDetail": 0
+  },
+  "comparison": {
+    "baselineArtifactId": 15411479281,
+    "baselineDigest": "sha256:5fbda8748159e9f2af6f1419e60bf8565e795bb38943dace19de451ea3282fdb",
+    "bothDigestsVerified": true,
+    "selectedMatched": 65,
+    "nativeRecordsMatched": 65,
+    "matchedInventoryRecords": 260,
+    "ignoredFields": [
+      "elapsedMs"
+    ]
+  },
+  "structuralStorage": {
+    "jobId": 142119464270,
+    "compatible": true,
+    "reason": null,
+    "counts": {
+      "modified": 51,
+      "retired": 121,
+      "added": 215
+    },
+    "control": "p7:fresh:p6-linear-01",
+    "trialWork": 16000000
+  }
+}

@@ -16,7 +16,7 @@ export async function qualifyOperationRoadLand(input,root,generated,kind){
  const b=operationChild(root);
  let stage='road-search',road=null,land=null;
  const finish=(reason,verified=null)=>riFreeze({id:context.sessionId,source,authority:'none',status:verified?'verified-detached-road-movement':'refused',
-  stage,reason,road,land,landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,stats:b.snapshot()});
+  stage,reason,road,land,landVerified:!!verified,delta:verified?.delta??null,counts:verified?.counts??null,witness:verified?{version:1,kind,source,operation:op,generated,road:kind==='p4'?road.search:road.construction,delta:verified.delta}:null,stats:b.snapshot()});
  try{
   const roadBudget=operationChild(b,{work:4000000,stateExpansions:16384});
   road=kind==='p4'?await dispatchOperationRtre(input,roadBudget,generated):await dispatchOperationP5(input,roadBudget,generated);

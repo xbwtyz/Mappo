@@ -99,19 +99,22 @@ export async function dispatchOperationP5(input,root,generated){
   base.construction=constructP5OperationWitness({evidence,f:input,source:observed.before,report:observed.report,permissions:splitPolicy,
    combined:{recipe:{source,cap:8},seed:{arm:'coordinated',best:{neighbors:proposal.neighbors,pairs:proposal.pairs}}},plazaException:true,coordinated:true},b,state,finishConstruction);
   if(base.construction.status!=='graph-candidate')return finish('refused',base.construction.reason);
-  const independent=operationChild(b);
+  base.audit=await auditOperationP5Construction(input,base.construction,operationChild(b));
+  return finish(base.audit.status==='topology-final-verified'&&!base.audit.sweptUnresolved.length?'verified':'unverified',base.audit.reason);
+ }catch(e){if(e instanceof LareBudgetExceeded)return finish('budget-refused',e.resource);throw e;}
+}
+
+export async function auditOperationP5Construction(input,candidate,independent){
+ const {source,context}=input,id=context.sessionId;
   const result={version:1,caseId:id,source,status:'unverified',reason:null,authority:'none',pairComparisons:0,contacts:0,
    splitParents:0,finalChecks:0,sweptChecks:0,finalBlockers:[],sweptUnresolved:[]};
   try{
    const checked=await observe(input,'adaptive',independent);
-   const candidate=base.construction;
    if(candidate.caseId!==id||candidate.source!==source||candidate.authority!=='none'||candidate.independentlyVerified!==false||
     candidate.attempts!==1||!candidate.witness||!['research-eligible','no-eligible-neighbors'].includes(checked.report.status))throw new Rejected('witness-source');
    await auditP5OperationWitness({lock:{source},f:input,before:checked.before,report:checked.report,evidence:candidate,
     combined:null,holdout:true,plazaException:true,coordinated:true,bindP6:true},independent,result);
   }catch(e){if(e instanceof Rejected){result.status='rejected';result.reason=e.message;}
    else if(e instanceof LareBudgetExceeded){result.status='unverified';result.reason='work-limit';}else throw e;}
-  base.audit=riFreeze({...result,stats:independent.snapshot()});
-  return finish(result.status==='topology-final-verified'&&!result.sweptUnresolved.length?'verified':'unverified',result.reason);
- }catch(e){if(e instanceof LareBudgetExceeded)return finish('budget-refused',e.resource);throw e;}
+ return riFreeze({...result,stats:independent.snapshot()});
 }

@@ -33,6 +33,11 @@ export async function recoverP7StructuralWitness(input,root){
   const result=await executeOperationResearch(bound,['structural'],root,true,bound.budgetProfile,p=>{proof=p;});
   const measured=result.results[0]?.result;
   if(measured?.status!=='verified-detached-structural-city'||!proof)return finish(measured?.reason??'no-verified-structural-city',{research:result});
+  // Ordinary storage compatibility is required for the runtime portfolio,
+  // not merely for later host replay. The legacy research-only wrapper
+  // still reports retained-terminal exception results separately.
+  const stored=verifyP7StoredStructuralProject(proof.assembly.candidate,root);
+  if(stored.status!=='stored-structural-project-verified')return finish('ordinary-storage:'+stored.reason);
   const envelope={version:1,kind:'detached-structural-project',source:bound.source,
    operation:bound.context.operation,proof};
   // Clone through the actual canonical transport encoding; cap size and

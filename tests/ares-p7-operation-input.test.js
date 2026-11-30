@@ -307,7 +307,8 @@ test('Browser recovery import closure excludes Node and fixtures and preserves e
  `;
  execFileSync(process.execPath,['--experimental-vm-modules','--input-type=module','-e',script,
   new URL('../scripts/development/research/ares-p7-browser-recovery.mjs',import.meta.url).href,
-  new URL('../scripts/development/research/ares-p7-operation-research-session.mjs',import.meta.url).href],{stdio:'pipe'});
+  new URL('../scripts/development/research/ares-p7-operation-research-session.mjs',import.meta.url).href,
+  new URL('../scripts/development/research/ares-p7-detached-replay.mjs',import.meta.url).href],{stdio:'pipe'});
  for(const s of ['ascii','雪と街','😃','\ud800','x\u0000y'])assert.equal(utf8Size(s),Buffer.byteLength(s,'utf8'));
 });
 
@@ -483,4 +484,44 @@ test('Operation-bound P4 retirement exercises the shared portfolio and preserves
  const stale=structuredClone(witness);stale.operation.revision++;
  await assert.rejects(()=>replayOperationP4Retirement(bound,stale,budget()),/binding mismatch/);
  assert.equal(aresReplayJson(p),before);assert.equal(root.snapshot().work+root.snapshot().remainingWork,caps.work);
+});
+
+import {replayAresDetachedCity} from '../scripts/development/research/ares-p7-detached-replay.mjs';
+test('Unified detached entrypoint preserves first, independently replays strict results, and rejects stale or ambiguous evidence',async()=>{
+ const p=createProject({seed:'c2-planned',size:'small',morphology:'planned'}),before=aresReplayJson(p);
+ const req={version:1,research:true,operation:{sessionId:'unified-editor-preservation',revision:17,selectedRoadIds:['RD-0113','RD-0114'],offset:{x:.05,y:0},permissions:{destruction:true}},budgetProfile:profile};
+ const result=await recoverAresDetachedCity(p,req);
+ assert.equal(result.verification,'p6-independent-stored-city');assert.equal(result.attempts.length,1);
+ const checked=await replayAresDetachedCity(p,req,JSON.parse(aresReplayJson(result)));
+ assert.equal(checked.status,'verified-detached-candidate',checked.reason);assert.equal(checked.authority,'none');assert.equal(checked.candidate.schemaVersion,11);
+ assert.equal(checked.counts.retired,0);assert.equal(checked.counts.added,0);
+ const stale={...req,operation:{...req.operation,revision:18}};
+ assert.equal((await replayAresDetachedCity(p,stale,result)).status,'refused');
+ const changed=structuredClone(result);changed.delta.candidateFingerprint='0'.repeat(64);
+ assert.equal((await replayAresDetachedCity(p,req,changed)).status,'refused');
+ const ambiguous={...result,sreWitness:{},p4Witness:{}};
+ assert.equal((await replayAresDetachedCity(p,req,ambiguous)).reason,'ambiguous-detached-witness');
+ assert.equal(aresReplayJson(p),before);
+});
+test('Unified detached portfolio reaches verified structural recovery through a real stored snapshot', {timeout:240000},async()=>{
+ const f=materializeFreshBoundaryCase('p7:fresh:p6-linear-01'),p=f.project,op=f.context.operation,before=aresReplayJson(p);
+ const req={version:1,research:true,operation:{sessionId:'unified-editor-structural',revision:17,selectedRoadIds:op.editedRefs.map(r=>r.id),offset:op.geometry.offset,permissions:{destruction:true}},budgetProfile:profile};
+ const result=await recoverAresDetachedCity(p,req);
+ console.log('ARES_UNIFIED_PORTFOLIO '+JSON.stringify({status:result.status,reason:result.reason,verification:result.verification,attempts:result.attempts,counts:result.counts,stats:result.stats}));
+ assert.equal(result.status,'verified-detached-structural-city',JSON.stringify(result.attempts));assert.equal(result.authority,'none');
+ assert.equal(result.provenance,'reproduced-generator-source');assert.equal(result.verification,'independent-structural-city');
+ assert.ok(result.structuralWitness);assert.equal(result.delta,null);assert.ok(result.counts.retired>0&&result.counts.added>0);
+ assert.deepEqual(result.attempts.map(a=>a.arm),['p6-strict','sre-preservation','p4-land','p5-land','sre-retirement','p4-retirement','structural']);
+ assert.ok(result.attempts.slice(0,-1).every(a=>a.status!=='verified-detached-road-movement'));
+ const demolition=result.attempts.filter(a=>['sre-retirement','p4-retirement'].includes(a.arm));
+ assert.ok(demolition.reduce((n,a)=>n+a.stats.work,0)<=32000000);assert.ok(demolition.reduce((n,a)=>n+a.stats.expansions,0)<=131072);
+ const checked=await replayAresDetachedCity(p,req,JSON.parse(aresReplayJson(result)));
+ assert.equal(checked.status,'verified-detached-candidate',checked.reason);assert.equal(checked.candidate.schemaVersion,11);
+ assert.deepEqual(checked.counts,result.counts);assert.equal(checked.authority,'none');
+ const denied={...req,operation:{...req.operation,permissions:{destruction:false}}};
+ const preserved=await recoverAresDetachedCity(p,denied);
+ assert.ok(preserved.attempts.every(a=>!['sre-retirement','p4-retirement','structural'].includes(a.arm)));assert.equal(preserved.structuralWitness,null);assert.equal(preserved.p4Witness,null);
+ assert.equal((await replayAresDetachedCity(p,denied,result)).status,'refused');
+ assert.equal(aresReplayJson(p),before);
+ assert.equal(result.stats.work+result.stats.remainingWork,64000000);assert.equal(result.stats.expansions+result.stats.remainingExpansions,262144);
 });

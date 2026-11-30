@@ -34,7 +34,7 @@ export async function recoverAresDetachedCity(project,request){
   return riFreeze({status:verified?.status??(verified?'verified-detached-road-movement':'refused'),reason,source,
    authority:'none',provenance,context:input.context,operation:verified?.operation??operation,
    destructionDeferred:requestedOperation.permissions.destruction&&!(verified?.operation?.permissions.destruction),landVerified:!!verified,
-   delta:verified?.delta??null,sreWitness:verified?.sreWitness??null,structuralWitness:verified?.structuralWitness??null,p4Witness:verified?.p4Witness??null,counts:verified?.counts??null,verification:verified?.verification??null,
+   delta:verified?.delta??null,sreWitness:verified?.sreWitness??null,structuralWitness:verified?.structuralWitness??null,p4Witness:verified?.p4Witness??null,roadWitness:verified?.roadWitness??null,counts:verified?.counts??null,verification:verified?.verification??null,
    attempts,stats:root.snapshot()});
  };
  const checkDelta=delta=>{
@@ -71,7 +71,7 @@ export async function recoverAresDetachedCity(project,request){
    }
    if(found.status!=='refused'||found.delta!==null)throw Error('Unverified SRE result escaped');
    reason=found.exhausted?'budget-exhausted:'+found.exhausted:'no-verified-sre-witness';
-  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;reason='budget-exhausted:'+e.resource;}
+  }catch(e){if(e instanceof LareBudgetExceeded)reason='budget-exhausted:'+e.resource;else if(e?.message==='Unsupported or unresolved road topology.')reason='unsupported-or-unresolved-road-topology';else throw e;}
   attempts.push({arm:'sre-preservation',status,reason,stats:b.snapshot()});
   // Preserve unknown-source policy: P4 may verify exact translation only;
   // P5 supplies descriptive preflight and cannot authorize topology edits.
@@ -86,7 +86,7 @@ export async function recoverAresDetachedCity(project,request){
    attempts.push({arm:kind+'-land',status:road.status,stage:road.stage,reason:road.reason,stats:road.stats});
    if(road.status==='verified-detached-road-movement'){
     if(road.authority!=='none'||!road.landVerified||road.source!==source)throw Error('Detached road-land verification mismatch');
-    return finish(null,{delta:road.delta,counts:checkDelta(road.delta),verification:kind+'-independent-stored-city'});
+    return finish(null,{delta:road.delta,counts:checkDelta(road.delta),verification:kind+'-independent-stored-city',roadWitness:road.witness});
    }
    if(road.landVerified||road.delta!==null)throw Error('Unverified road-land result escaped');
    if(kind==='p4')adaptiveHints.push(...(road.land?.unresolved??[]));
@@ -154,6 +154,6 @@ export async function recoverAresDetachedCity(project,request){
     }
    }
   }
-  return finish(reason);
+  return finish(attempts.at(-1)?.reason??reason);
  }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;return finish('budget-exhausted:'+e.resource);}
 }
