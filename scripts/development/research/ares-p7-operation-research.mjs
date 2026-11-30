@@ -15,12 +15,13 @@ import {runOperationBoundaryInterior} from './ares-p7-operation-boundary-interio
 import {runOperationBoundaryInteriorRepair} from './ares-p7-operation-boundary-interior-repair.mjs';
 import {runOperationBoundaryResidual} from './ares-p7-operation-boundary-residual.mjs';
 import {runOperationBoundaryAnchorRelax} from './ares-p7-operation-boundary-anchor-relax.mjs';
+import {qualifyOperationRoadLand} from './ares-p7-operation-road-land.mjs';
 import {dispatchOperationRtre,dispatchOperationP5,operationChild} from './ares-p7-operation-road-dispatch.mjs';
 import {LareBudgetExceeded} from '../../../src/core/reconciliation-budget.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 
-const stages=Object.freeze(['fixed','expansion','reclaim','perimeter','retention','reconnect','interior','repair','residual','anchor','reconstruction','p4','p5']);
-const safeStages=new Set(['fixed','expansion','reclaim','p4','p5']);
+const stages=Object.freeze(['fixed','expansion','reclaim','perimeter','retention','reconnect','interior','repair','residual','anchor','reconstruction','p4','p5','p4-land','p5-land']);
+const safeStages=new Set(['fixed','expansion','reclaim','p4','p5','p4-land','p5-land']);
 const fixedCap=Object.freeze({work:64000000,stateExpansions:262144});
 function stageSelection(names){
  if(!Array.isArray(names)||!names.length||names.length>stages.length||
@@ -113,6 +114,11 @@ async function execute(input,selected,root,generated){
    else if(!start.remainingWork||!start.remainingExpansions)result=riFreeze({...denied(name,'budget-refused','root'),id,source});
    else if(name==='p4')result=await dispatchOperationRtre(input,root,generated);
    else if(name==='p5')result=await dispatchOperationP5(input,root,generated);
+   else if(name==='p4-land'||name==='p5-land'){
+    const qualified=await qualifyOperationRoadLand(input,root,generated,name.slice(0,2));
+    // Research session exposes evidence only; no candidate or delta escapes.
+    result=riFreeze({...qualified,delta:null});
+   }
    else result=await boundary(name);
   }catch(e){if(!(e instanceof LareBudgetExceeded))throw e;result=riFreeze({...denied(name,'budget-refused',e.resource),id,source});}
   if(result.source!==source||result.authority!=='none'||result.delta!==null)throw Error('Detached stage source or authority mismatch');

@@ -50,7 +50,7 @@ async function verifyWitness(caseId,options,evidence,budget,minimumRecipe,radial
     need(createHash('sha256').update(bytes).digest('hex')===report.snapshotFingerprint,'source-mismatch');
     if(reform)need(report.snapshotFingerprint===reform.source,'reform-source-lock');
     else need(evidence&&evidence.caseId===caseId&&evidence.snapshotFingerprint===report.snapshotFingerprint&&equal(evidence.context,context)&&equal(evidence.limits,report.limits)&&evidence.maxNeighbors===maxNeighbors&&evidence.maxCandidates===maxCandidates,'evidence-mismatch');
-    auditRtreOperationWitness({project,context,report,before,evidence,options,minimumRecipe,radial,reform,holdout,p7:caseId.startsWith('p7:')},budget,result);
+    await auditRtreOperationWitness({project,context,report,before,evidence,options,minimumRecipe,radial,reform,holdout,p7:caseId.startsWith('p7:')},budget,result);
   }catch(e){
     if(e instanceof Refusal){result.status='rejected';result.reason=e.message;}
     else if(e instanceof LareBudgetExceeded){result.status='unverified';result.reason='work-limit';}

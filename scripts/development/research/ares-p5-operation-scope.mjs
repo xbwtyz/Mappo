@@ -1,7 +1,7 @@
 // D-07.2D1: operation-bound P5 preparation, not candidate admission.
 // Frozen public wrapper independently supplies source/intent/observation.
 // This helper cannot materialize a city, authorize a split or Apply.
-import {pairsFor} from './ares-p4x-hybrid.mjs';
+import {pairsFor} from './ares-p4-operation-hybrid.mjs';
 import {insideOrOn} from '../../../src/core/boundary.js';
 import {classifyP5Contact} from './ares-p5-topology-contract.mjs';
 import {classifyRoad,iterateRoadGraph} from '../../../src/core/road-graph.js';

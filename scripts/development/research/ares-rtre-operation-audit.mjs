@@ -3,7 +3,7 @@
 // observe and bind the source, options, and witness identity first. No
 // generation, archive lookup, solver calls, candidate/Apply authority.
 // Keep independent road traversal and exact shared accounting unchanged.
-import { createHash } from 'node:crypto';
+import {digestAresText} from './ares-p7-operation-digest.mjs';
 import { aresReplayJson } from '../../../src/core/ares-diagnostic-replay.js';
 import { iterateRoadGraph,classifyRoad } from '../../../src/core/road-graph.js';
 import { segmentCuts,insideOrOn,lerpPoint } from '../../../src/core/boundary.js';
@@ -54,7 +54,7 @@ function cyclicEqual(a,b,budget){
   const start=b.indexOf(a[0]);budget.spend(Math.max(1,a.length*2));
   return start>=0&&a.every((id,i)=>id===b[(start+i)%b.length]);
 }
-export function auditRtreOperationWitness({project,context,report,before,evidence,options,minimumRecipe,radial,reform,holdout,p7},budget,result){
+export async function auditRtreOperationWitness({project,context,report,before,evidence,options,minimumRecipe,radial,reform,holdout,p7},budget,result){
   const city=project.city,{mode,maxHops,maxNeighbors}=options;
   const equal=(a,b)=>aresReplayJson(a,budget)===aresReplayJson(b,budget);
     need(['research-eligible','no-eligible-neighbors','strict-no-adjustment'].includes(report.status),'scope-refused');
@@ -161,8 +161,7 @@ export function auditRtreOperationWitness({project,context,report,before,evidenc
     if(p7){
       need(swept.length===0,'p7-swept-unresolved');
       const serialized=aresReplayJson({nodes:candidate.nodes,roads:candidate.roads},budget);
-      budget.spend(Math.max(1,Math.ceil(Buffer.byteLength(serialized)/64)));
-      result.p7RoadFingerprint=createHash('sha256').update(serialized,'utf8').digest('hex');
+      result.p7RoadFingerprint=await digestAresText(serialized,budget);
     }
     result.status='geometry-verified';result.changedRoadIds=ids;result.finalChecked=finalChecked;result.sweptUnresolved=swept.length;
 }

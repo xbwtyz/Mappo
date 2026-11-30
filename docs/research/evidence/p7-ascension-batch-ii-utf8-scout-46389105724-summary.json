@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "head": "2ae7d540ecb5b5e10da3da72c8a474b481c047dc",
+  "fast": {
+    "runId": 46389105644,
+    "attempt": 1,
+    "jobs": 6,
+    "wallSeconds": 96,
+    "completenessJobId": 141747536687,
+    "tests": 169,
+    "files": 23,
+    "inputTests": 18
+  },
+  "scout": {
+    "runId": 46389105724,
+    "attempt": 1,
+    "jobs": 17,
+    "wallSeconds": 72,
+    "aggregateJobId": 141747278502,
+    "artifactId": 15363125327,
+    "digest": "sha256:c02bbba0f42866f38b87c3bdf0844da448224e85fdabae9700f8711b858ef24f",
+    "selected": 8,
+    "executed": 8,
+    "locks": 4,
+    "wins": 4,
+    "truncatedDetail": 0
+  },
+  "comparison": {
+    "baselineArtifactId": 15361587223,
+    "baselineDigest": "sha256:eced36ae3ac7dffe64d6fe5e5ef578dc209a52df538328cca70df38137d83459",
+    "bothDigestsVerified": true,
+    "nativeRecordsMatched": 8,
+    "matchedInventoryRecords": 32,
+    "ignoredFields": [
+      "elapsedMs"
+    ],
+    "scope": "Scout overlap with Vanguard"
+  }
+}

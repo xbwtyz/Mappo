@@ -1,6 +1,6 @@
 import {riCompare} from '../../../src/core/road-impact-model.js';
-import {pairsFor,hybridGroups} from './ares-p4x-hybrid.mjs';
-import {x7Groups} from './ares-p4x-x7-scope.mjs';
+import {pairsFor,hybridGroups} from './ares-p4-operation-hybrid.mjs';
+import {x7Groups} from './ares-p4-operation-minimum-groups.mjs';
 const orient=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 const sort=(a,b,cmp=riCompare)=>{b.spend(Math.max(1,a.length*Math.ceil(Math.log2(a.length+1))));return a.sort(cmp);};
 const pairCode=c=>c==='unnormalized-crossing'||c==='overlapping-roads';

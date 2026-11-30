@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-II-refusal-utf8-correction",
+  "state": "active-ascension-batch-II-road-engine-liberation-candidate",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "b9ce0902e47fdfeb8ee80ce700b029e5abe54571",
+    "sha": "2ae7d540ecb5b5e10da3da72c8a474b481c047dc",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -52,10 +52,11 @@
     "D-07.2E1 qualified at 9959916cc2d11c71f85848d43e8963f2db88ba18: Fast 161/23 including ten input tests; Scout 8 native/four locks/zero truncation; all eight ZIP digests verified, eight native and 32 deterministic selected records match seven earlier artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e1-scout-46381924146-summary.json",
     "D-07.2E2 qualified at 20e2810ada022d72892155dad953b9d6cab7c3c2: combined exact executable/test-only descendant Fast coverage 163 distinct tests/23 files including all 12 input tests; Scout 8 native/four locks/zero truncation, both ZIP digests verified and eight native plus 32 inventory records match prior corrected candidate excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e2-scout-46383513410-summary.json",
     "D-07.2F1 qualified at 13f3ec73316e5adb4bb8f879e83dfe202e21e416: Fast 164 tests/23 files including all 13 input tests, Scout 8 native/4 locks/zero truncation, both actual ZIP digests and 32 deterministic inventory records matched E2. docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json",
-    "Batch I qualified at 8acebabeba593cb92267ff2ba193e3a87ffac7c9: Fast 166/23 including all 15 input tests; Scout 8 native/4 locks/zero truncation, both ZIP digests verified, exact eight native/32 deterministic inventory parity. docs/research/evidence/p7-ascension-batch-i-scout-46386349596-summary.json"
+    "Batch I qualified at 8acebabeba593cb92267ff2ba193e3a87ffac7c9: Fast 166/23 including all 15 input tests; Scout 8 native/4 locks/zero truncation, both ZIP digests verified, exact eight native/32 deterministic inventory parity. docs/research/evidence/p7-ascension-batch-i-scout-46386349596-summary.json",
+    "Refusal UTF8 correction qualified at 2ae7d540ecb5b5e10da3da72c8a474b481c047dc Fast 169/23, Scout eight native/four locks and 32 inventories exact; both ZIP digests verified. docs/research/evidence/p7-ascension-batch-ii-utf8-scout-46389105724-summary.json"
   ],
   "pending": [
-    "Batch II actual refusal-path UTF8 correction. Fast + Scout; new exact-byte regression and complete module import guard. Prior Vanguard evidence on unchanged preceding executable only, not new head.",
+    "Batch II road-engine candidate: fixture-free P4/P5 search and audit, same-topology road-land composition; Fast + Vanguard. Remaining full boundary/structural/land reconstruction and browser-safe generated-source admission before Batch III.",
     "Batch III — Interactive Integration: D-07.6–8; Fast + Vanguard and targeted browser tests.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
@@ -67,7 +68,7 @@
     "Owner approved four cohesive remaining Ascension batches rather than ten separate handoffs on 2026-11-30. Scope and final safety/review/main/production/merge/publication gates retained; no unnecessary per-subtask full tournament. This checkpoint is documentation only."
   ],
   "blockers": [
-    "Complete Grand structural/land and generated-only P4/P5 portfolio still depends on historical fixtures and Node-specific helpers. External snapshot unknown provenance cannot authorize generated-only demolition. Browser execution, worker and Apply not yet integrated."
+    "Boundary and structural/land regeneration portfolio still has historical dependencies. Unknown provenance cannot authorize generated-only reconstruction. Browser execution and bundle/worker integration remain unqualified."
   ],
   "evidence": {
     "qualification": "historical detached tournament plus exact closeout focused-only; not review-ready/full main",
@@ -760,11 +761,51 @@
           "elapsedMs"
         ]
       }
+    },
+    "ascensionBatchIIUtf8": {
+      "version": 1,
+      "head": "2ae7d540ecb5b5e10da3da72c8a474b481c047dc",
+      "fast": {
+        "runId": 46389105644,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 96,
+        "completenessJobId": 141747536687,
+        "tests": 169,
+        "files": 23,
+        "inputTests": 18
+      },
+      "scout": {
+        "runId": 46389105724,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 72,
+        "aggregateJobId": 141747278502,
+        "artifactId": 15363125327,
+        "digest": "sha256:c02bbba0f42866f38b87c3bdf0844da448224e85fdabae9700f8711b858ef24f",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineArtifactId": 15361587223,
+        "baselineDigest": "sha256:eced36ae3ac7dffe64d6fe5e5ef578dc209a52df538328cca70df38137d83459",
+        "bothDigestsVerified": true,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Scout overlap with Vanguard"
+      },
+      "archive": "docs/research/evidence/p7-ascension-batch-ii-utf8-scout-46389105724-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify exact-head Fast and Scout, 18 direct input tests including invalid-road refusal evidence and full import-closure guard; compare actual Scout artifact to prior matched records. Then finish remaining Batch II liberation. Vanguard at completed Batch II; no full tournament."
+  "nextAction": "Verify exact-head Fast (19 direct tests) and Vanguard (65 native, 60 locks), compare evidence and repair any regression; continue remaining structural/land dependency liberation within Batch II. No full tournament."
 }

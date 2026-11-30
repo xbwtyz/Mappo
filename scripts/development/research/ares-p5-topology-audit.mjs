@@ -76,7 +76,7 @@ async function auditSplit(caseId,permissions,evidence,combined,holdout=false,pla
       ['research-eligible','no-eligible-neighbors'].includes(report.status),'scope-source');
     need(evidence&&evidence.caseId===caseId&&evidence.source===result.source&&evidence.status==='graph-candidate'&&
       evidence.authority==='none'&&evidence.independentlyVerified===false&&evidence.attempts===1&&evidence.witness,'witness-source');
-    auditP5OperationWitness({lock,f,before,report,evidence,combined,holdout,plazaException,coordinated,bindP6},b,result);
+    await auditP5OperationWitness({lock,f,before,report,evidence,combined,holdout,plazaException,coordinated,bindP6},b,result);
   }catch(e){
     if(e instanceof Rejected){result.status='rejected';result.reason=e.message;}
     else if(e instanceof LareBudgetExceeded){result.status='unverified';result.reason='work-limit';}

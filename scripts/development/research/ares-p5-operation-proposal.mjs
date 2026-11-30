@@ -2,7 +2,7 @@
 // lookup, candidate construction or independent audit dispatch here.
 // A ready proposal has no authority. Existing wrapper owns all admission,
 // construction, audit and shared budget and refusal handling.
-import {pairsFor,reformCoverTrial} from './ares-p4x-hybrid.mjs';
+import {pairsFor,reformCoverTrial} from './ares-p4-operation-hybrid.mjs';
 import {projectCyclic,cyclicTargets,measureConnectedMinimum} from './ares-p5-holdout-cyclic.mjs';
 import {reformRotationCoverGroups,rotationTriplets,projectRotation} from './ares-p5-holdout-rotation.mjs';
 import {angularLineProposals,localAngularLines} from './ares-p5-holdout-local-angular.mjs';

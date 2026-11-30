@@ -4,7 +4,7 @@
 // No live authority; original reconstruction and accounting unchanged.
 import {auditAdaptiveHub} from './square-trial-hub-audit.mjs';
 import {inspectP5IdentityLedger} from './ares-p5-topology-lineage.mjs';
-import {createHash} from 'node:crypto';
+import {digestAresText} from './ares-p7-operation-digest.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,insideOrOn,lerpPoint} from '../../../src/core/boundary.js';
@@ -54,7 +54,7 @@ function contained(a,c,outline,b){
   }
   return true;
 }
-export function auditP5OperationWitness({lock,f,before,report,evidence,combined,holdout,plazaException,coordinated,bindP6},b,result){
+export async function auditP5OperationWitness({lock,f,before,report,evidence,combined,holdout,plazaException,coordinated,bindP6},b,result){
  const city=f.project.city,eq=(x,y)=>aresReplayJson(x,b)===aresReplayJson(y,b);
     const w=evidence.witness;
     need(Array.isArray(w.requested)&&Array.isArray(w.contacts)&&Array.isArray(w.lineage)&&Array.isArray(w.reservedNodeIds)&&Array.isArray(w.reservedRoadIds)&&Array.isArray(w.translatedRoadIds),'witness-shape');
@@ -288,8 +288,7 @@ export function auditP5OperationWitness({lock,f,before,report,evidence,combined,
     aresReplayJson(result,b);
     if(bindP6&&!result.finalBlockers.length&&!result.sweptUnresolved.length){
       const json=aresReplayJson({nodes:candidate.nodes,roads:candidate.roads},b);
-      b.spend(Math.max(1,Math.ceil(Buffer.byteLength(json)/64)));
-      result.p6RoadFingerprint=createHash('sha256').update(json,'utf8').digest('hex');
+      result.p6RoadFingerprint=await digestAresText(json,b);
     }
     if(result.finalBlockers.length){result.status='rejected';result.reason='final-constraint-blocked';}
     else{result.status='topology-final-verified';result.reason=result.sweptUnresolved.length?'swept-unresolved':null;result.identityLedger=identityLedger;}

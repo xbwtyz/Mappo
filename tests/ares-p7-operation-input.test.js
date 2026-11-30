@@ -326,3 +326,32 @@ test('P6 browser refusal serializes and charges actual invalid road evidence wit
  assert.equal(result.ledger.find(row=>row.name==='refusal-evidence').work,charge.snapshot().work);
  assert.equal(aresReplayJson(p),before);
 });
+
+import {qualifyOperationRoadLand} from '../scripts/development/research/ares-p7-operation-road-land.mjs';
+import {digestAresValue} from '../scripts/development/research/ares-p7-operation-digest.mjs';
+test('Liberated P4 and P5 road-land arms bind one snapshot and independently gate storage',async()=>{
+ const f=materializeP7TournamentCase(P7_SMALL_CONTROL),p=f.project,op=f.context.operation,before=aresReplayJson(p);
+ const req={version:1,research:true,operation:{sessionId:f.context.sessionId,revision:op.revision,
+  selectedRoadIds:op.editedRefs.map(r=>r.id),offset:op.geometry.offset,permissions:{}},budgetProfile:profile};
+ const input=prepareAresOperationInput(p,req);
+ const limits={work:64000000,stateExpansions:262144},root=createLareBudget(limits,{ceiling:limits});
+ const source=await digestAresValue(input.project,root);
+ assert.equal(source,createHash('sha256').update(before).digest('hex'));
+ const p4=await qualifyOperationRoadLand({...input,source},root,false,'p4');
+ assert.equal(p4.source,source);assert.equal(p4.authority,'none');
+ assert.equal(p4.road.status,'geometry-verified',p4.road.reason);
+ assert.equal(p4.road.audit.p7RoadFingerprint.length,64);
+ assert.equal(p4.road.search.adjustedWitness,null);
+ assert.ok(p4.land,'P4 must reach whole-city land pipeline');
+ if(p4.landVerified){
+  assert.equal(p4.status,'verified-detached-road-movement');assert.ok(p4.delta);
+  assert.equal(p4.counts.added,0);assert.equal(p4.counts.retired,0);
+  const replay=await verifySpatialStrictRoadWitness(p,input.context.operation,p4.delta,createLareBudget({work:8000000,stateExpansions:32768},{ceiling:{work:8000000,stateExpansions:32768}}));
+  assert.equal(replay.schemaVersion,11);
+ }else{assert.equal(p4.status,'refused');assert.equal(p4.delta,null);assert.ok(p4.reason);}
+ const p5=await qualifyOperationRoadLand({...input,source},root,false,'p5');
+ assert.equal(p5.status,'refused');assert.equal(p5.delta,null);
+ assert.equal(p5.road.construction,null);assert.equal(p5.road.audit,null);
+ assert.ok(['generated-topology-proof-required','fixed-boundary','boundary-observer-disagreement','required-scope-incomplete','preflight-refused'].includes(p5.reason),p5.reason);
+ assert.equal(aresReplayJson(p),before);assert.equal(root.snapshot().work+root.snapshot().remainingWork,64000000);
+});

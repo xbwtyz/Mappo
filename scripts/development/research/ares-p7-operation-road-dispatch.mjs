@@ -1,11 +1,11 @@
 // Internal operation-bound RTRE and P5 dispatch. The session supplies an
 // immutable admitted source; these helpers are never editing authorities.
-import {createHash} from 'node:crypto';
+import {digestAresText} from './ares-p7-operation-digest.mjs';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
 import {createLareBudget,LareBudgetExceeded,LARE_PRESERVATION_LIMITS} from '../../../src/core/reconciliation-budget.js';
 import {riFreeze} from '../../../src/core/road-impact-model.js';
 import {observeRtreOperationNeighborhood,classifyRtreOperationNeighborhood} from './ares-rtre-operation-neighborhood.mjs';
-import {probeCoordinatedOperation} from './ares-rtre-single-junction.mjs';
+import {probeCoordinatedOperation} from './ares-rtre-operation-search.mjs';
 import {auditRtreOperationWitness,Refusal,need} from './ares-rtre-operation-audit.mjs';
 import {prepareP5OperationScope} from './ares-p5-operation-scope.mjs';
 import {searchP5OperationProposal} from './ares-p5-operation-proposal.mjs';
@@ -23,8 +23,7 @@ export function operationChild(parent,limits=caps){
 }
 async function observe(input,mode,b){
  const {project,context}=input,before=aresReplayJson(project,b);
- b.spend(Math.max(1,Math.ceil(Buffer.byteLength(before)/64)));
- const source=createHash('sha256').update(before).digest('hex');
+ const source=await digestAresText(before,b);
  if(source!==input.source)throw Error('Operation observation source mismatch');
  const options=optionsFor(mode);
  const {geometry,neighborhood,limits}=await observeRtreOperationNeighborhood(project,context,options,b,source);
@@ -58,7 +57,7 @@ export async function dispatchOperationRtre(input,root,generated){
    const eq=(a,z)=>aresReplayJson(a,independent)===aresReplayJson(z,independent);
    need(search.caseId===id&&search.snapshotFingerprint===source&&eq(search.context,context)&&eq(search.limits,checked.report.limits)&&
     search.maxNeighbors===options.maxNeighbors&&search.maxCandidates===options.maxCandidates,'evidence-mismatch');
-   auditRtreOperationWitness({project,context,report:checked.report,before:checked.before,evidence:search,options,
+   await auditRtreOperationWitness({project,context,report:checked.report,before:checked.before,evidence:search,options,
     minimumRecipe:null,radial:null,reform:null,holdout:false,p7:true},independent,result);
   }catch(e){if(e instanceof Refusal){result.status='rejected';result.reason=e.message;}
    else if(e instanceof LareBudgetExceeded){result.status='unverified';result.reason='work-limit';}else throw e;}
@@ -101,7 +100,7 @@ export async function dispatchOperationP5(input,root,generated){
    const candidate=base.construction;
    if(candidate.caseId!==id||candidate.source!==source||candidate.authority!=='none'||candidate.independentlyVerified!==false||
     candidate.attempts!==1||!candidate.witness||!['research-eligible','no-eligible-neighbors'].includes(checked.report.status))throw new Rejected('witness-source');
-   auditP5OperationWitness({lock:{source},f:input,before:checked.before,report:checked.report,evidence:candidate,
+   await auditP5OperationWitness({lock:{source},f:input,before:checked.before,report:checked.report,evidence:candidate,
     combined:null,holdout:true,plazaException:true,coordinated:true,bindP6:true},independent,result);
   }catch(e){if(e instanceof Rejected){result.status='rejected';result.reason=e.message;}
    else if(e instanceof LareBudgetExceeded){result.status='unverified';result.reason='work-limit';}else throw e;}
