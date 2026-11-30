@@ -1,13 +1,13 @@
 {
   "version": 2,
   "repository": "xbwtyz/Mappo",
-  "milestone": "Project Deregulation D-07 / Operation Ascension — paused for Royal Austerity",
+  "milestone": "Project Deregulation D-07 / Operation Ascension — Royal Austerity concluded",
   "appVersion": "0.2.25-dev",
   "targetVersion": "0.3.0",
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "paused",
+  "state": "ready-for-staged-d07",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
     "sha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
@@ -41,20 +41,20 @@
     "Perimeter prefix qualified at 9239f4e3: 500/500 cases, 255 locks, all outcomes and certificates unchanged; 128M work 2,477,070,334, 0.7403% incremental reduction; Fast 153 tests/23 files.",
     "Batch A anchor replay qualified at f8eabafc840fba75ae46cf794b9247713460cba1: all 500 cases, 255 locks, 500 complete records, 72 cities; 128M 2,421,421,358 work, 55,648,976 incremental savings, cumulative 38.2067%; Fast 153/23. Both artifact digests and all native/record inventories and outcomes/certificates compared.",
     "District preflight exact 1a4ad51a92a1fbe761ca379f2c2f6c4d0f2d0736 qualified run46371950677: all 500 cases/255 locks, unchanged outcomes/certificates; 128M work 2,043,156,499, savings 378,264,859 (15.6216%), cumulative 47.8598%, gap 83,865,553; Fast 153 tests/23 files.",
-    "Structural-only pilot qualified at 1798fb0dd224ae860fdfdc27d8a0cc984aef8706: all 500 native cases, 255 locks, 72 cities, identical outcome/count/delta/certificate values; 128M work 1,952,980,529, cumulative 50.1610% reduction; first 50% target achieved. Fast 152 tests/23 files. 170 refusal reasons changed as intentionally unmeasured virtual diagnostics."
+    "Structural-only pilot qualified at 1798fb0dd224ae860fdfdc27d8a0cc984aef8706: all 500 native cases, 255 locks, 72 cities, identical outcome/count/delta/certificate values; 128M work 1,952,980,529, cumulative 50.1610% reduction; first 50% target achieved. Fast 152 tests/23 files. 170 refusal reasons changed as intentionally unmeasured virtual diagnostics.",
+    "Owner directed formal conclusion of Royal Austerity at first 50% milestone (IT SHALL BE CONCLUDED). Qualified executable anchor 1798fb0dd224ae860fdfdc27d8a0cc984aef8706; documentation checkpoint 906d77c7fbb6e73d6cd041ac1f3721ea1a0cbcbc. Stretch target and remaining speculative optimization proposals deferred, not claimed complete."
   ],
   "pending": [
-    "50% milestone achieved. Await owner decision: close Royal Austerity and resume D-07 after explicit approval, or continue approved research toward stretch target. Strategic ordering/equivalence, regional recomputation and final roadmap audit not claimed completed; no automatic advancement.",
-    "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
+    "D-07 first increment: extract explicit immutable operation-bound Schema 11 input contract, preserve corpus wrapper and exact solver parity; inventory upstream materialization and per-operation session ownership. No integration implementation in this closeout.",
+    "Subsequent isolated experimental browser-safe worker, preview/review, verified Apply and atomic Undo/Redo milestones remain subject to staged qualification."
   ],
   "decisions": [
     "Pause D-07 until optimization closeout and owner continuation; keep 128M emergency allowance and all five existing tiers.",
-    "Resume from current qualified optimization descendant, not by resetting branch to this historical SHA."
+    "Resume from current qualified optimization descendant, not by resetting branch to this historical SHA.",
+    "Royal Austerity formally concluded by owner after achieving first 50% work reduction target; defer 75%/90% stretch and unfinished optional optimization roadmap, retain all qualified optimizations and evidence."
   ],
   "blockers": [
-    "First 50% deterministic work milestone achieved; detached tournament, not interactive/runtime qualification.",
-    "128M median case 8,545 ms vs 7,823 ms previous, uncontrolled runner conditions. No guaranteed latency gain.",
-    "D-07 operation-bound input/isolated integration remains paused pending owner continuation."
+    "Detached scoring qualification is not interactive/runtime qualification; observed timings are uncontrolled. D-07 operation-bound input and isolated integration not implemented."
   ],
   "evidence": {
     "qualification": "historical detached tournament plus exact closeout focused-only; not review-ready/full main",
@@ -93,12 +93,19 @@
       "runId": 46373659758,
       "attempt": 1,
       "fastRunId": 46373659728,
-      "archive": "docs/research/evidence/p7-royal-austerity-structural-portfolio-46373659758-summary.json"
+      "archive": "docs/research/evidence/p7-royal-austerity-structural-portfolio-46373659758-summary.json",
+      "closeout": {
+        "state": "concluded",
+        "qualifiedExecutableHead": "1798fb0dd224ae860fdfdc27d8a0cc984aef8706",
+        "priorDocumentationHead": "906d77c7fbb6e73d6cd041ac1f3721ea1a0cbcbc",
+        "ownerDirective": "IT SHALL BE CONCLUDED",
+        "reduction128M": 50.161
+      }
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Owner decision required at first 50% milestone. Recommend closeout of efficiency detour and move to staged D-07 on qualified descendant, or explicitly continue stretch campaign; no automatic live activation."
+  "nextAction": "Begin staged D-07 input-contract extraction from the qualified descendant when continuing development; no production activation, merge, release, publication or Schema 12 changes."
 }
