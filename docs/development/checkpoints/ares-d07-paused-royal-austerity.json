@@ -52,7 +52,7 @@
     "D-07.2E1 qualified at 9959916cc2d11c71f85848d43e8963f2db88ba18: Fast 161/23 including ten input tests; Scout 8 native/four locks/zero truncation; all eight ZIP digests verified, eight native and 32 deterministic selected records match seven earlier artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e1-scout-46381924146-summary.json"
   ],
   "pending": [
-    "D-07.2E2 candidate: move all nine remaining boundary computational bodies and helper functions behind explicit operation interfaces; wrappers retain historical prior dispatch, identity/permission checks, root and cache access, result shaping. Fast + Scout; direct unsupported landscape refusal test.",
+    "D-07.2E2 candidate: move all nine remaining boundary computational bodies and helper functions behind explicit operation interfaces; wrappers retain historical prior dispatch, identity/permission checks, root and cache access, result shaping. Fast + Scout; direct unsupported landscape refusal test. Post-commit source review found regional reconstruction's project reference omitted from the extracted argument list. Corrected explicitly before qualification; original candidate c32b1016 is superseded, never qualified.",
     "D-07.2F unified operation-bound engine admission; resolve indirect fixture dependencies and operation-scoped prior dispatch without accepting caller-supplied provenance or archived witnesses. D-07.3 session ownership next."
   ],
   "decisions": [
@@ -536,5 +536,5 @@
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify exact-head Fast Checks incl. new boundary refusal test and eight-case/32-record Scout parity. Then unify operation admission; escalate significant behavior changes or regression per approved cadence."
+  "nextAction": "Verify corrected exact-head Fast + Scout (not superseded c32b1016), including new boundary refusal test and eight-case/32-record parity. Inspect regional reconstruction coverage at next escalation gate."
 }

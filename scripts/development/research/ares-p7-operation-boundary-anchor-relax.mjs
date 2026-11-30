@@ -138,7 +138,7 @@ export function reconstructConflictRegion({nodes,roads,graph,eligible,heldNodes,
  return {status:'reconstructed-graph-only',reason:null,nodes:workingNodes,roads:proposed,graph:current,removed:removed.map(r=>r.id),retiredNodes,links,graphTrials};
 }
 export const looseyGooseyModes=Object.freeze(['major','plaza','terminal','replacement','combined']);
-export function runOperationBoundaryAnchorRelax({city,context,root,fresh,buildGraph,finish,trials,outlineFits,outlineOnRing,input,old,outlineEvidence,reconnect,sourceReferenceMemo,interior,repair,census,baseline,extra,enabled,looseyGooseyMode,roadLiberation,royalReconstruction}){
+export function runOperationBoundaryAnchorRelax({project,city,context,root,fresh,buildGraph,finish,trials,outlineFits,outlineOnRing,input,old,outlineEvidence,reconnect,sourceReferenceMemo,interior,repair,census,baseline,extra,enabled,looseyGooseyMode,roadLiberation,royalReconstruction}){
   if(['waterFeatures','bridges','waterFaces','terrainFeatures','terrainPasses','terrainFaces','walls','gates','towers'].some(k=>(city[k]??[]).length))return finish('unsupported-landscape');
   const selected=new Set(context.operation.editedRefs.map(r=>r.id)),offset=context.operation.geometry.offset,moved=new Set(),originalRoads=new Map(city.roads.map(r=>[r.id,r])),originalNodes=new Map(city.nodes.map(n=>[n.id,n]));
   charge(root,city.nodes.length+city.roads.length+selected.size);

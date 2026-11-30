@@ -74,7 +74,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
    census=read(m,'residual',{source:'e848e9c831c4c69c947d2fc0b12862506182bf8f',run:46221864275,job:141218492394}).rows.find(r=>r.id===id);
   if([old,outlineEvidence,reconnect,interior,repair,census].some(r=>!r||r.source!==before||r.authority!=='none'||r.delta!==null||r.status!=='measured'))throw Error('Connector evidence mismatch.');
   }
-  return runOperationBoundaryAnchorRelax({city,context,root,fresh,buildGraph,finish,trials,outlineFits,outlineOnRing,input,old,outlineEvidence,reconnect,sourceReferenceMemo,interior,repair,census,baseline,extra,enabled,looseyGooseyMode,roadLiberation,royalReconstruction});
+  return runOperationBoundaryAnchorRelax({project,city,context,root,fresh,buildGraph,finish,trials,outlineFits,outlineOnRing,input,old,outlineEvidence,reconnect,sourceReferenceMemo,interior,repair,census,baseline,extra,enabled,looseyGooseyMode,roadLiberation,royalReconstruction});
  }catch(err){if(!(err instanceof LareBudgetExceeded))throw err;return finish('budget-refused',err.resource);}
 }
 
