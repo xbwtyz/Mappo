@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-ascension-batch-I-engine-unification-ready",
+  "state": "active-ascension-batch-I-engine-unification-candidate",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "13f3ec73316e5adb4bb8f879e83dfe202e21e416",
+    "sha": "94ba470e98b0fcc1cba425b153edf9b4078288d2",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -54,7 +54,7 @@
     "D-07.2F1 qualified at 13f3ec73316e5adb4bb8f879e83dfe202e21e416: Fast 164 tests/23 files including all 13 input tests, Scout 8 native/4 locks/zero truncation, both actual ZIP digests and 32 deterministic inventory records matched E2. docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json"
   ],
   "pending": [
-    "Batch I — Engine Unification: remaining D-07.2F and D-07.3 together; Fast + Scout, escalate if needed.",
+    "Batch I candidate: shared operation session-state and detached stage registry, all boundary prior dispatch plus P4/P5 scope/search/construction/independent audit; conservative unknown-provenance refusal. Verify actual direct tests and Fast + Scout. Full P6/Grand composition and browser/fixture removal in Batch II.",
     "Batch II — Engine Liberation: D-07.4–5; Fast + Vanguard, Treasury if warranted.",
     "Batch III — Interactive Integration: D-07.6–8; Fast + Vanguard and targeted browser tests.",
     "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
@@ -67,7 +67,7 @@
     "Owner approved four cohesive remaining Ascension batches rather than ten separate handoffs on 2026-11-30. Scope and final safety/review/main/production/merge/publication gates retained; no unnecessary per-subtask full tournament. This checkpoint is documentation only."
   ],
   "blockers": [
-    "Fixed-boundary diagnostic admission qualified; full boundary prior dispatch, P4/P5 admission, shared operation session ownership and browser-safe portfolio still pending. No live editor changes."
+    "Batch I candidate requires exact-head qualification. External snapshots are not proven generated and cannot inherit generated-only topology/retirement authority. Node crypto and historical dependencies remain until Batch II; no live editor changes."
   ],
   "evidence": {
     "qualification": "historical detached tournament plus exact closeout focused-only; not review-ready/full main",
@@ -647,5 +647,5 @@
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Implement cohesive Batch I (remaining D-07.2F plus D-07.3) with operation-owned prior dispatch, RTRE/P5 admission, shared budget and cache ownership. Verify exact-head focused tests and Scout; no unrelated work or routine full tournament."
+  "nextAction": "Verify Batch I exact-head Fast + Scout, direct operation tests, and eight native/32 inventory parity before Batch II. Investigate or repair any failure; no routine full tournament."
 }

@@ -206,3 +206,42 @@ test('Detached fixed-boundary admission owns the snapshot, source and bounded di
  assert.ok(Object.isFrozen(result)&&Object.isFrozen(result.diagnostic));
  assert.equal(aresReplayJson(p),before);assert.equal(Object.isFrozen(p),false);
 });
+
+import {runAresOperationResearch,runFreshAresOperationResearch} from '../scripts/development/research/ares-p7-operation-research.mjs';
+import {freshStageBudget as sharedSessionBudget} from '../scripts/development/research/ares-p7-operation-session-state.mjs';
+import {freshStageBudget as legacySessionBudget} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
+
+test('Unified detached session binds a real explicit operation, independent strict road audit and conservative unknown provenance',async()=>{
+ const f=materializeP7TournamentCase(P7_SMALL_CONTROL),p=f.project,op=f.context.operation,before=aresReplayJson(p);
+ const req={version:1,research:true,operation:{sessionId:f.context.sessionId,revision:op.revision,selectedRoadIds:op.editedRefs.map(r=>r.id),offset:op.geometry.offset,permissions:{destruction:true}},budgetProfile:profile};
+ await assert.rejects(runAresOperationResearch(p,{...req,prior:{}},['p4']),/input request/);
+ await assert.rejects(runAresOperationResearch(p,req,['p4','p4']),/unique/);
+ const result=await runAresOperationResearch(p,req,['p4','p5','reconstruction','perimeter']);
+ assert.equal(result.status,'measured');assert.equal(result.authority,'none');assert.equal(result.delta,null);
+ assert.equal(result.provenance,'unknown');assert.equal(result.source,fixedBoundaryHash(p));
+ const [p4,p5,reconstruction,perimeter]=result.results.map(x=>x.result);
+ assert.equal(p4.status,'geometry-verified',p4.reason);
+ assert.equal(p4.search.adjustedWitness,null);assert.equal(p4.audit.status,'geometry-verified');assert.equal(p4.audit.sweptUnresolved,0);
+ assert.ok(['provenance-unavailable','preflight-refused','boundary-refused'].includes(p5.status),p5.status);
+ assert.equal(p5.construction,null);assert.equal(p5.audit,null);
+ for(const row of [reconstruction,perimeter])assert.equal(row.status,'provenance-unavailable');
+ assert.equal(result.stats.work+result.stats.remainingWork,64000000);
+ assert.equal(result.stats.expansions+result.stats.remainingExpansions,262144);
+ assert.equal(aresReplayJson(p),before);assert.ok(Object.isFrozen(result)&&Object.isFrozen(result.execution));
+ assert.equal(legacySessionBudget,sharedSessionBudget);
+});
+
+test('Generated boundary chain computes all prior stages in one owned session and does not rerun cached retention',async()=>{
+ const id='p7:fresh:p6-linear-01',req={research:true,budgetProfile:profile};
+ await assert.rejects(runFreshAresOperationResearch(id,{...req,project:make()},['reconstruction']),/consent/);
+ const result=await runFreshAresOperationResearch(id,req,['reconstruction','retention']);
+ assert.equal(result.status,'measured');assert.equal(result.provenance,'fresh-generator-object');assert.equal(result.delta,null);
+ assert.equal(result.results[0].result.status,'measured',result.results[0].result.reason);
+ assert.equal(result.results[1].result.status,'measured');
+ const names=result.execution.map(x=>x.stage);
+ assert.deepEqual(names,['expansion','reclaim','perimeter','retention','reconnect','interior','repair','residual','anchor','reconstruction']);
+ assert.equal(new Set(names).size,names.length);
+ assert.ok(result.stats.work>0);assert.equal(result.stats.work+result.stats.remainingWork,64000000);
+ assert.equal(result.source,materializeFreshBoundaryCase(id).source);
+ for(const {result:row} of result.results){assert.equal(row.source,result.source);assert.equal(row.authority,'none');assert.equal(row.delta,null);}
+});

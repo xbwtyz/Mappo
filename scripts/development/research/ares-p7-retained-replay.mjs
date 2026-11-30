@@ -1,7 +1,7 @@
 import {validateBoundary} from '../../../src/core/boundary.js';
 import {classifyRoad} from '../../../src/core/road-graph.js';
 import {aresReplayJson} from '../../../src/core/ares-diagnostic-replay.js';
-import {freshBoundaryReplayEnabled} from './ares-p7-fresh-boundary-input.mjs';
+import {freshBoundaryReplayEnabled} from './ares-p7-operation-session-state.mjs';
 const equal=(a,z)=>aresReplayJson(a)===aresReplayJson(z);
 const cmp=(a,z)=>a<z?-1:a>z?1:0;
 const charge=(b,n)=>b.spend(Math.max(1,n));
