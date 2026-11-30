@@ -67,6 +67,7 @@ Compare complete recursive trees of the actual cited pre-Ascension and detached 
 | TP | `tests/persistence.test.js` | identical blob |
 | TH | `tests/identity-history-replay.test.js` | identical blob |
 | CI | `docs/contributing/ci-policy.md` | changed blob |
+| CI2 | `docs/contributing/ci-policy.md` | changed blob |
 | BL | `scripts/build.mjs` | changed blob |
 | GOV | `AGENTS.md` | historical document |
 | CON | `docs/development/schema-12-constitution.md` | historical document |
@@ -186,8 +187,11 @@ Compare complete recursive trees of the actual cited pre-Ascension and detached 
 | D103 | Adapt | TT,CA,TR | — | — |
 | D104 | Demonstrate | CON,CI | CI | — |
 | D105 | Already satisfied | CON | — | — |
-| D106 | Adapt | BL,CI,CI2 | BL, CI | CI2 |
+| D106 | Adapt | BL,CI,CI2 | BL, CI, CI2 | — |
 | D107 | Already satisfied | GOV,CI,CON | CI | — |
 | D108 | Adapt | CON | — | — |
 
 Remaining: detailed semantic reread of changed evidence outside the targeted clusters, full domain registry only at scheduled enablement, native numeric contract after bounded executable calibration. All 96 proofs remain planned. This crosswalk is not a declaration that all 113 decisions have passed.
+
+### NW-01a follow-up: changed evidence closure
+CI2 is the same changed ci-policy.md blob as CI (old 6b0f187fa46909492203c72f14a208fcacf5bab2, final fd27695b691c78a59ae587f3834918738d3549e9). All 113 decision rows now resolve their cited evidence keys (57 keys, 25 affected rows); no native proof claimed. Remaining changed-evidence clusters: W (D01/D08) still creates one Schema 11 city; native independent settlements and expansion are Build/Demonstrate, not supplied by Ascension. F (D06/D27/D28/D34) retains road-face constraints; derive faces only, no universal topology graph. I/H/TX (D35/D37/D42/D43/D44/D66/D68/D70/D73/D77/D78) supply staged identity/history/transition patterns, not native global namespace or lifecycle policies; no status promotion. RR (D17/D73) contains explicit metered copies and retirement witnesses, retains adapter-specific collection semantics; native coordinator must own a single treasury, with independent verification reserve. BL (D87/D106) retains offline bundle, now with lexical-cycle guard; native module graph must preserve deterministic standalone parity. CI/CI2 (AC02/D82/D96/D104/D106/D107) preserve existing full gate and targeted draft checks; native proof mapping and acceptance still outstanding. All other cited source blobs are identical or historical documents; final new ARES modules assessed in cluster notes above. This closes baseline delta triage, not exhaustive semantic re-audit or implementation qualification. Historical 96 proofs remain planned.

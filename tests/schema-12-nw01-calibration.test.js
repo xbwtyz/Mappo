@@ -83,3 +83,104 @@ test('NW-01b finite local transform and metering probes',t=>{
  assert.equal(child.snapshot().work,51);assert.equal(root.snapshot().work,100);
  t.diagnostic('NW01_TRANSFORM_METER '+JSON.stringify({maxError,root:root.snapshot(),child:child.snapshot(),elapsedMs:performance.now()-start}));
 });
+
+
+// Independent exact binary64 orientation oracle, deliberately test-only.
+// Scale each finite double by 2^1074 using its stored IEEE-754 bits.
+// BigInt cost is bounded for the restricted calibration fixture coordinates.
+const nwBits=new DataView(new ArrayBuffer(8));
+function nwDyadic(v){
+ if(!Number.isFinite(v))throw Error('nonfinite coordinate');
+ nwBits.setFloat64(0,v,false);
+ const bits=nwBits.getBigUint64(0,false), exp=Number((bits>>52n)&2047n);
+ const fraction=bits&((1n<<52n)-1n);
+ const magnitude=exp===0?fraction:((1n<<52n)|fraction)<<BigInt(exp-1);
+ return (bits>>63n)===1n?-magnitude:magnitude;
+}
+function nwOrient(a,b,c){
+ const ax=nwDyadic(a.x),ay=nwDyadic(a.y),bx=nwDyadic(b.x),by=nwDyadic(b.y),cx=nwDyadic(c.x),cy=nwDyadic(c.y);
+ const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+ return det>0n?1:det<0n?-1:0;
+}
+function nwOn(a,b,p){
+ return nwOrient(a,b,p)===0&&p.x>=Math.min(a.x,b.x)&&p.x<=Math.max(a.x,b.x)&&p.y>=Math.min(a.y,b.y)&&p.y<=Math.max(a.y,b.y);
+}
+function nwIntersection(a,b,c,d){
+ const o=[nwOrient(a,b,c),nwOrient(a,b,d),nwOrient(c,d,a),nwOrient(c,d,b)];
+ if(o[0]*o[1]<0&&o[2]*o[3]<0)return 'cross';
+ if(o.every(v=>v===0)){
+  const key=Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?'x':'y';
+  const lo=Math.max(Math.min(a[key],b[key]),Math.min(c[key],d[key]));
+  const hi=Math.min(Math.max(a[key],b[key]),Math.max(c[key],d[key]));
+  return hi>lo?'overlap':hi===lo?'touch':'disjoint';
+ }
+ return nwOn(a,b,c)||nwOn(a,b,d)||nwOn(c,d,a)||nwOn(c,d,b)?'touch':'disjoint';
+}
+test('NW-01b exact orientation reference distinguishes crossing, contact and near misses',t=>{
+ const start=performance.now();let count=0,legacyMisses=0;
+ for(const o of [0,1000,99990])for(const s of [0.00001,0.001,0.01,1]){
+  const p=(x,y)=>xy(o+x*s,o+y*s);
+  const cases=[
+   [p(0,0),p(2,2),p(0,2),p(2,0),'cross'],
+   [p(0,0),p(2,0),p(2,0),p(3,1),'touch'],
+   [p(0,0),p(2,0),p(1,0),p(3,0),'overlap'],
+   [p(0,0),p(2,0),p(0,0.001),p(2,0.001),'disjoint'],
+   [p(0,0),p(2,0),p(1,-0.001),p(1,0.001),'cross'],
+   [p(0,0),p(2,0),p(3,0),p(4,0),'disjoint']
+  ];
+  for(const [a,b,c,d,expected] of cases){
+   assert.equal(nwIntersection(a,b,c,d),expected);
+   assert.equal(nwIntersection(c,d,a,b),expected);
+   assert.equal(nwIntersection(b,a,d,c),expected);
+   if(expected==='cross'&&!properPolygonEdgeIntersection(a,b,c,d))legacyMisses++;
+   count++;
+  }
+ }
+ assert.equal(count,72);assert(legacyMisses>0);
+ assert.throws(()=>nwOrient(xy(Infinity,0),xy(0,0),xy(1,1)));
+ t.diagnostic('NW01_EXACT '+JSON.stringify({cases:count,permutations:count*3,legacyMisses,elapsedMs:performance.now()-start}));
+});
+test('NW-01b bounded reference ring checks charge before pair testing',t=>{
+ const start=performance.now();
+ function check(r,limit){
+  if(!Array.isArray(r)||r.length<3||r.length>128)throw Error('ring count');
+  const n=r.length;for(const p of r)if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.abs(p.x)>100000||Math.abs(p.y)>100000)throw Error('coordinate');
+  let spent=0;
+  for(let i=0;i<n;i++){
+   const a=r[i],b=r[(i+1)%n];
+   if(a.x===b.x&&a.y===b.y)throw Error('duplicate edge');
+   for(let j=i+1;j<n;j++){
+    if(j===i+1||(i===0&&j===n-1))continue;
+    if(spent>=limit)throw Error('work exhausted');
+    spent++;
+    if(nwIntersection(a,b,r[j],r[(j+1)%n])!=='disjoint')throw Error('non-simple ring');
+   }
+  }
+  return spent;
+ }
+ const simple=Array.from({length:128},(_,i)=>xy(99900+20*Math.cos(i*2*Math.PI/128),99900+20*Math.sin(i*2*Math.PI/128)));
+ const pairs=128*(128-3)/2;
+ assert.equal(check(simple,pairs),pairs);
+ assert.throws(()=>check(simple,pairs-1),/work exhausted/);
+ assert.throws(()=>check([...simple,xy(0,0)],pairs),/ring count/);
+ assert.throws(()=>check([xy(0,0),xy(2,2),xy(0,2),xy(2,0)],10),/non-simple/);
+ assert.throws(()=>check([xy(0,0),xy(0,0),xy(1,1)],10),/duplicate/);
+ assert.throws(()=>check([xy(0,0),xy(100001,0),xy(1,1)],10),/coordinate/);
+ t.diagnostic('NW01_RING '+JSON.stringify({vertices:128,pairChecks:pairs,elapsedMs:performance.now()-start}));
+});
+test('NW-01b native access fixture reaches road edge and resolves independent parcel',()=>{
+ const f=fixture(),es=new Map(f.world.entities.map(e=>[e.id,e]));
+ const road=es.get(id(4)),a=es.get(road.payload.startId).geometry.position,b=es.get(road.payload.endId).geometry.position;
+ const path=es.get(id(7)),binding=f.world.relations[0],link=f.world.relations[1],building=es.get(id(6));
+ const entry=building.payload.ports.find(p=>p.key===binding.payload.entrance.key).point;
+ const tr=building.geometry.transform;
+ assert.deepEqual(path.geometry.points[0],pt(tr.x+entry.x,tr.y+entry.y,tr.z));
+ const distance=link.payload.targetPort.distance;
+ assert.equal(link.payload.targetPort.side,'left');assert.equal(a.y,b.y);
+ assert.deepEqual(path.geometry.points[1],pt(a.x+distance,a.y+road.payload.width/2));
+ assert.equal(path.payload.rights,'public');assert.equal(road.payload.rights,'public');
+ const parcel=es.get(id(5)).geometry.polygons[0].outer;
+ assert(Math.min(...parcel.map(p=>p.y))<a.y+road.payload.width/2);
+ assert(Math.max(...parcel.map(p=>p.y))>a.y+road.payload.width/2);
+ // Actual physical and permission validation still belongs to the native foundation.
+});
