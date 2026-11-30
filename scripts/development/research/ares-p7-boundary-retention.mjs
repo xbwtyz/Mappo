@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshSourceReferenceMemo,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshBoundaryGeometryMemo,freshSourceReferenceMemo,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measurePerimeterReconstruction} from './ares-p7-boundary-perimeter.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
@@ -93,6 +93,9 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
  const graphMemo=fresh?freshGraphMemo(root):null;
  const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const sourceReferenceMemo=fresh?freshSourceReferenceMemo(root):null;
+ const outlineMemo=fresh?freshBoundaryGeometryMemo(root):null;
+ const outlineFits=(a,z,ring,b)=>outlineMemo?outlineMemo.check(fixedOutlineSegment,a,z,ring,b):fixedOutlineSegment(a,z,ring,b);
+ const outlineOnRing=(a,z,ring,b)=>outlineMemo?outlineMemo.check(segmentOnRing,a,z,ring,b):segmentOnRing(a,z,ring,b);
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Perimeter source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,baseline,previous,trials,stats:root.snapshot()});};
  try{
   let prior,old;
@@ -131,8 +134,8 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
    trials.push(t);
    try{
     b.expand();const ring=proposal.outline;charge(b,ring.length*ring.length*8);validateBoundary(ring);
-    if(!city.survey.boundary.every((p,i)=>fixedOutlineSegment(p,city.survey.boundary[(i+1)%city.survey.boundary.length],ring,b))){t.reason='old-domain-loss';continue;}
-    const off=city.roads.filter(r=>r.boundary&&!segmentOnRing(byId.get(r.a),byId.get(r.b),ring,b)).map(r=>r.id).sort(cmp);
+    if(!city.survey.boundary.every((p,i)=>outlineFits(p,city.survey.boundary[(i+1)%city.survey.boundary.length],ring,b))){t.reason='old-domain-loss';continue;}
+    const off=city.roads.filter(r=>r.boundary&&!outlineOnRing(byId.get(r.a),byId.get(r.b),ring,b)).map(r=>r.id).sort(cmp);
     if(!equal(off,[...proposal.perimeterRoadsOffNewOutline].sort(cmp)))throw Error('Perimeter archive geometry mismatch.');
     const removed=new Set(off);
     // Frozen generator source is the provenance authority; never authorize
@@ -155,7 +158,7 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
     if(built.reason){t.reason=built.reason;continue;}
     t.addedNodes=built.addedNodes;t.addedRoads=built.addedRoads;t.cycle=built.cycle;
     const index=new Map(built.nodes.map(n=>[n.id,n]));
-    if(built.roads.some(r=>!fixedOutlineSegment(index.get(r.a),index.get(r.b),ring,b))){t.reason='candidate-boundary-escape';continue;}
+    if(built.roads.some(r=>!outlineFits(index.get(r.a),index.get(r.b),ring,b))){t.reason='candidate-boundary-escape';continue;}
     // Off-outline roads need not disappear merely because the city grows.
     // Test the complete set as ordinary interior streets, then remove only
     // those that collide or overlap. Never change any non-perimeter road.
@@ -216,7 +219,7 @@ export async function measurePerimeterRetention(id,{research=false,parent=null}=
     if(!equal(shape(next),shape(verified)))throw Error('Perimeter graph parity mismatch.');
     if(!verified.valid||verified.components.length!==1){t.reason='independent-graph-refused';continue;}
     const finalIndex=new Map(finalNodes.map(n=>[n.id,n]));
-    if(!finalRoads.every(r=>fixedOutlineSegment(finalIndex.get(r.a),finalIndex.get(r.b),ring,b)))throw Error('Final retained road escaped outline.');
+    if(!finalRoads.every(r=>outlineFits(finalIndex.get(r.a),finalIndex.get(r.b),ring,b)))throw Error('Final retained road escaped outline.');
     if(t.perimeterConflicts!==0)throw Error('Perimeter collision introduced.');
     if(!nodes.filter(n=>!retired.has(n.id)).every(n=>equal(n,finalIndex.get(n.id))))throw Error('Retained node mismatch.');
     t.fingerprint=sha(independent);t.status='verified-graph-only';t.verifiedGraph=true;

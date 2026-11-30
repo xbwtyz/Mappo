@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo,freshSourceReferenceMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshBoundaryGeometryMemo,freshGraphMemo,freshSourceReferenceMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {iterateRoadGraph,classifyRoad} from '../../../src/core/road-graph.js';
 import {segmentCuts,lerpPoint,validateBoundary,distanceToSegment} from '../../../src/core/boundary.js';
@@ -92,6 +92,9 @@ export async function measurePerimeterReconstruction(id,{research=false,parent=n
  const sourceReferenceMemo=fresh?freshSourceReferenceMemo(root):null;
  const graphMemo=fresh?freshGraphMemo(root):null;
  const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
+ const outlineMemo=fresh?freshBoundaryGeometryMemo(root):null;
+ const outlineFits=(a,z,ring,b)=>outlineMemo?outlineMemo.check(fixedOutlineSegment,a,z,ring,b):fixedOutlineSegment(a,z,ring,b);
+ const outlineOnRing=(a,z,ring,b)=>outlineMemo?outlineMemo.check(segmentOnRing,a,z,ring,b):segmentOnRing(a,z,ring,b);
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Perimeter source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,baseline,trials,stats:root.snapshot()});};
  try{
   let prior;
@@ -121,8 +124,8 @@ export async function measurePerimeterReconstruction(id,{research=false,parent=n
    trials.push(t);
    try{
     b.expand();const ring=proposal.outline;charge(b,ring.length*ring.length*8);validateBoundary(ring);
-    if(!city.survey.boundary.every((p,i)=>fixedOutlineSegment(p,city.survey.boundary[(i+1)%city.survey.boundary.length],ring,b))){t.reason='old-domain-loss';continue;}
-    const off=city.roads.filter(r=>r.boundary&&!segmentOnRing(byId.get(r.a),byId.get(r.b),ring,b)).map(r=>r.id).sort(cmp);
+    if(!city.survey.boundary.every((p,i)=>outlineFits(p,city.survey.boundary[(i+1)%city.survey.boundary.length],ring,b))){t.reason='old-domain-loss';continue;}
+    const off=city.roads.filter(r=>r.boundary&&!outlineOnRing(byId.get(r.a),byId.get(r.b),ring,b)).map(r=>r.id).sort(cmp);
     if(!equal(off,[...proposal.perimeterRoadsOffNewOutline].sort(cmp)))throw Error('Perimeter archive geometry mismatch.');
     const removed=new Set(off);
     // Frozen generator source is the provenance authority; never authorize
@@ -145,7 +148,7 @@ export async function measurePerimeterReconstruction(id,{research=false,parent=n
     if(built.reason){t.reason=built.reason;continue;}
     t.addedNodes=built.addedNodes;t.addedRoads=built.addedRoads;t.cycle=built.cycle;
     const index=new Map(built.nodes.map(n=>[n.id,n]));
-    if(built.roads.some(r=>!fixedOutlineSegment(index.get(r.a),index.get(r.b),ring,b))){t.reason='candidate-boundary-escape';continue;}
+    if(built.roads.some(r=>!outlineFits(index.get(r.a),index.get(r.b),ring,b))){t.reason='candidate-boundary-escape';continue;}
     const next=buildGraph(built,b);
     t.conflicts=next.issues.filter(conflict).length;t.issues=[...new Set(next.issues.map(i=>i.code))].sort(cmp);t.components=next.components.length;
     const boundaryIds=new Set(built.roads.filter(r=>r.boundary).map(r=>r.id));

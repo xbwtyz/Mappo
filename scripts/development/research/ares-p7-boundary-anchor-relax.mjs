@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshSourceReferenceMemo,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshBoundaryGeometryMemo,freshSourceReferenceMemo,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
 import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measurePerimeterReconnect} from './ares-p7-boundary-reconnect.mjs';
@@ -170,6 +170,9 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
  const graphMemo=fresh?freshGraphMemo(root):null;
  const buildGraph=(city,budget)=>buildP7MemoGraph(city,budget,graphMemo);
  const sourceReferenceMemo=fresh?freshSourceReferenceMemo(root):null;
+ const outlineMemo=fresh?freshBoundaryGeometryMemo(root):null;
+ const outlineFits=(a,z,ring,b)=>outlineMemo?outlineMemo.check(fixedOutlineSegment,a,z,ring,b):fixedOutlineSegment(a,z,ring,b);
+ const outlineOnRing=(a,z,ring,b)=>outlineMemo?outlineMemo.check(segmentOnRing,a,z,ring,b):segmentOnRing(a,z,ring,b);
  const finish=(status,reason=null)=>{if(sha(project)!==before)throw Error('Connector source mutated.');return riFreeze({id,source:before,control,status,reason,authority:'none',delta:null,trials,stats:root.snapshot()});};
  try{
   let old,outlineEvidence,reconnect,interior,repair,census,baseline;
@@ -233,7 +236,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
    try{
     b.expand();const proposal=outlineEvidence.proposals.find(p=>p.strategy===prior.strategy&&p.status==='outline-feasible-only');if(!proposal)throw Error('Missing outline proposal.');
     const ring=proposal.outline;charge(b,ring.length*ring.length*8);validateBoundary(ring);
-    if(!city.survey.boundary.every((p,i)=>fixedOutlineSegment(p,city.survey.boundary[(i+1)%city.survey.boundary.length],ring,b)))throw Error('Old domain lost.');
+    if(!city.survey.boundary.every((p,i)=>outlineFits(p,city.survey.boundary[(i+1)%city.survey.boundary.length],ring,b)))throw Error('Old domain lost.');
     const removed=new Set(prior.removed),reclass=new Set(prior.reclassified),retired=new Set(prior.retired),off=new Set(proposal.perimeterRoadsOffNewOutline);
     const knownFields=new Set('id a b kind boundary plaza bank bridgeId waterBoundary foothill passId terrainBoundary'.split(' '));
     for(const rid of [...removed,...reclass]){
@@ -252,15 +255,15 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     let roads=[...city.roads.filter(r=>!off.has(r.id)),...prior.addedRoads,...proposal.perimeterRoadsOffNewOutline.slice().sort(cmp).filter(id=>reclass.has(id)).map(id=>{const {boundary,...r}=originalRoads.get(id);return r;})];
     if(new Set(roads.map(r=>r.id)).size!==roads.length||prior.addedRoads.some(r=>originalRoads.has(r.id)||!r.boundary))throw Error('Temporary road collision.');
     const ringEdges=new Set(prior.cycle.map((id,i)=>edge(id,prior.cycle[(i+1)%prior.cycle.length])));
-    if(roads.filter(r=>r.boundary).length!==ringEdges.size||roads.some(r=>r.boundary&&(!ringEdges.has(edge(r.a,r.b))||!segmentOnRing(index.get(r.a),index.get(r.b),ring,b))))throw Error('Perimeter ring mismatch.');
-    if(roads.some(r=>!fixedOutlineSegment(index.get(r.a),index.get(r.b),ring,b)))throw Error('Archived road containment mismatch.');
+    if(roads.filter(r=>r.boundary).length!==ringEdges.size||roads.some(r=>r.boundary&&(!ringEdges.has(edge(r.a,r.b))||!outlineOnRing(index.get(r.a),index.get(r.b),ring,b))))throw Error('Perimeter ring mismatch.');
+    if(roads.some(r=>!outlineFits(index.get(r.a),index.get(r.b),ring,b)))throw Error('Archived road containment mismatch.');
     let g=buildGraph({nodes,roads},b);
     if(g.issues.filter(conflict).length!==prior.conflicts||g.components.length!==prior.components||!equal([...new Set(g.issues.map(i=>i.code))].sort(cmp),prior.issues))throw Error('Archived retention graph mismatch.');
     if(prior.verifiedGraph&&!g.valid)throw Error('Prior verified graph lost.');
     // Exact archived connector replay; no new links or node movement.
     const linkedIds=new Set(roads.map(r=>r.id));
     for(const r of connected.links){
-     b.spend();if(linkedIds.has(r.id)||originalRoads.has(r.id)||r.boundary||r.kind!=='secondary'||!index.has(r.a)||!index.has(r.b)||r.a===r.b||protectedAnchors.has(r.a)||protectedAnchors.has(r.b)||!fixedOutlineSegment(index.get(r.a),index.get(r.b),ring,b))throw Error('Unsafe archived connector.');
+     b.spend();if(linkedIds.has(r.id)||originalRoads.has(r.id)||r.boundary||r.kind!=='secondary'||!index.has(r.a)||!index.has(r.b)||r.a===r.b||protectedAnchors.has(r.a)||protectedAnchors.has(r.b)||!outlineFits(index.get(r.a),index.get(r.b),ring,b))throw Error('Unsafe archived connector.');
      linkedIds.add(r.id);roads.push(r);
     }
     g=buildGraph({nodes,roads},b);
@@ -306,7 +309,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     roads=roads.filter(r=>!t.removedInterior.includes(r.id));
     const repairIds=new Set(roads.map(r=>r.id));
     for(const r of repaired.repairLinks){
-     b.spend();if(repairIds.has(r.id)||originalRoads.has(r.id)||r.boundary||r.kind!=='secondary'||!index.has(r.a)||!index.has(r.b)||r.a===r.b||originalAnchors.has(r.a)||originalAnchors.has(r.b)||!fixedOutlineSegment(index.get(r.a),index.get(r.b),ring,b))throw Error('Unsafe repair link replay.');
+     b.spend();if(repairIds.has(r.id)||originalRoads.has(r.id)||r.boundary||r.kind!=='secondary'||!index.has(r.a)||!index.has(r.b)||r.a===r.b||originalAnchors.has(r.a)||originalAnchors.has(r.b)||!outlineFits(index.get(r.a),index.get(r.b),ring,b))throw Error('Unsafe repair link replay.');
      repairIds.add(r.id);roads.push(r);t.repairLinks.push(r);
     }
     g=buildGraph({nodes,roads},b);
@@ -436,7 +439,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
        let tested=0;
        for(const q of candidates.slice(0,96)){
         if(t.screen.graphTrials>=24||tested>=8)break;
-        if(!fixedOutlineSegment(index.get(q.a),index.get(q.b),ring,b)||attempt.some(r=>intersects(q,r,index,b))){t.screen.geometryHeld++;continue;}
+        if(!outlineFits(index.get(q.a),index.get(q.b),ring,b)||attempt.some(r=>intersects(q,r,index,b))){t.screen.geometryHeld++;continue;}
         const id='BC-RELAX-LINK-'+(t.additionalLinks.length+1);if(originalRoads.has(id)||roads.some(r=>r.id===id))throw Error('Relaxed repair identity collision.');
         const proposed={id,a:q.a,b:q.b,kind:'secondary'};
         b.expand();t.screen.graphTrials++;t.screen.repairTrials++;tested++;
@@ -519,7 +522,7 @@ export async function measureBoundaryAnchorRelaxation(id,{research=false,relaxBo
     if(!equal(independent,{nodes,roads}))throw Error('Connector reconstruction mismatch.');
     const verify=oracle(independent,b);
     if(!equal(shape(g),shape(verify)))throw Error('Connector independent graph mismatch.');
-    if(!verify.valid||verify.components.length!==1||roads.some(r=>!fixedOutlineSegment(index.get(r.a),index.get(r.b),ring,b))){t.reason='independent-refused';continue;}
+    if(!verify.valid||verify.components.length!==1||roads.some(r=>!outlineFits(index.get(r.a),index.get(r.b),ring,b))){t.reason='independent-refused';continue;}
     t.fingerprint=sha(independent);t.status='verified-graph-only';t.verifiedGraph=true;
    }catch(err){if(!(err instanceof LareBudgetExceeded))throw err;t.reason='budget-exhausted:'+err.resource;}
    finally{t.stats=b.snapshot();}
