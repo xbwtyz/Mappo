@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProject } from '../src/core/city-model.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 import { MAX_PROJECT_BYTES } from '../src/data/project-validation.js';
 import { prepareRoadGroupIntentB1 } from '../src/core/road-intent-c1.js';
 import { exportAresPreflightDiagnostic, replayAresPreflightDiagnostic } from '../src/core/ares-diagnostic-replay.js';
@@ -9,7 +9,7 @@ import { exportAresPreflightDiagnostic, replayAresPreflightDiagnostic } from '..
 const source='a'.repeat(40);
 const project=createProject({seed:'c2-planned',size:'small',morphology:'planned'});
 const ids=['RD-0113','RD-0114'];
-const context=(offset={x:99999,y:99999})=>({version:1,sessionId:'diagnostic-session',sourceVersion:APP_VERSION,
+const context=(offset={x:99999,y:99999})=>({version:1,sessionId:'diagnostic-session',sourceVersion:ARES_SOURCE_VERSION,
   operation:{version:1,family:'road',operation:'translate-road-group',projectId:project.city.id,revision:7,
     editedRefs:ids.map(id=>({collection:'roads',id})),geometry:{offset},permissions:{}}});
 const options={confirmed:true,sourceRevision:source};

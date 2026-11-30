@@ -6,7 +6,7 @@ import { resolveRoadGroupB1 } from '../src/core/road-group-b1.js';
 import { normalizeSpatialRoadGroup } from '../src/core/spatial-recovery-road-adapter.js';
 import { createSpatialPreservationBudget } from '../src/core/spatial-recovery-contract.js';
 import { createAresDependencyObservation, matchesAresDependencySource, createAresDependencyIndex } from '../src/core/ares-dependency-observation.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 const make=()=>createProject({seed:'ares-p2-planned',size:'small',morphology:'planned'});
 const project=make(),graph=buildRoadGraph(project.city);
 let ids;
@@ -15,7 +15,7 @@ outer:for(const incident of graph.incidentRoads.values()){
     const pair=[incident[i],incident[j]];if(resolveRoadGroupB1(graph,pair).eligible){ids=pair;break outer;}
   }
 }
-const context=(p=project,permissions={})=>({version:1,sessionId:'p2-b',sourceVersion:APP_VERSION,
+const context=(p=project,permissions={})=>({version:1,sessionId:'p2-b',sourceVersion:ARES_SOURCE_VERSION,
   operation:normalizeSpatialRoadGroup(p,7,ids,{x:0,y:75},permissions)});
 const budget=()=>createSpatialPreservationBudget();
 const ref=(collection,id)=>({collection,id});

@@ -10,7 +10,7 @@ import { normalizeSpatialRoadGroup } from '../src/core/spatial-recovery-road-ada
 import { createSpatialPreservationBudget, spatialRefKey } from '../src/core/spatial-recovery-contract.js';
 import { discoverAresIntegratedScope, verifyAresOutsideScope } from '../src/core/ares-adaptation-scope.js';
 import { aresReplayJson } from '../src/core/ares-diagnostic-replay.js';
-import { APP_VERSION } from '../src/core/version.js';
+import { ARES_SOURCE_VERSION } from '../src/core/version.js';
 
 const base=createProject({seed:'mountains',morphology:'organic'});
 const water=new WaterEditor();
@@ -37,7 +37,7 @@ function fixture(p){
 }
 const f=fixture(mixed),d=fixture(dry),limits={maxObjects:10000,maxHops:8};
 const budget=()=>createSpatialPreservationBudget();
-const ctx=(f,offset,permissions={})=>({version:1,sourceVersion:APP_VERSION,sessionId:'p2-d3',
+const ctx=(f,offset,permissions={})=>({version:1,sourceVersion:ARES_SOURCE_VERSION,sessionId:'p2-d3',
   operation:normalizeSpatialRoadGroup(f.p,7,f.ids,offset,permissions)});
 const run=(f,offset,permissions={},l=limits,b=budget())=>discoverAresIntegratedScope(f.p,ctx(f,offset,permissions),l,b);
 const offsetTo=(f,p)=>({x:p.x-f.mid.x,y:p.y-f.mid.y});
