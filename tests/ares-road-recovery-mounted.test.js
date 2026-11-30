@@ -5,6 +5,8 @@ import {aresReplayJson} from '../src/core/ares-diagnostic-replay.js';
 import {createMountedAresRoadRecovery,createRoadRecoveryModes} from '../src/editor/ares-road-recovery-mounted.js';
 import {recoverAresDetachedCity} from '../scripts/development/research/ares-p7-browser-recovery.mjs';
 import {replayAresDetachedCity} from '../scripts/development/research/ares-p7-detached-replay.mjs';
+import {materializeFreshBoundaryCase} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
+import {createHash} from 'node:crypto';
 
 function fixture(){
  const project=createProject({seed:'c2-planned',size:'small',morphology:'planned'});
@@ -33,6 +35,14 @@ test('mounted detached ARES binds a real Roads draft, independently replays and 
  assert.equal(session.state.phase,'preview-ready');assert.equal(session.state.preview.authority,'none');
  assert.equal(session.state.geometry.verified,true);
  assert.ok(session.state.preview.summary.modified.length>0);
+ const preview=session.state.preview;
+ assert.equal(session.state.authorized,false);
+ assert.equal(preview.candidateFingerprint,createHash('sha256').update(aresReplayJson(preview.candidate)).digest('hex'));
+ assert.equal(session.authorize({...preview}),false);
+ assert.equal(session.authorize(preview),true);assert.equal(session.state.authorized,true);
+ assert.equal(session.authorize(preview),false);assert.equal(session.revoke(),true);
+ assert.equal(session.state.authorized,false);assert.equal(session.authorize(preview),true);
+ assert.ok(Object.isFrozen(session.state));assert.equal(session.state.evidence,undefined);
  assert.equal(typeof session.apply,'undefined');assert.equal(aresReplayJson(f.project),original);
  assert.equal(session.cancel(),true);assert.equal(session.state,null);
 });
@@ -82,4 +92,35 @@ test('recovery mode routes explicit preview, keeps ordinary SRE Apply, and never
  assert.equal(modes.cancel(),true);assert.equal(modes.mode,'spatial');assert.equal(modes.state,null);
  modes.setPolicy({permissions:{destruction:true,alternativeFrontage:true}});assert.equal(modes.aresAllowed,false);assert.equal(modes.startAres(),false);
  modes.invalidate();assert.equal(invalidations,1);
+});
+
+test('real structural recovery reviews exact removals, additions and modifications with revocable consent',{timeout:240000},async()=>{
+ const f=materializeFreshBoundaryCase('p7:fresh:p6-linear-01'),project=f.project,op=f.context.operation;
+ const view={project,context:{projectId:'mounted-structural-review',revision:17}};
+ let draft={draftRevision:1,roadIds:op.editedRefs.map(r=>r.id),offset:op.geometry.offset,workspace:{},savedDistrictCount:0};
+ const before=aresReplayJson(project);
+ const session=createMountedAresRoadRecovery({view:()=>view},()=>draft,()=>{},{
+  makeClient:getBinding=>({
+   async search(){const b=getBinding(),result=await recoverAresDetachedCity(JSON.parse(b.projectJson),b.input);return {result,resultJson:aresReplayJson(result)};},
+   async replay(json){const b=getBinding();return {result:await replayAresDetachedCity(JSON.parse(b.projectJson),b.input,JSON.parse(json))};},
+   dispose(){}
+  })
+ });
+ assert.equal(await session.start({destruction:true}),true,session.state?.message);
+ const preview=session.state.preview,summary=preview.summary;
+ assert.ok(summary.retired.length>0&&summary.added.length>0&&summary.modified.length>0);
+ for(const row of summary.retired){
+  assert.ok(project.city[row.collection].some(r=>r.id===row.id));
+  assert.ok(!preview.candidate.city[row.collection].some(r=>r.id===row.id));
+ }
+ for(const row of summary.added){
+  assert.ok(!project.city[row.collection].some(r=>r.id===row.id));
+  assert.ok(preview.candidate.city[row.collection].some(r=>r.id===row.id));
+ }
+ assert.equal(session.authorize({...preview,summary:{...summary,retired:[]}}),false);
+ assert.equal(session.authorize(preview),true);assert.equal(session.state.authorized,true);
+ assert.equal(aresReplayJson(project),before);
+ draft={...draft,draftRevision:2};
+ assert.equal(session.state,null);assert.equal(session.authorize(preview),false);assert.equal(session.revoke(),false);
+ session.invalidate();assert.equal(session.state,null);assert.equal(aresReplayJson(project),before);
 });
