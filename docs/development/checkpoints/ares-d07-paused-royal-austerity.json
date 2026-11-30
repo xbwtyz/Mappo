@@ -1,7 +1,7 @@
 {
   "version": 2,
   "repository": "xbwtyz/Mappo",
-  "milestone": "Project Deregulation D-07 / Operation Ascension \u2014 paused for Royal Austerity",
+  "milestone": "Project Deregulation D-07 / Operation Ascension — paused for Royal Austerity",
   "appVersion": "0.2.25-dev",
   "targetVersion": "0.3.0",
   "schema": 11,
@@ -39,7 +39,7 @@
     "Graph-record copies qualified at 570a8fea837d8d91555f7a9149540ecc32e81813: 500 native cases, all 255 locks and certificates unchanged; 64M 45.5904% and 128M 36.3151% reduction from RA-01. Fast 155 tests/23 files; no median runtime improvement."
   ],
   "pending": [
-    "Owner-requested handoff: review the non-executable overlap-preparation draft patch, add parity/budget/mutation/capacity tests, then qualify only if worthwhile. No overlap source is installed on the branch; current executable head is graph-record qualification.",
+    "Overlap-preparation candidate submitted for exact-head Fast Checks and Treasury qualification; no measured savings or qualification yet. Verify all 500 native cases, 255 locks, evidence inventories and both original graph unit suites; compare root work against graph-record baseline. D-07 remains paused.",
     "Resume D-07 first increment: extract immutable operation-bound input contract from corpus-only materialization, preserve benchmark wrapper and exact solver parity; then browser-safe worker/review/Apply/Undo integration."
   ],
   "decisions": [
@@ -94,5 +94,5 @@
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Read docs/development/handoffs/royal-austerity-graph-record-handoff.md, independently verify live head/CI and distinguish the qualified code source from its subsequent documentation-only checkpoint. Review the preserved overlap patch before applying it. D-07 remains paused."
+  "nextAction": "Independently verify live candidate SHA and both CI runs; retain overlap reuse only on meaningful net work savings and protected outcomes. Review remaining perimeter/strategy bottlenecks after this candidate."
 }

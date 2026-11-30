@@ -1,4 +1,5 @@
 import {createP7BoundaryGeometryMemo} from './ares-p7-boundary-geometry-memo.mjs';
+import {createP7OverlapPreparation} from './ares-p7-overlap-preparation.mjs';
 import {createP7SourceReferenceMemo} from './ares-p7-source-references.mjs';
 import {createP7GraphMemo} from './ares-p7-graph-memo.mjs';
 // Grand Tournament inputs only. Use the same sizes, group preferences and
@@ -86,7 +87,8 @@ export const freshSourceReferenceMemo=root=>freshReferenceMemos.get(root)??null;
 // One fresh execution owns its budget and in-memory upstream results. A new
 // top-level invocation creates a new session even if it has an external parent.
 // Stage results are never imported from disk or supplied as candidate authority.
-const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap(),freshInputMemos=new WeakMap(),freshReferenceMemos=new WeakMap(),freshPurposes=new WeakMap(),freshBoundaryMemos=new WeakMap();
+const freshSessions=new WeakMap(),freshGraphMemos=new WeakMap(),freshInputMemos=new WeakMap(),freshReferenceMemos=new WeakMap(),freshPurposes=new WeakMap(),freshBoundaryMemos=new WeakMap(),freshOverlapMemos=new WeakMap();
+export const freshOverlapPreparation=root=>freshOverlapMemos.get(root)??null;
 export const freshBoundaryGeometryMemo=root=>freshBoundaryMemos.get(root)??null;
 export const freshGraphMemo=root=>freshGraphMemos.get(root)??null;
 export const freshExactIntentPreparation=root=>freshPurposes.get(root)?.exactIntentPreparation===true;
@@ -101,6 +103,7 @@ export function freshStageBudget(limits,parent,{exactIntentPreparation=false}={}
  freshPurposes.set(root,Object.freeze({exactIntentPreparation}));
  freshGraphMemos.set(root,createP7GraphMemo({recordReuse:true}));
  freshBoundaryMemos.set(root,createP7BoundaryGeometryMemo());
+ freshOverlapMemos.set(root,createP7OverlapPreparation());
  freshInputMemos.set(root,{id:null,input:null,hits:0,materializations:0,elapsedMs:0,freezeWork:0,lookupWork:0});
  freshReferenceMemos.set(root,createP7SourceReferenceMemo());
  return root;

@@ -30,3 +30,13 @@ test('P6 graph invalid controls retain legacy diagnostics',()=>{
  assert.equal(g.valid,false);assert.deepEqual(comparable(g),comparable(buildRoadGraph(malformed)));
  assert.throws(()=>buildP6BudgetedRoadGraph(p.city),/Shared P6 budget/);
 });
+
+test('P6 ordinary graph and face extraction remain independent after optional P7 preparation record reuse',async()=>{
+ const {createP7GraphRecordMemo}=await import('../scripts/development/research/ares-p7-graph-record-memo.mjs');
+ const city=createProject({seed:'p6-overlap-independent',size:'small',morphology:'organic'}).city;
+ const memo=createP7GraphRecordMemo(),a=root(8000000),z=root(8000000);
+ const prepared=buildP6BudgetedRoadGraph(city,a,{recordMemo:memo}),ordinary=buildP6BudgetedRoadGraph(city,z);
+ assert.deepEqual(comparable(prepared),comparable(ordinary));
+ assert.deepEqual(extractP6BudgetedDryFaces(prepared,city,a),extractP6BudgetedDryFaces(ordinary,city,z));
+ assert.ok(memo.snapshot().recordEntries>0);
+});

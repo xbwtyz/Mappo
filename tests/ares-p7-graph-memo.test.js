@@ -50,3 +50,11 @@ test('Oversized keys are charged and computed without retention',()=>{
  assert.equal(g.valid,true);assert.equal(memo.snapshot().entries,0);
  assert.ok(memo.snapshot().lookupWork>0);assert.ok(b.snapshot().work>memo.snapshot().lookupWork);
 });
+
+test('Record-reuse option remains scoped to its own graph memo and default graph construction is fresh',()=>{
+ const a=createP7GraphMemo({recordReuse:true}),z=createP7GraphMemo({recordReuse:true}),ordinary=createP7GraphMemo(),b=budget(1000000),c=city();
+ const g=a.build(c,b),h=z.build(c,b),raw=ordinary.build(c,b);
+ assert.deepEqual(plain(g),plain(h));assert.deepEqual(plain(g),plain(raw));
+ assert.notEqual(g.nodesById.get('a'),h.nodesById.get('a'));assert.notEqual(g.nodesById.get('a'),raw.nodesById.get('a'));
+ assert.equal(ordinary.snapshot().recordHits,undefined);
+});
