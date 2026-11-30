@@ -7,10 +7,10 @@
   "schema": 11,
   "portableFormat": 1,
   "workspaceFormat": 1,
-  "state": "active-d07-2f1-fixed-boundary-admission-candidate",
+  "state": "active-ascension-batch-I-engine-unification-ready",
   "source": {
     "branch": "feature/ares-p1-diagnostics",
-    "sha": "20e2810ada022d72892155dad953b9d6cab7c3c2",
+    "sha": "13f3ec73316e5adb4bb8f879e83dfe202e21e416",
     "baseSha": "0c068b4a42389164618aac8f42e2f018cc9edaed",
     "pr": 164
   },
@@ -50,20 +50,24 @@
     "D-07.2D1 qualified at b131a3a1ba55a5889a0affac18a9d9d64d03f309: Fast 159/23 including eight input tests, Scout 8 native/four locks/zero truncation; all six ZIP digests verified, eight native and 32 deterministic selected records match all five prior artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072d1-scout-46380515355-summary.json",
     "D-07.2D2 qualified at e1e0cf9bc13f384592d6795b1401670bd66aea2c: Fast 160/23 including nine input tests; Scout 8 native/four locks/zero truncation; all seven ZIP digests verified, eight native and 32 deterministic selected records match six prior artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072d2-scout-46381021832-summary.json",
     "D-07.2E1 qualified at 9959916cc2d11c71f85848d43e8963f2db88ba18: Fast 161/23 including ten input tests; Scout 8 native/four locks/zero truncation; all eight ZIP digests verified, eight native and 32 deterministic selected records match seven earlier artifacts excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e1-scout-46381924146-summary.json",
-    "D-07.2E2 qualified at 20e2810ada022d72892155dad953b9d6cab7c3c2: combined exact executable/test-only descendant Fast coverage 163 distinct tests/23 files including all 12 input tests; Scout 8 native/four locks/zero truncation, both ZIP digests verified and eight native plus 32 inventory records match prior corrected candidate excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e2-scout-46383513410-summary.json"
+    "D-07.2E2 qualified at 20e2810ada022d72892155dad953b9d6cab7c3c2: combined exact executable/test-only descendant Fast coverage 163 distinct tests/23 files including all 12 input tests; Scout 8 native/four locks/zero truncation, both ZIP digests verified and eight native plus 32 inventory records match prior corrected candidate excluding elapsedMs. Archive docs/research/evidence/p7-ascension-d072e2-scout-46383513410-summary.json",
+    "D-07.2F1 qualified at 13f3ec73316e5adb4bb8f879e83dfe202e21e416: Fast 164 tests/23 files including all 13 input tests, Scout 8 native/4 locks/zero truncation, both actual ZIP digests and 32 deterministic inventory records matched E2. docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json"
   ],
   "pending": [
-    "D-07.2F1 candidate: explicit validated detached fixed-boundary diagnostic admission with internal root/child budget, metered initial source hash, no caller prior or provenance. Verify exact-head Fast + Scout and new direct operation test.",
-    "D-07.2F remaining boundary-stage, RTRE/P5 admission and operation-scoped prior dispatch; resolve indirect fixture dependencies without accepting caller-provided witnesses. D-07.3 session ownership next."
+    "Batch I — Engine Unification: remaining D-07.2F and D-07.3 together; Fast + Scout, escalate if needed.",
+    "Batch II — Engine Liberation: D-07.4–5; Fast + Vanguard, Treasury if warranted.",
+    "Batch III — Interactive Integration: D-07.6–8; Fast + Vanguard and targeted browser tests.",
+    "Batch IV — Grand Ascension: D-07.9; full Treasury 500/all 255 locks, browser acceptance, performance and evidence."
   ],
   "decisions": [
     "Pause D-07 until optimization closeout and owner continuation; keep 128M emergency allowance and all five existing tiers.",
     "Resume from current qualified optimization descendant, not by resetting branch to this historical SHA.",
     "Royal Austerity formally concluded by owner after achieving first 50% work reduction target; defer 75%/90% stretch and unfinished optional optimization roadmap, retain all qualified optimizations and evidence.",
-    "Owner explicitly approved staged Ascension qualification and cancelled the previous Treasury run. Fast + Scout for incremental D-07.2–D-07.5, escalate for significant changes/regressions and behavior-sensitive milestone gates; Vanguard + interactive tests D-07.6–D-07.8; full Treasury + browser qualification D-07.9. Full review/main gates unchanged."
+    "Owner explicitly approved staged Ascension qualification and cancelled the previous Treasury run. Fast + Scout for incremental D-07.2–D-07.5, escalate for significant changes/regressions and behavior-sensitive milestone gates; Vanguard + interactive tests D-07.6–D-07.8; full Treasury + browser qualification D-07.9. Full review/main gates unchanged.",
+    "Owner approved four cohesive remaining Ascension batches rather than ten separate handoffs on 2026-11-30. Scope and final safety/review/main/production/merge/publication gates retained; no unnecessary per-subtask full tournament. This checkpoint is documentation only."
   ],
   "blockers": [
-    "Only fixed-outline detached diagnostic admission candidate; remaining P4/P5 and boundary dispatch still corpus-bound. Node crypto remains. No live editor changes."
+    "Fixed-boundary diagnostic admission qualified; full boundary prior dispatch, P4/P5 admission, shared operation session ownership and browser-safe portfolio still pending. No live editor changes."
   ],
   "evidence": {
     "qualification": "historical detached tournament plus exact closeout focused-only; not review-ready/full main",
@@ -589,11 +593,59 @@
         "scope": "Scout cohort only; earlier baseline comparison reported in preceding handoff, not independently repeated in this pass."
       },
       "archive": "docs/research/evidence/p7-ascension-d072e2-scout-46383513410-summary.json"
+    },
+    "ascensionD072F1": {
+      "version": 1,
+      "head": "13f3ec73316e5adb4bb8f879e83dfe202e21e416",
+      "fast": {
+        "runId": 46384458218,
+        "attempt": 1,
+        "jobs": 6,
+        "wallSeconds": 112,
+        "completenessJobId": 141731989769,
+        "tests": 164,
+        "files": 23,
+        "inputTests": 13
+      },
+      "scout": {
+        "runId": 46384458228,
+        "attempt": 1,
+        "jobs": 17,
+        "wallSeconds": 69,
+        "aggregateJobId": 141731567793,
+        "artifactId": 15359329239,
+        "digest": "sha256:326826886fc645895600c55a7a4f4d43cfbf942957cc44a17267734d9bc867d5",
+        "selected": 8,
+        "executed": 8,
+        "locks": 4,
+        "wins": 4,
+        "detail": 8,
+        "truncatedDetail": 0
+      },
+      "comparison": {
+        "baselineHead": "20e2810ada022d72892155dad953b9d6cab7c3c2",
+        "baselineArtifactId": 15359347930,
+        "baselineDigest": "sha256:85e28d97922cac876a10e608efba296b3fc59568198b55e0b2e8ec044d078711",
+        "bothZipDigestsVerified": true,
+        "nativeRecordsMatched": 8,
+        "matchedInventoryRecords": 32,
+        "inventories": [
+          "P7_GRAND_SCORE",
+          "P7_CD_CENSUS",
+          "P7_RL_CENSUS",
+          "P7_GRAND_SCHEMA11"
+        ],
+        "ignoredFields": [
+          "elapsedMs"
+        ],
+        "scope": "Scout cohort only"
+      },
+      "archive": "docs/research/evidence/p7-ascension-d072f1-scout-46384458228-summary.json"
     }
   },
   "rollback": {
     "sourceSha": "37bbb1af9b207b3f38bf0c81b2db9cbeb234ccd0",
     "policy": "Reviewed revert of failed optimization only, retain evidence; no history reset."
   },
-  "nextAction": "Verify F1 exact-head Fast + Scout, including direct operation admission test and eight native/32 inventory parity. Keep F open for further operation dispatch."
+  "nextAction": "Implement cohesive Batch I (remaining D-07.2F plus D-07.3) with operation-owned prior dispatch, RTRE/P5 admission, shared budget and cache ownership. Verify exact-head focused tests and Scout; no unrelated work or routine full tournament."
 }
