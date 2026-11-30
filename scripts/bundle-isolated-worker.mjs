@@ -31,7 +31,7 @@ export async function bundleIsolatedWorker(root,entry){
   if(modules.has(file))return;
   visiting.add(file);
   let source=await readFile(file,'utf8');
-  const deps=[],exports=new Map(),prelude=[];
+  const deps=[],exports=new Map(),hoisted=new Set(),prelude=[];
   const addExport=(key,value)=>{if(exports.has(key))throw Error('Duplicate ARES export: '+name(file)+' '+key);exports.set(key,value);};
   const dependency=spec=>{const dep=resolveModule(file,spec);deps.push(dep);return JSON.stringify(name(dep));};
   source=source.replace(/^[ \t]*import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]\s*;?/gm,(_,list,spec)=>{
@@ -49,22 +49,29 @@ export async function bundleIsolatedWorker(root,entry){
    return '';
   });
   source=source.replace(/^[ \t]*export\s+((?:(?:async\s+)?function\s*\*?\s+|class\s+|const\s+))([A-Za-z_$][\w$]*)/gm,(_,kind,identifier)=>{
-   addExport(identifier,identifier);return kind+identifier;
+   addExport(identifier,identifier);if(/\bfunction\b/.test(kind))hoisted.add(identifier);return kind+identifier;
   });
   if(/^[ \t]*(?:import|export)\s/m.test(source)||/\bimport\s*\(/.test(source)||/\bimport\.meta\b/.test(source))
    throw Error('Unsupported ARES module syntax: '+name(file));
   // Each module gets its own lexical scope. Never concatenate its internals
   // into another module's namespace. Dependencies are executed once.
   for(const dep of deps)await visit(dep);
-  const setters=[...exports].map(([key,value])=>'Object.defineProperty(__mappoAresExports,'+JSON.stringify(key)+',{enumerable:true,get:()=>'+value+'});');
-  modules.set(file,'__mappoAresFactories['+JSON.stringify(name(file))+']=function*(__mappoAresExports){\n'+setters.join('\n')+'\nyield;\n'+prelude.join('\n')+'\n'+source+'\n};');
+  // Do not rely on a suspended generator's lexical TDZ behavior to enforce
+  // early-read refusal. Only directly declared functions are proven hoisted.
+  // Other named exports (including aliases/re-exports) fail closed until
+  // module evaluation finishes.
+  const setters=[...exports].map(([key,value])=>{
+   const guard=hoisted.has(key)?'':'if(!__mappoAresState.evaluated)throw new ReferenceError('+JSON.stringify("Cannot access '"+key+"' before initialization in "+name(file))+');';
+   return 'Object.defineProperty(__mappoAresExports,'+JSON.stringify(key)+',{enumerable:true,get:()=>{'+guard+'return '+value+';}});';
+  });
+  modules.set(file,'__mappoAresFactories['+JSON.stringify(name(file))+']=function*(__mappoAresExports,__mappoAresState){\n'+setters.join('\n')+'\nyield;\n'+prelude.join('\n')+'\n'+source+'\n};');
   visiting.delete(file);
  }
  await visit(entry);
  const code="(function(){\n'use strict';\nconst __mappoAresFactories=Object.create(null),__mappoAresModules=Object.create(null);\n"+
   [...modules.values()].join('\n')+
   "\nfunction __mappoAresRequire(id,names=[]){\n"+
-  "if(!Object.hasOwn(__mappoAresModules,id)){const factory=__mappoAresFactories[id];if(!factory)throw Error('Missing ARES module '+id);const e=Object.create(null),iterator=factory(e);if(iterator.next().done)throw Error('Missing ARES link phase '+id);__mappoAresModules[id]=Object.freeze(e);if(!iterator.next().done)throw Error('Unexpected ARES module suspension '+id);}\n"+
+  "if(!Object.hasOwn(__mappoAresModules,id)){const factory=__mappoAresFactories[id];if(!factory)throw Error('Missing ARES module '+id);const e=Object.create(null),state={evaluated:false},iterator=factory(e,state);if(iterator.next().done)throw Error('Missing ARES link phase '+id);__mappoAresModules[id]=Object.freeze(e);if(!iterator.next().done)throw Error('Unexpected ARES module suspension '+id);state.evaluated=true;}\n"+
   "const e=__mappoAresModules[id];for(const key of names)if(!Object.hasOwn(e,key))throw Error('Missing ARES export '+id+' '+key);return e;}\n"+
   "__mappoAresRequire("+JSON.stringify(name(entry))+");\n})();";
  // Execute initialization, not merely parse, during the hosted compile.\n // Existing cycles may link hoisted functions; premature lexical reads\n // remain errors rather than becoming silently undefined exports.\n const sandbox=createContext({crypto:webcrypto,TextEncoder,TextDecoder,console,performance,setTimeout,clearTimeout});\n new Script(code,{filename:'mappo-ares-worker.js'}).runInContext(sandbox,{timeout:10000});
