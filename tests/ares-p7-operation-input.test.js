@@ -5,6 +5,7 @@ import {createAresDiagnosticContext} from '../src/core/ares-diagnostic-contract.
 import {normalizeSpatialRoadGroup} from '../src/core/spatial-recovery-road-adapter.js';
 import {APP_VERSION} from '../src/core/version.js';
 import {aresReplayJson} from '../src/core/ares-diagnostic-replay.js';
+import {buildP7OperationRoadCandidate,hashP7OperationValue,rankP7OperationRoadCandidates} from '../scripts/development/research/ares-p7-operation-road-composition.mjs';
 import {createLareBudget} from '../src/core/reconciliation-budget.js';
 import {bindAresOperationContext,bindAresBudgetProfile,prepareAresOperationInput} from '../scripts/development/research/ares-p7-operation-input.mjs';
 import {freshBoundaryRecipes,materializeFreshBoundaryCase,isFreshGeneratedClassification} from '../scripts/development/research/ares-p7-fresh-boundary-input.mjs';
@@ -55,4 +56,31 @@ test('Existing fresh recipe uses the same exact context; external snapshot never
  const b=createLareBudget({work:8000000,stateExpansions:32768},{ceiling:{work:8000000,stateExpansions:32768}});
  assert.equal(isFreshGeneratedClassification(input.project,b),true);
  assert.equal(isFreshGeneratedClassification(separate.project,b),false);
+});
+
+test('Operation-bound road composition uses explicit snapshots, exact selected endpoints, witness overrides and shared charges',()=>{
+ const p=make(),input=prepareAresOperationInput(p,request(p)),{project,context}=input,op=context.operation;
+ const before=aresReplayJson(project),road=project.city.roads.find(r=>r.id===op.editedRefs[0].id);
+ const b=createLareBudget({work:8000000,stateExpansions:32768},{ceiling:{work:8000000,stateExpansions:32768}});
+ const start=b.snapshot().work,neighbor=project.city.nodes.find(n=>n.id!==road.a&&n.id!==road.b);
+ const point={x:neighbor.x+1,y:neighbor.y-1};
+ const candidate=buildP7OperationRoadCandidate(project,op,{neighbors:[{id:neighbor.id,point}]},b);
+ assert.equal(candidate.roads,project.city.roads);
+ assert.equal(b.snapshot().work-start,Math.max(1,1+project.city.nodes.length)+project.city.roads.length+2+1+project.city.nodes.length);
+ for(const n of project.city.nodes){
+  const actual=candidate.nodes.find(v=>v.id===n.id);
+  const expected=n.id===neighbor.id?{...n,...point}:n.id===road.a||n.id===road.b?{...n,x:n.x+.05,y:n.y}:{...n};
+  assert.deepEqual(actual,expected);assert.notEqual(actual,n);
+ }
+ assert.equal(aresReplayJson(project),before);
+ assert.equal(input.authority,'none');
+});
+test('Operation-bound scheduler independently binds source fingerprint before ranking',()=>{
+ const p=make(),input=prepareAresOperationInput(p,request(p)),{project,context}=input;
+ const budget=()=>createLareBudget({work:8000000,stateExpansions:32768},{ceiling:{work:8000000,stateExpansions:32768}});
+ const expected=hashP7OperationValue(project,budget()),b=budget();
+ assert.match(expected,/^[a-f0-9]{64}$/);
+ assert.throws(()=>rankP7OperationRoadCandidates(project,context.operation,'0'.repeat(64),[],b),/Scheduling source mismatch/);
+ assert.ok(b.snapshot().work>0);
+ assert.equal(hashP7OperationValue(project,budget()),expected);
 });

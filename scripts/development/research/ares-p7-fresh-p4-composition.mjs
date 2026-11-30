@@ -21,11 +21,12 @@ import {createSpatialDelta,reconstructSpatialDelta} from '../../../src/core/spat
 import {iterateLareGroupPreservation} from '../../../src/core/reconciliation-preservation.js';
 import {spatialConstraint} from '../../../src/core/spatial-recovery-registry.js';
 import {riBudget,riReporter,riEqual,riCompare} from '../../../src/core/road-impact-model.js';
-import {rankP7RoadProposals,estimateP7RetryWork} from './ares-p7-budget-scheduler.mjs';
+import {estimateP7RetryWork} from './ares-p7-budget-scheduler.mjs';
+import {hashP7OperationValue as hash,rankP7OperationRoadCandidates,buildP7OperationRoadCandidate} from './ares-p7-operation-road-composition.mjs';
 import {polygonSignedArea} from '../../../src/core/geometry.js';
 import {summarizeP7LandRefusal} from './ares-p7-land-refusal-summary.mjs';
 const options=Object.freeze({mode:'adaptive',maxObjects:10000,maxHops:6,maxCandidates:256,maxNeighbors:4});
-const hash=(value,b)=>{const json=aresReplayJson(value,b);b.spend(Math.max(1,Math.ceil(Buffer.byteLength(json)/64)));return createHash('sha256').update(json,'utf8').digest('hex');};
+
 export async function qualifyP7FreshP4Movement(id,limits){
  return qualify(id,limits,false);
 }
@@ -141,8 +142,7 @@ async function negotiate(id,limits,targeted,scheduled=false,shared=null){
    scheduling={policy:'preservation-first-full-remainder',ranked:[],work:0,expansions:0,retry:null};
    try{
     const {project,context}=materializeP7TournamentCase(id);
-    if(hash(project,root)!==lock.source)throw Error('Scheduling source mismatch.');
-    const ranked=rankP7RoadProposals(project.city,context.operation,candidates,root);
+    const ranked=rankP7OperationRoadCandidates(project,context.operation,lock.source,candidates,root);
     scheduling.ranked=ranked.map(r=>({attempt:r.entry.attempt,score:r.score}));
     aresReplayJson(scheduling.ranked,root);
     candidates=ranked.map(r=>r.entry);
@@ -207,15 +207,7 @@ async function qualify(id,limits,landAware,topologyAware=false,adjustedControl=f
   const {project,context}=materializeP7TournamentCase(id),op=context.operation;
   const before=hash(project,root);
   if(before!==lock.source||before!==search.snapshotFingerprint)throw Error('P7 source mismatch.');
-  const positions=new Map();
-  const selected=new Set(op.editedRefs.map(r=>r.id)),nodes=new Map(project.city.nodes.map(n=>[n.id,n]));
-  root.spend(Math.max(1,selected.size+nodes.size));
-  const offset=op.geometry.offset;
-  for(const r of project.city.roads){root.spend();if(selected.has(r.id))for(const id of [r.a,r.b]){
-   root.spend();const n=nodes.get(id);positions.set(id,{x:offset.x===0?n.x:n.x+offset.x,y:offset.y===0?n.y:n.y+offset.y});
-  }}
-  for(const n of search.adjustedWitness?.neighbors??[]){root.spend();positions.set(n.id,n.point);}
-  const candidate={nodes:project.city.nodes.map(n=>{root.spend();return positions.has(n.id)?{...n,...positions.get(n.id)}:{...n};}),roads:project.city.roads};
+  const candidate=buildP7OperationRoadCandidate(project,op,search.adjustedWitness,root);
   if(hash(candidate,root)!==checked.p7RoadFingerprint)throw Error('P7 road fingerprint mismatch.');
   stage='land-reconstruction';
   // A child with a fresh nominal 8M cap hides already-spent road work
@@ -536,15 +528,7 @@ async function runRetirement(id,allowed,limits,control,multiplier=1,depth=16,res
   const before=hash(project,root);
   need(before===lock.source&&before===search.snapshotFingerprint,'Retirement source mismatch.');
   const op=createSpatialOperation({...preserving,permissions:{...preserving.permissions,destruction:true}});
-  const positions=new Map(),selected=new Set(preserving.editedRefs.map(r=>r.id)),nodes=new Map(project.city.nodes.map(n=>[n.id,n]));
-  root.spend(Math.max(1,selected.size+nodes.size));
-  for(const r of project.city.roads){
-   root.spend();if(!selected.has(r.id))continue;
-   for(const id of [r.a,r.b]){root.spend();const p=nodes.get(id),o=preserving.geometry.offset;
-    positions.set(id,{x:o.x===0?p.x:p.x+o.x,y:o.y===0?p.y:p.y+o.y});}
-  }
-  for(const n of search.adjustedWitness?.neighbors??[]){root.spend();positions.set(n.id,n.point);}
-  const candidateRoads={nodes:project.city.nodes.map(n=>{root.spend();return positions.has(n.id)?{...n,...positions.get(n.id)}:{...n};}),roads:project.city.roads};
+  const candidateRoads=buildP7OperationRoadCandidate(project,preserving,search.adjustedWitness,root);
   stage='retirement-eligibility';
   let draft;
   try{({draft}=deriveAdaptiveDraft(project,preserving,candidateRoads,audit,root));}
