@@ -1,3 +1,4 @@
+import {p7DistrictConnectivityBlocker} from './ares-p7-district-preflight.mjs';
 import {createP7FirstReconstructionBudget} from './ares-p7-reconstruction-first.mjs';
 import {schema11VirtualFaceBlocker} from './ares-p7-schema11-preflight.mjs';
 import {buildP7MemoGraph} from './ares-p7-graph-memo.mjs';
@@ -7,7 +8,7 @@ import {treasuryOrder,treasuryPhases,treasuryAllowsProjection} from './ares-p7-t
 import {readFileSync} from 'node:fs';
 import {boundaryCorpus,fixedOutlineSegment,perimeterViolations} from './ares-p7-boundary-fixed.mjs';
 import {p7TournamentLock,materializeP7TournamentCase} from './ares-p7-tournament-lock.mjs';
-import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo} from './ares-p7-fresh-boundary-input.mjs';
+import {isFreshBoundaryId,materializeFreshBoundaryCase,freshStageBudget,freshPrior,freshGraphMemo,freshExactIntentPreparation} from './ares-p7-fresh-boundary-input.mjs';
 import {measurePerimeterRetention} from './ares-p7-boundary-retention.mjs';
 import {measureBoundaryReclaim} from './ares-p7-boundary-reclaim.mjs';
 import {measureBoundaryAnchorRelaxation} from './ares-p7-boundary-anchor-relax.mjs';
@@ -366,6 +367,15 @@ export async function measureNewLands(id,{research=false,urbanRenewal=false,unif
      // In the scored opt-in path, do not spend land work on a refused storage
      // structure. This remains a refusal, not permission to demolish owners.
      if(real&&structuralVerification===true&&t.structuralBlocks.status!=='blocks-reconstructed'){t.reason=t.structuralBlocks.reason;continue;}
+     // Batch B: all land arms assemble this same block plan. A disconnected
+     // assigned district cannot become connected by changing only its land.
+     // Refuse this physical candidate, not the operation or other candidates.
+     if(real&&fresh&&freshExactIntentPreparation(root)&&structuralVerification===true){
+      const start=b.snapshot().work;
+      const proof=p7DistrictConnectivityBlocker(city,t.structuralBlocks,b);
+      t.districtPreflight={work:b.snapshot().work-start,proof};
+      if(proof){t.reason=proof.reason;continue;}
+     }
      let landSource=city,regionalFallback=null;const acceptedRetirements=[];
      if(dependentDemolition===true){
       const retirement=prepareDependentRetirement(project,physical,real?archive.actualRemoved:[...removed],b,{approved:true});
