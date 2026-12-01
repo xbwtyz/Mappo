@@ -1,6 +1,7 @@
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwGroupCanonicalSort } from './world-group-intent.js';
 import { nwResolveRotationPivot } from './world-rotation.js';
+import { nwGeometryWorldPolygons,nwValidateAreaShape,nwGeometryPointLocation } from './world-geometry.js';
 import { NW_LIMITS,nwParseAddress } from './world-structure.js';
 
 // RE-10A detached uniform planar scaling. Not a transaction or API entry.
@@ -56,4 +57,53 @@ export function nwScalePoint(point,pivot,factor,m){
 export function nwScaleSpacingDelta(center,pivot,factor,m){
  const p=nwScalePoint(center,pivot,factor,m);
  return {dx:p.x-center.x||0,dy:p.y-center.y||0};
+}
+
+// Root staging is detached: do not repair access or grant commit authority.
+function areaCenter(entity,m){
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const p of nwGeometryWorldPolygons(entity,m))for(const v of p.outer){
+  m.spend();minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y);
+ }
+ return {x:(minX+maxX)/2||0,y:(minY+maxY)/2||0};
+}
+function mapPolygons(polygons,point,m){
+ const ring=r=>r.map(point);
+ return polygons.map(p=>{m.spend();return {outer:ring(p.outer),holes:p.holes.map(ring)};});
+}
+function stageRoot(entity,intent,pivot,m){
+ const g=entity.geometry,building=entity.kind==='building';
+ let geometry,payload=entity.payload;
+ if(intent.mode==='spacing'){
+  const {dx,dy}=nwScaleSpacingDelta(areaCenter(entity,m),pivot,intent.factor,m);
+  const translate=p=>nwScalePoint({...p,x:p.x+dx||0,y:p.y+dy||0},{x:0,y:0},1,m);
+  geometry=building?{...g,transform:translate(g.transform)}:{...g,polygons:mapPolygons(g.polygons,translate,m)};
+ }else{
+  const local=p=>nwScalePoint(p,{x:0,y:0},intent.factor,m);
+  const world=p=>nwScalePoint(p,pivot,intent.factor,m);
+  geometry=building?{...g,transform:world(g.transform),polygons:mapPolygons(g.polygons,local,m)}:{...g,polygons:mapPolygons(g.polygons,world,m)};
+  if(building)payload={...payload,ports:payload.ports.map(port=>{m.spend();return {...port,point:local(port.point)};})};
+ }
+ const next={...entity,geometry,payload};
+ // Validate intrinsic shapes, not interactions between staged roots and
+ // their neighbours. Those conflicts belong to the later coordinator.
+ nwValidateAreaShape(next,m);
+ if(building)for(let i=0;i<payload.ports.length;i++){
+  m.spend();
+  if(nwGeometryPointLocation(entity.payload.ports[i].point,g.polygons,m)==='boundary'&&
+     nwGeometryPointLocation(payload.ports[i].point,geometry.polygons,m)!=='boundary')
+   throw fail('scaled entrance loses its local boundary','GEOMETRIC_CONFLICT',entity.id);
+ }
+ const before=JSON.stringify(entity),after=JSON.stringify(next);
+ m.spend(1+Math.ceil((before.length+after.length)/32));
+ return before===after?entity:next;
+}
+export function nwStageScaleRoots(project,request,m){
+ const intent=nwNormalizeScaleIntent(request,m),pivot=nwResolveScalePivot(project,intent,m),selected=new Set(intent.targetIds),changedIds=[];
+ const entities=project.world.entities.map(e=>{
+  m.spend();if(!selected.has(e.id))return e;
+  const next=stageRoot(e,intent,pivot,m);if(next!==e)changedIds.push(e.id);return next;
+ });
+ if(!changedIds.length)throw fail('no representable scale change','GEOMETRIC_CONFLICT');
+ return {intent,pivot,changedIds:nwGroupCanonicalSort(changedIds,id=>id,m),project:{...project,world:{...project.world,entities}}};
 }

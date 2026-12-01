@@ -280,3 +280,11 @@ export function nwGeometryPolygonsContact(a,b,m){
  for(const p of a)for(const q of b){m.spend();if(nwGeoPolygonsMeet(p,q,m))return true;}
  return false;
 }
+
+// Intrinsic area validation for detached staging; no world admission.
+// Reuse the exact ring checks and projection used by full geometry validation.
+export function nwValidateAreaShape(entity,m){
+ if(!['area','localArea'].includes(entity.geometry.kind))nwGeoFail('area shape required');
+ nwGeoCheckCached(entity.geometry.polygons,m);
+ if(entity.geometry.kind==='localArea')nwGeoCheckCached(nwGeoPrepared(entity.geometry,m),m);
+}

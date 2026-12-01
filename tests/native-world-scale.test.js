@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
 import { NW_LIMITS,nwCreateStructureMeter } from '../src/native/world-structure.js';
-import { nwNormalizeScaleIntent,nwResolveScalePivot,nwScalePoint,nwScaleSpacingDelta } from '../src/native/world-scale.js';
+import { nwNormalizeScaleIntent,nwResolveScalePivot,nwScalePoint,nwScaleSpacingDelta,nwStageScaleRoots } from '../src/native/world-scale.js';
+
+import { nwPosePoint } from '../src/native/world-pose.js';
 
 const ns='0123456789abcdef0123456789abcdef';
 const id=n=>'e:'+ns+':'+n;
@@ -53,4 +55,56 @@ test('intent, pivot and arithmetic draw from one metered allowance',()=>{
  const m=nwCreateStructureMeter(),result=run([a.id,b.id],m),spent=m.snapshot().spent;
  const exact=nwCreateStructureMeter(spent);assert.deepEqual(run([b.id,a.id],exact),result);assert.equal(exact.snapshot().remaining,0);
  assert.throws(()=>run([a.id,b.id],nwCreateStructureMeter(spent-1)),diagnostic('RESOURCE_EXHAUSTED'));
+});
+
+test('rotated building resizes footprint and named port about the accepted world pivot',()=>{
+ const project=structuredClone(city()),building=project.world.entities.find(e=>e.kind==='building');
+ // Detached fixture only: existing access route is intentionally not repaired here.
+ building.geometry.transform.rotation=Math.PI/2;
+ const before=structuredClone(project),m=nwCreateStructureMeter();
+ const stage=nwStageScaleRoots(project,request([building.id],'resize',2),m);
+ const next=stage.project.world.entities.find(e=>e.id===building.id);
+ assert.deepEqual(stage.changedIds,[building.id]);
+ assert.equal(next.geometry.transform.rotation,Math.PI/2);
+ assert.equal(next.payload.height,building.payload.height);
+ assert.equal(next.payload.ports[0].key,building.payload.ports[0].key);
+ assert.deepEqual(next.payload.ports[0].point,{x:building.payload.ports[0].point.x*2,y:building.payload.ports[0].point.y*2});
+ for(let i=0;i<building.geometry.polygons[0].outer.length;i++){
+  const old=nwPosePoint(building.geometry.polygons[0].outer[i],building.geometry.transform);
+  const actual=nwPosePoint(next.geometry.polygons[0].outer[i],next.geometry.transform);
+  assert.deepEqual(actual,{x:2*old.x-stage.pivot.x,y:2*old.y-stage.pivot.y});
+ }
+ assert.equal(stage.project.world.relations,project.world.relations);
+ assert.equal(stage.project.world.allocation,project.world.allocation);
+ assert.deepEqual(project,before);
+});
+test('spacing preserves local shape and ports while group scaling changes dimensions',()=>{
+ const project=city(),[a,b]=project.world.entities.filter(e=>e.kind==='building'),m=nwCreateStructureMeter();
+ const spacing=nwStageScaleRoots(project,request([b.id,a.id],'spacing',2),m);
+ const group=nwStageScaleRoots(project,request([a.id,b.id],'group',2),m);
+ assert.deepEqual(spacing.pivot,group.pivot);
+ for(const old of [a,b]){
+  const s=spacing.project.world.entities.find(e=>e.id===old.id),g=group.project.world.entities.find(e=>e.id===old.id);
+  assert.equal(s.geometry.polygons,old.geometry.polygons);
+  assert.equal(s.payload,old.payload);
+  assert.deepEqual(g.geometry.polygons[0].outer,old.geometry.polygons[0].outer.map(p=>({x:p.x*2,y:p.y*2})));
+  assert.equal(s.geometry.transform.rotation,old.geometry.transform.rotation);
+ }
+ const first=spacing.project.world.entities.find(e=>e.id===a.id),second=spacing.project.world.entities.find(e=>e.id===b.id);
+ // Compare accepted footprint centres independently, not local origins.
+ const center=e=>{const p=e.geometry.polygons[0].outer.map(v=>nwPosePoint(v,e.geometry.transform));return {x:(Math.min(...p.map(v=>v.x))+Math.max(...p.map(v=>v.x)))/2,y:(Math.min(...p.map(v=>v.y))+Math.max(...p.map(v=>v.y)))/2};};
+ assert.equal(center(second).x-center(first).x,2*(center(b).x-center(a).x));
+ assert.equal(center(second).y-center(first).y,2*(center(b).y-center(a).y));
+ assert.deepEqual(nwStageScaleRoots(project,request([a.id,b.id],'spacing',2),nwCreateStructureMeter()).project,spacing.project);
+});
+test('parcel outer and interior rings scale together; sub-floor shapes refuse',()=>{
+ const project=structuredClone(city()),parcel=project.world.entities.find(e=>e.kind==='parcel');
+ const outer=[{x:0,y:0},{x:8,y:0},{x:8,y:8},{x:0,y:8}];
+ const holes=[[{x:2,y:2},{x:2,y:4},{x:4,y:4},{x:4,y:2}]];
+ parcel.geometry.polygons=[{outer,holes}];
+ const stage=nwStageScaleRoots(project,request([parcel.id],'resize',0.5),nwCreateStructureMeter());
+ const scaled=stage.project.world.entities.find(e=>e.id===parcel.id);
+ assert.deepEqual(scaled.geometry.polygons,[{outer:outer.map(p=>({x:2+p.x/2,y:2+p.y/2})),holes:holes.map(r=>r.map(p=>({x:2+p.x/2,y:2+p.y/2})))}]);
+ parcel.geometry.polygons=[{outer:[{x:0,y:0},{x:0.5,y:0},{x:0.5,y:0.5},{x:0,y:0.5}],holes:[]}];
+ assert.throws(()=>nwStageScaleRoots(project,request([parcel.id],'resize',0.01),nwCreateStructureMeter()),diagnostic('GEOMETRIC_CONFLICT'));
 });
