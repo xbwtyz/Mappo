@@ -1,0 +1,54 @@
+name: Royal Procession Calibration
+on:
+  push:
+    branches: ['feature/new-world-native-foundation']
+    paths:
+      - 'scripts/development/native-group-api-tournament.mjs'
+      - 'docs/development/checkpoints/schema-12-royal-procession-cohort-v1.json'
+      - '.github/workflows/royal-procession.yml'
+permissions:
+  contents: read
+concurrency:
+  group: royal-procession-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  calibration:
+    if: contains(github.event.head_commit.message, '[royal-procession-calibration]')
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, chromium]
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile exact offline candidate
+        run: |
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/development/native-standalone.mjs
+      - name: Install matching test-only browser package
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Execute frozen API calibration
+        env:
+          HOME: /root
+          MAPPO_GROUP_TIER: calibration
+          MAPPO_GROUP_BROWSER: ${{ matrix.browser }}
+        run: node scripts/development/native-group-api-tournament.mjs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: royal-procession-calibration-${{ matrix.browser }}-${{ github.run_id }}
+          path: artifacts/royal-procession/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,4235 @@
+{
+  "version": 1,
+  "description": "Frozen nested candidate cohorts; counts and full-tier admission subject to measured calibration cost. Positive world-axis vectors; diagonal normalized to requested magnitude.",
+  "divisions": [
+    "unassisted",
+    "preservation",
+    "full"
+  ],
+  "groups": [
+    "parcels",
+    "buildings",
+    "connected-roads",
+    "road-junction",
+    "road-served-buildings",
+    "mixed-neighborhood"
+  ],
+  "counts": {
+    "calibration": 6,
+    "scout": 90,
+    "vanguard": 216,
+    "grand": 432
+  },
+  "cohorts": {
+    "calibration": [
+      "small|42|parcels|diagonal|0.1",
+      "small|42|buildings|longitudinal|12",
+      "medium|42|connected-roads|perpendicular|1",
+      "medium|42|road-junction|diagonal|12",
+      "large|42|road-served-buildings|longitudinal|1",
+      "large|42|mixed-neighborhood|perpendicular|48"
+    ],
+    "scout": [
+      "small|42|parcels|longitudinal|12",
+      "small|42|parcels|perpendicular|1",
+      "small|42|parcels|perpendicular|48",
+      "small|42|parcels|diagonal|0.1",
+      "small|42|parcels|diagonal|12",
+      "small|42|buildings|longitudinal|12",
+      "small|42|buildings|perpendicular|1",
+      "small|42|buildings|perpendicular|48",
+      "small|42|buildings|diagonal|0.1",
+      "small|42|buildings|diagonal|12",
+      "small|42|connected-roads|longitudinal|12",
+      "small|42|connected-roads|perpendicular|1",
+      "small|42|connected-roads|perpendicular|48",
+      "small|42|connected-roads|diagonal|0.1",
+      "small|42|connected-roads|diagonal|12",
+      "small|42|road-junction|longitudinal|12",
+      "small|42|road-junction|perpendicular|1",
+      "small|42|road-junction|perpendicular|48",
+      "small|42|road-junction|diagonal|0.1",
+      "small|42|road-junction|diagonal|12",
+      "small|42|road-served-buildings|longitudinal|12",
+      "small|42|road-served-buildings|perpendicular|1",
+      "small|42|road-served-buildings|perpendicular|48",
+      "small|42|road-served-buildings|diagonal|0.1",
+      "small|42|road-served-buildings|diagonal|12",
+      "small|42|mixed-neighborhood|longitudinal|12",
+      "small|42|mixed-neighborhood|perpendicular|1",
+      "small|42|mixed-neighborhood|perpendicular|48",
+      "small|42|mixed-neighborhood|diagonal|0.1",
+      "small|42|mixed-neighborhood|diagonal|12",
+      "medium|42|parcels|longitudinal|12",
+      "medium|42|parcels|perpendicular|1",
+      "medium|42|parcels|perpendicular|48",
+      "medium|42|parcels|diagonal|0.1",
+      "medium|42|parcels|diagonal|12",
+      "medium|42|buildings|longitudinal|12",
+      "medium|42|buildings|perpendicular|1",
+      "medium|42|buildings|perpendicular|48",
+      "medium|42|buildings|diagonal|0.1",
+      "medium|42|buildings|diagonal|12",
+      "medium|42|connected-roads|longitudinal|12",
+      "medium|42|connected-roads|perpendicular|1",
+      "medium|42|connected-roads|perpendicular|48",
+      "medium|42|connected-roads|diagonal|0.1",
+      "medium|42|connected-roads|diagonal|12",
+      "medium|42|road-junction|longitudinal|12",
+      "medium|42|road-junction|perpendicular|1",
+      "medium|42|road-junction|perpendicular|48",
+      "medium|42|road-junction|diagonal|0.1",
+      "medium|42|road-junction|diagonal|12",
+      "medium|42|road-served-buildings|longitudinal|12",
+      "medium|42|road-served-buildings|perpendicular|1",
+      "medium|42|road-served-buildings|perpendicular|48",
+      "medium|42|road-served-buildings|diagonal|0.1",
+      "medium|42|road-served-buildings|diagonal|12",
+      "medium|42|mixed-neighborhood|longitudinal|12",
+      "medium|42|mixed-neighborhood|perpendicular|1",
+      "medium|42|mixed-neighborhood|perpendicular|48",
+      "medium|42|mixed-neighborhood|diagonal|0.1",
+      "medium|42|mixed-neighborhood|diagonal|12",
+      "large|42|parcels|longitudinal|12",
+      "large|42|parcels|perpendicular|1",
+      "large|42|parcels|perpendicular|48",
+      "large|42|parcels|diagonal|0.1",
+      "large|42|parcels|diagonal|12",
+      "large|42|buildings|longitudinal|12",
+      "large|42|buildings|perpendicular|1",
+      "large|42|buildings|perpendicular|48",
+      "large|42|buildings|diagonal|0.1",
+      "large|42|buildings|diagonal|12",
+      "large|42|connected-roads|longitudinal|12",
+      "large|42|connected-roads|perpendicular|1",
+      "large|42|connected-roads|perpendicular|48",
+      "large|42|connected-roads|diagonal|0.1",
+      "large|42|connected-roads|diagonal|12",
+      "large|42|road-junction|longitudinal|12",
+      "large|42|road-junction|perpendicular|1",
+      "large|42|road-junction|perpendicular|48",
+      "large|42|road-junction|diagonal|0.1",
+      "large|42|road-junction|diagonal|12",
+      "large|42|road-served-buildings|longitudinal|12",
+      "large|42|road-served-buildings|perpendicular|1",
+      "large|42|road-served-buildings|perpendicular|48",
+      "large|42|road-served-buildings|diagonal|0.1",
+      "large|42|road-served-buildings|diagonal|12",
+      "large|42|mixed-neighborhood|longitudinal|12",
+      "large|42|mixed-neighborhood|perpendicular|1",
+      "large|42|mixed-neighborhood|perpendicular|48",
+      "large|42|mixed-neighborhood|diagonal|0.1",
+      "large|42|mixed-neighborhood|diagonal|12"
+    ],
+    "vanguard": [
+      "small|42|parcels|longitudinal|0.1",
+      "small|42|parcels|longitudinal|1",
+      "small|42|parcels|longitudinal|12",
+      "small|42|parcels|longitudinal|48",
+      "small|42|parcels|perpendicular|0.1",
+      "small|42|parcels|perpendicular|1",
+      "small|42|parcels|perpendicular|12",
+      "small|42|parcels|perpendicular|48",
+      "small|42|parcels|diagonal|0.1",
+      "small|42|parcels|diagonal|1",
+      "small|42|parcels|diagonal|12",
+      "small|42|parcels|diagonal|48",
+      "small|42|buildings|longitudinal|0.1",
+      "small|42|buildings|longitudinal|1",
+      "small|42|buildings|longitudinal|12",
+      "small|42|buildings|longitudinal|48",
+      "small|42|buildings|perpendicular|0.1",
+      "small|42|buildings|perpendicular|1",
+      "small|42|buildings|perpendicular|12",
+      "small|42|buildings|perpendicular|48",
+      "small|42|buildings|diagonal|0.1",
+      "small|42|buildings|diagonal|1",
+      "small|42|buildings|diagonal|12",
+      "small|42|buildings|diagonal|48",
+      "small|42|connected-roads|longitudinal|0.1",
+      "small|42|connected-roads|longitudinal|1",
+      "small|42|connected-roads|longitudinal|12",
+      "small|42|connected-roads|longitudinal|48",
+      "small|42|connected-roads|perpendicular|0.1",
+      "small|42|connected-roads|perpendicular|1",
+      "small|42|connected-roads|perpendicular|12",
+      "small|42|connected-roads|perpendicular|48",
+      "small|42|connected-roads|diagonal|0.1",
+      "small|42|connected-roads|diagonal|1",
+      "small|42|connected-roads|diagonal|12",
+      "small|42|connected-roads|diagonal|48",
+      "small|42|road-junction|longitudinal|0.1",
+      "small|42|road-junction|longitudinal|1",
+      "small|42|road-junction|longitudinal|12",
+      "small|42|road-junction|longitudinal|48",
+      "small|42|road-junction|perpendicular|0.1",
+      "small|42|road-junction|perpendicular|1",
+      "small|42|road-junction|perpendicular|12",
+      "small|42|road-junction|perpendicular|48",
+      "small|42|road-junction|diagonal|0.1",
+      "small|42|road-junction|diagonal|1",
+      "small|42|road-junction|diagonal|12",
+      "small|42|road-junction|diagonal|48",
+      "small|42|road-served-buildings|longitudinal|0.1",
+      "small|42|road-served-buildings|longitudinal|1",
+      "small|42|road-served-buildings|longitudinal|12",
+      "small|42|road-served-buildings|longitudinal|48",
+      "small|42|road-served-buildings|perpendicular|0.1",
+      "small|42|road-served-buildings|perpendicular|1",
+      "small|42|road-served-buildings|perpendicular|12",
+      "small|42|road-served-buildings|perpendicular|48",
+      "small|42|road-served-buildings|diagonal|0.1",
+      "small|42|road-served-buildings|diagonal|1",
+      "small|42|road-served-buildings|diagonal|12",
+      "small|42|road-served-buildings|diagonal|48",
+      "small|42|mixed-neighborhood|longitudinal|0.1",
+      "small|42|mixed-neighborhood|longitudinal|1",
+      "small|42|mixed-neighborhood|longitudinal|12",
+      "small|42|mixed-neighborhood|longitudinal|48",
+      "small|42|mixed-neighborhood|perpendicular|0.1",
+      "small|42|mixed-neighborhood|perpendicular|1",
+      "small|42|mixed-neighborhood|perpendicular|12",
+      "small|42|mixed-neighborhood|perpendicular|48",
+      "small|42|mixed-neighborhood|diagonal|0.1",
+      "small|42|mixed-neighborhood|diagonal|1",
+      "small|42|mixed-neighborhood|diagonal|12",
+      "small|42|mixed-neighborhood|diagonal|48",
+      "medium|42|parcels|longitudinal|0.1",
+      "medium|42|parcels|longitudinal|1",
+      "medium|42|parcels|longitudinal|12",
+      "medium|42|parcels|longitudinal|48",
+      "medium|42|parcels|perpendicular|0.1",
+      "medium|42|parcels|perpendicular|1",
+      "medium|42|parcels|perpendicular|12",
+      "medium|42|parcels|perpendicular|48",
+      "medium|42|parcels|diagonal|0.1",
+      "medium|42|parcels|diagonal|1",
+      "medium|42|parcels|diagonal|12",
+      "medium|42|parcels|diagonal|48",
+      "medium|42|buildings|longitudinal|0.1",
+      "medium|42|buildings|longitudinal|1",
+      "medium|42|buildings|longitudinal|12",
+      "medium|42|buildings|longitudinal|48",
+      "medium|42|buildings|perpendicular|0.1",
+      "medium|42|buildings|perpendicular|1",
+      "medium|42|buildings|perpendicular|12",
+      "medium|42|buildings|perpendicular|48",
+      "medium|42|buildings|diagonal|0.1",
+      "medium|42|buildings|diagonal|1",
+      "medium|42|buildings|diagonal|12",
+      "medium|42|buildings|diagonal|48",
+      "medium|42|connected-roads|longitudinal|0.1",
+      "medium|42|connected-roads|longitudinal|1",
+      "medium|42|connected-roads|longitudinal|12",
+      "medium|42|connected-roads|longitudinal|48",
+      "medium|42|connected-roads|perpendicular|0.1",
+      "medium|42|connected-roads|perpendicular|1",
+      "medium|42|connected-roads|perpendicular|12",
+      "medium|42|connected-roads|perpendicular|48",
+      "medium|42|connected-roads|diagonal|0.1",
+      "medium|42|connected-roads|diagonal|1",
+      "medium|42|connected-roads|diagonal|12",
+      "medium|42|connected-roads|diagonal|48",
+      "medium|42|road-junction|longitudinal|0.1",
+      "medium|42|road-junction|longitudinal|1",
+      "medium|42|road-junction|longitudinal|12",
+      "medium|42|road-junction|longitudinal|48",
+      "medium|42|road-junction|perpendicular|0.1",
+      "medium|42|road-junction|perpendicular|1",
+      "medium|42|road-junction|perpendicular|12",
+      "medium|42|road-junction|perpendicular|48",
+      "medium|42|road-junction|diagonal|0.1",
+      "medium|42|road-junction|diagonal|1",
+      "medium|42|road-junction|diagonal|12",
+      "medium|42|road-junction|diagonal|48",
+      "medium|42|road-served-buildings|longitudinal|0.1",
+      "medium|42|road-served-buildings|longitudinal|1",
+      "medium|42|road-served-buildings|longitudinal|12",
+      "medium|42|road-served-buildings|longitudinal|48",
+      "medium|42|road-served-buildings|perpendicular|0.1",
+      "medium|42|road-served-buildings|perpendicular|1",
+      "medium|42|road-served-buildings|perpendicular|12",
+      "medium|42|road-served-buildings|perpendicular|48",
+      "medium|42|road-served-buildings|diagonal|0.1",
+      "medium|42|road-served-buildings|diagonal|1",
+      "medium|42|road-served-buildings|diagonal|12",
+      "medium|42|road-served-buildings|diagonal|48",
+      "medium|42|mixed-neighborhood|longitudinal|0.1",
+      "medium|42|mixed-neighborhood|longitudinal|1",
+      "medium|42|mixed-neighborhood|longitudinal|12",
+      "medium|42|mixed-neighborhood|longitudinal|48",
+      "medium|42|mixed-neighborhood|perpendicular|0.1",
+      "medium|42|mixed-neighborhood|perpendicular|1",
+      "medium|42|mixed-neighborhood|perpendicular|12",
+      "medium|42|mixed-neighborhood|perpendicular|48",
+      "medium|42|mixed-neighborhood|diagonal|0.1",
+      "medium|42|mixed-neighborhood|diagonal|1",
+      "medium|42|mixed-neighborhood|diagonal|12",
+      "medium|42|mixed-neighborhood|diagonal|48",
+      "large|42|parcels|longitudinal|0.1",
+      "large|42|parcels|longitudinal|1",
+      "large|42|parcels|longitudinal|12",
+      "large|42|parcels|longitudinal|48",
+      "large|42|parcels|perpendicular|0.1",
+      "large|42|parcels|perpendicular|1",
+      "large|42|parcels|perpendicular|12",
+      "large|42|parcels|perpendicular|48",
+      "large|42|parcels|diagonal|0.1",
+      "large|42|parcels|diagonal|1",
+      "large|42|parcels|diagonal|12",
+      "large|42|parcels|diagonal|48",
+      "large|42|buildings|longitudinal|0.1",
+      "large|42|buildings|longitudinal|1",
+      "large|42|buildings|longitudinal|12",
+      "large|42|buildings|longitudinal|48",
+      "large|42|buildings|perpendicular|0.1",
+      "large|42|buildings|perpendicular|1",
+      "large|42|buildings|perpendicular|12",
+      "large|42|buildings|perpendicular|48",
+      "large|42|buildings|diagonal|0.1",
+      "large|42|buildings|diagonal|1",
+      "large|42|buildings|diagonal|12",
+      "large|42|buildings|diagonal|48",
+      "large|42|connected-roads|longitudinal|0.1",
+      "large|42|connected-roads|longitudinal|1",
+      "large|42|connected-roads|longitudinal|12",
+      "large|42|connected-roads|longitudinal|48",
+      "large|42|connected-roads|perpendicular|0.1",
+      "large|42|connected-roads|perpendicular|1",
+      "large|42|connected-roads|perpendicular|12",
+      "large|42|connected-roads|perpendicular|48",
+      "large|42|connected-roads|diagonal|0.1",
+      "large|42|connected-roads|diagonal|1",
+      "large|42|connected-roads|diagonal|12",
+      "large|42|connected-roads|diagonal|48",
+      "large|42|road-junction|longitudinal|0.1",
+      "large|42|road-junction|longitudinal|1",
+      "large|42|road-junction|longitudinal|12",
+      "large|42|road-junction|longitudinal|48",
+      "large|42|road-junction|perpendicular|0.1",
+      "large|42|road-junction|perpendicular|1",
+      "large|42|road-junction|perpendicular|12",
+      "large|42|road-junction|perpendicular|48",
+      "large|42|road-junction|diagonal|0.1",
+      "large|42|road-junction|diagonal|1",
+      "large|42|road-junction|diagonal|12",
+      "large|42|road-junction|diagonal|48",
+      "large|42|road-served-buildings|longitudinal|0.1",
+      "large|42|road-served-buildings|longitudinal|1",
+      "large|42|road-served-buildings|longitudinal|12",
+      "large|42|road-served-buildings|longitudinal|48",
+      "large|42|road-served-buildings|perpendicular|0.1",
+      "large|42|road-served-buildings|perpendicular|1",
+      "large|42|road-served-buildings|perpendicular|12",
+      "large|42|road-served-buildings|perpendicular|48",
+      "large|42|road-served-buildings|diagonal|0.1",
+      "large|42|road-served-buildings|diagonal|1",
+      "large|42|road-served-buildings|diagonal|12",
+      "large|42|road-served-buildings|diagonal|48",
+      "large|42|mixed-neighborhood|longitudinal|0.1",
+      "large|42|mixed-neighborhood|longitudinal|1",
+      "large|42|mixed-neighborhood|longitudinal|12",
+      "large|42|mixed-neighborhood|longitudinal|48",
+      "large|42|mixed-neighborhood|perpendicular|0.1",
+      "large|42|mixed-neighborhood|perpendicular|1",
+      "large|42|mixed-neighborhood|perpendicular|12",
+      "large|42|mixed-neighborhood|perpendicular|48",
+      "large|42|mixed-neighborhood|diagonal|0.1",
+      "large|42|mixed-neighborhood|diagonal|1",
+      "large|42|mixed-neighborhood|diagonal|12",
+      "large|42|mixed-neighborhood|diagonal|48"
+    ],
+    "grand": [
+      "small|42|parcels|longitudinal|0.1",
+      "small|42|parcels|longitudinal|1",
+      "small|42|parcels|longitudinal|12",
+      "small|42|parcels|longitudinal|48",
+      "small|42|parcels|perpendicular|0.1",
+      "small|42|parcels|perpendicular|1",
+      "small|42|parcels|perpendicular|12",
+      "small|42|parcels|perpendicular|48",
+      "small|42|parcels|diagonal|0.1",
+      "small|42|parcels|diagonal|1",
+      "small|42|parcels|diagonal|12",
+      "small|42|parcels|diagonal|48",
+      "small|42|buildings|longitudinal|0.1",
+      "small|42|buildings|longitudinal|1",
+      "small|42|buildings|longitudinal|12",
+      "small|42|buildings|longitudinal|48",
+      "small|42|buildings|perpendicular|0.1",
+      "small|42|buildings|perpendicular|1",
+      "small|42|buildings|perpendicular|12",
+      "small|42|buildings|perpendicular|48",
+      "small|42|buildings|diagonal|0.1",
+      "small|42|buildings|diagonal|1",
+      "small|42|buildings|diagonal|12",
+      "small|42|buildings|diagonal|48",
+      "small|42|connected-roads|longitudinal|0.1",
+      "small|42|connected-roads|longitudinal|1",
+      "small|42|connected-roads|longitudinal|12",
+      "small|42|connected-roads|longitudinal|48",
+      "small|42|connected-roads|perpendicular|0.1",
+      "small|42|connected-roads|perpendicular|1",
+      "small|42|connected-roads|perpendicular|12",
+      "small|42|connected-roads|perpendicular|48",
+      "small|42|connected-roads|diagonal|0.1",
+      "small|42|connected-roads|diagonal|1",
+      "small|42|connected-roads|diagonal|12",
+      "small|42|connected-roads|diagonal|48",
+      "small|42|road-junction|longitudinal|0.1",
+      "small|42|road-junction|longitudinal|1",
+      "small|42|road-junction|longitudinal|12",
+      "small|42|road-junction|longitudinal|48",
+      "small|42|road-junction|perpendicular|0.1",
+      "small|42|road-junction|perpendicular|1",
+      "small|42|road-junction|perpendicular|12",
+      "small|42|road-junction|perpendicular|48",
+      "small|42|road-junction|diagonal|0.1",
+      "small|42|road-junction|diagonal|1",
+      "small|42|road-junction|diagonal|12",
+      "small|42|road-junction|diagonal|48",
+      "small|42|road-served-buildings|longitudinal|0.1",
+      "small|42|road-served-buildings|longitudinal|1",
+      "small|42|road-served-buildings|longitudinal|12",
+      "small|42|road-served-buildings|longitudinal|48",
+      "small|42|road-served-buildings|perpendicular|0.1",
+      "small|42|road-served-buildings|perpendicular|1",
+      "small|42|road-served-buildings|perpendicular|12",
+      "small|42|road-served-buildings|perpendicular|48",
+      "small|42|road-served-buildings|diagonal|0.1",
+      "small|42|road-served-buildings|diagonal|1",
+      "small|42|road-served-buildings|diagonal|12",
+      "small|42|road-served-buildings|diagonal|48",
+      "small|42|mixed-neighborhood|longitudinal|0.1",
+      "small|42|mixed-neighborhood|longitudinal|1",
+      "small|42|mixed-neighborhood|longitudinal|12",
+      "small|42|mixed-neighborhood|longitudinal|48",
+      "small|42|mixed-neighborhood|perpendicular|0.1",
+      "small|42|mixed-neighborhood|perpendicular|1",
+      "small|42|mixed-neighborhood|perpendicular|12",
+      "small|42|mixed-neighborhood|perpendicular|48",
+      "small|42|mixed-neighborhood|diagonal|0.1",
+      "small|42|mixed-neighborhood|diagonal|1",
+      "small|42|mixed-neighborhood|diagonal|12",
+      "small|42|mixed-neighborhood|diagonal|48",
+      "small|2026|parcels|longitudinal|0.1",
+      "small|2026|parcels|longitudinal|1",
+      "small|2026|parcels|longitudinal|12",
+      "small|2026|parcels|longitudinal|48",
+      "small|2026|parcels|perpendicular|0.1",
+      "small|2026|parcels|perpendicular|1",
+      "small|2026|parcels|perpendicular|12",
+      "small|2026|parcels|perpendicular|48",
+      "small|2026|parcels|diagonal|0.1",
+      "small|2026|parcels|diagonal|1",
+      "small|2026|parcels|diagonal|12",
+      "small|2026|parcels|diagonal|48",
+      "small|2026|buildings|longitudinal|0.1",
+      "small|2026|buildings|longitudinal|1",
+      "small|2026|buildings|longitudinal|12",
+      "small|2026|buildings|longitudinal|48",
+      "small|2026|buildings|perpendicular|0.1",
+      "small|2026|buildings|perpendicular|1",
+      "small|2026|buildings|perpendicular|12",
+      "small|2026|buildings|perpendicular|48",
+      "small|2026|buildings|diagonal|0.1",
+      "small|2026|buildings|diagonal|1",
+      "small|2026|buildings|diagonal|12",
+      "small|2026|buildings|diagonal|48",
+      "small|2026|connected-roads|longitudinal|0.1",
+      "small|2026|connected-roads|longitudinal|1",
+      "small|2026|connected-roads|longitudinal|12",
+      "small|2026|connected-roads|longitudinal|48",
+      "small|2026|connected-roads|perpendicular|0.1",
+      "small|2026|connected-roads|perpendicular|1",
+      "small|2026|connected-roads|perpendicular|12",
+      "small|2026|connected-roads|perpendicular|48",
+      "small|2026|connected-roads|diagonal|0.1",
+      "small|2026|connected-roads|diagonal|1",
+      "small|2026|connected-roads|diagonal|12",
+      "small|2026|connected-roads|diagonal|48",
+      "small|2026|road-junction|longitudinal|0.1",
+      "small|2026|road-junction|longitudinal|1",
+      "small|2026|road-junction|longitudinal|12",
+      "small|2026|road-junction|longitudinal|48",
+      "small|2026|road-junction|perpendicular|0.1",
+      "small|2026|road-junction|perpendicular|1",
+      "small|2026|road-junction|perpendicular|12",
+      "small|2026|road-junction|perpendicular|48",
+      "small|2026|road-junction|diagonal|0.1",
+      "small|2026|road-junction|diagonal|1",
+      "small|2026|road-junction|diagonal|12",
+      "small|2026|road-junction|diagonal|48",
+      "small|2026|road-served-buildings|longitudinal|0.1",
+      "small|2026|road-served-buildings|longitudinal|1",
+      "small|2026|road-served-buildings|longitudinal|12",
+      "small|2026|road-served-buildings|longitudinal|48",
+      "small|2026|road-served-buildings|perpendicular|0.1",
+      "small|2026|road-served-buildings|perpendicular|1",
+      "small|2026|road-served-buildings|perpendicular|12",
+      "small|2026|road-served-buildings|perpendicular|48",
+      "small|2026|road-served-buildings|diagonal|0.1",
+      "small|2026|road-served-buildings|diagonal|1",
+      "small|2026|road-served-buildings|diagonal|12",
+      "small|2026|road-served-buildings|diagonal|48",
+      "small|2026|mixed-neighborhood|longitudinal|0.1",
+      "small|2026|mixed-neighborhood|longitudinal|1",
+      "small|2026|mixed-neighborhood|longitudinal|12",
+      "small|2026|mixed-neighborhood|longitudinal|48",
+      "small|2026|mixed-neighborhood|perpendicular|0.1",
+      "small|2026|mixed-neighborhood|perpendicular|1",
+      "small|2026|mixed-neighborhood|perpendicular|12",
+      "small|2026|mixed-neighborhood|perpendicular|48",
+      "small|2026|mixed-neighborhood|diagonal|0.1",
+      "small|2026|mixed-neighborhood|diagonal|1",
+      "small|2026|mixed-neighborhood|diagonal|12",
+      "small|2026|mixed-neighborhood|diagonal|48",
+      "medium|42|parcels|longitudinal|0.1",
+      "medium|42|parcels|longitudinal|1",
+      "medium|42|parcels|longitudinal|12",
+      "medium|42|parcels|longitudinal|48",
+      "medium|42|parcels|perpendicular|0.1",
+      "medium|42|parcels|perpendicular|1",
+      "medium|42|parcels|perpendicular|12",
+      "medium|42|parcels|perpendicular|48",
+      "medium|42|parcels|diagonal|0.1",
+      "medium|42|parcels|diagonal|1",
+      "medium|42|parcels|diagonal|12",
+      "medium|42|parcels|diagonal|48",
+      "medium|42|buildings|longitudinal|0.1",
+      "medium|42|buildings|longitudinal|1",
+      "medium|42|buildings|longitudinal|12",
+      "medium|42|buildings|longitudinal|48",
+      "medium|42|buildings|perpendicular|0.1",
+      "medium|42|buildings|perpendicular|1",
+      "medium|42|buildings|perpendicular|12",
+      "medium|42|buildings|perpendicular|48",
+      "medium|42|buildings|diagonal|0.1",
+      "medium|42|buildings|diagonal|1",
+      "medium|42|buildings|diagonal|12",
+      "medium|42|buildings|diagonal|48",
+      "medium|42|connected-roads|longitudinal|0.1",
+      "medium|42|connected-roads|longitudinal|1",
+      "medium|42|connected-roads|longitudinal|12",
+      "medium|42|connected-roads|longitudinal|48",
+      "medium|42|connected-roads|perpendicular|0.1",
+      "medium|42|connected-roads|perpendicular|1",
+      "medium|42|connected-roads|perpendicular|12",
+      "medium|42|connected-roads|perpendicular|48",
+      "medium|42|connected-roads|diagonal|0.1",
+      "medium|42|connected-roads|diagonal|1",
+      "medium|42|connected-roads|diagonal|12",
+      "medium|42|connected-roads|diagonal|48",
+      "medium|42|road-junction|longitudinal|0.1",
+      "medium|42|road-junction|longitudinal|1",
+      "medium|42|road-junction|longitudinal|12",
+      "medium|42|road-junction|longitudinal|48",
+      "medium|42|road-junction|perpendicular|0.1",
+      "medium|42|road-junction|perpendicular|1",
+      "medium|42|road-junction|perpendicular|12",
+      "medium|42|road-junction|perpendicular|48",
+      "medium|42|road-junction|diagonal|0.1",
+      "medium|42|road-junction|diagonal|1",
+      "medium|42|road-junction|diagonal|12",
+      "medium|42|road-junction|diagonal|48",
+      "medium|42|road-served-buildings|longitudinal|0.1",
+      "medium|42|road-served-buildings|longitudinal|1",
+      "medium|42|road-served-buildings|longitudinal|12",
+      "medium|42|road-served-buildings|longitudinal|48",
+      "medium|42|road-served-buildings|perpendicular|0.1",
+      "medium|42|road-served-buildings|perpendicular|1",
+      "medium|42|road-served-buildings|perpendicular|12",
+      "medium|42|road-served-buildings|perpendicular|48",
+      "medium|42|road-served-buildings|diagonal|0.1",
+      "medium|42|road-served-buildings|diagonal|1",
+      "medium|42|road-served-buildings|diagonal|12",
+      "medium|42|road-served-buildings|diagonal|48",
+      "medium|42|mixed-neighborhood|longitudinal|0.1",
+      "medium|42|mixed-neighborhood|longitudinal|1",
+      "medium|42|mixed-neighborhood|longitudinal|12",
+      "medium|42|mixed-neighborhood|longitudinal|48",
+      "medium|42|mixed-neighborhood|perpendicular|0.1",
+      "medium|42|mixed-neighborhood|perpendicular|1",
+      "medium|42|mixed-neighborhood|perpendicular|12",
+      "medium|42|mixed-neighborhood|perpendicular|48",
+      "medium|42|mixed-neighborhood|diagonal|0.1",
+      "medium|42|mixed-neighborhood|diagonal|1",
+      "medium|42|mixed-neighborhood|diagonal|12",
+      "medium|42|mixed-neighborhood|diagonal|48",
+      "medium|2026|parcels|longitudinal|0.1",
+      "medium|2026|parcels|longitudinal|1",
+      "medium|2026|parcels|longitudinal|12",
+      "medium|2026|parcels|longitudinal|48",
+      "medium|2026|parcels|perpendicular|0.1",
+      "medium|2026|parcels|perpendicular|1",
+      "medium|2026|parcels|perpendicular|12",
+      "medium|2026|parcels|perpendicular|48",
+      "medium|2026|parcels|diagonal|0.1",
+      "medium|2026|parcels|diagonal|1",
+      "medium|2026|parcels|diagonal|12",
+      "medium|2026|parcels|diagonal|48",
+      "medium|2026|buildings|longitudinal|0.1",
+      "medium|2026|buildings|longitudinal|1",
+      "medium|2026|buildings|longitudinal|12",
+      "medium|2026|buildings|longitudinal|48",
+      "medium|2026|buildings|perpendicular|0.1",
+      "medium|2026|buildings|perpendicular|1",
+      "medium|2026|buildings|perpendicular|12",
+      "medium|2026|buildings|perpendicular|48",
+      "medium|2026|buildings|diagonal|0.1",
+      "medium|2026|buildings|diagonal|1",
+      "medium|2026|buildings|diagonal|12",
+      "medium|2026|buildings|diagonal|48",
+      "medium|2026|connected-roads|longitudinal|0.1",
+      "medium|2026|connected-roads|longitudinal|1",
+      "medium|2026|connected-roads|longitudinal|12",
+      "medium|2026|connected-roads|longitudinal|48",
+      "medium|2026|connected-roads|perpendicular|0.1",
+      "medium|2026|connected-roads|perpendicular|1",
+      "medium|2026|connected-roads|perpendicular|12",
+      "medium|2026|connected-roads|perpendicular|48",
+      "medium|2026|connected-roads|diagonal|0.1",
+      "medium|2026|connected-roads|diagonal|1",
+      "medium|2026|connected-roads|diagonal|12",
+      "medium|2026|connected-roads|diagonal|48",
+      "medium|2026|road-junction|longitudinal|0.1",
+      "medium|2026|road-junction|longitudinal|1",
+      "medium|2026|road-junction|longitudinal|12",
+      "medium|2026|road-junction|longitudinal|48",
+      "medium|2026|road-junction|perpendicular|0.1",
+      "medium|2026|road-junction|perpendicular|1",
+      "medium|2026|road-junction|perpendicular|12",
+      "medium|2026|road-junction|perpendicular|48",
+      "medium|2026|road-junction|diagonal|0.1",
+      "medium|2026|road-junction|diagonal|1",
+      "medium|2026|road-junction|diagonal|12",
+      "medium|2026|road-junction|diagonal|48",
+      "medium|2026|road-served-buildings|longitudinal|0.1",
+      "medium|2026|road-served-buildings|longitudinal|1",
+      "medium|2026|road-served-buildings|longitudinal|12",
+      "medium|2026|road-served-buildings|longitudinal|48",
+      "medium|2026|road-served-buildings|perpendicular|0.1",
+      "medium|2026|road-served-buildings|perpendicular|1",
+      "medium|2026|road-served-buildings|perpendicular|12",
+      "medium|2026|road-served-buildings|perpendicular|48",
+      "medium|2026|road-served-buildings|diagonal|0.1",
+      "medium|2026|road-served-buildings|diagonal|1",
+      "medium|2026|road-served-buildings|diagonal|12",
+      "medium|2026|road-served-buildings|diagonal|48",
+      "medium|2026|mixed-neighborhood|longitudinal|0.1",
+      "medium|2026|mixed-neighborhood|longitudinal|1",
+      "medium|2026|mixed-neighborhood|longitudinal|12",
+      "medium|2026|mixed-neighborhood|longitudinal|48",
+      "medium|2026|mixed-neighborhood|perpendicular|0.1",
+      "medium|2026|mixed-neighborhood|perpendicular|1",
+      "medium|2026|mixed-neighborhood|perpendicular|12",
+      "medium|2026|mixed-neighborhood|perpendicular|48",
+      "medium|2026|mixed-neighborhood|diagonal|0.1",
+      "medium|2026|mixed-neighborhood|diagonal|1",
+      "medium|2026|mixed-neighborhood|diagonal|12",
+      "medium|2026|mixed-neighborhood|diagonal|48",
+      "large|42|parcels|longitudinal|0.1",
+      "large|42|parcels|longitudinal|1",
+      "large|42|parcels|longitudinal|12",
+      "large|42|parcels|longitudinal|48",
+      "large|42|parcels|perpendicular|0.1",
+      "large|42|parcels|perpendicular|1",
+      "large|42|parcels|perpendicular|12",
+      "large|42|parcels|perpendicular|48",
+      "large|42|parcels|diagonal|0.1",
+      "large|42|parcels|diagonal|1",
+      "large|42|parcels|diagonal|12",
+      "large|42|parcels|diagonal|48",
+      "large|42|buildings|longitudinal|0.1",
+      "large|42|buildings|longitudinal|1",
+      "large|42|buildings|longitudinal|12",
+      "large|42|buildings|longitudinal|48",
+      "large|42|buildings|perpendicular|0.1",
+      "large|42|buildings|perpendicular|1",
+      "large|42|buildings|perpendicular|12",
+      "large|42|buildings|perpendicular|48",
+      "large|42|buildings|diagonal|0.1",
+      "large|42|buildings|diagonal|1",
+      "large|42|buildings|diagonal|12",
+      "large|42|buildings|diagonal|48",
+      "large|42|connected-roads|longitudinal|0.1",
+      "large|42|connected-roads|longitudinal|1",
+      "large|42|connected-roads|longitudinal|12",
+      "large|42|connected-roads|longitudinal|48",
+      "large|42|connected-roads|perpendicular|0.1",
+      "large|42|connected-roads|perpendicular|1",
+      "large|42|connected-roads|perpendicular|12",
+      "large|42|connected-roads|perpendicular|48",
+      "large|42|connected-roads|diagonal|0.1",
+      "large|42|connected-roads|diagonal|1",
+      "large|42|connected-roads|diagonal|12",
+      "large|42|connected-roads|diagonal|48",
+      "large|42|road-junction|longitudinal|0.1",
+      "large|42|road-junction|longitudinal|1",
+      "large|42|road-junction|longitudinal|12",
+      "large|42|road-junction|longitudinal|48",
+      "large|42|road-junction|perpendicular|0.1",
+      "large|42|road-junction|perpendicular|1",
+      "large|42|road-junction|perpendicular|12",
+      "large|42|road-junction|perpendicular|48",
+      "large|42|road-junction|diagonal|0.1",
+      "large|42|road-junction|diagonal|1",
+      "large|42|road-junction|diagonal|12",
+      "large|42|road-junction|diagonal|48",
+      "large|42|road-served-buildings|longitudinal|0.1",
+      "large|42|road-served-buildings|longitudinal|1",
+      "large|42|road-served-buildings|longitudinal|12",
+      "large|42|road-served-buildings|longitudinal|48",
+      "large|42|road-served-buildings|perpendicular|0.1",
+      "large|42|road-served-buildings|perpendicular|1",
+      "large|42|road-served-buildings|perpendicular|12",
+      "large|42|road-served-buildings|perpendicular|48",
+      "large|42|road-served-buildings|diagonal|0.1",
+      "large|42|road-served-buildings|diagonal|1",
+      "large|42|road-served-buildings|diagonal|12",
+      "large|42|road-served-buildings|diagonal|48",
+      "large|42|mixed-neighborhood|longitudinal|0.1",
+      "large|42|mixed-neighborhood|longitudinal|1",
+      "large|42|mixed-neighborhood|longitudinal|12",
+      "large|42|mixed-neighborhood|longitudinal|48",
+      "large|42|mixed-neighborhood|perpendicular|0.1",
+      "large|42|mixed-neighborhood|perpendicular|1",
+      "large|42|mixed-neighborhood|perpendicular|12",
+      "large|42|mixed-neighborhood|perpendicular|48",
+      "large|42|mixed-neighborhood|diagonal|0.1",
+      "large|42|mixed-neighborhood|diagonal|1",
+      "large|42|mixed-neighborhood|diagonal|12",
+      "large|42|mixed-neighborhood|diagonal|48",
+      "large|2026|parcels|longitudinal|0.1",
+      "large|2026|parcels|longitudinal|1",
+      "large|2026|parcels|longitudinal|12",
+      "large|2026|parcels|longitudinal|48",
+      "large|2026|parcels|perpendicular|0.1",
+      "large|2026|parcels|perpendicular|1",
+      "large|2026|parcels|perpendicular|12",
+      "large|2026|parcels|perpendicular|48",
+      "large|2026|parcels|diagonal|0.1",
+      "large|2026|parcels|diagonal|1",
+      "large|2026|parcels|diagonal|12",
+      "large|2026|parcels|diagonal|48",
+      "large|2026|buildings|longitudinal|0.1",
+      "large|2026|buildings|longitudinal|1",
+      "large|2026|buildings|longitudinal|12",
+      "large|2026|buildings|longitudinal|48",
+      "large|2026|buildings|perpendicular|0.1",
+      "large|2026|buildings|perpendicular|1",
+      "large|2026|buildings|perpendicular|12",
+      "large|2026|buildings|perpendicular|48",
+      "large|2026|buildings|diagonal|0.1",
+      "large|2026|buildings|diagonal|1",
+      "large|2026|buildings|diagonal|12",
+      "large|2026|buildings|diagonal|48",
+      "large|2026|connected-roads|longitudinal|0.1",
+      "large|2026|connected-roads|longitudinal|1",
+      "large|2026|connected-roads|longitudinal|12",
+      "large|2026|connected-roads|longitudinal|48",
+      "large|2026|connected-roads|perpendicular|0.1",
+      "large|2026|connected-roads|perpendicular|1",
+      "large|2026|connected-roads|perpendicular|12",
+      "large|2026|connected-roads|perpendicular|48",
+      "large|2026|connected-roads|diagonal|0.1",
+      "large|2026|connected-roads|diagonal|1",
+      "large|2026|connected-roads|diagonal|12",
+      "large|2026|connected-roads|diagonal|48",
+      "large|2026|road-junction|longitudinal|0.1",
+      "large|2026|road-junction|longitudinal|1",
+      "large|2026|road-junction|longitudinal|12",
+      "large|2026|road-junction|longitudinal|48",
+      "large|2026|road-junction|perpendicular|0.1",
+      "large|2026|road-junction|perpendicular|1",
+      "large|2026|road-junction|perpendicular|12",
+      "large|2026|road-junction|perpendicular|48",
+      "large|2026|road-junction|diagonal|0.1",
+      "large|2026|road-junction|diagonal|1",
+      "large|2026|road-junction|diagonal|12",
+      "large|2026|road-junction|diagonal|48",
+      "large|2026|road-served-buildings|longitudinal|0.1",
+      "large|2026|road-served-buildings|longitudinal|1",
+      "large|2026|road-served-buildings|longitudinal|12",
+      "large|2026|road-served-buildings|longitudinal|48",
+      "large|2026|road-served-buildings|perpendicular|0.1",
+      "large|2026|road-served-buildings|perpendicular|1",
+      "large|2026|road-served-buildings|perpendicular|12",
+      "large|2026|road-served-buildings|perpendicular|48",
+      "large|2026|road-served-buildings|diagonal|0.1",
+      "large|2026|road-served-buildings|diagonal|1",
+      "large|2026|road-served-buildings|diagonal|12",
+      "large|2026|road-served-buildings|diagonal|48",
+      "large|2026|mixed-neighborhood|longitudinal|0.1",
+      "large|2026|mixed-neighborhood|longitudinal|1",
+      "large|2026|mixed-neighborhood|longitudinal|12",
+      "large|2026|mixed-neighborhood|longitudinal|48",
+      "large|2026|mixed-neighborhood|perpendicular|0.1",
+      "large|2026|mixed-neighborhood|perpendicular|1",
+      "large|2026|mixed-neighborhood|perpendicular|12",
+      "large|2026|mixed-neighborhood|perpendicular|48",
+      "large|2026|mixed-neighborhood|diagonal|0.1",
+      "large|2026|mixed-neighborhood|diagonal|1",
+      "large|2026|mixed-neighborhood|diagonal|12",
+      "large|2026|mixed-neighborhood|diagonal|48"
+    ]
+  },
+  "cases": [
+    {
+      "id": "small|42|parcels|longitudinal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|parcels|longitudinal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|parcels|longitudinal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|parcels|longitudinal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|parcels|perpendicular|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|parcels|perpendicular|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|42|parcels|perpendicular|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|42|parcels|perpendicular|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|42|parcels|diagonal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|parcels|diagonal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|parcels|diagonal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|parcels|diagonal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|buildings|longitudinal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|buildings|longitudinal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|buildings|longitudinal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|buildings|longitudinal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|buildings|perpendicular|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|buildings|perpendicular|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|42|buildings|perpendicular|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|42|buildings|perpendicular|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|42|buildings|diagonal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|buildings|diagonal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|buildings|diagonal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|buildings|diagonal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|connected-roads|longitudinal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|connected-roads|longitudinal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|connected-roads|longitudinal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|connected-roads|longitudinal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|connected-roads|perpendicular|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|connected-roads|perpendicular|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|42|connected-roads|perpendicular|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|42|connected-roads|perpendicular|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|42|connected-roads|diagonal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|connected-roads|diagonal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|connected-roads|diagonal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|connected-roads|diagonal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|road-junction|longitudinal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|road-junction|longitudinal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|road-junction|longitudinal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|road-junction|longitudinal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|road-junction|perpendicular|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|road-junction|perpendicular|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|42|road-junction|perpendicular|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|42|road-junction|perpendicular|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|42|road-junction|diagonal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|road-junction|diagonal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|road-junction|diagonal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|road-junction|diagonal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|road-served-buildings|longitudinal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|road-served-buildings|longitudinal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|road-served-buildings|longitudinal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|road-served-buildings|longitudinal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|road-served-buildings|perpendicular|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|road-served-buildings|perpendicular|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|42|road-served-buildings|perpendicular|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|42|road-served-buildings|perpendicular|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|42|road-served-buildings|diagonal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|road-served-buildings|diagonal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|road-served-buildings|diagonal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|road-served-buildings|diagonal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|mixed-neighborhood|longitudinal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|mixed-neighborhood|longitudinal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|mixed-neighborhood|longitudinal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|mixed-neighborhood|longitudinal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|42|mixed-neighborhood|perpendicular|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|mixed-neighborhood|perpendicular|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|42|mixed-neighborhood|perpendicular|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|42|mixed-neighborhood|perpendicular|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|42|mixed-neighborhood|diagonal|0.1",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|42|mixed-neighborhood|diagonal|1",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|42|mixed-neighborhood|diagonal|12",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|42|mixed-neighborhood|diagonal|48",
+      "preset": "small",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|parcels|longitudinal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|parcels|longitudinal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|parcels|longitudinal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|parcels|longitudinal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|parcels|perpendicular|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|parcels|perpendicular|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|parcels|perpendicular|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|parcels|perpendicular|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|parcels|diagonal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|parcels|diagonal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|parcels|diagonal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|parcels|diagonal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|buildings|longitudinal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|buildings|longitudinal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|buildings|longitudinal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|buildings|longitudinal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|buildings|perpendicular|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|buildings|perpendicular|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|buildings|perpendicular|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|buildings|perpendicular|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|buildings|diagonal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|buildings|diagonal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|buildings|diagonal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|buildings|diagonal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|connected-roads|longitudinal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|connected-roads|longitudinal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|connected-roads|longitudinal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|connected-roads|longitudinal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|connected-roads|perpendicular|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|connected-roads|perpendicular|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|connected-roads|perpendicular|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|connected-roads|perpendicular|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|connected-roads|diagonal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|connected-roads|diagonal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|connected-roads|diagonal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|connected-roads|diagonal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|road-junction|longitudinal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|road-junction|longitudinal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|road-junction|longitudinal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|road-junction|longitudinal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|road-junction|perpendicular|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|road-junction|perpendicular|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|road-junction|perpendicular|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|road-junction|perpendicular|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|road-junction|diagonal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|road-junction|diagonal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|road-junction|diagonal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|road-junction|diagonal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|road-served-buildings|longitudinal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|road-served-buildings|longitudinal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|road-served-buildings|longitudinal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|road-served-buildings|longitudinal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|road-served-buildings|perpendicular|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|road-served-buildings|perpendicular|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|road-served-buildings|perpendicular|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|road-served-buildings|perpendicular|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|road-served-buildings|diagonal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|road-served-buildings|diagonal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|road-served-buildings|diagonal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|road-served-buildings|diagonal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|longitudinal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|longitudinal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|longitudinal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|longitudinal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|perpendicular|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|perpendicular|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|perpendicular|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|perpendicular|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|diagonal|0.1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|diagonal|1",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|diagonal|12",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "small|2026|mixed-neighborhood|diagonal|48",
+      "preset": "small",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|parcels|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|parcels|longitudinal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|parcels|longitudinal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|parcels|longitudinal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|parcels|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|parcels|perpendicular|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|parcels|perpendicular|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|parcels|perpendicular|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|parcels|diagonal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|parcels|diagonal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|parcels|diagonal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|parcels|diagonal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|buildings|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|buildings|longitudinal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|buildings|longitudinal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|buildings|longitudinal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|buildings|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|buildings|perpendicular|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|buildings|perpendicular|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|buildings|perpendicular|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|buildings|diagonal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|buildings|diagonal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|buildings|diagonal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|buildings|diagonal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|connected-roads|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|connected-roads|longitudinal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|connected-roads|longitudinal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|connected-roads|longitudinal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|connected-roads|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|connected-roads|perpendicular|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|connected-roads|perpendicular|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|connected-roads|perpendicular|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|connected-roads|diagonal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|connected-roads|diagonal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|connected-roads|diagonal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|connected-roads|diagonal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|road-junction|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|road-junction|longitudinal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|road-junction|longitudinal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|road-junction|longitudinal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|road-junction|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|road-junction|perpendicular|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|road-junction|perpendicular|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|road-junction|perpendicular|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|road-junction|diagonal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|road-junction|diagonal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|road-junction|diagonal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|road-junction|diagonal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|road-served-buildings|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|road-served-buildings|longitudinal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|road-served-buildings|longitudinal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|road-served-buildings|longitudinal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|road-served-buildings|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|road-served-buildings|perpendicular|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|road-served-buildings|perpendicular|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|road-served-buildings|perpendicular|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|road-served-buildings|diagonal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|road-served-buildings|diagonal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|road-served-buildings|diagonal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|road-served-buildings|diagonal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|longitudinal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|longitudinal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|longitudinal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|perpendicular|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|perpendicular|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|perpendicular|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|diagonal|0.1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|diagonal|1",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|diagonal|12",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|42|mixed-neighborhood|diagonal|48",
+      "preset": "medium",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|parcels|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|parcels|longitudinal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|parcels|longitudinal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|parcels|longitudinal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|parcels|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|parcels|perpendicular|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|parcels|perpendicular|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|parcels|perpendicular|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|parcels|diagonal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|parcels|diagonal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|parcels|diagonal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|parcels|diagonal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|buildings|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|buildings|longitudinal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|buildings|longitudinal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|buildings|longitudinal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|buildings|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|buildings|perpendicular|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|buildings|perpendicular|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|buildings|perpendicular|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|buildings|diagonal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|buildings|diagonal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|buildings|diagonal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|buildings|diagonal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|connected-roads|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|connected-roads|longitudinal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|connected-roads|longitudinal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|connected-roads|longitudinal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|connected-roads|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|connected-roads|perpendicular|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|connected-roads|perpendicular|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|connected-roads|perpendicular|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|connected-roads|diagonal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|connected-roads|diagonal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|connected-roads|diagonal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|connected-roads|diagonal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|road-junction|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|road-junction|longitudinal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|road-junction|longitudinal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|road-junction|longitudinal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|road-junction|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|road-junction|perpendicular|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|road-junction|perpendicular|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|road-junction|perpendicular|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|road-junction|diagonal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|road-junction|diagonal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|road-junction|diagonal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|road-junction|diagonal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|road-served-buildings|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|road-served-buildings|longitudinal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|road-served-buildings|longitudinal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|road-served-buildings|longitudinal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|road-served-buildings|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|road-served-buildings|perpendicular|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|road-served-buildings|perpendicular|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|road-served-buildings|perpendicular|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|road-served-buildings|diagonal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|road-served-buildings|diagonal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|road-served-buildings|diagonal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|road-served-buildings|diagonal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|longitudinal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|longitudinal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|longitudinal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|longitudinal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|perpendicular|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|perpendicular|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|perpendicular|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|perpendicular|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|diagonal|0.1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|diagonal|1",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|diagonal|12",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "medium|2026|mixed-neighborhood|diagonal|48",
+      "preset": "medium",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|parcels|longitudinal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|parcels|longitudinal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|parcels|longitudinal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|parcels|longitudinal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|parcels|perpendicular|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|parcels|perpendicular|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|42|parcels|perpendicular|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|42|parcels|perpendicular|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|42|parcels|diagonal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|parcels|diagonal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|parcels|diagonal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|parcels|diagonal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|buildings|longitudinal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|buildings|longitudinal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|buildings|longitudinal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|buildings|longitudinal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|buildings|perpendicular|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|buildings|perpendicular|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|42|buildings|perpendicular|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|42|buildings|perpendicular|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|42|buildings|diagonal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|buildings|diagonal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|buildings|diagonal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|buildings|diagonal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|connected-roads|longitudinal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|connected-roads|longitudinal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|connected-roads|longitudinal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|connected-roads|longitudinal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|connected-roads|perpendicular|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|connected-roads|perpendicular|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|42|connected-roads|perpendicular|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|42|connected-roads|perpendicular|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|42|connected-roads|diagonal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|connected-roads|diagonal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|connected-roads|diagonal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|connected-roads|diagonal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|road-junction|longitudinal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|road-junction|longitudinal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|road-junction|longitudinal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|road-junction|longitudinal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|road-junction|perpendicular|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|road-junction|perpendicular|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|42|road-junction|perpendicular|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|42|road-junction|perpendicular|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|42|road-junction|diagonal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|road-junction|diagonal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|road-junction|diagonal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|road-junction|diagonal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|road-served-buildings|longitudinal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|road-served-buildings|longitudinal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|road-served-buildings|longitudinal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|road-served-buildings|longitudinal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|road-served-buildings|perpendicular|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|road-served-buildings|perpendicular|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|42|road-served-buildings|perpendicular|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|42|road-served-buildings|perpendicular|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|42|road-served-buildings|diagonal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|road-served-buildings|diagonal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|road-served-buildings|diagonal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|road-served-buildings|diagonal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|mixed-neighborhood|longitudinal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|mixed-neighborhood|longitudinal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|mixed-neighborhood|longitudinal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|mixed-neighborhood|longitudinal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|42|mixed-neighborhood|perpendicular|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|mixed-neighborhood|perpendicular|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|42|mixed-neighborhood|perpendicular|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|42|mixed-neighborhood|perpendicular|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|42|mixed-neighborhood|diagonal|0.1",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|42|mixed-neighborhood|diagonal|1",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|42|mixed-neighborhood|diagonal|12",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|42|mixed-neighborhood|diagonal|48",
+      "preset": "large",
+      "seed": 42,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|parcels|longitudinal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|parcels|longitudinal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|parcels|longitudinal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|parcels|longitudinal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|parcels|perpendicular|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|parcels|perpendicular|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|parcels|perpendicular|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|parcels|perpendicular|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|parcels|diagonal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|parcels|diagonal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|parcels|diagonal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|parcels|diagonal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "parcels",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|buildings|longitudinal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|buildings|longitudinal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|buildings|longitudinal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|buildings|longitudinal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|buildings|perpendicular|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|buildings|perpendicular|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|buildings|perpendicular|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|buildings|perpendicular|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|buildings|diagonal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|buildings|diagonal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|buildings|diagonal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|buildings|diagonal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|connected-roads|longitudinal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|connected-roads|longitudinal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|connected-roads|longitudinal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|connected-roads|longitudinal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|connected-roads|perpendicular|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|connected-roads|perpendicular|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|connected-roads|perpendicular|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|connected-roads|perpendicular|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|connected-roads|diagonal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|connected-roads|diagonal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|connected-roads|diagonal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|connected-roads|diagonal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "connected-roads",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|road-junction|longitudinal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|road-junction|longitudinal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|road-junction|longitudinal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|road-junction|longitudinal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|road-junction|perpendicular|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|road-junction|perpendicular|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|road-junction|perpendicular|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|road-junction|perpendicular|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|road-junction|diagonal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|road-junction|diagonal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|road-junction|diagonal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|road-junction|diagonal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-junction",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|road-served-buildings|longitudinal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|road-served-buildings|longitudinal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|road-served-buildings|longitudinal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|road-served-buildings|longitudinal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|road-served-buildings|perpendicular|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|road-served-buildings|perpendicular|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|road-served-buildings|perpendicular|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|road-served-buildings|perpendicular|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|road-served-buildings|diagonal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|road-served-buildings|diagonal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|road-served-buildings|diagonal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|road-served-buildings|diagonal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "road-served-buildings",
+      "direction": "diagonal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|longitudinal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|longitudinal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|longitudinal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|longitudinal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "longitudinal",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|perpendicular|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|perpendicular|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|perpendicular|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|perpendicular|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "perpendicular",
+      "distance": 48
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|diagonal|0.1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 0.1
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|diagonal|1",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 1
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|diagonal|12",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 12
+    },
+    {
+      "id": "large|2026|mixed-neighborhood|diagonal|48",
+      "preset": "large",
+      "seed": 2026,
+      "group": "mixed-neighborhood",
+      "direction": "diagonal",
+      "distance": 48
+    }
+  ]
+}
