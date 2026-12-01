@@ -1,11 +1,12 @@
 // Private native accepted world. New world and import prepare before swap.
-// Session identity is separate and never persisted; no edit/undo authority yet.
+// Session identity and reversible history are separate and never persisted.
 import { nwGenerateTown } from './town-generator.js';
 import { nwEncodeNativeDocument,nwDecodeNativeDocument } from './world-archive.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwRenderPlan } from './preview-renderer.js';
 import { nwBuildTranslation } from './world-transformation.js';
-import { nwCreateStructureMeter } from './world-structure.js';
+import { nwCreateStructureMeter,nwAssertMonotoneAllocation } from './world-structure.js';
+import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
 import { nwCanonicalWorldBytes } from './world-archive.js';
 function nwHostFreeze(v){
  if(v&&typeof v==='object'){for(const x of Object.values(v))nwHostFreeze(x);Object.freeze(v);}return v;
@@ -16,8 +17,8 @@ export function nwSecureNamespace(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 }
 export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString()}={}){
- let accepted=null,used=new Set(),revision=0,pending=null,lastHistory=null;
- const EDIT_WORK=6000000,REVIEW_WORK=2000000,APPLY_WORK=EDIT_WORK-REVIEW_WORK,HISTORY_BYTES=16*1024*1024;
+ let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[];
+ const EDIT_WORK=6000000,REVIEW_WORK=2000000,APPLY_WORK=EDIT_WORK-REVIEW_WORK,HISTORY_BYTES=16*1024*1024,HISTORY_ENTRIES=32;
  function fresh(excluded){
   for(let i=0;i<16;i++){const n=entropy();if(typeof n!=='string'||!/^[a-f0-9]{32}$/.test(n))throw Error('Invalid secure namespace');if(!used.has(n)&&!excluded.has(n)){excluded.add(n);return n;}}
   throw Error('Unable to allocate a distinct secure namespace');
@@ -32,10 +33,35 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const detached=nwHostFreeze(structuredClone(document));
   const plan=nwHostFreeze(nwRenderPlan(detached.project));
   const next=Object.freeze({document:detached,plan,session,revision:revision+1});
-  used=new Set([...used,...ex]);revision++;accepted=next;pending=null;lastHistory=null;return accepted;
+  used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];return accepted;
+ }
+ function sameBytes(a,b,m){
+  m.spend(1+Math.ceil((a.length+b.length)/64));
+  return a.length===b.length&&!a.some((x,i)=>x!==b[i]);
+ }
+ function replay(direction){
+  pending=null;
+  const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
+  if(!accepted||!from.length)throw Error('No '+direction+' history');
+  const base=accepted,entry=from.at(-1),m=nwCreateStructureMeter(APPLY_WORK);
+  const expected=direction==='undo'?entry.after:entry.before,target=direction==='undo'?entry.before:entry.after;
+  const expectedBytes=direction==='undo'?entry.afterBytes:entry.beforeBytes;
+  const targetBytes=direction==='undo'?entry.beforeBytes:entry.afterBytes;
+  if(base.session!==entry.session||!sameBytes(nwCanonicalWorldBytes(base.document.project,m),expectedBytes,m))throw Error('History base differs');
+  nwAssertMonotoneAllocation(base.document.project.world.allocation,target.world.allocation,m);
+  if(!sameBytes(nwCanonicalWorldBytes(target,m),targetBytes,m))throw Error('History target differs');
+  const document=nwHostFreeze({...base.document,project:target}),plan=nwHostFreeze(nwRenderPlan(target,m));
+  const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
+  const remaining=from.slice(0,-1),destination=[...to,entry];
+  if(accepted!==base)throw Error('Stale history base');
+  if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}
+  revision++;accepted=staged;return accepted;
  }
  return Object.freeze({
   view(){return accepted;},
+  history(){return Object.freeze({undo:undoStack.length,redo:redoStack.length,limit:HISTORY_ENTRIES,bytes:[...undoStack,...redoStack].reduce((n,e)=>n+e.bytes,0),byteLimit:HISTORY_BYTES});},
+  undo(){return replay('undo');},
+  redo(){return replay('redo');},
   generate({preset,seed,name}){
    const ex=new Set(),worldNamespace=fresh(ex),allocationNamespace=fresh(ex),docNamespace=fresh(ex);
    const r=nwGenerateTown({preset,seed,name,worldNamespace,allocationNamespace});
@@ -47,6 +73,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    pending=null;if(!accepted)throw Error('No accepted world');
    const base=accepted,m=nwCreateStructureMeter(REVIEW_WORK);
    const proposal=nwBuildTranslation(base.document.project,request,m);
+   nwVerifyTranslationDelta(base.document.project,proposal.project,proposal.intent,proposal.effects,m);
    const plan=nwHostFreeze(nwRenderPlan(proposal.project,m));
    const bytes=nwCanonicalWorldBytes(proposal.project,m);
    const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent});
@@ -61,19 +88,22 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const m=nwCreateStructureMeter(APPLY_WORK);
    // Reconstruct from the immutable accepted base, not from caller geometry.
    const next=nwBuildTranslation(p.base.document.project,review.intent,m);
+   nwVerifyTranslationDelta(p.base.document.project,next.project,review.intent,next.effects,m);
    const bytes=nwCanonicalWorldBytes(next.project,m);
-   if(bytes.length!==p.bytes.length||bytes.some((x,i)=>x!==p.bytes[i]))throw Error('Reviewed geometry differs from independently verified result');
+   if(!sameBytes(bytes,p.bytes,m))throw Error('Reviewed geometry differs from independently verified result');
    if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw Error('Reviewed effects differ');
    const beforeBytes=nwCanonicalWorldBytes(p.base.document.project,m);
    m.spend(Math.ceil((bytes.length+beforeBytes.length)/64));
    if(beforeBytes.length+bytes.length>HISTORY_BYTES)throw Error('History capacity exceeded');
    const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwHostFreeze(nwRenderPlan(document.project,m));
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
-   // Keep exact reversible before/after state for the first native edit;
-   // NW-04 B exposes replay and extends this bounded one-entry history.
-   const entry=Object.freeze({before:p.base,after:staged,effects:review.effects,bytes:beforeBytes.length+bytes.length});
+   // Private immutable snapshots and exact bytes; discard redo only after
+   // successful new commit. Evict oldest undo entries at explicit limits.
+   const entry=Object.freeze({before:p.base.document.project,after:document.project,beforeBytes,afterBytes:bytes,session:p.base.session,effects:review.effects,bytes:beforeBytes.length+bytes.length});
+   const history=[...undoStack,entry];let total=history.reduce((n,e)=>n+e.bytes,0);
+   while(history.length>HISTORY_ENTRIES||total>HISTORY_BYTES){total-=history.shift().bytes;}
    if(accepted!==p.base)throw Error('Stale accepted world');
-   lastHistory=entry;revision++;accepted=staged;return accepted;
+   undoStack=history;redoStack=[];revision++;accepted=staged;return accepted;
   },
   save(workspace){
    if(!accepted)throw Error('No accepted world');

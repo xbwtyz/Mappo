@@ -17,6 +17,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
  }
  function clearReview(){host.cancelMove();review=null;el('nw-apply').disabled=true;el('nw-consent').checked=false;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
+ function syncHistory(){const h=host.history();el('nw-undo').disabled=!h.undo;el('nw-redo').disabled=!h.redo;el('nw-history').textContent=h.undo+' undo · '+h.redo+' redo (max '+h.limit+')';}
  function inspect(id){
   clearReview();
   const view=host.view(),info=id&&view?nwInspectEntity(view.document.project,id):null;
@@ -25,7 +26,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-selected-id').textContent=info?.id||'';
   el('nw-details').textContent=info?JSON.stringify({origin:info.origin,payload:info.payload,geometry:info.geometry,relations:info.relations,locks:info.locks,rules:info.rules},null,2):'Click the map or choose an entity.';
   el('nw-preview').disabled=!info||!['parcel','building','road','junction'].includes(info.kind);
-  paint();
+  syncHistory();paint();
  }
  function show(view){
   const w=view.document.project.world,counts={};for(const e of w.entities)counts[e.kind]=(counts[e.kind]||0)+1;
@@ -52,27 +53,39 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
  canvas.addEventListener('pointerdown',e=>{
   if(!camera||gesture||e.button!==0&&e.button!==1)return;
-  e.preventDefault();gesture={id:e.pointerId,start:local(e),camera:{...camera},moved:e.button===1,panOnly:e.button===1};
+  e.preventDefault();
+  const start=local(e),{width,height}=dimensions();
+  let edit=false;
+  if(e.button===0&&el('nw-drag-mode').checked&&selectedId&&!el('nw-preview').disabled){
+   const kind=el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height);
+   try{edit=nwPickNative(host.view().plan,p,camera,kind)===selectedId;}catch(err){status(err.message,true);return;}
+  }
+  if(edit)clearReview();
+  gesture={id:e.pointerId,start,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit,target:selectedId,base:host.view()};
   canvas.setPointerCapture(e.pointerId);
  });
  canvas.addEventListener('pointermove',e=>{
   if(!gesture||gesture.id!==e.pointerId)return;
   const p=local(e),dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
   if(!gesture.moved&&Math.hypot(dx,dy)<4)return;
-  gesture.moved=true;camera=nwPanCamera(gesture.camera,dx,dy);paint();
+  gesture.moved=true;
+  if(gesture.edit){el('nw-dx').value=String(Math.round(dx/gesture.camera.zoom*1000)/1000);el('nw-dy').value=String(Math.round(-dy/gesture.camera.zoom*1000)/1000);el('nw-preview-label').textContent='Drag displacement — release to review';}
+  else{camera=nwPanCamera(gesture.camera,dx,dy);paint();}
  });
  canvas.addEventListener('pointerup',e=>{
   if(!gesture||gesture.id!==e.pointerId)return;
   const g=gesture;gesture=null;
   if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
+  if(g.edit&&g.moved){if(g.base===host.view()&&g.target===selectedId)preview();else clearReview();return;}
   if(!g.moved&&!g.panOnly){
    try{const {width,height}=dimensions(),p=nwScreenToWorld(local(e),camera,width,height);
     inspect(nwPickNative(host.view().plan,p,camera,el('nw-kind').value));
    }catch(err){status(err.message,true);}
   }
  });
- canvas.addEventListener('pointercancel',()=>{gesture=null;});
- canvas.addEventListener('lostpointercapture',()=>{gesture=null;});
+ function cancelGesture(){if(gesture?.edit){clearReview();paint();}gesture=null;}
+ canvas.addEventListener('pointercancel',cancelGesture);
+ canvas.addEventListener('lostpointercapture',cancelGesture);
  canvas.addEventListener('wheel',e=>{
   if(!camera||gesture)return;e.preventDefault();
   const {width,height}=dimensions(),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?height:1);
@@ -83,7 +96,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-zoom-out').addEventListener('click',()=>centerZoom(.8));
  el('nw-entity').addEventListener('change',()=>inspect(el('nw-entity').value));
  el('nw-clear').addEventListener('click',()=>inspect(null));
- el('nw-preview').addEventListener('click',()=>{
+ function preview(){
   clearReview();
   try{
    if(!selectedId)throw Error('Select an entity first');
@@ -93,7 +106,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    el('nw-effects').textContent=review.effects.map(e=>e.action+' '+e.kind+' '+e.id).join('\n');
    el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact affected records');paint();
   }catch(e){status(e.message,true);paint();}
- });
+ }
+ el('nw-preview').addEventListener('click',preview);
  el('nw-consent').addEventListener('change',()=>{el('nw-apply').disabled=!review||!el('nw-consent').checked;});
  for(const id of ['nw-dx','nw-dy'])el(id).addEventListener('input',()=>{clearReview();paint();});
  el('nw-cancel').addEventListener('click',()=>{clearReview();paint();status('Move canceled');});
@@ -101,9 +115,20 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||!el('nw-consent').checked)return;
   const id=selectedId;
   try{
-   const result=host.applyMove(review,review.effects.map(e=>e.id));
+   const result=host.applyMove(review,review.effects.map(e=>e.id));openRequest++;
    clearReview();el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');
   }catch(e){clearReview();paint();status(e.message,true);}
+ });
+ function replay(direction){
+  clearReview();cancelGesture();
+  try{const result=host[direction]();openRequest++;el('nw-revision').textContent=String(result.revision);inspect(selectedId);status(direction==='undo'?'Native edit undone':'Native edit redone');}
+  catch(e){syncHistory();paint();status(e.message,true);}
+ }
+ el('nw-undo').addEventListener('click',()=>replay('undo'));
+ el('nw-redo').addEventListener('click',()=>replay('redo'));
+ win.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.altKey||e.key.toLowerCase()!=='z'||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)||e.target?.isContentEditable)return;
+  e.preventDefault();if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replay(e.shiftKey?'redo':'undo');
  });
  el('nw-generate').addEventListener('click',generate);
  el('nw-fit').addEventListener('click',()=>{camera=null;paint();});

@@ -64,15 +64,32 @@ for(const engine of [chromium,firefox]){
   const movedParcel=expected.world.entities.find(e=>e.id===parcel.id);
   for(const p of movedParcel.geometry.polygons)for(const ring of [p.outer,...p.holes])for(const v of ring)v.x+=1;
   assert.deepEqual(moved,expected);
+  await get('nw-undo').click();assert.equal(await get('nw-status').textContent(),'Native edit undone');
+  const us=page.waitForEvent('download');await get('nw-save').click();
+  assert.deepEqual(JSON.parse((await readFile(await (await us).path())).toString()).project,d.project);
+  await get('nw-redo').click();assert.equal(await get('nw-status').textContent(),'Native edit redone');
+  const rs=page.waitForEvent('download');await get('nw-save').click();
+  assert.deepEqual(JSON.parse((await readFile(await (await rs).path())).toString()).project,moved);
+  // A drag of the selected independent parcel only prepares a review.
+  await get('nw-kind').selectOption('parcel');await get('nw-drag-mode').check();
+  await get('nw-fit').click();
+  const ds=page.waitForEvent('download');await get('nw-save').click();
+  const dragDoc=JSON.parse((await readFile(await (await ds).path())).toString()),dc=dragDoc.workspace.view.camera,db=await get('nw-map').boundingBox();
+  const corner=movedParcel.geometry.polygons[0].outer[0];
+  const px=db.x+db.width/2+(corner.x+2-dc.x)*dc.zoom,py=db.y+db.height/2-(corner.y+2-dc.y)*dc.zoom;
+  await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+20,py,{steps:4});await page.mouse.up();
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
+  assert.equal(await get('nw-revision').textContent(),'4');assert(await get('nw-apply').isDisabled());
+  await get('nw-cancel').click();await get('nw-drag-mode').uncheck();
   await get('nw-entity').selectOption(building.id);
   await get('nw-dx').fill('0');await get('nw-dy').fill(String(t.y>0?-t.y:t.y===0?20:-t.y));
   await get('nw-preview').click();assert.equal(await get('nw-status').getAttribute('data-error'),'true');
-  assert.equal(await get('nw-apply').isDisabled(),true);assert.equal(await get('nw-revision').textContent(),'2');
+  assert.equal(await get('nw-apply').isDisabled(),true);assert.equal(await get('nw-revision').textContent(),'4');
   await page.screenshot({path:new URL(engine.name()+'-transformation.png',dir).pathname});
   await get('nw-preset').selectOption('large');await get('nw-generate').click();
   assert.match(await get('nw-counts').textContent(),/14 roads · 48 buildings/);
   assert.notEqual(await get('nw-identity').textContent(),original);
-  assert.equal(await get('nw-selected-id').textContent(),'');
+  assert.equal(await get('nw-selected-id').textContent(),'');assert(await get('nw-undo').isDisabled());assert(await get('nw-redo').isDisabled());
   await get('nw-open').setInputFiles({name:'native.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   assert.equal(await get('nw-identity').textContent(),original);
@@ -82,7 +99,7 @@ for(const engine of [chromium,firefox]){
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.equal(await get('nw-revision').textContent(),revision);assert.equal(await get('nw-identity').textContent(),original);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
+import { nwVerifyTranslationDelta } from '../src/native/world-transaction-delta.js';
 import { nwBuildTranslation } from '../src/native/world-transformation.js';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwEncodeNativeDocument,nwDecodeNativeDocument } from '../src/native/world-archive.js';
@@ -53,4 +54,42 @@ test('host exact review consent, cancel, stale token and accepted-only save',()=
  assert.throws(()=>h.applyMove(third,third.effects.map(e=>e.id)),/Stale/);
  const reopened=nwDecodeNativeDocument(h.save()).document.project;
  assert.equal(get(reopened,parcel.id).geometry.polygons[0].outer[0].x,parcel.geometry.polygons[0].outer[0].x+1);
+});
+
+test('independent effect inventory detects omitted effects, unrelated changes and false no-op',()=>{
+ const p=gen(),parcel=p.world.entities.find(e=>e.kind==='parcel'),intent={targetId:parcel.id,dx:1,dy:0};
+ const r=nwBuildTranslation(p,intent);
+ assert.deepEqual(nwVerifyTranslationDelta(p,r.project,intent,r.effects),r.effects);
+ assert.throws(()=>nwVerifyTranslationDelta(p,r.project,intent,[]),/inventory differs/);
+ assert.throws(()=>nwVerifyTranslationDelta(p,p,intent,r.effects),/no actual/);
+ const bad=structuredClone(r.project);bad.world.entities.find(e=>e.kind==='building').geometry.transform.x+=1;
+ assert.throws(()=>nwVerifyTranslationDelta(p,bad,intent,r.effects),/unexpected companion/);
+ const road=p.world.entities.find(e=>e.kind==='road'&&get(p,e.payload.startId).geometry.position.y===0&&get(p,e.payload.endId).geometry.position.y===0);
+ const rr=nwBuildTranslation(p,{targetId:road.id,dx:1,dy:0});
+ assert.deepEqual(nwVerifyTranslationDelta(p,rr.project,rr.intent,rr.effects),rr.effects);
+});
+test('native history replays exact logical worlds, monotone revisions and stale review invalidation',()=>{
+ let n=0;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
+ const a=h.generate({preset:'small',seed:42,name:'City'}),parcel=a.document.project.world.entities.find(e=>e.kind==='parcel');
+ const move=()=>{const r=h.previewMove({targetId:parcel.id,dx:1,dy:0});return h.applyMove(r,r.effects.map(e=>e.id));};
+ const b=move(),c=move(),pending=h.previewMove({targetId:parcel.id,dx:2,dy:0});
+ const u=h.undo();assert.deepEqual(u.document.project,b.document.project);assert.equal(u.revision,4);
+ assert.throws(()=>h.applyMove(pending,pending.effects.map(e=>e.id)),/Stale/);
+ assert.deepEqual(h.undo().document.project,a.document.project);
+ assert.deepEqual(h.redo().document.project,b.document.project);assert.deepEqual(h.redo().document.project,c.document.project);
+ assert.equal(h.history().undo,2);assert.equal(h.history().redo,0);
+ h.undo();move();assert.equal(h.history().redo,0);assert.throws(()=>h.redo(),/No redo/);
+ const bytes=h.save(),prior=h.view();assert.throws(()=>h.open(new Uint8Array([0xff])));assert.equal(h.view(),prior);assert.equal(h.history().undo,2);
+ h.open(bytes);assert.equal(h.history().undo,0);assert.equal(h.history().redo,0);assert.notEqual(h.view().session,a.session);
+});
+test('bounded history retains newest 32 entries and never saves replay authority',()=>{
+ let n=0;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
+ const a=h.generate({preset:'small',seed:42,name:'City'}),parcel=a.document.project.world.entities.find(e=>e.kind==='parcel');
+ for(let i=0;i<34;i++){const r=h.previewMove({targetId:parcel.id,dx:0.25,dy:0});h.applyMove(r,r.effects.map(e=>e.id));}
+ assert.equal(h.history().undo,32);assert(h.history().bytes<=h.history().byteLimit);
+ for(let i=0;i<32;i++)h.undo();
+ assert.equal(h.history().undo,0);assert.equal(h.history().redo,32);
+ assert.equal(get(h.view().document.project,parcel.id).geometry.polygons[0].outer[0].x,parcel.geometry.polygons[0].outer[0].x+0.5);
+ assert.throws(()=>h.undo(),/No undo/);
+ const d=nwDecodeNativeDocument(h.save()).document;assert(!Object.hasOwn(d,'history'));assert(!Object.hasOwn(d,'session'));
 });
