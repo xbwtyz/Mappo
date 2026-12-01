@@ -18,12 +18,12 @@ function fixture(){
  w.entities.push({id:alternate,kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId:a,endId:b,width:6,class:'ordinary',rights:'public'}});
  host.open(nwEncodeNativeDocument(doc));return {host,building,binding,connection,alternate};
 }
-test('quarter-turn building entrance projects exactly and recovers to a side road',()=>{
+test('quarter-turn building entrance projects exactly and preserves its original road',()=>{
  const {host:h,building,binding,connection,alternate}=fixture(),base=h.view(),q={operation:'rotate',targetIds:[building.id],angleDegrees:90};
- const r=h.previewRotation(q);assert.equal(r.strategy,'alternate-provider');assert.equal(h.view(),base);
+ const r=h.previewRotation(q);assert.equal(r.strategy,'same-provider');assert.equal(h.view(),base);
  const after=h.applyMove(r,r.effects.map(e=>e.id)),w=after.document.project.world,b=w.entities.find(e=>e.id===building.id),path=w.entities.find(e=>e.id===binding.targetId);
  const port=b.payload.ports.find(p=>p.key===binding.payload.entrance.key),entry=nwPosePoint(port.point,b.geometry.transform),endpoint=path.geometry.points[binding.payload.providerPort.end==='start'?0:path.geometry.points.length-1];
- assert.deepEqual({x:endpoint.x,y:endpoint.y},entry);assert.equal(w.relations.find(e=>e.id===connection.id).targetId,alternate);
+ assert.deepEqual({x:endpoint.x,y:endpoint.y},entry);assert.equal(w.relations.find(e=>e.id===connection.id).targetId,connection.targetId);
  assert.deepEqual(b.geometry.polygons,building.geometry.polygons);assert.equal(b.geometry.transform.rotation,Math.PI/2);
  const saved=h.save();h.undo();assert.deepEqual(h.view().document.project,base.document.project);h.redo();assert.deepEqual(h.view().document.project,after.document.project);h.open(saved);assert.deepEqual(h.view().document.project,after.document.project);
 });

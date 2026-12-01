@@ -20,7 +20,7 @@ test('building retains its local footprint while its world pose rotates',()=>{
  const h=fixture(),document=structuredClone(h.view().document),w=document.project.world,b=w.entities.find(e=>e.kind==='building');
  const binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id),pathId=binding.targetId;
  b.payload.functionalClass='decorative';w.entities=w.entities.filter(e=>e.id!==pathId);w.relations=w.relations.filter(r=>r.sourceId!==pathId&&r.targetId!==pathId);
- h.open(nwEncodeNativeDocument(document));const base=h.view(),r=h.previewRotation(request(b.id)),after=h.applyMove(r,r.effects.map(e=>e.id));
+ h.open(nwEncodeNativeDocument(document));const base=h.view(),r=h.previewRotation({...request(b.id),angleDegrees:180}),after=h.applyMove(r,r.effects.map(e=>e.id));
  const next=after.document.project.world.entities.find(e=>e.id===b.id);
  assert.deepEqual(next.geometry.polygons,b.geometry.polygons);assert.equal(next.geometry.transform.rotation,Math.PI/2);
  h.undo();assert.deepEqual(h.view().document.project,base.document.project);
@@ -33,7 +33,7 @@ test('rotation policies, hard locks and access conflicts refuse without changing
   assert.throws(()=>h.previewRotation(request(id)),diagnostic('AUTHORITY_RESTRICTION'));assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
  }
  const h=fixture(),base=h.view(),b=base.document.project.world.entities.find(e=>e.kind==='building');
- assert.throws(()=>h.previewRotation(request(b.id)));assert.equal(h.view(),base);assert.equal(h.history().undo,0);
+ assert.throws(()=>h.previewRotation({...request(b.id),angleDegrees:180}));assert.equal(h.view(),base);assert.equal(h.history().undo,0);
 });
 test('independent delta verification refuses unrelated writes, incorrect geometry and concealed effects',()=>{
  const h=fixture(),base=h.view().document.project,id=base.world.entities.find(e=>e.kind==='parcel').id,q=request(id),m=nwCreateStructureMeter(),proposal=nwBuildRotation(base,q,m);

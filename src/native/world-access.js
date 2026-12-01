@@ -64,11 +64,13 @@ function nwRepairStation(c,road,m){
  if(!len)return null;
  const ux=dx/len,uy=dy/len,r=road.payload.width/2,rad=c.path.payload.width/2;
  const vx=c.direction?.x??(c.axis==='x'?c.sign:0),vy=c.direction?.y??(c.axis==='y'?c.sign:0);
- const side=vx*(-uy)+vy*ux<0?'left':'right',s=side==='left'?1:-1;
+ const facing=vx*(-uy)+vy*ux;
+ const parallel=!!c.direction&&facing===0;
+ const side=(parallel?(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0:facing<0)?'left':'right',s=side==='left'?1:-1;
  const nx=-uy*s,ny=ux*s,approach=-(vx*nx+vy*ny);
  const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
- if(approach<=0||height<=rad+0.001)return null;
- const straight=vx===-nx&&vy===-ny,travel=straight?0:height/(2*approach);
+ if((parallel?approach<0:approach<=0)||height<=rad+0.001)return null;
+ const straight=vx===-nx&&vy===-ny,travel=straight?0:parallel?2*rad+1:height/(2*approach);
  const bend={x:c.entry.x+vx*travel||0,y:c.entry.y+vy*travel||0,z:0};
  const distance=(bend.x-a.x)*ux+(bend.y-a.y)*uy;
  if(distance<=rad+0.001||len-distance<=rad+0.001)return null;

@@ -30,3 +30,15 @@ test('route permission denial aborts recovery without accepted changes',()=>{
  const p=h.previewPolicy({kind:'rule',targetId:pathId,actor:'automated',action:'reshape',decision:'deny'});h.applyMove(p,p.effects.map(e=>e.id));const base=h.view(),history=h.history();
  assert.throws(()=>h.previewRotation({operation:'rotate',targetIds:[road.id],angleDegrees:1}),code('AUTHORITY_RESTRICTION'));assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
 });
+
+test('fresh-city quarter-turn buildings preserve their original road through a perpendicular bend',()=>{
+ for(const preset of ['small','medium','large'])for(const angleDegrees of [90,-90]){
+  const h=fixture();h.generate({preset,seed:42,name:'Fresh Quarter Turn'});const base=h.view(),building=base.document.project.world.entities.find(e=>e.kind==='building');
+  const binding=base.document.project.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id),connection=base.document.project.world.relations.find(r=>r.kind==='connection'&&r.sourceId===binding.targetId);
+  const review=h.previewRotation({operation:'rotate',targetIds:[building.id],angleDegrees});assert.equal(review.strategy,'same-provider');assert.equal(h.view(),base);
+  const after=h.applyMove(review,review.effects.map(e=>e.id)),path=after.document.project.world.entities.find(e=>e.id===binding.targetId);
+  assert.equal(path.geometry.points.length,3);assert.equal(after.document.project.world.relations.find(r=>r.id===connection.id).targetId,connection.targetId);
+  assert.equal(after.document.project.world.entities.length,base.document.project.world.entities.length);
+  h.undo();assert.deepEqual(h.view().document.project,base.document.project);h.redo();assert.deepEqual(h.view().document.project,after.document.project);
+ }
+});

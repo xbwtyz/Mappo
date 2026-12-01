@@ -17,7 +17,7 @@ function fixture(){
  const allocation=w.allocation.namespaces[0],id=()=> 'e:'+allocation.namespace+':'+(++allocation.highWater),a=id(),b=id(),alternate=id();
  for(const [entityId,x] of [[a,-10],[b,20]])w.entities.push({id:entityId,kind:'junction',origin:'authored',geometry:{kind:'point',position:{x,y:-10,z:0}},payload:{}});
  w.entities.push({id:alternate,kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId:a,endId:b,width:6,class:'ordinary',rights:'public'}});
- host.open(nwEncodeNativeDocument(doc));return {host,road,alternate,connection,path,building,q:{operation:'rotate',targetIds:[road.id],angleDegrees:90}};
+ host.open(nwEncodeNativeDocument(doc));return {host,road,alternate,connection,path,building,q:{operation:'rotate',targetIds:[road.id],angleDegrees:-90}};
 }
 const code=name=>e=>e.diagnostic?.code===name;
 test('road rotation can preserve a consumer through an explicitly reviewed alternate provider',()=>{
