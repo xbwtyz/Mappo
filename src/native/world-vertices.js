@@ -159,3 +159,114 @@ export function nwVerifyVertexMoveDelta(base,after,request,reported,m=nwCreateSt
  nwValidateRelationships(after,m);
  return effects;
 }
+
+
+// RE-12C: explicit outer-ring topology edits. An edge address is the
+// address of its starting vertex in the exact accepted ring. The lineage
+// is transient evidence, not persistent vertex IDs or edit authority.
+function nwTopologyContext(base,q,m){
+ m.spend();
+ if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwVertexFail('invalid topology request');
+ const op=Object.getOwnPropertyDescriptor(q,'operation');
+ if(!op?.enumerable||!Object.hasOwn(op,'value'))nwVertexFail('invalid topology operation');
+ const operation=op.value,keys=operation==='vertex-insert'?['operation','edge','fraction']:operation==='vertex-delete'?['operation','vertices']:operation==='edge-move'?['operation','edge','dx','dy']:null;
+ if(!keys||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwVertexFail('invalid topology intent fields');
+ const selection=nwResolveVertexSelection(base,operation==='vertex-delete'?q.vertices:[q.edge],m),entity=nwVertexEntity(base,selection[0].address.targetId,m),id=entity.id;
+ if(entity.geometry.polygons.length!==1||entity.geometry.polygons[0].holes.length||selection.some(v=>v.address.polygonIndex!==0||v.address.ringIndex!==0))nwVertexFail('one exterior ring required','UNSUPPORTED_CAPABILITY',id);
+ const ring=entity.geometry.polygons[0].outer,n=ring.length,i=selection[0].address.vertexIndex,indices=new Set(selection.map(v=>v.address.vertexIndex));
+ let intent,point,move;
+ if(operation==='vertex-insert'){
+  if(!Number.isFinite(q.fraction)||q.fraction<=0||q.fraction>=1)nwVertexFail('split fraction must be strictly within the edge');
+  if(n>=NW_LIMITS.vertices)nwVertexFail('vertex limit reached','GEOMETRIC_CONFLICT',id);
+  const a=ring[i],b=ring[(i+1)%n];
+  point={x:a.x+(b.x-a.x)*q.fraction||0,y:a.y+(b.y-a.y)*q.fraction||0};
+  // No approximate collinearity, implicit snapping or degenerate split.
+  if(nwOrientation(a,b,point,m)!==0||point.x===a.x&&point.y===a.y||point.x===b.x&&point.y===b.y)nwVertexFail('split point is not exactly representable inside edge','GEOMETRIC_CONFLICT',id);
+  intent=Object.freeze({operation,edge:selection[0].address,fraction:q.fraction});
+ }else if(operation==='vertex-delete'){
+  if(n-indices.size<3)nwVertexFail('a polygon must retain at least three vertices','GEOMETRIC_CONFLICT',id);
+  intent=Object.freeze({operation,vertices:Object.freeze(selection.map(v=>v.address))});
+ }else{
+  const a=selection[0].address;
+  move={operation:'vertex-move',vertices:[a,{...a,vertexIndex:(i+1)%n}],dx:q.dx,dy:q.dy};
+  // Delegate to the existing exact two-vertex displacement family.
+  const normalized=nwVertexMoveContext(base,move,m).intent;
+  intent=Object.freeze({operation,edge:a,dx:normalized.dx,dy:normalized.dy});
+  move=normalized;
+ }
+ const authority=nwCreateAuthority(base.world,m);
+ nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'});
+ for(const relation of base.world.relations){m.spend();if(relation.sourceId===id||relation.targetId===id)nwRequireAuthority(authority,{id:relation.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
+ const front=entity.kind==='building'&&entity.payload.ports.length?nwVertexFrontageWitness(base,id,m):null;
+ if(front&&front.status!=='unique-exterior')nwVertexFail('ambiguous or unsupported functional frontage','UNSUPPORTED_CAPABILITY',id);
+ return {entity,ring,n,i,indices,point,move,intent,front};
+}
+// For each new edge, enumerate old edges it descends from, in ring order.
+// Insertion uses the same old source for both children; deleting vertices
+// merges consecutive old edges. Wraparound is explicit, not index identity.
+function nwTopologyLineage(c,m){
+ const rows=[];
+ if(c.intent.operation==='vertex-insert'){
+  for(let k=0;k<c.n;k++){m.spend();rows.push([k]);if(k===c.i)rows.push([k]);}
+ }else if(c.intent.operation==='vertex-delete'){
+  const kept=[];
+  for(let k=0;k<c.n;k++){m.spend();if(!c.indices.has(k))kept.push(k);}
+  for(let j=0;j<kept.length;j++){
+   const old=[];let k=kept[j],end=kept[(j+1)%kept.length];
+   do{m.spend();old.push(k);k=(k+1)%c.n;}while(k!==end);
+   rows.push(old);
+  }
+ }else for(let k=0;k<c.n;k++){m.spend();rows.push([k]);}
+ return Object.freeze(rows.map((oldEdgeIndices,edgeIndex)=>Object.freeze({edgeIndex,oldEdgeIndices:Object.freeze(oldEdgeIndices)})));
+}
+function nwTopologyCheckFront(c,project,lineage,m){
+ if(!c.front)return;
+ const next=nwVertexFrontageWitness(project,c.entity.id,m);
+ if(next.status!=='unique-exterior'||next.portKey!==c.front.portKey||next.bindingId!==c.front.bindingId||next.pathId!==c.front.pathId||!lineage[next.edgeIndex]?.oldEdgeIndices.includes(c.front.edgeIndex))
+  nwVertexFail('frontage requires explicit replacement and access repair','UNSUPPORTED_CAPABILITY',c.entity.id);
+ // Full relationship validation below checks unchanged entrance, corridor
+ // clearance and departure. If a continuing face is not usable, refuse.
+}
+export function nwBuildVertexTopology(base,request,m=nwCreateStructureMeter()){
+ const c=nwTopologyContext(base,request,m),id=c.entity.id,lineage=nwTopologyLineage(c,m);
+ if(c.move){
+  const result=nwBuildVertexMove(base,c.move,m);
+  nwTopologyCheckFront(c,result.project,lineage,m);
+  return {...result,intent:c.intent,lineage};
+ }
+ const outer=[];
+ for(let k=0;k<c.n;k++){
+  m.spend();
+  if(c.intent.operation==='vertex-delete'&&c.indices.has(k))continue;
+  outer.push(c.ring[k]);
+  if(c.intent.operation==='vertex-insert'&&k===c.i)outer.push(c.point);
+ }
+ const next={...c.entity,geometry:{...c.entity.geometry,polygons:[{outer,holes:[]}]}};
+ const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===id?next:e;})}};
+ nwTopologyCheckFront(c,project,lineage,m);
+ const evidence=nwValidateRelationships(project,m);
+ return {project,intent:c.intent,lineage,effects:[{id,kind:c.entity.kind,action:'reshape',actor:'manual'}],evidence};
+}
+export function nwVerifyVertexTopologyDelta(base,after,request,reported,lineage,m=nwCreateStructureMeter()){
+ const c=nwTopologyContext(base,request,m),id=c.entity.id;
+ const fail=()=>nwVertexFail('vertex topology delta mismatch','INTERNAL_VERIFICATION_DEFECT',id);
+ function eq(x,y){if(x===y)return true;const s=JSON.stringify(x),t=JSON.stringify(y);m.spend(1+Math.ceil(((s?.length||0)+(t?.length||0))/32));return s===t;}
+ const expectedLineage=nwTopologyLineage(c,m);
+ if(!eq(expectedLineage,lineage))fail();
+ if(c.move){const effects=nwVerifyVertexMoveDelta(base,after,c.move,reported,m);nwTopologyCheckFront(c,after,expectedLineage,m);return effects;}
+ // Independently reconstruct the required ordered ring by splicing the
+ // original, not by reading the producer's output or effect inventory.
+ m.spend(c.n);const expected=[...c.ring];
+ if(c.intent.operation==='vertex-insert')expected.splice(c.i+1,0,c.point);
+ else for(let k=c.n-1;k>=0;k--){m.spend();if(c.indices.has(k)){m.spend(expected.length);expected.splice(k,1);}}
+ const a=base.world,b=after.world;
+ if(!eq({...base,world:{...a,entities:[]}},{...after,world:{...b,entities:[]}})||a.entities.length!==b.entities.length)fail();
+ for(let k=0;k<a.entities.length;k++){
+  m.spend();const old=a.entities[k],next=b.entities[k];
+  const wanted=old.id===id?{...old,geometry:{...old.geometry,polygons:[{outer:expected,holes:[]}]}}:old;
+  if(!eq(wanted,next))fail();
+ }
+ const effects=[{id,kind:c.entity.kind,action:'reshape',actor:'manual'}];
+ if(!eq(effects,reported))fail();
+ nwTopologyCheckFront(c,after,expectedLineage,m);nwValidateRelationships(after,m);return effects;
+}

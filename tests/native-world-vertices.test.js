@@ -4,7 +4,7 @@ import {nwGenerateTown} from '../src/native/town-generator.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwPosePoint} from '../src/native/world-pose.js';
 import {nwChooseFrontage} from '../src/native/world-frontage.js';
-import {nwNormalizeVertexAddress,nwResolveVertexAddress,nwResolveVertexSelection,nwVertexFrontageWitness,nwBuildVertexMove,nwVerifyVertexMoveDelta} from '../src/native/world-vertices.js';
+import {nwNormalizeVertexAddress,nwResolveVertexAddress,nwResolveVertexSelection,nwVertexFrontageWitness,nwBuildVertexMove,nwVerifyVertexMoveDelta,nwBuildVertexTopology,nwVerifyVertexTopologyDelta} from '../src/native/world-vertices.js';
 const city=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Vertices',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const code=c=>e=>e.diagnostic?.code===c;
 const address=(e,vertexIndex=0,ringIndex=0,polygonIndex=0)=>({targetId:e.id,polygonIndex,ringIndex,vertexIndex});
@@ -78,4 +78,47 @@ test('vertex move refuses protected geometry, degenerate shapes, frontage endpoi
  assert.throws(()=>nwBuildVertexMove(base,{...q,vertices:[address(b,front.edgeIndex)]}),code('UNSUPPORTED_CAPABILITY'));
  assert.throws(()=>nwBuildVertexMove(base,{...q,dx:0,dy:0}),code('INVALID_INPUT'));
  assert.throws(()=>nwBuildVertexMove(base,q,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+});
+
+
+test('split and remove an exterior vertex, including wraparound, with exact transient edge ancestry',()=>{
+ const base=city(),before=structuredClone(base),parcel=base.world.entities.find(e=>e.kind==='parcel'),id=parcel.id,ring=parcel.geometry.polygons[0].outer,n=ring.length;
+ for(const i of [0,n-1]){
+  const q={operation:'vertex-insert',edge:address(parcel,i),fraction:.5},proposal=nwBuildVertexTopology(base,q);
+  const a=ring[i],b=ring[(i+1)%n],point={x:(a.x+b.x)/2||0,y:(a.y+b.y)/2||0};
+  const expected=[...ring];expected.splice(i+1,0,point);
+  assert.deepEqual(proposal.project.world.entities.find(e=>e.id===id).geometry.polygons[0].outer,expected);
+  assert.deepEqual(proposal.lineage[i].oldEdgeIndices,[i]);assert.deepEqual(proposal.lineage[i+1].oldEdgeIndices,[i]);assert(Object.isFrozen(proposal.lineage)&&Object.isFrozen(proposal.lineage[i].oldEdgeIndices));
+  assert.deepEqual(nwVerifyVertexTopologyDelta(base,proposal.project,q,proposal.effects,proposal.lineage),proposal.effects);
+  const bad=structuredClone(proposal.lineage);bad[i].oldEdgeIndices=[(i+1)%n];
+  assert.throws(()=>nwVerifyVertexTopologyDelta(base,proposal.project,q,proposal.effects,bad),code('INTERNAL_VERIFICATION_DEFECT'));
+  const remove={operation:'vertex-delete',vertices:[address(parcel,i+1)]},merged=nwBuildVertexTopology(proposal.project,remove);
+  assert.deepEqual(merged.project,base);assert.deepEqual(merged.lineage[i].oldEdgeIndices,[i,i+1]);
+  assert.deepEqual(nwVerifyVertexTopologyDelta(proposal.project,merged.project,remove,merged.effects,merged.lineage),merged.effects);
+ }
+ assert.deepEqual(base,before);
+});
+test('edge adjustment moves exactly both endpoints and preserves ordered edge identity',()=>{
+ const base=city(),parcel=base.world.entities.find(e=>e.kind==='parcel'),ring=parcel.geometry.polygons[0].outer,i=0,a=ring[i],b=ring[1],center={x:(Math.min(...ring.map(v=>v.x))+Math.max(...ring.map(v=>v.x)))/2,y:(Math.min(...ring.map(v=>v.y))+Math.max(...ring.map(v=>v.y)))/2},mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+ const q={operation:'edge-move',edge:address(parcel,i),dx:Math.sign(center.x-mid.x)*.25,dy:Math.sign(center.y-mid.y)*.25};
+ const proposal=nwBuildVertexTopology(base,q),expected=ring.map((v,j)=>j===i||j===1?{x:v.x+q.dx||0,y:v.y+q.dy||0}:v);
+ assert.deepEqual(proposal.project.world.entities.find(e=>e.id===parcel.id).geometry.polygons[0].outer,expected);
+ assert.deepEqual(proposal.lineage.map(v=>v.oldEdgeIndices),ring.map((_,j)=>[j]));
+ assert.deepEqual(nwVerifyVertexTopologyDelta(base,proposal.project,q,proposal.effects,proposal.lineage),proposal.effects);
+});
+test('topology edits preserve actual functional frontage or refuse, never select unrelated face',()=>{
+ const base=city(),b=base.world.entities.find(e=>e.kind==='building'),front=nwVertexFrontageWitness(base,b.id),n=b.geometry.polygons[0].outer.length;
+ const other=(front.edgeIndex+2)%n,q={operation:'vertex-insert',edge:address(b,other),fraction:.5};
+ const proposal=nwBuildVertexTopology(base,q),after=nwVertexFrontageWitness(proposal.project,b.id);
+ assert.equal(after.portKey,front.portKey);assert.equal(after.bindingId,front.bindingId);assert.equal(after.pathId,front.pathId);
+ assert.deepEqual(proposal.lineage[after.edgeIndex].oldEdgeIndices,[front.edgeIndex]);
+ assert.deepEqual(nwVerifyVertexTopologyDelta(base,proposal.project,q,proposal.effects,proposal.lineage),proposal.effects);
+ assert.throws(()=>nwBuildVertexTopology(base,{...q,edge:address(b,front.edgeIndex),fraction:front.fraction}),code('UNSUPPORTED_CAPABILITY'));
+ assert.throws(()=>nwBuildVertexTopology(base,{operation:'edge-move',edge:address(b,front.edgeIndex),dx:.25,dy:0}),code('UNSUPPORTED_CAPABILITY'));
+ const parcel=base.world.entities.find(e=>e.kind==='parcel'),split={operation:'vertex-insert',edge:address(parcel),fraction:.5};
+ for(const fraction of [0,1,Infinity,-.1])assert.throws(()=>nwBuildVertexTopology(base,{...split,fraction}),code('INVALID_INPUT'));
+ assert.throws(()=>nwBuildVertexTopology(base,{operation:'vertex-delete',vertices:[address(parcel),address(parcel,1)]}),code('GEOMETRIC_CONFLICT'));
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:parcel.id,aspect:'geometry'});
+ assert.throws(()=>nwBuildVertexTopology(locked,split),code('AUTHORITY_RESTRICTION'));
+ assert.throws(()=>nwBuildVertexTopology(base,split,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
 });
