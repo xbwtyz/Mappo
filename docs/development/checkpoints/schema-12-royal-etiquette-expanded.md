@@ -8,10 +8,10 @@ Owner approved expansion following RE-7F3 qualification, and explicitly added st
 | RE-8 | Structured refusal diagnostics and visual error reporting, including API-visible errors, implicated geometry, protection, access, demolition and camera focus. |
 | RE-9 | Individual and group rotation. |
 | RE-10 | Individual resizing and group scaling, including distinct object-size and spacing-only modes. |
-| RE-11 | Transform handles, numeric input and selectable/custom pivots. |
-| RE-12 | Vertex and interior control-point manipulation. |
+| RE-11 | Transform handles, numeric input, selectable/custom pivots and explicit polygon front-edge selection. |
+| RE-12 | Vertex and interior control-point manipulation, including front-edge continuity and invalidation. |
 | RE-13 | Intelligent geometry snapping. |
-| RE-14 | Copy, paste, duplicate and mirror, including fresh identities and safe relationship reconstruction. |
+| RE-14 | Copy, paste, duplicate and mirror, including fresh identities, front-edge orientation and safe relationship reconstruction. |
 | RE-15 | Alignment and distribution. |
 | RE-16 | Advanced selection, saved groups, selection filters and layer visibility. |
 | RE-17 | Context menus and camera focus. |
@@ -30,3 +30,12 @@ Owner explicitly authorized programmatic commitment before the tournament and di
 ## Shared engineering rules
 
 All future tools use one transaction/authority/recovery/history framework, with operation-specific geometry semantics and independent delta verification. No per-root treasury refill. New public features require capability discovery and documented contracts. Prefer focused CI and browser qualification for routine changes; dedicated nested tournaments for substantial capability measurement. No production merge, release or Pages without authorization.
+
+
+## Polygon front selection — owner requirement
+
+Owner requested the ability to decide which polygon side is the front. Schedule the selection control with RE-11 and carry its geometry semantics into RE-12 and RE-14. This is a roadmap addition. Implementation and native representation are future work.
+
+Design defaults for implementation planning follow. The user selects a supported polygon edge and marks it as the front. Show the chosen edge and outward facing direction. Keep the designation attached to the object through movement, rotation, resizing, save/load and undo/redo. Front designation and entrance/access relationships are explicit separate facts. A front change that requests relocating an entrance or rerouting access must review the resulting functional changes through the existing transaction, authority, recovery and exact-consent systems.
+
+RE-12 must define continuity when a chosen edge is split, merged, reshaped or removed. Preserve a uniquely traceable continuing edge. Require an explicit replacement when the edit leaves no unambiguous front. RE-14 must transform the front designation with copy/mirror geometry, maintaining valid references and outward orientation. Expose front selection through capability-discovered public API operations and independently verify changes. Final representation, supported polygon families, multiple-front policy and doorway placement controls belong to the RE-11 design pass. Existing entrance ports continue to identify actual service locations during that planning.
