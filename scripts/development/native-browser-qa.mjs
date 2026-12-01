@@ -1021,6 +1021,30 @@ for(const engine of [chromium,firefox]){
    await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Rotation applied');
   }
   await page.screenshot({path:new URL(engine.name()+'-rotation-controls.png',dir).pathname});
+  // Owner regression: move through numeric UI and API after road rotation.
+  const roadTurn=await page.evaluate(()=>{
+   const a=window.Mappo;a.world.generate({preset:'small',seed:42,name:'Road Rotation Then Move',replace:true});
+   const road=a.world.getEntities('road')[0],w=a.world.getSnapshot().project.world,connection=w.relations.find(r=>r.kind==='connection'&&r.targetId===road.id),binding=w.relations.find(r=>r.kind==='access-binding'&&r.targetId===connection.sourceId);
+   const r=a.edit.preview({operation:'rotate',targetIds:[road.id],angleDegrees:1});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+   return {road,buildingId:binding.sourceId,pathId:binding.targetId,base:a.world.getSnapshot()};
+  });
+  assert.equal(roadTurn.base.project.world.entities.find(e=>e.id===roadTurn.pathId).geometry.points.length,4);
+  await get('nw-entity').selectOption(roadTurn.buildingId);await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();
+  assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),roadTurn.base);
+  await get('nw-map').focus();await page.keyboard.press('e');
+  const roadTurnMoved=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  assert.equal(roadTurnMoved.project.world.entities.find(e=>e.id===roadTurn.buildingId).geometry.transform.x,roadTurn.base.project.world.entities.find(e=>e.id===roadTurn.buildingId).geometry.transform.x+1);
+  nwValidateRelationships(roadTurnMoved.project,nwCreateStructureMeter());
+  const moveAfterTurn=await page.evaluate(({road,buildingId})=>{
+   const a=window.Mappo,move=q=>{const r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));};
+   move({operation:'translate',targetId:buildingId,dx:-1,dy:0});
+   move({operation:'translate',targetId:road.id,dx:0,dy:0.5});
+   move({operation:'translate',targetId:road.payload.endId,dx:0,dy:0.5});
+   move({operation:'group-translate',targetIds:[buildingId,a.world.getEntities('parcel')[0].id],dx:0.5,dy:0});
+   const after=a.world.getSnapshot();a.edit.undo();a.edit.redo();return {after,redone:a.world.getSnapshot()};
+  },roadTurn);
+  assert.deepEqual(moveAfterTurn.after.project,moveAfterTurn.redone.project);nwValidateRelationships(moveAfterTurn.after.project,nwCreateStructureMeter());
+  await page.screenshot({path:new URL(engine.name()+'-move-after-rotation.png',dir).pathname});
   await qualifyRotationApi(page,engine.name());
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});

@@ -1,3 +1,4 @@
+import { nwAccessGroupSameProvider,nwAccessGroupReviewed } from './world-access.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7E1: independently derive non-destructive group admission from
 // original graph, intent and actual delta. Never call the candidate builder,
@@ -28,9 +29,18 @@ function nwGroupDeltaSorted(rows,m,key=x=>x.id){
 // independently using the road normal and the actual terminal projection.
 function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i,newPath,newEdge,m){
  const old=path.geometry.points,q=newPath.geometry.points;
- if(!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||originalRoad?.payload.rights!=='public'||road?.kind!=='road'||road.payload.rights!=='public'||road.geometry.interior.length||old.length<2||old.length>3||q.length<2||q.length>3||binding.payload.providerPort.end===edge.payload.sourcePort.end)nwGroupDeltaFail('ineligible repaired route');
+ if(!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||originalRoad?.payload.rights!=='public'||road?.kind!=='road'||road.payload.rights!=='public'||road.geometry.interior.length||old.length<2||old.length>4||q.length<2||q.length>4||binding.payload.providerPort.end===edge.payload.sourcePort.end)nwGroupDeltaFail('ineligible repaired route');
  const forward=binding.payload.providerPort.end==='start',p=forward?old:[...old].reverse(),r=forward?q:[...q].reverse();
  const vx=p[1].x-p[0].x,vy=p[1].y-p[0].y;
+ const consumer=positions.get(binding.sourceId);
+ if(old.length===4||vx!==0&&vy!==0||consumer.geometry.transform.rotation!==0){
+  const dx=move?i.dx:0,dy=move?i.dy:0,alternate=road.id!==originalRoad.id;
+  const row=alternate?{connectionId:edge.id,roadId:road.id,side:newEdge.payload.targetPort.side,distance:newEdge.payload.targetPort.distance}:null;
+  const repair=alternate?nwAccessGroupReviewed(path,binding,edge,originalRoad,positions,dx,dy,row,m):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m);
+  if(!nwGroupDeltaEqual(repair.points,q,m)||!nwGroupDeltaEqual(repair.station,newEdge.payload.targetPort,m))nwGroupDeltaFail('expanded route or station differs');
+  return;
+ }
+
  if((vx===0)===(vy===0))nwGroupDeltaFail('invalid original entrance departure');
  const ex=p[0].x+(move?i.dx:0)||0,ey=p[0].y+(move?i.dy:0)||0;
  if(r[0].x!==ex||r[0].y!==ey||r[0].z!==0)nwGroupDeltaFail('repaired entrance displacement differs');

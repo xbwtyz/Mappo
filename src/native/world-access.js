@@ -1,3 +1,5 @@
+import { nwGeometryWorldPolygons } from './world-geometry.js';
+import { nwPosePoint } from './world-pose.js';
 import { NwDiagnosticError, nwIsEngineRefusal } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
 // No deletion, creation, change to road geometry or rights, or search at Apply.
@@ -15,13 +17,22 @@ export function nwNormalizeAccess(q){
 // Shared original route terminal and departure contract for single and group repair.
 function nwRepairEntrance(path,binding,connection,dx,dy,directional=false){
  const entranceEnd=binding.payload.providerPort.end,pts=path.geometry.points;
- if(pts.length<2||pts.length>(directional?4:3)||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight or one-bend exclusive route supported','CANDIDATE_UNSUPPORTED');
+ if(pts.length<2||pts.length>4||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only bounded exclusive routes with up to two bends supported','CANDIDATE_UNSUPPORTED');
  const start=pts[entranceEnd==='start'?0:pts.length-1],other=pts[entranceEnd==='start'?1:pts.length-2];
  const vx=other.x-start.x,vy=other.y-start.y;
  const length=Math.hypot(vx,vy);
  if(directional&&(!Number.isFinite(length)||length===0))nwRepairFail('invalid entrance departure','CANDIDATE_UNSUPPORTED');
  if(!directional&&(vx===0)===(vy===0))nwRepairFail('axis-aligned entrance departure required','CANDIDATE_UNSUPPORTED');
  return {entranceEnd,...(directional?{direction:{x:vx/length||0,y:vy/length||0},bounds:directional.bounds}:{}),axis:vx===0?'y':'x',sign:Math.sign(vx||vy),entry:{x:start.x+dx||0,y:start.y+dy||0,z:0}};
+}
+function nwAccessNeedsExpandedRoute(path,binding){
+ const ps=path.geometry.points,k=binding.payload.providerPort.end==='start'?0:ps.length-1,j=k===0?1:k-1;
+ return ps.length===4||(ps[j].x!==ps[k].x&&ps[j].y!==ps[k].y);
+}
+function nwAccessConsumerBounds(building,m){
+ const bounds={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
+ for(const polygon of nwGeometryWorldPolygons(building,m))for(const p of polygon.outer){m.spend();bounds.minX=Math.min(bounds.minX,p.x);bounds.minY=Math.min(bounds.minY,p.y);bounds.maxX=Math.max(bounds.maxX,p.x);bounds.maxY=Math.max(bounds.maxY,p.y);}
+ return bounds;
 }
 function nwRepairContext(base,intent,m){
  const w=base.world,es=new Map();
@@ -38,9 +49,12 @@ function nwRepairContext(base,intent,m){
   if(r.kind==='connection'&&r.sourceId===path.id)connections.push(r);
  }
  if(connections.length!==1)nwRepairFail('exactly one road terminal supported','CANDIDATE_UNSUPPORTED');
- const connection=connections[0],{entranceEnd,axis,sign,entry}=nwRepairEntrance(path,binding,connection,intent.dx,intent.dy);
+ const connection=connections[0];
  const t=building.geometry.transform,moved={...building,geometry:{...building.geometry,transform:{...t,x:t.x+intent.dx||0,y:t.y+intent.dy||0}}};
- return {w,es,building,path,binding,connection,entranceEnd,axis,sign,entry,moved};
+ const expanded=nwAccessNeedsExpandedRoute(path,binding)||t.rotation!==0;
+ const entrance=nwRepairEntrance(path,binding,connection,intent.dx,intent.dy,expanded?{bounds:nwAccessConsumerBounds(moved,m)}:false);
+ if(expanded){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,moved.geometry.transform),z:0};}
+ return {w,es,building,path,binding,connection,...entrance,moved};
 }
 function nwRepairPolicy(c,roadId,m){
  const authority=nwCreateAuthority(c.w,m);
@@ -112,7 +126,11 @@ function nwRepairPoints(c,plan){
 function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=false){
  m.spend();
  if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
- return {path,es,...nwRepairEntrance(path,binding,connection,dx,dy,directional)};
+ const building=es.get(binding.sourceId),expanded=!directional&&building?.kind==='building'&&(nwAccessNeedsExpandedRoute(path,binding)||building.geometry.transform.rotation!==0);
+ const options=expanded?{bounds:nwAccessConsumerBounds(building,m)}:directional;
+ const entrance=nwRepairEntrance(path,binding,connection,dx,dy,options);
+ if(expanded){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
+ return {path,es,...entrance};
 }
 export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);

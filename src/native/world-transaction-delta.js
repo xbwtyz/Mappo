@@ -95,9 +95,10 @@ export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStruct
   const r=routes.get(e.id),bs=bindings.get(e.id)||[],road=r&&old.get(r.targetId);
   if(e.kind!=='accessPath'||!nwIsProceduralOrigin(e.origin)||e.payload.rights!=='public'||!r||road?.payload.rights!=='public'||road.geometry.interior.length||bs.length!==1||connectionCounts.get(e.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||!eq({...e,geometry:null},{...n,geometry:null}))nwDeltaFail('road repair unrelated or ineligible route changed');
   const order=ps=>r.payload.sourcePort.end==='end'?ps:[...ps].reverse(),p=order(e.geometry.points),q=order(n.geometry.points);
-  if(p.length<2||p.length>3||q.length<2||q.length>3||!eq({...e.geometry,points:null},{...n.geometry,points:null})||!eq(p[0],q[0]))nwDeltaFail('road repair entrance changed');
+  if(p.length<2||p.length>4||q.length<2||q.length>4||!eq({...e.geometry,points:null},{...n.geometry,points:null})||!eq(p[0],q[0]))nwDeltaFail('road repair entrance changed');
   const x=p[1].x-p[0].x,y=p[1].y-p[0].y,u=q[1].x-q[0].x,v=q[1].y-q[0].y;
-  if((x===0)===(y===0)||Math.sign(x)!==Math.sign(u)||Math.sign(y)!==Math.sign(v))nwDeltaFail('road repair entrance direction changed');
+  const length=Math.hypot(x,y),nextLength=Math.hypot(u,v),scale=Math.max(1,...[p[0],p[1],q[0],q[1]].flatMap(p=>[Math.abs(p.x),Math.abs(p.y)]));
+  if(!length||!nextLength||Math.abs(x*v-y*u)>128*Number.EPSILON*scale*Math.max(length,nextLength)||x*u+y*v<=0)nwDeltaFail('road repair entrance direction changed');
   for(const id of [bs[0].id,r.targetId])nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
   mark(e,'reshape');
  }
@@ -108,7 +109,7 @@ export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStruct
   if(r.kind!=='connection'||!roads.has(r.targetId))nwDeltaFail('road repair unrelated relation changed');
   if(r.targetId!==n.targetId){
    const row=reviewed.get(r.id),p=old.get(r.sourceId),bs=bindings.get(r.sourceId)||[],provider=old.get(n.targetId),original=old.get(r.targetId);
-   if(!row||!eq(row,{connectionId:r.id,roadId:n.targetId,side:n.payload.targetPort.side})||p?.kind!=='accessPath'||!nwIsProceduralOrigin(p.origin)||p.payload.rights!=='public'||original?.payload.rights!=='public'||provider?.kind!=='road'||provider.payload.rights!=='public'||original.geometry.interior.length||provider.geometry.interior.length||bs.length!==1||connectionCounts.get(p.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||p.geometry.points.length<2||p.geometry.points.length>3)nwDeltaFail('road repair ineligible alternate provider');
+   if(!row||!eq(row,{connectionId:r.id,roadId:n.targetId,side:n.payload.targetPort.side})||p?.kind!=='accessPath'||!nwIsProceduralOrigin(p.origin)||p.payload.rights!=='public'||original?.payload.rights!=='public'||provider?.kind!=='road'||provider.payload.rights!=='public'||original.geometry.interior.length||provider.geometry.interior.length||bs.length!==1||connectionCounts.get(p.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||p.geometry.points.length<2||p.geometry.points.length>4)nwDeltaFail('road repair ineligible alternate provider');
    if(!eq({...r,targetId:null,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:0,side:null}}},{...n,targetId:null,payload:{...n.payload,targetPort:{...n.payload.targetPort,distance:0,side:null}}}))nwDeltaFail('road repair alternate semantics changed');
    for(const id of new Set([bs[0].id,r.targetId,n.targetId]))nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
    nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:n});

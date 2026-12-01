@@ -1,3 +1,4 @@
+import { nwAccessGroupSameProvider } from './world-access.js';
 import { NwDiagnosticError, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-04 A: bounded explicit translations, no solver-selected writes.
 // The host independently derives the exact reviewed result again at Apply.
@@ -44,10 +45,20 @@ function nwMoveRepairRoute(w,es,after,road,path,r,m,side=r.payload.targetPort.si
   if(edge.kind==='connection'&&edge.sourceId===path.id)connections.push(edge);
  }
  const binding=bindings[0],end=r.payload.sourcePort.end,points=path.geometry.points;
- if(!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||road.payload.rights!=='public'||bindings.length!==1||connections.length!==1||binding.payload.providerPort.end===end||points.length<2||points.length>3)
+ if(!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||road.payload.rights!=='public'||bindings.length!==1||connections.length!==1||binding.payload.providerPort.end===end||points.length<2||points.length>4)
   nwMoveFail('only exclusive generated or reconstructed public entrance routes supported for road repair','CANDIDATE_UNSUPPORTED');
  const entry=end==='end'?points[0]:points.at(-1),departure=end==='end'?points[1]:points.at(-2);
  const vx=departure.x-entry.x,vy=departure.y-entry.y;
+ if(points.length===4||vx!==0&&vy!==0){
+  let repair;
+  try{repair=nwAccessGroupSameProvider(path,binding,{...r,targetId:road.id,payload:{...r.payload,targetPort:{...r.payload.targetPort,side}}},road,after,0,0,m);}
+  catch(error){if(!nwIsEngineRefusal(error,'access'))throw error;nwMoveFail(error.message,'MOVE_ALTERNATE_CONFLICT',{affectedRecordIds:[path.id]});}
+  const authority=nwCreateAuthority(w,m);
+  for(const id of new Set([binding.id,r.targetId,road.id]))nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+  if(road.id!==r.targetId){nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true});nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:{...r,targetId:road.id}});}
+  return {points:repair.points,distance:repair.station.distance};
+ }
+
  if((vx===0)===(vy===0))nwMoveFail('road repair requires cardinal entrance departure','CANDIDATE_UNSUPPORTED');
  const dx=Math.sign(vx),dy=Math.sign(vy),[a,b]=nwMoveRoadEnds(road,after);
  const len=Math.hypot(b.x-a.x,b.y-a.y),sign=side==='left'?1:-1;
