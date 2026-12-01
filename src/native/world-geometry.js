@@ -1,0 +1,246 @@
+// NW-01c B: native geometry and flat physical interaction stage.
+// Structural validation is mandatory first. No mutation, legacy imports or
+// accepted-world authority. Coordinates refer to represented binary64 values.
+import { NW_LIMITS, nwCreateStructureMeter, nwValidateStructure } from './world-structure.js';
+
+export const NW_GEOMETRY_LIMITS=Object.freeze({edge:0.01,area:0.0001,exactSurcharge:8});
+const nwGeoBits=new DataView(new ArrayBuffer(8));
+function nwGeoFail(message){throw Error('Native world geometry: '+message);}
+function nwGeoPoint(p){
+ if(!p||typeof p.x!=='number'||typeof p.y!=='number'||!Number.isFinite(p.x)||!Number.isFinite(p.y)||
+    Math.abs(p.x)>NW_LIMITS.coordinate||Math.abs(p.y)>NW_LIMITS.coordinate)nwGeoFail('coordinate outside envelope');
+ return p;
+}
+function nwGeoDyadic(n){
+ nwGeoBits.setFloat64(0,n,false);
+ const bits=nwGeoBits.getBigUint64(0,false),exp=Number((bits>>52n)&2047n);
+ const f=bits&((1n<<52n)-1n);
+ const value=exp===0?f:((1n<<52n)|f)<<BigInt(exp-1);
+ return (bits>>63n)===1n?-value:value;
+}
+function nwGeoVec(a,b){return [nwGeoDyadic(b.x)-nwGeoDyadic(a.x),nwGeoDyadic(b.y)-nwGeoDyadic(a.y)];}
+function nwGeoCross(u,v){return u[0]*v[1]-u[1]*v[0];}
+function nwGeoDot(u,v){return u[0]*v[0]+u[1]*v[1];}
+function nwGeoSign(n){return n>0?1:n<0?-1:0;}
+function nwGeoSame(a,b){return a.x===b.x&&a.y===b.y;}
+function nwGeoOrient(a,b,c,m){
+ m.spend();
+ const x=b.x-a.x,y=b.y-a.y,u=c.x-a.x,v=c.y-a.y;
+ const l=x*v,r=y*u,det=l-r,sum=Math.abs(l)+Math.abs(r);
+ // Conservative roundoff filter. Tiny/uncertain determinants use exact
+ // dyadic arithmetic, including subnormal inputs and exact zero.
+ if(sum>1e-280&&Math.abs(det)>8*Number.EPSILON*sum)return nwGeoSign(det);
+ m.spend(NW_GEOMETRY_LIMITS.exactSurcharge);
+ return nwGeoSign(nwGeoCross(nwGeoVec(a,b),nwGeoVec(a,c)));
+}
+export function nwOrientation(a,b,c,m=nwCreateStructureMeter()){
+ return nwGeoOrient(nwGeoPoint(a),nwGeoPoint(b),nwGeoPoint(c),m);
+}
+function nwGeoOn(a,b,p){
+ return p.x>=Math.min(a.x,b.x)&&p.x<=Math.max(a.x,b.x)&&p.y>=Math.min(a.y,b.y)&&p.y<=Math.max(a.y,b.y);
+}
+function nwGeoSegment(a,b,c,d,m){
+ m.spend();
+ if(Math.max(a.x,b.x)<Math.min(c.x,d.x)||Math.max(c.x,d.x)<Math.min(a.x,b.x)||
+    Math.max(a.y,b.y)<Math.min(c.y,d.y)||Math.max(c.y,d.y)<Math.min(a.y,b.y))return 'disjoint';
+ const o1=nwGeoOrient(a,b,c,m),o2=nwGeoOrient(a,b,d,m),o3=nwGeoOrient(c,d,a,m),o4=nwGeoOrient(c,d,b,m);
+ if(o1*o2<0&&o3*o4<0)return 'cross';
+ if(o1===0&&o2===0&&o3===0&&o4===0){
+  const axis=Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?'x':'y';
+  const lo=Math.max(Math.min(a[axis],b[axis]),Math.min(c[axis],d[axis]));
+  const hi=Math.min(Math.max(a[axis],b[axis]),Math.max(c[axis],d[axis]));
+  return hi>lo?'overlap':hi===lo?'touch':'disjoint';
+ }
+ return (o1===0&&nwGeoOn(a,b,c))||(o2===0&&nwGeoOn(a,b,d))||
+        (o3===0&&nwGeoOn(c,d,a))||(o4===0&&nwGeoOn(c,d,b))?'touch':'disjoint';
+}
+export function nwSegmentRelation(a,b,c,d,m=nwCreateStructureMeter()){
+ for(const p of [a,b,c,d])nwGeoPoint(p);
+ if(nwGeoSame(a,b)||nwGeoSame(c,d))nwGeoFail('degenerate segment');
+ return nwGeoSegment(a,b,c,d,m);
+}
+function nwGeoLengthFloor(a,b,m){
+ m.spend(NW_GEOMETRY_LIMITS.exactSurcharge);
+ const v=nwGeoVec(a,b),floor=nwGeoDyadic(NW_GEOMETRY_LIMITS.edge);
+ if(nwGeoDot(v,v)<floor*floor)nwGeoFail('edge below numerical floor');
+}
+function nwGeoArea2(r,m){
+ // Translation to local origin is exact for the represented binary64 values.
+ let twice=0n;
+ for(let i=1;i<r.length-1;i++){
+  m.spend(NW_GEOMETRY_LIMITS.exactSurcharge);
+  twice+=nwGeoCross(nwGeoVec(r[0],r[i]),nwGeoVec(r[0],r[i+1]));
+ }
+ return twice;
+}
+function nwGeoCheckRing(r,sign,m){
+ for(let i=0;i<r.length;i++){
+  nwGeoPoint(r[i]);nwGeoLengthFloor(r[i],r[(i+1)%r.length],m);
+ }
+ const area=nwGeoArea2(r,m),floor=nwGeoDyadic(NW_GEOMETRY_LIMITS.area)<<1075n;
+ if(sign===1?area<floor:area>-floor)nwGeoFail('ring winding or area floor');
+ for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++){
+  m.spend();
+  const adjacent=j===i+1||(i===0&&j===r.length-1);
+  const rel=nwGeoSegment(r[i],r[(i+1)%r.length],r[j],r[(j+1)%r.length],m);
+  if(adjacent?rel!=='touch':rel!=='disjoint')nwGeoFail('non-simple ring');
+ }
+}
+function nwGeoInRing(p,r,m){
+ let winding=0;
+ for(let i=0;i<r.length;i++){
+  m.spend();const a=r[i],b=r[(i+1)%r.length];
+  if(p.y<Math.min(a.y,b.y)||p.y>Math.max(a.y,b.y))continue;
+  const o=nwGeoOrient(a,b,p,m);
+  if(o===0&&nwGeoOn(a,b,p))return 'boundary';
+  if(a.y<=p.y&&b.y>p.y&&o>0)winding++;
+  if(a.y>p.y&&b.y<=p.y&&o<0)winding--;
+ }
+ return winding===0?'outside':'inside';
+}
+function nwGeoRingsMeet(a,b,m){
+ for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++){
+  m.spend();
+  if(nwGeoSegment(a[i],a[(i+1)%a.length],b[j],b[(j+1)%b.length],m)!=='disjoint')return true;
+ }
+ return false;
+}
+function nwGeoRings(p){return [p.outer,...p.holes];}
+function nwGeoInPolygon(point,p,m){
+ const outer=nwGeoInRing(point,p.outer,m);
+ if(outer!=='inside')return outer;
+ for(const hole of p.holes){
+  const loc=nwGeoInRing(point,hole,m);
+  if(loc==='boundary')return 'boundary';
+  if(loc==='inside')return 'outside';
+ }
+ return 'inside';
+}
+function nwGeoPolygonsMeet(a,b,m){
+ for(const r of nwGeoRings(a))for(const s of nwGeoRings(b))if(nwGeoRingsMeet(r,s,m))return true;
+ return nwGeoInPolygon(a.outer[0],b,m)!=='outside'||nwGeoInPolygon(b.outer[0],a,m)!=='outside';
+}
+function nwGeoCheckPolygons(ps,m){
+ for(const p of ps){
+  nwGeoCheckRing(p.outer,1,m);
+  for(const h of p.holes){
+   nwGeoCheckRing(h,-1,m);
+   if(nwGeoInRing(h[0],p.outer,m)!=='inside'||nwGeoRingsMeet(h,p.outer,m))nwGeoFail('hole outside or touching outer ring');
+  }
+  for(let i=0;i<p.holes.length;i++)for(let j=i+1;j<p.holes.length;j++){
+   m.spend();const a=p.holes[i],b=p.holes[j];
+   if(nwGeoRingsMeet(a,b,m)||nwGeoInRing(a[0],b,m)!=='outside'||nwGeoInRing(b[0],a,m)!=='outside')nwGeoFail('holes overlap or touch');
+  }
+ }
+ for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+  m.spend();if(nwGeoPolygonsMeet(ps[i],ps[j],m))nwGeoFail('multipart overlap or touch');
+ }
+}
+function nwGeoTransformPolygons(ps,t,m){
+ const c=Math.cos(t.rotation),s=Math.sin(t.rotation);
+ const ring=r=>r.map(p=>{
+  m.spend();
+  return nwGeoPoint({x:t.x+(c*p.x-s*p.y),y:t.y+(s*p.x+c*p.y)});
+ });
+ return ps.map(p=>({outer:ring(p.outer),holes:p.holes.map(ring)}));
+}
+function nwGeoCheckPath(points,m){
+ for(let i=0;i<points.length-1;i++)nwGeoLengthFloor(points[i],points[i+1],m);
+ for(let i=0;i<points.length-1;i++)for(let j=i+1;j<points.length-1;j++){
+  m.spend();const rel=nwGeoSegment(points[i],points[i+1],points[j],points[j+1],m);
+  if(j===i+1?rel!=='touch':rel!=='disjoint')nwGeoFail('non-simple path');
+ }
+}
+function nwGeoBox(points,m){
+ const b={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
+ for(const p of points){m.spend();b.minX=Math.min(b.minX,p.x);b.minY=Math.min(b.minY,p.y);b.maxX=Math.max(b.maxX,p.x);b.maxY=Math.max(b.maxY,p.y);}
+ return b;
+}
+function nwGeoPolyBox(ps,m){
+ const b={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
+ for(const p of ps){const q=nwGeoBox(p.outer,m);b.minX=Math.min(b.minX,q.minX);b.minY=Math.min(b.minY,q.minY);b.maxX=Math.max(b.maxX,q.maxX);b.maxY=Math.max(b.maxY,q.maxY);}
+ return b;
+}
+function nwGeoBoxesMeet(a,b,pad=0){
+ // Broad phase only: deliberately conservative rounding margin. Never
+ // used to classify actual contact or grant a clearance exemption.
+ const r=pad+1e-8;
+ return a.maxX+r>=b.minX&&b.maxX+r>=a.minX&&a.maxY+r>=b.minY&&b.maxY+r>=a.minY;
+}
+function nwGeoPointNearSegment(p,a,b,r,m){
+ m.spend(NW_GEOMETRY_LIMITS.exactSurcharge);
+ const v=nwGeoVec(a,b),w=nwGeoVec(a,p),length=nwGeoDot(v,v),dot=nwGeoDot(v,w);
+ const radius=nwGeoDyadic(r),r2=radius*radius;
+ if(dot<=0n)return nwGeoDot(w,w)<=r2;
+ if(dot>=length){const u=nwGeoVec(b,p);return nwGeoDot(u,u)<=r2;}
+ const cross=nwGeoCross(v,w);return cross*cross<=r2*length;
+}
+function nwGeoSegmentsNear(a,b,c,d,r,m){
+ if(nwGeoSegment(a,b,c,d,m)!=='disjoint')return true;
+ return nwGeoPointNearSegment(a,c,d,r,m)||nwGeoPointNearSegment(b,c,d,r,m)||
+        nwGeoPointNearSegment(c,a,b,r,m)||nwGeoPointNearSegment(d,a,b,r,m);
+}
+function nwGeoRoadHitsPolygon(road,p,m){
+ for(let i=0;i<road.points.length-1;i++){
+  m.spend();const a=road.points[i],b=road.points[i+1];
+  if(nwGeoInPolygon(a,p,m)!=='outside'||nwGeoInPolygon(b,p,m)!=='outside')return true;
+  const box=nwGeoBox([a,b],m);
+  for(const ring of nwGeoRings(p))for(let j=0;j<ring.length;j++){
+   m.spend();const c=ring[j],d=ring[(j+1)%ring.length];
+   if(nwGeoBoxesMeet(box,nwGeoBox([c,d],m),road.radius)&&nwGeoSegmentsNear(a,b,c,d,road.radius,m))return true;
+  }
+ }
+ return false;
+}
+function nwGeoEndpointId(road,index){return index===0?road.startId:index===road.points.length-1?road.endId:null;}
+function nwGeoRoadsMeet(a,b,m){
+ for(let i=0;i<a.points.length-1;i++)for(let j=0;j<b.points.length-1;j++){
+  m.spend();
+  const rel=nwGeoSegment(a.points[i],a.points[i+1],b.points[j],b.points[j+1],m);
+  if(rel==='disjoint')continue;
+  let shared=false;
+  if(rel==='touch')for(const u of [i,i+1])for(const v of [j,j+1]){
+   m.spend();const id=nwGeoEndpointId(a,u);
+   if(id&&id===nwGeoEndpointId(b,v)&&nwGeoSame(a.points[u],b.points[v]))shared=true;
+  }
+  if(!shared)nwGeoFail('road intersection lacks compatible shared junction');
+ }
+}
+// Checks structure + geometry. Relationship meaning, route continuity,
+// permissions and host transition authorization remain distinct stages.
+export function nwValidateGeometry(project,m=nwCreateStructureMeter()){
+ const structure=nwValidateStructure(project,m),entities=new Map(),roads=[],buildings=[];
+ for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
+ for(const e of entities.values()){
+  m.spend();const g=e.geometry;
+  if(g.kind==='area')nwGeoCheckPolygons(g.polygons,m);
+  else if(g.kind==='localArea'){
+   nwGeoCheckPolygons(g.polygons,m);
+   const ps=nwGeoTransformPolygons(g.polygons,g.transform,m);
+   // Validate transformed represented points as well, not only local shape.
+   nwGeoCheckPolygons(ps,m);
+   if(e.payload.height<NW_GEOMETRY_LIMITS.edge)nwGeoFail('height below numerical floor');
+   buildings.push({id:e.id,polygons:ps,box:nwGeoPolyBox(ps,m)});
+  }else if(g.kind==='path'||g.kind==='freePath'){
+   if(e.payload.width<NW_GEOMETRY_LIMITS.edge)nwGeoFail('width below numerical floor');
+   const points=g.kind==='path'?[entities.get(e.payload.startId).geometry.position,...g.interior,entities.get(e.payload.endId).geometry.position]:g.points;
+   nwGeoCheckPath(points,m);
+   if(e.kind==='road')roads.push({id:e.id,startId:e.payload.startId,endId:e.payload.endId,points,radius:e.payload.width/2,box:nwGeoBox(points,m)});
+  }
+ }
+ for(let i=0;i<roads.length;i++)for(let j=i+1;j<roads.length;j++){
+  m.spend();if(nwGeoBoxesMeet(roads[i].box,roads[j].box))nwGeoRoadsMeet(roads[i],roads[j],m);
+ }
+ for(let i=0;i<buildings.length;i++)for(let j=i+1;j<buildings.length;j++){
+  m.spend();const a=buildings[i],b=buildings[j];
+  if(nwGeoBoxesMeet(a.box,b.box))for(const p of a.polygons)for(const q of b.polygons){
+   m.spend();if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch');
+  }
+ }
+ for(const road of roads)for(const building of buildings){
+  m.spend();if(nwGeoBoxesMeet(road.box,building.box,road.radius))for(const p of building.polygons){
+   m.spend();if(nwGeoRoadHitsPolygon(road,p,m))nwGeoFail('road intersects building footprint');
+  }
+ }
+ return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot()});
+}
