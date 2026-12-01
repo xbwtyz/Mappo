@@ -79,7 +79,8 @@ const nativeSource=path=>/^src\/native\/[a-z0-9-]+\.js$/.test(path);
 const nativeTest=path=>/^tests\/(?:native-[a-z0-9-]+|schema-12-nw[a-z0-9-]+|ci-focused)\.test\.js$/.test(path);
 const nativePreviewTool=path=>['scripts/development/native-standalone.mjs','scripts/development/native-browser-qa.mjs','.github/workflows/native-preview.yml'].includes(path);
 const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||nativePreviewTool(path)||
-  path==='scripts/ci-focused.mjs'||/^docs\/.+\.md$/.test(path);
+  path==='scripts/ci-focused.mjs'||/^docs\/.+\.md$/.test(path)||
+  /^docs\/development\/checkpoints\/schema-12-nw10-cohort-v[12]\.json$/.test(path);
 export function nativeFoundationRoute({requested,base,mainTip,baseline,cumulative,push,inventory}){
   if(!requested)return 'none';
   if(!base||mainTip!==NATIVE_FOUNDATION_BASE||baseline!==NATIVE_FOUNDATION_BASE||
@@ -234,6 +235,13 @@ function requestedNativeFoundation(env,head,range,paths,inventory){
     return nativeFoundationRoute({requested,base:range.base,mainTip,baseline,cumulative,push:paths,inventory});
   }catch(error){console.warn('::warning::Native isolation evidence unavailable; keep complete Node inventory.');return 'fallback';}
 }
+// Only exact isolated draft qualification can select a smaller corpus.
+export function nativeQualificationTier(message,route){
+ if(route!=='isolated')return 'grand';
+ const markers=[...message.toLowerCase().matchAll(/\[native-qualification-([^\]]+)\]/g)].map(x=>x[1]);
+ if(markers.length>1||markers.some(x=>!['scout','vanguard','grand'].includes(x)))throw Error('Invalid or ambiguous native qualification tier');
+ return markers[0]||'scout';
+}
 function deriveFocusPlan(env) {
   const event=JSON.parse(readFileSync(env.GITHUB_EVENT_PATH,'utf8'));
   const head=git(['rev-parse','HEAD']).trim();
@@ -251,8 +259,9 @@ function deriveFocusPlan(env) {
   const aresInteractive=requestedAresInteractive(env,head);
   const nativeFoundation=requestedNativeFoundation(env,head,range,paths,inventory);
   const selection=selectTests(paths,inventory,!range.base,aresInteractive,nativeFoundation);
+  const qualificationTier=nativeQualificationTier(git(['show','-s','--format=%B',head]),nativeFoundation);
   const execution=adaptiveFocusGroups(manifest(),selection.tests,{broad:selection.profiles.includes('all')});
-  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...(nativeFoundation!=='none'?{nativeFoundation}:{}),...selection,execution};
+  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...(nativeFoundation!=='none'?{nativeFoundation}:{}),...selection,execution,...(nativeFoundation==='isolated'?{qualificationTier}:{})};
   return output;
 }
 function plan(env){
@@ -276,6 +285,9 @@ function runCLI(mode,env=process.env) {
   const independentlyDerived=deriveFocusPlan(env);
   const execution=verifyFocusPlan(selection,{head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,inventory:exactInventory(),weights:manifest(),aresInteractive:requestedAresInteractive(env,head),nativeFoundation:independentlyDerived.nativeFoundation??'none'});
   if(JSON.stringify(selection)!==JSON.stringify(independentlyDerived))throw Error('Focused plan differs from exact push evidence');
+  // The subprocess inherits only the independently reconstructed tier, not
+  // a caller-supplied environment override. Non-isolated routes run Grand.
+  process.env.MAPPO_NATIVE_QUALIFICATION_TIER=independentlyDerived.qualificationTier||'grand';
   if(mode==='syntax') {
     for(const p of selection.changedPaths) if(/^(src|scripts|tests)\/.*\.(js|mjs)$/.test(p)&&existsSync(p)) runNode(['--check',p]);
   } else if(mode==='test') {

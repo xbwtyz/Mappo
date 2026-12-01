@@ -6,8 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {nwCreatePreviewHost} from '../src/native/preview-host.js';
 import {nwCanonicalWorldBytes,nwDecodeNativeDocument} from '../src/native/world-archive.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
-const DISTANCES=Object.freeze([0.1,1,12,48]);
-const DIRECTIONS=Object.freeze(['longitudinal','perpendicular','diagonal']);
+import {qualificationTier,qualificationVectors} from './native-world-qualification-tiers.test.js';
 const KINDS=Object.freeze(['road','junction','building','parcel']);
 const canonical=p=>nwCanonicalWorldBytes(p),digest=p=>createHash('sha256').update(canonical(p)).digest('hex');
 function vector(direction,d){
@@ -90,14 +89,19 @@ function trial(preset,seed,kind,direction,distance){
  return row;
 }
 export function registerDisplacementGroup(preset,seed){
- for(const kind of KINDS)test('V2 '+preset+' '+seed+' '+kind,()=>{
+ const tier=qualificationTier(),vectors=qualificationVectors(tier,preset,seed);
+ if(!vectors.length){
+  test('V2 '+preset+' '+seed+' excluded by '+tier,()=>assert.equal(qualificationVectors(tier,preset,seed).length,0));
+  return;
+ }
+ for(const kind of KINDS)test('V2 '+preset+' '+seed+' '+kind+' '+tier,()=>{
   const rows=[];
-  for(const direction of DIRECTIONS)for(const distance of DISTANCES){
+  for(const [direction,distance] of vectors){
    const r=trial(preset,seed,kind,direction,distance);
    rows.push(r);console.log('NATIVE_DISPLACEMENT_CASE '+JSON.stringify(r));
   }
-  assert.equal(rows.length,12);assert.equal(new Set(rows.map(r=>r.direction+'|'+r.distance)).size,12);
-  console.log('NATIVE_DISPLACEMENT_GROUP '+JSON.stringify({preset,seed,kind,scheduled:12,executed:rows.length,committed:rows.filter(r=>r.outcome==='committed').length,refused:rows.filter(r=>r.outcome==='refused').length,reviewWork:rows.reduce((s,r)=>s+r.review.spent,0),applyWork:rows.reduce((s,r)=>s+(r.apply?.spent||0),0)}));
+  assert.equal(rows.length,vectors.length);assert.deepEqual(rows.map(r=>[r.direction,r.distance]),vectors);
+  console.log('NATIVE_DISPLACEMENT_GROUP '+JSON.stringify({tier,preset,seed,kind,scheduled:vectors.length,executed:rows.length,committed:rows.filter(r=>r.outcome==='committed').length,refused:rows.filter(r=>r.outcome==='refused').length,reviewWork:rows.reduce((s,r)=>s+r.review.spent,0),applyWork:rows.reduce((s,r)=>s+(r.apply?.spent||0),0)}));
  });
 }
 // This module also supplies the first cohort group when executed directly by

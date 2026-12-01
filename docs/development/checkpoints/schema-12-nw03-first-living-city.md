@@ -72,3 +72,6 @@ Exact e088f2ef7fe15e32f1c0efc8f900895b033bfbcf; Fast Checks 46557227285, 18/18 j
 
 ## NW-10 V2 — displacement ladder qualification
 Owner authorized expansion/rerun, preserve V1. 288 warm native trials across six world instances, four target kinds, three directions and four distances (0.1, 1, 12, 48 m), as refined by owner, plus original 72 V1 trials. [V2 scope and exact matrix](schema-12-nw10-grand-qualification.md). Test-only addition; no new recovery capabilities, no raised treasury, no historical tournament or legacy migration. Await exact-head evidence.
+
+## NW-10 CI routing and staged qualification correction
+Owner authorized update after 4a3fb663 broad fallback passed. Fast 46558380064 executed 7531 tests/1189 files, 753 seconds; Native Preview 46558379982 passed. Root cause exact archived V1 JSON rejected by cumulative native scope. Permit only two named passive native evidence paths, keep unknown path and shared/mounted fallback. Exact-head isolated default Scout 28, marker Vanguard 120, Grand 360. All full/non-isolated routes unchanged. See CI policy and NW10 report. No engine changes. Pending exact-head Scout qualification.

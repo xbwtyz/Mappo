@@ -248,3 +248,15 @@ test('native preview-only tooling keeps native coverage without granting a share
  assert.equal(nativeFoundationRoute({...args,cumulative:[...paths,'src/app.js']}),'fallback');
  assert.equal(nativeFoundationRoute({...args,push:[...paths,'scripts/build.mjs']}),'fallback');
 });
+
+test('native evidence archive stays isolated without granting arbitrary JSON or source exemptions',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
+ const native=['tests/native-world-structure.test.js','tests/native-world-qualification-tiers.test.js'];
+ const inventory=[...inv,...native],evidence=['docs/development/checkpoints/schema-12-nw10-cohort-v1.json','docs/development/checkpoints/schema-12-nw10-cohort-v2.json'];
+ const cumulative=['src/native/world-structure.js',...native,...evidence,'scripts/ci-focused.mjs'];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative,push:['scripts/ci-focused.mjs'],inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert(!selectTests(args.push,inventory,false,false,'isolated').tests.includes('tests/spatial-recovery-quality.test.js'));
+ for(const file of ['docs/development/checkpoints/unknown.json','docs/development/checkpoints/schema-12-nw10-cohort-v3.json','src/core/geometry.js','scripts/build.mjs'])
+  assert.equal(nativeFoundationRoute({...args,cumulative:[...cumulative,file]}),'fallback');
+});

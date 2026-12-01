@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {nwCreatePreviewHost} from '../src/native/preview-host.js';
 import {nwCanonicalWorldBytes,nwDecodeNativeDocument} from '../src/native/world-archive.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
+import {qualificationTier,qualificationWorlds} from './native-world-qualification-tiers.test.js';
 const PRESETS=['small','medium','large'],SEEDS=[42,2026],CASES=['parcel','access','combined','no-clearance','protected','road'];
 const canonical=p=>nwCanonicalWorldBytes(p),digest=p=>createHash('sha256').update(canonical(p)).digest('hex');
 function fixture(preset,seed,mode){
@@ -61,7 +62,8 @@ function trial(preset,seed,kind,mode){
  row.maintenanceWork=h.factStats().maintenanceWork-maintenance;
  return row;
 }
-for(const preset of PRESETS)for(const seed of SEEDS)test('NW-10 cohort V1 '+preset+' seed '+seed,()=>{
+const tier=qualificationTier(),worlds=qualificationWorlds(tier);
+for(const preset of PRESETS)for(const seed of SEEDS)if(worlds.includes(preset+':'+seed))test('NW-10 cohort V1 '+preset+' seed '+seed+' '+tier,()=>{
  const rows=[];
  for(const kind of CASES){
   const cold=trial(preset,seed,kind,'off'),warm=trial(preset,seed,kind,'warm');
@@ -78,5 +80,5 @@ for(const preset of PRESETS)for(const seed of SEEDS)test('NW-10 cohort V1 '+pres
   if(cold.outcome==='committed'&&warm.outcome==='refused')assert.fail('warm cache lost a verified cold win: '+kind);
  }
  assert.equal(rows.length,12);
- console.log('NATIVE_QUAL_GROUP '+JSON.stringify({preset,seed,scheduled:12,executed:rows.length,committed:rows.filter(r=>r.outcome==='committed').length,refused:rows.filter(r=>r.outcome==='refused').length,reviewWork:rows.reduce((s,r)=>s+r.review.spent,0),applyWork:rows.reduce((s,r)=>s+(r.apply?.spent||0),0)}));
+ console.log('NATIVE_QUAL_GROUP '+JSON.stringify({tier,preset,seed,scheduled:12,executed:rows.length,committed:rows.filter(r=>r.outcome==='committed').length,refused:rows.filter(r=>r.outcome==='refused').length,reviewWork:rows.reduce((s,r)=>s+r.review.spent,0),applyWork:rows.reduce((s,r)=>s+(r.apply?.spent||0),0)}));
 });
