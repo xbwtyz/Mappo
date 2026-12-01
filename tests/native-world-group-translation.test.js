@@ -19,9 +19,11 @@ test('independent parcels translate together and preserve all unrelated records'
 });
 test('whole street and served buildings move in one candidate even through former occupied positions',()=>{
  const p=gen(),before=structuredClone(p),ids=p.world.entities.filter(e=>['road','junction','building','parcel'].includes(e.kind)).map(e=>e.id);
- const b=es(p,'building')[0],other=es(p,'building').find(e=>e.id!==b.id&&e.geometry.transform.y===b.geometry.transform.y);
- // A shift to another old footprint would fail if validated one building at a time.
- assert(other);const dx=other.geometry.transform.x-b.geometry.transform.x,dy=0;
+ const [b,other]=es(p,'building');
+ // Use actual generated poses; variable setbacks need not share a Y coordinate.
+ // A shift onto another old footprint would fail if validated one building at a time.
+ assert(b&&other);const dx=other.geometry.transform.x-b.geometry.transform.x,dy=other.geometry.transform.y-b.geometry.transform.y;
+ assert(dx!==0||dy!==0);assert(Math.abs(dx)<=100&&Math.abs(dy)<=100);
  assert.throws(()=>nwBuildTranslation(p,{targetId:b.id,dx,dy}),/overlap|touch|road|access|entrance/);
  const r=nwBuildGroupTranslation(p,req(ids,dx,dy));
  for(const e of p.world.entities){
