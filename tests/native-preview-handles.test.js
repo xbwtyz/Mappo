@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nwAreaHandleLayout,nwPickAreaHandle } from '../src/native/preview-handles.js';
+import { nwAreaHandleLayout,nwPickAreaHandle,nwSampleAreaHandle } from '../src/native/preview-handles.js';
 import { nwGenerateTown } from '../src/native/town-generator.js';
 import { nwRenderPlan } from '../src/native/preview-renderer.js';
 import { nwResolveScalePivot } from '../src/native/world-scale.js';
@@ -27,4 +27,16 @@ test('generated selection guides share the authoritative accepted scaling pivot'
  const render=nwRenderPlan(project),ids=project.world.entities.filter(e=>e.kind==='building').slice(0,2).map(e=>e.id),camera={x:0,y:0,zoom:2};
  const first=nwAreaHandleLayout(render,ids,camera,1000,600),reverse=nwAreaHandleLayout(render,[...ids].reverse(),camera,1000,600);
  assert.deepEqual(first,reverse);assert.deepEqual(first.pivot,nwResolveScalePivot(project,{targetIds:ids},nwCreateStructureMeter()));
+});
+
+test('frozen handle sampling returns world CCW angles and uniform positive ratios',()=>{
+ const c={x:100,y:100},start={x:100,y:60};
+ assert.deepEqual(nwSampleAreaHandle('rotate',c,start,{x:60,y:100}),{angleDegrees:90});
+ assert.deepEqual(nwSampleAreaHandle('rotate',c,start,{x:140,y:100}),{angleDegrees:-90});
+ assert.deepEqual(nwSampleAreaHandle('rotate',c,start,start),{angleDegrees:0});
+ assert.equal(nwSampleAreaHandle('rotate',c,start,c),null);
+ assert.deepEqual(nwSampleAreaHandle('scale',c,start,{x:100,y:80}),{factor:.5});
+ assert.deepEqual(nwSampleAreaHandle('scale',c,start,c),{factor:.01});
+ assert.deepEqual(nwSampleAreaHandle('scale',c,start,{x:100,y:-10000}),{factor:100});
+ assert.equal(nwSampleAreaHandle('scale',c,c,start),null);
 });

@@ -1048,6 +1048,31 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,spacingAfter.project);
    await page.screenshot({path:new URL(engine.name()+'-scale-controls.png',dir).pathname});
    }
+   {
+    // RE-11B real canvas handle gestures, frozen view and review/commit.
+    await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Royal Instruments',replace:true}));
+    const hb=await page.evaluate(()=>window.Mappo.world.getSnapshot()),parcel=hb.project.world.entities.find(e=>e.kind==='parcel');
+    await get('nw-entity').selectOption(parcel.id);await get('nw-transform-guides').check();await get('nw-fit').click();
+    const download=page.waitForEvent('download');await get('nw-save').click();
+    const saved=JSON.parse((await readFile(await (await download).path())).toString()),cam=saved.workspace.view.camera,box=await get('nw-map').boundingBox();
+    const points=parcel.geometry.polygons[0].outer,minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxY=Math.max(...points.map(p=>p.y));
+    const c={x:box.x+box.width/2+((minX+maxX)/2-cam.x)*cam.zoom,y:box.y+box.height/2-((minY+maxY)/2-cam.y)*cam.zoom};
+    const top=c.y-(maxY-minY)*cam.zoom/2,rotation={x:c.x,y:Math.min(top-24,c.y-32)},dist=c.y-rotation.y;
+    await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(c.x-dist,c.y,{steps:4});
+    assert.match(await get('nw-preview-label').textContent(),/LIVE/);assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hb);
+    await page.keyboard.press('Escape');await page.mouse.up();assert(await get('nw-apply').isDisabled());
+    await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(c.x-dist,c.y,{steps:4});await page.mouse.up();
+    assert(await get('nw-apply').isEnabled());assert(Math.abs(Number(await get('nw-angle').inputValue())-90)<2);
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hb);
+    await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Rotation applied');
+    await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
+    const dx=(maxX-minX)*cam.zoom/2,dy=(maxY-minY)*cam.zoom/2,k=Math.max(Math.hypot(dx,dy)+12,32)/Math.hypot(dx,dy),handle={x:c.x+dx*k,y:c.y+dy*k};
+    await page.mouse.move(handle.x,handle.y);await page.mouse.down();await page.mouse.move(c.x+dx*k/2,c.y+dy*k/2,{steps:4});await page.mouse.up();
+    assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/resize/);
+    await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
+    await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
+    await get('nw-transform-guides').uncheck();
+   }
    // Owner regression: 90 degrees on a building in a fresh default city.
   await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Fresh Building Rotation',replace:true}));
   const freshRotationBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),freshBuilding=freshRotationBase.project.world.entities.find(e=>e.kind==='building');

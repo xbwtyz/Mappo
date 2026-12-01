@@ -56,3 +56,18 @@ export function nwDrawAreaHandles(ctx,layout){
  ctx.beginPath();ctx.moveTo(pivot.x-5,pivot.y);ctx.lineTo(pivot.x+5,pivot.y);ctx.moveTo(pivot.x,pivot.y-5);ctx.lineTo(pivot.x,pivot.y+5);ctx.stroke();
  ctx.restore();
 }
+
+ // Read-only drag sampling in the frozen screen frame. Invert screen Y
+ // for world CCW rotation; scale is the positive radial ratio.
+export function nwSampleAreaHandle(kind,center,start,point){
+ if(!['rotate','scale'].includes(kind)||![center,start,point].every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)))return null;
+ const ax=start.x-center.x,ay=center.y-start.y,bx=point.x-center.x,by=center.y-point.y;
+ const a=Math.hypot(ax,ay),b=Math.hypot(bx,by);
+ if(!Number.isFinite(a)||!Number.isFinite(b)||a<1)return null;
+ if(kind==='rotate'){
+  if(b<1)return null;
+  const angle=Math.atan2(ax*by-ay*bx,ax*bx+ay*by)*180/Math.PI;
+  return {angleDegrees:Math.round(angle*1000)/1000||0};
+ }
+ return {factor:Math.max(.01,Math.min(100,Math.round(b/a*10000)/10000))};
+}
