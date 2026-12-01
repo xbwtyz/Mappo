@@ -1,3 +1,5 @@
+import { nwNormalizeScaleIntent } from './world-scale.js';
+import { nwChooseScale,nwBuildReviewedScale,nwVerifyReviewedScaleDelta } from './world-scale-edit.js';
 import { nwNormalizeRotationIntent } from './world-rotation.js';
 import { nwBuildReviewedRotation,nwVerifyReviewedRotationDelta,nwChooseRotation } from './world-rotation-edit.js';
 import { NwDiagnosticError,nwRequireIndependentVerification } from './world-diagnostic.js';
@@ -90,14 +92,15 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
   lastReviewWork=null;lastApplyWork=null;let success=false;
   try{
-  const rotation=kind==='rotation',land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group';
+  const scale=kind==='scale',rotation=kind==='rotation',land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group';
   if(group&&(typeof allowGroupClearance!=='boolean'||typeof directOnly!=='boolean'||directOnly&&allowGroupClearance))throw new NwDiagnosticError('INVALID_INPUT','Invalid group recovery permission');
-  const intent=rotation?nwNormalizeRotationIntent(request,m):group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
-  const chosen=rotation?nwChooseRotation(project,intent,m,allowGroupClearance):group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
-  const reservation=rotation?chosen.plan:road?nwReserveRoadEdit(project,intent,m):land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated||group?chosen.plan:null;
-  const proposal=rotation?chosen.proposal:road?nwBuildRoadEdit(project,intent,reservation,m):land?nwBuildLand(project,intent,reservation,m):clearance?nwBuildClearance(project,intent,reservation,m):access||coordinated||group?chosen.proposal:policy?nwBuildPolicy(project,intent,m):nwBuildTranslation(project,request,m);
+  const intent=scale?nwNormalizeScaleIntent(request,m):rotation?nwNormalizeRotationIntent(request,m):group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
+  const chosen=scale?nwChooseScale(project,intent,m):rotation?nwChooseRotation(project,intent,m,allowGroupClearance):group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
+  const reservation=scale||rotation?chosen.plan:road?nwReserveRoadEdit(project,intent,m):land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated||group?chosen.plan:null;
+  const proposal=scale||rotation?chosen.proposal:road?nwBuildRoadEdit(project,intent,reservation,m):land?nwBuildLand(project,intent,reservation,m):clearance?nwBuildClearance(project,intent,reservation,m):access||coordinated||group?chosen.proposal:policy?nwBuildPolicy(project,intent,m):nwBuildTranslation(project,request,m);
   nwRequireIndependentVerification(()=>{
-  if(rotation)nwVerifyReviewedRotationDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m,allowGroupClearance);
+  if(scale)nwVerifyReviewedScaleDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
+  else if(rotation)nwVerifyReviewedRotationDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m,allowGroupClearance);
   else if(group)nwVerifyGroupDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m,allowGroupClearance);
   else if(road)nwVerifyRoadEditDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else if(land)nwVerifyLandDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
@@ -108,8 +111,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   else nwVerifyTranslationDelta(project,proposal.project,proposal.intent,proposal.effects,m);
   });
   const {plan,bytes}=nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:nwCanonicalWorldBytes(proposal.project,m)}));
-  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
-  pending={base,review,bytes,rotation,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:rotation||access||coordinated||group?nwHostFreeze(reservation):reservation};success=true;return review;
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
+  pending={base,review,bytes,scale,rotation,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:scale||rotation||access||coordinated||group?nwHostFreeze(reservation):reservation};success=true;return review;
   }finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});}
  }
  return Object.freeze({
@@ -126,6 +129,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    return stage(document,ex);
   },
   open(bytes){const r=nwDecodeNativeDocument(bytes);return stage(r.document,[]);},
+  previewScale(request){return prepare(request,'scale');},
   previewRotation(request,allowClearance=false){return prepare(request,'rotation',allowClearance);},
   previewMove(request){return prepare(request,'move');},
   previewLand(request){return prepare(request,'land');},
@@ -147,9 +151,10 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    try{
    // Reconstruct from the immutable accepted base, not from caller geometry.
    const project=p.base.document.project;
-   const next=nwRequireIndependentVerification(()=>p.rotation?nwBuildReviewedRotation(project,review.intent,p.reservation,m,p.allowGroupClearance):p.group?nwBuildReviewedGroup(project,review.intent,p.reservation,m,p.allowGroupClearance):p.road?nwBuildRoadEdit(project,review.intent,p.reservation,m):p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m));
+   const next=nwRequireIndependentVerification(()=>p.scale?nwBuildReviewedScale(project,review.intent,p.reservation,m):p.rotation?nwBuildReviewedRotation(project,review.intent,p.reservation,m,p.allowGroupClearance):p.group?nwBuildReviewedGroup(project,review.intent,p.reservation,m,p.allowGroupClearance):p.road?nwBuildRoadEdit(project,review.intent,p.reservation,m):p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m));
    nwRequireIndependentVerification(()=>{
-   if(p.rotation)nwVerifyReviewedRotationDelta(project,next.project,review.intent,p.reservation,next.effects,m,p.allowGroupClearance);
+   if(p.scale)nwVerifyReviewedScaleDelta(project,next.project,review.intent,p.reservation,next.effects,m);
+   else if(p.rotation)nwVerifyReviewedRotationDelta(project,next.project,review.intent,p.reservation,next.effects,m,p.allowGroupClearance);
    else if(p.group)nwVerifyGroupDelta(project,next.project,review.intent,p.reservation,next.effects,m,p.allowGroupClearance);
    else if(p.road)nwVerifyRoadEditDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else if(p.land)nwVerifyLandDelta(project,next.project,review.intent,p.reservation,next.effects,m);

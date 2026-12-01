@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
-import { nwBuildScale,nwChooseScale } from '../src/native/world-scale-edit.js';
+import { nwBuildScale,nwChooseScale,nwVerifyReviewedScaleDelta,nwBuildReviewedScale } from '../src/native/world-scale-edit.js';
 import { nwChooseRotation } from '../src/native/world-rotation-edit.js';
 import { nwValidateRelationships } from '../src/native/world-relationships.js';
 import { nwPosePoint } from '../src/native/world-pose.js';
@@ -76,4 +76,52 @@ test('pose, geometry, functional and route protections fail closed; exhaustion i
   assert.deepEqual(base,before);
  }
  const base=city();assert.throws(()=>nwChooseScale(base,request([records(base).building.id]),nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+});
+
+import { nwCreatePreviewHost } from '../src/native/preview-host.js';
+test('independent scaling verification rejects forged geometry, effects and metadata',()=>{
+ const base=city(),{building,path}=records(base),q=request([building.id]),m=nwCreateStructureMeter();
+ const {proposal,plan}=nwChooseScale(base,q,m);
+ assert.deepEqual(nwVerifyReviewedScaleDelta(base,proposal.project,q,plan,proposal.effects,m),proposal.effects);
+ assert.deepEqual(nwBuildReviewedScale(base,q,plan,m).project,proposal.project);
+ for(const mutate of [
+  p=>{records(p).building.geometry.transform.x+=1;},
+  p=>{records(p).path.geometry.points[0].x+=1;},
+  p=>{p.world.name+=' forged';}
+ ]){
+  const forged=structuredClone(proposal.project);mutate(forged);
+  assert.throws(()=>nwVerifyReviewedScaleDelta(base,forged,q,plan,proposal.effects,nwCreateStructureMeter()),code('INTERNAL_VERIFICATION_DEFECT'));
+ }
+ assert.throws(()=>nwVerifyReviewedScaleDelta(base,proposal.project,q,plan,proposal.effects.filter(e=>e.id!==path.id),nwCreateStructureMeter()),code('INTERNAL_VERIFICATION_DEFECT'));
+});
+test('fixed alternate review verifies and refuses a changed station',()=>{
+ const {base,building,parcel}=alternateFixture(),p=building.geometry.polygons[0].outer,t=building.geometry.transform;
+ const x=t.x+p[2].x/2-96,y=t.y+p[2].y/2,hw=p[2].x/2,hh=p[2].y/2;
+ parcel.geometry.polygons=[{outer:[{x:x-hw,y:y-hh},{x:x+hw,y:y-hh},{x:x+hw,y:y+hh},{x:x-hw,y:y+hh}],holes:[]}];
+ const q=request([parcel.id,building.id],'spacing',2),{proposal,plan}=nwChooseScale(base,q,nwCreateStructureMeter());
+ assert.equal(plan.strategy,'alternate-provider');
+ assert.deepEqual(nwVerifyReviewedScaleDelta(base,proposal.project,q,plan,proposal.effects,nwCreateStructureMeter()),proposal.effects);
+ assert.deepEqual(nwBuildReviewedScale(base,q,plan,nwCreateStructureMeter()).project,proposal.project);
+ const forged=structuredClone(plan);forged.reassignments[0].distance+=1;
+ assert.throws(()=>nwBuildReviewedScale(base,q,forged,nwCreateStructureMeter()));
+ assert.throws(()=>nwVerifyReviewedScaleDelta(base,proposal.project,q,forged,proposal.effects,nwCreateStructureMeter()));
+});
+test('scale uses atomic host consent, stale review and shared history',()=>{
+ let n=0;
+ const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0')});
+ const initial=host.generate({preset:'small',seed:42,name:'Royal host'}),q=request([records(initial.document.project).building.id]);
+ let review=host.previewScale(q);
+ assert.equal(host.view(),initial);
+ assert.throws(()=>host.applyMove(review,[]),code('CONSENT_REQUIRED'));
+ assert.equal(host.view(),initial);assert.equal(host.history().undo,0);
+ review=host.previewScale(q);const stale=review;review=host.previewScale(q);
+ assert.throws(()=>host.applyMove(stale,stale.effects.map(e=>e.id)),code('STALE_REVIEW'));
+ assert.equal(host.view(),initial);
+ review=host.previewScale(q);
+ const accepted=host.applyMove(review,review.effects.map(e=>e.id));
+ assert.notDeepEqual(accepted.document.project,initial.document.project);
+ assert.equal(host.history().undo,1);
+ assert.deepEqual(host.undo().document.project,initial.document.project);
+ assert.deepEqual(host.redo().document.project,accepted.document.project);
+ assert.equal(host.history().undo,1);
 });
