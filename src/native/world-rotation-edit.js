@@ -1,3 +1,4 @@
+import { nwGeometryWorldPolygons } from './world-geometry.js';
 import { nwPlanRotationClearance,nwClearStrip } from './world-clearance.js';
 import { nwPosePoint } from './world-pose.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
@@ -33,7 +34,7 @@ function nwRotationEditContext(base,request,m){
    const rows=connections.get(r.sourceId)||[];rows.push(r);connections.set(r.sourceId,rows);
   }
  }
- return {intent,selected,endpoints,rotation,rigidRoads,bindings,connections};
+ return {intent,selected,endpoints,rotation,rigidRoads,bindings,connections,entities};
 }
 function nwRotatedRootGeometry(target,rotation,m){
  const g=target.geometry;
@@ -64,10 +65,11 @@ function nwRotationGeometry(entity,context,m){
  if(!movingBuilding)return entity.geometry;
  if(bs.length!==1||cs.length!==1)nwRotationEditFail('unsupported shared or incomplete entrance route','CANDIDATE_UNSUPPORTED',entity.id);
  const points=rigidRoads.has(cs[0].targetId)?entity.geometry.points.map(p=>nwRotatePoint(p,rotation,m)):[...entity.geometry.points];
- if(!rigidRoads.has(cs[0].targetId)){
-  const end=bs[0].payload.providerPort.end==='start'?0:points.length-1;
-  points[end]=nwRotatePoint(points[end],rotation,m);
- }
+ const end=bs[0].payload.providerPort.end==='start'?0:points.length-1;
+ const original=context.entities.get(bs[0].sourceId),geometry=nwRotatedRootGeometry(original,rotation,m);
+ const port=original.payload.ports.find(p=>{m.spend();return p.key===bs[0].payload.entrance.key;});
+ if(!port)nwRotationEditFail('missing entrance port');
+ points[end]={...points[end],...nwPosePoint(port.point,geometry.transform)};
  return {...entity.geometry,points};
 }
 function nwRotationEffect(old,next,context,m){
@@ -102,6 +104,8 @@ function nwRotationStage(base,context,m,strategy,reviewed=null){
    // Fully co-rotated anchors already retain their original route/station.
    if(movingBuilding&&context.rigidRoads.has(cs[0].targetId))continue;
    let source=old;
+   const consumer=after.get(bs[0].sourceId),bounds={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
+   for(const polygon of nwGeometryWorldPolygons(consumer,m))for(const p of polygon.outer){m.spend();bounds.minX=Math.min(bounds.minX,p.x);bounds.minY=Math.min(bounds.minY,p.y);bounds.maxX=Math.max(bounds.maxX,p.x);bounds.maxY=Math.max(bounds.maxY,p.y);}
    if(movingBuilding){
     const building=after.get(bs[0].sourceId),port=building.payload.ports.find(p=>{m.spend();return p.key===bs[0].payload.entrance.key;});
     if(!port)nwRotationEditFail('missing entrance port');
@@ -111,7 +115,7 @@ function nwRotationStage(base,context,m,strategy,reviewed=null){
    }
    for(const id of [bs[0].id,cs[0].targetId]){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
    const connection=cs[0],road=after.get(connection.targetId),row=rows.get(connection.id);
-   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,true):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,true):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,true);
+   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,{bounds}):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,{bounds}):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,{bounds});
    if(row)rows.delete(connection.id);
    const roadId=repair.roadId||connection.targetId;
    if(roadId!==connection.targetId){

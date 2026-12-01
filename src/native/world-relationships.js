@@ -1,4 +1,4 @@
-import { nwPosePoint } from './world-pose.js';
+import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
@@ -87,6 +87,31 @@ function nwLawEntranceClear(points,r,polygons,m){
  // A very short terminal strip cannot hide an oversized endpoint cap.
  if(nwLawDistance(a,b)<=r)nwLawFail('entrance segment too short for clearance');
 }
+// A named local face supplies the geometric witness for a rotated doorway.
+// Projection roundoff is bounded in input-coordinate ulps. No stored path or
+// footprint is modified, and all unrelated-world collision checks stay exact.
+function nwLawBuildingEntranceClear(points,r,building,locator,worldPolygons,m){
+ const t=building.geometry.transform;
+ if(t.rotation===0)return nwLawEntranceClear(points,r,worldPolygons,m);
+ const port=building.payload.ports.find(p=>{m.spend();return p.key===locator.key;});
+ const entry=nwPosePoint(port.point,t),a=points[0],b=points[1];
+ if(!nwLawSame(entry,a))nwLawFail('entrance and path endpoint do not coincide');
+ let normal=null;
+ for(const polygon of building.geometry.polygons)for(const ring of [polygon.outer,...polygon.holes])for(let i=0;i<ring.length;i++){
+  m.spend();const c=ring[i],d=ring[(i+1)%ring.length];
+  if(!nwLawOn(c,d,port.point,m))continue;
+  if(normal)nwLawFail('ambiguous entrance face');
+  const dx=d.x-c.x,dy=d.y-c.y,length=Math.hypot(dx,dy);normal={x:dy/length,y:-dx/length};
+ }
+ if(!normal)nwLawFail('entrance not on a straight local face');
+ const {cos,sin}=nwPoseBasis(t.rotation),nx=cos*normal.x-sin*normal.y,ny=sin*normal.x+cos*normal.y;
+ const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy),scale=Math.max(1,Math.abs(a.x),Math.abs(a.y),Math.abs(b.x),Math.abs(b.y),Math.abs(t.x),Math.abs(t.y));
+ const roundoff=128*Number.EPSILON*scale;
+ if(length<=r||Math.abs(dx*ny-dy*nx)>roundoff||dx*nx+dy*ny<=0)nwLawFail('route must leave the projected entrance face perpendicularly');
+ const local=points.map(p=>{m.spend();const x=p.x-t.x,y=p.y-t.y;return {x:cos*x+sin*y,y:-sin*x+cos*y};});
+ local[0]={...port.point};local[1]={x:port.point.x+normal.x*length,y:port.point.y+normal.y*length};
+ nwLawEntranceClear(local,r,building.geometry.polygons,m);
+}
 // Verify endpoint is at the selected physical road edge and last segment
 // approaches perpendicularly from the outside. Earlier segments and other
 // road segments cannot occupy that road corridor. This is intentionally a
@@ -134,7 +159,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
    }
    const end=nwLawPathEnd(b,p.providerPort);
    if(!nwLawSame(entry,end))nwLawFail('entrance and path endpoint do not coincide');
-   bindings.set(a.id,{path:b,end:p.providerPort.end});
+   bindings.set(a.id,{path:b,end:p.providerPort.end,entrance:p.entrance});
   }else if(r.kind==='connection'){
    if(a.kind!=='accessPath'||b.kind!=='road')nwLawFail('unsupported connection endpoints');
    const end=nwLawPathEnd(a,p.sourcePort);
@@ -155,7 +180,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
  const pathConsumers=new Map();
  for(const [consumer,binding] of bindings){
   m.spend();const a=pathConsumers.get(binding.path.id)||[];
-  a.push({consumer,end:binding.end});pathConsumers.set(binding.path.id,a);
+  a.push({consumer,end:binding.end,entrance:binding.entrance});pathConsumers.set(binding.path.id,a);
  }
  for(const path of es.values()){
   m.spend();if(path.kind!=='accessPath')continue;
@@ -168,7 +193,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
   if(terminal){const ordered=nwLawPathFrom(path,start?'end':'start');nwLawRoadClear(ordered,radius,terminal.station,terminal.road,es,m);}
   for(const [id,polygons] of buildingPolys){
    m.spend();
-   if(consumer?.consumer===id)nwLawEntranceClear(nwLawPathFrom(path,consumer.end),radius,polygons,m);
+   if(consumer?.consumer===id)nwLawBuildingEntranceClear(nwLawPathFrom(path,consumer.end),radius,es.get(id),consumer.entrance,polygons,m);
    else if(nwGeometryPathHitsPolygons(path.geometry.points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,id]});
   }
   for(const road of roads){

@@ -922,7 +922,16 @@ for(const engine of [chromium,firefox]){
   assert.equal(freshRotationAfter.project.world.entities.find(e=>e.id===freshBuilding.id).geometry.transform.rotation,Math.PI/2);
   const freshBinding=freshRotationBase.project.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===freshBuilding.id),freshConnection=freshRotationBase.project.world.relations.find(r=>r.kind==='connection'&&r.sourceId===freshBinding.targetId);
   assert.equal(freshRotationAfter.project.world.relations.find(r=>r.id===freshConnection.id).targetId,freshConnection.targetId);
-  await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,freshRotationBase.project);
+  for(let repeat=0;repeat<3;repeat++){
+   await get('nw-angle').fill('90');await get('nw-rotate').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Rotation applied');
+  }
+  for(let undo=0;undo<4;undo++)await get('nw-undo').click();
+  assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,freshRotationBase.project);
+  for(const angle of ['37','143','-127']){
+   await get('nw-angle').fill(angle);await get('nw-rotate').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Rotation applied');
+  }
   await page.screenshot({path:new URL(engine.name()+'-rotation-controls.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});

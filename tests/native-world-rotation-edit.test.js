@@ -32,8 +32,9 @@ test('rotation policies, hard locks and access conflicts refuse without changing
   h.applyMove(p,p.effects.map(e=>e.id));const base=h.view(),history=h.history();
   assert.throws(()=>h.previewRotation(request(id)),diagnostic('AUTHORITY_RESTRICTION'));assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
  }
- const h=fixture(),base=h.view(),b=base.document.project.world.entities.find(e=>e.kind==='building');
- assert.throws(()=>h.previewRotation({...request(b.id),angleDegrees:180}));assert.equal(h.view(),base);assert.equal(h.history().undo,0);
+ const h=fixture(),b=h.view().document.project.world.entities.find(e=>e.kind==='building'),binding=h.view().document.project.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id);
+ const locked=h.previewPolicy({kind:'lock',targetId:binding.targetId,aspect:'geometry',enabled:true});h.applyMove(locked,locked.effects.map(e=>e.id));const base=h.view(),history=h.history();
+ assert.throws(()=>h.previewRotation({...request(b.id),angleDegrees:180}),diagnostic('AUTHORITY_RESTRICTION'));assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
 });
 test('independent delta verification refuses unrelated writes, incorrect geometry and concealed effects',()=>{
  const h=fixture(),base=h.view().document.project,id=base.world.entities.find(e=>e.kind==='parcel').id,q=request(id),m=nwCreateStructureMeter(),proposal=nwBuildRotation(base,q,m);

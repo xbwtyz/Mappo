@@ -15,13 +15,13 @@ export function nwNormalizeAccess(q){
 // Shared original route terminal and departure contract for single and group repair.
 function nwRepairEntrance(path,binding,connection,dx,dy,directional=false){
  const entranceEnd=binding.payload.providerPort.end,pts=path.geometry.points;
- if(pts.length<2||pts.length>3||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight or one-bend exclusive route supported','CANDIDATE_UNSUPPORTED');
+ if(pts.length<2||pts.length>(directional?4:3)||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight or one-bend exclusive route supported','CANDIDATE_UNSUPPORTED');
  const start=pts[entranceEnd==='start'?0:pts.length-1],other=pts[entranceEnd==='start'?1:pts.length-2];
  const vx=other.x-start.x,vy=other.y-start.y;
  const length=Math.hypot(vx,vy);
  if(directional&&(!Number.isFinite(length)||length===0))nwRepairFail('invalid entrance departure','CANDIDATE_UNSUPPORTED');
  if(!directional&&(vx===0)===(vy===0))nwRepairFail('axis-aligned entrance departure required','CANDIDATE_UNSUPPORTED');
- return {entranceEnd,...(directional?{direction:{x:vx/length||0,y:vy/length||0}}:{}),axis:vx===0?'y':'x',sign:Math.sign(vx||vy),entry:{x:start.x+dx||0,y:start.y+dy||0,z:0}};
+ return {entranceEnd,...(directional?{direction:{x:vx/length||0,y:vy/length||0},bounds:directional.bounds}:{}),axis:vx===0?'y':'x',sign:Math.sign(vx||vy),entry:{x:start.x+dx||0,y:start.y+dy||0,z:0}};
 }
 function nwRepairContext(base,intent,m){
  const w=base.world,es=new Map();
@@ -66,11 +66,34 @@ function nwRepairStation(c,road,m){
  const vx=c.direction?.x??(c.axis==='x'?c.sign:0),vy=c.direction?.y??(c.axis==='y'?c.sign:0);
  const facing=vx*(-uy)+vy*ux;
  const parallel=!!c.direction&&facing===0;
- const side=(parallel?(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0:facing<0)?'left':'right',s=side==='left'?1:-1;
+ const side=(c.direction?(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0:facing<0)?'left':'right',s=side==='left'?1:-1;
  const nx=-uy*s,ny=ux*s,approach=-(vx*nx+vy*ny);
  const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
- if((parallel?approach<0:approach<=0)||height<=rad+0.001)return null;
- const straight=vx===-nx&&vy===-ny,travel=straight?0:parallel?2*rad+1:height/(2*approach);
+ if(height<=rad+0.001)return null;
+ const straight=vx===-nx&&vy===-ny;
+ if(c.bounds&&!straight){
+  const corners=[{x:c.bounds.minX,y:c.bounds.minY},{x:c.bounds.minX,y:c.bounds.maxY},{x:c.bounds.maxX,y:c.bounds.minY},{x:c.bounds.maxX,y:c.bounds.maxY}];
+  let minAlong=Infinity,maxAlong=-Infinity;
+  for(const p of corners){m.spend();const along=(p.x-a.x)*ux+(p.y-a.y)*uy;minAlong=Math.min(minAlong,along);maxAlong=Math.max(maxAlong,along);}
+  const travel=approach>0?Math.min(2*rad+1,height/(2*approach)):2*rad+1;
+  if(travel<=rad+0.001)return null;
+  const first={x:c.entry.x+vx*travel||0,y:c.entry.y+vy*travel||0,z:0},firstAlong=(first.x-a.x)*ux+(first.y-a.y)*uy,alongDirection=vx*ux+vy*uy;
+  let best=null;
+  for(const sign of [-1,1]){
+   m.spend();if(alongDirection!==0&&Math.sign(alongDirection)!==sign)continue;
+   const outside=sign<0?minAlong-rad-1:maxAlong+rad+1;
+   const distance=sign<0?Math.min(outside,firstAlong):Math.max(outside,firstAlong);
+   if(distance<=rad+0.001||len-distance<=rad+0.001)continue;
+   const shift=distance-firstAlong,corner={x:first.x+ux*shift||0,y:first.y+uy*shift||0,z:0};
+   const end={x:a.x+ux*distance+nx*r||0,y:a.y+uy*distance+ny*r||0,z:0};
+   const length=travel+Math.abs(shift)+Math.hypot(end.x-corner.x,end.y-corner.y);
+   const bends=Math.abs(shift)<0.01?[first]:[first,corner];
+   if(!best||length<best.length)best={roadId:road.id,station:{kind:'roadStation',distance,side},end,bends,length};
+  }
+  return best;
+ }
+ if(parallel?approach<0:approach<=0)return null;
+ const travel=straight?0:parallel?2*rad+1:height/(2*approach);
  const bend={x:c.entry.x+vx*travel||0,y:c.entry.y+vy*travel||0,z:0};
  const distance=(bend.x-a.x)*ux+(bend.y-a.y)*uy;
  if(distance<=rad+0.001||len-distance<=rad+0.001)return null;
@@ -80,7 +103,7 @@ function nwRepairStation(c,road,m){
  return {roadId:road.id,station:{kind:'roadStation',distance,side},end,...(!straight?{bend}:{}),length:travel+terminal};
 }
 function nwRepairPoints(c,plan){
- const points=plan.bend?[c.entry,plan.bend,plan.end]:[c.entry,plan.end];
+ const points=plan.bends?[c.entry,...plan.bends,plan.end]:plan.bend?[c.entry,plan.bend,plan.end]:[c.entry,plan.end];
  return c.entranceEnd==='start'?points:points.reverse();
 }
 // Detached group recovery uses the existing station/departure kernel against
