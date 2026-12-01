@@ -32,10 +32,46 @@ function nwMoveStation(a,b,p,width,side){
  if(Math.hypot(x-p.x,y-p.y)>0.001||distance<=0.001||distance>=len-0.001)nwMoveFail('road move would disconnect an existing access station');
  return distance;
 }
-export function nwBuildTranslation(base,request,m=nwCreateStructureMeter()){
+// Repair only existing exclusive generated routes, on their original provider
+// and side. Keep the entrance and its departure direction. One deterministic
+// candidate per affected route: straight or one bend, no search at Apply.
+function nwMoveRepairRoute(w,es,after,road,path,r,m){
+ const bindings=[],connections=[];
+ for(const edge of w.relations){
+  m.spend();
+  if(edge.kind==='access-binding'&&edge.targetId===path.id)bindings.push(edge);
+  if(edge.kind==='connection'&&edge.sourceId===path.id)connections.push(edge);
+ }
+ const binding=bindings[0],end=r.payload.sourcePort.end,points=path.geometry.points;
+ if(path.origin!=='generated'||path.payload.rights!=='public'||road.payload.rights!=='public'||bindings.length!==1||connections.length!==1||binding.payload.providerPort.end===end||points.length<2||points.length>3)
+  nwMoveFail('only exclusive generated public entrance routes supported for road repair');
+ const entry=end==='end'?points[0]:points.at(-1),departure=end==='end'?points[1]:points.at(-2);
+ const vx=departure.x-entry.x,vy=departure.y-entry.y;
+ if((vx===0)===(vy===0))nwMoveFail('road repair requires cardinal entrance departure');
+ const dx=Math.sign(vx),dy=Math.sign(vy),[a,b]=nwMoveRoadEnds(road,after);
+ const len=Math.hypot(b.x-a.x,b.y-a.y),sign=r.payload.targetPort.side==='left'?1:-1;
+ if(!len)nwMoveFail('degenerate provider');
+ const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,nx=-uy*sign,ny=ux*sign;
+ const height=(entry.x-a.x)*nx+(entry.y-a.y)*ny-road.payload.width/2;
+ const approach=-(dx*nx+dy*ny),radius=path.payload.width/2;
+ if(approach<=0||height<=radius+0.001)nwMoveFail('entrance cannot reach original road side');
+ const straight=dx===-nx&&dy===-ny;
+ const travel=straight?0:height/(2*approach);
+ const bend={...entry,x:entry.x+dx*travel||0,y:entry.y+dy*travel||0};
+ const distance=(bend.x-a.x)*ux+(bend.y-a.y)*uy;
+ if(distance<=radius+0.001||len-distance<=radius+0.001)nwMoveFail('repaired road station outside usable span');
+ const terminal={...entry,x:a.x+ux*distance+nx*road.payload.width/2||0,y:a.y+uy*distance+ny*road.payload.width/2||0};
+ if(!straight&&(travel<=radius+0.001||Math.hypot(terminal.x-bend.x,terminal.y-bend.y)<=radius+0.001))nwMoveFail('insufficient entrance or terminal clearance');
+ const next=straight?[entry,terminal]:[entry,bend,terminal];
+ const authority=nwCreateAuthority(w,m);
+ for(const id of [binding.id,road.id])nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+ return {points:end==='end'?next:next.reverse(),distance};
+}
+export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repairRoadAccess=false){
  const intent=nwMoveIntent(request),{dx,dy}=intent,w=base.world,es=new Map(),changed=new Map(),relations=new Map(),effects=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  const target=es.get(intent.targetId);
+ if(repairRoadAccess&&!['road','junction'].includes(target?.kind))nwMoveFail('road repair requires a road or junction');
  if(!target||!['parcel','building','junction','road'].includes(target.kind))nwMoveFail('select a parcel, building, junction or road');
  function effect(id,kind,action){effects.set(id,{id,kind,action});}
  function replace(e,g,action){m.spend();changed.set(e.id,{...e,geometry:g});effect(e.id,e.kind,action);}
@@ -74,10 +110,18 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter()){
    if(road.geometry.interior.length)nwMoveFail('curved provider remapping not yet supported');
    const p=path.geometry.points[r.payload.sourcePort.end==='start'?0:path.geometry.points.length-1];
    const [a,b]=nwMoveRoadEnds(road,after),old=r.payload.targetPort;
-   const distance=nwMoveStation(a,b,p,road.payload.width,old.side);
+   let distance;
+   try{distance=nwMoveStation(a,b,p,road.payload.width,old.side);}
+   catch(e){
+    if(!repairRoadAccess||!/^Native move: (access station remapping|road move would disconnect)/.test(e.message))throw e;
+    const repair=nwMoveRepairRoute(w,es,after,road,path,r,m);
+    distance=repair.distance;
+    if(JSON.stringify(repair.points)!==JSON.stringify(path.geometry.points))replace(path,{...path.geometry,points:repair.points},'reshape');
+   }
    if(distance!==old.distance){relations.set(r.id,{...r,payload:{...r.payload,targetPort:{...old,distance}}});effect(r.id,r.kind,'rebind');}
   }
  }
+ if(repairRoadAccess&&![...effects.values()].some(e=>e.kind==='accessPath'))nwMoveFail('no access route requires repair');
  const list=nwMoveSorted(effects.values());
  nwMovePolicy(w,list,intent.targetId,m);
  // Exact bounded copy-on-write replacement: identity, ownership, policies

@@ -2,6 +2,8 @@
 // No reliance on the generator's proposed write list; derive actual record
 // and intrinsic road endpoint changes against the exact accepted base.
 import { nwCreateStructureMeter,nwAssertMonotoneAllocation } from './world-structure.js';
+import { nwValidateRelationships } from './world-relationships.js';
+import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 function nwDeltaFail(message){throw Error('Native transaction delta: '+message);}
 function nwDeltaEqual(a,b,m){
  if(a===b)return true;
@@ -48,5 +50,66 @@ export function nwVerifyTranslationDelta(before,after,intent,reported,m=nwCreate
  if(!effects.has(intent.targetId))nwDeltaFail('no actual target movement');
  const actual=[...effects.values()].sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);
  if(!nwDeltaEqual(actual,reported,m))nwDeltaFail('reported effect inventory differs');
+ return actual;
+}
+
+// Independent road-repair admission. Derive the only permitted junctions,
+// dependent roads and route records from the original world, not the effects.
+export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStructureMeter()){
+ const a=before.world,b=after.world,eq=(x,y)=>nwDeltaEqual(x,y,m);
+ if(!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null},{...b,entities:null,relations:null}))nwDeltaFail('road repair metadata changed');
+ const old=new Map(),next=new Map(),prior=new Map(),edges=new Map(),effects=new Map();
+ for(const [records,map] of [[a.entities,old],[b.entities,next],[a.relations,prior],[b.relations,edges]])for(const r of records){m.spend();if(map.has(r.id))nwDeltaFail('duplicate record');map.set(r.id,r);}
+ if(old.size!==next.size||prior.size!==edges.size)nwDeltaFail('road repair lifecycle changed');
+ const target=old.get(i.targetId);
+ if(!target||!['road','junction'].includes(target.kind))nwDeltaFail('invalid road repair target');
+ const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),roads=new Set();
+ const mark=(e,action)=>effects.set(e.id,{id:e.id,kind:e.kind,action});
+ for(const e of old.values()){
+  m.spend();
+  if(e.kind==='road'&&(moved.has(e.payload.startId)||moved.has(e.payload.endId))){
+   roads.add(e.id);mark(e,e.id===target.id?'translate':'reshape');
+  }
+ }
+ const routes=new Map(),bindings=new Map(),connectionCounts=new Map();
+ for(const r of prior.values()){
+  m.spend();
+  if(r.kind==='access-binding'){const list=bindings.get(r.targetId)||[];list.push(r);bindings.set(r.targetId,list);}
+  if(r.kind==='connection'){connectionCounts.set(r.sourceId,(connectionCounts.get(r.sourceId)||0)+1);if(roads.has(r.targetId))routes.set(r.sourceId,r);}
+ }
+ const authority=nwCreateAuthority(a,m);
+ for(const e of old.values()){
+  m.spend();const n=next.get(e.id);
+  if(!n)nwDeltaFail('road repair entity identity changed');
+  if(moved.has(e.id)){
+   const p=e.geometry.position,expected={...e,geometry:{...e.geometry,position:{...p,x:p.x+i.dx||0,y:p.y+i.dy||0}}};
+   if(!eq(expected,n))nwDeltaFail('road repair exact junction displacement differs');
+   mark(e,'translate');continue;
+  }
+  if(eq(e,n))continue;
+  const r=routes.get(e.id),bs=bindings.get(e.id)||[],road=r&&old.get(r.targetId);
+  if(e.kind!=='accessPath'||e.origin!=='generated'||e.payload.rights!=='public'||!r||road?.payload.rights!=='public'||road.geometry.interior.length||bs.length!==1||connectionCounts.get(e.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||!eq({...e,geometry:null},{...n,geometry:null}))nwDeltaFail('road repair unrelated or ineligible route changed');
+  const order=ps=>r.payload.sourcePort.end==='end'?ps:[...ps].reverse(),p=order(e.geometry.points),q=order(n.geometry.points);
+  if(p.length<2||p.length>3||q.length<2||q.length>3||!eq({...e.geometry,points:null},{...n.geometry,points:null})||!eq(p[0],q[0]))nwDeltaFail('road repair entrance changed');
+  const x=p[1].x-p[0].x,y=p[1].y-p[0].y,u=q[1].x-q[0].x,v=q[1].y-q[0].y;
+  if((x===0)===(y===0)||Math.sign(x)!==Math.sign(u)||Math.sign(y)!==Math.sign(v))nwDeltaFail('road repair entrance direction changed');
+  for(const id of [bs[0].id,r.targetId])nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+  mark(e,'reshape');
+ }
+ for(const r of prior.values()){
+  m.spend();const n=edges.get(r.id);
+  if(!n)nwDeltaFail('road repair relation identity changed');
+  if(eq(r,n))continue;
+  if(r.kind!=='connection'||!roads.has(r.targetId)||!eq({...r,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:0}}},{...n,payload:{...n.payload,targetPort:{...n.payload.targetPort,distance:0}}}))nwDeltaFail('road repair unrelated relation or station semantics changed');
+  mark(r,'rebind');
+ }
+ if(!effects.has(i.targetId)||![...effects.values()].some(e=>e.kind==='accessPath'))nwDeltaFail('road repair has no repaired route');
+ for(const e of effects.values()){m.spend();nwRequireAuthority(authority,{...e,actor:e.id===i.targetId?'manual':'automated'},{defaultAllowed:true});}
+ for(const r of prior.values()){
+  m.spend();if((effects.has(r.sourceId)||effects.has(r.targetId))&&!effects.has(r.id))nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+ }
+ const actual=[...effects.values()].sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);
+ if(!eq(actual,reported))nwDeltaFail('road repair effect inventory differs');
+ nwValidateRelationships(after,m);
  return actual;
 }

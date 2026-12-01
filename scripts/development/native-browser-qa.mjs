@@ -220,6 +220,29 @@ for(const engine of [chromium,firefox]){
   await page.screenshot({path:new URL(engine.name()+'-engine-reunification.png',dir).pathname});
   await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/24 buildings/);
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/23 buildings/);
+  // Road Liberation: exercise mounted coordinated road move using a fresh
+  // small city, with no clearance opt-in. Shared junctions move exactly.
+  await get('nw-preset').selectOption('small');await get('nw-generate').click();
+  const roadBaseDownload=page.waitForEvent('download');await get('nw-save').click();
+  const roadBase=JSON.parse((await readFile(await (await roadBaseDownload).path())).toString()).project;
+  const rw=roadBase.world,rc=rw.relations.find(e=>e.kind==='connection'),rr=rw.entities.find(e=>e.id===rc.targetId);
+  await get('nw-entity').selectOption(rr.id);await get('nw-unified').check();
+  await get('nw-dx').fill('0');await get('nw-dy').fill('1');await get('nw-preview').click();
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW.*road-access/);
+  assert.match(await get('nw-effects').textContent(),/automated reshape accessPath/);
+  assert.doesNotMatch(await get('nw-effects').textContent(),/retire/);
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
+  const roadDownload=page.waitForEvent('download');await get('nw-save').click();
+  const roadResult=JSON.parse((await readFile(await (await roadDownload).path())).toString()).project;
+  for(const id of [rr.payload.startId,rr.payload.endId]){
+   assert.equal(roadResult.world.entities.find(e=>e.id===id).geometry.position.y,rw.entities.find(e=>e.id===id).geometry.position.y+1);
+  }
+  assert.deepEqual(roadResult.world.entities.filter(e=>e.kind==='building'||e.kind==='parcel'),rw.entities.filter(e=>e.kind==='building'||e.kind==='parcel'));
+  await get('nw-undo').click();const roadUndo=page.waitForEvent('download');await get('nw-save').click();
+  assert.deepEqual(JSON.parse((await readFile(await (await roadUndo).path())).toString()).project,roadBase);
+  await get('nw-redo').click();assert.equal(await get('nw-status').textContent(),'Native edit redone');
+  await page.screenshot({path:new URL(engine.name()+'-road-liberation.png',dir).pathname});
   // Warm facts are runtime-only; repeated exact previews reuse pure inputs.
   await get('nw-open').setInputFiles({name:'foreknowledge.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
@@ -236,7 +259,7 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(Object.keys(rf.project.world).sort(),Object.keys(d.project.world).sort());
   await page.screenshot({path:new URL(engine.name()+'-royal-foreknowledge.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,royalForeknowledge:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,royalForeknowledge:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

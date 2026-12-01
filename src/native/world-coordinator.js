@@ -1,7 +1,7 @@
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwBuildTranslation } from './world-transformation.js';
-import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
+import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
 import { nwPlanClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
@@ -39,6 +39,7 @@ function nwCoordBuildCombined(base,i,plan,m){
 export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  let r;
  if(plan.strategy==='direct')r=nwBuildTranslation(base,i,m);
+ else if(plan.strategy==='road-access')r=nwBuildTranslation(base,i,m,true);
  else if(plan.strategy==='access')r=nwBuildAccess(base,nwCoordAccessIntent(i),plan.route,m);
  else if(plan.strategy==='clearance'&&i.allowClearance)r=nwBuildClearance(base,nwCoordClearIntent(i),plan.clearance,m);
  else if(plan.strategy==='combined'&&i.allowClearance)return nwCoordBuildCombined(base,i,plan,m);
@@ -47,6 +48,7 @@ export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
 }
 export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateStructureMeter()){
  if(plan.strategy==='direct')return nwVerifyTranslationDelta(base,after,i,reported,m);
+ if(plan.strategy==='road-access')return nwVerifyRoadRepairDelta(base,after,i,reported,m);
  if(plan.strategy==='access')return nwVerifyAccessDelta(base,after,nwCoordAccessIntent(i),plan.route,reported,m);
  if(!i.allowClearance)nwCoordFail('clearance not authorized');
  if(plan.strategy==='clearance')return nwVerifyClearanceDelta(base,after,nwCoordClearIntent(i),plan.clearance,reported,m);
@@ -86,6 +88,10 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  const run=plan=>({plan,proposal:nwBuildCoordinated(base,i,plan,m)});
  let winner=attempt('direct',()=>run({strategy:'direct'}));
  if(winner)return winner;
+ if(['road','junction'].includes(target.kind)){
+  winner=attempt('road-access',()=>run({strategy:'road-access'}));if(winner)return winner;
+  nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600));
+ }
  if(target.kind!=='building')nwCoordFail('no verified supported movement: '+attempts.at(-1).reason);
  let routes=[];
  if(target.payload.functionalClass==='access-required'){

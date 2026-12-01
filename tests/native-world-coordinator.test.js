@@ -51,3 +51,34 @@ test('independent combined verifier rejects unrelated retirement and incorrect i
  const review=h.previewCoordinated(intent);h.cancelMove();assert.throws(()=>apply(h,review),/Stale/);
  const review2=h.previewCoordinated(intent);assert.throws(()=>h.applyMove(review2,[]),/consent/);assert.equal(h.view().document.project,base);
 });
+
+test('road liberation: same-provider multi-consumer access repairs with no demolition',()=>{
+ for(const kind of ['road','junction']){
+  const {host:h,base,a}=unionFixture(),w=base.world,road=w.entities.find(e=>e.id===a.connection.targetId);
+  const target=kind==='road'?road:w.entities.find(e=>e.id===road.payload.endId);
+  const i={targetId:target.id,dx:0,dy:1,allowClearance:false};
+  assert.throws(()=>h.previewMove(i),/station|road/);
+  const r=h.previewCoordinated(i);assert.equal(r.strategy,'road-access');
+  assert.equal(h.view().document.project,base);assert(r.effects.filter(e=>e.kind==='accessPath').length>=4);
+  assert(r.effects.every(e=>e.action!=='retire'));
+  const p=apply(h,r);
+  assert.deepEqual(p.world.entities.filter(e=>['building','parcel','road'].includes(e.kind)),w.entities.filter(e=>['building','parcel','road'].includes(e.kind)));
+  assert.deepEqual(p.world.allocation,w.allocation);assert.deepEqual(p.world.policies,w.policies);
+  for(const edge of w.relations.filter(e=>e.kind==='connection')){
+   const n=p.world.relations.find(e=>e.id===edge.id);assert.equal(n.targetId,edge.targetId);assert.equal(n.payload.targetPort.side,edge.payload.targetPort.side);
+  }
+  const ids=kind==='road'?[road.payload.startId,road.payload.endId]:[target.id];
+  for(const id of ids)assert.equal(p.world.entities.find(e=>e.id===id).geometry.position.y,w.entities.find(e=>e.id===id).geometry.position.y+1);
+  assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(base));
+  assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(p));
+ }
+});
+test('road liberation: protection and tampered delta refuse',()=>{
+ const {base,a}=unionFixture(),i=nwNormalizeCoordinated({targetId:a.connection.targetId,dx:0,dy:1,allowClearance:true});
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:a.path.id,aspect:'geometry'});
+ assert.throws(()=>nwChooseCoordinated(locked,i),/no verified.*protected/);
+ const chosen=nwChooseCoordinated(base,i),p=structuredClone(chosen.proposal.project);
+ p.world.entities.find(e=>e.kind==='building').geometry.transform.x+=1;
+ assert.throws(()=>nwVerifyCoordinatedDelta(base,p,i,chosen.plan,chosen.proposal.effects),/ineligible route/);
+ assert.throws(()=>nwVerifyCoordinatedDelta(base,chosen.proposal.project,i,chosen.plan,chosen.proposal.effects.slice(1)),/inventory/);
+});
