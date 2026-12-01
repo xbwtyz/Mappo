@@ -35,6 +35,9 @@ test('rotated entrance is repaired against the staged resized footprint',()=>{
  const base=nwChooseRotation(initial,{operation:'rotate',targetIds:[building.id],angleDegrees:90},nwCreateStructureMeter()).proposal.project;
  const before=structuredClone(base),q=request([building.id]),p=nwBuildScale(base,q,nwCreateStructureMeter(),'same-provider');
  verify(base,p);assert.equal(records(p.project).connection.targetId,records(base).connection.targetId);
+ const plan={strategy:'same-provider',reassignments:[]};
+ assert.deepEqual(nwVerifyReviewedScaleDelta(base,p.project,q,plan,p.effects,nwCreateStructureMeter()),p.effects);
+ assert.deepEqual(nwBuildReviewedScale(base,q,plan,nwCreateStructureMeter()).project,p.project);
  assert.equal(records(p.project).building.geometry.transform.rotation,Math.PI/2);
  assert.deepEqual(base,before);
 });
