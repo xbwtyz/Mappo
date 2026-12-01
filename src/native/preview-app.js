@@ -34,6 +34,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-details').textContent=info?JSON.stringify({origin:info.origin,payload:info.payload,geometry:info.geometry,relations:info.relations,locks:info.locks,rules:info.rules},null,2):'Click the map or choose an entity.';
   el('nw-preview').disabled=!info||!['parcel','building','road','junction'].includes(info.kind);
   el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
+  el('nw-road-retire').disabled=info?.kind!=='road';
   syncClearanceOption(info?.kind);
   el('nw-access-repair').disabled=info?.kind!=='building'||info?.payload?.functionalClass!=='access-required';if(el('nw-access-repair').disabled)el('nw-access-repair').checked=false;
   const policyTarget=el('nw-policy-target'),options=[];
@@ -53,7 +54,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const list=el('nw-entity'),empty=doc.createElement('option');empty.value='';empty.textContent='No selection';
   const options=[empty],entities=[...w.entities].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
   for(const e of entities){const option=doc.createElement('option');option.value=e.id;option.textContent=e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1);options.push(option);}
-  list.replaceChildren(...options);inspect(keep?priorId:null);
+  list.replaceChildren(...options);
+  for(const field of ['nw-road-start','nw-road-end']){
+   const select=el(field),prior=select.value,opts=[];
+   const blank=doc.createElement('option');blank.value='';blank.textContent='Choose junction';opts.push(blank);
+   for(const e of entities)if(e.kind==='junction'){const opt=doc.createElement('option');opt.value=e.id;opt.textContent='Junction '+e.id.slice(e.id.lastIndexOf(':')+1)+' · '+e.geometry.position.x+', '+e.geometry.position.y;opts.push(opt);}
+   select.replaceChildren(...opts);if(keep&&opts.some(o=>o.value===prior))select.value=prior;
+  }
+  inspect(keep?priorId:null);
  }
  function generate(){
   openRequest++;clearReview();
@@ -175,6 +183,19 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }catch(e){status(e.message,true);paint();}
  }
  el('nw-land-preview').addEventListener('click',previewLand);
+ function previewRoad(create){
+  clearReview();
+  try{
+   const width=el('nw-road-width').value;
+   if(create&&!width.trim())throw Error('Enter road width');
+   review=host.previewRoad(create?{operation:'road-create',startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)}:{operation:'road-retire',targetId:selectedId});
+   el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+   el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact affected records');paint();
+  }catch(e){status(e.message,true);paint();}
+ }
+ el('nw-road-create').addEventListener('click',()=>previewRoad(true));
+ el('nw-road-retire').addEventListener('click',()=>previewRoad(false));
+ for(const id of ['nw-road-start','nw-road-end','nw-road-width'])el(id).addEventListener('input',()=>{clearReview();paint();});
  for(const id of ['nw-land-operation','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut'])el(id).addEventListener('input',()=>{clearReview();paint();});
  el('nw-consent').addEventListener('change',()=>{el('nw-apply').disabled=!review||!el('nw-consent').checked;});
  for(const id of ['nw-dx','nw-dy'])el(id).addEventListener('input',()=>{clearReview();paint();});
@@ -183,13 +204,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||!el('nw-consent').checked)return;
   const id=selectedId;
   try{
-   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',road=['road-create','road-retire'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road,roadCreated=review.effects.find(e=>e.kind==='road'&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
    const result=host.applyMove(review,review.effects.map(e=>e.id));openRequest++;
    clearReview();
    if(clearance){show(result,true);status('Native clearance applied');}
    else if(access){show(result,true);status('Native access repair applied');}
    else if(policy){show(result,true);status('Native policy applied');}
    else if(coordinated){show(result,true);status('Native coordinated move applied');}
+   else if(road){show(result,true);if(roadCreated)inspect(roadCreated);status('Native road edit applied');}
    else if(land){show(result,true);inspect(created&&(!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id);status('Native land edit applied');}
    else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
   }catch(e){clearReview();paint();status(e.message,true);}

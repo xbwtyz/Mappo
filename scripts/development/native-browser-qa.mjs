@@ -344,8 +344,30 @@ for(const engine of [chromium,firefox]){
   const rf=JSON.parse((await readFile(await (await rfDownload).path())).toString());
   assert.deepEqual(Object.keys(rf.project.world).sort(),Object.keys(d.project.world).sort());
   await page.screenshot({path:new URL(engine.name()+'-royal-foreknowledge.png',dir).pathname});
+  // Road Dominion: use two existing far-right junctions of the medium city.
+  await get('nw-open').setInputFiles({name:'road-dominion.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  const dominion=d.project.world,ends=dominion.entities.filter(e=>e.kind==='junction'&&e.geometry.position.x===144).sort((a,b)=>a.geometry.position.y-b.geometry.position.y);
+  assert.equal(ends.length,2);
+  await get('nw-road-start').selectOption(ends[0].id);await get('nw-road-end').selectOption(ends[1].id);await get('nw-road-width').fill('6');
+  await get('nw-road-create').click();assert.match(await get('nw-effects').textContent(),/manual create road/);
+  await get('nw-consent').check();await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native road edit applied');
+  const newRoadId=await get('nw-selected-id').textContent();assert.match(await get('nw-counts').textContent(),/8 roads/);
+  await get('nw-road-retire').click();assert.match(await get('nw-effects').textContent(),/manual retire road/);
+  await get('nw-consent').check();await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native road edit applied');
+  const rdDownload=page.waitForEvent('download');await get('nw-save').click();
+  const rd=JSON.parse((await readFile(await (await rdDownload).path())).toString()).project;
+  assert.deepEqual(rd.world.entities,dominion.entities);assert.deepEqual(rd.world.relations,dominion.relations);
+  assert.equal(rd.world.allocation.namespaces[0].highWater,dominion.allocation.namespaces[0].highWater+1);
+  await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/8 roads/);
+  await get('nw-entity').selectOption(newRoadId);await page.screenshot({path:new URL(engine.name()+'-road-dominion.png',dir).pathname});
+  await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/7 roads/);
+  const served=dominion.relations.find(r=>r.kind==='connection').targetId;
+  await get('nw-entity').selectOption(served);await get('nw-road-retire').click();
+  assert.equal(await get('nw-status').getAttribute('data-error'),'true');
+  assert.match(await get('nw-status').textContent(),/dependent relationships/);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

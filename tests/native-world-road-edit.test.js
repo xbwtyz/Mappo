@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { nwCreatePreviewHost } from '../src/native/preview-host.js';
+import { nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta } from '../src/native/world-road-edit.js';
+import { nwCanonicalWorldBytes,nwDecodeNativeDocument } from '../src/native/world-archive.js';
+function fixture(){
+ let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
+ const base=host.generate({preset:'medium',seed:42,name:'Road Dominion'}).document.project,w=base.world;
+ const ends=w.entities.filter(e=>e.kind==='junction'&&e.geometry.position.x===144).sort((a,b)=>a.geometry.position.y-b.geometry.position.y);
+ const served=w.entities.find(e=>e.id===w.relations.find(r=>r.kind==='connection').targetId);
+ return {host,base,served,ends,intent:nwNormalizeRoadEdit({operation:'road-create',startId:ends[0].id,endId:ends[1].id,width:6})};
+}
+const apply=(h,r)=>h.applyMove(r,r.effects.map(e=>e.id)).document.project;
+test('Road Dominion creates and retires one road with no dependent mutations or identity reuse',()=>{
+ const {host:h,base,intent}=fixture(),r=h.previewRoad(intent);
+ assert.equal(h.view().document.project,base);assert.equal(r.effects.length,1);
+ h.cancelMove();assert.throws(()=>apply(h,r),/Stale/);
+ const review=h.previewRoad(intent);assert.throws(()=>h.applyMove(review,[]),/consent/);
+ const p=apply(h,h.previewRoad(intent)),newRoad=p.world.entities.find(e=>!base.world.entities.some(x=>x.id===e.id));
+ assert.equal(newRoad.kind,'road');assert.equal(newRoad.origin,'authored');
+ assert.deepEqual(p.world.entities.filter(e=>e.id!==newRoad.id),base.world.entities);
+ assert.deepEqual(p.world.relations,base.world.relations);assert.deepEqual(p.world.policies,base.world.policies);
+ assert.equal(p.world.allocation.namespaces[0].highWater,base.world.allocation.namespaces[0].highWater+1);
+ const q=apply(h,h.previewRoad({operation:'road-retire',targetId:newRoad.id}));
+ assert.deepEqual(q.world.entities,base.world.entities);assert.deepEqual(q.world.relations,base.world.relations);
+ assert.deepEqual(q.world.allocation,p.world.allocation);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(q));
+ assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(p));
+ const u=h.undo().document.project;assert.deepEqual(u.world.entities,base.world.entities);assert.deepEqual(u.world.allocation,p.world.allocation);
+ h.redo();assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(q));
+ h.undo();h.undo();
+ const p2=apply(h,h.previewRoad(intent));assert(!p2.world.entities.some(e=>e.id===newRoad.id));
+ assert.equal(p2.world.allocation.namespaces[0].highWater,base.world.allocation.namespaces[0].highWater+2);
+});
+test('road lifecycle refuses occupied providers, duplicate roads and protected endpoints',()=>{
+ const {host:h,base,intent,served,ends}=fixture();
+ assert.throws(()=>h.previewRoad({operation:'road-retire',targetId:served.id}),/dependent relationships/);
+ assert.throws(()=>h.previewRoad({operation:'road-create',startId:served.payload.startId,endId:served.payload.endId,width:6}),/road|intersection/);
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:ends[0].id,aspect:'function'});
+ assert.throws(()=>nwReserveRoadEdit(locked,intent),/hard-protected/);
+ const scope=structuredClone(base);scope.world.policies.rules.push({targetId:scope.world.entities.find(e=>e.kind==='region').id,actor:'manual',action:'create',decision:'deny'});
+ assert.throws(()=>nwReserveRoadEdit(scope,intent),/scope permission/);
+ assert.equal(h.view().document.project,base);
+});
+test('independent road verifier rejects wrong effects, allocation and unrelated mutations',()=>{
+ const {base,intent}=fixture(),res=nwReserveRoadEdit(base,intent),r=nwBuildRoadEdit(base,intent,res);
+ assert.deepEqual(nwVerifyRoadEditDelta(base,r.project,intent,res,r.effects),r.effects);
+ assert.throws(()=>nwVerifyRoadEditDelta(base,r.project,intent,res,[]),/inventory/);
+ const bad=structuredClone(r.project);bad.world.entities.find(e=>e.kind==='parcel').geometry.polygons[0].outer[0].x+=1;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,bad,intent,res,r.effects),/unrelated/);
+ const wrong=structuredClone(r.project);wrong.world.allocation.namespaces[0].highWater++;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,wrong,intent,res,r.effects),/allocation/);
+ const id=r.effects[0].id,i=nwNormalizeRoadEdit({operation:'road-retire',targetId:id}),locked=structuredClone(r.project);
+ locked.world.policies.locks.push({targetId:id,aspect:'existence'});
+ assert.throws(()=>nwReserveRoadEdit(locked,i),/hard-protected/);
+});
