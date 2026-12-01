@@ -1,6 +1,8 @@
 # GA-07 — Blueprint of the New World
 ## Operation New World / Schema 12 / proposed Mappo 0.4.0
 
+> **Open Kingdom — owner-approved API/moddability direction (2026-11-30):** Read [the Open Kingdom charter](schema-12-open-kingdom.md). Establish versioned public interfaces alongside native development, preserve one host and offline modular distribution, and pursue bounded declarative extension/generator/asset contracts. Arbitrary executable plugins remain excluded under D90 pending a separate explicit constitutional decision. No schema change or release authorization.
+
 2026-11-29. Final preliminary Great Audit batch. This is an evidence-linked construction proposal, **not implementation authorization**, a final schema specification, or release qualification. All seven audit batches are now documented. Owner's explicit directive: **no compatibility with or migration of Schema 11 or older saves at any time during Schema 12 development**. Do not revive D85/D86 or schedule legacy conversion. Native save/load, backups, integrity, version rejection, source reuse and historical research evidence remain.
 
 ### Exact input revisions

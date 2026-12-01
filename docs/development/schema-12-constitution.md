@@ -1,5 +1,7 @@
 # Schema 12 — Architectural Constitution (working decision record)
 
+> **Open Kingdom — owner-approved API/moddability direction (2026-11-30):** Read [the Open Kingdom charter](checkpoints/schema-12-open-kingdom.md). Establish versioned public interfaces alongside native development, preserve one host and offline modular distribution, and pursue bounded declarative extension/generator/asset contracts. Arbitrary executable plugins remain excluded under D90 pending a separate explicit constitutional decision. No schema change or release authorization.
+
 > **Royal Simplification — authorized focused technical correction (2026-11-29):** Read [the corrective amendment](checkpoints/schema-12-royal-simplification.md) with Genesis before native implementation. It refines eight technical defaults/acceptance checks within the existing constitutional decisions, including controlled generated clearance, actual interaction rules, scoped intrinsic effects and verified evidence reuse. No constitutional decision numbering or mandatory integrity/CI/approval gate is changed. No legacy-save migration; implementation separately gated.
 
 **Date:** 2026-11-29  
