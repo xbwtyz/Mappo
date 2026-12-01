@@ -662,7 +662,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.14.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.15.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -1379,6 +1379,20 @@ for(const engine of [chromium,firefox]){
      await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),apiBase.project);
      await get('nw-entity').selectOption(parcel.id);
      console.log('ROYAL_COMPASS_FORMATION '+JSON.stringify({browser:engine.name(),api:true,ui:true,atomic:true,undo:true}));
+    }
+    // RE-14 mounted clipboard and exact API review/apply/undo.
+    {
+     await get('nw-entity').selectOption(parcel.id);const base=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+     await get('nw-copy-dx').fill('1');await get('nw-copy-dy').fill('2');await get('nw-copy').click();
+     assert(await get('nw-paste').isEnabled());await get('nw-paste').click();assert(await get('nw-apply').isEnabled());
+     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
+     await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Royal replication applied');
+     const after=await page.evaluate(()=>window.Mappo.world.getSnapshot()),oldIds=new Set(base.project.world.entities.map(e=>e.id)),added=after.project.world.entities.filter(e=>!oldIds.has(e.id));
+     assert.equal(added.length,1);assert.equal(added[0].kind,'parcel');assert.equal(after.revision,base.revision+1);assert(await get('nw-paste').isDisabled());
+     await get('nw-undo').click();const restored=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+     assert.deepEqual(restored.project.world.entities,base.project.world.entities);assert.deepEqual(restored.project.world.relations,base.project.world.relations);
+     await get('nw-entity').selectOption(parcel.id);
+     console.log('ROYAL_REPLICATION '+JSON.stringify({browser:engine.name(),clipboard:true,copy:true,undo:true,stale:true}));
     }
     // RS-B: export without city by default. Offline file storage is
     // browser-dependent; the deterministic storage tests cover slot semantics.

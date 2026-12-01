@@ -17,7 +17,7 @@ import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacemen
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
- let diagnosticError=null,diagnosticCache=null;
+ let diagnosticError=null,diagnosticCache=null,replicationClipboard=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
  const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,onError:reportError,onFault:showRuntimeFault});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
@@ -331,6 +331,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-rotation-clearance').checked=false;
    const areaOnly=roots.length>0&&roots.every(e=>['parcel','building'].includes(e.kind));
    el('nw-formation-preview').disabled=!areaOnly||roots.length<2||roots.length>12;
+   for(const id of ['nw-copy','nw-duplicate','nw-mirror-x','nw-mirror-y'])el(id).disabled=!areaOnly||roots.length>8;
+   el('nw-paste').disabled=replicationClipboard?.base!==view;el('nw-clipboard-status').textContent=replicationClipboard?.base===view?replicationClipboard.ids.length+' copied area(s)':'Clipboard empty or stale';
   el('nw-resize').disabled=!areaOnly||group;
    el('nw-group-scale').disabled=!areaOnly||!group;
    el('nw-spacing-scale').disabled=!areaOnly||!group;
@@ -585,6 +587,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     review=host.previewVertex(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — API vertex edit';return review;
    }
    if(request.operation==='frontage'){inspect(request.targetId);return previewFrontage(request,true);}
+   if(request.operation==='replicate'){
+    inspectSelection(request.targetIds);review=host.previewReplication(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — replication · '+request.mode;return review;
+   }
    if(request.operation==='formation'){
     inspectSelection(request.targetIds);el('nw-formation-mode').value=request.mode;
     review=host.previewFormation(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — formation · '+request.mode;return review;
@@ -678,6 +683,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    previewScale({operation:'scale',mode,targetIds:[...selectedIds],factor:Number(value),...fields});
   });
  }
+ function previewReplication(mode,ids){
+  try{const mirror=mode.startsWith('mirror-'),x=el('nw-copy-dx').value,y=el('nw-copy-dy').value;if(!mirror&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter both copy offsets');integration.api.edit.preview({operation:'replicate',targetIds:[...ids],mode,dx:mirror?0:Number(x),dy:mirror?0:Number(y)});}catch(e){reportError(e);}
+ }
+ el('nw-copy').addEventListener('click',()=>{if(!gesture&&selectedIds.length){replicationClipboard={base:host.view(),ids:[...selectedIds]};el('nw-paste').disabled=false;el('nw-clipboard-status').textContent=selectedIds.length+' copied area(s)';}});
+ el('nw-paste').addEventListener('click',()=>{if(replicationClipboard?.base===host.view())previewReplication(el('nw-copy-mode').value,replicationClipboard.ids);});
+ el('nw-duplicate').addEventListener('click',()=>previewReplication(el('nw-copy-mode').value,selectedIds));
+ el('nw-mirror-x').addEventListener('click',()=>previewReplication('mirror-x',selectedIds));
+ el('nw-mirror-y').addEventListener('click',()=>previewReplication('mirror-y',selectedIds));
  el('nw-formation-preview').addEventListener('click',()=>{try{integration.api.edit.preview({operation:'formation',targetIds:[...selectedIds],mode:el('nw-formation-mode').value});}catch(e){reportError(e);}});
  el('nw-formation-mode').addEventListener('change',()=>{clearReview();paint();});
  for(const id of ['nw-angle-snap','nw-angle-step','nw-angle-tolerance'])el(id).addEventListener('change',()=>cancelGesture());
@@ -791,11 +804,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
   const id=selectedId;
   try{
-   const formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const replicationCopies=replication?review.effects.filter(e=>e.action==='create'&&['parcel','building'].includes(e.kind)).map(e=>e.id):[];
    const result=host.applyMove(review,approvedIds);
    return finishAccepted(result,'apply',()=>{
    clearReview();
-   if(formation){show(result,true);status('Royal formation applied');}
+   if(replication){show(result,true);if(replicationCopies.length)inspectSelection(replicationCopies);status('Royal replication applied');}
+   else if(formation){show(result,true);status('Royal formation applied');}
    else if(vertex){show(result,true);status('Native vertex edit applied');}
    else if(frontage){show(result,true);status('Functional frontage applied');}
    else if(scale){show(result,true);status('Scaling applied');}

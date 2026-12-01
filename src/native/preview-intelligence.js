@@ -6,7 +6,7 @@ export const NW_JOURNAL_LIMITS=Object.freeze({records:64,bytes:131072});
 export const NW_CHECKPOINT_LIMIT=1024*1024;
 export const NW_CHECKPOINT_KEY='mappo.native.recovery.v1';
 const stages=new Set(['review','apply','api','command','render','runtime','unhandled-rejection','presentation','presentation-repair','notification','subscriber','cleanup','generate','open','undo','redo','checkpoint']);
-const operations=new Set(['translate','coordinated-move','adaptive-move','access-move','group-translate','formation','rotate','scale','frontage','vertex-frontage','vertex-insert','vertex-delete','vertex-move','edge-move','path-point-insert','path-point-delete','path-point-move','road-create','road-retire','road-split','junction-create','junction-retire','retire','policy','generate','open','undo','redo','apply']);
+const operations=new Set(['translate','coordinated-move','adaptive-move','access-move','group-translate','formation','replicate','rotate','scale','frontage','vertex-frontage','vertex-insert','vertex-delete','vertex-move','edge-move','path-point-insert','path-point-delete','path-point-move','road-create','road-retire','road-split','junction-create','junction-retire','retire','policy','generate','open','undo','redo','apply']);
 const encoder=new TextEncoder();
 function diagnostic(d){
  if(!d)return null;

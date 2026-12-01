@@ -7,7 +7,7 @@ function fixture(factMode='warm'){
  let n=0;const host=nwCreatePreviewHost({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='replicate'){review=host.previewReplication(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
@@ -18,7 +18,7 @@ function fixture(factMode='warm'){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.14.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.15.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -479,7 +479,7 @@ test('journal is bounded, redacted, detached and observational; reports omit wor
  const journal=nwCreateDiagnosticJournal(),id='e:'+'a'.repeat(32)+':1',error=new NwDiagnosticError('GEOMETRIC_CONFLICT','secret@example.com',{affectedRecordIds:[id],geometryRefs:[{recordId:id,part:'edge',polygonIndex:0,ringIndex:0,index:1}]});
  for(let i=0;i<100;i++)journal.record({stage:'review',operation:'vertex-move',revision:i,session:'a'.repeat(32),error,work:{spent:50,limit:100}});
  const snapshot=journal.snapshot();assert.equal(snapshot.entries.length,64);assert(snapshot.bytes<=NW_JOURNAL_LIMITS.bytes);assert.equal(snapshot.entries[0].revision,36);assert(Object.isFrozen(snapshot.entries[0]));
- const report=journal.report({apiVersion:'0.14.0',revision:99,session:'a'.repeat(32)});
+ const report=journal.report({apiVersion:'0.15.0',revision:99,session:'a'.repeat(32)});
  assert(!JSON.stringify(report).includes('secret@example.com'));assert(!Object.hasOwn(report,'archive'));assert.equal(report.journal.entries.at(-1).diagnostic.geometryRefs[0].index,1);
  journal.clear();assert.equal(journal.snapshot().entries.length,0);assert.equal(snapshot.entries.length,64);
 });
@@ -583,4 +583,30 @@ test('formation distribution fixes outer anchors and computes equal centers or g
  assert.deepEqual(nwFormationMoves(base,{operation:'formation',targetIds:ids,mode:'centers-x'}).map(q=>[q.targetId,q.dx]),[['b',5]]);
  assert.deepEqual(nwFormationMoves(base,{operation:'formation',targetIds:ids,mode:'gaps-x'}).map(q=>[q.targetId,q.dx]),[['b',5]]);
  assert.deepEqual(nwFormationMoves(base,{operation:'formation',targetIds:ids,mode:'left'}).map(q=>[q.targetId,q.dx]),[['b',-4],['c',-20]]);
+});
+
+test('Royal Replication creates fresh IDs atomically, retains allocation after undo, and preserves originals',()=>{
+ const {api,host}=fixture(),base=host.view(),p=api.world.getEntities('parcel')[0],q={operation:'replicate',targetIds:[p.id],mode:'copy',dx:1,dy:2};
+ assert(api.capabilities.includes('edit.replication'));const r=api.edit.preview(q),id=r.effects.find(e=>e.kind==='parcel').id;
+ assert.notEqual(id,p.id);assert.equal(host.view(),base);assert(r.effects.every(e=>e.action==='create'));api.edit.cancel(r.reviewId);
+ const again=api.edit.preview(q);assert.deepEqual(again.effects,r.effects);
+ api.edit.apply(again.reviewId,again.effects.map(e=>e.id));assert.equal(host.history().undo,1);
+ assert.deepEqual(api.world.getEntity(p.id),p);const copy=api.world.getEntity(id);assert.equal(copy.origin,'authored');
+ assert.deepEqual(copy.geometry.polygons[0].outer,p.geometry.polygons[0].outer.map(v=>({x:v.x+1,y:v.y+2})));
+ api.edit.undo();assert.equal(api.world.getEntities('parcel').some(e=>e.id===id),false);
+ const next=api.edit.preview(q);assert.notEqual(next.effects.find(e=>e.kind==='parcel').id,id);api.edit.cancel(next.reviewId);
+});
+test('Royal Replication mirror copy preserves winding and original, reflection is exact on parcel',()=>{
+ const {api,host}=fixture(),p=api.world.getEntities('parcel')[0],q={operation:'replicate',targetIds:[p.id],mode:'copy-mirror-x',dx:5,dy:0};
+ const r=api.edit.preview(q),id=r.effects.find(e=>e.kind==='parcel').id;api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const ring=p.geometry.polygons[0].outer,pivot=(Math.min(...ring.map(v=>v.x))+Math.max(...ring.map(v=>v.x)))/2;
+ assert.deepEqual(api.world.getEntity(id).geometry.polygons[0].outer,ring.map(v=>({x:2*pivot-v.x+5,y:v.y})).reverse());
+ assert.deepEqual(api.world.getEntity(p.id),p);assert.equal(host.history().undo,1);
+});
+test('replication refuses copying protected source, duplicate roots and unsupported road',()=>{
+ const {api,host}=fixture(),p=api.world.getEntities('parcel')[0],road=api.world.getEntities('road')[0],q={operation:'replicate',targetIds:[p.id],mode:'copy',dx:2,dy:0};
+ const lock=host.previewPolicy({kind:'lock',targetId:p.id,aspect:'existence',enabled:true});host.applyMove(lock,lock.effects.map(e=>e.id));const base=host.view();
+ assert.throws(()=>api.edit.preview(q),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');
+ assert.throws(()=>api.edit.preview({...q,targetIds:[p.id,p.id]}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>api.edit.preview({...q,targetIds:[road.id]}),e=>nwGetDiagnostic(e)?.code==='UNSUPPORTED_CAPABILITY');assert.equal(host.view(),base);
 });
