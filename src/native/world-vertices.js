@@ -8,8 +8,8 @@ import { nwChooseReshapedFrontage,nwBuildReviewedReshapedFrontage,nwVerifyReshap
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
-function nwVertexFail(message,code='INVALID_INPUT',id){
- throw new NwDiagnosticError(code,'Native vertices: '+message,id?{affectedRecordIds:[id]}:{},'vertices');
+function nwVertexFail(message,code='INVALID_INPUT',id,geometryRefs){
+ throw new NwDiagnosticError(code,'Native vertices: '+message,id?{affectedRecordIds:[id],...(geometryRefs?{geometryRefs}:{})}:{},'vertices');
 }
 function nwVertexIndex(value,max){
  if(!Number.isSafeInteger(value)||Object.is(value,-0)||value<0||value>=max)nwVertexFail('invalid vertex address index');
@@ -335,7 +335,7 @@ function nwVertexRecoveryStage(base,q,m){
    if(nwVertexFaceContains(a,b,p,width,m))choices.push({i,p});
   }
   if(choices.length!==1){
-   if(['vertex-move','edge-move'].includes(c.intent.operation))nwVertexFail('reshaped frontage cannot accommodate the full-width entrance','GEOMETRIC_CONFLICT',id);
+   if(['vertex-move','edge-move'].includes(c.intent.operation))nwVertexFail('reshaped frontage cannot accommodate the full-width entrance','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'edge',polygonIndex:front.polygonIndex,ringIndex:front.ringIndex,index:front.edgeIndex}]);
    nwVertexFail('frontage continuity is ambiguous or too narrow; explicitly select a replacement edge','UNSUPPORTED_CAPABILITY',id);
   }
   edgeIndex=choices[0].i;point=choices[0].p;
@@ -395,12 +395,12 @@ function nwComplexVertexContext(base,q,m){
  }
  for(const c of edits.values()){
   m.spend();const n=c.ring.length;
-  if(operation==='vertex-delete'&&n-c.indices.size<3)nwVertexFail('each ring must retain three vertices','GEOMETRIC_CONFLICT',id);
+  if(operation==='vertex-delete'&&n-c.indices.size<3)nwVertexFail('each ring must retain three vertices','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'ring',polygonIndex:c.polygonIndex,ringIndex:c.ringIndex}]);
   if(operation==='vertex-insert'){
-   if(n>=NW_LIMITS.vertices)nwVertexFail('vertex limit reached','GEOMETRIC_CONFLICT',id);
+   if(n>=NW_LIMITS.vertices)nwVertexFail('vertex limit reached','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'ring',polygonIndex:c.polygonIndex,ringIndex:c.ringIndex}]);
    const i=selection[0].address.vertexIndex,a=c.ring[i],b=c.ring[(i+1)%n];
    c.point={x:a.x+(b.x-a.x)*q.fraction||0,y:a.y+(b.y-a.y)*q.fraction||0};
-   if(nwOrientation(a,b,c.point,m)!==0||(c.point.x===a.x&&c.point.y===a.y)||(c.point.x===b.x&&c.point.y===b.y))nwVertexFail('split point is not exactly representable inside edge','GEOMETRIC_CONFLICT',id);
+   if(nwOrientation(a,b,c.point,m)!==0||(c.point.x===a.x&&c.point.y===a.y)||(c.point.x===b.x&&c.point.y===b.y))nwVertexFail('split point is not exactly representable inside edge','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'edge',polygonIndex:c.polygonIndex,ringIndex:c.ringIndex,index:i}]);
   }
   if(moving&&front&&c.polygonIndex===front.polygonIndex&&c.ringIndex===0&&(c.indices.has(front.edgeIndex)||c.indices.has((front.edgeIndex+1)%n)))nwVertexFail('complex footprint entrance movement requires recovery','UNSUPPORTED_CAPABILITY',id);
  }

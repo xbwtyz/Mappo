@@ -1,3 +1,4 @@
+import { nwCreateDiagnosticJournal } from './preview-intelligence.js';
 import { nwFailureKind,nwObserveFailure } from './preview-failure.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation } from './world-vertex-edit.js';
 import { nwNormalizeFrontage } from './world-frontage.js';
@@ -19,7 +20,7 @@ function nwPublicFreeze(value){
 function nwPublicCopy(value){return nwPublicFreeze(structuredClone(value));}
 function nwPublicFail(message,code='INVALID_INPUT'){throw new NwDiagnosticError(code,'Mappo API: '+message);}
 export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate,onError=()=>{},onFault=()=>{}}){
- const listeners=new Set();let active=null,sequence=0,namespace=null,lastAttempt=null,generation=null,lastFault=null;
+ const listeners=new Set(),journal=nwCreateDiagnosticJournal();let active=null,sequence=0,namespace=null,lastAttempt=null,generation=null,lastFault=null;
  function current(){const v=view();if(!v)nwPublicFail('no accepted world','INVALID_INPUT');return v;}
  function vertexReference(v=current()){return Object.freeze({session:v.session,revision:v.revision});}
  function requireReference(ref){
@@ -28,9 +29,13 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   if(!s?.enumerable||!r?.enumerable||!Object.hasOwn(s,'value')||!Object.hasOwn(r,'value')||typeof s.value!=='string'||!Number.isSafeInteger(r.value))nwPublicFail('invalid indexed edit reference');
   const v=current();if(s.value!==v.session||r.value!==v.revision)nwPublicFail('indexed geometry reference is stale; read current geometry','STALE_REVIEW');
  }
+ function recordObservation(stage,error,extra={}){
+  try{const v=view();journal.record({stage,error,revision:v?.revision,session:v?.session,...extra});}catch{/* Observation cannot affect accepted state. */}
+ }
  function reportFault(error,context={}){
   const diagnostic=nwGetDiagnostic(error),v=view(),message=typeof error?.message==='string'?error.message.slice(0,1000):'Unexpected operation failure';
   lastFault=nwPublicCopy({stage:context.stage||'runtime',committed:context.committed===true,revision:context.revision??v?.revision??null,kind:nwFailureKind(error),message,...(diagnostic?{diagnostic}:{})});
+  recordObservation(lastFault.stage,error,{revision:lastFault.revision,committed:lastFault.committed});
   nwObserveFailure(onFault,error,lastFault);
  }
  // One retained private review. IDs are opaque correlation handles, not
@@ -52,9 +57,10 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
  }
  // Capture only the new host meter record; never attribute a stale meter
  // to a refusal that occurred before the host received the request.
- function attemptRecord(stage,baseRevision,before,success,error=null){
+ function attemptRecord(stage,baseRevision,before,success,error=null,operation=null){
   const after=getWork(),field=stage==='review'?'review':'apply';
   const diagnostic=nwGetDiagnostic(error),diagnosticCauses=nwGetDiagnosticCauses(error);
+  recordObservation(stage,error,{operation,revision:baseRevision,success,committed:stage==='apply'&&success,work:after[field]!==before[field]?after[field]:null});
   lastAttempt=nwPublicCopy({stage,baseRevision,success,work:after[field]!==before[field]?after[field]:null,...(error?{message:String(error.message||error).slice(0,1000)}:{}),...(diagnostic?{diagnostic}:{}),...(diagnosticCauses.length?{diagnosticCauses}:{})});
  }
  function startReview(intent,extra={}){
@@ -65,8 +71,8 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   active=null;
   const before=getWork();let review;
   try{review=requestReview(intent);if(!isReviewCurrent(review)||current()!==base)nwPublicFail('review no longer current','STALE_REVIEW');}
-  catch(error){attemptRecord('review',base.revision,before,false,error);throw error;}
-  attemptRecord('review',base.revision,before,true);
+  catch(error){attemptRecord('review',base.revision,before,false,error,nwVertexOperation(intent));throw error;}
+  attemptRecord('review',base.revision,before,true,null,nwVertexOperation(intent));
   const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance,directOnly:review.directOnly}:{}),...(review.attempts?{attempts:review.attempts}:{}),...(review.vertexPlan?{vertexPlan:review.vertexPlan}:{}),work:review.work,requiresConsent:true});
   active={reviewId,base,review};
   return result;
@@ -91,7 +97,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   return nwPublicCopy({reason,baseRevision,revision:result.revision,worldId:result.document.project.world.id,effects,history:getHistory(),...(reason==='apply'?{work:getWork()}: {}),...(lastFault?.committed&&lastFault.revision===result.revision&&['presentation','presentation-repair','notification'].includes(lastFault.stage)?{presentationFault:lastFault}:{})});
  }
  function publish(reason){
-  const v=current(),event=nwPublicCopy({type:'worldChanged',reason,revision:v.revision,worldId:v.document.project.world.id});
+  const v=current();recordObservation(reason,null,{operation:reason,success:true,committed:true});const event=nwPublicCopy({type:'worldChanged',reason,revision:v.revision,worldId:v.document.project.world.id});
   const recipients=[...listeners];
   // Deliver after the synchronous host/UI update, isolate subscriber failures,
   // and honor unsubscribe before delivery. Events are notices, not authority.
@@ -112,7 +118,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:12,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -124,6 +130,8 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   edit:guard({
    vertexReference(){return vertexReference();},
    lastFault(){return lastFault;},
+   diagnosticJournal(){return journal.snapshot();},
+   clearDiagnosticJournal(){journal.clear();},
    preview(q,reference){
     if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(q))){requireReference(reference);return startReview(q);}
     if(q?.operation==='frontage'){requireReference(reference);return startReview(nwNormalizeFrontage(q,nwCreateStructureMeter()));}
@@ -162,8 +170,8 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
     const p=findReview(reviewId),ids=approvedRecords(approvedIds,p.review.effects);
     active=null;
     const before=getWork();let result;
-    try{result=requestApply(p.review,ids);}catch(error){attemptRecord('apply',p.base.revision,before,false,error);throw error;}
-    attemptRecord('apply',p.base.revision,before,true);
+    try{result=requestApply(p.review,ids);}catch(error){attemptRecord('apply',p.base.revision,before,false,error,nwVertexOperation(p.review.intent));throw error;}
+    attemptRecord('apply',p.base.revision,before,true,null,nwVertexOperation(p.review.intent));
     return receipt(result,p.base.revision,'apply',p.review.effects);
    },
    cancel(reviewId){
@@ -183,5 +191,5 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    }
   })
  });
- return Object.freeze({api,publish,reportFault});
+ return Object.freeze({api,publish,reportFault,recordObservation,bugReport(archive){const v=current();return journal.report({apiVersion:NW_PUBLIC_API_VERSION,revision:v.revision,session:v.session,archive});}});
 }

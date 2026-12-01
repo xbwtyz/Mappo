@@ -1,3 +1,4 @@
+import { nwCreateRecoverySlot } from './preview-intelligence.js';
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
 import { nwVertexGuide,nwVertexPick,nwVertexVisual,nwDrawVertexGuide } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
@@ -21,7 +22,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;}
- let presenting=false;
+ let presenting=false,recoveryTimer=null,recoveryEnabled=false;
+ const recovery=nwCreateRecoverySlot(()=>win.localStorage);
+ function recoveryStatus(message){el('nw-recovery-status').textContent=message;}
+ function syncRecovery(){try{const exists=recovery.present();el('nw-recovery-restore').disabled=!exists;el('nw-recovery-clear').disabled=!exists;return exists;}catch{el('nw-recovery-restore').disabled=true;el('nw-recovery-clear').disabled=true;recoveryStatus('Local storage unavailable');return false;}}
+ function flushRecovery(){
+  if(recoveryTimer!==null){win.clearTimeout(recoveryTimer);recoveryTimer=null;}
+  if(!recoveryEnabled||!host.view())return;
+  try{recovery.write(host.save());recoveryStatus('Local checkpoint saved · revision '+host.view().revision);syncRecovery();}
+  catch(error){recoveryStatus('Checkpoint not saved; previous slot retained if available');integration.recordObservation('checkpoint',error);}
+ }
+ function scheduleRecovery(){if(!recoveryEnabled)return;if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=win.setTimeout(flushRecovery,750);}
+ function downloadBytes(bytes,name,type){const url=URL.createObjectURL(new Blob([bytes],{type})),a=doc.createElement('a');a.href=url;a.download=name;a.click();win.setTimeout(()=>URL.revokeObjectURL(url),1000);}
  function showRuntimeFault(error,fault){
   const prefix=fault.committed?'World accepted at revision '+fault.revision+' · '+fault.stage+' fault: ':'Application fault: ';
   status(prefix+fault.message,true);
@@ -33,13 +45,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(diagnosticError===error&&el('nw-status').textContent===message)return;
    diagnosticError=nwGetDiagnostic(error)?error:null;diagnosticCache=null;status(message,true);
    if(!diagnosticError)integration.reportFault(error,{stage:'command'});
+   else integration.recordObservation('command',error,{operation:review?.intent.operation});
    paint();
   },error,{stage:'command'});
  }
  function finishAccepted(result,reason,presentation){
   openRequest++;review=null;nudge=null;vertexKeys=[];vertexBase=null;
   presenting=true;
-  try{return nwFinishAccepted(result,{present:presentation,repair:v=>{clearReview();show(v,true);},notify:()=>integration.publish(reason),report:(e,c)=>integration.reportFault(e,c)});}
+  try{return nwFinishAccepted(result,{present:presentation,repair:v=>{clearReview();show(v,true);},notify:()=>{integration.publish(reason);scheduleRecovery();},report:(e,c)=>integration.reportFault(e,c)});}
   finally{presenting=false;}
  }
  function diagnosticOverlay(view){
@@ -52,6 +65,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    panel.dataset.code=d?.code||'REVIEW_RETIREMENT';
    el('nw-diagnostic-code').textContent=d?d.code:'Proposed retirement — not applied';
    el('nw-diagnostic-message').textContent=d?d.message:'Retirement requires explicit approval of the reviewed effects.';
+   const refs=d?.geometryRefs||[];el('nw-diagnostic-precision').textContent=refs.map(r=>r.part+' · '+r.recordId+(r.polygonIndex!==undefined?' · polygon '+(r.polygonIndex+1)+' / ring '+r.ringIndex:'')+(r.index!==undefined?' / index '+r.index:'')).join(' | ');
    el('nw-diagnostic-records').textContent=overlay.records.length+' located accepted record(s)'+(overlay.unlocatedCount?' · '+overlay.unlocatedCount+' without drawable geometry':'')+(overlay.causes.length?' · '+overlay.causes.length+' rejected strategy cause(s)':'')+(overlay.retirementCount?' · '+overlay.retirementCount+' proposed retirement(s)':'')+(overlay.records.length?' · outlines show accepted positions, not failed destinations':' · no verified map location');
    el('nw-diagnostic-focus').disabled=!overlay.bounds;
    const list=el('nw-diagnostic-causes');list.replaceChildren();
@@ -816,6 +830,20 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const rx=Math.max(6,(bounds.maxX-bounds.minX)/2),ry=Math.max(6,(bounds.maxY-bounds.minY)/2);
   camera=nwFitCamera({minX:cx-rx,maxX:cx+rx,minY:cy-ry,maxY:cy+ry},width,height);paint();
  });
+ el('nw-journal-preview').addEventListener('click',()=>{try{el('nw-report-preview').textContent=JSON.stringify(integration.bugReport(),null,2);}catch(error){reportError(error);}});
+ el('nw-journal-clear').addEventListener('click',()=>{integration.api.edit.clearDiagnosticJournal();el('nw-report-preview').textContent='Journal cleared';});
+ el('nw-report-download').addEventListener('click',()=>{try{const include=el('nw-report-world').checked,archive=include?JSON.parse(new TextDecoder().decode(host.save())):undefined;const report=integration.bugReport(archive);downloadBytes(JSON.stringify(report,null,2),'mappo-bug-report.json','application/json');}catch(error){reportError(error);}});
+ el('nw-recovery-enable').addEventListener('change',()=>{
+  recoveryEnabled=el('nw-recovery-enable').checked;if(!recoveryEnabled){if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;recoveryStatus('Automatic checkpoints off');return;}
+  if(syncRecovery())recoveryStatus('Existing checkpoint retained until next accepted edit; restore or clear first if needed');else scheduleRecovery();
+ });
+ el('nw-recovery-restore').addEventListener('click',()=>{
+  if(!el('nw-recovery-consent').checked){recoveryStatus('Confirm replacing the current world first');return;}
+  try{const bytes=recovery.read();if(!bytes)throw Error('No recovery checkpoint');const result=host.open(bytes);el('nw-recovery-consent').checked=false;finishAccepted(result,'open',()=>{show(result);status('Local recovery checkpoint restored');});}catch(error){recoveryStatus('Recovery refused; current city retained');reportError(error);}
+ });
+ el('nw-recovery-clear').addEventListener('click',()=>{try{if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;recovery.clear();recoveryEnabled=false;el('nw-recovery-enable').checked=false;syncRecovery();recoveryStatus('Local checkpoint cleared');}catch(error){reportError(error);}});
+ win.addEventListener('pagehide',()=>{if(recoveryTimer!==null)flushRecovery();});
+ syncRecovery();
  el('nw-save').addEventListener('click',()=>{
   try{
    const bytes=host.save({schemaVersion:2,view:{camera:{...camera},fitOnLoad:false}});

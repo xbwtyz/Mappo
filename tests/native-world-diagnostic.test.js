@@ -87,3 +87,14 @@ test('independent verification preserves resource and internal errors but never 
  }
  assert.equal(nwRequireIndependentVerification(()=>42),42);
 });
+
+
+test('precise producer references require bounded typed indices and actual affected IDs',()=>{
+ const refs=[{recordId:id,part:'edge',polygonIndex:0,ringIndex:0,index:2},{recordId:id,part:'vertex',polygonIndex:0,ringIndex:0,index:3},{recordId:other,part:'path-segment',index:1}];
+ const d=nwCreateDiagnostic('GEOMETRIC_CONFLICT','precise',{affectedRecordIds:[id,other],geometryRefs:refs});
+ assert.deepEqual(d.geometryRefs,refs);assert(Object.isFrozen(d.geometryRefs[0]));
+ for(const ref of [{...refs[0],index:128},{...refs[0],ringIndex:16},{...refs[0],index:-0},{...refs[2],polygonIndex:0},refs[0]]){
+  const geometryRefs=ref===refs[0]?[ref,ref]:[ref];
+  assert.throws(()=>nwCreateDiagnostic('GEOMETRIC_CONFLICT','bad',{affectedRecordIds:[id,other],geometryRefs}),TypeError);
+ }
+});

@@ -1292,6 +1292,14 @@ for(const engine of [chromium,firefox]){
     assert(await get('nw-apply').isEnabled());await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
     await get('nw-vertex-mode').selectOption('off');await get('nw-undo').click();await get('nw-undo').click();
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    // RS-B: export without city by default. Offline file storage is
+    // browser-dependent; the deterministic storage tests cover slot semantics.
+    await get('nw-report-download').evaluate(el=>{el.closest('details').open=true;});
+    await get('nw-journal-preview').click();const meta=JSON.parse(await get('nw-report-preview').textContent());assert.equal(meta.format,'mappo-bug-report');assert(!Object.hasOwn(meta,'archive'));assert(meta.journal.entries.length<=64);
+    const bugDownload=page.waitForEvent('download');await get('nw-report-download').click();const bug=JSON.parse((await readFile(await (await bugDownload).path())).toString());assert(!Object.hasOwn(bug,'archive'));
+    await get('nw-journal-clear').click();assert.equal(await page.evaluate(()=>window.Mappo.edit.diagnosticJournal().entries.length),0);
+    await get('nw-report-download').evaluate(el=>{el.closest('details').open=false;});
+    console.log('ROYAL_INTELLIGENCE '+JSON.stringify({browser:engine.name(),metadata:true,download:true,clear:true}));
     console.log('ROYAL_SCULPTOR_MOUNTED '+JSON.stringify({browser:engine.name(),edge:true,path:true,endpoints:true,selectionReset:true,history:true}));
     console.log('ROYAL_VERTEX_UI '+JSON.stringify({browser:engine.name(),insert:true,delete:true,live:true,cancel:true,history:true}));
    }

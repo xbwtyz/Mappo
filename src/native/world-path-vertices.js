@@ -7,8 +7,8 @@ import { NW_LIMITS,nwCreateStructureMeter,nwParseAddress } from './world-structu
 import { nwOrientation } from './world-geometry.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwRetainRoadStation,nwValidateRelationships } from './world-relationships.js';
-function fail(message,code='INVALID_INPUT',id){
- throw new NwDiagnosticError(code,'Native path points: '+message,id?{affectedRecordIds:[id]}:{},'path-vertices');
+function fail(message,code='INVALID_INPUT',id,geometryRefs){
+ throw new NwDiagnosticError(code,'Native path points: '+message,id?{affectedRecordIds:[id],...(geometryRefs?{geometryRefs}:{})}:{},'path-vertices');
 }
 function eq(a,b,m){
  if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil(((x?.length||0)+(y?.length||0))/32));return x===y;
@@ -37,7 +37,7 @@ function context(base,q,m){
   if(!Number.isFinite(f)||f<=0||f>=1)fail('split fraction must be within segment');
   if(n>=NW_LIMITS.path)fail('path point limit reached','GEOMETRIC_CONFLICT',root.id);
   const a=points[i],b=points[i+1];point={x:a.x+(b.x-a.x)*f||0,y:a.y+(b.y-a.y)*f||0,z:0};
-  if(nwOrientation(a,b,point,m)!==0||(point.x===a.x&&point.y===a.y)||(point.x===b.x&&point.y===b.y))fail('split point not exactly representable inside segment','GEOMETRIC_CONFLICT',root.id);
+  if(nwOrientation(a,b,point,m)!==0||(point.x===a.x&&point.y===a.y)||(point.x===b.x&&point.y===b.y))fail('split point not exactly representable inside segment','GEOMETRIC_CONFLICT',root.id,[{recordId:root.id,part:'path-segment',index:i}]);
   intent=Object.freeze({operation,targetId:root.id,segmentIndex:i,fraction:f});
  }else{
   const list=q.pointIndices;

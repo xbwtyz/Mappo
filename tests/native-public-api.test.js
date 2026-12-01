@@ -472,3 +472,31 @@ test('subscriber exceptions and rejected promises are observational and do not c
  await new Promise(resolve=>setImmediate(resolve));assert.equal(events.length,1);assert.equal(events[0].revision,receipt.revision);assert.equal(host.view(),accepted);assert.equal(host.history().undo,1);
  assert.equal(api.edit.lastFault().stage,'subscriber');assert.equal(api.edit.lastFault().committed,true);assert.equal(api.edit.lastFault().revision,receipt.revision);
 });
+
+
+import {nwCreateDiagnosticJournal,nwCreateRecoverySlot,NW_CHECKPOINT_KEY,NW_CHECKPOINT_LIMIT,NW_JOURNAL_LIMITS} from '../src/native/preview-intelligence.js';
+test('journal is bounded, redacted, detached and observational; reports omit world unless explicitly supplied',()=>{
+ const journal=nwCreateDiagnosticJournal(),id='e:'+'a'.repeat(32)+':1',error=new NwDiagnosticError('GEOMETRIC_CONFLICT','secret@example.com',{affectedRecordIds:[id],geometryRefs:[{recordId:id,part:'edge',polygonIndex:0,ringIndex:0,index:1}]});
+ for(let i=0;i<100;i++)journal.record({stage:'review',operation:'vertex-move',revision:i,session:'a'.repeat(32),error,work:{spent:50,limit:100}});
+ const snapshot=journal.snapshot();assert.equal(snapshot.entries.length,64);assert(snapshot.bytes<=NW_JOURNAL_LIMITS.bytes);assert.equal(snapshot.entries[0].revision,36);assert(Object.isFrozen(snapshot.entries[0]));
+ const report=journal.report({apiVersion:'0.13.0',revision:99,session:'a'.repeat(32)});
+ assert(!JSON.stringify(report).includes('secret@example.com'));assert(!Object.hasOwn(report,'archive'));assert.equal(report.journal.entries.at(-1).diagnostic.geometryRefs[0].index,1);
+ journal.clear();assert.equal(journal.snapshot().entries.length,0);assert.equal(snapshot.entries.length,64);
+});
+test('recovery slot preserves last good archive on quota, corrupt input and oversize failure',()=>{
+ const {api,host}=fixture(),store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},slot=nwCreateRecoverySlot(()=>storage),base=host.view(),save=host.save();
+ assert.equal(slot.present(),false);slot.write(save);assert.deepEqual(slot.read(),save);
+ const prior=store.get(NW_CHECKPOINT_KEY);storage.setItem=()=>{throw Error('quota');};
+ assert.throws(()=>slot.write(save),/quota/);assert.equal(store.get(NW_CHECKPOINT_KEY),prior);
+ assert.throws(()=>slot.write(new Uint8Array(NW_CHECKPOINT_LIMIT+1)));assert.throws(()=>slot.write(new TextEncoder().encode('bad')));
+ store.set(NW_CHECKPOINT_KEY,'bad');assert.throws(()=>slot.read());assert.equal(host.view(),base);
+ store.set(NW_CHECKPOINT_KEY,prior);host.open(slot.read());assert.deepEqual(api.world.getSnapshot().project,base.document.project);assert.equal(host.history().undo,0);
+ slot.clear();assert.equal(slot.present(),false);
+});
+test('public journal records genuine attempt and accepted evidence and can be cleared',()=>{
+ const {api}=fixture(),p=api.world.getEntities('parcel')[0],q={operation:'vertex-insert',edge:{targetId:p.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5};
+ const r=indexed(api,q);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const entries=api.edit.diagnosticJournal().entries;
+ assert(entries.some(e=>e.stage==='review'&&e.operation==='vertex-insert'&&e.success&&e.work.spent>0));
+ assert(entries.some(e=>e.stage==='apply'&&e.committed));api.edit.clearDiagnosticJournal();assert.equal(api.edit.diagnosticJournal().entries.length,0);
+});

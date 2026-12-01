@@ -67,11 +67,17 @@ export function nwCreateDiagnostic(code,message,evidence={}){
   // Whole-record geometry references only. Actual geometry validation belongs
   // to the producer's independent check; syntax here is not proof of existence.
   const refs=nwDiagnosticArray(input.geometryRefs).map(value=>{
-   const ref=nwDiagnosticRecord(value,['recordId','part']);
-   if(!affectedRecordIds.includes(nwDiagnosticAddress(ref.recordId))||ref.part!=='whole')nwDiagnosticInvalid('geometry reference');
-   return Object.freeze({recordId:ref.recordId,part:ref.part});
+   const ref=nwDiagnosticRecord(value,['recordId','part'],['polygonIndex','ringIndex','index']);
+   if(!affectedRecordIds.includes(nwDiagnosticAddress(ref.recordId)))nwDiagnosticInvalid('geometry reference');
+   const n=(v,max)=>Number.isSafeInteger(v)&&!Object.is(v,-0)&&v>=0&&v<max;
+   if(ref.part==='whole'||ref.part==='relationship'){if(Object.keys(ref).length!==2)nwDiagnosticInvalid('geometry reference');}
+   else if(['ring','edge','vertex'].includes(ref.part)){
+    if(!n(ref.polygonIndex,8)||!n(ref.ringIndex,16)||Object.keys(ref).length!==(ref.part==='ring'?4:5)||ref.part!=='ring'&&!n(ref.index,128))nwDiagnosticInvalid('polygon geometry reference');
+   }else if(['path-point','path-segment'].includes(ref.part)){if(Object.keys(ref).length!==3||!n(ref.index,128))nwDiagnosticInvalid('path geometry reference');}
+   else nwDiagnosticInvalid('geometry reference');
+   return Object.freeze({...ref});
   });
-  nwDiagnosticUnique(refs.map(ref=>ref.recordId));
+  nwDiagnosticUnique(refs.map(ref=>JSON.stringify(ref)));
   diagnostic.geometryRefs=Object.freeze(refs);
  }
  if(Object.hasOwn(input,'work')){
