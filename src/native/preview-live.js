@@ -16,6 +16,14 @@ export function nwLiveTranslation(plan,project,targetId){
  const paths=plan.paths.filter(p=>endpoints.has(p.id)).map(p=>({record:p,first:endpoints.get(p.id)==='start',last:endpoints.get(p.id)==='end'}));
  return Object.freeze({operation:'translate',targetId,areas,roads,junctions,paths});
 }
+// Prepare a display-only background once per gesture. Remove the moving
+// records, including directly affected companions, so the live geometry is
+// their sole depiction. Never mutate the input scene or its records.
+export function nwLiveBackground(plan,descriptor){
+ const ids=new Set([...descriptor.areas.map(a=>a.id),...descriptor.roads.map(r=>r.record.id),...descriptor.paths.map(r=>r.record.id),...descriptor.junctions.map(j=>j.id)]);
+ const keep=records=>Object.freeze(records.filter(r=>!ids.has(r.id)));
+ return Object.freeze({...plan,areas:keep(plan.areas),roads:keep(plan.roads),paths:keep(plan.paths),junctions:keep(plan.junctions)});
+}
 // All tools produce the same render-only envelope. This is not an engine
 // intent or public API; no new persistent identity is allocated.
 function nwLiveMapGeometry(descriptor,shift){

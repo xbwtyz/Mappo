@@ -3,7 +3,7 @@ import { nwFitCamera,nwDrawNative,nwScreenToWorld } from './preview-renderer.js'
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from './preview-inspection.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
-import { nwLiveTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveFeedback } from './preview-live.js';
+import { nwLiveTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
@@ -18,12 +18,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!camera)camera=nwFitCamera(view.plan.bounds,width,height);
-  const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,{dx:gesture.dx,dy:gesture.dy}):null;
+  const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,{dx:gesture.dx-gesture.offset.dx,dy:gesture.dy-gesture.offset.dy}):null;
   if(live){
    live.feedback=nwLiveFeedback(gesture.inventory,live,gesture,gesture.snap);
    el('nw-live-feedback').textContent=live.feedback.measurement+' · '+live.feedback.hint;
   }else el('nw-live-feedback').textContent='';
-  nwDrawNative(ctx,review?.plan||view.plan,camera,width,height,selectedId,live);
+  // A moving object is drawn exactly once, on the frozen visual scene
+  // captured at pointerdown. Neither the accepted pose nor the previous
+  // reviewed pose is drawn underneath its live replacement.
+  nwDrawNative(ctx,live?gesture.background:review?.plan||view.plan,camera,width,height,live?null:selectedId,live);
   el('nw-apply').disabled=!review||!!gesture;
   if(!live)showFacts();
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
@@ -138,8 +141,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    try{edit=(!review||!!prior)&&nwPickNative(only,p,camera,kind)===selectedId;}catch(err){status(err.message,true);return;}
    if(edit&&prior)offset=prior;
   }
-  const base=host.view(),descriptor=edit?nwLiveTranslation(base.plan,base.document.project,selectedId):null;
-  gesture={id:e.pointerId,start,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedId,base,descriptor,inventory:descriptor?nwLiveFeedbackInventory(base.plan,descriptor):null,snap:el('nw-live-snap').checked,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
+  const base=host.view(),prior=edit?reviewedTranslation():null,scene=prior?review.plan:base.plan;
+  const descriptor=edit?nwLiveTranslation(scene,base.document.project,selectedId):null;
+  gesture={id:e.pointerId,start,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedId,base,descriptor,background:descriptor?nwLiveBackground(scene,descriptor):null,inventory:descriptor?nwLiveFeedbackInventory(scene,descriptor):null,prior,snap:el('nw-live-snap').checked,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
   if(edit)el('nw-apply').disabled=true;
   canvas.setPointerCapture(e.pointerId);
  });
@@ -169,14 +173,25 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const g=dropGesture(false);
   if(g.edit){
    if(!g.moved){paint();return;}
-   if(g.base===host.view()&&g.target===selectedId&&(g.dx||g.dy))preview();
-   else{clearReview();paint();}
+   if(g.base===host.view()&&g.target===selectedId&&(g.dx||g.dy)){
+    if(!preview()&&g.prior){
+     // A failed refinement must not visually reset a valid earlier review.
+     // Re-review the old intent from the accepted world; never reuse stale
+     // approval or promote the visual starting scene into accepted state.
+     const reason=el('nw-status').textContent;
+     el('nw-dx').value=String(g.prior.dx);el('nw-dy').value=String(g.prior.dy);
+     if(preview())status(reason+' · Previous valid preview restored',true);
+     else status(reason+' · Previous preview could not be restored',true);
+    }
+   }else{clearReview();paint();}
    return;
   }
   if(g.moved)paint();
   if(!g.moved&&!g.panOnly){
    try{const {width,height}=dimensions(),p=nwScreenToWorld(local(e),camera,width,height);
-    inspect(nwPickNative(host.view().plan,p,camera,el('nw-kind').value));
+    const kind=el('nw-kind').value;
+    if(reviewedTranslation()&&nwPickNative(review.plan,p,camera,kind)===selectedId)return;
+    inspect(nwPickNative(host.view().plan,p,camera,kind));
    }catch(err){status(err.message,true);}
   }
  });
@@ -227,8 +242,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const request={targetId:selectedId,dx:Number(dx),dy:Number(dy)};
    review=el('nw-unified').checked?host.previewCoordinated({...request,allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}):el('nw-access-repair').checked?host.previewAccess(request):el('nw-adaptive').checked?host.previewClearance({...request,operation:'adaptive-move'}):host.previewMove(request);
    el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
-   el('nw-preview-label').textContent='REVIEW — not applied'+(review.strategy?' · '+review.strategy+' · '+review.work+' work':'');status('Review exact affected records');paint();
-  }catch(e){status(e.message,true);paint();}
+   el('nw-preview-label').textContent='REVIEW — not applied'+(review.strategy?' · '+review.strategy+' · '+review.work+' work':'');status('Review exact affected records');paint();return true;
+  }catch(e){status(e.message,true);paint();return false;}
  }
  function refreshAuthority(){
   const targetId=el('nw-policy-target').value;
@@ -356,7 +371,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='z'){
    e.preventDefault();if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replay(e.shiftKey?'redo':'undo');return;
   }
-  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||gesture||!selectedId||el('nw-preview').disabled)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||gesture)return;
+  if(key==='e'){
+   if(review&&!el('nw-apply').disabled){e.preventDefault();if(!e.repeat)el('nw-apply').click();}
+   return;
+  }
+  if(!selectedId||el('nw-preview').disabled)return;
   const direction={arrowup:[0,1],w:[0,1],arrowdown:[0,-1],s:[0,-1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[key];
   if(!Array.isArray(direction))return;
   e.preventDefault();if(e.repeat)return;

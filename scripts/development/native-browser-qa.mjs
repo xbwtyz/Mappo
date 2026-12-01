@@ -119,14 +119,45 @@ for(const engine of [chromium,firefox]){
   const east=Math.max(...movedParcel.geometry.polygons[0].outer.map(p=>p.x));
   const grabX=db.x+db.width/2+(east-1+firstDx-dc.x)*dc.zoom,grabY=py-firstDy*dc.zoom;
   assert(east-1+firstDx>east,'fixture must regrab outside accepted parcel');
-  await page.keyboard.down('Shift');await page.mouse.move(grabX,grabY);await page.mouse.down();await page.mouse.move(grabX+10,grabY,{steps:4});
+  // Inspect actual canvas path submissions, not merely input values.
+  // The first vertex of the sole live parcel must track the cursor from
+  // the reviewed location; no selected outline at the accepted origin.
+  const reviewedPixels=await get('nw-map').evaluate(c=>c.toDataURL());
+  await page.evaluate(()=>{
+   const ctx=document.getElementById('nw-map').getContext('2d'),begin=ctx.beginPath,move=ctx.moveTo,stroke=ctx.stroke;
+   let first=null;window.__reTrace=[];
+   ctx.beginPath=function(...a){first=null;return begin.apply(this,a);};
+   ctx.moveTo=function(x,y){if(!first)first={x,y};return move.call(this,x,y);};
+   ctx.stroke=function(...a){if(first&&(this.strokeStyle==='#075c87'||this.strokeStyle==='#087b83'))window.__reTrace.push({color:this.strokeStyle,...first});return stroke.apply(this,a);};
+   window.__reRestore=()=>{ctx.beginPath=begin;ctx.moveTo=move;ctx.stroke=stroke;};
+  });
+  await page.keyboard.down('Shift');await page.mouse.move(grabX,grabY);await page.mouse.down();
+  assert.equal(await get('nw-map').evaluate(c=>c.toDataURL()),reviewedPixels,'regrab must not redraw at accepted origin');
+  await page.mouse.move(grabX+10,grabY,{steps:4});
+  await page.waitForFunction(()=>window.__reTrace.some(s=>s.color==='#075c87'));
   await page.waitForFunction(()=>document.getElementById('nw-preview-label').textContent.startsWith('LIVE'));
-  assert(Number(await get('nw-dx').inputValue())>firstDx);
+  const cumulativeX=Number(await get('nw-dx').inputValue()),cumulativeY=Number(await get('nw-dy').inputValue());
+  assert(Math.abs(cumulativeX-firstDx-10/dc.zoom)<.01);
+  const expectedX=db.width/2+(corner.x+cumulativeX-dc.x)*dc.zoom,expectedY=db.height/2-(corner.y+cumulativeY-dc.y)*dc.zoom;
+  await page.waitForFunction(({x,y})=>window.__reTrace.some(s=>s.color==='#075c87'&&Math.abs(s.x-x)<.1&&Math.abs(s.y-y)<.1),{x:expectedX,y:expectedY});
+  const trace=await page.evaluate(()=>{window.__reRestore();return window.__reTrace;});
+  assert(!trace.some(s=>s.color==='#087b83'),'no accepted-position selection outline during re-drag');
+  assert(cumulativeX>firstDx);
+  await page.screenshot({path:new URL(engine.name()+'-repeat-drag-continuity.png',dir).pathname});
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),liveBefore.world);
   await page.mouse.up();await page.keyboard.up('Shift');
   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);assert(await get('nw-apply').isEnabled());
   assert.equal(await get('nw-revision').textContent(),'4');
-  await get('nw-cancel').click();
+  // E commits the complete accumulated drag as one atomic edit. Undo and
+  // redo must restore both positions exactly; undo before other fixtures.
+  await page.keyboard.press('e');
+  const committedDrag=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  assert.equal(committedDrag.revision,liveBefore.world.revision+1);
+  const movedAgain=committedDrag.project.world.entities.find(e=>e.id===parcel.id).geometry.polygons[0].outer[0];
+  assert.equal(movedAgain.x,corner.x+cumulativeX);assert.equal(movedAgain.y,corner.y+cumulativeY);
+  assert(await get('nw-apply').isDisabled());
+  await get('nw-undo').click();
+  assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,liveBefore.world.project);
   // Each remaining supported target must visibly change before pointerup;
   // Escape cancels the gesture without review, event, revision or history.
   await get('nw-live-snap').check();
@@ -165,7 +196,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-entity').selectOption(building.id);
   await get('nw-dx').fill('0');await get('nw-dy').fill(String(t.y>0?-t.y:t.y===0?20:-t.y));
   await get('nw-preview').click();assert.equal(await get('nw-status').getAttribute('data-error'),'true');
-  assert.equal(await get('nw-apply').isDisabled(),true);assert.equal(await get('nw-revision').textContent(),'4');
+  assert.equal(await get('nw-apply').isDisabled(),true);assert.equal(await get('nw-revision').textContent(),String(committedDrag.revision+1));
   await page.screenshot({path:new URL(engine.name()+'-transformation.png',dir).pathname});
   await get('nw-preset').selectOption('large');await get('nw-generate').click();
   assert.match(await get('nw-counts').textContent(),/14 roads · 48 buildings/);
@@ -594,15 +625,18 @@ for(const engine of [chromium,firefox]){
   await page.keyboard.press('ArrowRight');await page.keyboard.press('d');await page.keyboard.press('w');await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowLeft');
   assert.equal(Number(await get('nw-dx').inputValue()),2.5);assert.equal(Number(await get('nw-dy').inputValue()),0);
   assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),keyboardBase);
-  await get('nw-apply').click();
+  await get('nw-nudge-step').focus();await page.keyboard.press('e');
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),keyboardBase,'E in an input does not commit');
+  await get('nw-map').focus();await page.keyboard.press('e');
   const keyboardAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),keyboardBeforeParcel=keyboardBase.project.world.entities.find(e=>e.id===keyboardId),keyboardAfterParcel=keyboardAfter.project.world.entities.find(e=>e.id===keyboardId);
   assert.equal(keyboardAfterParcel.geometry.polygons[0].outer[0].x,keyboardBeforeParcel.geometry.polygons[0].outer[0].x+2.5);
   await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,keyboardBase.project);
   await get('nw-nudge-step').focus();await page.keyboard.press('ArrowUp');assert(await get('nw-apply').isDisabled());
   await get('nw-nudge-step').fill('1');await get('nw-map').focus();await page.keyboard.press('s');assert(await get('nw-apply').isEnabled());await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
+  const noReview=await page.evaluate(()=>window.Mappo.world.getSnapshot());await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),noReview);
   await page.screenshot({path:new URL(engine.name()+'-royal-etiquette.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);

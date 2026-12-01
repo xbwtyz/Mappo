@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from '../src/native/preview-inspection.js';
-import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveFeedback } from '../src/native/preview-live.js';
+import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveFeedback,nwLiveBackground } from '../src/native/preview-live.js';
 import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
 const opts={preset:'medium',seed:42,name:'First Living City'};
@@ -146,4 +146,23 @@ test('Living Canvas broad phase warns about possible building overlap, not legal
  const bounded=nwLiveFeedbackInventory(crowded,d);assert.equal(bounded.boxes.length,512);assert(bounded.partial);
  const many={...live,areas:Array.from({length:20},()=>live.areas[0])};
  const limited=nwLiveFeedback(bounded,many,sample);assert.equal(limited.checks,2048);assert(limited.partial);
+});
+
+test('repeat drag starts with reviewed geometry and removes only moving records from the scene',()=>{
+ const h=host(),v=h.generate(opts),p=v.document.project,parcel=v.plan.areas.find(a=>a.kind==='parcel');
+ const review=h.previewMove({targetId:parcel.id,dx:4,dy:2}),before=JSON.stringify(review.plan);
+ const d=nwLiveTranslation(review.plan,p,parcel.id),background=nwLiveBackground(review.plan,d);
+ assert(!background.areas.some(a=>a.id===parcel.id));
+ assert.equal(background.areas.length,review.plan.areas.length-1);
+ assert.deepEqual(background.roads,review.plan.roads);
+ const start=parcel.polygons[0].outer[0],next=nwLiveVisual(d,{dx:1,dy:-1}).areas[0].polygons[0].outer[0];
+ assert.deepEqual(next,{...start,x:start.x+5,y:start.y+1});
+ assert.equal(JSON.stringify(review.plan),before);assert.equal(h.view(),v);
+ for(const id of [v.plan.areas.find(a=>a.kind==='building').id,v.plan.roads[0].id,v.plan.junctions[0].id]){
+  const d=nwLiveTranslation(v.plan,p,id),bg=nwLiveBackground(v.plan,d),live=nwLiveVisual(d,{dx:0,dy:0});
+  for(const k of ['areas','roads','paths','junctions']){
+   assert.equal(bg[k].length+live[k].length,v.plan[k].length);
+   for(const row of live[k])assert(!bg[k].some(a=>a.id===row.id));
+  }
+ }
 });
