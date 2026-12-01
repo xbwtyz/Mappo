@@ -1305,15 +1305,16 @@ for(const engine of [chromium,firefox]){
      const api=window.Mappo,base=api.world.getSnapshot(),history=api.edit.history(),notices=[];
      const off=api.events.on('worldChanged',e=>notices.push(e));
      const r=api.edit.preview({operation:'vertex-insert',edge:{targetId:id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5},api.edit.vertexReference());
-     const ctx=document.getElementById('nw-map').getContext('2d'),original=ctx.clearRect;let calls=0,receipt;
-     ctx.clearRect=function(...args){if(++calls===1)throw Error('RS-C injected redraw fault');return original.apply(this,args);};
-     try{receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id));}finally{ctx.clearRect=original;}
+     const ctx=document.getElementById('nw-map').getContext('2d'),original=ctx.fillRect;let calls=0,receipt,injected=0;
+     ctx.fillRect=function(...args){if(++calls===1){injected++;throw Error('RS-C injected redraw fault');}return original.apply(this,args);};
+     try{receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id));}finally{ctx.fillRect=original;}
      await Promise.resolve();off();
      const accepted=api.world.getSnapshot(),fault=api.edit.lastFault(),afterHistory=api.edit.history();let stale=false;
      try{api.edit.apply(r.reviewId,r.effects.map(e=>e.id));}catch(e){stale=e.diagnostic?.code==='STALE_REVIEW';}
-     return {base,history,accepted,afterHistory,receipt,fault,notices,calls,stale,journal:api.edit.diagnosticJournal()};
+     return {base,history,accepted,afterHistory,receipt,fault,notices,calls,injected,stale,journal:api.edit.diagnosticJournal()};
     },parcel.id);
     assert.equal(calamity.accepted.revision,calamity.base.revision+1);assert.equal(calamity.afterHistory.undo,calamity.history.undo+1);
+    assert.equal(calamity.injected,1,'mounted redraw fault must actually execute');assert(calamity.receipt.presentationFault,'accepted receipt must report the injected presentation fault');
     assert.equal(calamity.receipt.presentationFault.stage,'presentation');assert.equal(calamity.fault.committed,true);assert.equal(calamity.notices.length,1);assert(calamity.calls>=2&&calamity.stale);
     assert(calamity.journal.entries.some(e=>e.stage==='presentation'&&e.committed));
     await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
