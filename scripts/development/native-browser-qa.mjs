@@ -94,7 +94,14 @@ for(const engine of [chromium,firefox]){
   for(const kind of ['building','road','junction']){
    await get('nw-kind').selectOption(kind);
    const entity=dragDoc.project.world.entities.find(e=>e.kind===kind);
-   const point=kind==='building'?entity.geometry.transform:kind==='junction'?entity.geometry.position:(()=>{
+   // Building transforms are local footprint origins (corners), not centers.
+   // Use an interior point of the generated rectangular footprint so screen
+   // rounding cannot put pointerdown outside the selected building.
+   const point=kind==='building'?(()=>{
+    const t=entity.geometry.transform,ring=entity.geometry.polygons[0].outer;
+    const x=ring.reduce((sum,p)=>sum+p.x,0)/ring.length,y=ring.reduce((sum,p)=>sum+p.y,0)/ring.length;
+    return {x:t.x+x*Math.cos(t.rotation)-y*Math.sin(t.rotation),y:t.y+x*Math.sin(t.rotation)+y*Math.cos(t.rotation)};
+   })():kind==='junction'?entity.geometry.position:(()=>{
     const a=dragDoc.project.world.entities.find(e=>e.id===entity.payload.startId).geometry.position,b=dragDoc.project.world.entities.find(e=>e.id===entity.payload.endId).geometry.position;
     return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};
    })();
@@ -103,7 +110,7 @@ for(const engine of [chromium,firefox]){
    const before=await page.evaluate(()=>({pixels:document.getElementById('nw-map').toDataURL(),world:window.Mappo.world.getSnapshot()}));
    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+20,y-10,{steps:4});
    await page.waitForFunction(p=>document.getElementById('nw-map').toDataURL()!==p,before.pixels);
-   assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);
+   assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/,engine.name()+' '+kind+' must enter live editing rather than pan');
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before.world);
    await page.screenshot({path:new URL(engine.name()+'-living-canvas-'+kind+'.png',dir).pathname});
    await page.keyboard.press('Escape');await page.mouse.up();
