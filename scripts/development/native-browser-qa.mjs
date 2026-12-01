@@ -4,6 +4,8 @@ import {chromium,firefox} from 'playwright';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
 import {nwGeometryWorldPolygons} from '../../src/native/world-geometry.js';
+import {nwRenderPlan} from '../../src/native/preview-renderer.js';
+import {nwSnapInventory,nwSnapDisplacement} from '../../src/native/preview-snap.js';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url),file=new URL('mappo-new-world.html',dir);
 const results=[];
@@ -1315,6 +1317,52 @@ for(const engine of [chromium,firefox]){
     assert(await get('nw-apply').isEnabled());await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
     await get('nw-vertex-mode').selectOption('off');await get('nw-undo').click();await get('nw-undo').click();
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    // RE-13B: choose a verified, reachable vertex snap in the existing
+    // city, then exercise the actual pointer path at two zoom levels.
+    {
+     await get('nw-entity').selectOption(parcel.id);await get('nw-vertex-mode').selectOption('points');await get('nw-fit').click();
+     const cameraNow=async()=>{const dl=page.waitForEvent('download');await get('nw-save').click();return JSON.parse((await readFile(await (await dl).path())).toString()).workspace.view.camera;};
+     const bounds=await get('nw-map').boundingBox(),cam=await cameraNow(),plan=nwRenderPlan(original.project),inv=nwSnapInventory(plan,[parcel.id],cam,bounds.width,bounds.height,1);
+     assert(inv&&!inv.overflow);
+     const mm=n=>Math.round(n*1000)/1000||0,screen=(p,c)=>({x:bounds.x+bounds.width/2+(p.x-c.x)*c.zoom,y:bounds.y+bounds.height/2-(p.y-c.y)*c.zoom});
+     const choices=[];
+     for(const [i,a] of ring.entries())for(const row of inv.rows){
+      const b=row.b?{x:(row.a.x+row.b.x)/2,y:(row.a.y+row.b.y)/2}:row.a,dx=mm(b.x-a.x),dy=mm(b.y-a.y),distance=Math.hypot(dx,dy);
+      if(distance<2||distance>20||distance*cam.zoom*.8<12)continue;
+      const raw={dx:mm(dx*.98),dy:mm(dy*.98)},hit=nwSnapDisplacement(inv,a,raw,'points');
+      if(!hit||hit.dx!==dx||hit.dy!==dy)continue;
+      const q=screen(b,cam);if(q.x<bounds.x+24||q.x>bounds.x+bounds.width-24||q.y<bounds.y+24||q.y>bounds.y+bounds.height-24)continue;
+      choices.push({i,a,raw,dx,dy,distance});
+     }
+     choices.sort((a,b)=>a.distance-b.distance||a.i-b.i||a.dx-b.dx||a.dy-b.dy);
+     let choice=null;
+     for(const c of choices.slice(0,24)){
+      const valid=await page.evaluate(({id,i,dx,dy})=>{const api=window.Mappo;try{const r=api.edit.preview({operation:'vertex-move',vertices:[{targetId:id,polygonIndex:0,ringIndex:0,vertexIndex:i}],dx,dy},api.edit.vertexReference());api.edit.cancel(r.reviewId);return true;}catch{return false;}},{id:parcel.id,i:c.i,dx:c.dx,dy:c.dy});
+      if(valid){choice=c;break;}
+     }
+     assert(choice,'fixture needs a verified nearby geometry snap');
+     await get('nw-geometry-snap').selectOption('points');await get('nw-snap-radius').fill('1');await get('nw-snap-pixel-cap').fill('0');
+     const beforeSnap=await page.evaluate(()=>window.Mappo.world.getSnapshot()),historySnap=await get('nw-history').textContent();
+     const zooms=[];
+     for(const z of [0,1]){
+      if(z)await get('nw-zoom-out').click();
+      const c=await cameraNow(),from=screen(choice.a,c),to=screen({x:choice.a.x+choice.raw.dx,y:choice.a.y+choice.raw.dy},c);
+      await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:4});
+      await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('geometry snap:'));
+      assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeSnap);
+      await page.mouse.up();assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-history').textContent(),historySnap);
+      await get('nw-map').focus();
+      if(!z){await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeSnap);}
+      else{await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Native vertex edit applied');
+       const moved=await page.evaluate(({id,i})=>window.Mappo.world.getEntity(id).geometry.polygons[0].outer[i],{id:parcel.id,i:choice.i});
+       assert.deepEqual(moved,{x:choice.a.x+choice.dx||0,y:choice.a.y+choice.dy||0});
+       await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+      }
+      zooms.push(c.zoom);
+     }
+     assert(zooms[1]<zooms[0]);await get('nw-geometry-snap').selectOption('off');await get('nw-vertex-mode').selectOption('off');
+     console.log('ROYAL_MAGNET_METRES '+JSON.stringify({browser:engine.name(),zooms,metres:1,live:true,cancel:true,commit:true,undo:true}));
+    }
     // RS-B: export without city by default. Offline file storage is
     // browser-dependent; the deterministic storage tests cover slot semantics.
     await get('nw-report-download').evaluate(el=>{el.closest('details').open=true;});

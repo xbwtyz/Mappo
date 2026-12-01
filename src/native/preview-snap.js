@@ -6,12 +6,13 @@ const kinds=['vertex','midpoint','edge'];
 const point=p=>({x:p.x,y:p.y});
 const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 const mm=x=>Math.round(x*1000)/1000||0;
-export function nwSnapInventory(plan,excluded,camera,width,height,radius){
- if(!Number.isFinite(radius)||radius<2||radius>32||!camera||!(camera.zoom>0))return null;
+export function nwSnapInventory(plan,excluded,camera,width,height,radiusMetres,pixelCap=0){
+ if(!Number.isFinite(radiusMetres)||radiusMetres<.001||radiusMetres>100||!Number.isFinite(pixelCap)||pixelCap<0||pixelCap>256||pixelCap>0&&pixelCap<2||!camera||!Number.isFinite(camera.zoom)||!(camera.zoom>0))return null;
+ const radius=pixelCap?Math.min(radiusMetres,pixelCap/camera.zoom):radiusMetres;
  const skip=new Set(excluded),rows=[];
  // Only features near the captured viewport can be reached during this
  // gesture. Long edges crossing it remain eligible, even with offscreen ends.
- const pad=radius/camera.zoom,left=camera.x-width/(2*camera.zoom)-pad,right=camera.x+width/(2*camera.zoom)+pad,bottom=camera.y-height/(2*camera.zoom)-pad,top=camera.y+height/(2*camera.zoom)+pad;
+ const pad=radius,left=camera.x-width/(2*camera.zoom)-pad,right=camera.x+width/(2*camera.zoom)+pad,bottom=camera.y-height/(2*camera.zoom)-pad,top=camera.y+height/(2*camera.zoom)+pad;
  let overflow=false;
  function add(id,key,a,b=null){
   if(overflow)return;
@@ -30,7 +31,7 @@ export function nwSnapInventory(plan,excluded,camera,width,height,radius){
  for(const records of [plan.roads,plan.paths])for(const a of records){if(overflow)break;if(!skip.has(a.id))ring(a.id,'path',a.points,false);}
  for(const a of plan.junctions){if(overflow)break;if(!skip.has(a.id))add(a.id,'junction',a.position);}
  // Never choose from an arbitrary truncated inventory.
- return {rows:overflow?[]:rows,overflow,radius,zoom:camera.zoom};
+ return {rows:overflow?[]:rows,overflow,radius,radiusMetres,pixelCap,zoom:camera.zoom};
 }
 export function nwSnapAnchor(points,grab){
  let best=null,d=Infinity;
@@ -46,7 +47,7 @@ export function nwSnapMovingAnchor(descriptor,grab){
 }
 export function nwSnapDisplacement(inventory,anchor,delta,mode='all',axis='free'){
  if(!inventory||inventory.overflow||!finite(anchor)||!Number.isFinite(delta.dx)||!Number.isFinite(delta.dy)||!['all','points','edges'].includes(mode))return null;
- const raw={x:anchor.x+delta.dx,y:anchor.y+delta.dy},limit=inventory.radius/inventory.zoom;
+ const raw={x:anchor.x+delta.dx,y:anchor.y+delta.dy},limit=inventory.radius;
  let best=null;
  function consider(row,kind,p){
   if(!finite(p))return;
@@ -59,7 +60,7 @@ export function nwSnapDisplacement(inventory,anchor,delta,mode='all',axis='free'
   // their own supporting edge. Give them a small inner capture zone;
   // outside it, choose nearest as before. Rank by a total ordering,
   // independent of inventory traversal order.
-  const tier=mode==='all'&&kind!=='edge'&&d<=limit/2?0:1;
+  const tier=mode==='all'&&kind!=='edge'&&d<=inventory.radiusMetres/2?0:1;
   const rank=kinds.indexOf(kind),key=row.id+'|'+row.key;
   if(!best||tier<best.tier||tier===best.tier&&(d<best.distance||d===best.distance&&(rank<best.rank||rank===best.rank&&key<best.key)))best={dx,dy,distance:d,tier,rank,key,kind,targetId:row.id,target:point(p),source:{x:anchor.x+dx,y:anchor.y+dy}};
  }

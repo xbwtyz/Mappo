@@ -52,30 +52,49 @@ test('custom handle pivot matches explicit world coordinates, including a bounds
 import {nwSnapInventory,nwSnapAnchor,nwSnapDisplacement,NW_SNAP_LIMIT} from '../src/native/preview-snap.js';
 test('RE-13A snap ranks actual nearby geometry, respects axis lock, zoom and excluded moving records',()=>{
  const p={areas:[{id:'a',kind:'parcel',polygons:[{outer:[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],holes:[]}]}],roads:[],paths:[],junctions:[{id:'j',position:{x:10,y:0}}]};
- const before=structuredClone(p),cam={x:10,y:5,zoom:10},inv=nwSnapInventory(p,[],cam,400,300,10);
+ const before=structuredClone(p),cam={x:10,y:5,zoom:10},inv=nwSnapInventory(p,[],cam,400,300,1);
  const a={x:2,y:2},hit=nwSnapDisplacement(inv,a,{dx:7.8,dy:-1.8},'all');
  assert.equal(hit.kind,'vertex');assert.equal(hit.targetId,'j');assert.deepEqual([hit.dx,hit.dy],[8,-2]);
  const edge=nwSnapDisplacement(inv,a,{dx:4,dy:-1.7},'all');assert.equal(edge.kind,'edge');assert.deepEqual([edge.dx,edge.dy],[4,-2]);
  assert.equal(nwSnapDisplacement(inv,a,{dx:4,dy:0},'all','x'),null);
  const locked=nwSnapDisplacement(inv,{x:2,y:0},{dx:7.8,dy:0},'points','x');assert.deepEqual([locked.dx,locked.dy],[8,0]);
- assert.equal(nwSnapDisplacement(nwSnapInventory(p,['a','j'],cam,400,300,10),a,{dx:8,dy:-2},'all'),null);
- assert.equal(nwSnapDisplacement(nwSnapInventory(p,[],{...cam,zoom:100},4000,3000,10),a,{dx:4,dy:-1.7},'all'),null);
+ assert.equal(nwSnapDisplacement(nwSnapInventory(p,['a','j'],cam,400,300,1),a,{dx:8,dy:-2},'all'),null);
+ assert.deepEqual(nwSnapDisplacement(nwSnapInventory(p,[],{...cam,zoom:100},4000,3000,1),a,{dx:4,dy:-1.7},'all'),edge);
+ assert.equal(nwSnapDisplacement(nwSnapInventory(p,[],{...cam,zoom:100},4000,3000,1,10),a,{dx:4,dy:-1.7},'all'),null);
  assert.deepEqual(nwSnapAnchor([{x:3,y:2},{x:1,y:2}],a),{x:1,y:2});assert.deepEqual(p,before);
 });
 test('snap inventory is bounded, omits offscreen geometry and disables rather than truncates dense targets',()=>{
  const cam={x:0,y:0,zoom:1},p={areas:[],roads:[],paths:[],junctions:Array.from({length:NW_SNAP_LIMIT+1},(_,i)=>({id:String(i),position:{x:0,y:0}}))};
- const inv=nwSnapInventory(p,[],cam,100,100,10);assert(inv.overflow);assert.equal(inv.rows.length,0);assert.equal(nwSnapDisplacement(inv,{x:0,y:0},{dx:0,dy:0},'all'),null);
- p.junctions.forEach(j=>j.position={x:1000,y:1000});const far=nwSnapInventory(p,[],cam,100,100,10);assert.equal(far.overflow,false);assert.equal(far.rows.length,0);
+ const inv=nwSnapInventory(p,[],cam,100,100,1);assert(inv.overflow);assert.equal(inv.rows.length,0);assert.equal(nwSnapDisplacement(inv,{x:0,y:0},{dx:0,dy:0},'all'),null);
+ p.junctions.forEach(j=>j.position={x:1000,y:1000});const far=nwSnapInventory(p,[],cam,100,100,1);assert.equal(far.overflow,false);assert.equal(far.rows.length,0);
 });
 
 
 test('point capture zone prevents nearby edge projection from starving vertices or midpoints',()=>{
  const p={areas:[],roads:[{id:'road',points:[{x:0,y:0},{x:20,y:0}]}],paths:[],junctions:[{id:'j',position:{x:10,y:0}}]};
- const cam={x:10,y:0,zoom:10},anchor={x:0,y:0},inv=nwSnapInventory(p,[],cam,400,200,10),sample=(dx,dy,mode='all',inventory=inv)=>nwSnapDisplacement(inventory,anchor,{dx,dy},mode);
+ const cam={x:10,y:0,zoom:10},anchor={x:0,y:0},inv=nwSnapInventory(p,[],cam,400,200,1),sample=(dx,dy,mode='all',inventory=inv)=>nwSnapDisplacement(inventory,anchor,{dx,dy},mode);
  const vertex=sample(9.8,.2);assert.equal(vertex.kind,'vertex');assert.deepEqual([vertex.dx,vertex.dy],[10,0]);
- const midpoint=sample(9.8,.2,'all',nwSnapInventory(p,['j'],cam,400,200,10));assert.equal(midpoint.kind,'midpoint');assert.deepEqual([midpoint.dx,midpoint.dy],[10,0]);
+ const midpoint=sample(9.8,.2,'all',nwSnapInventory(p,['j'],cam,400,200,1));assert.equal(midpoint.kind,'midpoint');assert.deepEqual([midpoint.dx,midpoint.dy],[10,0]);
  const outside=sample(9.4,.2);assert.equal(outside.kind,'edge');assert.deepEqual([outside.dx,outside.dy],[9.4,0]);
  assert.equal(sample(9.8,.2,'edges').kind,'edge');assert.equal(sample(9.4,.2,'points').kind,'vertex');
  assert.deepEqual(sample(9.8,.2,'all',{...inv,rows:[...inv.rows].reverse()}),vertex);
  assert.equal(sample(9.8,1.1),null);
+});
+
+
+test('world-space snap radius stays fixed across zoom and optional screen cap never expands it',()=>{
+ const p={areas:[],roads:[{id:'edge',points:[{x:-10,y:0},{x:10,y:0}]}],paths:[],junctions:[{id:'j',position:{x:0,y:0}}]},anchor={x:0,y:1};
+ const sample=(zoom,cap,dx,dy)=>nwSnapDisplacement(nwSnapInventory(p,[],{x:0,y:0,zoom},Math.max(200,zoom*24),Math.max(200,zoom*24),1,cap),anchor,{dx,dy},'all');
+ const expected=sample(10,0,.2,-.7);assert.equal(expected.kind,'vertex');
+ for(const zoom of [.1,1,10,100,1000]){
+  assert.deepEqual(sample(zoom,0,.2,-.7),expected);
+  assert.equal(sample(zoom,0,0,.1),null);
+ }
+ assert.deepEqual(sample(.1,10,.2,-.7),expected);assert.equal(sample(.1,10,0,.1),null);
+ assert.equal(sample(100,10,.2,-.7),null);
+ // Point priority is based on half the world radius, not half the
+ // effective pixel cap. The cap filters eligibility first.
+ assert.equal(sample(100,40,.2,-.7).kind,'vertex');
+ for(const bad of [0,-1,101,NaN,Infinity])assert.equal(nwSnapInventory(p,[],{x:0,y:0,zoom:1},100,100,bad),null);
+ assert.equal(nwSnapInventory(p,[],{x:0,y:0,zoom:1},100,100,1,1),null);
 });
