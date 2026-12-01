@@ -55,8 +55,13 @@ export function nwSnapDisplacement(inventory,anchor,delta,mode='all',axis='free'
   const dx=axis==='y'?0:mm(p.x-anchor.x),dy=axis==='x'?0:mm(p.y-anchor.y);
   const d=Math.hypot(p.x-raw.x,p.y-raw.y);
   if(d>limit||Math.abs(dx)>100||Math.abs(dy)>100)return;
+  // Point targets otherwise almost always lose to the projection onto
+  // their own supporting edge. Give them a small inner capture zone;
+  // outside it, choose nearest as before. Rank by a total ordering,
+  // independent of inventory traversal order.
+  const tier=mode==='all'&&kind!=='edge'&&d<=limit/2?0:1;
   const rank=kinds.indexOf(kind),key=row.id+'|'+row.key;
-  if(!best||d<best.distance-1e-9||Math.abs(d-best.distance)<=1e-9&&(rank<best.rank||rank===best.rank&&key<best.key))best={dx,dy,distance:d,rank,key,kind,targetId:row.id,target:point(p),source:{x:anchor.x+dx,y:anchor.y+dy}};
+  if(!best||tier<best.tier||tier===best.tier&&(d<best.distance||d===best.distance&&(rank<best.rank||rank===best.rank&&key<best.key)))best={dx,dy,distance:d,tier,rank,key,kind,targetId:row.id,target:point(p),source:{x:anchor.x+dx,y:anchor.y+dy}};
  }
  for(const row of inventory.rows){
   const a=row.a,b=row.b;

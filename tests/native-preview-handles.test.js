@@ -67,3 +67,15 @@ test('snap inventory is bounded, omits offscreen geometry and disables rather th
  const inv=nwSnapInventory(p,[],cam,100,100,10);assert(inv.overflow);assert.equal(inv.rows.length,0);assert.equal(nwSnapDisplacement(inv,{x:0,y:0},{dx:0,dy:0},'all'),null);
  p.junctions.forEach(j=>j.position={x:1000,y:1000});const far=nwSnapInventory(p,[],cam,100,100,10);assert.equal(far.overflow,false);assert.equal(far.rows.length,0);
 });
+
+
+test('point capture zone prevents nearby edge projection from starving vertices or midpoints',()=>{
+ const p={areas:[],roads:[{id:'road',points:[{x:0,y:0},{x:20,y:0}]}],paths:[],junctions:[{id:'j',position:{x:10,y:0}}]};
+ const cam={x:10,y:0,zoom:10},anchor={x:0,y:0},inv=nwSnapInventory(p,[],cam,400,200,10),sample=(dx,dy,mode='all',inventory=inv)=>nwSnapDisplacement(inventory,anchor,{dx,dy},mode);
+ const vertex=sample(9.8,.2);assert.equal(vertex.kind,'vertex');assert.deepEqual([vertex.dx,vertex.dy],[10,0]);
+ const midpoint=sample(9.8,.2,'all',nwSnapInventory(p,['j'],cam,400,200,10));assert.equal(midpoint.kind,'midpoint');assert.deepEqual([midpoint.dx,midpoint.dy],[10,0]);
+ const outside=sample(9.4,.2);assert.equal(outside.kind,'edge');assert.deepEqual([outside.dx,outside.dy],[9.4,0]);
+ assert.equal(sample(9.8,.2,'edges').kind,'edge');assert.equal(sample(9.4,.2,'points').kind,'vertex');
+ assert.deepEqual(sample(9.8,.2,'all',{...inv,rows:[...inv.rows].reverse()}),vertex);
+ assert.equal(sample(9.8,1.1),null);
+});
