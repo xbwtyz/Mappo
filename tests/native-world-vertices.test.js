@@ -4,7 +4,7 @@ import {nwGenerateTown} from '../src/native/town-generator.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwPosePoint} from '../src/native/world-pose.js';
 import {nwChooseFrontage} from '../src/native/world-frontage.js';
-import {nwNormalizeVertexAddress,nwResolveVertexAddress,nwResolveVertexSelection,nwVertexFrontageWitness,nwBuildVertexMove,nwVerifyVertexMoveDelta,nwBuildVertexTopology,nwVerifyVertexTopologyDelta} from '../src/native/world-vertices.js';
+import {nwNormalizeVertexAddress,nwResolveVertexAddress,nwResolveVertexSelection,nwVertexFrontageWitness,nwBuildVertexMove,nwVerifyVertexMoveDelta,nwBuildVertexTopology,nwVerifyVertexTopologyDelta,nwChooseVertexFrontage,nwBuildReviewedVertexFrontage,nwVerifyVertexFrontageDelta} from '../src/native/world-vertices.js';
 const city=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Vertices',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const code=c=>e=>e.diagnostic?.code===c;
 const address=(e,vertexIndex=0,ringIndex=0,polygonIndex=0)=>({targetId:e.id,polygonIndex,ringIndex,vertexIndex});
@@ -121,4 +121,37 @@ test('topology edits preserve actual functional frontage or refuse, never select
  const locked=structuredClone(base);locked.world.policies.locks.push({targetId:parcel.id,aspect:'geometry'});
  assert.throws(()=>nwBuildVertexTopology(locked,split),code('AUTHORITY_RESTRICTION'));
  assert.throws(()=>nwBuildVertexTopology(base,split,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+});
+
+
+test('frontage recovery reshapes the selected face and reroutes the same entrance atomically',()=>{
+ const base=city(),before=structuredClone(base),b=base.world.entities.find(e=>e.kind==='building'),front=nwVertexFrontageWitness(base,b.id),ring=b.geometry.polygons[0].outer,n=ring.length,a=ring[front.edgeIndex],d=ring[(front.edgeIndex+1)%n],len=Math.hypot(d.x-a.x,d.y-a.y);
+ const dx=-(d.y-a.y)/len*.25,dy=(d.x-a.x)/len*.25;
+ const q={operation:'vertex-frontage',edit:{operation:'edge-move',edge:address(b,front.edgeIndex),dx,dy}};
+ const {proposal,plan}=nwChooseVertexFrontage(base,q),next=proposal.project.world.entities.find(e=>e.id===b.id),port=next.payload.ports[0],path=proposal.project.world.entities.find(e=>e.id===front.pathId);
+ assert.deepEqual(next.geometry.polygons[0].outer,ring.map((p,i)=>[front.edgeIndex,(front.edgeIndex+1)%n].includes(i)?{x:p.x+dx||0,y:p.y+dy||0}:p));
+ assert.deepEqual(port.point,{x:b.payload.ports[0].point.x+dx||0,y:b.payload.ports[0].point.y+dy||0});
+ assert.equal(port.key,front.portKey);assert.deepEqual(path.geometry.points[0],{...nwPosePoint(port.point,next.geometry.transform),z:0});
+ const witness=nwVertexFrontageWitness(proposal.project,b.id);
+ assert.deepEqual(witness,front);
+ assert(proposal.effects.some(e=>e.id===b.id&&e.action==='reshape'));assert(proposal.effects.some(e=>e.id===front.pathId&&e.action==='reshape'));
+ assert.deepEqual(nwBuildReviewedVertexFrontage(base,q,plan).project,proposal.project);
+ assert.deepEqual(nwVerifyVertexFrontageDelta(base,proposal.project,q,plan,proposal.effects,proposal.lineage),proposal.effects);
+ const forged=structuredClone(proposal.project);forged.world.entities.find(e=>e.id===b.id).payload.height+=1;
+ assert.throws(()=>nwVerifyVertexFrontageDelta(base,forged,q,plan,proposal.effects,proposal.lineage),code('INTERNAL_VERIFICATION_DEFECT'));
+ assert.throws(()=>nwBuildReviewedVertexFrontage(base,q,{...plan,distance:plan.distance+1}),code('INTERNAL_VERIFICATION_DEFECT'));
+ for(const [id,aspect] of [[b.id,'geometry'],[b.id,'function'],[front.pathId,'geometry']]){
+  const locked=structuredClone(base);locked.world.policies.locks.push({targetId:id,aspect});
+  assert.throws(()=>nwChooseVertexFrontage(locked,q),code('AUTHORITY_RESTRICTION'));
+ }
+ assert.deepEqual(base,before);
+});
+test('splitting at the entrance requires explicit replacement; selected child is not silently changed',()=>{
+ const base=city(),b=base.world.entities.find(e=>e.kind==='building'),front=nwVertexFrontageWitness(base,b.id),q={operation:'vertex-frontage',edit:{operation:'vertex-insert',edge:address(b,front.edgeIndex),fraction:front.fraction}};
+ assert.throws(()=>nwChooseVertexFrontage(base,q),code('UNSUPPORTED_CAPABILITY'));
+ const explicit={...q,replacementEdge:front.edgeIndex},result=nwChooseVertexFrontage(base,explicit),next=nwVertexFrontageWitness(result.proposal.project,b.id);
+ assert.equal(next.edgeIndex,front.edgeIndex);assert.equal(next.portKey,front.portKey);assert.equal(next.bindingId,front.bindingId);assert.equal(next.pathId,front.pathId);
+ assert.deepEqual(nwVerifyVertexFrontageDelta(base,result.proposal.project,explicit,result.plan,result.proposal.effects,result.proposal.lineage),result.proposal.effects);
+ assert.throws(()=>nwChooseVertexFrontage(base,{...q,replacementEdge:99}),code('INVALID_INPUT'));
+ assert.throws(()=>nwChooseVertexFrontage(base,explicit,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
 });

@@ -3,7 +3,8 @@
 // selection authority, geometry validation, or permission to edit.
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { NW_LIMITS,nwParseAddress,nwCreateStructureMeter } from './world-structure.js';
-import { nwOrientation } from './world-geometry.js';
+import { nwOrientation,nwValidateAreaShape } from './world-geometry.js';
+import { nwChooseReshapedFrontage,nwBuildReviewedReshapedFrontage,nwVerifyReshapedFrontageDelta } from './world-frontage.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
@@ -100,7 +101,7 @@ export function nwVertexFrontageWitness(project,id,m=nwCreateStructureMeter()){
 
 // RE-12B: topology-preserving displacement of exterior vertices only.
 // A detached direct candidate, not a host operation or a commit receipt.
-function nwVertexMoveContext(base,q,m){
+function nwVertexMoveContext(base,q,m,allowFrontage=false){
  m.spend(4);
  const keys=['operation','vertices','dx','dy'];
  if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q))||
@@ -109,7 +110,7 @@ function nwVertexMoveContext(base,q,m){
  const selection=nwResolveVertexSelection(base,q.vertices,m),id=selection[0].address.targetId,entity=nwVertexEntity(base,id,m);
  if(entity.geometry.polygons.length!==1||entity.geometry.polygons[0].holes.length||selection.some(v=>v.address.polygonIndex!==0||v.address.ringIndex!==0))nwVertexFail('single exterior ring required in this family','UNSUPPORTED_CAPABILITY',id);
  const indices=new Set(selection.map(v=>v.address.vertexIndex));
- if(entity.kind==='building'&&entity.payload.ports.length){
+ if(!allowFrontage&&entity.kind==='building'&&entity.payload.ports.length){
   const front=nwVertexFrontageWitness(base,id,m),n=entity.geometry.polygons[0].outer.length;
   if(front.status!=='unique-exterior'||indices.has(front.edgeIndex)||indices.has((front.edgeIndex+1)%n))
    nwVertexFail('entrance face changes require functional frontage recovery','UNSUPPORTED_CAPABILITY',id);
@@ -164,7 +165,7 @@ export function nwVerifyVertexMoveDelta(base,after,request,reported,m=nwCreateSt
 // RE-12C: explicit outer-ring topology edits. An edge address is the
 // address of its starting vertex in the exact accepted ring. The lineage
 // is transient evidence, not persistent vertex IDs or edit authority.
-function nwTopologyContext(base,q,m){
+function nwTopologyContext(base,q,m,allowFrontage=false){
  m.spend();
  if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwVertexFail('invalid topology request');
  const op=Object.getOwnPropertyDescriptor(q,'operation');
@@ -190,7 +191,7 @@ function nwTopologyContext(base,q,m){
   const a=selection[0].address;
   move={operation:'vertex-move',vertices:[a,{...a,vertexIndex:(i+1)%n}],dx:q.dx,dy:q.dy};
   // Delegate to the existing exact two-vertex displacement family.
-  const normalized=nwVertexMoveContext(base,move,m).intent;
+  const normalized=nwVertexMoveContext(base,move,m,allowFrontage).intent;
   intent=Object.freeze({operation,edge:a,dx:normalized.dx,dy:normalized.dy});
   move=normalized;
  }
@@ -269,4 +270,87 @@ export function nwVerifyVertexTopologyDelta(base,after,request,reported,lineage,
  const effects=[{id,kind:c.entity.kind,action:'reshape',actor:'manual'}];
  if(!eq(effects,reported))fail();
  nwTopologyCheckFront(c,after,expectedLineage,m);nwValidateRelationships(after,m);return effects;
+}
+
+
+// RE-12D: detached shape + actual entrance + access repair. Use one
+// original accepted world and one meter; the intermediate shape is never
+// an accepted project. Only the complete verified candidate is returned.
+function nwVertexFaceContains(a,b,p,width,m){
+ m.spend();
+ if(p.x<Math.min(a.x,b.x)||p.x>Math.max(a.x,b.x)||p.y<Math.min(a.y,b.y)||p.y>Math.max(a.y,b.y)||nwOrientation(a,b,p,m)!==0)return false;
+ return Math.hypot(p.x-a.x,p.y-a.y)>=width/2&&Math.hypot(p.x-b.x,p.y-b.y)>=width/2;
+}
+function nwVertexRecoveryStage(base,q,m){
+ m.spend();
+ const keys=['operation','edit',...(q&&Object.hasOwn(q,'replacementEdge')?['replacementEdge']:[])];
+ if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');})||q.operation!=='vertex-frontage')
+  nwVertexFail('invalid vertex frontage intent');
+ const op=Object.getOwnPropertyDescriptor(q.edit||{},'operation');
+ if(!op?.enumerable||!Object.hasOwn(op,'value'))nwVertexFail('invalid nested edit operation');
+ let c,outer,lineage;
+ if(op.value==='vertex-move'){
+  const move=nwVertexMoveContext(base,q.edit,m,true),ring=move.entity.geometry.polygons[0].outer;
+  c={...move,ring,n:ring.length,front:nwVertexFrontageWitness(base,move.entity.id,m)};
+  outer=ring.map((p,i)=>{m.spend();return move.indices.has(i)?nwVertexMovedPoint(p,move.dx,move.dy,move.entity.id,m):p;});
+  lineage=Object.freeze(ring.map((_,edgeIndex)=>{m.spend();return Object.freeze({edgeIndex,oldEdgeIndices:Object.freeze([edgeIndex])});}));
+ }else{
+  c=nwTopologyContext(base,q.edit,m,true);lineage=nwTopologyLineage(c,m);
+  if(c.move){
+   const move=nwVertexMoveContext(base,c.move,m,true);
+   outer=c.ring.map((p,i)=>{m.spend();return move.indices.has(i)?nwVertexMovedPoint(p,move.dx,move.dy,c.entity.id,m):p;});
+  }else{
+   outer=[];
+   for(let i=0;i<c.n;i++){
+    m.spend();if(c.intent.operation==='vertex-delete'&&c.indices.has(i))continue;
+    outer.push(c.ring[i]);if(c.intent.operation==='vertex-insert'&&i===c.i)outer.push(c.point);
+   }
+  }
+ }
+ const id=c.entity.id,front=c.front;
+ if(c.entity.kind!=='building'||front?.status!=='unique-exterior')nwVertexFail('one functional exterior frontage required','UNSUPPORTED_CAPABILITY',id);
+ const geometry={...c.entity.geometry,polygons:[{outer,holes:[]}]};
+ nwValidateAreaShape({...c.entity,geometry},m);
+ const port=c.entity.payload.ports[0].point,width=nwVertexEntity(base,front.pathId,m).payload.width;
+ const same=(a,b)=>a.x===b.x&&a.y===b.y,lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t||0,y:a.y+(b.y-a.y)*t||0});
+ let edgeIndex,point;
+ const explicit=Object.hasOwn(q,'replacementEdge');
+ if(explicit){
+  edgeIndex=nwVertexIndex(q.replacementEdge,NW_LIMITS.vertices);
+  if(edgeIndex>=outer.length)nwVertexFail('replacement edge does not exist','INVALID_INPUT',id);
+  point=lerp(outer[edgeIndex],outer[(edgeIndex+1)%outer.length],.5);
+ }else{
+  const descendants=lineage.filter(row=>{m.spend();return row.oldEdgeIndices.includes(front.edgeIndex);});
+  const choices=[];
+  for(const row of descendants){
+   m.spend();const i=row.edgeIndex,a=outer[i],b=outer[(i+1)%outer.length];
+   const oldA=c.ring[front.edgeIndex],oldB=c.ring[(front.edgeIndex+1)%c.n];
+   // Same-topology movement retains the old relative position; split and
+   // merge retain the old actual port only on its uniquely valid child.
+   const displaced=['vertex-move','edge-move'].includes(c.intent.operation);
+   const p=displaced&&(!same(a,oldA)||!same(b,oldB))?lerp(a,b,front.fraction):{...port};
+   if(nwVertexFaceContains(a,b,p,width,m))choices.push({i,p});
+  }
+  if(choices.length!==1)nwVertexFail('frontage continuity is ambiguous or too narrow; explicitly select a replacement edge','UNSUPPORTED_CAPABILITY',id);
+  edgeIndex=choices[0].i;point=choices[0].p;
+ }
+ if(!nwVertexFaceContains(outer[edgeIndex],outer[(edgeIndex+1)%outer.length],point,width,m))
+  nwVertexFail('selected frontage cannot contain an exactly represented full-width entrance','GEOMETRIC_CONFLICT',id);
+ const intent=Object.freeze({operation:'vertex-frontage',edit:c.intent,...(explicit?{replacementEdge:edgeIndex}:{})});
+ const face={operation:'frontage',targetId:id,polygonIndex:0,edgeIndex};
+ return {face,stage:{geometry,point,intent},lineage};
+}
+export function nwChooseVertexFrontage(base,request,m=nwCreateStructureMeter()){
+ const c=nwVertexRecoveryStage(base,request,m),result=nwChooseReshapedFrontage(base,c.face,c.stage,m);
+ return {proposal:{...result.proposal,lineage:c.lineage},plan:result.plan};
+}
+export function nwBuildReviewedVertexFrontage(base,request,plan,m=nwCreateStructureMeter()){
+ const c=nwVertexRecoveryStage(base,request,m);
+ return {...nwBuildReviewedReshapedFrontage(base,c.face,c.stage,plan,m),lineage:c.lineage};
+}
+export function nwVerifyVertexFrontageDelta(base,after,request,plan,reported,lineage,m=nwCreateStructureMeter()){
+ const c=nwVertexRecoveryStage(base,request,m),a=JSON.stringify(c.lineage),b=JSON.stringify(lineage);
+ m.spend(1+Math.ceil((a.length+(b?.length||0))/32));
+ if(a!==b)nwVertexFail('frontage lineage differs from accepted intent','INTERNAL_VERIFICATION_DEFECT');
+ return nwVerifyReshapedFrontageDelta(base,after,c.face,c.stage,plan,reported,m);
 }
