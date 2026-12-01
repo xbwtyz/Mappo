@@ -11,6 +11,7 @@ for(const engine of [chromium,firefox]){
   await page.goto(file.href);
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
   const get=id=>page.locator('#'+id);
+  assert(await get('nw-unified').isChecked());await get('nw-unified').uncheck();
   assert.match(await get('nw-counts').textContent(),/7 roads · 24 buildings · 24 parcels/);
   const original=await get('nw-identity').textContent();
   const pixels=await page.evaluate(()=>{const c=document.getElementById('nw-map'),data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let colors=new Set();for(let i=0;i<data.length;i+=400)colors.add([data[i],data[i+1],data[i+2]].join(','));return colors.size;});
@@ -195,8 +196,32 @@ for(const engine of [chromium,firefox]){
   await get('nw-policy-enabled').uncheck();await get('nw-policy-lock').click();await get('nw-consent').check();await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native policy applied');assert.match(await get('nw-policy-result').textContent(),/Eligible/);
   await page.screenshot({path:new URL(engine.name()+'-royal-authority.png',dir).pathname});
+  // Combined case: two occupied buildings on the same side of the same
+  // road. Exact move onto the neighbor requires clearance AND station repair.
+  await get('nw-open').setInputFiles({name:'unified.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  const uw=d.project.world,ub=uw.entities.filter(e=>e.kind==='building'&&e.geometry.transform.y>0);
+  const routeFor=b=>{const binding=uw.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id),path=uw.entities.find(e=>e.id===binding.targetId),connection=uw.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id);return {path,connection};};
+  const first=ub[0],fr=routeFor(first),neighbor=ub.find(b=>b.id!==first.id&&routeFor(b).connection.targetId===fr.connection.targetId),nr=routeFor(neighbor);
+  const ux=nr.path.geometry.points[0].x-fr.path.geometry.points[0].x,uy=nr.path.geometry.points[0].y-fr.path.geometry.points[0].y;
+  await get('nw-entity').selectOption(first.id);await get('nw-dx').fill(String(ux));await get('nw-dy').fill(String(uy));
+  await get('nw-unified').check();await get('nw-adaptive').uncheck();await get('nw-preview').click();
+  assert.equal(await get('nw-status').getAttribute('data-error'),'true');
+  await get('nw-adaptive').check();await get('nw-preview').click();
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW.*combined/);
+  const inventory=await get('nw-effects').textContent();assert.match(inventory,/automated retire building/);assert.match(inventory,/automated rebind connection/);assert(inventory.includes(neighbor.id));
+  await get('nw-consent').check();await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
+  assert.match(await get('nw-counts').textContent(),/23 buildings/);
+  const unionDownload=page.waitForEvent('download');await get('nw-save').click();
+  const unified=JSON.parse((await readFile(await (await unionDownload).path())).toString()).project;
+  assert(!unified.world.entities.some(e=>e.id===neighbor.id));assert.equal(unified.world.entities.find(e=>e.id===first.id).geometry.transform.x,first.geometry.transform.x+ux);
+  assert.deepEqual(unified.world.allocation,uw.allocation);
+  assert.deepEqual(unified.world.entities.filter(e=>e.kind==='parcel'||e.kind==='road'),uw.entities.filter(e=>e.kind==='parcel'||e.kind==='road'));
+  await page.screenshot({path:new URL(engine.name()+'-engine-reunification.png',dir).pathname});
+  await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/24 buildings/);
+  await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/23 buildings/);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

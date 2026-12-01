@@ -80,13 +80,23 @@ function nwRepairCandidate(base,intent,plan,m){
  const evidence=nwValidateRelationships(project,m);
  return {project,intent,effects:nwRepairSort(effects),evidence};
 }
-export function nwChooseAccess(base,intent,m=nwCreateStructureMeter()){
+export function nwAccessPlans(base,intent,m=nwCreateStructureMeter()){
  const c=nwRepairContext(base,intent,m),candidates=[];
  // Prefer existing provider, then shortest eligible alternate and stable ID.
  for(const road of c.w.entities){m.spend();if(road.kind!=='road')continue;const p=nwRepairStation(c,road,m);if(p)candidates.push(p);}
  candidates.sort((a,b)=>{m.spend();return Number(b.roadId===c.connection.targetId)-Number(a.roadId===c.connection.targetId)||a.length-b.length||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:0);});
+ return candidates.slice(0,NW_ACCESS_CANDIDATES);
+}
+export function nwAccessRoutePoints(base,intent,plan,m=nwCreateStructureMeter()){
+ const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);
+ if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station');
+ nwRepairPolicy(c,plan.roadId,m);
+ return c.entranceEnd==='start'?[c.entry,station.end]:[station.end,c.entry];
+}
+export function nwChooseAccess(base,intent,m=nwCreateStructureMeter()){
+ const candidates=nwAccessPlans(base,intent,m);
  let last='no eligible straight road station';
- for(const plan of candidates.slice(0,NW_ACCESS_CANDIDATES)){
+ for(const plan of candidates){
   m.spend();
   try{const proposal=nwRepairCandidate(base,intent,plan,m);return {plan,proposal};}
   catch(e){if(!/^Native (access repair|world geometry|world relationships|authority):/.test(e.message))throw e;last=e.message;}

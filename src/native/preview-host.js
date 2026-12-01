@@ -12,6 +12,7 @@ import { nwNormalizeLandIntent,nwReserveLand,nwBuildLand,nwVerifyLandDelta } fro
 import { nwNormalizeClearance,nwPlanClearance,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
 import { nwNormalizePolicy,nwBuildPolicy,nwVerifyPolicyDelta,nwCreateAuthority } from './world-authority.js';
+import { nwNormalizeCoordinated,nwChooseCoordinated,nwBuildCoordinated,nwVerifyCoordinatedDelta } from './world-coordinator.js';
 function nwHostFreeze(v){
  if(v&&typeof v==='object'){for(const x of Object.values(v))nwHostFreeze(x);Object.freeze(v);}return v;
 }
@@ -71,19 +72,20 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  function prepare(request,kind){
   pending=null;if(!accepted)throw Error('No accepted world');
   const base=accepted,m=nwCreateStructureMeter(REVIEW_WORK),project=base.document.project;
-  const land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy';
-  const intent=land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):null;
-  const chosen=access?nwChooseAccess(project,intent,m):null;
-  const reservation=land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access?chosen.plan:null;
-  const proposal=land?nwBuildLand(project,intent,reservation,m):clearance?nwBuildClearance(project,intent,reservation,m):access?chosen.proposal:policy?nwBuildPolicy(project,intent,m):nwBuildTranslation(project,request,m);
+  const land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated';
+  const intent=land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
+  const chosen=access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
+  const reservation=land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated?chosen.plan:null;
+  const proposal=land?nwBuildLand(project,intent,reservation,m):clearance?nwBuildClearance(project,intent,reservation,m):access||coordinated?chosen.proposal:policy?nwBuildPolicy(project,intent,m):nwBuildTranslation(project,request,m);
   if(land)nwVerifyLandDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else if(clearance)nwVerifyClearanceDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else if(access)nwVerifyAccessDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else if(policy)nwVerifyPolicyDelta(project,proposal.project,proposal.intent,proposal.effects,m);
+  else if(coordinated)nwVerifyCoordinatedDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else nwVerifyTranslationDelta(project,proposal.project,proposal.intent,proposal.effects,m);
   const plan=nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes=nwCanonicalWorldBytes(proposal.project,m);
-  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent});
-  pending={base,review,bytes,land,clearance,access,policy,reservation:access?nwHostFreeze(reservation):reservation};return review;
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(coordinated?{strategy:reservation.strategy,attempts:chosen.attempts}:{})});
+  pending={base,review,bytes,land,clearance,access,policy,coordinated,reservation:access||coordinated?nwHostFreeze(reservation):reservation};return review;
  }
  return Object.freeze({
   view(){return accepted;},
@@ -102,6 +104,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   previewClearance(request){return prepare(request,'clearance');},
   previewAccess(request){return prepare(request,'access');},
   previewPolicy(request){return prepare(request,'policy');},
+  previewCoordinated(request){return prepare(request,'coordinated');},
   eligibility(query){if(!accepted)throw Error('No accepted world');const m=nwCreateStructureMeter(REVIEW_WORK);return nwCreateAuthority(accepted.document.project.world,m).resolve({targetId:query.targetId,actor:query.actor,action:query.action});},
   cancelMove(){pending=null;},
   applyMove(review,approvedIds){
@@ -112,11 +115,12 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const m=nwCreateStructureMeter(APPLY_WORK);
    // Reconstruct from the immutable accepted base, not from caller geometry.
    const project=p.base.document.project;
-   const next=p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):nwBuildTranslation(project,review.intent,m);
+   const next=p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m);
    if(p.land)nwVerifyLandDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else if(p.clearance)nwVerifyClearanceDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else if(p.access)nwVerifyAccessDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else if(p.policy)nwVerifyPolicyDelta(project,next.project,review.intent,next.effects,m);
+   else if(p.coordinated)nwVerifyCoordinatedDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else nwVerifyTranslationDelta(project,next.project,review.intent,next.effects,m);
    nwAssertMonotoneAllocation(project.world.allocation,next.project.world.allocation,m);
    const bytes=nwCanonicalWorldBytes(next.project,m);

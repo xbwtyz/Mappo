@@ -1,0 +1,104 @@
+// NW-08: finite serial strategy agenda, one shared Review treasury.
+import { nwCreateStructureMeter } from './world-structure.js';
+import { nwBuildTranslation } from './world-transformation.js';
+import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
+import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
+import { nwPlanClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
+import { nwValidateRelationships } from './world-relationships.js';
+const NW_COORD_SEARCH=1400000;
+function nwCoordFail(s){throw Error('Native coordination: '+s);}
+function nwCoordEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
+function nwCoordSort(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
+function nwCoordAccessIntent(i){return nwNormalizeAccess(i);}
+function nwCoordClearIntent(i){return {operation:'adaptive-move',targetId:i.targetId,dx:i.dx,dy:i.dy};}
+export function nwNormalizeCoordinated(q){
+ if(!q||typeof q.targetId!=='string'||typeof q.allowClearance!=='boolean'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwCoordFail('invalid intent');
+ return Object.freeze({operation:'coordinated-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0,allowClearance:q.allowClearance});
+}
+function nwCoordSearchMeter(root){
+ // Search cannot consume the final 600k of the existing 2M Review share.
+ // The 4M Apply share remains separate; no refills or per-engine budgets.
+ const initial=root.snapshot().remaining,limit=Math.min(NW_COORD_SEARCH,Math.max(0,initial-600000));
+ let spent=0;
+ return Object.freeze({spend(n=1){if(!Number.isSafeInteger(n)||n<1||n>limit-spent)nwCoordFail('search work exhausted');root.spend(n);spent+=n;},snapshot(){return {spent,remaining:limit-spent};}});
+}
+function nwCoordCombinedPlan(base,i,route,m){
+ if(!i.allowClearance)nwCoordFail('clearance not authorized');
+ const points=nwAccessRoutePoints(base,nwCoordAccessIntent(i),route,m),clearance=nwPlanClearance(base,nwCoordClearIntent(i),m,points);
+ if(!clearance.roots.length)nwCoordFail('combined plan has no obstruction');
+ return {strategy:'combined',route,clearance};
+}
+function nwCoordBuildCombined(base,i,plan,m){
+ const expected=nwCoordCombinedPlan(base,i,plan.route,m);
+ if(!nwCoordEq(expected,plan,m))nwCoordFail('combined plan differs');
+ const stripped=nwClearStrip(base,plan.clearance,m);
+ const r=nwBuildAccess(stripped,nwCoordAccessIntent(i),plan.route,m);
+ return {...r,intent:i,effects:nwCoordSort([...plan.clearance.effects,...r.effects])};
+}
+export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
+ let r;
+ if(plan.strategy==='direct')r=nwBuildTranslation(base,i,m);
+ else if(plan.strategy==='access')r=nwBuildAccess(base,nwCoordAccessIntent(i),plan.route,m);
+ else if(plan.strategy==='clearance'&&i.allowClearance)r=nwBuildClearance(base,nwCoordClearIntent(i),plan.clearance,m);
+ else if(plan.strategy==='combined'&&i.allowClearance)return nwCoordBuildCombined(base,i,plan,m);
+ else nwCoordFail('strategy not admitted');
+ return {...r,intent:i};
+}
+export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateStructureMeter()){
+ if(plan.strategy==='direct')return nwVerifyTranslationDelta(base,after,i,reported,m);
+ if(plan.strategy==='access')return nwVerifyAccessDelta(base,after,nwCoordAccessIntent(i),plan.route,reported,m);
+ if(!i.allowClearance)nwCoordFail('clearance not authorized');
+ if(plan.strategy==='clearance')return nwVerifyClearanceDelta(base,after,nwCoordClearIntent(i),plan.clearance,reported,m);
+ if(plan.strategy!=='combined')nwCoordFail('strategy not admitted');
+ // Re-derive exact obstructions from the actual reviewed route, not the
+ // failed diagonal route. Recheck original-world authority before stripping.
+ const expected=nwCoordCombinedPlan(base,i,plan.route,m);
+ if(!nwCoordEq(expected,plan,m))nwCoordFail('combined plan differs');
+ const removed=new Set(expected.clearance.effects.map(e=>e.id)),actualIds=new Set();
+ for(const e of [...after.world.entities,...after.world.relations]){m.spend();if(actualIds.has(e.id)||removed.has(e.id))nwCoordFail('retirement inventory differs');actualIds.add(e.id);}
+ for(const e of [...base.world.entities,...base.world.relations]){m.spend();if(!removed.has(e.id)&&!actualIds.has(e.id))nwCoordFail('unrelated record retired');}
+ const stripped=nwClearStrip(base,expected.clearance,m),movement=reported.filter(e=>!removed.has(e.id));
+ const actual=nwVerifyAccessDelta(stripped,after,nwCoordAccessIntent(i),plan.route,movement,m);
+ if(!nwCoordEq(nwCoordSort([...expected.clearance.effects,...actual]),reported,m))nwCoordFail('combined effect inventory differs');
+ nwValidateRelationships(after,m);
+ return reported;
+}
+export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000)){
+ const m=nwCoordSearchMeter(root),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
+ if(!target)nwCoordFail('unknown target');
+ function attempt(label,build){
+  const before=m.snapshot().spent;
+  try{
+   m.spend();const {plan,proposal}=build();
+   // Only complete verified candidates qualify. Failure of an independent
+   // delta assertion is a defect, not a reason to try a different engine.
+   try{nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m);}
+   catch(e){if(/work exhausted/.test(e.message))throw e;nwCoordFail('independent verification failed: '+e.message);}
+   attempts.push({strategy:label,result:'verified',work:m.snapshot().spent-before});
+   return {plan,proposal,attempts};
+  }catch(e){
+   if(/work exhausted|independent verification failed/.test(e.message)||!/^Native (move|world geometry|world relationships|world structure|authority|access repair|clearance|coordination):/.test(e.message))throw e;
+   attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+   return null;
+  }
+ }
+ const run=plan=>({plan,proposal:nwBuildCoordinated(base,i,plan,m)});
+ let winner=attempt('direct',()=>run({strategy:'direct'}));
+ if(winner)return winner;
+ if(target.kind!=='building')nwCoordFail('no verified supported movement: '+attempts.at(-1).reason);
+ let routes=[];
+ if(target.payload.functionalClass==='access-required'){
+  const before=m.snapshot().spent;
+  try{routes=nwAccessPlans(base,nwCoordAccessIntent(i),m);}
+  catch(e){if(/work exhausted/.test(e.message)||!/^Native access repair:/.test(e.message))throw e;attempts.push({strategy:'route-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});}
+  for(const route of routes){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return winner;}
+ }
+ if(i.allowClearance){
+  // Prefer preservation. Compare no further alternatives after a complete
+  // feasible result; no claim of globally minimal demolition.
+  winner=attempt('clearance',()=>{const clearance=nwPlanClearance(base,nwCoordClearIntent(i),m);if(!clearance.roots.length)nwCoordFail('no direct obstruction to retire');return run({strategy:'clearance',clearance});});
+  if(winner)return winner;
+  for(const route of routes){winner=attempt('combined',()=>run(nwCoordCombinedPlan(base,i,route,m)));if(winner)return winner;}
+ }
+ nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600));
+}

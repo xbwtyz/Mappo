@@ -28,13 +28,14 @@ function nwClearMovedPath(path,binding,i){
  points[k]=nwClearShift(points[k],i);
  return {...path,geometry:{...path.geometry,points}};
 }
-function nwClearBlockers(w,intent,index,m){
+function nwClearBlockers(w,intent,index,m,routePoints=null){
  const {es,bindings,consumers}=index,target=es.get(intent.targetId);
  if(target?.kind!=='building')nwClearFail('adaptive move requires a selected building');
  const moved=nwClearMovedBuilding(target,intent),polys=nwGeometryWorldPolygons(moved,m);
  const binding=bindings.get(target.id),path=binding?es.get(binding.targetId):null;
  if(path&&path.kind!=='accessPath')nwClearFail('unsupported selected access provider');
- const movedPath=path?nwClearMovedPath(path,binding,intent):null,roots=new Set();
+ const movedPath=path?(routePoints?{...path,geometry:{...path.geometry,points:routePoints}}:nwClearMovedPath(path,binding,intent)):null,roots=new Set();
+ if(routePoints&&!path)nwClearFail('reviewed route has no selected access path');
  for(const e of w.entities){
   m.spend();if(e.id===target.id||e.id===path?.id)continue;
   if(e.kind==='building'){
@@ -52,11 +53,11 @@ function nwClearBlockers(w,intent,index,m){
 // The root list is determined by exact intent/contact, not by speculative
 // deletion trials. An exclusive generated access companion may be retired;
 // all other dependencies are preserved or the entire operation refuses.
-export function nwPlanClearance(base,intent,m=nwCreateStructureMeter()){
+export function nwPlanClearance(base,intent,m=nwCreateStructureMeter(),routePoints=null){
  const w=base.world,index=nwClearIndex(w,m),{es,bindings,consumers}=index,target=es.get(intent.targetId);
  if(!target||!['parcel','building'].includes(target.kind))nwClearFail('select a parcel or building');
  const adaptive=intent.operation==='adaptive-move';
- const roots=adaptive?nwClearBlockers(w,intent,index,m):[target.id],remove=new Map();
+ const roots=adaptive?nwClearBlockers(w,intent,index,m,routePoints):[target.id],remove=new Map();
  for(const id of roots){
   m.spend();const e=es.get(id);
   if(!e||adaptive&&(e.kind!=='building'||e.origin!=='generated'))nwClearFail('authored or ineligible obstruction: '+id);
@@ -82,7 +83,7 @@ export function nwPlanClearance(base,intent,m=nwCreateStructureMeter()){
  for(const r of w.policies.rules){m.spend();if(remove.has(r.targetId))nwClearFail('explicit policy on retiring record requires separate owner action');}
  return Object.freeze({roots:Object.freeze(roots),effects:Object.freeze(nwClearSorted(remove.values()).map(e=>Object.freeze(e)))});
 }
-function nwClearStrip(base,plan,m){
+export function nwClearStrip(base,plan,m){
  const ids=new Set(plan.effects.map(e=>e.id)),w=base.world;
  return {...base,world:{...w,entities:w.entities.filter(e=>{m.spend();return !ids.has(e.id);}),relations:w.relations.filter(r=>{m.spend();return !ids.has(r.id);})}};
 }
