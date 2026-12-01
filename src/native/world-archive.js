@@ -1,0 +1,183 @@
+// NW-02 B: native portable persistence, never an accepted-world publisher.
+// Closed first-slice envelope; no legacy import, regeneration or repair.
+import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
+import { nwValidateRelationships } from './world-relationships.js';
+export const NW_ARCHIVE_LIMITS=Object.freeze({bytes:20*1024*1024,depth:64,values:1200000,token:4096,zoomMin:0.0001,zoomMax:10000});
+const NW_ARCHIVE_KEYS=['format','formatVersion','documentId','appVersion','createdAt','savedAt','project'];
+const NW_BAD_KEYS=new Set(['__proto__','constructor','prototype']);
+function nwArchiveFail(message){throw Error('Native archive: '+message);}
+function nwArchiveUnicode(s){
+ for(let i=0;i<s.length;i++){
+  const c=s.charCodeAt(i);
+  if(c>=0xd800&&c<=0xdbff){const n=s.charCodeAt(++i);if(!(n>=0xdc00&&n<=0xdfff))nwArchiveFail('unpaired surrogate');}
+  else if(c>=0xdc00&&c<=0xdfff)nwArchiveFail('unpaired surrogate');
+ }
+ return s;
+}
+function nwArchiveRecord(value,required,optional,m,label){
+ m.spend(1+required.length+optional.length);
+ if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))nwArchiveFail(label+' record');
+ const keys=Reflect.ownKeys(value);
+ if(keys.length<required.length||keys.length>required.length+optional.length)nwArchiveFail(label+' keys');
+ for(const k of keys){
+  if(typeof k!=='string'||![...required,...optional].includes(k))nwArchiveFail(label+' unsupported key');
+  const d=Object.getOwnPropertyDescriptor(value,k);
+  if(!d||!d.enumerable||!Object.hasOwn(d,'value'))nwArchiveFail(label+' accessor');
+ }
+ for(const k of required)if(!Object.hasOwn(value,k))nwArchiveFail(label+' missing '+k);
+ return value;
+}
+function nwArchiveText(s,max,label){
+ if(typeof s!=='string'||!s.trim()||s.length>max)nwArchiveFail(label);
+ return nwArchiveUnicode(s);
+}
+function nwArchiveTimestamp(s){
+ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(s))nwArchiveFail('timestamp');
+ const n=Date.parse(s);
+ if(!Number.isFinite(n)||new Date(n).toISOString()!==s)nwArchiveFail('timestamp');
+}
+function nwArchiveWorkspace(w,m){
+ nwArchiveRecord(w,['schemaVersion','view'],[],m,'workspace');
+ if(w.schemaVersion!==2)nwArchiveFail('unsupported workspace version; original file unchanged');
+ nwArchiveRecord(w.view,['camera','fitOnLoad'],[],m,'view');
+ if(typeof w.view.fitOnLoad!=='boolean')nwArchiveFail('fitOnLoad');
+ const c=nwArchiveRecord(w.view.camera,['x','y','zoom'],[],m,'camera');
+ for(const v of [c.x,c.y,c.zoom])if(typeof v!=='number'||!Number.isFinite(v)||Object.is(v,-0))nwArchiveFail('camera number');
+ if(Math.abs(c.x)>NW_LIMITS.coordinate||Math.abs(c.y)>NW_LIMITS.coordinate||c.zoom<NW_ARCHIVE_LIMITS.zoomMin||c.zoom>NW_ARCHIVE_LIMITS.zoomMax)nwArchiveFail('camera range');
+}
+function nwArchiveEnvelope(document,m){
+ const d=nwArchiveRecord(document,NW_ARCHIVE_KEYS,['workspace'],m,'envelope');
+ if(d.format!=='mappo-project'||d.formatVersion!==1)nwArchiveFail('unsupported portable format');
+ nwArchiveText(d.documentId,200,'document identity');
+ if(!/^d:[a-f0-9]{32}$/.test(d.documentId))nwArchiveFail('native document identity');
+ nwArchiveText(d.appVersion,100,'saving app version');
+ if(!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(d.appVersion))nwArchiveFail('saving app version');
+ nwArchiveTimestamp(d.createdAt);nwArchiveTimestamp(d.savedAt);
+ const evidence=nwValidateRelationships(d.project,m);
+ const suffix=d.documentId.slice(2);
+ if(d.project.world.id==='w:'+suffix||d.project.world.allocation.namespaces.some(n=>n.namespace===suffix))nwArchiveFail('document and world/allocator identity must be distinct');
+ if(Object.hasOwn(d,'workspace'))nwArchiveWorkspace(d.workspace,m);
+ return evidence;
+}
+// Strict scanner with per-token JSON string decoding. Duplicate keys are
+// detected on decoded names, before constructing the value at that key.
+function nwArchiveParse(bytes,m){
+ if(!(bytes instanceof Uint8Array)||bytes.byteLength<1||bytes.byteLength>NW_ARCHIVE_LIMITS.bytes)nwArchiveFail('file byte limit');
+ m.spend(Math.ceil(bytes.byteLength/64));
+ let text;
+ try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}catch{nwArchiveFail('invalid UTF-8');}
+ let i=0,values=0;
+ function space(){while(i<text.length&&(text[i]===' '||text[i]==='\t'||text[i]==='\r'||text[i]==='\n'))i++;}
+ function string(){
+  m.spend();
+  if(text[i]!=='"')nwArchiveFail('expected string');
+  const start=i++;
+  while(i<text.length){
+   if(i-start>NW_ARCHIVE_LIMITS.token)nwArchiveFail('string token limit');
+   const ch=text[i++];
+   if(ch==='"'){
+    let s;
+    try{s=JSON.parse(text.slice(start,i));}catch{nwArchiveFail('invalid string');}
+    return nwArchiveUnicode(s);
+   }
+   if(ch==='\\'){if(i>=text.length)break;i++;}
+   else if(ch.charCodeAt(0)<32)nwArchiveFail('control character');
+  }
+  nwArchiveFail('unterminated string');
+ }
+ const number=/-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+ function value(depth){
+  m.spend();
+  if(depth>NW_ARCHIVE_LIMITS.depth||++values>NW_ARCHIVE_LIMITS.values)nwArchiveFail('JSON depth or value limit');
+  space();const ch=text[i];
+  if(ch==='"')return string();
+  if(ch==='{'){
+   i++;space();const out={},seen=new Set();
+   if(text[i]==='}'){i++;return out;}
+   while(true){
+    space();const k=string();
+    if(NW_BAD_KEYS.has(k))nwArchiveFail('unsafe object key');
+    if(seen.has(k))nwArchiveFail('duplicate object key: '+k);
+    seen.add(k);space();if(text[i++]!==':')nwArchiveFail('expected colon');
+    out[k]=value(depth+1);space();
+    const end=text[i++];if(end==='}')return out;if(end!==',')nwArchiveFail('expected object delimiter');
+   }
+  }
+  if(ch==='['){
+   i++;space();const out=[];
+   if(text[i]===']'){i++;return out;}
+   while(true){
+    out.push(value(depth+1));space();
+    const end=text[i++];if(end===']')return out;if(end!==',')nwArchiveFail('expected array delimiter');
+   }
+  }
+  for(const [word,v] of [['true',true],['false',false],['null',null]])if(text.startsWith(word,i)){i+=word.length;return v;}
+  number.lastIndex=i;const match=number.exec(text);
+  if(!match||match[0].length>NW_ARCHIVE_LIMITS.token)nwArchiveFail('invalid or oversized number/value');
+  i=number.lastIndex;const n=Number(match[0]);
+  if(!Number.isFinite(n)||Object.is(n,-0))nwArchiveFail('nonfinite or negative-zero number');
+  return n;
+ }
+ const result=value(0);space();if(i!==text.length)nwArchiveFail('trailing data');
+ return result;
+}
+function nwArchiveOrder(a,b,m){
+ m.spend();return a<b?-1:a>b?1:0;
+}
+function nwArchiveSort(items,key,m){
+ m.spend(1+items.length);
+ return [...items].sort((a,b)=>nwArchiveOrder(key(a),key(b),m));
+}
+function nwArchiveCanonicalProject(project,m){
+ const w=project.world;
+ return {schemaVersion:12,world:{...w,allocation:{version:1,namespaces:nwArchiveSort(w.allocation.namespaces,x=>x.namespace,m)},
+  entities:nwArchiveSort(w.entities,x=>x.id,m),relations:nwArchiveSort(w.relations,x=>x.id,m),
+  policies:{profile:w.policies.profile,rules:nwArchiveSort(w.policies.rules,x=>[x.targetId,x.actor,x.action].join('|'),m),
+   locks:nwArchiveSort(w.policies.locks,x=>x.targetId+'|'+x.aspect,m)}}};
+}
+// Called only on known validated records. Writes bounded UTF-8, stable
+// code-unit key order, preserves ordered geometry arrays and exact numbers.
+function nwArchiveWrite(root,m){
+ const encoder=new TextEncoder(),parts=[];let size=0,nodes=0;
+ function emit(s){
+  m.spend(1+Math.ceil(s.length/64));
+  const len=/[^\x00-\x7f]/.test(s)?encoder.encode(s).byteLength:s.length;
+  if(len>NW_ARCHIVE_LIMITS.bytes-size)nwArchiveFail('output byte limit');
+  size+=len;parts.push(s);
+ }
+ function write(v,depth){
+  m.spend();
+  if(depth>NW_ARCHIVE_LIMITS.depth||++nodes>NW_ARCHIVE_LIMITS.values)nwArchiveFail('output depth or value limit');
+  if(v===null||typeof v==='boolean'){emit(JSON.stringify(v));return;}
+  if(typeof v==='string'){nwArchiveUnicode(v);const s=JSON.stringify(v);if(s.length>NW_ARCHIVE_LIMITS.token)nwArchiveFail('output token limit');emit(s);return;}
+  if(typeof v==='number'){if(!Number.isFinite(v)||Object.is(v,-0))nwArchiveFail('output number');emit(JSON.stringify(v));return;}
+  if(Array.isArray(v)){
+   emit('[');for(let i=0;i<v.length;i++){if(i)emit(',');write(v[i],depth+1);}emit(']');return;
+  }
+  if(!v||typeof v!=='object')nwArchiveFail('unsupported output value');
+  const keys=Object.keys(v).sort((a,b)=>nwArchiveOrder(a,b,m));
+  emit('{');for(let i=0;i<keys.length;i++){
+   const k=keys[i];if(NW_BAD_KEYS.has(k))nwArchiveFail('unsafe output key');
+   if(i)emit(',');emit(JSON.stringify(k));emit(':');write(v[k],depth+1);
+  }emit('}');
+ }
+ write(root,0);
+ const bytes=encoder.encode(parts.join(''));
+ if(bytes.byteLength!==size)nwArchiveFail('output byte accounting');
+ return bytes;
+}
+export function nwCanonicalWorldBytes(project,m=nwCreateStructureMeter()){
+ nwValidateRelationships(project,m);
+ return nwArchiveWrite(nwArchiveCanonicalProject(project,m),m);
+}
+export function nwEncodeNativeDocument(document,m=nwCreateStructureMeter()){
+ nwArchiveEnvelope(document,m);
+ return nwArchiveWrite({...document,project:nwArchiveCanonicalProject(document.project,m)},m);
+}
+export function nwDecodeNativeDocument(bytes,m=nwCreateStructureMeter()){
+ const document=nwArchiveParse(bytes,m);
+ const evidence=nwArchiveEnvelope(document,m);
+ // Detached validated candidate only. No entropy/session/host mutation,
+ // no repair, no regeneration, no trusted receipt from persisted content.
+ return {document,evidence:Object.freeze({...evidence,stage:'archive',work:m.snapshot()})};
+}
