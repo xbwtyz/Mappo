@@ -1,3 +1,4 @@
+import { nwPlanRotationClearance,nwClearStrip } from './world-clearance.js';
 import { nwPosePoint } from './world-pose.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
 import { NwDiagnosticError,nwIsEngineRefusal,nwGetDiagnostic,nwCreateCandidateFailure } from './world-diagnostic.js';
@@ -6,7 +7,7 @@ import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 
 function nwRotationEditFail(message,code='INTERNAL_VERIFICATION_DEFECT',id){
- throw new NwDiagnosticError(code,'Native rotation edit: '+message,id?{affectedRecordIds:[id]}:{});
+ throw new NwDiagnosticError(code,'Native rotation edit: '+message,id?{affectedRecordIds:[id]}:{},'rotation');
 }
 function nwRotationEditContext(base,request,m){
  const intent=nwNormalizeRotationIntent(request,m),selected=new Set(intent.targetIds),entities=new Map();
@@ -127,14 +128,21 @@ function nwRotationStage(base,context,m,strategy,reviewed=null){
  if(strategy==='alternate-provider'&&!reassignments.length)nwRotationEditFail('no alternate provider required','CANDIDATE_UNAVAILABLE');
  return {reassignments,entities:entities.map(e=>{m.spend();return after.get(e.id);}),relations:base.world.relations.map(r=>{m.spend();return replacements.get(r.id)||r;})};
 }
-export function nwChooseRotation(base,request,m){
+export function nwChooseRotation(base,request,m,allowClearance=false){
+ if(typeof allowClearance!=='boolean')nwRotationEditFail('invalid clearance permission','INVALID_INPUT');
  const causes=[];
  for(const strategy of ['direct','same-provider','alternate-provider']){
-  try{const proposal=nwBuildRotation(base,request,m,strategy);return {strategy,proposal,reassignments:proposal.reassignments};}
+  try{const proposal=nwBuildRotation(base,request,m,strategy);return {strategy,proposal,reassignments:proposal.reassignments,plan:{strategy,reassignments:proposal.reassignments}};}
   catch(error){
-   if(!nwIsEngineRefusal(error,'geometry')&&!nwIsEngineRefusal(error,'relationships')&&!nwIsEngineRefusal(error,'access'))throw error;
+   if(!nwIsEngineRefusal(error,'geometry')&&!nwIsEngineRefusal(error,'relationships')&&!nwIsEngineRefusal(error,'access')&&!nwIsEngineRefusal(error,'rotation'))throw error;
    causes.push(nwGetDiagnostic(error));
   }
+ }
+ if(allowClearance){
+  const clearance=nwRotationClearancePlan(base,request,m),stripped=nwClearStrip(base,clearance,m);
+  const chosen=nwChooseRotation(stripped,request,m,false),plan={...chosen.plan,strategy:'clearance-'+chosen.strategy,clearance};
+  const effects=[...clearance.effects,...chosen.proposal.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+  return {...chosen,strategy:plan.strategy,plan,proposal:{...chosen.proposal,effects}};
  }
  throw nwCreateCandidateFailure('Native rotation: no verified preservation candidate',causes);
 }
@@ -173,4 +181,38 @@ export function nwVerifyRotationDelta(before,after,request,reported,m,strategy='
  nwRotationAuthority(before,effects,context.selected,m);
  nwValidateRelationships(after,m);
  return effects;
+}
+
+function nwRotationClearancePlan(base,request,m){
+ const context=nwRotationEditContext(base,request,m),protectedIds=new Set([...context.selected,...context.endpoints]);
+ for(const r of base.world.relations){
+  m.spend();if(r.kind==='access-binding'&&context.selected.has(r.sourceId)){
+   protectedIds.add(r.id);protectedIds.add(r.targetId);
+   for(const c of context.connections.get(r.targetId)||[]){m.spend();protectedIds.add(c.id);}
+  }
+ }
+ const destination=base.world.entities.map(e=>{m.spend();return {...e,geometry:nwRotationGeometry(e,context,m)};});
+ return nwPlanRotationClearance(base,destination,protectedIds,m);
+}
+function nwRotationReviewedBase(base,request,plan,m,allowClearance){
+ if(typeof plan?.strategy!=='string')nwRotationEditFail('invalid reviewed plan');
+ const cleared=plan.strategy.startsWith('clearance-'),strategy=cleared?plan.strategy.slice(10):plan.strategy;
+ if(cleared){
+  if(allowClearance!==true)nwRotationEditFail('rotation clearance requires explicit permission','CONSENT_REQUIRED');
+  const expected=nwRotationClearancePlan(base,request,m);
+  if(!nwRotationEditEqual(expected,plan.clearance,m))nwRotationEditFail('reviewed retirement differs');
+ }
+ return {strategy,stripped:cleared?nwClearStrip(base,plan.clearance,m):base,retirements:cleared?plan.clearance.effects:[]};
+}
+export function nwBuildReviewedRotation(base,request,plan,m,allowClearance=false){
+ const {strategy,stripped,retirements}=nwRotationReviewedBase(base,request,plan,m,allowClearance);
+ const moved=nwBuildRotation(stripped,request,m,strategy,strategy==='alternate-provider'?plan.reassignments:null);
+ return {...moved,effects:[...retirements,...moved.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;})};
+}
+export function nwVerifyReviewedRotationDelta(base,after,request,plan,reported,m,allowClearance=false){
+ const {strategy,stripped,retirements}=nwRotationReviewedBase(base,request,plan,m,allowClearance),removed=new Set(retirements.map(e=>e.id));
+ const actual=nwVerifyRotationDelta(stripped,after,request,reported.filter(e=>!removed.has(e.id)),m,strategy,strategy==='alternate-provider'?plan.reassignments:null);
+ const expected=[...retirements,...actual].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+ if(!nwRotationEditEqual(expected,reported,m))nwRotationEditFail('retirement effects differ');
+ return expected;
 }

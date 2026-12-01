@@ -120,6 +120,30 @@ export function nwPlanGroupClearance(base,intent,allowClearance,m=nwCreateStruct
  if(!roots.length)nwClearFail('no group destination footprint obstruction to retire');
  return nwClearRetirement(w,index,roots.sort(),true,m,true,protectedIds);
 }
+// Rotation supplies detached exact destination records. Retirement policy and
+// companion closure remain shared with the established clearance engine.
+export function nwPlanRotationClearance(base,destination,protectedIds,m){
+ const index=nwClearIndex(base.world,m),after=new Map(destination.map(e=>{m.spend();return [e.id,e];})),corridors=[],buildings=[],roots=[];
+ for(const e of base.world.entities){
+  m.spend();const next=after.get(e.id);
+  if(e.kind==='building'&&protectedIds.has(e.id))buildings.push(nwGeometryWorldPolygons(next,m));
+  if(e.kind==='road'){
+   const endpoints=[e.payload.startId,e.payload.endId];
+   const changed=endpoints.some(id=>{m.spend();return !nwClearEqual(index.es.get(id),after.get(id),m);})||!nwClearEqual(e,next,m);
+   if(changed)corridors.push({points:[after.get(e.payload.startId).geometry.position,...next.geometry.interior,after.get(e.payload.endId).geometry.position],radius:e.payload.width/2});
+  }
+ }
+ for(const e of base.world.entities){
+  m.spend();if(e.kind!=='building')continue;
+  const ps=nwGeometryWorldPolygons(after.get(e.id),m);
+  const contact=corridors.some(c=>{m.spend();return nwGeometryPathHitsPolygons(c.points,c.radius,ps,m);})||!protectedIds.has(e.id)&&buildings.some(p=>{m.spend();return nwGeometryPolygonsContact(p,ps,m);});
+  if(!contact)continue;
+  if(protectedIds.has(e.id))nwClearFail('selected rotation root intersects destination geometry','AUTHORITY_RESTRICTION',{affectedRecordIds:[e.id]});
+  roots.push(e.id);if(roots.length>NW_CLEARANCE_LIMIT)nwClearFail('bounded obstruction count exceeded');
+ }
+ if(!roots.length)nwClearFail('no rotation destination footprint obstruction to retire');
+ return nwClearRetirement(base.world,index,roots.sort(),true,m,true,protectedIds);
+}
 function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false,protectedIds=null){
  const {es,bindings,consumers}=index,remove=new Map();
  for(const id of roots){
