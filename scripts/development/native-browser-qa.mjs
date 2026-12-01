@@ -1016,6 +1016,7 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaleAfter.project);
    await page.evaluate(()=>window.Mappo.edit.undo());
    assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaleBase.project);
+   {
    // RE-10F: group scale and spacing through mounted controls, API and shared history.
    const scaleIds=scaleBase.project.world.entities.filter(e=>e.kind==='parcel').slice(0,2).map(e=>e.id);
    const groupScale=await page.evaluate(ids=>window.Mappo.edit.preview({operation:'scale',mode:'group',targetIds:[...ids].reverse(),factor:0.5}),scaleIds);
@@ -1042,6 +1043,7 @@ for(const engine of [chromium,firefox]){
    await page.evaluate(()=>window.Mappo.edit.redo());await page.evaluate(()=>window.Mappo.edit.redo());
    assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,spacingAfter.project);
    await page.screenshot({path:new URL(engine.name()+'-scale-controls.png',dir).pathname});
+   }
    // Owner regression: 90 degrees on a building in a fresh default city.
   await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Fresh Building Rotation',replace:true}));
   const freshRotationBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),freshBuilding=freshRotationBase.project.world.entities.find(e=>e.kind==='building');
