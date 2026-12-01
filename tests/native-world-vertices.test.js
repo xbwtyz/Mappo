@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nwGenerateTown} from '../src/native/town-generator.js';
-import {nwCreateStructureMeter} from '../src/native/world-structure.js';
+import {nwCreateStructureMeter,nwEmptyProject} from '../src/native/world-structure.js';
 import {nwPosePoint} from '../src/native/world-pose.js';
 import {nwChooseFrontage} from '../src/native/world-frontage.js';
-import {nwNormalizeVertexAddress,nwResolveVertexAddress,nwResolveVertexSelection,nwVertexFrontageWitness,nwBuildVertexMove,nwVerifyVertexMoveDelta,nwBuildVertexTopology,nwVerifyVertexTopologyDelta,nwChooseVertexFrontage,nwBuildReviewedVertexFrontage,nwVerifyVertexFrontageDelta} from '../src/native/world-vertices.js';
+import {nwNormalizeVertexAddress,nwResolveVertexAddress,nwResolveVertexSelection,nwVertexFrontageWitness,nwBuildVertexMove,nwVerifyVertexMoveDelta,nwBuildVertexTopology,nwVerifyVertexTopologyDelta,nwChooseVertexFrontage,nwBuildReviewedVertexFrontage,nwVerifyVertexFrontageDelta,nwBuildComplexVertexEdit,nwVerifyComplexVertexDelta} from '../src/native/world-vertices.js';
 const city=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Vertices',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const code=c=>e=>e.diagnostic?.code===c;
 const address=(e,vertexIndex=0,ringIndex=0,polygonIndex=0)=>({targetId:e.id,polygonIndex,ringIndex,vertexIndex});
@@ -154,4 +154,58 @@ test('splitting at the entrance requires explicit replacement; selected child is
  assert.deepEqual(nwVerifyVertexFrontageDelta(base,result.proposal.project,explicit,result.plan,result.proposal.effects,result.proposal.lineage),result.proposal.effects);
  assert.throws(()=>nwChooseVertexFrontage(base,{...q,replacementEdge:99}),code('INVALID_INPUT'));
  assert.throws(()=>nwChooseVertexFrontage(base,explicit,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+});
+
+
+function complexFixture(building=false){
+ const ns='0123456789abcdef0123456789abcdef',base=nwEmptyProject('fedcba9876543210fedcba9876543210',ns,'Complex Vertices');
+ const rect=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+ const polygons=[{outer:rect(0,0,20,20),holes:[rect(4,4,5,5).reverse(),rect(12,12,3,3).reverse()]},{outer:rect(30,0,8,8),holes:[]}];
+ const entity={id:'e:'+ns+':1',kind:building?'building':'parcel',origin:'authored',geometry:building?{kind:'localArea',polygons,transform:{x:100,y:100,z:0,rotation:Math.PI/2}}:{kind:'area',z:0,polygons},payload:building?{functionalClass:'decorative',height:3,ports:[]}:{role:'independent'}};
+ base.world.allocation.namespaces[0].highWater=1;base.world.entities.push(entity);
+ return {base,entity};
+}
+test('complex vertex displacement edits multiple rings and components in one intent with world-axis building motion',()=>{
+ for(const building of [false,true]){
+  const {base,entity}=complexFixture(building),before=structuredClone(base),old=entity.geometry.polygons;
+  const q={operation:'vertex-move',vertices:[address(entity,0,0,1),address(entity,0,1,0)],dx:0,dy:.25};
+  const {project,effects,lineage,intent}=nwBuildComplexVertexEdit(base,q),next=project.world.entities[0].geometry.polygons;
+  const expected=structuredClone(old),delta=building?{x:.25,y:0}:{x:0,y:.25};
+  for(const v of [expected[0].holes[0][0],expected[1].outer[0]]){v.x+=delta.x;v.y+=delta.y;}
+  assert.deepEqual(next,expected);assert.deepEqual(intent.vertices.map(a=>[a.polygonIndex,a.ringIndex]),[[0,1],[1,0]]);
+  assert.deepEqual(lineage.map(a=>[a.polygonIndex,a.ringIndex]),[[0,1],[1,0]]);
+  assert.deepEqual(nwVerifyComplexVertexDelta(base,project,q,effects,lineage),effects);
+  const forged=structuredClone(project);forged.world.entities[0].geometry.polygons[0].holes[1][0].x+=.25;
+  assert.throws(()=>nwVerifyComplexVertexDelta(base,forged,q,effects,lineage),code('INTERNAL_VERIFICATION_DEFECT'));
+  assert.deepEqual(base,before);
+ }
+});
+test('complex hole split and delete preserve winding, ring ordering and other components',()=>{
+ const {base,entity}=complexFixture(),q={operation:'vertex-insert',edge:address(entity,3,1),fraction:.5};
+ const split=nwBuildComplexVertexEdit(base,q);
+ assert.equal(split.project.world.entities[0].geometry.polygons[0].holes[0].length,5);
+ assert.deepEqual(split.lineage[0].edges[4].oldEdgeIndices,[3]);
+ assert.deepEqual(nwVerifyComplexVertexDelta(base,split.project,q,split.effects,split.lineage),split.effects);
+ const remove={operation:'vertex-delete',vertices:[address(entity,4,1)]},merged=nwBuildComplexVertexEdit(split.project,remove);
+ assert.deepEqual(merged.project,base);assert.deepEqual(merged.lineage[0].edges[3].oldEdgeIndices,[3,4]);
+ assert.deepEqual(nwVerifyComplexVertexDelta(split.project,merged.project,remove,merged.effects,merged.lineage),merged.effects);
+ const edge={operation:'edge-move',edge:address(entity,0,2),dx:0,dy:-.25},moved=nwBuildComplexVertexEdit(base,edge);
+ assert.deepEqual(nwVerifyComplexVertexDelta(base,moved.project,edge,moved.effects,moved.lineage),moved.effects);
+ assert.throws(()=>nwBuildComplexVertexEdit(base,{operation:'vertex-delete',vertices:[address(entity,0,1),address(entity,1,1)]}),code('GEOMETRIC_CONFLICT'));
+ assert.throws(()=>nwBuildComplexVertexEdit(base,{operation:'vertex-move',vertices:[address(entity,0,1)],dx:-15,dy:0}),code('GEOMETRIC_CONFLICT'));
+ assert.throws(()=>nwBuildComplexVertexEdit(base,{operation:'vertex-move',vertices:[0,1,2,3].map(i=>address(entity,i,0,1)),dx:-25,dy:0}),code('GEOMETRIC_CONFLICT'));
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:entity.id,aspect:'geometry'});
+ assert.throws(()=>nwBuildComplexVertexEdit(locked,q),code('AUTHORITY_RESTRICTION'));
+ assert.throws(()=>nwBuildComplexVertexEdit(base,q,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+});
+test('editing a courtyard in an occupied building retains its actual entrance and route',()=>{
+ const base=city(),building=base.world.entities.find(e=>e.kind==='building'),outer=building.geometry.polygons[0].outer;
+ const mx=Math.max(...outer.map(p=>p.x))/2,my=Math.max(...outer.map(p=>p.y))/2;
+ building.geometry.polygons[0].holes.push([{x:mx-1,y:my+1},{x:mx+1,y:my+1},{x:mx+1,y:my-1},{x:mx-1,y:my-1}]);
+ const front=nwVertexFrontageWitness(base,building.id),q={operation:'vertex-move',vertices:[address(building,0,1)],dx:.25,dy:0},result=nwBuildComplexVertexEdit(base,q);
+ assert.deepEqual(nwVertexFrontageWitness(result.project,building.id),front);
+ assert.deepEqual(result.project.world.relations,base.world.relations);
+ assert.deepEqual(result.project.world.entities.find(e=>e.id===front.pathId),base.world.entities.find(e=>e.id===front.pathId));
+ assert.deepEqual(nwVerifyComplexVertexDelta(base,result.project,q,result.effects,result.lineage),result.effects);
+ assert.throws(()=>nwBuildComplexVertexEdit(base,{...q,vertices:[address(building,front.edgeIndex)]}),code('UNSUPPORTED_CAPABILITY'));
 });

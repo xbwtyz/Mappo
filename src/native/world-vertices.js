@@ -354,3 +354,111 @@ export function nwVerifyVertexFrontageDelta(base,after,request,plan,reported,lin
  if(a!==b)nwVertexFail('frontage lineage differs from accepted intent','INTERNAL_VERIFICATION_DEFECT');
  return nwVerifyReshapedFrontageDelta(base,after,c.face,c.stage,plan,reported,m);
 }
+
+
+// RE-12E: ring-scoped vertex operations on an existing complex footprint.
+// No ring creation/retirement or changed functional entrance in this family.
+// All polygons and holes retain their relative ordering and identity.
+function nwComplexVertexContext(base,q,m){
+ m.spend();
+ if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwVertexFail('invalid complex edit');
+ const op=Object.getOwnPropertyDescriptor(q,'operation');
+ if(!op?.enumerable||!Object.hasOwn(op,'value'))nwVertexFail('invalid complex operation');
+ const operation=op.value,keys=operation==='vertex-insert'?['operation','edge','fraction']:operation==='vertex-delete'?['operation','vertices']:operation==='vertex-move'?['operation','vertices','dx','dy']:operation==='edge-move'?['operation','edge','dx','dy']:null;
+ if(!keys||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwVertexFail('invalid complex edit fields');
+ const selection=nwResolveVertexSelection(base,operation.startsWith('vertex-')&&operation!=='vertex-insert'?q.vertices:[q.edge],m);
+ const entity=nwVertexEntity(base,selection[0].address.targetId,m),id=entity.id,edits=new Map();
+ const authority=nwCreateAuthority(base.world,m);
+ nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'});
+ for(const relation of base.world.relations){m.spend();if(relation.sourceId===id||relation.targetId===id)nwRequireAuthority(authority,{id:relation.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
+ const front=entity.kind==='building'&&entity.payload.ports.length?nwVertexFrontageWitness(base,id,m):null;
+ if(front&&front.status!=='unique-exterior')nwVertexFail('unsupported functional frontage','UNSUPPORTED_CAPABILITY',id);
+ const moving=operation==='vertex-move'||operation==='edge-move';
+ let dx=0,dy=0;
+ if(moving){
+  if(![q.dx,q.dy].every(n=>Number.isFinite(n)&&Math.abs(n)<=100)||(!q.dx&&!q.dy))nwVertexFail('nonzero world displacement up to 100 m per axis required');
+  const b=entity.kind==='building'?nwPoseBasis(entity.geometry.transform.rotation):{cos:1,sin:0};
+  dx=b.cos*q.dx+b.sin*q.dy;dy=-b.sin*q.dx+b.cos*q.dy;
+ }
+ if(operation==='vertex-insert'&&(!Number.isFinite(q.fraction)||q.fraction<=0||q.fraction>=1))nwVertexFail('split fraction must be strictly within edge');
+ for(const {address:a} of selection){
+  m.spend();const key=a.polygonIndex+':'+a.ringIndex;
+  if(!edits.has(key))edits.set(key,{ring:nwVertexRing(entity,a),indices:new Set(),polygonIndex:a.polygonIndex,ringIndex:a.ringIndex});
+  const c=edits.get(key);c.indices.add(a.vertexIndex);
+  if(operation==='edge-move')c.indices.add((a.vertexIndex+1)%c.ring.length);
+ }
+ for(const c of edits.values()){
+  m.spend();const n=c.ring.length;
+  if(operation==='vertex-delete'&&n-c.indices.size<3)nwVertexFail('each ring must retain three vertices','GEOMETRIC_CONFLICT',id);
+  if(operation==='vertex-insert'){
+   if(n>=NW_LIMITS.vertices)nwVertexFail('vertex limit reached','GEOMETRIC_CONFLICT',id);
+   const i=selection[0].address.vertexIndex,a=c.ring[i],b=c.ring[(i+1)%n];
+   c.point={x:a.x+(b.x-a.x)*q.fraction||0,y:a.y+(b.y-a.y)*q.fraction||0};
+   if(nwOrientation(a,b,c.point,m)!==0||(c.point.x===a.x&&c.point.y===a.y)||(c.point.x===b.x&&c.point.y===b.y))nwVertexFail('split point is not exactly representable inside edge','GEOMETRIC_CONFLICT',id);
+  }
+  if(moving&&front&&c.polygonIndex===front.polygonIndex&&c.ringIndex===0&&(c.indices.has(front.edgeIndex)||c.indices.has((front.edgeIndex+1)%n)))nwVertexFail('complex footprint entrance movement requires recovery','UNSUPPORTED_CAPABILITY',id);
+ }
+ const intent=Object.freeze({operation,...(operation==='vertex-delete'||operation==='vertex-move'?{vertices:Object.freeze(selection.map(v=>v.address))}:{edge:selection[0].address}),...(moving?{dx:q.dx||0,dy:q.dy||0}:operation==='vertex-insert'?{fraction:q.fraction}:{})});
+ return {entity,id,edits,intent,dx,dy,front};
+}
+function nwComplexLineage(c,m){
+ const rows=[];
+ for(const edit of c.edits.values()){
+  m.spend();const n=edit.ring.length,i=edit.indices.values().next().value;
+  const lineage=nwTopologyLineage({intent:c.intent,n,i,indices:edit.indices},m);
+  rows.push(Object.freeze({polygonIndex:edit.polygonIndex,ringIndex:edit.ringIndex,edges:lineage}));
+ }
+ return Object.freeze(rows);
+}
+function nwComplexGeometry(c,m,verify=false){
+ const op=c.intent.operation,moving=op==='vertex-move'||op==='edge-move';
+ function editRing(r,p,h){
+  m.spend();const e=c.edits.get(p+':'+h);if(!e)return r;
+  // The verifier reconstructs the ordered ring by original index and
+  // splices; the producer streams the new boundary from the same intent.
+  if(verify){
+   m.spend(r.length);const out=[...r];
+   if(op==='vertex-insert')out.splice(c.intent.edge.vertexIndex+1,0,e.point);
+   else for(let i=r.length-1;i>=0;i--){
+    m.spend();if(!e.indices.has(i))continue;
+    if(op==='vertex-delete'){m.spend(out.length);out.splice(i,1);}
+    else{const v=r[i],point={x:v.x+c.dx||0,y:v.y+c.dy||0};if(point.x===v.x&&point.y===v.y)nwVertexFail('no representable displacement','GEOMETRIC_CONFLICT',c.id);out[i]=point;}
+   }
+   return out;
+  }
+  const out=[];
+  for(let i=0;i<r.length;i++){
+   m.spend();const selected=e.indices.has(i);
+   if(selected&&op==='vertex-delete')continue;
+   out.push(selected&&moving?nwVertexMovedPoint(r[i],c.dx,c.dy,c.id,m):r[i]);
+   if(selected&&op==='vertex-insert')out.push(e.point);
+  }
+  return out;
+ }
+ const g=c.entity.geometry;
+ return {...g,polygons:g.polygons.map((p,i)=>{m.spend();return {outer:editRing(p.outer,i,0),holes:p.holes.map((ring,j)=>editRing(ring,i,j+1))};})};
+}
+function nwComplexFront(c,after,lineage,m){
+ if(!c.front)return;
+ const next=nwVertexFrontageWitness(after,c.id,m),old=c.front,changed=lineage.find(r=>r.polygonIndex===old.polygonIndex&&r.ringIndex===0);
+ const traced=changed?changed.edges[next.edgeIndex]?.oldEdgeIndices.includes(old.edgeIndex):next.edgeIndex===old.edgeIndex;
+ if(next.status!=='unique-exterior'||next.polygonIndex!==old.polygonIndex||next.portKey!==old.portKey||next.pathId!==old.pathId||next.bindingId!==old.bindingId||!traced)
+  nwVertexFail('complex footprint frontage requires explicit replacement and repair','UNSUPPORTED_CAPABILITY',c.id);
+}
+export function nwBuildComplexVertexEdit(base,q,m=nwCreateStructureMeter()){
+ const c=nwComplexVertexContext(base,q,m),geometry=nwComplexGeometry(c,m),lineage=nwComplexLineage(c,m);
+ const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===c.id?{...e,geometry}:e;})}};
+ nwComplexFront(c,project,lineage,m);
+ const evidence=nwValidateRelationships(project,m);
+ return {project,intent:c.intent,lineage,effects:[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}],evidence};
+}
+export function nwVerifyComplexVertexDelta(base,after,q,reported,lineage,m=nwCreateStructureMeter()){
+ const c=nwComplexVertexContext(base,q,m),geometry=nwComplexGeometry(c,m,true),expectedLineage=nwComplexLineage(c,m),a=base.world,b=after.world;
+ const fail=()=>nwVertexFail('complex vertex delta mismatch','INTERNAL_VERIFICATION_DEFECT',c.id);
+ function eq(x,y){if(x===y)return true;const s=JSON.stringify(x),t=JSON.stringify(y);m.spend(1+Math.ceil(((s?.length||0)+(t?.length||0))/32));return s===t;}
+ if(!eq(expectedLineage,lineage)||!eq({...base,world:{...a,entities:[]}},{...after,world:{...b,entities:[]}})||a.entities.length!==b.entities.length)fail();
+ for(let i=0;i<a.entities.length;i++){m.spend();const old=a.entities[i];if(!eq(old.id===c.id?{...old,geometry}:old,b.entities[i]))fail();}
+ const effects=[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}];
+ if(!eq(effects,reported))fail();
+ nwComplexFront(c,after,expectedLineage,m);nwValidateRelationships(after,m);return effects;
+}
