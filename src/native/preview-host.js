@@ -24,7 +24,7 @@ export function nwSecureNamespace(){
 }
 export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm'}={}){
  if(!['off','demand','warm'].includes(factMode))throw Error('Invalid native fact mode');
- let facts=null,adoptionWork=0,maintenanceWork=0;
+ let facts=null,adoptionWork=0,maintenanceWork=0,lastReviewWork=null,lastApplyWork=null;
  let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[];
  const EDIT_WORK=6000000,REVIEW_WORK=2000000,APPLY_WORK=EDIT_WORK-REVIEW_WORK,HISTORY_BYTES=16*1024*1024,HISTORY_ENTRIES=32;
  function fresh(excluded){
@@ -45,7 +45,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const plan=nwHostFreeze(nwRenderPlan(detached.project,m));
   const next=Object.freeze({document:detached,plan,session,revision:revision+1});
   used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];
-  facts=nextFacts;adoptionWork=m.snapshot().spent;maintenanceWork=0;return accepted;
+  facts=nextFacts;adoptionWork=m.snapshot().spent;maintenanceWork=0;lastReviewWork=null;lastApplyWork=null;return accepted;
  }
  function sameBytes(a,b,m){
   m.spend(1+Math.ceil((a.length+b.length)/64));
@@ -80,6 +80,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  function prepare(request,kind){
   pending=null;if(!accepted)throw Error('No accepted world');
   const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
+  lastReviewWork=null;lastApplyWork=null;let success=false;
+  try{
   const land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated';
   const intent=land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
   const chosen=access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
@@ -93,10 +95,12 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   else nwVerifyTranslationDelta(project,proposal.project,proposal.intent,proposal.effects,m);
   const plan=nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes=nwCanonicalWorldBytes(proposal.project,m);
   const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(coordinated?{strategy:reservation.strategy,attempts:chosen.attempts}:{})});
-  pending={base,review,bytes,land,clearance,access,policy,coordinated,reservation:access||coordinated?nwHostFreeze(reservation):reservation};return review;
+  pending={base,review,bytes,land,clearance,access,policy,coordinated,reservation:access||coordinated?nwHostFreeze(reservation):reservation};success=true;return review;
+  }finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});}
  }
  return Object.freeze({
   view(){return accepted;},
+  attemptWork(){return Object.freeze({review:lastReviewWork,apply:lastApplyWork});},
   factStats(){return Object.freeze({mode:factMode,adoptionWork,maintenanceWork,...(facts?.stats()||{entries:0,hits:0,misses:0,evictions:0,estimatedBytes:0,avoidedWork:0,overheadWork:0})});},
   history(){return Object.freeze({undo:undoStack.length,redo:redoStack.length,limit:HISTORY_ENTRIES,bytes:[...undoStack,...redoStack].reduce((n,e)=>n+e.bytes,0),byteLimit:HISTORY_BYTES});},
   undo(){return replay('undo');},
@@ -117,11 +121,12 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   eligibility(query){if(!accepted)throw Error('No accepted world');const m=nwCreateStructureMeter(REVIEW_WORK);return nwCreateAuthority(accepted.document.project.world,m).resolve({targetId:query.targetId,actor:query.actor,action:query.action});},
   cancelMove(){pending=null;},
   applyMove(review,approvedIds){
-   const p=pending;pending=null;
+   const p=pending;pending=null;lastApplyWork=null;
    if(!p||p.review!==review||p.base!==accepted)throw Error('Stale or absent move review');
    const expected=review.effects.map(e=>e.id);
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw Error('Exact affected-record consent required');
-   const m=nwCreateStructureMeter(APPLY_WORK);
+   const m=nwCreateStructureMeter(APPLY_WORK);let success=false;
+   try{
    // Reconstruct from the immutable accepted base, not from caller geometry.
    const project=p.base.document.project;
    const next=p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m);
@@ -147,7 +152,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    while(history.length>HISTORY_ENTRIES||total>HISTORY_BYTES){total-=history.shift().bytes;}
    if(accepted!==p.base)throw Error('Stale accepted world');
    if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
-   undoStack=history;redoStack=[];revision++;accepted=staged;return accepted;
+   undoStack=history;redoStack=[];revision++;accepted=staged;success=true;return accepted;
+   }finally{lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot()});}
   },
   save(workspace){
    if(!accepted)throw Error('No accepted world');
