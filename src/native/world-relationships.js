@@ -134,6 +134,28 @@ function nwLawRoadClear(points,r,station,road,es,m){
  const along=(b.x-c.x)*ux+(b.y-c.y)*uy;
  if(along<=r+NW_ACCESS_TOL||length-along<=r+NW_ACCESS_TOL)nwLawFail('access cap exceeds road segment span');
 }
+// Validate one proposed exclusive route against the current staged records.
+// This reuses the same entrance, station and collision predicates as the full
+// relationship walk. It grants no world validity or publication authority.
+export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,m){
+ const building=entities.get(binding.sourceId),road=entities.get(connection.targetId),points=nwLawPathFrom(path,binding.payload.providerPort.end),radius=path.payload.width/2;
+ const entry=nwLawEntrance(building,binding.payload.entrance,m);
+ if(!nwLawSame(entry,points[0]))nwLawFail('entrance and path endpoint do not coincide');
+ const station=nwLawStation(road,connection.payload.targetPort,entities,m);
+ nwLawRoadClear(points,radius,station,road,entities,m);
+ for(const entity of entities.values()){
+  m.spend();
+  if(entity.kind==='building'){
+   const polygons=nwGeometryWorldPolygons(entity,m);
+   if(entity.id===building.id)nwLawBuildingEntranceClear(points,radius,building,binding.payload.entrance,polygons,m);
+   else if(nwGeometryPathHitsPolygons(points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});
+  }else if(entity.kind==='road'&&entity.id!==road.id){
+   const rp=nwLawRoadPoints(entity,entities),width=radius+entity.payload.width/2;
+   for(let i=0;i<points.length-1;i++)for(let j=0;j<rp.length-1;j++){m.spend();if(nwGeometrySegmentsNear(points[i],points[i+1],rp[j],rp[j+1],width,m))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});}
+  }
+ }
+ return true;
+}
 export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
  const geometry=nwValidateGeometry(project,m),es=new Map(),owners=new Map(),members=new Set(),bindings=new Map(),connections=new Map(),connectionKeys=new Set(),buildingPolys=new Map(),roads=[];
  for(const e of project.world.entities){m.spend();es.set(e.id,e);

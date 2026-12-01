@@ -4,7 +4,7 @@ import { NwDiagnosticError, nwIsEngineRefusal } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
 // No deletion, creation, change to road geometry or rights, or search at Apply.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
-import { nwValidateRelationships } from './world-relationships.js';
+import { nwValidateRelationships,nwValidateExclusiveAccessRoute } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 const NW_ACCESS_CANDIDATES=8;
 function nwRepairFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native access repair: '+s).slice(0,1000),evidence,'access');}
@@ -51,6 +51,7 @@ function nwRepairContext(base,intent,m){
  if(connections.length!==1)nwRepairFail('exactly one road terminal supported','CANDIDATE_UNSUPPORTED');
  const connection=connections[0];
  const t=building.geometry.transform,moved={...building,geometry:{...building.geometry,transform:{...t,x:t.x+intent.dx||0,y:t.y+intent.dy||0}}};
+ es.set(building.id,moved);
  const expanded=nwAccessNeedsExpandedRoute(path,binding)||t.rotation!==0;
  const entrance=nwRepairEntrance(path,binding,connection,intent.dx,intent.dy,expanded?{bounds:nwAccessConsumerBounds(moved,m)}:false);
  if(expanded){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,moved.geometry.transform),z:0};}
@@ -85,6 +86,19 @@ function nwRepairStation(c,road,m){
  const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
  if(height<=rad+0.001)return null;
  const straight=vx===-nx&&vy===-ny;
+ if(c.bounds&&!straight&&approach>0){
+  const travel=height/(2*approach),bend={x:c.entry.x+vx*travel||0,y:c.entry.y+vy*travel||0,z:0};
+  const distance=(bend.x-a.x)*ux+(bend.y-a.y)*uy;
+  const end={x:a.x+ux*distance+nx*r||0,y:a.y+uy*distance+ny*r||0,z:0};
+  const terminal=Math.hypot(end.x-bend.x,end.y-bend.y);
+  if(travel>rad+0.001&&terminal>rad+0.001&&distance>rad+0.001&&len-distance>rad+0.001){
+   const plan={roadId:road.id,station:{kind:'roadStation',distance,side},end,bend,length:travel+terminal};
+   const path={...c.path,geometry:{...c.path.geometry,points:nwRepairPoints(c,plan)}};
+   const connection={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:plan.station}};
+   try{nwValidateExclusiveAccessRoute(path,c.binding,connection,c.es,m);return plan;}
+   catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;}
+  }
+ }
  if(c.bounds&&!straight){
   const corners=[{x:c.bounds.minX,y:c.bounds.minY},{x:c.bounds.minX,y:c.bounds.maxY},{x:c.bounds.maxX,y:c.bounds.minY},{x:c.bounds.maxX,y:c.bounds.maxY}];
   let minAlong=Infinity,maxAlong=-Infinity;
@@ -130,7 +144,7 @@ function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=fal
  const options=expanded?{bounds:nwAccessConsumerBounds(building,m)}:directional;
  const entrance=nwRepairEntrance(path,binding,connection,dx,dy,options);
  if(expanded){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
- return {path,es,...entrance};
+ return {path,binding,connection,es,...entrance};
 }
 export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);

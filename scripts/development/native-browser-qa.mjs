@@ -1028,7 +1028,7 @@ for(const engine of [chromium,firefox]){
    const r=a.edit.preview({operation:'rotate',targetIds:[road.id],angleDegrees:1});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));
    return {road,buildingId:binding.sourceId,pathId:binding.targetId,base:a.world.getSnapshot()};
   });
-  assert.equal(roadTurn.base.project.world.entities.find(e=>e.id===roadTurn.pathId).geometry.points.length,4);
+  assert.equal(roadTurn.base.project.world.entities.find(e=>e.id===roadTurn.pathId).geometry.points.length,3);
   await get('nw-entity').selectOption(roadTurn.buildingId);await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();
   assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),roadTurn.base);
   await get('nw-map').focus();await page.keyboard.press('e');
