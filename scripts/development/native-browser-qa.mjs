@@ -76,11 +76,11 @@ for(const engine of [chromium,firefox]){
   await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();
   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
   assert.equal(await get('nw-revision').textContent(),'1');
-  assert.equal(await get('nw-apply').isDisabled(),true);
+  assert.equal(await get('nw-apply').isDisabled(),false);
   const during=page.waitForEvent('download');await get('nw-save').click();
   assert.deepEqual(JSON.parse((await readFile(await (await during).path())).toString()).project,d.project);
   await get('nw-cancel').click();assert.equal(await get('nw-revision').textContent(),'1');
-  await get('nw-preview').click();await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-preview').click();await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native move applied');
   assert.equal(await get('nw-revision').textContent(),'2');
   const movedSave=page.waitForEvent('download');await get('nw-save').click();
@@ -96,23 +96,23 @@ for(const engine of [chromium,firefox]){
   const rs=page.waitForEvent('download');await get('nw-save').click();
   assert.deepEqual(JSON.parse((await readFile(await (await rs).path())).toString()).project,moved);
   // A drag of the selected independent parcel only prepares a review.
-  await get('nw-kind').selectOption('parcel');await get('nw-drag-mode').check();
+  await get('nw-kind').selectOption('parcel');
   await get('nw-fit').click();
   const ds=page.waitForEvent('download');await get('nw-save').click();
   const dragDoc=JSON.parse((await readFile(await (await ds).path())).toString()),dc=dragDoc.workspace.view.camera,db=await get('nw-map').boundingBox();
   const corner=movedParcel.geometry.polygons[0].outer[0];
   const px=db.x+db.width/2+(corner.x+2-dc.x)*dc.zoom,py=db.y+db.height/2-(corner.y+2-dc.y)*dc.zoom;
   const liveBefore=await page.evaluate(()=>({pixels:document.getElementById('nw-map').toDataURL(),world:window.Mappo.world.getSnapshot()}));
-  await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+20,py,{steps:4});
+  await page.keyboard.down('Shift');await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+20,py,{steps:4});
   await page.waitForFunction(p=>document.getElementById('nw-map').toDataURL()!==p,liveBefore.pixels);
   assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);
   assert.match(await get('nw-live-feedback').textContent(),/ΔX .* m · ΔY .* m/);
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),liveBefore.world);
   assert(await get('nw-apply').isDisabled());
   await page.screenshot({path:new URL(engine.name()+'-living-canvas-parcel.png',dir).pathname});
-  await page.mouse.up();
+  await page.mouse.up();await page.keyboard.up('Shift');
   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
-  assert.equal(await get('nw-revision').textContent(),'4');assert(await get('nw-apply').isDisabled());
+  assert.equal(await get('nw-revision').textContent(),'4');assert(await get('nw-apply').isEnabled());
   await get('nw-cancel').click();
   // Each remaining supported target must visibly change before pointerup;
   // Escape cancels the gesture without review, event, revision or history.
@@ -134,7 +134,7 @@ for(const engine of [chromium,firefox]){
    await get('nw-entity').selectOption(entity.id);
    const x=db.x+db.width/2+(point.x-dc.x)*dc.zoom,y=db.y+db.height/2-(point.y-dc.y)*dc.zoom;
    const before=await page.evaluate(()=>({pixels:document.getElementById('nw-map').toDataURL(),world:window.Mappo.world.getSnapshot()}));
-   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+20,y-10,{steps:4});
+   await page.keyboard.down('Shift');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+20,y-10,{steps:4});
    await page.waitForFunction(p=>document.getElementById('nw-map').toDataURL()!==p,before.pixels);
    assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/,engine.name()+' '+kind+' must enter live editing rather than pan');
    assert.match(await get('nw-live-feedback').textContent(),/1 m snap/);
@@ -142,13 +142,13 @@ for(const engine of [chromium,firefox]){
    assert(Number.isInteger(Number(await get('nw-dy').inputValue())));
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before.world);
    await page.screenshot({path:new URL(engine.name()+'-living-canvas-'+kind+'.png',dir).pathname});
-   await page.keyboard.press('Escape');await page.mouse.up();
+   await page.keyboard.press('Escape');await page.mouse.up();await page.keyboard.up('Shift');
    assert.equal(await get('nw-preview-label').textContent(),'Accepted city');
    assert.equal(await get('nw-live-feedback').textContent(),'');
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before.world);
    assert(await get('nw-apply').isDisabled());
   }
-  await get('nw-live-snap').uncheck();await get('nw-drag-mode').uncheck();
+  await get('nw-live-snap').uncheck();
   await get('nw-entity').selectOption(building.id);
   await get('nw-dx').fill('0');await get('nw-dy').fill(String(t.y>0?-t.y:t.y===0?20:-t.y));
   await get('nw-preview').click();assert.equal(await get('nw-status').getAttribute('data-error'),'true');
@@ -169,14 +169,14 @@ for(const engine of [chromium,firefox]){
   // Native land lifecycle, real controls and archive with monotone allocation.
   await get('nw-land-operation').selectOption('create');
   await get('nw-land-preview').click();assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native land edit applied');assert.match(await get('nw-counts').textContent(),/25 parcels/);
   const createdId=await get('nw-selected-id').textContent();assert(createdId);
   await get('nw-land-load').click();await get('nw-land-operation').selectOption('reshape');await get('nw-land-maxy').fill('24');
-  await get('nw-land-preview').click();await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-land-preview').click();await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native land edit applied');
   await get('nw-land-load').click();await get('nw-land-operation').selectOption('split');
-  await get('nw-land-preview').click();await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-land-preview').click();await get('nw-apply').click();
   assert.match(await get('nw-counts').textContent(),/26 parcels/);
   await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/25 parcels/);
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/26 parcels/);
@@ -191,7 +191,7 @@ for(const engine of [chromium,firefox]){
   // Manual parcel demolition and exact restoration, no effect on buildings.
   await get('nw-entity').selectOption(createdId);await get('nw-retire').click();
   assert.match(await get('nw-effects').textContent(),/manual retire parcel/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native clearance applied');assert.match(await get('nw-counts').textContent(),/25 parcels/);
   await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/26 parcels/);
   // Native fixture: one authored decorative building above the northernmost
@@ -210,7 +210,7 @@ for(const engine of [chromium,firefox]){
   assert.match(await get('nw-effects').textContent(),/automated retire building/);
   assert((await get('nw-effects').textContent()).includes(obstacle.id));
   await get('nw-cancel').click();assert.match(await get('nw-counts').textContent(),/25 buildings/);
-  await get('nw-preview').click();await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-preview').click();await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native clearance applied');assert.match(await get('nw-counts').textContent(),/24 buildings/);
   const clearSave=page.waitForEvent('download');await get('nw-save').click();
   const cleared=JSON.parse((await readFile(await (await clearSave).path())).toString()).project;
@@ -231,7 +231,7 @@ for(const engine of [chromium,firefox]){
   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
   assert.match(await get('nw-effects').textContent(),/automated reshape accessPath/);
   assert.match(await get('nw-effects').textContent(),/automated rebind connection/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native access repair applied');
   const repairedDownload=page.waitForEvent('download');await get('nw-save').click();
   const repaired=JSON.parse((await readFile(await (await repairedDownload).path())).toString()).project;
@@ -246,7 +246,7 @@ for(const engine of [chromium,firefox]){
   // blocks direct movement and can be removed only by a separate edit.
   await get('nw-entity').selectOption(building.id);await get('nw-policy-lock').click();
   assert.match(await get('nw-effects').textContent(),/owner set lock pose/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native policy applied');
   assert.match(await get('nw-policy-result').textContent(),/Denied.*hard-lock/);
   await get('nw-access-repair').uncheck();await get('nw-dx').fill('0');await get('nw-dy').fill('1');await get('nw-preview').click();
@@ -260,7 +260,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-open').setInputFiles({name:'policy.mappo.json',mimeType:'application/json',buffer:policyBytes});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   await get('nw-entity').selectOption(building.id);assert.match(await get('nw-policy-result').textContent(),/Denied/);
-  await get('nw-policy-enabled').uncheck();await get('nw-policy-lock').click();await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-policy-enabled').uncheck();await get('nw-policy-lock').click();await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native policy applied');assert.match(await get('nw-policy-result').textContent(),/Eligible/);
   await page.screenshot({path:new URL(engine.name()+'-royal-authority.png',dir).pathname});
   // Combined case: two occupied buildings on the same side of the same
@@ -277,7 +277,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-adaptive').check();await get('nw-preview').click();
   assert.match(await get('nw-preview-label').textContent(),/REVIEW.*combined/);
   const inventory=await get('nw-effects').textContent();assert.match(inventory,/automated retire building/);assert.match(inventory,/automated rebind connection/);assert(inventory.includes(neighbor.id));
-  await get('nw-consent').check();await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
+  await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
   assert.match(await get('nw-counts').textContent(),/23 buildings/);
   const unionDownload=page.waitForEvent('download');await get('nw-save').click();
   const unified=JSON.parse((await readFile(await (await unionDownload).path())).toString()).project;
@@ -298,7 +298,7 @@ for(const engine of [chromium,firefox]){
   assert.match(await get('nw-preview-label').textContent(),/REVIEW.*road-access/);
   assert.match(await get('nw-effects').textContent(),/automated reshape accessPath/);
   assert.doesNotMatch(await get('nw-effects').textContent(),/retire/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
   const roadDownload=page.waitForEvent('download');await get('nw-save').click();
   const roadResult=JSON.parse((await readFile(await (await roadDownload).path())).toString()).project;
@@ -320,7 +320,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-dx').fill('16');await get('nw-dy').fill('0');await get('nw-preview').click();
   assert.match(await get('nw-preview-label').textContent(),/REVIEW.*road-reassign/);
   assert.match(await get('nw-effects').textContent(),/automated rebind connection/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
   const reassignedDownload=page.waitForEvent('download');await get('nw-save').click();
   const reassigned=JSON.parse((await readFile(await (await reassignedDownload).path())).toString()).project;
@@ -344,7 +344,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-adaptive').check();await get('nw-preview').click();
   assert.match(await get('nw-preview-label').textContent(),/REVIEW.*road-clearance/);
   const wreckEffects=await get('nw-effects').textContent();assert.match(wreckEffects,/automated retire building/);assert.match(wreckEffects,/automated reshape accessPath/);assert(wreckEffects.includes(wreck.id));
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
   const wreckDownload=page.waitForEvent('download');await get('nw-save').click();
   const wreckResult=JSON.parse((await readFile(await (await wreckDownload).path())).toString()).project;
@@ -362,7 +362,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-dx').fill('0');await get('nw-dy').fill('2');await get('nw-preview').click();
   assert.match(await get('nw-preview-label').textContent(),/REVIEW.*road-reconstruction/);
   assert.match(await get('nw-effects').textContent(),/automated create building/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
   const rebuiltDownload=page.waitForEvent('download');await get('nw-save').click();
   const rebuilt=JSON.parse((await readFile(await (await rebuiltDownload).path())).toString()).project;
@@ -384,12 +384,12 @@ for(const engine of [chromium,firefox]){
   await get('nw-dx').fill('0.1');await get('nw-dy').fill('0');await get('nw-preview').click();
   assert.match(await get('nw-preview-label').textContent(),/REVIEW.*access/);
   assert.match(await get('nw-effects').textContent(),/automated reshape accessPath/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
   await get('nw-entity').selectOption(replacement.id);await get('nw-retire').click();
   assert.match(await get('nw-effects').textContent(),/manual retire building/);
   assert.match(await get('nw-effects').textContent(),/automated retire accessPath/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   const cycleDownload=page.waitForEvent('download');await get('nw-save').click();
   const cycle=JSON.parse((await readFile(await (await cycleDownload).path())).toString()).project;
   assert(!cycle.world.entities.some(e=>[replacement.id,replacementPath.id].includes(e.id)));
@@ -405,7 +405,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-preview').click();assert.match(await get('nw-preview-label').textContent(),/REVIEW.*direct/);
   await get('nw-cancel').click();await get('nw-preview').click();
   assert.notEqual(await get('nw-facts').textContent(),stats0);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
   const rfDownload=page.waitForEvent('download');await get('nw-save').click();
   const rf=JSON.parse((await readFile(await (await rfDownload).path())).toString());
@@ -418,10 +418,10 @@ for(const engine of [chromium,firefox]){
   assert.equal(ends.length,2);
   await get('nw-road-start').selectOption(ends[0].id);await get('nw-road-end').selectOption(ends[1].id);await get('nw-road-width').fill('6');
   await get('nw-road-create').click();assert.match(await get('nw-effects').textContent(),/manual create road/);
-  await get('nw-consent').check();await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native road edit applied');
+  await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native road edit applied');
   const newRoadId=await get('nw-selected-id').textContent();assert.match(await get('nw-counts').textContent(),/8 roads/);
   await get('nw-road-retire').click();assert.match(await get('nw-effects').textContent(),/manual retire road/);
-  await get('nw-consent').check();await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native road edit applied');
+  await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native road edit applied');
   const rdDownload=page.waitForEvent('download');await get('nw-save').click();
   const rd=JSON.parse((await readFile(await (await rdDownload).path())).toString()).project;
   assert.deepEqual(rd.world.entities,dominion.entities);assert.deepEqual(rd.world.relations,dominion.relations);
@@ -446,10 +446,10 @@ for(const engine of [chromium,firefox]){
    if(!r.requiresConsent||r.strategy!=='direct'||a.world.getSnapshot().revision!==window.apiBefore.revision)throw Error('uncommitted review differs');
   });
   assert.match(await get('nw-preview-label').textContent(),/REVIEW.*API request/);
-  assert(await get('nw-apply').isDisabled());
+  assert(await get('nw-apply').isEnabled());
   await get('nw-cancel').click();assert.equal(await page.evaluate(()=>window.apiNotices.length),0);
   await page.evaluate(()=>window.Mappo.edit.preview({operation:'translate',targetId:window.apiParcel,dx:1,dy:0}));
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
   assert.deepEqual(await page.evaluate(()=>window.apiNotices.map(e=>e.reason)),['apply']);
   await get('nw-undo').click();await get('nw-redo').click();
@@ -460,20 +460,20 @@ for(const engine of [chromium,firefox]){
   // refuse retirement while connected, retire road and junction separately.
   await page.evaluate(()=>window.Mappo.edit.preview({operation:'junction-create',x:170,y:44}));
   assert.match(await get('nw-effects').textContent(),/manual create junction/);
-  assert(await get('nw-apply').isDisabled());await get('nw-consent').check();await get('nw-apply').click();
+  assert(await get('nw-apply').isEnabled());await get('nw-apply').click();
   const freshJunction=await get('nw-selected-id').textContent();
   assert.equal(await get('nw-selected-kind').textContent(),'junction');
   await get('nw-road-start').selectOption(ends[1].id);await get('nw-road-end').selectOption(freshJunction);
   await get('nw-road-create').click();assert.match(await get('nw-effects').textContent(),/manual create road/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   const extension=await get('nw-selected-id').textContent();
   await get('nw-entity').selectOption(freshJunction);await get('nw-junction-retire').click();
   assert.match(await get('nw-status').textContent(),/incident roads/);
   await page.evaluate(id=>window.Mappo.edit.preview({operation:'road-retire',targetId:id}),extension);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   await get('nw-entity').selectOption(freshJunction);await get('nw-junction-retire').click();
   assert.match(await get('nw-effects').textContent(),/manual retire junction/);
-  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-apply').click();
   assert.equal(await page.evaluate(id=>window.Mappo.world.getEntity(id),freshJunction),null);
   await get('nw-undo').click();assert(await page.evaluate(id=>!!window.Mappo.world.getEntity(id),freshJunction));
   await page.screenshot({path:new URL(engine.name()+'-junction-lifecycle.png',dir).pathname});
@@ -484,12 +484,12 @@ for(const engine of [chromium,firefox]){
   await get('nw-road-split-distance').fill('24');await get('nw-road-split').click();
   assert.match(await get('nw-effects').textContent(),/manual reshape road/);
   assert.match(await get('nw-effects').textContent(),/manual rebind connection/);
-  assert(await get('nw-apply').isDisabled());
+  assert(await get('nw-apply').isEnabled());
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),splitBefore);
   await get('nw-cancel').click();
   const splitReview=await page.evaluate(id=>window.Mappo.edit.preview({operation:'road-split',targetId:id,distance:24}),served);
-  assert(splitReview.requiresConsent);assert(await get('nw-apply').isDisabled());
-  await get('nw-consent').check();await get('nw-apply').click();
+  assert(splitReview.requiresConsent);assert(await get('nw-apply').isEnabled());
+  await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native road edit applied');
   assert.match(await get('nw-counts').textContent(),/8 roads/);
   const splitAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot());
@@ -505,7 +505,7 @@ for(const engine of [chromium,firefox]){
   for(const profile of [{preset:'medium',width:1600,height:900},{preset:'large',width:2560,height:720}]){
    await page.setViewportSize({width:profile.width,height:profile.height});
    await get('nw-preset').selectOption(profile.preset);await get('nw-generate').click();await get('nw-fit').click();
-   await get('nw-live-snap').uncheck();await get('nw-drag-mode').check();
+   await get('nw-live-snap').uncheck();
    const savedPerf=page.waitForEvent('download');await get('nw-save').click();
    const perfDoc=JSON.parse((await readFile(await (await savedPerf).path())).toString());
    const pc=perfDoc.workspace.view.camera,entities=perfDoc.project.world.entities;
@@ -529,7 +529,7 @@ for(const engine of [chromium,firefox]){
      window.__lcStop=window.Mappo.events.on('worldChanged',e=>window.__lcEvents.push(e));
      document.getElementById('nw-map').addEventListener('pointerdown',e=>{window.__lcPointer=e.pointerId;},{once:true});
     });
-    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+12,y-4);
+    await page.keyboard.down('Shift');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+12,y-4);
     await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('ΔX'));
     const timing=await page.evaluate(async({x,y})=>{
      const canvas=document.getElementById('nw-map'),id=window.__lcPointer;
@@ -557,7 +557,7 @@ for(const engine of [chromium,firefox]){
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),snapshot);
     assert.equal(await get('nw-history').textContent(),history);assert.equal(await get('nw-facts').textContent(),facts);
     assert.equal(await page.evaluate(()=>window.__lcEvents.length),0);
-    await page.keyboard.press('Escape');await page.mouse.up();
+    await page.keyboard.press('Escape');await page.mouse.up();await page.keyboard.up('Shift');
     assert.equal(await get('nw-preview-label').textContent(),'Accepted city');assert.equal(await get('nw-live-feedback').textContent(),'');
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),snapshot);
     assert.equal(await get('nw-history').textContent(),history);assert.equal(await page.evaluate(()=>window.__lcEvents.length),0);
@@ -568,10 +568,28 @@ for(const engine of [chromium,firefox]){
     // dependent hard pass/fail threshold on shared hosted runners.
     lcPerfResults.push(record);console.log('LIVING_CANVAS_TRIAL '+JSON.stringify(record));
    }
-   await get('nw-drag-mode').uncheck();
+   
   }
+  // Royal Etiquette: independent keyboard steps, no checkbox, inspector
+  // uses readable structured text, and typing into a field never nudges.
+  await get('nw-entity').selectOption((await page.evaluate(()=>window.Mappo.world.getEntities('parcel')[0])).id);
+  assert.equal(await get('nw-drag-mode').count(),0);assert.equal(await get('nw-consent').count(),0);
+  assert.equal(await get('nw-details').evaluate(e=>e.tagName),'DL');
+  assert(await get('nw-details').locator('dt').count()>0);
+  const keyboardBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),keyboardId=await get('nw-selected-id').textContent();
+  await get('nw-nudge-step').fill('2.5');await get('nw-map').focus();
+  await page.keyboard.press('ArrowRight');await page.keyboard.press('d');await page.keyboard.press('w');await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowLeft');
+  assert.equal(Number(await get('nw-dx').inputValue()),2.5);assert.equal(Number(await get('nw-dy').inputValue()),0);
+  assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),keyboardBase);
+  await get('nw-apply').click();
+  const keyboardAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),keyboardBeforeParcel=keyboardBase.project.world.entities.find(e=>e.id===keyboardId),keyboardAfterParcel=keyboardAfter.project.world.entities.find(e=>e.id===keyboardId);
+  assert.equal(keyboardAfterParcel.geometry.polygons[0].outer[0].x,keyboardBeforeParcel.geometry.polygons[0].outer[0].x+2.5);
+  await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,keyboardBase.project);
+  await get('nw-nudge-step').focus();await page.keyboard.press('ArrowUp');assert(await get('nw-apply').isDisabled());
+  await get('nw-nudge-step').fill('1');await get('nw-map').focus();await page.keyboard.press('s');assert(await get('nw-apply').isEnabled());await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
+  await page.screenshot({path:new URL(engine.name()+'-royal-etiquette.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);
