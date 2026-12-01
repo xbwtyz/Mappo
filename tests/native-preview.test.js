@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
-import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from '../src/native/preview-inspection.js';
+import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwInspectEntity } from '../src/native/preview-inspection.js';
 import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveFeedback,nwLiveBackground } from '../src/native/preview-live.js';
 import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
@@ -47,6 +47,12 @@ test('native picking distinguishes overlapping independent land, building, road 
  assert.equal(nwPickNative(plan,{x:(a.x+b.x)/2,y:(a.y+b.y)/2},camera,'road'),road.id);
  assert.equal(nwPickNative(plan,a,camera,'junction'),plan.junctions.find(j=>j.position.x===a.x&&j.position.y===a.y).id);
  assert.equal(nwPickNative(plan,{x:500,y:500},camera),null);
+ const hits=nwPickNativeCandidates(plan,p,camera);
+ assert.equal(hits[0].id,building.id);
+ assert(hits.some(h=>h.kind==='parcel'));
+ assert.deepEqual(nwPickNativeCandidates(plan,p,camera,'parcel').map(h=>h.id),[nwPickNative(plan,p,camera,'parcel')]);
+ assert.deepEqual(nwPickNativeCandidates(plan,{x:500,y:500},camera),[]);
+ assert.deepEqual(nwPickNativeCandidates({...plan,areas:[...plan.areas].reverse()},p,camera),hits);
  const info=nwInspectEntity(project,building.id);assert.equal(info.id,building.id);assert.equal(info.kind,'building');assert(info.relations.some(r=>r.kind==='access-binding'));assert.equal(nwInspectEntity(project,'unknown'),null);
  assert.equal(v.revision,1);
 });

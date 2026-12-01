@@ -22,9 +22,9 @@ function nwInspectDistance(p,a,b){
  const x=b.x-a.x,y=b.y-a.y,den=x*x+y*y,t=den?nwInspectClamp(((p.x-a.x)*x+(p.y-a.y)*y)/den,0,1):0;
  return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);
 }
-export function nwPickNative(plan,p,camera,kind='auto',m=nwCreateStructureMeter()){
+function nwInspectHits(plan,p,camera,kind,m,firstOnly){
  if(!NW_INSPECT_KINDS.includes(kind)||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(camera.zoom)||camera.zoom<=0)throw Error('Invalid inspection query');
- const kinds=kind==='auto'?NW_INSPECT_KINDS.slice(1):[kind],tolerance=5/camera.zoom;
+ const kinds=kind==='auto'?NW_INSPECT_KINDS.slice(1):[kind],tolerance=5/camera.zoom,hits=[];
  for(const k of kinds){
   const candidates=[];
   if(k==='junction')for(const j of plan.junctions){m.spend();const d=Math.hypot(p.x-j.position.x,p.y-j.position.y);if(d<=tolerance)candidates.push({id:j.id,d});}
@@ -36,10 +36,17 @@ export function nwPickNative(plan,p,camera,kind='auto',m=nwCreateStructureMeter(
   }
   if(candidates.length){
    candidates.sort((a,b)=>{m.spend();return a.d-b.d||(a.id<b.id?-1:a.id>b.id?1:0);});
-   return candidates[0].id;
+   for(const c of candidates){hits.push({id:c.id,kind:k});if(firstOnly)return hits;}
   }
  }
- return null;
+ return hits;
+}
+// Ordered, read-only presentation hits: the normal picker retains its early exit.
+export function nwPickNativeCandidates(plan,p,camera,kind='auto',m=nwCreateStructureMeter()){
+ return nwInspectHits(plan,p,camera,kind,m,false);
+}
+export function nwPickNative(plan,p,camera,kind='auto',m=nwCreateStructureMeter()){
+ return nwInspectHits(plan,p,camera,kind,m,true)[0]?.id||null;
 }
 export function nwInspectEntity(project,id,m=nwCreateStructureMeter()){
  const w=project.world;let entity=null;for(const e of w.entities){m.spend();if(e.id===id)entity=e;}

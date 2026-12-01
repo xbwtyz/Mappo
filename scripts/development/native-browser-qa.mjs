@@ -46,14 +46,40 @@ for(const engine of [chromium,firefox]){
   // Use saved real world geometry/camera to click a building on the canvas.
   const building=d.project.world.entities.find(e=>e.kind==='building'),t=building.geometry.transform,c=d.workspace.view.camera,box=await get('nw-map').boundingBox();
   const p={x:box.x+box.width/2+(t.x+1-c.x)*c.zoom,y:box.y+box.height/2-(t.y+1-c.y)*c.zoom};
+  const hoverBefore=await page.evaluate(()=>({pixels:document.getElementById('nw-map').toDataURL(),world:window.Mappo.world.getSnapshot()}));
+  await page.mouse.move(p.x,p.y);
+  await page.waitForFunction(()=>document.getElementById('nw-hover').textContent.includes('Hover: building'));
+  await page.waitForFunction(v=>document.getElementById('nw-map').toDataURL()!==v,hoverBefore.pixels);
+  assert.equal(await get('nw-selected-id').textContent(),'');
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hoverBefore.world);
   await page.mouse.click(p.x,p.y);
   assert.equal(await get('nw-selected-id').textContent(),building.id);
   assert.equal(await get('nw-selected-kind').textContent(),'building');
   assert.match(await get('nw-details').textContent(),/access-binding/);
-  await get('nw-kind').selectOption('parcel');await page.mouse.click(p.x,p.y);
+  await page.keyboard.press('c');
+  assert.notEqual(await get('nw-selected-id').textContent(),building.id);
+  assert.notEqual(await get('nw-selected-id').textContent(),'');
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hoverBefore.world);
+  await get('nw-kind').selectOption('parcel');
+  await page.mouse.move(p.x+1,p.y);
+  await page.waitForFunction(()=>document.getElementById('nw-hover').textContent.includes('Hover: parcel'));
+  await page.mouse.click(p.x,p.y);
   assert.equal(await get('nw-selected-kind').textContent(),'parcel');
   await get('nw-entity').selectOption(building.id);
   assert.equal(await get('nw-selected-id').textContent(),building.id);
+  // Shift no longer authorizes an edit; Q typed in a field must not latch.
+  const shiftWorld=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  await get('nw-map').focus();await page.keyboard.down('Shift');
+  await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+20,p.y,{steps:3});await page.mouse.up();await page.keyboard.up('Shift');
+  assert.equal(await get('nw-preview-label').textContent(),'Accepted city');
+  assert(await get('nw-apply').isDisabled());
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),shiftWorld);
+  await get('nw-fit').click();
+  await get('nw-name').focus();await page.keyboard.down('q');
+  await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+20,p.y,{steps:3});await page.mouse.up();await page.keyboard.up('q');
+  assert.equal(await get('nw-preview-label').textContent(),'Accepted city');
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),shiftWorld);
+  await get('nw-name').fill('First Living City');await get('nw-fit').click();
   const beforeZoom=await get('nw-zoom').textContent();
   await get('nw-zoom-in').click();assert.notEqual(await get('nw-zoom').textContent(),beforeZoom);
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
@@ -103,14 +129,14 @@ for(const engine of [chromium,firefox]){
   const corner=movedParcel.geometry.polygons[0].outer[0];
   const px=db.x+db.width/2+(corner.x+2-dc.x)*dc.zoom,py=db.y+db.height/2-(corner.y+2-dc.y)*dc.zoom;
   const liveBefore=await page.evaluate(()=>({pixels:document.getElementById('nw-map').toDataURL(),world:window.Mappo.world.getSnapshot()}));
-  await page.keyboard.down('Shift');await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+20,py,{steps:4});
+  await get('nw-map').focus();await page.keyboard.down('q');await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+20,py,{steps:4});
   await page.waitForFunction(p=>document.getElementById('nw-map').toDataURL()!==p,liveBefore.pixels);
   assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);
   assert.match(await get('nw-live-feedback').textContent(),/ΔX .* m · ΔY .* m/);
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),liveBefore.world);
   assert(await get('nw-apply').isDisabled());
   await page.screenshot({path:new URL(engine.name()+'-living-canvas-parcel.png',dir).pathname});
-  await page.mouse.up();await page.keyboard.up('Shift');
+  await page.mouse.up();await page.keyboard.up('q');
   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
   assert.equal(await get('nw-revision').textContent(),'4');assert(await get('nw-apply').isEnabled());
   // Regrab near the far edge of the visible translated parcel, beyond
@@ -131,7 +157,7 @@ for(const engine of [chromium,firefox]){
    ctx.stroke=function(...a){if(first&&(this.strokeStyle==='#075c87'||this.strokeStyle==='#087b83'))window.__reTrace.push({color:this.strokeStyle,...first});return stroke.apply(this,a);};
    window.__reRestore=()=>{ctx.beginPath=begin;ctx.moveTo=move;ctx.stroke=stroke;};
   });
-  await page.keyboard.down('Shift');await page.mouse.move(grabX,grabY);await page.mouse.down();
+  await get('nw-map').focus();await page.keyboard.down('q');await page.mouse.move(grabX,grabY);await page.mouse.down();
   assert.equal(await get('nw-map').evaluate(c=>c.toDataURL()),reviewedPixels,'regrab must not redraw at accepted origin');
   await page.mouse.move(grabX+10,grabY,{steps:4});
   await page.waitForFunction(()=>window.__reTrace.some(s=>s.color==='#075c87'));
@@ -145,7 +171,7 @@ for(const engine of [chromium,firefox]){
   assert(cumulativeX>firstDx);
   await page.screenshot({path:new URL(engine.name()+'-repeat-drag-continuity.png',dir).pathname});
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),liveBefore.world);
-  await page.mouse.up();await page.keyboard.up('Shift');
+  await page.mouse.up();await page.keyboard.up('q');
   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);assert(await get('nw-apply').isEnabled());
   assert.equal(await get('nw-revision').textContent(),'4');
   // E commits the complete accumulated drag as one atomic edit. Undo and
@@ -178,7 +204,7 @@ for(const engine of [chromium,firefox]){
    await get('nw-entity').selectOption(entity.id);
    const x=db.x+db.width/2+(point.x-dc.x)*dc.zoom,y=db.y+db.height/2-(point.y-dc.y)*dc.zoom;
    const before=await page.evaluate(()=>({pixels:document.getElementById('nw-map').toDataURL(),world:window.Mappo.world.getSnapshot()}));
-   await page.keyboard.down('Shift');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+20,y-10,{steps:4});
+   await get('nw-map').focus();await page.keyboard.down('q');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+20,y-10,{steps:4});
    await page.waitForFunction(p=>document.getElementById('nw-map').toDataURL()!==p,before.pixels);
    assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/,engine.name()+' '+kind+' must enter live editing rather than pan');
    assert.match(await get('nw-live-feedback').textContent(),/1 m snap/);
@@ -186,7 +212,7 @@ for(const engine of [chromium,firefox]){
    assert(Number.isInteger(Number(await get('nw-dy').inputValue())));
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before.world);
    await page.screenshot({path:new URL(engine.name()+'-living-canvas-'+kind+'.png',dir).pathname});
-   await page.keyboard.press('Escape');await page.mouse.up();await page.keyboard.up('Shift');
+   await page.keyboard.press('Escape');await page.mouse.up();await page.keyboard.up('q');
    assert.equal(await get('nw-preview-label').textContent(),'Accepted city');
    assert.equal(await get('nw-live-feedback').textContent(),'');
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before.world);
@@ -573,7 +599,7 @@ for(const engine of [chromium,firefox]){
      window.__lcStop=window.Mappo.events.on('worldChanged',e=>window.__lcEvents.push(e));
      document.getElementById('nw-map').addEventListener('pointerdown',e=>{window.__lcPointer=e.pointerId;},{once:true});
     });
-    await page.keyboard.down('Shift');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+12,y-4);
+    await get('nw-map').focus();await page.keyboard.down('q');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+12,y-4);
     await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('ΔX'));
     const timing=await page.evaluate(async({x,y})=>{
      const canvas=document.getElementById('nw-map'),id=window.__lcPointer;
@@ -601,7 +627,7 @@ for(const engine of [chromium,firefox]){
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),snapshot);
     assert.equal(await get('nw-history').textContent(),history);assert.equal(await get('nw-facts').textContent(),facts);
     assert.equal(await page.evaluate(()=>window.__lcEvents.length),0);
-    await page.keyboard.press('Escape');await page.mouse.up();await page.keyboard.up('Shift');
+    await page.keyboard.press('Escape');await page.mouse.up();await page.keyboard.up('q');
     assert.equal(await get('nw-preview-label').textContent(),'Accepted city');assert.equal(await get('nw-live-feedback').textContent(),'');
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),snapshot);
     assert.equal(await get('nw-history').textContent(),history);assert.equal(await page.evaluate(()=>window.__lcEvents.length),0);
@@ -636,7 +662,7 @@ for(const engine of [chromium,firefox]){
   const noReview=await page.evaluate(()=>window.Mappo.world.getSnapshot());await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),noReview);
   await page.screenshot({path:new URL(engine.name()+'-royal-etiquette.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);
