@@ -1,3 +1,4 @@
+import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap } from './preview-snap.js';
 import { nwCreateRecoverySlot } from './preview-intelligence.js';
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
 import { nwVertexGuide,nwVertexPick,nwVertexVisual,nwDrawVertexGuide } from './preview-vertices.js';
@@ -207,6 +208,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // reviewed pose is drawn underneath its live replacement.
   nwDrawNative(ctx,live?gesture.background:vertexLive||review?.plan||view.plan,camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);
+  if(gesture?.geometryHit){nwDrawSnap(ctx,gesture.geometryHit,camera,width,height);el('nw-live-feedback').textContent+=' · geometry snap: '+gesture.geometryHit.kind;}
+  else if(gesture?.geometryInventory?.overflow)el('nw-live-feedback').textContent+=' · geometry snap unavailable (dense viewport)';
   if(vertexMode()!=='off'&&vertexGuide){nwDrawVertexGuide(ctx,vertexLive||review?nwVertexGuide(vertexLive||review.plan,selectedId):vertexGuide,vertexMode(),review?[]:vertexKeys,camera,width,height,!!review);}
   if(vertexMode()==='off'&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked)
    nwDrawAreaHandles(ctx,visibleAreaHandles(view,width,height,live),!!review||!!gesture?.edit);
@@ -401,7 +404,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    }
    if(mode==='points'&&e.shiftKey){chooseVertex(hit.key,true);paint();return;}
    if(!vertexKeys.includes(hit.key)||mode!=='points')chooseVertex(hit.key);
-   gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertex:true,keys:[...vertexKeys],camera:{...camera},moved:false,dx:0,dy:0};
+   gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertex:true,keys:[...vertexKeys],camera:{...camera},moved:false,dx:0,dy:0,axis:'free'};
+   const anchor=mode==='points'?hit.point:{x:(hit.a.x+hit.b.x)/2,y:(hit.a.y+hit.b.y)/2};
+   // Exclude the selected geometry itself and its directly related companions.
+   const excluded=new Set(selectedIds),project=gesture.base.document.project;
+   for(const rel of project.world.relations)if(rel.kind==='access-binding'&&excluded.has(rel.sourceId))excluded.add(rel.targetId);
+   if(vertexGuide.kind==='road'){const road=project.world.entities.find(e=>e.id===selectedId);excluded.add(road.payload.startId);excluded.add(road.payload.endId);}
+   configureGeometrySnap(gesture,gesture.base.plan,anchor,excluded);
    canvas.setPointerCapture(e.pointerId);paint();return;
   }
   // Pending handles are visible but cannot start an unrelated transaction.
@@ -436,16 +445,30 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(edit&&snap&&!nwLiveGridStepValid(step)){reportError(new NwDiagnosticError('INVALID_INPUT','Drag snap increment must be 0.001–100 m in millimetre steps',{},'editor'));return;}
   const descriptor=edit?(groupMovable?nwLiveGroupTranslation(scene,base.document.project,selectedIds,prior?review.groupReassignments:[]):nwLiveTranslation(scene,base.document.project,selectedId)):null;
   gesture={id:e.pointerId,start,end:start,box,kind:el('nw-kind').value,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedIds,base,descriptor,background:descriptor?nwLiveBackground(scene,descriptor):null,inventory:descriptor?nwLiveFeedbackInventory(scene,descriptor):null,prior,snap,step,axis,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
+  if(descriptor){
+   const excluded=[...selectedIds,...descriptor.areas.map(a=>a.id),...descriptor.roads.map(a=>a.record.id),...descriptor.paths.map(a=>a.record.id),...descriptor.junctions.map(a=>a.id)];
+   configureGeometrySnap(gesture,scene,nwSnapMovingAnchor(descriptor,nwScreenToWorld(start,camera,width,height)),excluded);
+  }
   if(edit)el('nw-apply').disabled=true;
   canvas.setPointerCapture(e.pointerId);
  });
+ function configureGeometrySnap(g,plan,anchor,excluded){
+  const mode=el('nw-geometry-snap').value,radius=Number(el('nw-snap-radius').value);
+  if(mode==='off'||!anchor)return;
+  g.geometryMode=mode;g.geometryAnchor=anchor;g.geometryInventory=nwSnapInventory(plan,excluded,g.camera,dimensions().width,dimensions().height,radius);
+ }
+ function sampleSnap(g,raw,grid){
+  g.geometryHit=nwSnapDisplacement(g.geometryInventory,g.geometryAnchor,raw,g.geometryMode,g.axis||'free');
+  if(g.geometryHit&&Math.abs((g.offset?.dx||0)+g.geometryHit.dx)<=100&&Math.abs((g.offset?.dy||0)+g.geometryHit.dy)<=100)return g.geometryHit;
+  g.geometryHit=null;return grid;
+ }
  function sampleGesture(e){
   if(!gesture||gesture.id!==e.pointerId)return;
   if(gesture.base!==host.view()||gesture.edit&&gesture.target!==selectedIds){cancelGesture();return;}
   const p=local(e),dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
   if(!gesture.moved&&Math.hypot(dx,dy)<4)return;
   if(gesture.vertex){
-   gesture.moved=true;gesture.dx=Math.round(dx/gesture.camera.zoom*1000)/1000;gesture.dy=Math.round(-dy/gesture.camera.zoom*1000)/1000;
+   gesture.moved=true;const raw=nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),delta=sampleSnap(gesture,raw,raw);gesture.dx=delta.dx;gesture.dy=delta.dy;
    el('nw-preview-label').textContent='LIVE — unvalidated · release to review';queuePaint();return;
   }
   if(gesture.edit&&!gesture.moved){
@@ -457,7 +480,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(gesture.sample)el(gesture.field).value=String(gesture.transform==='rotate'?gesture.sample.angleDegrees:gesture.sample.factor);
     el('nw-preview-label').textContent='LIVE — unvalidated · release to review';
    }else if(gesture.edit){
-    const delta=nwLiveSnapDisplacement(nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),gesture.snap,gesture.step,gesture.axis);
+    const raw=nwLiveSnapDisplacement(nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),false,gesture.step,gesture.axis),grid=nwLiveSnapDisplacement(raw,gesture.snap,gesture.step,gesture.axis),delta=sampleSnap(gesture,raw,grid);
    gesture.dx=Math.round((gesture.offset.dx+delta.dx)*1000)/1000;
    gesture.dy=Math.round((gesture.offset.dy+delta.dy)*1000)/1000;
    el('nw-dx').value=String(gesture.dx);el('nw-dy').value=String(gesture.dy);
@@ -537,7 +560,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-kind').addEventListener('change',()=>{cancelGesture();if(clearHover())paint();});
  el('nw-entity').addEventListener('change',()=>inspect(el('nw-entity').value));
  el('nw-clear').addEventListener('click',()=>inspect(null));
- for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis'])el(id).addEventListener('change',()=>cancelGesture());
+ for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   if(selectedIds.length>1)inspect(null);

@@ -48,3 +48,6 @@ Owner reported ordinary frontage endpoint displacement raised the ambiguous/too-
 
 ## Owner navigation correction — vertex-mode panning
 Owner reported inability to pan in Insert on edge / segment mode. Left press in insertion captures a pan-or-click gesture: only release without crossing the existing 4px threshold submits insertion on the captured edge; edge/blank drag pans without reviewing or changing selection. Empty-space drag in points/edges mode pans; middle drag remains available. Pending reviews allow left/middle panning without replacement. Click without drag during pending review does nothing. Mounted proof checks camera displacement, no insertion on down, click review, review preservation and middle drag. No schema/API/engine/compute changes; exact-head requalification pending.
+
+## Navigation qualification — complete
+Exact 2a2f776e73cd20671c41d860c0b1a7c879e91b27 passed isolated Scout 46756922885 (167s, 56 files, 18/18), Native Preview 46756922385 (129s), Draft CI 46756933500 (11s), artifact 15545479644. Both browsers ROYAL_SCULPTOR_PAN true for insertion click, edge drag, blank all three modes, middle and review preservation. Resume RE-13.

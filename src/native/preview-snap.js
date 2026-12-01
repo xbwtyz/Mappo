@@ -1,0 +1,80 @@
+// RE-13A: bounded, presentation-only geometry attraction. No solver,
+// accepted state mutation, connection creation or validity guarantee.
+import { nwWorldToScreen } from './preview-renderer.js';
+export const NW_SNAP_LIMIT=2048;
+const kinds=['vertex','midpoint','edge'];
+const point=p=>({x:p.x,y:p.y});
+const finite=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+const mm=x=>Math.round(x*1000)/1000||0;
+export function nwSnapInventory(plan,excluded,camera,width,height,radius){
+ if(!Number.isFinite(radius)||radius<2||radius>32||!camera||!(camera.zoom>0))return null;
+ const skip=new Set(excluded),rows=[];
+ // Only features near the captured viewport can be reached during this
+ // gesture. Long edges crossing it remain eligible, even with offscreen ends.
+ const pad=radius/camera.zoom,left=camera.x-width/(2*camera.zoom)-pad,right=camera.x+width/(2*camera.zoom)+pad,bottom=camera.y-height/(2*camera.zoom)-pad,top=camera.y+height/(2*camera.zoom)+pad;
+ let overflow=false;
+ function add(id,key,a,b=null){
+  if(overflow)return;
+  if(Math.max(a.x,b?.x??a.x)<left||Math.min(a.x,b?.x??a.x)>right||Math.max(a.y,b?.y??a.y)<bottom||Math.min(a.y,b?.y??a.y)>top)return;
+  if(rows.length===NW_SNAP_LIMIT){overflow=true;return;}
+  rows.push({id,key,a:point(a),...(b?{b:point(b)}:{})});
+ }
+ function ring(id,key,r,closed){
+  for(let i=0;i<r.length&&!overflow;i++){
+   add(id,key+':v'+i,r[i]);if(closed||i<r.length-1)add(id,key+':e'+i,r[i],r[(i+1)%r.length]);
+  }
+ }
+ for(const a of plan.areas){if(overflow)break;if(skip.has(a.id)||!['parcel','building'].includes(a.kind))continue;
+  for(const [i,p] of a.polygons.entries()){ring(a.id,'p'+i+':r0',p.outer,true);for(const [j,h] of p.holes.entries())ring(a.id,'p'+i+':r'+(j+1),h,true);}
+ }
+ for(const records of [plan.roads,plan.paths])for(const a of records){if(overflow)break;if(!skip.has(a.id))ring(a.id,'path',a.points,false);}
+ for(const a of plan.junctions){if(overflow)break;if(!skip.has(a.id))add(a.id,'junction',a.position);}
+ // Never choose from an arbitrary truncated inventory.
+ return {rows:overflow?[]:rows,overflow,radius,zoom:camera.zoom};
+}
+export function nwSnapAnchor(points,grab){
+ let best=null,d=Infinity;
+ for(const p of points){if(!finite(p))continue;const n=Math.hypot(p.x-grab.x,p.y-grab.y);if(n<d||(n===d&&best&&(p.x<best.x||p.x===best.x&&p.y<best.y))){best=p;d=n;}}
+ return best?point(best):null;
+}
+export function nwSnapMovingAnchor(descriptor,grab){
+ const points=[];
+ for(const a of descriptor.areas)for(const p of a.polygons)points.push(...p.outer,...p.holes.flat());
+ for(const r of descriptor.roads)for(const [i,p] of r.record.points.entries())if(r.all||i===0&&r.first||i===r.record.points.length-1&&r.last)points.push(p);
+ for(const j of descriptor.junctions)points.push(j.position);
+ return nwSnapAnchor(points,grab);
+}
+export function nwSnapDisplacement(inventory,anchor,delta,mode='all',axis='free'){
+ if(!inventory||inventory.overflow||!finite(anchor)||!Number.isFinite(delta.dx)||!Number.isFinite(delta.dy)||!['all','points','edges'].includes(mode))return null;
+ const raw={x:anchor.x+delta.dx,y:anchor.y+delta.dy},limit=inventory.radius/inventory.zoom;
+ let best=null;
+ function consider(row,kind,p){
+  if(!finite(p))return;
+  // Locked axes stay locked: target must be reachable to sub-mm precision.
+  if(axis==='x'&&Math.abs(p.y-raw.y)>.0005||axis==='y'&&Math.abs(p.x-raw.x)>.0005)return;
+  const dx=axis==='y'?0:mm(p.x-anchor.x),dy=axis==='x'?0:mm(p.y-anchor.y);
+  const d=Math.hypot(p.x-raw.x,p.y-raw.y);
+  if(d>limit||Math.abs(dx)>100||Math.abs(dy)>100)return;
+  const rank=kinds.indexOf(kind),key=row.id+'|'+row.key;
+  if(!best||d<best.distance-1e-9||Math.abs(d-best.distance)<=1e-9&&(rank<best.rank||rank===best.rank&&key<best.key))best={dx,dy,distance:d,rank,key,kind,targetId:row.id,target:point(p),source:{x:anchor.x+dx,y:anchor.y+dy}};
+ }
+ for(const row of inventory.rows){
+  const a=row.a,b=row.b;
+  if(!b){if(mode!=='edges')consider(row,'vertex',a);continue;}
+  if(mode!=='edges')consider(row,'midpoint',{x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  if(mode==='points')continue;
+  const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;if(!l)continue;
+  let t=((raw.x-a.x)*dx+(raw.y-a.y)*dy)/l;
+  if(axis==='x'){if(dy)t=(raw.y-a.y)/dy;else if(Math.abs(raw.y-a.y)>.0005)continue;}
+  if(axis==='y'){if(dx)t=(raw.x-a.x)/dx;else if(Math.abs(raw.x-a.x)>.0005)continue;}
+  if(t<=0||t>=1)continue;
+  consider(row,'edge',{x:a.x+t*dx,y:a.y+t*dy});
+ }
+ return best;
+}
+export function nwDrawSnap(ctx,snap,camera,width,height){
+ if(!snap)return;
+ const p=nwWorldToScreen(snap.target,camera,width,height);
+ ctx.save();ctx.strokeStyle='#087b83';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-10,p.y);ctx.lineTo(p.x+10,p.y);ctx.moveTo(p.x,p.y-10);ctx.lineTo(p.x,p.y+10);ctx.stroke();
+ ctx.strokeRect(p.x-4,p.y-4,8,8);ctx.font='12px system-ui,sans-serif';ctx.fillStyle='#faf9f3';const label='Snap: '+snap.kind;ctx.fillRect(p.x+12,p.y-17,ctx.measureText(label).width+10,20);ctx.fillStyle='#075c87';ctx.fillText(label,p.x+17,p.y-3);ctx.restore();
+}

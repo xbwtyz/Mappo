@@ -47,3 +47,23 @@ test('custom handle pivot matches explicit world coordinates, including a bounds
  assert.deepEqual(layout.handles[0],{kind:'pivot',x:120,y:60});
  assert.equal(nwAreaHandleLayout(plan,['a'],camera,200,100,{x:NaN,y:0}),null);
 });
+
+
+import {nwSnapInventory,nwSnapAnchor,nwSnapDisplacement,NW_SNAP_LIMIT} from '../src/native/preview-snap.js';
+test('RE-13A snap ranks actual nearby geometry, respects axis lock, zoom and excluded moving records',()=>{
+ const p={areas:[{id:'a',kind:'parcel',polygons:[{outer:[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],holes:[]}]}],roads:[],paths:[],junctions:[{id:'j',position:{x:10,y:0}}]};
+ const before=structuredClone(p),cam={x:10,y:5,zoom:10},inv=nwSnapInventory(p,[],cam,400,300,10);
+ const a={x:2,y:2},hit=nwSnapDisplacement(inv,a,{dx:7.8,dy:-1.8},'all');
+ assert.equal(hit.kind,'vertex');assert.equal(hit.targetId,'j');assert.deepEqual([hit.dx,hit.dy],[8,-2]);
+ const edge=nwSnapDisplacement(inv,a,{dx:4,dy:-1.7},'all');assert.equal(edge.kind,'edge');assert.deepEqual([edge.dx,edge.dy],[4,-2]);
+ assert.equal(nwSnapDisplacement(inv,a,{dx:4,dy:0},'all','x'),null);
+ const locked=nwSnapDisplacement(inv,{x:2,y:0},{dx:7.8,dy:0},'points','x');assert.deepEqual([locked.dx,locked.dy],[8,0]);
+ assert.equal(nwSnapDisplacement(nwSnapInventory(p,['a','j'],cam,400,300,10),a,{dx:8,dy:-2},'all'),null);
+ assert.equal(nwSnapDisplacement(nwSnapInventory(p,[],{...cam,zoom:100},4000,3000,10),a,{dx:4,dy:-1.7},'all'),null);
+ assert.deepEqual(nwSnapAnchor([{x:3,y:2},{x:1,y:2}],a),{x:1,y:2});assert.deepEqual(p,before);
+});
+test('snap inventory is bounded, omits offscreen geometry and disables rather than truncates dense targets',()=>{
+ const cam={x:0,y:0,zoom:1},p={areas:[],roads:[],paths:[],junctions:Array.from({length:NW_SNAP_LIMIT+1},(_,i)=>({id:String(i),position:{x:0,y:0}}))};
+ const inv=nwSnapInventory(p,[],cam,100,100,10);assert(inv.overflow);assert.equal(inv.rows.length,0);assert.equal(nwSnapDisplacement(inv,{x:0,y:0},{dx:0,dy:0},'all'),null);
+ p.junctions.forEach(j=>j.position={x:1000,y:1000});const far=nwSnapInventory(p,[],cam,100,100,10);assert.equal(far.overflow,false);assert.equal(far.rows.length,0);
+});
