@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
-import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwInspectEntity } from '../src/native/preview-inspection.js';
+import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from '../src/native/preview-inspection.js';
 import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from '../src/native/preview-live.js';
 import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
@@ -55,6 +55,18 @@ test('native picking distinguishes overlapping independent land, building, road 
  assert.deepEqual(nwPickNativeCandidates({...plan,areas:[...plan.areas].reverse()},p,camera),hits);
  const info=nwInspectEntity(project,building.id);assert.equal(info.id,building.id);assert.equal(info.kind,'building');assert(info.relations.some(r=>r.kind==='access-binding'));assert.equal(nwInspectEntity(project,'unknown'),null);
  assert.equal(v.revision,1);
+});
+test('marquee selects contained records deterministically and selection modes never duplicate IDs',()=>{
+ const plan={areas:[{id:'b',kind:'building',polygons:[{outer:[{x:1,y:1},{x:2,y:1},{x:2,y:2},{x:1,y:2}],holes:[]}]},{id:'p',kind:'parcel',polygons:[{outer:[{x:0,y:0},{x:9,y:0},{x:9,y:9}],holes:[]}]},{id:'s',kind:'settlement',polygons:[{outer:[{x:0,y:0},{x:9,y:0},{x:9,y:9}],holes:[]}]}],roads:[{id:'r',width:2,points:[{x:1,y:3},{x:8,y:3}]}],paths:[],junctions:[{id:'j',position:{x:3,y:3}}]};
+ const a={x:0,y:0},b={x:9,y:9},before=JSON.stringify(plan);
+ assert.deepEqual(nwBoxNativeCandidates(plan,a,b).map(h=>h.id),['j','b','r','p']);
+ assert.deepEqual(nwBoxNativeCandidates(plan,b,a,'building').map(h=>h.id),['b']);
+ assert.deepEqual(nwBoxNativeCandidates(plan,a,{x:8,y:9},'road'),[]);
+ assert.deepEqual(nwBoxNativeCandidates(plan,a,b,'settlement').map(h=>h.id),['s']);
+ assert.deepEqual(nwSelectionIds(['b'],['b','r','r'],'add'),['b','r']);
+ assert.deepEqual(nwSelectionIds(['b','r'],['b'],'toggle'),['r']);
+ assert.deepEqual(nwSelectionIds(['b','r'],['j'],'replace'),['j']);
+ assert.equal(JSON.stringify(plan),before);
 });
 test('pan and cursor zoom preserve the world point under the pointer and respect archive bounds',()=>{
  const c={x:10,y:20,zoom:4},screen={x:1200,y:230},w=1600,h=800;

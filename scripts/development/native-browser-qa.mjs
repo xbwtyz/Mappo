@@ -67,13 +67,39 @@ for(const engine of [chromium,firefox]){
   assert.equal(await get('nw-selected-kind').textContent(),'parcel');
   await get('nw-entity').selectOption(building.id);
   assert.equal(await get('nw-selected-id').textContent(),building.id);
-  // Shift no longer authorizes an edit; Q typed in a field must not latch.
+  // Shift now selects, never edits; Q typed in a field must not latch.
   const shiftWorld=await page.evaluate(()=>window.Mappo.world.getSnapshot());
   await get('nw-map').focus();await page.keyboard.down('Shift');
   await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+20,p.y,{steps:3});await page.mouse.up();await page.keyboard.up('Shift');
   assert.equal(await get('nw-preview-label').textContent(),'Accepted city');
   assert(await get('nw-apply').isDisabled());
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),shiftWorld);
+  // RE-6: add/toggle two objects, reject partial group editing, and
+  // marquee-select all buildings with a filtered reverse-direction drag.
+  await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(building.id);
+  const other=d.project.world.entities.filter(e=>e.kind==='building')[1],ot=other.geometry.transform;
+  const op={x:box.x+box.width/2+(ot.x+1-c.x)*c.zoom,y:box.y+box.height/2-(ot.y+1-c.y)*c.zoom};
+  await get('nw-map').focus();await page.keyboard.down('Shift');await page.mouse.click(op.x,op.y);await page.keyboard.up('Shift');
+  assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+  assert.equal(await get('nw-selected-id').textContent(),'');assert(await get('nw-preview').isDisabled());assert(await get('nw-retire').isDisabled());assert(await get('nw-land-preview').isDisabled());
+  const beforeGroup=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  await page.keyboard.press('d');await page.keyboard.press('e');
+  await page.keyboard.down('q');await page.mouse.move(op.x,op.y);await page.mouse.down();await page.mouse.move(op.x+15,op.y);await page.mouse.up();await page.keyboard.up('q');
+  assert.equal(await get('nw-selection-count').textContent(),'2 selected');assert(await get('nw-apply').isDisabled());
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeGroup);
+  await page.keyboard.down('Shift');await page.mouse.click(op.x,op.y);await page.keyboard.up('Shift');
+  assert.equal(await get('nw-selection-count').textContent(),'1 selected');assert.equal(await get('nw-selected-id').textContent(),building.id);
+  const groupPixels=await get('nw-map').evaluate(c=>c.toDataURL());
+  await page.keyboard.down('Shift');await page.mouse.move(box.x+box.width-5,box.y+box.height-5);await page.mouse.down();await page.mouse.move(box.x+5,box.y+5,{steps:5});
+  await page.waitForFunction(v=>document.getElementById('nw-map').toDataURL()!==v,groupPixels);
+  assert.equal(await get('nw-selection-count').textContent(),'1 selected');
+  await page.mouse.up();await page.keyboard.up('Shift');
+  assert.equal(await get('nw-selection-count').textContent(),'24 selected');
+  assert.match(await get('nw-selection-summary').textContent(),/24 building/);
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeGroup);
+  await page.screenshot({path:new URL(engine.name()+'-multi-selection.png',dir).pathname});
+  await page.keyboard.press('Escape');assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+  await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(building.id);
   await get('nw-fit').click();
   await get('nw-name').focus();await page.keyboard.down('q');
   await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+20,p.y,{steps:3});await page.mouse.up();await page.keyboard.up('q');
@@ -684,7 +710,7 @@ for(const engine of [chromium,firefox]){
   const noReview=await page.evaluate(()=>window.Mappo.world.getSnapshot());await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),noReview);
   await page.screenshot({path:new URL(engine.name()+'-royal-etiquette.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);

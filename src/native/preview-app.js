@@ -1,13 +1,13 @@
 import { nwCreatePreviewHost } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld } from './preview-renderer.js';
-import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwInspectEntity } from './preview-inspection.js';
+import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from './preview-inspection.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
 import { nwLiveTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
- let moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null;
+ let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null;
  const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
@@ -28,14 +28,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // A moving object is drawn exactly once, on the frozen visual scene
   // captured at pointerdown. Neither the accepted pose nor the previous
   // reviewed pose is drawn underneath its live replacement.
-  nwDrawNative(ctx,live?gesture.background:review?.plan||view.plan,camera,width,height,live?null:selectedId,live,gesture?null:hoverId);
+  nwDrawNative(ctx,live?gesture.background:review?.plan||view.plan,camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
   el('nw-apply').disabled=!review||!!gesture;
   if(!live)showFacts();
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
  }
  function queuePaint(){if(frame===null)frame=win.requestAnimationFrame(()=>{frame=null;paint();});}
  function clearHover(){
-  const redraw=!!hoverId&&hoverId!==selectedId;
+  const redraw=!!hoverId&&!selectedIds.includes(hoverId);
   if(hoverFrame!==null){win.cancelAnimationFrame(hoverFrame);hoverFrame=null;}
   hoverPoint=null;hoverId=null;el('nw-hover').textContent='';canvas.style.cursor='crosshair';
   return redraw;
@@ -56,16 +56,24 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    hoverId=hits[0]?.id||null;
    el('nw-hover').textContent=hits.length?'Hover: '+hits[0].kind+(hits.length>1?' · '+hits.length+' overlapping · C to cycle':''):'';
    canvas.style.cursor=hoverId?'pointer':'crosshair';
-   if(previous!==hoverId&&(previous&&previous!==selectedId||hoverId&&hoverId!==selectedId))paint();
+   if(previous!==hoverId&&(previous&&!selectedIds.includes(previous)||hoverId&&!selectedIds.includes(hoverId)))paint();
   });
  }
- function selectAt(point,cycle=false){
+ function selectAt(point,cycle=false,toggle=false){
   const hits=selectionHits(point);
-  if(cycle&&!hits.length)return;
+  if((cycle||toggle)&&!hits.length)return;
   const index=cycle?(hits.findIndex(h=>h.id===selectedId)+1)%hits.length:0;
   const id=hits[index]?.id||null;
-  if(id!==selectedId||!id||!cycle&&!reviewedTranslation())inspect(id);
+  if(toggle)inspectSelection(nwSelectionIds(selectedIds,[id],'toggle'));
+  else if(id!==selectedId||!id||!cycle&&!reviewedTranslation())inspect(id);
   queueHover(point);
+ }
+ function selectBox(g){
+  const {width,height}=dimensions(),a=nwScreenToWorld(g.start,g.camera,width,height),b=nwScreenToWorld(g.end,g.camera,width,height);
+  const ids=new Set(g.base.document.project.world.entities.map(e=>e.id));
+  const hits=nwBoxNativeCandidates(review?.plan||g.base.plan,a,b,g.kind).filter(h=>ids.has(h.id));
+  if(hits.length)inspectSelection(nwSelectionIds(selectedIds,hits.map(h=>h.id),'add'));
+  else paint();
  }
  function dropGesture(restore=true){
   const g=gesture;gesture=null;el('nw-live-feedback').textContent='';
@@ -109,13 +117,20 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   add('Locks',info.locks.length?info.locks.join(', '):'None');
   add('Rules',info.rules.length?info.rules.map(r=>r.actor+' · '+r.action+' · '+r.decision).join('; '):'None');
  }
- function inspect(id){
+ function inspect(id){inspectSelection(id?[id]:[]);}
+ function inspectSelection(ids){
   clearReview();
-  const view=host.view(),info=id&&view?nwInspectEntity(view.document.project,id):null;
+  const view=host.view(),entities=view?.document.project.world.entities||[],byId=new Map(entities.map(e=>[e.id,e]));
+  selectedIds=nwSelectionIds([],ids).filter(id=>byId.has(id));
+  const group=selectedIds.length>1,id=selectedIds.length===1?selectedIds[0]:null,info=id?nwInspectEntity(view.document.project,id):null;
   selectedId=info?.id||null;el('nw-entity').value=selectedId||'';
-  el('nw-selected-kind').textContent=info?info.kind:'No selection';
+  el('nw-selection-count').textContent=String(selectedIds.length)+' selected';
+  const counts=new Map();for(const id of selectedIds){const kind=byId.get(id).kind;counts.set(kind,(counts.get(kind)||0)+1);}
+  el('nw-selection-summary').textContent=group?[...counts].map(([k,n])=>n+' '+k).join(' · ')+' — group editing arrives in RE-7':'';
+  for(const field of ['nw-land-load','nw-land-preview','nw-road-create','nw-junction-create'])el(field).disabled=group;
+  el('nw-selected-kind').textContent=group?'Multiple selection':info?info.kind:'No selection';
   el('nw-selected-id').textContent=info?.id||'';
-  showDetails(info);
+  showDetails(info);if(group)el('nw-details').textContent='Multiple selection · select one object to inspect its individual properties.';
   el('nw-preview').disabled=!info||!['parcel','building','road','junction'].includes(info.kind);
   el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
@@ -129,14 +144,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   syncHistory();paint();
  }
  function show(view,keep=false){
-  const priorId=selectedId;
+  const priorIds=selectedIds;
   const w=view.document.project.world,counts={};for(const e of w.entities)counts[e.kind]=(counts[e.kind]||0)+1;
   el('nw-title').textContent=w.name;
   el('nw-counts').textContent=(counts.road||0)+' roads · '+(counts.building||0)+' buildings · '+(counts.parcel||0)+' parcels';
   el('nw-identity').textContent=w.id;
   el('nw-revision').textContent=String(view.revision);
   const v=view.document.workspace?.view;
-  if(!keep)camera=v&&!v.fitOnLoad?{...v.camera}:null;gesture=null;selectedId=null;
+  if(!keep)camera=v&&!v.fitOnLoad?{...v.camera}:null;gesture=null;selectedId=null;selectedIds=[];
   const list=el('nw-entity'),empty=doc.createElement('option');empty.value='';empty.textContent='No selection';
   const options=[empty],entities=[...w.entities].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
   for(const e of entities){const option=doc.createElement('option');option.value=e.id;option.textContent=e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1);options.push(option);}
@@ -147,7 +162,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    for(const e of entities)if(e.kind==='junction'){const opt=doc.createElement('option');opt.value=e.id;opt.textContent='Junction '+e.id.slice(e.id.lastIndexOf(':')+1)+' · '+e.geometry.position.x+', '+e.geometry.position.y;opts.push(opt);}
    select.replaceChildren(...opts);if(keep&&opts.some(o=>o.value===prior))select.value=prior;
   }
-  inspect(keep?priorId:null);
+  inspectSelection(keep?priorIds:[]);
  }
  function generate(){
   openRequest++;clearReview();
@@ -168,6 +183,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   e.preventDefault();canvas.focus({preventScroll:true});
   if(clearHover())paint();
   const start=local(e),{width,height}=dimensions();
+  const box=e.button===0&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
+  if(e.button===0&&moveKey&&!box&&selectedIds.length>1){status('Group transformations arrive in RE-7; select one object to move now',true);return;}
   let edit=false,offset={dx:0,dy:0};
   if(e.button===0&&moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&selectedId&&!el('nw-preview').disabled){
    const kind=el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height),prior=reviewedTranslation();
@@ -181,7 +198,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const snap=el('nw-live-snap').checked,step=Number(el('nw-grid-step').value),axis=el('nw-drag-axis').value;
   if(edit&&snap&&!nwLiveGridStepValid(step)){status('Drag snap increment must be 0.001–100 m in millimetre steps',true);return;}
   const descriptor=edit?nwLiveTranslation(scene,base.document.project,selectedId):null;
-  gesture={id:e.pointerId,start,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedId,base,descriptor,background:descriptor?nwLiveBackground(scene,descriptor):null,inventory:descriptor?nwLiveFeedbackInventory(scene,descriptor):null,prior,snap,step,axis,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
+  gesture={id:e.pointerId,start,end:start,box,kind:el('nw-kind').value,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedId,base,descriptor,background:descriptor?nwLiveBackground(scene,descriptor):null,inventory:descriptor?nwLiveFeedbackInventory(scene,descriptor):null,prior,snap,step,axis,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
   if(edit)el('nw-apply').disabled=true;
   canvas.setPointerCapture(e.pointerId);
  });
@@ -200,7 +217,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    gesture.dy=Math.round((gesture.offset.dy+delta.dy)*1000)/1000;
    el('nw-dx').value=String(gesture.dx);el('nw-dy').value=String(gesture.dy);
    el('nw-preview-label').textContent='LIVE — unvalidated · release to review';
-  }else camera=nwPanCamera(gesture.camera,dx,dy);
+  }else if(gesture.box)gesture.end=p;
+  else camera=nwPanCamera(gesture.camera,dx,dy);
   queuePaint();
  }
  canvas.addEventListener('pointermove',e=>{if(gesture)sampleGesture(e);else queueHover(local(e));});
@@ -210,6 +228,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   sampleGesture(e);
   if(!gesture)return;
   const g=dropGesture(false);
+  if(g.box){try{if(g.moved)selectBox(g);else selectAt(local(e),false,true);}catch(err){status(err.message,true);}paint();return;}
   if(g.edit){
    if(!g.moved){paint();return;}
    if(g.base===host.view()&&g.target===selectedId&&(g.dx||g.dy)){
@@ -247,12 +266,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function centerZoom(factor){if(!camera||gesture)return;clearHover();const {width,height}=dimensions();camera=nwZoomCamera(camera,factor,{x:width/2,y:height/2},width,height);paint();}
  el('nw-zoom-in').addEventListener('click',()=>centerZoom(1.25));
  el('nw-zoom-out').addEventListener('click',()=>centerZoom(.8));
- el('nw-kind').addEventListener('change',()=>{if(clearHover())paint();});
+ el('nw-kind').addEventListener('change',()=>{cancelGesture();if(clearHover())paint();});
  el('nw-entity').addEventListener('change',()=>inspect(el('nw-entity').value));
  el('nw-clear').addEventListener('click',()=>inspect(null));
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
   if(gesture)throw Error('Mappo API: finish current pointer gesture first');
+  if(selectedIds.length>1)inspect(null);
   clearReview();
   try{
    if(['road-create','road-retire','junction-create','junction-retire','road-split'].includes(request.operation)){
@@ -276,6 +296,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function preview(){
   clearReview();
   try{
+   if(selectedIds.length>1)throw Error('Group transformations arrive in RE-7');
    if(!selectedId)throw Error('Select an entity first');
    const dx=el('nw-dx').value,dy=el('nw-dy').value;
    if(!dx.trim()||!dy.trim())throw Error('Enter both displacement values');
@@ -407,6 +428,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  win.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&(gesture||review||nudge)){e.preventDefault();if(gesture)cancelGesture();else{clearReview();paint();status('Move canceled');}return;}
   if(editable(e.target))return;
+  if(e.key==='Escape'&&selectedIds.length>1){e.preventDefault();inspect(null);return;}
   const key=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='z'){
    e.preventDefault();if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replay(e.shiftKey?'redo':'undo');return;

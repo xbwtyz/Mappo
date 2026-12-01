@@ -32,7 +32,7 @@ export function nwWorldToScreen(point,camera,width,height){
 export function nwScreenToWorld(point,camera,width,height){
  return {x:camera.x+(point.x-width/2)/camera.zoom,y:camera.y-(point.y-height/2)/camera.zoom};
 }
-export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null){
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null,hoverId=null,marquee=null){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
  function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
@@ -47,15 +47,19 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  for(const r of plan.paths)line(r,'#a89a80');
  for(const a of plan.areas)if(a.kind==='building')area(a,'#ad8b65','#765e45');
  for(const j of plan.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(2,Math.min(4,camera.zoom*.4)),0,2*Math.PI);ctx.fillStyle='#818e79';ctx.fill();}
- function outline(id,color,inner,weight){
-  const a=plan.areas.find(x=>x.id===id),l=[...plan.roads,...plan.paths].find(x=>x.id===id),j=plan.junctions.find(x=>x.id===id);
-  if(a){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
-  if(l){line({...l,width:l.width+2*(weight-1)/camera.zoom},color);line(l,inner);}
-  if(j){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,8,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
+ function outline(ids,color,inner,weight){
+  for(const a of plan.areas)if(ids.has(a.id)){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
+  for(const records of [plan.roads,plan.paths])for(const l of records)if(ids.has(l.id)){line({...l,width:l.width+2*(weight-1)/camera.zoom},color);line(l,inner);}
+  for(const j of plan.junctions)if(ids.has(j.id)){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,8,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}
  }
- // Hover is presentation-only and never replaces the selected outline.
- if(!live&&hoverId&&hoverId!==selectedId)outline(hoverId,'#c46b10','#f6e1af',2);
- if(selectedId)outline(selectedId,'#087b83','#cce9df',3);
+ const selected=new Set(Array.isArray(selectedId)?selectedId:selectedId?[selectedId]:[]);
+ // One scan for the entire group; no per-selection full-scene search.
+ if(!live&&hoverId&&!selected.has(hoverId))outline(new Set([hoverId]),'#c46b10','#f6e1af',2);
+ if(selected.size)outline(selected,'#087b83','#cce9df',3);
+ if(marquee){
+  const x=Math.min(marquee.start.x,marquee.end.x),y=Math.min(marquee.start.y,marquee.end.y),w=Math.abs(marquee.end.x-marquee.start.x),h=Math.abs(marquee.end.y-marquee.start.y);
+  ctx.save();ctx.fillStyle='rgba(8,123,131,.12)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#087b83';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);ctx.strokeRect(x,y,w,h);ctx.restore();
+ }
  // Draw only the intended, unvalidated motion over the accepted city.
  // Amber/blue is deliberately not a validity or authority verdict.
  if(live){

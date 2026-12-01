@@ -48,6 +48,26 @@ export function nwPickNativeCandidates(plan,p,camera,kind='auto',m=nwCreateStruc
 export function nwPickNative(plan,p,camera,kind='auto',m=nwCreateStructureMeter()){
  return nwInspectHits(plan,p,camera,kind,m,true)[0]?.id||null;
 }
+// Full-containment marquee selection. Automatic boxes target editable map
+// objects, not the enclosing settlement/region or dependent access paths.
+export function nwBoxNativeCandidates(plan,a,b,kind='auto',m=nwCreateStructureMeter()){
+ if(!NW_INSPECT_KINDS.includes(kind)||![a?.x,a?.y,b?.x,b?.y].every(Number.isFinite))throw Error('Invalid box selection');
+ const minX=Math.min(a.x,b.x),maxX=Math.max(a.x,b.x),minY=Math.min(a.y,b.y),maxY=Math.max(a.y,b.y);
+ const inside=(p,pad=0)=>{m.spend();return p.x-pad>=minX&&p.x+pad<=maxX&&p.y-pad>=minY&&p.y+pad<=maxY;};
+ const kinds=kind==='auto'?['junction','building','road','parcel']:[kind],hits=[];
+ for(const k of kinds){
+  if(k==='junction'){for(const j of plan.junctions){m.spend();if(inside(j.position))hits.push({id:j.id,kind:k});}}
+  else if(k==='road'||k==='accessPath'){for(const l of k==='road'?plan.roads:plan.paths){m.spend();if(l.points.length&&l.points.every(p=>inside(p,l.width/2)))hits.push({id:l.id,kind:k});}}
+  else for(const a of plan.areas){m.spend();if(a.kind===k&&a.polygons.length&&a.polygons.every(p=>p.outer.length&&p.outer.every(v=>inside(v))))hits.push({id:a.id,kind:k});}
+ }
+ return hits.sort((a,b)=>{m.spend();return kinds.indexOf(a.kind)-kinds.indexOf(b.kind)||(a.id<b.id?-1:a.id>b.id?1:0);});
+}
+export function nwSelectionIds(current,ids,mode='replace'){
+ if(!['replace','add','toggle'].includes(mode))throw Error('Invalid selection mode');
+ const result=new Set(mode==='replace'?[]:current);
+ for(const id of new Set(ids)){if(typeof id!=='string'||!id)continue;if(mode==='toggle'&&result.has(id))result.delete(id);else result.add(id);}
+ return [...result];
+}
 export function nwInspectEntity(project,id,m=nwCreateStructureMeter()){
  const w=project.world;let entity=null;for(const e of w.entities){m.spend();if(e.id===id)entity=e;}
  if(!entity)return null;
