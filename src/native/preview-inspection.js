@@ -28,7 +28,7 @@ function nwInspectHits(plan,p,camera,kind,m,firstOnly){
  const kinds=kind==='auto'?NW_INSPECT_KINDS.slice(1):[kind],tolerance=5/camera.zoom,hits=[];
  for(const k of kinds){
   const candidates=[];
-  if(k==='junction')for(const j of plan.junctions){m.spend();const d=Math.hypot(p.x-j.position.x,p.y-j.position.y);if(d<=tolerance)candidates.push({id:j.id,d});}
+  if(k==='junction')for(const j of plan.junctions){m.spend();const d=Math.hypot(p.x-j.position.x,p.y-j.position.y);if(d<=(kind==='junction'?12:9)/camera.zoom)candidates.push({id:j.id,d});}
   else if(k==='road'||k==='accessPath')for(const l of k==='road'?plan.roads:plan.paths){
    m.spend();let d=Infinity;for(let i=0;i<l.points.length-1;i++){m.spend();d=Math.min(d,nwInspectDistance(p,l.points[i],l.points[i+1]));}
    if(d<=Math.max(l.width/2,tolerance))candidates.push({id:l.id,d});

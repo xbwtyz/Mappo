@@ -48,10 +48,10 @@ export function nwPickAreaHandle(layout,point,radius=9){
  }
  return best;
 }
-export function nwDrawAreaHandles(ctx,layout){
+export function nwDrawAreaHandles(ctx,layout,pending=false){
  if(!layout)return;
  const {bounds:b,handles}=layout,[pivot,rotate,scale]=handles;
- ctx.save();ctx.strokeStyle='#087b83';ctx.fillStyle='#faf9f3';ctx.lineWidth=1.5;
+ ctx.save();if(pending)ctx.globalAlpha=.75;ctx.strokeStyle='#087b83';ctx.fillStyle='#faf9f3';ctx.lineWidth=1.5;
  ctx.setLineDash([4,3]);ctx.strokeRect(b.left,b.top,b.right-b.left,b.bottom-b.top);ctx.setLineDash([]);
  ctx.beginPath();ctx.moveTo(pivot.x,pivot.y);ctx.lineTo(rotate.x,rotate.y);ctx.moveTo(b.right,b.bottom);ctx.lineTo(scale.x,scale.y);ctx.stroke();
  ctx.beginPath();ctx.arc(rotate.x,rotate.y,6,0,2*Math.PI);ctx.fill();ctx.stroke();

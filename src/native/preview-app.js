@@ -56,8 +56,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const enabled=el('nw-pivot-mode').value==='custom';
   el('nw-pivot-x').disabled=!enabled;el('nw-pivot-y').disabled=!enabled;
  }
- function areaHandles(view,width,height){
-  const fields=pivotFields();return fields===null?null:nwAreaHandleLayout(view.plan,selectedIds,camera,width,height,fields.pivot??null);
+ function areaHandles(view,width,height,plan=view.plan,pivotOverride){
+  const fields=pivotFields();return fields===null?null:nwAreaHandleLayout(plan,selectedIds,camera,width,height,pivotOverride??fields.pivot??null);
+ }
+ // Instruments follow the visible geometry, not an invisible accepted pose.
+ // A live/reviewed rotation or scale retains its original transaction pivot.
+ function visibleAreaHandles(view,width,height,live=null){
+  const fixedPivot=gesture?.transform?gesture.descriptor.pivot:
+   ['rotate','scale'].includes(review?.intent.operation)?areaHandles(view,width,height)?.pivot:undefined;
+  return areaHandles(view,width,height,live||review?.plan||view.plan,fixedPivot);
  }
  let frontageGuide=null;
  function syncFrontage(view){
@@ -111,7 +118,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // reviewed pose is drawn underneath its live replacement.
   nwDrawNative(ctx,live?gesture.background:review?.plan||view.plan,camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);
-  if(!gesture&&!review&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked)nwDrawAreaHandles(ctx,areaHandles(view,width,height));
+  if(!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked)
+   nwDrawAreaHandles(ctx,visibleAreaHandles(view,width,height,live),!!review||!!gesture?.edit);
   if(!gesture&&frontageGuide&&(!review||review.intent.operation==='frontage'))nwDrawFrontageGuide(ctx,frontageGuide,review?.intent.operation==='frontage'||el('nw-frontage-pick').checked?selectedFrontageEdge():null,camera,width,height,el('nw-frontage-pick').checked);
   el('nw-apply').disabled=!review||!!gesture;
   if(!live)showFacts();
@@ -293,6 +301,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   e.preventDefault();canvas.focus({preventScroll:true});
   if(clearHover())paint();
   const start=local(e),{width,height}=dimensions();
+  // Pending handles are visible but cannot start an unrelated transaction.
+  // Do not let a click on a visible guide fall through and cancel the review.
+  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&review&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked&&
+     nwPickAreaHandle(visibleAreaHandles(host.view(),width,height),start)){
+   status('Apply (E) or cancel (Esc) the reviewed edit before another transform');return;
+  }
   if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!review&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked){
     const base=host.view(),layout=areaHandles(base,width,height),hit=nwPickAreaHandle(layout,start);
     if(hit&&hit.kind!=='pivot'){

@@ -27,7 +27,8 @@ test('camera fits and inverts Y exactly once; render reads native geometry',()=>
  assert(nwWorldToScreen({x:12,y:24},camera,1600,800).y<s.y);
  const calls=[];const ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>calls.push([k,...args])),set:(o,k,v)=>(o[k]=v,true)});
  nwDrawNative(ctx,a.plan,camera,1600,800);
- assert.equal(calls.filter(c=>c[0]==='stroke').length,a.plan.areas.length+a.plan.roads.length+a.plan.paths.length);
+ assert.equal(calls.filter(c=>c[0]==='stroke').length,a.plan.areas.length+a.plan.roads.length+a.plan.paths.length+a.plan.junctions.length);
+ assert.equal(calls.filter(c=>c[0]==='arc'&&c[3]>=4.5&&c[3]<=6).length,a.plan.junctions.length);
  assert(calls.some(c=>c[0]==='fill'&&c[1]==='evenodd'));
 });
 test('native standalone is deterministic, self-contained and executable syntax',async()=>{
@@ -228,4 +229,18 @@ test('land refusal and inspection validation carry explicit codes without changi
  assert.throws(()=>h.previewLand({operation:'split',targetId:parcel.id,axis:'x',cut:-99999}),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT'&&nwGetDiagnostic(e).affectedRecordIds[0]===parcel.id);
  assert.throws(()=>nwZoomCamera({x:0,y:0,zoom:1},0),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.equal(h.view(),base);assert.equal(h.history().undo,0);
+});
+
+test('junction picking is forgiving in CSS pixels, nearest first, without widening road picking',()=>{
+ const plan={areas:[],paths:[],roads:[{id:'r',width:2,points:[{x:0,y:0},{x:100,y:0}]}],junctions:[{id:'a',position:{x:0,y:0}},{id:'b',position:{x:20,y:0}}]};
+ for(const zoom of [.25,1,20]){
+  const camera={x:0,y:0,zoom};
+  assert.equal(nwPickNative(plan,{x:0,y:8/zoom},camera),'a');
+  assert.equal(nwPickNative(plan,{x:0,y:11/zoom},camera,'junction'),'a');
+  assert.equal(nwPickNative(plan,{x:0,y:13/zoom},camera,'junction'),null);
+  assert.equal(nwPickNative(plan,{x:0,y:10/zoom},camera),null===nwPickNative(plan,{x:0,y:10/zoom},camera,'road')?null:'r');
+  assert.equal(nwPickNative(plan,{x:0,y:0},camera,'road'),'r');
+ }
+ const camera={x:0,y:0,zoom:.5};
+ assert.deepEqual(nwPickNativeCandidates(plan,{x:12,y:0},camera,'junction').map(h=>h.id),['b','a']);
 });
