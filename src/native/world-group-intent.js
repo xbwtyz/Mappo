@@ -1,0 +1,104 @@
+// RE-7B: detached group intent and dependency inventory, not a candidate or receipt.
+// Input base is an already validated native project. Never mutate or authorize it here.
+import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
+const NW_GROUP_KINDS=['parcel','building','road','junction'];
+function nwGroupFail(s){throw Error('Native group: '+s);}
+function nwGroupOrder(a,b,m){m.spend();return a<b?-1:a>b?1:0;}
+function nwGroupIds(xs,m){return Object.freeze([...xs].sort((a,b)=>nwGroupOrder(a,b,m)));}
+function nwGroupRows(xs,m){return Object.freeze([...xs].sort((a,b)=>nwGroupOrder(a.id,b.id,m)).map(x=>{m.spend();return Object.freeze(x);}));}
+export function nwNormalizeGroupIntent(q,m=nwCreateStructureMeter()){
+ m.spend();
+ if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwGroupFail('invalid intent');
+ const keys=['operation','targetIds','dx','dy'];
+ if(Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d||!Object.hasOwn(d,'value')||!d.enumerable;}))nwGroupFail('invalid intent fields');
+ if(q.operation!=='group-translate'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwGroupFail('invalid or zero displacement (maximum 100 m per axis)');
+ const ids=q.targetIds;
+ if(!Array.isArray(ids)||Object.getPrototypeOf(ids)!==Array.prototype||ids.length<2||ids.length>NW_LIMITS.entities)nwGroupFail('require at least two distinct selected roots within entity limit');
+ m.spend(ids.length);
+ if(Reflect.ownKeys(ids).length!==ids.length+1)nwGroupFail('invalid target list');
+ const seen=new Set();
+ for(let i=0;i<ids.length;i++){
+  m.spend();const d=Object.getOwnPropertyDescriptor(ids,String(i)),id=d?.value;
+  if(!d||!d.enumerable||!Object.hasOwn(d,'value')||typeof id!=='string'||!id.length||id.length>51)nwGroupFail('invalid target ID');
+  if(seen.has(id))nwGroupFail('duplicate selected root: '+id);
+  seen.add(id);
+ }
+ return Object.freeze({operation:'group-translate',targetIds:nwGroupIds(seen,m),dx:q.dx||0,dy:q.dy||0});
+}
+// Mandatory effects retain the single-root authority vocabulary. Potential
+// effects are dependency facts, not a claim of writes or permission. Resolve
+// actual actions and unchanged relation guards on the original world later.
+export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMeter()){
+ const intent=nwNormalizeGroupIntent(request,m),w=base.world,es=new Map(),selected=new Set(intent.targetIds),junctions=new Set(),roads=new Map(),paths=new Set(),protectedIds=new Set(intent.targetIds),mandatory=new Map(),potential=new Map(),guards=new Map();
+ for(const e of w.entities){m.spend();es.set(e.id,e);}
+ function effect(map,id,kind,action){m.spend();map.set(id,{id,kind,action,actor:selected.has(id)?'manual':'automated'});}
+ function junction(id){m.spend();if(es.get(id)?.kind!=='junction')nwGroupFail('invalid road endpoint: '+id);junctions.add(id);protectedIds.add(id);}
+ for(const id of intent.targetIds){
+  m.spend();const e=es.get(id);
+  if(!e)nwGroupFail('unknown selected root: '+id);
+  if(!NW_GROUP_KINDS.includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)nwGroupFail('unsupported selected root: '+id);
+  effect(mandatory,id,e.kind,'translate');
+  if(e.kind==='junction')junction(id);
+  if(e.kind==='road'){junction(e.payload.startId);junction(e.payload.endId);}
+ }
+ for(const id of junctions)effect(mandatory,id,'junction','translate');
+ for(const e of w.entities){
+  m.spend();if(e.kind!=='road')continue;
+  const startMoves=junctions.has(e.payload.startId),endMoves=junctions.has(e.payload.endId);
+  if(!startMoves&&!endMoves)continue;
+  const explicit=selected.has(e.id);
+  // Even a co-moved unselected straight road retains conservative reshape
+  // authority. Curved incident roads are inventoried, not approved.
+  roads.set(e.id,{id:e.id,startId:e.payload.startId,endId:e.payload.endId,startMoves,endMoves,explicit,rigid:startMoves&&endMoves&&!e.geometry.interior.length});
+  effect(mandatory,e.id,'road',explicit?'translate':'reshape');
+ }
+ // Discover affected access paths by either endpoint, then collect both
+ // terminal constraints from the same original snapshot. No spatial inference.
+ const bindings=new Map(),connections=new Map();
+ function append(map,id,r){m.spend();let xs=map.get(id);if(!xs){xs=[];map.set(id,xs);}xs.push(r);}
+ for(const r of w.relations){
+  m.spend();
+  if(r.kind==='access-binding'){
+   const provider=es.get(r.targetId);
+   if(selected.has(r.sourceId)&&provider?.kind!=='accessPath')nwGroupFail('unsupported building provider: '+r.id);
+   if(provider?.kind==='accessPath'){
+    append(bindings,r.targetId,r);
+    if(selected.has(r.sourceId))paths.add(r.targetId);
+   }
+  }else if(r.kind==='connection'){
+   append(connections,r.sourceId,r);
+   if(roads.has(r.targetId))paths.add(r.sourceId);
+  }
+ }
+ const access=[];
+ for(const id of paths){
+  m.spend();const path=es.get(id);
+  if(path?.kind!=='accessPath')nwGroupFail('invalid affected access path: '+id);
+  const bs=bindings.get(id)||[],cs=connections.get(id)||[];
+  const entranceRows=[],terminalRows=[];
+  let selectedConsumer=false;
+  for(const r of bs){
+   m.spend();const moves=selected.has(r.sourceId);selectedConsumer||=moves;
+   entranceRows.push({id:r.id,buildingId:r.sourceId,end:r.payload.providerPort.end,entrance:r.payload.entrance,moves});
+   if(moves)protectedIds.add(r.id);
+  }
+  for(const r of cs){
+   m.spend();const road=roads.get(r.targetId),port=r.payload.targetPort;
+   terminalRows.push({id:r.id,roadId:r.targetId,end:r.payload.sourcePort.end,side:port.side,distance:port.distance,roadMotion:road?(road.rigid?'rigid':'reshape'):'stationary'});
+   if(road)effect(potential,r.id,'connection','rebind');
+   if(selectedConsumer)protectedIds.add(r.id);
+  }
+  if(selectedConsumer){protectedIds.add(id);effect(mandatory,id,'accessPath','reshape');}
+  else effect(potential,id,'accessPath','reshape');
+  access.push({id,entrances:nwGroupRows(entranceRows,m),terminals:nwGroupRows(terminalRows,m)});
+ }
+ // Include incident relationships even if their bytes do not change.
+ // A potential rebind is still guarded if it is not an actual write later.
+ for(const r of w.relations){
+  m.spend();
+  if(mandatory.has(r.sourceId)||mandatory.has(r.targetId)||potential.has(r.sourceId)||potential.has(r.targetId)){
+   guards.set(r.id,{id:r.id,kind:r.kind,action:'rebind',actor:'automated',guard:true});
+  }
+ }
+ return Object.freeze({intent,movedJunctionIds:nwGroupIds(junctions,m),affectedRoads:nwGroupRows(roads.values(),m),affectedAccessPaths:nwGroupRows(access,m),protectedIds:nwGroupIds(protectedIds,m),mandatoryEffects:nwGroupRows(mandatory.values(),m),potentialEffects:nwGroupRows(potential.values(),m),relationGuards:nwGroupRows(guards.values(),m)});
+}
