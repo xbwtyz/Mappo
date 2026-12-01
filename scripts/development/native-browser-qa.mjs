@@ -4,6 +4,7 @@ import {chromium,firefox} from 'playwright';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
 import {nwGeometryWorldPolygons} from '../../src/native/world-geometry.js';
+import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url),file=new URL('mappo-new-world.html',dir);
 const results=[];
 const lcPerfResults=[];
@@ -1149,6 +1150,83 @@ for(const engine of [chromium,firefox]){
     await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),review);
     assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,after.project);
     await page.screenshot({path:new URL(engine.name()+'-functional-frontage.png',dir).pathname});
+   }
+   // RE-11F: mounted, compositional qualification through the public API.
+   {
+    const first=await page.evaluate(()=>window.Mappo.world.getSnapshot()),b=first.project.world.entities.find(e=>e.kind==='building'),id=b.id;
+    const binding=first.project.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===id);
+    const pathId=binding.targetId,portKey=b.payload.ports[0].key,states=[first.project],outcomes=[];
+    assert.match(await get('nw-frontage-current').textContent(),/edge 2/);
+    await get('nw-transform-guides').check();
+    // Camera operations during a pending API review must retain exact consent,
+    // accepted revision and the review on screen.
+    const parcel=first.project.world.entities.find(e=>e.kind==='parcel');
+    const staged=await page.evaluate(id=>window.Mappo.edit.preview({operation:'rotate',targetIds:[id],angleDegrees:90}),parcel.id);
+    await get('nw-zoom-in').click();await get('nw-zoom-out').click();await get('nw-fit').click();
+    assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),first);
+    await page.evaluate(r=>window.Mappo.edit.cancel(r.reviewId),staged);
+    assert(await get('nw-apply').isDisabled());
+    await assert.rejects(page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),staged),/stale or unknown/);
+    const superseded=await page.evaluate(id=>window.Mappo.edit.preview({operation:'scale',mode:'resize',targetIds:[id],factor:.5}),parcel.id);
+    await get('nw-entity').selectOption(id);assert(await get('nw-apply').isDisabled());
+    await assert.rejects(page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),superseded),/stale or unknown/);
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),first);
+    // Track the actual entrance on the chosen exterior edge after every
+    // accepted operation, including scaled local coordinates and rotated pose.
+    function verifyFrontage(project){
+     nwValidateRelationships(project,nwCreateStructureMeter());
+     const w=project.world,building=w.entities.find(e=>e.id===id),port=building.payload.ports[0],ring=building.geometry.polygons[0].outer,a=ring[1],d=ring[2];
+     assert.equal(port.key,portKey);assert(Math.hypot(port.point.x-(a.x+d.x)/2,port.point.y-(a.y+d.y)/2)<1e-9);
+     const bound=w.relations.find(r=>r.id===binding.id),path=w.entities.find(e=>e.id===pathId);
+     assert.deepEqual(bound,binding);assert(path&&path.kind==='accessPath');
+     const t=building.geometry.transform,c=Math.cos(t.rotation),s=Math.sin(t.rotation),end=bound.payload.providerPort.end==='start'?path.geometry.points[0]:path.geometry.points.at(-1);
+     assert(Math.hypot(end.x-(t.x+c*port.point.x-s*port.point.y),end.y-(t.y+s*port.point.x+c*port.point.y))<1e-8);
+    }
+    verifyFrontage(first.project);
+    const families=[
+     [{operation:'translate',targetId:id,dx:.5,dy:0},{operation:'translate',targetId:id,dx:-.5,dy:0}],
+     [{operation:'rotate',targetIds:[id],angleDegrees:90},{operation:'rotate',targetIds:[id],angleDegrees:-90},{operation:'rotate',targetIds:[id],angleDegrees:180}],
+     [{operation:'scale',mode:'resize',targetIds:[id],factor:.8},{operation:'scale',mode:'resize',targetIds:[id],factor:.5}]
+    ];
+    for(const candidates of families){
+     let accepted=false;
+     for(const q of candidates){
+      const result=await page.evaluate(q=>{
+       const api=window.Mappo,before=api.world.getSnapshot(),history=api.edit.history();let review;
+       try{review=api.edit.preview(q);}catch(error){return {before,history,after:api.world.getSnapshot(),afterHistory:api.edit.history(),diagnostic:error.diagnostic,attempt:api.edit.lastAttempt()};}
+       const preview=api.world.getSnapshot(),receipt=api.edit.apply(review.reviewId,review.effects.map(e=>e.id));
+       return {before,history,preview,review,receipt,after:api.world.getSnapshot()};
+      },q);
+      if(!result.review){
+       assert(['GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','NO_VERIFIED_CANDIDATE','CANDIDATE_UNAVAILABLE','CANDIDATE_UNSUPPORTED','MOVE_STATION_CONFLICT','MOVE_ALTERNATE_CONFLICT'].includes(result.diagnostic?.code),'unexpected frontage composition refusal '+JSON.stringify(result.diagnostic));
+       assert.deepEqual(result.before,result.after);assert.deepEqual(result.history,result.afterHistory);
+       assert.equal(result.attempt.success,false);assert(await get('nw-apply').isDisabled());
+       outcomes.push({operation:q.operation,accepted:false,code:result.diagnostic.code});continue;
+      }
+      assert.deepEqual(result.preview,result.before);assert.equal(result.after.revision,result.before.revision+1);
+      assert.equal(result.receipt.history.undo,result.history.undo+1);assert(result.review.work<=2000000);assert(result.receipt.work.apply.spent<=4000000);
+      verifyFrontage(result.after.project);assert.match(await get('nw-frontage-current').textContent(),/edge 2/);
+      states.push(result.after.project);outcomes.push({operation:q.operation,accepted:true,strategy:result.review.strategy});accepted=true;break;
+     }
+     assert(accepted,'no accepted composition for '+candidates[0].operation);
+    }
+    const final=states.at(-1);
+    for(let i=states.length-2;i>=0;i--){await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,states[i]);verifyFrontage(states[i]);}
+    for(let i=1;i<states.length;i++){await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,states[i]);verifyFrontage(states[i]);}
+    // Refuse a repeated no-op frontage selection without altering history.
+    const beforeRefusal=await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()}));
+    const refusal=await page.evaluate(id=>{try{window.Mappo.edit.preview({operation:'frontage',targetId:id,polygonIndex:0,edgeIndex:1});return null;}catch(e){return e.diagnostic;}},id);
+    assert.equal(refusal?.code,'INVALID_INPUT');assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),beforeRefusal);
+    const pending=page.waitForEvent('download');await get('nw-save').click();const bytes=await readFile(await (await pending).path());
+    await get('nw-open').setInputFiles({name:'integrated-frontage.mappo.json',mimeType:'application/json',buffer:bytes});
+    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+    const reopened=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+    assert.deepEqual(nwCanonicalWorldBytes(reopened.project),nwCanonicalWorldBytes(final));verifyFrontage(reopened.project);
+    assert.equal(await page.evaluate(()=>window.Mappo.edit.history().undo),0);
+    await get('nw-entity').selectOption(id);assert.match(await get('nw-frontage-current').textContent(),/edge 2/);
+    await page.screenshot({path:new URL(engine.name()+'-integrated-instruments.png',dir).pathname});
+    console.log('ROYAL_INSTRUMENTS_INTEGRATION '+JSON.stringify({browser:engine.name(),outcomes,archive:true,history:true,camera:true,stale:true}));
+    await get('nw-transform-guides').uncheck();
    }
    // Owner regression: 90 degrees on a building in a fresh default city.
   await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Fresh Building Rotation',replace:true}));
