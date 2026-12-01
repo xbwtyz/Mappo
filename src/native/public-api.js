@@ -1,6 +1,7 @@
 // Open Kingdom OK-1: versioned local integration facade, no public Apply,
 // host handle, mutable accepted records, loader or arbitrary extension code.
-const NW_PUBLIC_API_VERSION='0.1.0';
+import { nwNormalizeRoadEdit } from './world-road-edit.js';
+const NW_PUBLIC_API_VERSION='0.2.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -21,7 +22,7 @@ export function nwCreatePublicApi({view,requestReview}){
  const api=Object.freeze({
   apiVersion:NW_PUBLIC_API_VERSION,
   schemaVersion:12,
-  capabilities:Object.freeze(['world.read','edit.requestReview','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','events.worldChanged']),
   world:Object.freeze({
    getSnapshot(){const v=current();return nwPublicCopy({revision:v.revision,project:v.document.project});},
    getEntities(kind){if(kind!==undefined&&!NW_PUBLIC_KINDS.includes(kind))nwPublicFail('unknown entity kind');return nwPublicCopy(current().document.project.world.entities.filter(e=>kind===undefined||e.kind===kind));},
@@ -29,6 +30,10 @@ export function nwCreatePublicApi({view,requestReview}){
   }),
   edit:Object.freeze({
    preview(q){
+    if(q&&['road-create','road-retire','junction-create','junction-retire'].includes(q.operation)){
+     const review=requestReview(nwNormalizeRoadEdit(q));
+     return nwPublicCopy({baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,work:review.work,requiresConsent:true});
+    }
     if(!q||typeof q!=='object'||q.operation!=='translate'||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwPublicFail('unsupported or invalid translation intent');
     for(const k of ['allowClearance','allowReconstruction'])if(q[k]!==undefined&&typeof q[k]!=='boolean')nwPublicFail('invalid '+k);
     if(q.allowReconstruction&&!q.allowClearance)nwPublicFail('reconstruction requires clearance');

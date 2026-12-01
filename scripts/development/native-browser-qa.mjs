@@ -370,7 +370,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.1.0'||a.schemaVersion!==12||typeof a.edit.apply!=='undefined'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.2.0'||a.schemaVersion!==12||typeof a.edit.apply!=='undefined'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -389,8 +389,30 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(await page.evaluate(()=>window.apiNotices.map(e=>e.reason)),['apply','undo','redo']);
   await page.evaluate(()=>window.apiUnsubscribe());
   await get('nw-undo').click();assert.equal(await page.evaluate(()=>window.apiNotices.length),3);
+  // RD-2: create a junction through API, extend a road through UI,
+  // refuse retirement while connected, retire road and junction separately.
+  await page.evaluate(()=>window.Mappo.edit.preview({operation:'junction-create',x:170,y:44}));
+  assert.match(await get('nw-effects').textContent(),/manual create junction/);
+  assert(await get('nw-apply').isDisabled());await get('nw-consent').check();await get('nw-apply').click();
+  const freshJunction=await get('nw-selected-id').textContent();
+  assert.equal(await get('nw-selected-kind').textContent(),'junction');
+  await get('nw-road-start').selectOption(ends[1].id);await get('nw-road-end').selectOption(freshJunction);
+  await get('nw-road-create').click();assert.match(await get('nw-effects').textContent(),/manual create road/);
+  await get('nw-consent').check();await get('nw-apply').click();
+  const extension=await get('nw-selected-id').textContent();
+  await get('nw-entity').selectOption(freshJunction);await get('nw-junction-retire').click();
+  assert.match(await get('nw-status').textContent(),/incident roads/);
+  await page.evaluate(id=>window.Mappo.edit.preview({operation:'road-retire',targetId:id}),extension);
+  await get('nw-consent').check();await get('nw-apply').click();
+  await get('nw-entity').selectOption(freshJunction);await get('nw-junction-retire').click();
+  assert.match(await get('nw-effects').textContent(),/manual retire junction/);
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await page.evaluate(id=>window.Mappo.world.getEntity(id),freshJunction),null);
+  await get('nw-undo').click();assert(await page.evaluate(id=>!!window.Mappo.world.getEntity(id),freshJunction));
+  await page.screenshot({path:new URL(engine.name()+'-junction-lifecycle.png',dir).pathname});
+  await get('nw-redo').click();assert.equal(await page.evaluate(id=>window.Mappo.world.getEntity(id),freshJunction),null);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

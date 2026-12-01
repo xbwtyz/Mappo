@@ -54,3 +54,25 @@ test('independent road verifier rejects wrong effects, allocation and unrelated 
  locked.world.policies.locks.push({targetId:id,aspect:'existence'});
  assert.throws(()=>nwReserveRoadEdit(locked,i),/hard-protected/);
 });
+
+test('junction lifecycle creates a new road endpoint and retires only isolated junctions',()=>{
+ const {host:h,base,ends}=fixture(),intent=nwNormalizeRoadEdit({operation:'junction-create',x:170,y:44});
+ const review=h.previewRoad(intent);assert.equal(h.view().document.project,base);
+ const p=apply(h,review),id=review.effects[0].id;
+ assert.deepEqual(p.world.entities.find(e=>e.id===id),{id,kind:'junction',origin:'authored',geometry:{kind:'point',position:{x:170,y:44,z:0}},payload:{}});
+ assert.throws(()=>h.previewRoad(intent),/already occupies/);
+ assert.throws(()=>h.previewRoad({operation:'junction-create',x:24,y:0}),/requires split/);
+ assert.throws(()=>h.previewRoad({operation:'junction-retire',targetId:ends[0].id}),/incident roads/);
+ const rr=h.previewRoad({operation:'road-create',startId:ends[1].id,endId:id,width:6}),q=apply(h,rr);
+ assert.throws(()=>h.previewRoad({operation:'junction-retire',targetId:id}),/incident roads/);
+ const r=apply(h,h.previewRoad({operation:'road-retire',targetId:rr.effects[0].id}));
+ const i=nwNormalizeRoadEdit({operation:'junction-retire',targetId:id}),res=nwReserveRoadEdit(r,i),candidate=nwBuildRoadEdit(r,i,res);
+ const locked=structuredClone(r);locked.world.policies.locks.push({targetId:id,aspect:'existence'});
+ assert.throws(()=>nwReserveRoadEdit(locked,i),/hard-protected/);
+ const bad=structuredClone(candidate.project);bad.world.entities=bad.world.entities.filter(e=>e.id!==ends[0].id);
+ assert.throws(()=>nwVerifyRoadEditDelta(r,bad,i,res,candidate.effects),/unrelated/);
+ const s=apply(h,h.previewRoad(i));assert.deepEqual(s.world.entities,base.world.entities);assert.deepEqual(s.world.relations,base.world.relations);
+ assert.equal(s.world.allocation.namespaces[0].highWater,base.world.allocation.namespaces[0].highWater+2);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(s));
+ assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(r));assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(s));
+});

@@ -38,6 +38,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-preview').disabled=!info||!['parcel','building','road','junction'].includes(info.kind);
   el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
+  el('nw-junction-retire').disabled=info?.kind!=='junction';
   syncClearanceOption(info?.kind);
   el('nw-access-repair').disabled=info?.kind!=='building'||info?.payload?.functionalClass!=='access-required';if(el('nw-access-repair').disabled)el('nw-access-repair').checked=false;
   const policyTarget=el('nw-policy-target'),options=[];
@@ -125,6 +126,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(gesture)throw Error('Mappo API: finish current pointer gesture first');
   clearReview();
   try{
+   if(['road-create','road-retire','junction-create','junction-retire'].includes(request.operation)){
+    if(request.targetId)inspect(request.targetId);
+    review=host.previewRoad(request);displayRoadReview(true);return review;
+   }
    const target=host.view().document.project.world.entities.find(e=>e.id===request.targetId);
    if(!target||!['parcel','building','road','junction'].includes(target.kind))throw Error('Mappo API: unsupported target');
    if(request.allowClearance&&target.kind==='parcel'||request.allowReconstruction&&!['road','junction'].includes(target.kind))throw Error('Mappo API: unsupported recovery option for target');
@@ -204,6 +209,22 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }catch(e){status(e.message,true);paint();}
  }
  el('nw-land-preview').addEventListener('click',previewLand);
+ function displayRoadReview(fromApi=false){
+  el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+  el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API request':'not applied');status('Review exact affected records');paint();
+ }
+ function previewJunction(create){
+  clearReview();
+  try{
+   const x=el('nw-junction-x').value,y=el('nw-junction-y').value;
+   if(create&&(!x.trim()||!y.trim()))throw Error('Enter junction coordinates');
+   review=host.previewRoad(create?{operation:'junction-create',x:Number(x),y:Number(y)}:{operation:'junction-retire',targetId:selectedId});
+   displayRoadReview();
+  }catch(e){status(e.message,true);paint();}
+ }
+ el('nw-junction-create').addEventListener('click',()=>previewJunction(true));
+ el('nw-junction-retire').addEventListener('click',()=>previewJunction(false));
+ for(const id of ['nw-junction-x','nw-junction-y'])el(id).addEventListener('input',()=>{clearReview();paint();});
  function previewRoad(create){
   clearReview();
   try{
@@ -225,7 +246,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||!el('nw-consent').checked)return;
   const id=selectedId;
   try{
-   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',road=['road-create','road-retire'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road,roadCreated=review.effects.find(e=>e.kind==='road'&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',road=['road-create','road-retire','junction-create','junction-retire'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
    const result=host.applyMove(review,review.effects.map(e=>e.id));openRequest++;
    clearReview();
    if(clearance){show(result,true);status('Native clearance applied');}

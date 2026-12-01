@@ -6,12 +6,12 @@ function fixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{review=host.previewCoordinated(q);return review;}});
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;}});
  return {host,...integration,review:()=>review};
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.1.0');assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.2.0');assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -41,4 +41,14 @@ test('events are immutable asynchronous notices, unsubscribe is honored and list
  const offs=Array.from({length:64},()=>api.events.on('worldChanged',()=>{}));
  assert.throws(()=>api.events.on('worldChanged',()=>{}),/listener limit/);offs.forEach(f=>f());
  assert.throws(()=>api.events.on('invalid',()=>{}),/unsupported event/);
+});
+
+test('public API offers road and junction lifecycle through the same nonmutating review',()=>{
+ const {host,api,review}=fixture(),before=host.view();
+ const r=api.edit.preview({operation:'junction-create',x:170,y:44,extra:'ignored'});
+ assert.equal(r.requiresConsent,true);assert.equal(r.intent.operation,'junction-create');assert.equal(r.effects[0].kind,'junction');assert.equal(host.view(),before);
+ assert(!Object.hasOwn(r.intent,'extra'));assert(api.capabilities.includes('edit.junctionLifecycle'));
+ const p=host.applyMove(review(),r.effects.map(e=>e.id)).document.project,id=r.effects[0].id;
+ const retire=api.edit.preview({operation:'junction-retire',targetId:id});
+ assert.equal(retire.effects[0].action,'retire');assert.equal(host.view().document.project,p);
 });
