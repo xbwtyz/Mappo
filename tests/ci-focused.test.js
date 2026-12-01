@@ -260,3 +260,31 @@ test('native evidence archive stays isolated without granting arbitrary JSON or 
  for(const file of ['docs/development/checkpoints/unknown.json','docs/development/checkpoints/schema-12-nw10-cohort-v3.json','src/core/geometry.js','scripts/build.mjs'])
   assert.equal(nativeFoundationRoute({...args,cumulative:[...cumulative,file]}),'fallback');
 });
+
+test('Royal Procession exact tournament paths retain isolated native checks across canceled predecessor pushes',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
+ const native=['tests/native-world-structure.test.js','tests/native-world-qualification-tiers.test.js'];
+ const inventory=[...inv,...native];
+ const tournament=['scripts/development/native-group-api-tournament.mjs','.github/workflows/royal-procession.yml','docs/development/checkpoints/schema-12-royal-procession-cohort-v1.json'];
+ const cumulative=['src/native/world-structure.js',...native,...tournament,'scripts/ci-focused.mjs'];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative,push:['scripts/ci-focused.mjs','tests/ci-focused.test.js',tournament[1]],inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ const correction=selectTests(args.push,inventory,false,false,'isolated');
+ assert.deepEqual(correction.profiles,['infrastructure','native-foundation']);
+ assert(native.every(f=>correction.tests.includes(f)));
+ assert(!correction.tests.includes('tests/spatial-recovery-quality.test.js'));
+ for(const path of tournament){
+  assert.equal(nativeFoundationRoute({...args,push:[path]}),'isolated');
+  const p=selectTests([path],inventory,false,false,'isolated');
+  assert.deepEqual(p.profiles,['native-foundation']);
+  assert(native.every(f=>p.tests.includes(f)));
+  assert(!p.tests.includes('tests/geometry.test.js'));
+ }
+ for(const path of ['.github/workflows/unknown.yml','scripts/development/native-group-api-tournament-v2.mjs','docs/development/checkpoints/schema-12-royal-procession-cohort-v2.json','src/app.js']){
+  assert.equal(nativeFoundationRoute({...args,cumulative:[...cumulative,path]}),'fallback');
+  assert.equal(nativeFoundationRoute({...args,push:[path]}),'fallback');
+  assert.deepEqual(selectTests([path],inventory,false,false,'isolated').tests,[...inventory].sort());
+ }
+ assert.equal(nativeFoundationRoute({...args,mainTip:head}),'fallback');
+ assert.deepEqual(selectTests(args.push,inventory,false,false,'fallback').tests,[...inventory].sort());
+});

@@ -78,7 +78,9 @@ const NATIVE_FOUNDATION_BASE='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
 const nativeSource=path=>/^src\/native\/[a-z0-9-]+\.js$/.test(path);
 const nativeTest=path=>/^tests\/(?:native-[a-z0-9-]+|schema-12-nw[a-z0-9-]+|ci-focused)\.test\.js$/.test(path);
 const nativePreviewTool=path=>['scripts/development/native-standalone.mjs','scripts/development/native-browser-qa.mjs','.github/workflows/native-preview.yml'].includes(path);
-const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||nativePreviewTool(path)||
+// Frozen Royal Procession browser-only diagnostics, not a general tooling exemption.
+const nativeTournamentTool=path=>['scripts/development/native-group-api-tournament.mjs','.github/workflows/royal-procession.yml','docs/development/checkpoints/schema-12-royal-procession-cohort-v1.json'].includes(path);
+const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||nativePreviewTool(path)||nativeTournamentTool(path)||
   path==='scripts/ci-focused.mjs'||/^docs\/.+\.md$/.test(path)||
   /^docs\/development\/checkpoints\/schema-12-nw10-cohort-v[12]\.json$/.test(path);
 export function nativeFoundationRoute({requested,base,mainTip,baseline,cumulative,push,inventory}){
@@ -139,7 +141,7 @@ export function selectTests(paths, inventory, broad=false, aresInteractive=false
   const nativeScoped=!broad&&!deletedTest&&nativeFoundation==='isolated'&&paths.every(nativeAllowed);
   const nativeFallback=nativeFoundation!=='none'&&!nativeScoped;
   const tags = new Set(broad||deletedTest||nativeFallback?['all']:paths.flatMap(path=>
-    nativeScoped&&(nativeSource(path)||nativePreviewTool(path))?['native-foundation']:
+    nativeScoped&&(nativeSource(path)||nativePreviewTool(path)||nativeTournamentTool(path))?['native-foundation']:
     scoped&&aresCommitSharedPaths.has(path)?['ares-atomic-commit']:
     scoped&&path==='src/ui/road-inspection.js'?['ares-interactive-roads']:classify(path)));
   if(nativeScoped)tags.add('native-foundation');
