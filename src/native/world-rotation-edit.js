@@ -1,4 +1,4 @@
-import { nwAccessGroupSameProvider } from './world-access.js';
+import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
 import { NwDiagnosticError,nwIsEngineRefusal,nwGetDiagnostic,nwCreateCandidateFailure } from './world-diagnostic.js';
 import { nwNormalizeRotationIntent,nwResolveRotationPivot,nwCreateRotation,nwRotatePoint,nwRotateOrientation } from './world-rotation.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
@@ -77,13 +77,18 @@ function nwRotationEffect(old,next,context,m){
 // Same-provider repair reuses the established entrance/station kernel.
 // Both candidate construction and independent admission derive these rows
 // from original relationships and the complete simultaneous root geometry.
-function nwRotationStage(base,context,m,strategy){
- if(!['direct','same-provider'].includes(strategy))nwRotationEditFail('unknown reviewed strategy');
+function nwRotationStage(base,context,m,strategy,reviewed=null){
+ if(!['direct','same-provider','alternate-provider'].includes(strategy))nwRotationEditFail('unknown reviewed strategy');
  const entities=base.world.entities.map(old=>{
   m.spend();const geometry=nwRotationGeometry(old,context,m);return geometry===old.geometry?old:{...old,geometry};
  });
  const after=new Map(entities.map(e=>{m.spend();return [e.id,e];})),replacements=new Map();
- if(strategy==='same-provider'){
+ const reassignments=[],rows=new Map();
+ if(reviewed!==null){
+  if(strategy!=='alternate-provider'||!Array.isArray(reviewed))nwRotationEditFail('invalid reviewed reassignment list');
+  for(const row of reviewed){m.spend();if(!row||rows.has(row.connectionId))nwRotationEditFail('duplicate reviewed connection');rows.set(row.connectionId,row);}
+ }
+ if(strategy!=='direct'){
   const authority=nwCreateAuthority(base.world,m);
   for(const old of base.world.entities){
    m.spend();if(old.kind!=='accessPath')continue;
@@ -96,17 +101,28 @@ function nwRotationStage(base,context,m,strategy){
    if(movingBuilding&&context.rigidRoads.has(cs[0].targetId))continue;
    const source=movingBuilding?{...old,geometry:{...old.geometry,points:old.geometry.points.map(p=>nwRotatePoint(p,context.rotation,m))}}:old;
    for(const id of [bs[0].id,cs[0].targetId]){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
-   const connection=cs[0],repair=nwAccessGroupSameProvider(source,bs[0],connection,after.get(connection.targetId),after,0,0,m);
+   const connection=cs[0],road=after.get(connection.targetId),row=rows.get(connection.id);
+   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m);
+   if(row)rows.delete(connection.id);
+   const roadId=repair.roadId||connection.targetId;
+   if(roadId!==connection.targetId){
+    const override={...connection,targetId:roadId,payload:{...connection.payload,targetPort:repair.station}};
+    nwRequireAuthority(authority,{id:roadId,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+    nwRequireAuthority(authority,{id:connection.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:override});
+    reassignments.push({connectionId:connection.id,roadId,side:repair.station.side,distance:repair.station.distance});
+   }
    after.set(old.id,{...old,geometry:{...old.geometry,points:repair.points}});
-   replacements.set(connection.id,{...connection,payload:{...connection.payload,targetPort:repair.station}});
+   replacements.set(connection.id,{...connection,targetId:roadId,payload:{...connection.payload,targetPort:repair.station}});
   }
  }
- return {entities:entities.map(e=>{m.spend();return after.get(e.id);}),relations:base.world.relations.map(r=>{m.spend();return replacements.get(r.id)||r;})};
+ if(rows.size)nwRotationEditFail('unused reviewed reassignment');
+ if(strategy==='alternate-provider'&&!reassignments.length)nwRotationEditFail('no alternate provider required','CANDIDATE_UNAVAILABLE');
+ return {reassignments,entities:entities.map(e=>{m.spend();return after.get(e.id);}),relations:base.world.relations.map(r=>{m.spend();return replacements.get(r.id)||r;})};
 }
 export function nwChooseRotation(base,request,m){
  const causes=[];
- for(const strategy of ['direct','same-provider']){
-  try{return {strategy,proposal:nwBuildRotation(base,request,m,strategy)};}
+ for(const strategy of ['direct','same-provider','alternate-provider']){
+  try{const proposal=nwBuildRotation(base,request,m,strategy);return {strategy,proposal,reassignments:proposal.reassignments};}
   catch(error){
    if(!nwIsEngineRefusal(error,'geometry')&&!nwIsEngineRefusal(error,'relationships')&&!nwIsEngineRefusal(error,'access'))throw error;
    causes.push(nwGetDiagnostic(error));
@@ -114,8 +130,8 @@ export function nwChooseRotation(base,request,m){
  }
  throw nwCreateCandidateFailure('Native rotation: no verified preservation candidate',causes);
 }
-export function nwBuildRotation(base,request,m,strategy='direct'){
- const context=nwRotationEditContext(base,request,m),staged=nwRotationStage(base,context,m,strategy),effects=[];
+export function nwBuildRotation(base,request,m,strategy='direct',reviewed=null){
+ const context=nwRotationEditContext(base,request,m),staged=nwRotationStage(base,context,m,strategy,reviewed),effects=[];
  for(let i=0;i<base.world.entities.length;i++){
   m.spend();const effect=nwRotationEffect(base.world.entities[i],staged.entities[i],context,m);if(effect)effects.push(effect);
  }
@@ -124,15 +140,15 @@ export function nwBuildRotation(base,request,m,strategy='direct'){
  }
  effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
  nwRotationAuthority(base,effects,context.selected,m);
- const project={...base,world:{...base.world,...staged}};
+ const project={...base,world:{...base.world,entities:staged.entities,relations:staged.relations}};
  if(nwRotationEditEqual(project,base,m))nwRotationEditFail('no representable rotation','GEOMETRIC_CONFLICT');
  const evidence=nwValidateRelationships(project,m);
- return {project,intent:context.intent,effects,evidence};
+ return {project,intent:context.intent,effects,evidence,reassignments:staged.reassignments};
 }
 // Reconstruct allowed records, then verify the actual complete world.
-export function nwVerifyRotationDelta(before,after,request,reported,m,strategy='direct'){
+export function nwVerifyRotationDelta(before,after,request,reported,m,strategy='direct',reviewed=null){
  const context=nwRotationEditContext(before,request,m),eq=(a,b)=>nwRotationEditEqual(a,b,m);
- const expected=nwRotationStage(before,context,m,strategy);
+ const expected=nwRotationStage(before,context,m,strategy,reviewed);
  if(!eq({...before,world:null},{...after,world:null})||!eq({...before.world,entities:null,relations:null},{...after.world,entities:null,relations:null}))nwRotationEditFail('world metadata changes');
  if(before.world.entities.length!==after.world.entities.length||!eq(expected.relations,after.world.relations))nwRotationEditFail('identity or relationship changes');
  const effects=[];
