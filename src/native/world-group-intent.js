@@ -7,7 +7,7 @@ function nwGroupFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticE
 // Bottom-up merge passes have a fixed, bounded charge for a given count:
 // one copied item per pass, at most one comparison per item. Precharge
 // both before doing the pass, so input permutations cannot buy extra work.
-function nwGroupCanonicalSort(xs,key,m){
+export function nwGroupCanonicalSort(xs,key,m){
  let a=[];
  for(const x of xs){m.spend();a.push(x);}
  const n=a.length;
