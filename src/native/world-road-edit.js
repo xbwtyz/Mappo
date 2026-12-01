@@ -3,13 +3,17 @@
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
-import { nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons } from './world-geometry.js';
+import { nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation } from './world-geometry.js';
 function nwRoadEditCreating(i){return i.operation==='road-create'||i.operation==='junction-create';}
 function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction':'road';}
 function nwRoadEditFail(s){throw Error('Native road edit: '+s);}
 function nwRoadEditEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 export function nwNormalizeRoadEdit(q){
- if(!q||!['road-create','road-retire','junction-create','junction-retire'].includes(q.operation))nwRoadEditFail('unsupported intent');
+ if(!q||!['road-create','road-retire','junction-create','junction-retire','road-split'].includes(q.operation))nwRoadEditFail('unsupported intent');
+ if(q.operation==='road-split'){
+  if(typeof q.targetId!=='string'||!Number.isFinite(q.distance)||q.distance<=0)nwRoadEditFail('selected road and positive split distance required');
+  return Object.freeze({operation:q.operation,targetId:q.targetId,distance:q.distance});
+ }
  if(q.operation==='road-retire'||q.operation==='junction-retire'){
   if(typeof q.targetId!=='string')nwRoadEditFail('select a '+nwRoadEditKind(q));
   return Object.freeze({operation:q.operation,targetId:q.targetId});
@@ -55,7 +59,49 @@ function nwRoadEditScope(base,i,m){
  }
  return target;
 }
+// RD-3: split a straight road without moving its physical corridor.
+function nwRoadSplitPlan(base,i,m){
+ const w=base.world,es=new Map(),scopes=new Set();
+ for(const e of w.entities){m.spend();es.set(e.id,e);if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
+ const road=es.get(i.targetId);
+ if(road?.kind!=='road'||road.geometry.interior.length)nwRoadEditFail('select a straight road');
+ const a=es.get(road.payload.startId).geometry.position,b=es.get(road.payload.endId).geometry.position;
+ const len=Math.hypot(b.x-a.x,b.y-a.y),d=i.distance;
+ if(!Number.isFinite(d)||d<=0.001||len-d<=0.001)nwRoadEditFail('split must be strictly inside road');
+ const t=d/len,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0};
+ if(nwOrientation(a,b,p,m)!==0||(p.x===a.x&&p.y===a.y)||(p.x===b.x&&p.y===b.y))nwRoadEditFail('split position not exactly representable on road');
+ const cut=Math.hypot(p.x-a.x,p.y-a.y),authority=nwCreateAuthority(w,m);
+ for(const action of ['reshape','detach','connect'])nwRequireAuthority(authority,{id:road.id,actor:'manual',action},{guard:true});
+ for(const id of [road.payload.startId,road.payload.endId])for(const action of ['detach','connect'])nwRequireAuthority(authority,{id,actor:'manual',action},{guard:true});
+ for(const e of w.entities){m.spend();if(e.kind==='junction'&&e.geometry.position.x===p.x&&e.geometry.position.y===p.y)nwRoadEditFail('split coincides with existing junction');}
+ for(const rule of w.policies.rules){
+  m.spend();if(rule.targetId===road.id)nwRoadEditFail('policy-bearing road requires separate split policy');
+  if(scopes.has(rule.targetId)&&rule.actor==='manual'&&['create','connect'].includes(rule.action)&&rule.decision==='deny')nwRoadEditFail('creation scope permission unresolved');
+ }
+ for(const l of w.policies.locks){m.spend();if(scopes.has(l.targetId))nwRoadEditFail('protected creation scope');}
+ const changed=new Map();
+ for(const rel of w.relations){
+  m.spend();if(rel.sourceId!==road.id&&rel.targetId!==road.id)continue;
+  if(rel.kind!=='connection'||rel.targetId!==road.id||rel.payload.targetPort.kind!=='roadStation')nwRoadEditFail('unsupported split relationship');
+  const station=rel.payload.targetPort.distance,path=es.get(rel.sourceId);
+  if(path?.kind!=='accessPath'||Math.abs(station-cut)<=path.payload.width/2+0.001)nwRoadEditFail('split too close to access station');
+  if(station>cut){
+   nwRequireAuthority(authority,{id:rel.id,actor:'manual',action:'rebind'},{guard:true});
+   nwRequireAuthority(authority,{id:path.id,actor:'manual',action:'rebind'},{guard:true});
+   changed.set(rel.id,station-cut);
+  }
+ }
+ return {road,p,cut,changed};
+}
+function nwRoadSplitEffects(plan,junctionId,roadId){
+ return [{id:plan.road.id,kind:'road',action:'reshape',actor:'manual'},{id:junctionId,kind:'junction',action:'create',actor:'manual'},{id:roadId,kind:'road',action:'create',actor:'manual'},...[...plan.changed.keys()].sort().map(id=>({id,kind:'connection',action:'rebind',actor:'manual'}))];
+}
 export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
+ if(i.operation==='road-split'){
+  nwRoadSplitPlan(base,i,m);
+  const a=base.world.allocation;
+  return nwPlanAddresses(a,a.namespaces[0].namespace,['junction','road'],m);
+ }
  nwRoadEditScope(base,i,m);
  const a=base.world.allocation;
  return nwPlanAddresses(a,a.namespaces[0].namespace,nwRoadEditCreating(i)?[nwRoadEditKind(i)]:[],m);
@@ -67,6 +113,15 @@ function nwRoadEditNew(i,res){
 export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
  const w=base.world,expected=nwReserveRoadEdit(base,i,m);
  if(!nwRoadEditEq(expected,res,m))nwRoadEditFail('reservation differs');
+ if(i.operation==='road-split'){
+  const plan=nwRoadSplitPlan(base,i,m),{road,p,changed}=plan,[j,r]=res.addresses;
+  const entities=w.entities.map(e=>{m.spend();return e.id===road.id?{...e,payload:{...e.payload,endId:j.id}}:e;});
+  entities.push({id:j.id,kind:'junction',origin:'authored',geometry:{kind:'point',position:p},payload:{}},{...road,id:r.id,origin:'authored',payload:{...road.payload,startId:j.id}});
+  const relations=w.relations.map(x=>{m.spend();return changed.has(x.id)?{...x,targetId:r.id,payload:{...x.payload,targetPort:{...x.payload.targetPort,distance:changed.get(x.id)}}}:x;});
+  const project={...base,world:{...w,entities,relations,allocation:res.allocation}};
+  const evidence=nwValidateRelationships(project,m);
+  return {project,intent:i,effects:nwRoadSplitEffects(plan,j.id,r.id),evidence};
+ }
  const create=nwRoadEditCreating(i),addition=create?nwRoadEditNew(i,res):null;
  const entities=w.entities.filter(e=>{m.spend();return create||e.id!==i.targetId;});
  if(addition)entities.push(addition);
@@ -77,6 +132,30 @@ export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
 export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStructureMeter()){
  const a=base.world,b=after.world,expected=nwReserveRoadEdit(base,i,m),eq=(x,y)=>nwRoadEditEq(x,y,m);
  if(!eq(expected,res)||!eq(b.allocation,expected.allocation))nwRoadEditFail('allocation differs');
+ if(i.operation==='road-split'){
+  const plan=nwRoadSplitPlan(base,i,m),[j,r]=expected.addresses,old=plan.road;
+  if(!eq({...base,world:null},{...after,world:null})||!eq({...a,allocation:null,entities:null,relations:null},{...b,allocation:null,entities:null,relations:null}))nwRoadEditFail('unrelated metadata changed');
+  const remaining=new Map();
+  for(const e of b.entities){m.spend();if(remaining.has(e.id))nwRoadEditFail('duplicate entity');remaining.set(e.id,e);}
+  const take=(id,record)=>{m.spend();if(!eq(remaining.get(id),record))nwRoadEditFail('split entity delta differs: '+id);remaining.delete(id);};
+  for(const e of a.entities)take(e.id,e.id===i.targetId?{...e,payload:{...e.payload,endId:j.id}}:e);
+  take(j.id,{id:j.id,kind:'junction',origin:'authored',geometry:{kind:'point',position:plan.p},payload:{}});
+  // Preserve every original road field except new identity, provenance and start.
+  take(r.id,{...old,id:r.id,origin:'authored',payload:{...old.payload,startId:j.id}});
+  if(remaining.size)nwRoadEditFail('unexpected split entity');
+  if(a.relations.length!==b.relations.length)nwRoadEditFail('split relation inventory differs');
+  const actual=[{id:old.id,kind:'road',action:'reshape',actor:'manual'},{id:j.id,kind:'junction',action:'create',actor:'manual'},{id:r.id,kind:'road',action:'create',actor:'manual'}],relationEffects=[];
+  for(let k=0;k<a.relations.length;k++){
+   m.spend();const x=a.relations[k],y=b.relations[k];
+   if(x.kind==='connection'&&x.targetId===old.id&&x.payload.targetPort.distance>plan.cut){
+    if(!eq(y,{...x,targetId:r.id,payload:{...x.payload,targetPort:{...x.payload.targetPort,distance:x.payload.targetPort.distance-plan.cut}}}))nwRoadEditFail('split station remapping differs');
+    relationEffects.push({id:x.id,kind:'connection',action:'rebind',actor:'manual'});
+   }else if(!eq(x,y))nwRoadEditFail('unrelated relation changed');
+  }
+  actual.push(...relationEffects.sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0));
+  if(!eq(actual,reported))nwRoadEditFail('split effect inventory differs');
+  nwValidateRelationships(after,m);return actual;
+ }
  if(!eq({...base,world:null},{...after,world:null})||!eq({...a,allocation:null,entities:null},{...b,allocation:null,entities:null}))nwRoadEditFail('unrelated metadata or relationships changed');
  const create=nwRoadEditCreating(i),newId=create?expected.addresses[0].id:null,old=new Map(),seen=new Set();
  for(const e of a.entities){m.spend();old.set(e.id,e);}

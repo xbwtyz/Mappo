@@ -76,3 +76,45 @@ test('junction lifecycle creates a new road endpoint and retires only isolated j
  assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(s));
  assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(r));assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(s));
 });
+
+test('RD-3 splits a served road atomically, preserving access geometry, IDs and history',()=>{
+ const {host:h,base,served}=fixture(),i=nwNormalizeRoadEdit({operation:'road-split',targetId:served.id,distance:24});
+ const review=h.previewRoad(i),w=base.world;
+ assert.equal(h.view().document.project,base);
+ const j=review.effects.find(e=>e.kind==='junction'&&e.action==='create').id,r=review.effects.find(e=>e.kind==='road'&&e.action==='create').id;
+ assert(review.effects.some(e=>e.kind==='connection'&&e.action==='rebind'));
+ assert.throws(()=>h.applyMove(review,[served.id]),/consent/);
+ const p=apply(h,h.previewRoad(i)),s=p.world;
+ const first=s.entities.find(e=>e.id===served.id),second=s.entities.find(e=>e.id===r);
+ assert.deepEqual(first,{...served,payload:{...served.payload,endId:j}});
+ assert.deepEqual(second,{...served,id:r,origin:'authored',payload:{...served.payload,startId:j}});
+ assert.deepEqual(s.entities.filter(e=>![served.id,j,r].includes(e.id)),w.entities.filter(e=>e.id!==served.id));
+ assert.deepEqual(s.policies,w.policies);
+ assert.equal(s.allocation.namespaces[0].highWater,w.allocation.namespaces[0].highWater+2);
+ for(const rel of w.relations){
+  const next=s.relations.find(x=>x.id===rel.id);
+  if(rel.kind==='connection'&&rel.targetId===served.id&&rel.payload.targetPort.distance>24)assert.deepEqual(next,{...rel,targetId:r,payload:{...rel.payload,targetPort:{...rel.payload.targetPort,distance:rel.payload.targetPort.distance-24}}});
+  else assert.deepEqual(next,rel);
+ }
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(p));
+ const u=h.undo().document.project;assert.deepEqual(u.world.entities,w.entities);assert.deepEqual(u.world.relations,w.relations);assert.deepEqual(u.world.allocation,s.allocation);
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(p));
+ h.undo();const again=apply(h,h.previewRoad(i));assert(!again.world.entities.some(e=>e.id===j||e.id===r));
+});
+test('RD-3 refuses ambiguous stations and protections; verifier rejects forged effects and records',()=>{
+ const {host:h,base,served}=fixture(),i=nwNormalizeRoadEdit({operation:'road-split',targetId:served.id,distance:24});
+ const station=base.world.relations.find(x=>x.kind==='connection'&&x.targetId===served.id).payload.targetPort.distance;
+ assert.throws(()=>h.previewRoad({...i,distance:station}),/access station/);
+ assert.throws(()=>h.previewRoad({...i,distance:48}),/inside road/);
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:served.id,aspect:'geometry'});
+ assert.throws(()=>nwReserveRoadEdit(locked,i),/hard-protected/);
+ const res=nwReserveRoadEdit(base,i),candidate=nwBuildRoadEdit(base,i,res);
+ assert.deepEqual(nwVerifyRoadEditDelta(base,candidate.project,i,res,candidate.effects),candidate.effects);
+ assert.throws(()=>nwVerifyRoadEditDelta(base,candidate.project,i,res,candidate.effects.slice(0,3)),/inventory/);
+ const bad=structuredClone(candidate.project),rel=bad.world.relations.find(x=>x.id===candidate.effects.find(e=>e.kind==='connection').id);
+ rel.payload.targetPort.distance+=1;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,bad,i,res,candidate.effects),/station remapping/);
+ const changed=structuredClone(candidate.project);changed.world.entities.find(e=>e.id===served.id).payload.width+=1;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,changed,i,res,candidate.effects),/entity delta/);
+ assert.equal(h.view().document.project,base);
+});

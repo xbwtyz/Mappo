@@ -38,6 +38,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-preview').disabled=!info||!['parcel','building','road','junction'].includes(info.kind);
   el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
+  el('nw-road-split').disabled=info?.kind!=='road';
   el('nw-junction-retire').disabled=info?.kind!=='junction';
   syncClearanceOption(info?.kind);
   el('nw-access-repair').disabled=info?.kind!=='building'||info?.payload?.functionalClass!=='access-required';if(el('nw-access-repair').disabled)el('nw-access-repair').checked=false;
@@ -126,7 +127,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(gesture)throw Error('Mappo API: finish current pointer gesture first');
   clearReview();
   try{
-   if(['road-create','road-retire','junction-create','junction-retire'].includes(request.operation)){
+   if(['road-create','road-retire','junction-create','junction-retire','road-split'].includes(request.operation)){
     if(request.targetId)inspect(request.targetId);
     review=host.previewRoad(request);displayRoadReview(true);return review;
    }
@@ -235,6 +236,16 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact affected records');paint();
   }catch(e){status(e.message,true);paint();}
  }
+ el('nw-road-split').addEventListener('click',()=>{
+  clearReview();
+  try{
+   const distance=el('nw-road-split-distance').value;
+   if(!distance.trim())throw Error('Enter split distance from start');
+   review=host.previewRoad({operation:'road-split',targetId:selectedId,distance:Number(distance)});
+   displayRoadReview();
+  }catch(e){status(e.message,true);paint();}
+ });
+ el('nw-road-split-distance').addEventListener('input',()=>{clearReview();paint();});
  el('nw-road-create').addEventListener('click',()=>previewRoad(true));
  el('nw-road-retire').addEventListener('click',()=>previewRoad(false));
  for(const id of ['nw-road-start','nw-road-end','nw-road-width'])el(id).addEventListener('input',()=>{clearReview();paint();});
@@ -246,7 +257,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||!el('nw-consent').checked)return;
   const id=selectedId;
   try{
-   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',road=['road-create','road-retire','junction-create','junction-retire'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
    const result=host.applyMove(review,review.effects.map(e=>e.id));openRequest++;
    clearReview();
    if(clearance){show(result,true);status('Native clearance applied');}

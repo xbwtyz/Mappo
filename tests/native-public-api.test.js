@@ -11,7 +11,7 @@ function fixture(){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.2.0');assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.3.0');assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -51,4 +51,13 @@ test('public API offers road and junction lifecycle through the same nonmutating
  const p=host.applyMove(review(),r.effects.map(e=>e.id)).document.project,id=r.effects[0].id;
  const retire=api.edit.preview({operation:'junction-retire',targetId:id});
  assert.equal(retire.effects[0].action,'retire');assert.equal(host.view().document.project,p);
+});
+
+test('public road split submits normalized consent-bound lifecycle intent',()=>{
+ const {host,api,review}=fixture(),before=host.view(),road=api.world.getEntities('road').find(e=>before.document.project.world.relations.some(x=>x.kind==='connection'&&x.targetId===e.id));
+ const r=api.edit.preview({operation:'road-split',targetId:road.id,distance:24,extra:'ignored'});
+ assert.equal(host.view(),before);assert(r.requiresConsent);assert(api.capabilities.includes('edit.roadSplit'));
+ assert(!Object.hasOwn(r.intent,'extra'));assert.equal(r.intent.distance,24);assert(Object.isFrozen(r.effects));
+ const p=host.applyMove(review(),r.effects.map(e=>e.id)).document.project;
+ assert.equal(p.world.entities.length,before.document.project.world.entities.length+2);
 });

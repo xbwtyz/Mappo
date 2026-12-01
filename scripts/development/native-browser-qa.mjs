@@ -370,7 +370,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.2.0'||a.schemaVersion!==12||typeof a.edit.apply!=='undefined'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.3.0'||a.schemaVersion!==12||typeof a.edit.apply!=='undefined'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -411,8 +411,28 @@ for(const engine of [chromium,firefox]){
   await get('nw-undo').click();assert(await page.evaluate(id=>!!window.Mappo.world.getEntity(id),freshJunction));
   await page.screenshot({path:new URL(engine.name()+'-junction-lifecycle.png',dir).pathname});
   await get('nw-redo').click();assert.equal(await page.evaluate(id=>window.Mappo.world.getEntity(id),freshJunction),null);
+  // RD-3: split the original served street at its midpoint, through UI and API.
+  await get('nw-entity').selectOption(served);
+  const splitBefore=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  await get('nw-road-split-distance').fill('24');await get('nw-road-split').click();
+  assert.match(await get('nw-effects').textContent(),/manual reshape road/);
+  assert.match(await get('nw-effects').textContent(),/manual rebind connection/);
+  assert(await get('nw-apply').isDisabled());
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),splitBefore);
+  await get('nw-cancel').click();
+  const splitReview=await page.evaluate(id=>window.Mappo.edit.preview({operation:'road-split',targetId:id,distance:24}),served);
+  assert(splitReview.requiresConsent);assert(await get('nw-apply').isDisabled());
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native road edit applied');
+  assert.match(await get('nw-counts').textContent(),/8 roads/);
+  const splitAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  assert.equal(splitAfter.project.world.relations.length,splitBefore.project.world.relations.length);
+  assert.deepEqual(splitAfter.project.world.entities.filter(e=>e.kind==='building'),splitBefore.project.world.entities.filter(e=>e.kind==='building'));
+  await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/7 roads/);
+  await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/8 roads/);
+  await page.screenshot({path:new URL(engine.name()+'-road-split.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
