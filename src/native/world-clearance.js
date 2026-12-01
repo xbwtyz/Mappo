@@ -1,0 +1,123 @@
+// NW-05 B: bounded explicit retirement and exact obstruction-driven clearance.
+import { nwCreateStructureMeter } from './world-structure.js';
+import { nwGeometryWorldPolygons,nwGeometryPolygonsContact,nwGeometryPathHitsPolygons } from './world-geometry.js';
+import { nwValidateRelationships } from './world-relationships.js';
+import { nwBuildTranslation } from './world-transformation.js';
+import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
+const NW_CLEARANCE_LIMIT=8;
+function nwClearFail(s){throw Error('Native clearance: '+s);}
+function nwClearSorted(items){return [...items].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
+function nwClearEqual(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
+function nwClearIndex(w,m){
+ const es=new Map(),bindings=new Map(),consumers=new Map();
+ for(const e of w.entities){m.spend();es.set(e.id,e);}
+ for(const r of w.relations){m.spend();if(r.kind==='access-binding'){bindings.set(r.sourceId,r);const list=consumers.get(r.targetId)||[];list.push(r.sourceId);consumers.set(r.targetId,list);}}
+ return {es,bindings,consumers};
+}
+export function nwNormalizeClearance(q){
+ if(!q||typeof q.targetId!=='string'||!['retire','adaptive-move'].includes(q.operation))nwClearFail('unsupported intent');
+ if(q.operation==='retire')return Object.freeze({operation:q.operation,targetId:q.targetId});
+ if(!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwClearFail('invalid or zero displacement');
+ return Object.freeze({operation:q.operation,targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
+}
+function nwClearShift(p,i){return {...p,x:p.x+i.dx||0,y:p.y+i.dy||0};}
+function nwClearMovedBuilding(target,i){return {...target,geometry:{...target.geometry,transform:nwClearShift(target.geometry.transform,i)}};}
+function nwClearMovedPath(path,binding,i){
+ const points=[...path.geometry.points],k=binding.payload.providerPort.end==='start'?0:points.length-1;
+ points[k]=nwClearShift(points[k],i);
+ return {...path,geometry:{...path.geometry,points}};
+}
+function nwClearBlockers(w,intent,index,m){
+ const {es,bindings,consumers}=index,target=es.get(intent.targetId);
+ if(target?.kind!=='building')nwClearFail('adaptive move requires a selected building');
+ const moved=nwClearMovedBuilding(target,intent),polys=nwGeometryWorldPolygons(moved,m);
+ const binding=bindings.get(target.id),path=binding?es.get(binding.targetId):null;
+ if(path&&path.kind!=='accessPath')nwClearFail('unsupported selected access provider');
+ const movedPath=path?nwClearMovedPath(path,binding,intent):null,roots=new Set();
+ for(const e of w.entities){
+  m.spend();if(e.id===target.id||e.id===path?.id)continue;
+  if(e.kind==='building'){
+   const other=nwGeometryWorldPolygons(e,m);
+   if(nwGeometryPolygonsContact(polys,other,m)||movedPath&&nwGeometryPathHitsPolygons(movedPath.geometry.points,movedPath.payload.width/2,other,m))roots.add(e.id);
+  }else if(e.kind==='accessPath'&&nwGeometryPathHitsPolygons(e.geometry.points,e.payload.width/2,polys,m)){
+   const owners=consumers.get(e.id)||[];
+   if(owners.length!==1||owners[0]===target.id)nwClearFail('obstructing independent or shared access path requires later route capability');
+   roots.add(owners[0]);
+  }
+  if(roots.size>NW_CLEARANCE_LIMIT)nwClearFail('bounded obstruction count exceeded');
+ }
+ return [...roots].sort();
+}
+// The root list is determined by exact intent/contact, not by speculative
+// deletion trials. An exclusive generated access companion may be retired;
+// all other dependencies are preserved or the entire operation refuses.
+export function nwPlanClearance(base,intent,m=nwCreateStructureMeter()){
+ const w=base.world,index=nwClearIndex(w,m),{es,bindings,consumers}=index,target=es.get(intent.targetId);
+ if(!target||!['parcel','building'].includes(target.kind))nwClearFail('select a parcel or building');
+ const adaptive=intent.operation==='adaptive-move';
+ const roots=adaptive?nwClearBlockers(w,intent,index,m):[target.id],remove=new Map();
+ for(const id of roots){
+  m.spend();const e=es.get(id);
+  if(!e||adaptive&&(e.kind!=='building'||e.origin!=='generated'))nwClearFail('authored or ineligible obstruction: '+id);
+  remove.set(id,{id,kind:e.kind,action:'retire',actor:adaptive?'automated':'manual'});
+  const b=bindings.get(id);
+  if(b){
+   const path=es.get(b.targetId);
+   if(path?.kind!=='accessPath'||path.origin!=='generated'||consumers.get(path.id)?.length!==1)nwClearFail('protected or unsupported access companion');
+   remove.set(path.id,{id:path.id,kind:path.kind,action:'retire',actor:'automated'});
+  }
+ }
+ const scopes=new Set();
+ for(const e of w.entities){m.spend();if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
+ for(const r of w.relations){
+  m.spend();const source=remove.get(r.sourceId),dest=remove.get(r.targetId);
+  if(!source&&!dest)continue;
+  if(r.kind==='access-binding'&&(!source||!dest))nwClearFail('surviving required access would be detached');
+  if(!['admin-owner','member-of','access-binding','connection'].includes(r.kind)||!source)nwClearFail('unsupported retirement dependency');
+  remove.set(r.id,{id:r.id,kind:r.kind,action:'retire',actor:'automated'});
+ }
+ // Fail closed on explicit rules attached to disappearing records or
+ // administrative scopes: policy transfer/overrides are NW-07, not here.
+ if(remove.size){
+  for(const l of w.policies.locks){m.spend();if(remove.has(l.targetId)||scopes.has(l.targetId))nwClearFail('hard-protected record or scope: '+l.targetId);}
+  for(const r of w.policies.rules){m.spend();if(remove.has(r.targetId)||scopes.has(r.targetId))nwClearFail('explicit policy requires authority capability: '+r.targetId);}
+ }
+ return Object.freeze({roots:Object.freeze(roots),effects:Object.freeze(nwClearSorted(remove.values()).map(e=>Object.freeze(e)))});
+}
+function nwClearStrip(base,plan,m){
+ const ids=new Set(plan.effects.map(e=>e.id)),w=base.world;
+ return {...base,world:{...w,entities:w.entities.filter(e=>{m.spend();return !ids.has(e.id);}),relations:w.relations.filter(r=>{m.spend();return !ids.has(r.id);})}};
+}
+export function nwBuildClearance(base,intent,plan,m=nwCreateStructureMeter()){
+ const stripped=nwClearStrip(base,plan,m);
+ if(intent.operation==='retire'){
+  const evidence=nwValidateRelationships(stripped,m);
+  return {project:stripped,intent,effects:plan.effects,evidence};
+ }
+ const moved=nwBuildTranslation(stripped,intent,m);
+ return {project:moved.project,intent,effects:nwClearSorted([...plan.effects,...moved.effects]),evidence:moved.evidence};
+}
+// Independently inventory actual absent records, bind exact eligible roots,
+// verify remaining facts and exact requested translation. Never search on Apply.
+export function nwVerifyClearanceDelta(base,after,intent,plan,reported,m=nwCreateStructureMeter()){
+ const expected=nwPlanClearance(base,intent,m);
+ if(!nwClearEqual(plan,expected,m))nwClearFail('retirement plan differs');
+ const actualIds=new Set(),beforeIds=new Set(),actualRemoved=[];
+ for(const e of [...after.world.entities,...after.world.relations]){m.spend();if(actualIds.has(e.id))nwClearFail('duplicate record');actualIds.add(e.id);}
+ for(const e of [...base.world.entities,...base.world.relations]){m.spend();beforeIds.add(e.id);if(!actualIds.has(e.id))actualRemoved.push(e.id);}
+ if([...actualIds].some(id=>!beforeIds.has(id))||!nwClearEqual(actualRemoved.sort(),expected.effects.map(e=>e.id).sort(),m))nwClearFail('actual retirement inventory differs');
+ const stripped=nwClearStrip(base,expected,m);
+ if(intent.operation==='retire'){
+  if(!nwClearEqual(stripped,after,m)||!nwClearEqual(expected.effects,reported,m))nwClearFail('unrelated fact or effect changed');
+ }else{
+  const retireIds=new Set(expected.effects.map(e=>e.id)),movement=reported.filter(e=>!retireIds.has(e.id));
+  const actual=nwVerifyTranslationDelta(stripped,after,intent,movement,m);
+  if(!nwClearEqual(nwClearSorted([...expected.effects,...actual]),reported,m))nwClearFail('effect inventory differs');
+  const idx=nwClearIndex(stripped.world,m),old=idx.es.get(intent.targetId),next=new Map(after.world.entities.map(e=>[e.id,e]));
+  if(!nwClearEqual(nwClearMovedBuilding(old,intent),next.get(old.id),m))nwClearFail('requested building displacement differs');
+  const binding=idx.bindings.get(old.id);
+  if(binding){const path=idx.es.get(binding.targetId);if(!nwClearEqual(nwClearMovedPath(path,binding,intent),next.get(path.id),m))nwClearFail('selected path adjustment differs');}
+ }
+ nwValidateRelationships(after,m);
+ return reported;
+}

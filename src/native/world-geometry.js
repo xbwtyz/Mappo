@@ -263,3 +263,10 @@ export function nwGeometryPathHitsPolygons(points,radius,polygons,m){
 export function nwGeometrySegmentsNear(a,b,c,d,radius,m){
  return nwGeoSegmentsNear(a,b,c,d,radius,m);
 }
+
+// Exact occupied polygon contact, including boundaries; no bbox-only demolition.
+export function nwGeometryPolygonsContact(a,b,m){
+ if(!nwGeoBoxesMeet(nwGeoPolyBox(a,m),nwGeoPolyBox(b,m)))return false;
+ for(const p of a)for(const q of b){m.spend();if(nwGeoPolygonsMeet(p,q,m))return true;}
+ return false;
+}

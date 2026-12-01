@@ -120,8 +120,40 @@ for(const engine of [chromium,firefox]){
   await get('nw-open').setInputFiles({name:'land.mappo.json',mimeType:'application/json',buffer:landBytes});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   assert.match(await get('nw-counts').textContent(),/26 parcels/);assert(await get('nw-undo').isDisabled());
+  // Manual parcel demolition and exact restoration, no effect on buildings.
+  await get('nw-entity').selectOption(createdId);await get('nw-retire').click();
+  assert.match(await get('nw-effects').textContent(),/manual retire parcel/);
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native clearance applied');assert.match(await get('nw-counts').textContent(),/25 parcels/);
+  await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/26 parcels/);
+  // Native fixture: one authored decorative building above the northernmost
+  // generated building. Exact translation onto its footprint requires clearance.
+  const collisionDoc=structuredClone(landDoc),cw=collisionDoc.project.world;
+  const obstacle=cw.entities.filter(e=>e.kind==='building').sort((a,b)=>b.geometry.transform.y-a.geometry.transform.y)[0];
+  const allocator=cw.allocation.namespaces[0],targetId='e:'+allocator.namespace+':'+(++allocator.highWater);
+  const target=structuredClone(obstacle);target.id=targetId;target.origin='authored';
+  target.geometry.transform.y+=30;target.payload.functionalClass='decorative';target.payload.ports=[];cw.entities.push(target);
+  await get('nw-open').setInputFiles({name:'clearance.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(collisionDoc))});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  await get('nw-entity').selectOption(targetId);await get('nw-dx').fill('0');await get('nw-dy').fill('-30');
+  await get('nw-preview').click();assert.equal(await get('nw-status').getAttribute('data-error'),'true');
+  await get('nw-adaptive').check();await get('nw-preview').click();
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
+  assert.match(await get('nw-effects').textContent(),/automated retire building/);
+  assert((await get('nw-effects').textContent()).includes(obstacle.id));
+  await get('nw-cancel').click();assert.match(await get('nw-counts').textContent(),/25 buildings/);
+  await get('nw-preview').click();await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native clearance applied');assert.match(await get('nw-counts').textContent(),/24 buildings/);
+  const clearSave=page.waitForEvent('download');await get('nw-save').click();
+  const cleared=JSON.parse((await readFile(await (await clearSave).path())).toString()).project;
+  assert(!cleared.world.entities.some(e=>e.id===obstacle.id));
+  assert.equal(cleared.world.entities.find(e=>e.id===targetId).geometry.transform.y,obstacle.geometry.transform.y);
+  assert.deepEqual(cleared.world.allocation,cw.allocation);
+  await page.screenshot({path:new URL(engine.name()+'-adaptive-clearance.png',dir).pathname});
+  await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/25 buildings/);
+  await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/24 buildings/);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
