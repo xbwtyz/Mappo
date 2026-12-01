@@ -351,11 +351,12 @@ test('public vertex edits use the same immutable reviewed transaction, exact con
  api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const after=host.view();
  assert.equal(api.world.getEntity(parcel.id).geometry.polygons[0].outer.length,parcel.geometry.polygons[0].outer.length+1);
  api.edit.undo();assert.deepEqual(host.view().document.project,base.document.project);
- api.edit.redo();assert.deepEqual(host.view().document.project,after.document.project);
+ api.edit.redo();const restored=host.view(),restoredHistory=host.history();assert.deepEqual(restored.document.project,after.document.project);
  const stale=api.edit.preview({operation:'vertex-delete',vertices:[{...edge,vertexIndex:1}]});
  api.edit.cancel(stale.reviewId);assert.throws(()=>api.edit.apply(stale.reviewId,stale.effects.map(e=>e.id)),e=>e.diagnostic?.code==='STALE_REVIEW');
- assert.equal(host.view().document.project,after.document.project);
+ assert.equal(host.view(),restored);assert.deepEqual(host.history(),restoredHistory);
  assert.throws(()=>api.edit.preview({...q,extra:true}),e=>e.diagnostic?.code==='INVALID_INPUT');
+ assert.equal(host.view(),restored);assert.deepEqual(host.history(),restoredHistory);
 });
 test('public recovered frontage is reviewed and cold-replayed with exact route plan',()=>{
  const {api,host}=fixture(),base=host.view(),b=api.world.getEntities('building')[0],ring=b.geometry.polygons[0].outer,p=b.payload.ports[0].point;
