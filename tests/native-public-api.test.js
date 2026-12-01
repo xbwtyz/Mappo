@@ -500,3 +500,59 @@ test('public journal records genuine attempt and accepted evidence and can be cl
  assert(entries.some(e=>e.stage==='review'&&e.operation==='vertex-insert'&&e.success&&e.work.spent>0));
  assert(entries.some(e=>e.stage==='apply'&&e.committed));api.edit.clearDiagnosticJournal();assert.equal(api.edit.diagnosticJournal().entries.length,0);
 });
+
+
+import {readFile} from 'node:fs/promises';
+import {nwRequireIndependentVerification} from '../src/native/world-diagnostic.js';
+// RS-C: instrument a private test-only copy of the real host source. The
+// production module, standalone bundle and API contain no injection hook.
+async function calamityHostFactory(){
+ const url=new URL('../src/native/preview-host.js',import.meta.url);
+ let source=await readFile(url,'utf8');
+ source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,url).href));
+ function inject(anchor,replacement){assert.equal(source.split(anchor).length,2,'fault anchor changed: '+anchor);source=source.replace(anchor,replacement);}
+ inject("factMode='warm'}={})","factMode='warm',calamity=()=>{}}={})");
+ inject('const reservation=vertex||frontage','calamity("review-after-choice",m);\n  const reservation=vertex||frontage');
+ inject('if(vertex)nwVerifyVertexEditDelta(project,proposal.project','calamity("review-verifier",m);\n  if(vertex)nwVerifyVertexEditDelta(project,proposal.project');
+ inject('const project=p.base.document.project;','const project=p.base.document.project;calamity("apply-before-replay",m);');
+ inject('if(p.vertex)nwVerifyVertexEditDelta(project,next.project','calamity("apply-verifier",m);\n   if(p.vertex)nwVerifyVertexEditDelta(project,next.project');
+ inject('if(accepted!==p.base)throw new NwDiagnosticError','calamity("apply-before-cache",m);\n   if(accepted!==p.base)throw new NwDiagnosticError');
+ inject('undoStack=history;redoStack=[];revision++;accepted=staged;','calamity("apply-after-cache",m);\n   undoStack=history;redoStack=[];revision++;accepted=staged;');
+ return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).nwCreatePreviewHost;
+}
+test('Royal Calamity matrix: genuine host review, verification, apply and cache-boundary failures preserve accepted world',async()=>{
+ const create=await calamityHostFactory(),results=[];
+ for(const factMode of ['off','warm']){
+  let n=0,armed=null,kind=null;
+  const injected=new Error('calamity: unexpected subsystem exception');
+  const host=create({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-01T00:00:00.000Z',calamity(stage,m){if(stage!==armed)return;if(kind==='budget'){m.spend(m.snapshot().remaining+1);return;}throw injected;}});
+  host.generate({preset:'small',seed:42,name:'Calamity'});
+  const p=host.view().document.project.world.entities.find(e=>e.kind==='parcel'),q={operation:'vertex-insert',edge:{targetId:p.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5};
+  const initial=host.previewVertex(q);host.applyMove(initial,initial.effects.map(e=>e.id));host.undo();
+  const base=host.view(),history=host.history(),bytes=nwCanonicalWorldBytes(base.document.project);
+  for(const stage of ['review-after-choice','review-verifier','apply-before-replay','apply-verifier','apply-before-cache','apply-after-cache'])for(const fault of ['budget','exception']){
+   armed=null;const review=stage.startsWith('apply')?host.previewVertex(q):null;armed=stage;kind=fault;
+   const expected=fault==='budget'?'RESOURCE_EXHAUSTED':stage.includes('verifier')?'INTERNAL_VERIFICATION_DEFECT':null;
+   assert.throws(()=>review?host.applyMove(review,review.effects.map(e=>e.id)):host.previewVertex(q),e=>expected?nwGetDiagnostic(e)?.code===expected:e===injected);
+   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),bytes);
+   const work=host.attemptWork()[review?'apply':'review'];assert.equal(work.success,false);assert(work.spent<=work.limit);
+   if(review){assert.equal(host.isReviewCurrent(review),false);assert.throws(()=>host.applyMove(review,review.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');}
+   results.push({mode:factMode,stage,fault,spent:work.spent,limit:work.limit});
+  }
+  armed=null;host.redo();host.undo();assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),bytes);
+  const r=host.previewVertex(q);host.applyMove(r,r.effects.map(e=>e.id));nwValidateRelationships(host.view().document.project);assert.equal(host.history().undo,1);assert.equal(host.history().redo,0);
+ }
+ console.log('ROYAL_CALAMITY_HOST '+JSON.stringify({cases:results.length,results,atomic:true,recovered:true}));
+});
+test('Royal Calamity: malformed review/consent, corrupt archive and cache modes retain exact accepted state',()=>{
+ for(const mode of ['off','warm']){
+  const {api,host}=fixture(mode),base=host.view(),bytes=nwCanonicalWorldBytes(base.document.project),history=host.history(),p=api.world.getEntities('parcel')[0],q={operation:'vertex-insert',edge:{targetId:p.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5};
+  let reads=0;const malicious={...q.edge};Object.defineProperty(malicious,'vertexIndex',{enumerable:true,get(){reads++;throw Error('accessor executed');}});
+  assert.throws(()=>indexed(api,{...q,edge:malicious}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');assert.equal(reads,0);
+  const r=indexed(api,q),ids=r.effects.map(e=>e.id),bad=[...ids];Object.defineProperty(bad,'0',{enumerable:true,get(){reads++;throw Error('consent getter');}});
+  assert.throws(()=>api.edit.apply(r.reviewId,bad),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');assert.equal(reads,0);
+  assert.throws(()=>host.open(new TextEncoder().encode('{"format":"mappo-project"}')));
+  assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),bytes);
+  api.edit.apply(r.reviewId,ids);assert.equal(host.history().undo,1);
+ }
+});

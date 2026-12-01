@@ -1300,6 +1300,40 @@ for(const engine of [chromium,firefox]){
     await get('nw-journal-clear').click();assert.equal(await page.evaluate(()=>window.Mappo.edit.diagnosticJournal().entries.length),0);
     await get('nw-report-download').evaluate(el=>{el.closest('details').open=false;});
     console.log('ROYAL_INTELLIGENCE '+JSON.stringify({browser:engine.name(),metadata:true,download:true,clear:true}));
+    // RS-C actual mounted post-commit render fault, one repair, one notice.
+    const calamity=await page.evaluate(async id=>{
+     const api=window.Mappo,base=api.world.getSnapshot(),history=api.edit.history(),notices=[];
+     const off=api.events.on('worldChanged',e=>notices.push(e));
+     const r=api.edit.preview({operation:'vertex-insert',edge:{targetId:id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5},api.edit.vertexReference());
+     const ctx=document.getElementById('nw-map').getContext('2d'),original=ctx.clearRect;let calls=0,receipt;
+     ctx.clearRect=function(...args){if(++calls===1)throw Error('RS-C injected redraw fault');return original.apply(this,args);};
+     try{receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id));}finally{ctx.clearRect=original;}
+     await Promise.resolve();off();
+     const accepted=api.world.getSnapshot(),fault=api.edit.lastFault(),afterHistory=api.edit.history();let stale=false;
+     try{api.edit.apply(r.reviewId,r.effects.map(e=>e.id));}catch(e){stale=e.diagnostic?.code==='STALE_REVIEW';}
+     return {base,history,accepted,afterHistory,receipt,fault,notices,calls,stale,journal:api.edit.diagnosticJournal()};
+    },parcel.id);
+    assert.equal(calamity.accepted.revision,calamity.base.revision+1);assert.equal(calamity.afterHistory.undo,calamity.history.undo+1);
+    assert.equal(calamity.receipt.presentationFault.stage,'presentation');assert.equal(calamity.fault.committed,true);assert.equal(calamity.notices.length,1);assert(calamity.calls>=2&&calamity.stale);
+    assert(calamity.journal.entries.some(e=>e.stage==='presentation'&&e.committed));
+    await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    // Real browser checkpoint storage, if supported by this file origin.
+    const storageAvailable=await page.evaluate(()=>{try{localStorage.setItem('mappo-rs-c-probe','1');localStorage.removeItem('mappo-rs-c-probe');return true;}catch{return false;}});
+    if(storageAvailable){
+     await get('nw-recovery-enable').evaluate(el=>{el.closest('details').open=true;});
+     await get('nw-recovery-enable').check();
+     await page.waitForFunction(()=>document.getElementById('nw-recovery-status').textContent.includes('checkpoint saved'));
+     const savedSlot=await page.evaluate(()=>localStorage.getItem('mappo.native.recovery.v1'));assert(savedSlot);
+     await page.evaluate(()=>localStorage.setItem('mappo.native.recovery.v1','corrupt'));
+     const stable=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+     await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+     assert.match(await get('nw-recovery-status').textContent(),/refused/);assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),stable);
+     await page.evaluate(v=>localStorage.setItem('mappo.native.recovery.v1',v),savedSlot);
+     await get('nw-recovery-restore').click();assert.match(await get('nw-status').textContent(),/checkpoint restored/);
+     assert.deepEqual(nwCanonicalWorldBytes((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project),nwCanonicalWorldBytes(stable.project));
+     await get('nw-recovery-clear').click();await get('nw-recovery-enable').evaluate(el=>{el.closest('details').open=false;});
+    }
+    console.log('ROYAL_CALAMITY_MOUNTED '+JSON.stringify({browser:engine.name(),committed:true,repair:true,oneNotice:true,stale:true,storageAvailable,checkpoint:storageAvailable?'exercised':'unavailable'}));
     console.log('ROYAL_SCULPTOR_MOUNTED '+JSON.stringify({browser:engine.name(),edge:true,path:true,endpoints:true,selectionReset:true,history:true}));
     console.log('ROYAL_VERTEX_UI '+JSON.stringify({browser:engine.name(),insert:true,delete:true,live:true,cancel:true,history:true}));
    }
