@@ -842,6 +842,19 @@ for(const engine of [chromium,firefox]){
   assert.notEqual(tournamentApi.fresh.project.world.id,tournamentApi.base.project.world.id);
   assert.deepEqual(tournamentApi.fresh.project.world.entities.map(e=>e.geometry),tournamentApi.base.project.world.entities.map(e=>e.geometry));
   assert.equal(await get('nw-title').textContent(),'API Tournament');assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+  // RE-8C: real mounted API and editor failures use the same accepted map evidence.
+  const diagBase=await page.evaluate(()=>{const a=window.Mappo,j=a.world.getEntities('junction')[0];return {snapshot:a.world.getSnapshot(),id:j.id,position:j.geometry.position};});
+  const failure=await page.evaluate(p=>{try{window.Mappo.edit.preview({operation:'junction-create',x:p.x,y:p.y});}catch(e){return e.diagnostic;}},diagBase.position);
+  assert.equal(failure.code,'GEOMETRIC_CONFLICT');assert.deepEqual(failure.affectedRecordIds,[diagBase.id]);
+  assert(await get('nw-diagnostic').isVisible());assert.equal(await get('nw-diagnostic').getAttribute('data-code'),'GEOMETRIC_CONFLICT');
+  assert.match(await get('nw-diagnostic-records').textContent(),/1 located accepted record/);
+  assert(!(await get('nw-diagnostic-focus').isDisabled()));await get('nw-diagnostic-focus').click();
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),diagBase.snapshot);
+  await get('nw-cancel').click();assert(!(await get('nw-diagnostic').isVisible()));
+  await get('nw-junction-x').fill(String(diagBase.position.x));await get('nw-junction-y').fill(String(diagBase.position.y));await get('nw-junction-create').click();
+  assert.equal(await get('nw-diagnostic').getAttribute('data-code'),'GEOMETRIC_CONFLICT');
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),diagBase.snapshot);
+  await get('nw-cancel').click();assert(!(await get('nw-diagnostic').isVisible()));
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true});
  }finally{await browser.close();}

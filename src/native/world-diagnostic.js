@@ -22,6 +22,8 @@ const nwDiagnosticDefinitions=Object.freeze({
 });
 export const NW_DIAGNOSTIC_CODES=Object.freeze(Object.keys(nwDiagnosticDefinitions));
 const nwDiagnosticErrors=new WeakSet();
+const nwDiagnosticPayloads=new WeakSet();
+const nwDiagnosticCauseLists=new WeakMap();
 const nwDiagnosticOrigins=new WeakMap();
 function nwDiagnosticInvalid(field){throw new TypeError('Invalid native diagnostic '+field);}
 function nwDiagnosticRecord(value,required,optional=[]){
@@ -77,7 +79,7 @@ export function nwCreateDiagnostic(code,message,evidence={}){
   if(!Number.isSafeInteger(spent)||!Number.isSafeInteger(budget)||Object.is(spent,-0)||Object.is(budget,-0)||spent<0||budget<spent||budget>NW_NATIVE_LIMITS.work)nwDiagnosticInvalid('work');
   diagnostic.work=Object.freeze({spent,budget});
  }
- return Object.freeze(diagnostic);
+ Object.freeze(diagnostic);nwDiagnosticPayloads.add(diagnostic);return diagnostic;
 }
 export class NwDiagnosticError extends Error{
  constructor(code,message,evidence={},origin=null){
@@ -118,3 +120,15 @@ export function nwRequireIndependentVerification(check){
   throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT',('Native independent verification: '+message).slice(0,NW_DIAGNOSTIC_LIMITS.message),{},'verification');
  }
 }
+
+// Terminal failure retains bounded genuine strategy evidence, never inferred IDs.
+// A cause describes one rejected strategy, not a proven global blocker.
+export function nwCreateCandidateFailure(message,diagnostics){
+ const causes=Object.freeze(diagnostics.filter(d=>nwDiagnosticPayloads.has(d)).slice(0,16));
+ const affectedRecordIds=[...new Set(causes.flatMap(d=>d.affectedRecordIds))].slice(0,NW_DIAGNOSTIC_LIMITS.records);
+ const error=new NwDiagnosticError('NO_VERIFIED_CANDIDATE',message,{affectedRecordIds},'coordination');
+ nwDiagnosticCauseLists.set(error,causes);
+ Object.defineProperty(error,'diagnosticCauses',{value:causes,enumerable:true});
+ return error;
+}
+export function nwGetDiagnosticCauses(error){return nwDiagnosticCauseLists.get(error)||Object.freeze([]);}

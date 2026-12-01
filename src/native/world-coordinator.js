@@ -1,4 +1,4 @@
-import { NwDiagnosticError, nwGetDiagnostic, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
+import { NwDiagnosticError, nwGetDiagnostic, nwCreateCandidateFailure, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwBuildTranslation } from './world-transformation.js';
@@ -176,9 +176,9 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
     return {plan:{strategy:'road-clearance',clearance,reassignments:r.reassignments},proposal:{...r,intent:i,effects:nwCoordSort([...clearance.effects,...r.effects])}};
    });if(winner)return finishRoadClear(winner);
   }
-  nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600),'NO_VERIFIED_CANDIDATE');
+  throw nwCreateCandidateFailure(('Native coordination: '+'no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600)).slice(0,1000),attempts.map(a=>a.diagnostic));
  }
- if(target.kind!=='building')nwCoordFail('no verified supported movement: '+attempts.at(-1).reason,'NO_VERIFIED_CANDIDATE');
+ if(target.kind!=='building')throw nwCreateCandidateFailure(('Native coordination: '+'no verified supported movement: '+attempts.at(-1).reason).slice(0,1000),attempts.map(a=>a.diagnostic));
  let routes=[];
  if(target.payload.functionalClass==='access-required'){
   const before=m.snapshot().spent;
@@ -193,7 +193,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   if(winner)return winner;
   for(const route of routes){winner=attempt('combined',()=>run(nwCoordCombinedPlan(base,i,route,m)));if(winner)return winner;}
  }
- nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600),'NO_VERIFIED_CANDIDATE');
+ throw nwCreateCandidateFailure(('Native coordination: '+'no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600)).slice(0,1000),attempts.map(a=>a.diagnostic));
 }
 
 // RE-7D: detached group candidate agenda, same search lease and reserve.
@@ -251,7 +251,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
    }
   }
  }
- nwCoordFail('no group candidate: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600),'NO_VERIFIED_CANDIDATE');
+ throw nwCreateCandidateFailure(('Native coordination: '+'no group candidate: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600)).slice(0,1000),attempts.map(a=>a.diagnostic));
 }
 
 // RE-7E3: cold replay from the accepted base with a fixed reviewed plan.

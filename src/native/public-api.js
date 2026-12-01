@@ -1,4 +1,4 @@
-import { NwDiagnosticError, nwGetDiagnostic } from './world-diagnostic.js';
+import { NwDiagnosticError, nwGetDiagnostic, nwGetDiagnosticCauses } from './world-diagnostic.js';
 // Open Kingdom: versioned local integration facade. Explicit reviewed
 // commitment only; no host handle, mutable accepted records or code loader.
 import { nwNormalizeRoadEdit } from './world-road-edit.js';
@@ -36,8 +36,8 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
  // to a refusal that occurred before the host received the request.
  function attemptRecord(stage,baseRevision,before,success,error=null){
   const after=getWork(),field=stage==='review'?'review':'apply';
-  const diagnostic=nwGetDiagnostic(error);
-  lastAttempt=nwPublicCopy({stage,baseRevision,success,work:after[field]!==before[field]?after[field]:null,...(error?{message:String(error.message||error).slice(0,1000)}:{}),...(diagnostic?{diagnostic}:{})});
+  const diagnostic=nwGetDiagnostic(error),diagnosticCauses=nwGetDiagnosticCauses(error);
+  lastAttempt=nwPublicCopy({stage,baseRevision,success,work:after[field]!==before[field]?after[field]:null,...(error?{message:String(error.message||error).slice(0,1000)}:{}),...(diagnostic?{diagnostic}:{}),...(diagnosticCauses.length?{diagnosticCauses}:{})});
  }
  function startReview(intent,extra={}){
   const base=current();
