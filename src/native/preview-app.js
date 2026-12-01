@@ -1,3 +1,4 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwCreatePreviewHost } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld } from './preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from './preview-inspection.js';
@@ -173,7 +174,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   inspectSelection(keep?priorIds:[]);
  }
  function requestPublicGenerate(spec){
-  if(gesture)throw Error('Mappo API: finish current pointer gesture first');
+  if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   try{
    const result=host.generate(spec);openRequest++;clearReview();
    el('nw-preset').value=spec.preset;el('nw-seed').value=String(spec.seed);el('nw-name').value=spec.name;
@@ -184,7 +185,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   openRequest++;clearReview();
   try{
    const seedText=el('nw-seed').value.trim();
-   if(!/^\d{1,10}$/.test(seedText))throw Error('Seed must be an unsigned 32-bit integer');
+   if(!/^\d{1,10}$/.test(seedText))throw new NwDiagnosticError('INVALID_INPUT','Seed must be an unsigned 32-bit integer',{},'editor');
    const view=host.generate({preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value});
    show(view);status('Native city generated');integration.publish('generate');
   }catch(e){status(e.message,true);}
@@ -289,15 +290,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-clear').addEventListener('click',()=>inspect(null));
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
-  if(gesture)throw Error('Mappo API: finish current pointer gesture first');
+  if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   if(selectedIds.length>1)inspect(null);
   clearReview();
   try{
    if(request.operation==='group-translate'){
     const {allowClearance,directOnly,...intent}=request;
     inspectSelection(intent.targetIds);
-    if(!groupMovable||selectedIds.length!==intent.targetIds.length)throw Error('Mappo API: unsupported or missing group target');
-    if(allowClearance&&!groupClearance)throw Error('Mappo API: unsupported group clearance option');
+    if(!groupMovable||selectedIds.length!==intent.targetIds.length)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported or missing group target',{},'editor');
+    if(allowClearance&&!groupClearance)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported group clearance option',{},'editor');
     el('nw-unified').checked=!directOnly;el('nw-adaptive').checked=allowClearance;syncClearanceOption();
     el('nw-dx').value=String(intent.dx);el('nw-dy').value=String(intent.dy);
     review=host.previewGroup(intent,allowClearance,directOnly);
@@ -310,8 +311,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     review=host.previewRoad(request);displayRoadReview(true);return review;
    }
    const target=host.view().document.project.world.entities.find(e=>e.id===request.targetId);
-   if(!target||!['parcel','building','road','junction'].includes(target.kind))throw Error('Mappo API: unsupported target');
-   if(request.allowClearance&&target.kind==='parcel'||request.allowReconstruction&&!['road','junction'].includes(target.kind))throw Error('Mappo API: unsupported recovery option for target');
+   if(!target||!['parcel','building','road','junction'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported target',{},'editor');
+   if(request.allowClearance&&target.kind==='parcel'||request.allowReconstruction&&!['road','junction'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported recovery option for target',{},'editor');
    inspect(target.id);
    el('nw-unified').checked=true;el('nw-access-repair').checked=false;
    el('nw-adaptive').checked=request.allowClearance;syncClearanceOption();
@@ -327,10 +328,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   clearReview();
   try{
    const group=selectedIds.length>1;
-   if(group&&!groupMovable)throw Error('Group contains an unsupported movement root');
-   if(!group&&!selectedId)throw Error('Select an entity first');
+   if(group&&!groupMovable)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Group contains an unsupported movement root',{},'editor');
+   if(!group&&!selectedId)throw new NwDiagnosticError('INVALID_INPUT','Select an entity first',{},'editor');
    const dx=el('nw-dx').value,dy=el('nw-dy').value;
-   if(!dx.trim()||!dy.trim())throw Error('Enter both displacement values');
+   if(!dx.trim()||!dy.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter both displacement values',{},'editor');
    const request={targetId:selectedId,dx:Number(dx),dy:Number(dy)};
    review=group?host.previewGroup({operation:'group-translate',targetIds:selectedIds,dx:request.dx,dy:request.dy},el('nw-adaptive').checked,!el('nw-unified').checked):el('nw-unified').checked?host.previewCoordinated({...request,allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}):el('nw-access-repair').checked?host.previewAccess(request):el('nw-adaptive').checked?host.previewClearance({...request,operation:'adaptive-move'}):host.previewMove(request);
    el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
@@ -371,7 +372,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   clearReview();
   try{
    const e=host.view().document.project.world.entities.find(e=>e.id===selectedId);
-   if(e?.kind!=='parcel')throw Error('Select a parcel first');
+   if(e?.kind!=='parcel')throw new NwDiagnosticError('INVALID_INPUT','Select a parcel first',{},'editor');
    const points=e.geometry.polygons.flatMap(p=>p.outer);
    for(const [id,value] of [['nw-land-minx',Math.min(...points.map(p=>p.x))],['nw-land-maxx',Math.max(...points.map(p=>p.x))],['nw-land-miny',Math.min(...points.map(p=>p.y))],['nw-land-maxy',Math.max(...points.map(p=>p.y))]])el(id).value=String(value);
    el('nw-land-cut').value=String((Number(el('nw-land-minx').value)+Number(el('nw-land-maxx').value))/2);
@@ -381,7 +382,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function previewLand(){
   clearReview();
   try{
-   const number=id=>{const s=el(id).value;if(!s.trim())throw Error('Enter land coordinates');return Number(s);};
+   const number=id=>{const s=el(id).value;if(!s.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter land coordinates',{},'editor');return Number(s);};
    const operation=el('nw-land-operation').value;
    const request=operation==='split'?{operation,targetId:selectedId,axis:el('nw-land-axis').value,cut:number('nw-land-cut')}:{operation,targetId:selectedId,minX:number('nw-land-minx'),minY:number('nw-land-miny'),maxX:number('nw-land-maxx'),maxY:number('nw-land-maxy')};
    review=host.previewLand(request);
@@ -398,7 +399,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   clearReview();
   try{
    const x=el('nw-junction-x').value,y=el('nw-junction-y').value;
-   if(create&&(!x.trim()||!y.trim()))throw Error('Enter junction coordinates');
+   if(create&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter junction coordinates',{},'editor');
    review=host.previewRoad(create?{operation:'junction-create',x:Number(x),y:Number(y)}:{operation:'junction-retire',targetId:selectedId});
    displayRoadReview();
   }catch(e){status(e.message,true);paint();}
@@ -410,7 +411,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   clearReview();
   try{
    const width=el('nw-road-width').value;
-   if(create&&!width.trim())throw Error('Enter road width');
+   if(create&&!width.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter road width',{},'editor');
    review=host.previewRoad(create?{operation:'road-create',startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)}:{operation:'road-retire',targetId:selectedId});
    el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
    el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact affected records');paint();
@@ -420,7 +421,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   clearReview();
   try{
    const distance=el('nw-road-split-distance').value;
-   if(!distance.trim())throw Error('Enter split distance from start');
+   if(!distance.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter split distance from start',{},'editor');
    review=host.previewRoad({operation:'road-split',targetId:selectedId,distance:Number(distance)});
    displayRoadReview();
   }catch(e){status(e.message,true);paint();}
@@ -433,7 +434,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  for(const id of ['nw-dx','nw-dy'])el(id).addEventListener('input',()=>{clearReview();paint();});
  el('nw-cancel').addEventListener('click',()=>{clearReview();paint();status('Move canceled');});
  function commitReview(approvedIds,propagate=false){
-  if(!review||gesture){if(propagate)throw Error('Mappo API: finish current pointer gesture or request a review first');return;}
+  if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
   const id=selectedId;
   try{
    const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
@@ -452,15 +453,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  el('nw-apply').addEventListener('click',()=>{if(review&&!gesture)commitReview(review.effects.map(e=>e.id));});
  function requestPublicApply(expected,approvedIds){
-  if(gesture||review!==expected||!host.isReviewCurrent(expected))throw Error('Mappo API: stale review or active pointer gesture');
+  if(gesture||review!==expected||!host.isReviewCurrent(expected))throw new NwDiagnosticError('STALE_REVIEW','Mappo API: stale review or active pointer gesture',{},'editor');
   return commitReview(approvedIds,true);
  }
  function requestPublicCancel(expected){
-  if(gesture||review!==expected||!host.isReviewCurrent(expected))throw Error('Mappo API: stale review or active pointer gesture');
+  if(gesture||review!==expected||!host.isReviewCurrent(expected))throw new NwDiagnosticError('STALE_REVIEW','Mappo API: stale review or active pointer gesture',{},'editor');
   clearReview();paint();status('Move canceled');
  }
  function requestPublicHistory(direction){
-  if(gesture)throw Error('Mappo API: finish current pointer gesture first');
+  if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   return replay(direction,true);
  }
  function replay(direction,propagate=false){
@@ -513,7 +514,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const file=el('nw-open').files?.[0],request=++openRequest;el('nw-open').value='';
   if(!file)return;
   try{
-   if(file.size>NW_ARCHIVE_LIMITS.bytes)throw Error('Native archive exceeds byte limit');
+   if(file.size>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Native archive exceeds byte limit',{},'editor');
    const bytes=new Uint8Array(await file.arrayBuffer());
    if(request!==openRequest)return;
    cancelGesture();const view=host.open(bytes);show(view);status('Native archive opened');integration.publish('open');

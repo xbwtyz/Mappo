@@ -1,3 +1,4 @@
+import { nwRequireIndependentVerification } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NW_DIAGNOSTIC_VERSION,NW_DIAGNOSTIC_CODES,NW_DIAGNOSTIC_LIMITS,nwCreateDiagnostic,NwDiagnosticError,nwGetDiagnostic,nwIsCandidateRefusal,nwIsEngineRefusal,nwDiagnosticCodeIs } from '../src/native/world-diagnostic.js';
@@ -75,4 +76,14 @@ test('producer-aware routing distinguishes real refusals, scope and cap exhausti
  assert(!nwIsEngineRefusal(new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','refused',{},'access'),'access'));
  assert(nwDiagnosticCodeIs(new NwDiagnosticError('OPTIONAL_RECONSTRUCTION_CAP','anything'),'OPTIONAL_RECONSTRUCTION_CAP'));
  assert(!nwDiagnosticCodeIs(new Error('Native coordination: optional reconstruction cap exhausted'),'OPTIONAL_RECONSTRUCTION_CAP'));
+});
+
+test('independent verification preserves resource and internal errors but never converts defects to refusals',()=>{
+ const resource=new NwDiagnosticError('RESOURCE_EXHAUSTED','work exhausted',{work:{spent:2,budget:3}});
+ const internal=new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','delta differs');
+ for(const error of [resource,internal])assert.throws(()=>nwRequireIndependentVerification(()=>{throw error;}),e=>e===error);
+ for(const error of [Error('Native world geometry: unexpected'),new NwDiagnosticError('GEOMETRIC_CONFLICT','unexpected geometry',{affectedRecordIds:[id]}),null]){
+  assert.throws(()=>nwRequireIndependentVerification(()=>{throw error;}),e=>nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT'&&!nwIsCandidateRefusal(e)&&nwGetDiagnostic(e).affectedRecordIds.length===0);
+ }
+ assert.equal(nwRequireIndependentVerification(()=>42),42);
 });

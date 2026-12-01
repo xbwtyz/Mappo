@@ -1,3 +1,4 @@
+import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -16,8 +17,8 @@ test('native host publishes immutable validated world and real render plan',()=>
  assert.equal(b.plan.roads.length,14);
  const c=h.open(bytes);assert.equal(c.document.project.world.id,a.document.project.world.id);assert.notEqual(c.session,a.session);
  assert.equal(c.revision,3);assert.deepEqual(c.plan.roads.map(r=>r.id).sort(),a.plan.roads.map(r=>r.id).sort());
- assert.throws(()=>h.open(new Uint8Array([0xff])));assert.equal(h.view(),c);
- assert.throws(()=>h.generate({...opts,seed:-1}));assert.equal(h.view(),c);
+ assert.throws(()=>h.open(new Uint8Array([0xff])),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT'&&/invalid UTF-8/.test(e.message));assert.equal(h.view(),c);
+ assert.throws(()=>h.generate({...opts,seed:-1}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT'&&/seed must be uint32/.test(e.message));assert.equal(h.view(),c);
 });
 test('camera fits and inverts Y exactly once; render reads native geometry',()=>{
  const a=host().generate(opts),camera=nwFitCamera(a.plan.bounds,1600,800);
@@ -220,4 +221,11 @@ test('regrabbing reviewed group uses reviewed coordinates without double displac
  const accepted=ids.map(id=>v.plan.areas.find(a=>a.id===id));
  for(const a of accepted)assert.deepEqual(g.areas.find(x=>x.id===a.id).polygons,a.polygons.map(poly=>({outer:poly.outer.map(q=>({...q,x:q.x+5})),holes:poly.holes.map(r=>r.map(q=>({...q,x:q.x+5})))})));
  assert.equal(h.view(),v);assert.equal(h.history().undo,0);
+});
+
+test('land refusal and inspection validation carry explicit codes without changing accepted state',()=>{
+ const h=host(),base=h.generate(opts),parcel=base.document.project.world.entities.find(e=>e.kind==='parcel');
+ assert.throws(()=>h.previewLand({operation:'split',targetId:parcel.id,axis:'x',cut:-99999}),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT'&&nwGetDiagnostic(e).affectedRecordIds[0]===parcel.id);
+ assert.throws(()=>nwZoomCamera({x:0,y:0,zoom:1},0),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.equal(h.view(),base);assert.equal(h.history().undo,0);
 });

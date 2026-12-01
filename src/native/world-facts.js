@@ -1,3 +1,4 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-09: bounded runtime-only pure geometry facts. Never store validation
 // receipts, effective authority, candidate worlds or search results.
 const NW_FACTS_CONTEXT=new WeakMap();
@@ -11,7 +12,7 @@ export function nwCreateFactCache(){
  function register(v,m){
   charge(m);
   if(!v||typeof v!=='object'||trusted.has(v))return;
-  if(!Object.isFrozen(v))throw Error('Native facts: immutable geometry required');
+  if(!Object.isFrozen(v))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Native facts: immutable geometry required',{},'facts');
   for(const x of Object.values(v))register(x,m);
   trusted.add(v);
  }

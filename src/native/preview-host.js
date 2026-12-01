@@ -1,4 +1,4 @@
-import { NwDiagnosticError } from './world-diagnostic.js';
+import { NwDiagnosticError,nwRequireIndependentVerification } from './world-diagnostic.js';
 // Private native accepted world. New world and import prepare before swap.
 // Session identity and reversible history are separate and never persisted.
 import { nwGenerateTown } from './town-generator.js';
@@ -64,6 +64,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
   if(!accepted||!from.length)throw new NwDiagnosticError('INVALID_INPUT','No '+direction+' history');
   const base=accepted,entry=from.at(-1),m=nwCreateStructureMeter(APPLY_WORK);
+  const {document,plan}=nwRequireIndependentVerification(()=>{
   const expected=direction==='undo'?entry.after:entry.before,target=direction==='undo'?entry.before:entry.after;
   const expectedBytes=direction==='undo'?entry.afterBytes:entry.beforeBytes;
   const targetBytes=direction==='undo'?entry.beforeBytes:entry.afterBytes;
@@ -73,7 +74,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const expectedLive=retainAllocation(expected,allocation,m),targetLive=retainAllocation(target,allocation,m);
   if(!sameBytes(nwCanonicalWorldBytes(base.document.project,m),nwCanonicalWorldBytes(expectedLive,m),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
   nwValidateRelationships(targetLive,m);
-  const document=nwHostFreeze({...base.document,project:targetLive}),plan=nwHostFreeze(nwRenderPlan(targetLive,m));
+  return {document:nwHostFreeze({...base.document,project:targetLive}),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
+  });
   const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
   const remaining=from.slice(0,-1),destination=[...to,entry];
   if(accepted!==base)throw new NwDiagnosticError('STALE_REVIEW','Stale history base');
@@ -92,6 +94,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const chosen=group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
   const reservation=road?nwReserveRoadEdit(project,intent,m):land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated||group?chosen.plan:null;
   const proposal=road?nwBuildRoadEdit(project,intent,reservation,m):land?nwBuildLand(project,intent,reservation,m):clearance?nwBuildClearance(project,intent,reservation,m):access||coordinated||group?chosen.proposal:policy?nwBuildPolicy(project,intent,m):nwBuildTranslation(project,request,m);
+  nwRequireIndependentVerification(()=>{
   if(group)nwVerifyGroupDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m,allowGroupClearance);
   else if(road)nwVerifyRoadEditDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else if(land)nwVerifyLandDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
@@ -100,7 +103,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   else if(policy)nwVerifyPolicyDelta(project,proposal.project,proposal.intent,proposal.effects,m);
   else if(coordinated)nwVerifyCoordinatedDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else nwVerifyTranslationDelta(project,proposal.project,proposal.intent,proposal.effects,m);
-  const plan=nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes=nwCanonicalWorldBytes(proposal.project,m);
+  });
+  const {plan,bytes}=nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:nwCanonicalWorldBytes(proposal.project,m)}));
   const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
   pending={base,review,bytes,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:access||coordinated||group?nwHostFreeze(reservation):reservation};success=true;return review;
   }finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});}
@@ -139,7 +143,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    try{
    // Reconstruct from the immutable accepted base, not from caller geometry.
    const project=p.base.document.project;
-   const next=p.group?nwBuildReviewedGroup(project,review.intent,p.reservation,m,p.allowGroupClearance):p.road?nwBuildRoadEdit(project,review.intent,p.reservation,m):p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m);
+   const next=nwRequireIndependentVerification(()=>p.group?nwBuildReviewedGroup(project,review.intent,p.reservation,m,p.allowGroupClearance):p.road?nwBuildRoadEdit(project,review.intent,p.reservation,m):p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m));
+   nwRequireIndependentVerification(()=>{
    if(p.group)nwVerifyGroupDelta(project,next.project,review.intent,p.reservation,next.effects,m,p.allowGroupClearance);
    else if(p.road)nwVerifyRoadEditDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else if(p.land)nwVerifyLandDelta(project,next.project,review.intent,p.reservation,next.effects,m);
@@ -149,13 +154,14 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    else if(p.coordinated)nwVerifyCoordinatedDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else nwVerifyTranslationDelta(project,next.project,review.intent,next.effects,m);
    nwAssertMonotoneAllocation(project.world.allocation,next.project.world.allocation,m);
-   const bytes=nwCanonicalWorldBytes(next.project,m);
+   });
+   const bytes=nwRequireIndependentVerification(()=>nwCanonicalWorldBytes(next.project,m));
    if(!sameBytes(bytes,p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed geometry differs from independently verified result');
    if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed effects differ');
-   const beforeBytes=nwCanonicalWorldBytes(p.base.document.project,m);
+   const beforeBytes=nwRequireIndependentVerification(()=>nwCanonicalWorldBytes(p.base.document.project,m));
    m.spend(Math.ceil((bytes.length+beforeBytes.length)/64));
    if(beforeBytes.length+bytes.length>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
-   const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwHostFreeze(nwRenderPlan(document.project,m));
+   const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
    // Private immutable snapshots and exact bytes; discard redo only after
    // successful new commit. Evict oldest undo entries at explicit limits.

@@ -1,3 +1,4 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // Read-only native inspection and camera operations. Screen hit tolerance is
 // presentation only: it never participates in geometry or edit validation.
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
@@ -13,7 +14,7 @@ export function nwPanCamera(camera,dx,dy){
  return nwInspectCamera({x:camera.x-dx/camera.zoom,y:camera.y+dy/camera.zoom,zoom:camera.zoom});
 }
 export function nwZoomCamera(camera,factor,screen,width,height){
- if(!Number.isFinite(factor)||factor<=0)throw Error('Invalid zoom factor');
+ if(!Number.isFinite(factor)||factor<=0)throw new NwDiagnosticError('INVALID_INPUT','Invalid zoom factor',{},'inspection');
  const anchor=nwScreenToWorld(screen,camera,width,height);
  const zoom=nwInspectClamp(camera.zoom*factor,NW_ARCHIVE_LIMITS.zoomMin,NW_ARCHIVE_LIMITS.zoomMax);
  return nwInspectCamera({x:anchor.x-(screen.x-width/2)/zoom,y:anchor.y+(screen.y-height/2)/zoom,zoom});
@@ -23,7 +24,7 @@ function nwInspectDistance(p,a,b){
  return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);
 }
 function nwInspectHits(plan,p,camera,kind,m,firstOnly){
- if(!NW_INSPECT_KINDS.includes(kind)||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(camera.zoom)||camera.zoom<=0)throw Error('Invalid inspection query');
+ if(!NW_INSPECT_KINDS.includes(kind)||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(camera.zoom)||camera.zoom<=0)throw new NwDiagnosticError('INVALID_INPUT','Invalid inspection query',{},'inspection');
  const kinds=kind==='auto'?NW_INSPECT_KINDS.slice(1):[kind],tolerance=5/camera.zoom,hits=[];
  for(const k of kinds){
   const candidates=[];
@@ -51,7 +52,7 @@ export function nwPickNative(plan,p,camera,kind='auto',m=nwCreateStructureMeter(
 // Full-containment marquee selection. Automatic boxes target editable map
 // objects, not the enclosing settlement/region or dependent access paths.
 export function nwBoxNativeCandidates(plan,a,b,kind='auto',m=nwCreateStructureMeter()){
- if(!NW_INSPECT_KINDS.includes(kind)||![a?.x,a?.y,b?.x,b?.y].every(Number.isFinite))throw Error('Invalid box selection');
+ if(!NW_INSPECT_KINDS.includes(kind)||![a?.x,a?.y,b?.x,b?.y].every(Number.isFinite))throw new NwDiagnosticError('INVALID_INPUT','Invalid box selection',{},'inspection');
  const minX=Math.min(a.x,b.x),maxX=Math.max(a.x,b.x),minY=Math.min(a.y,b.y),maxY=Math.max(a.y,b.y);
  const inside=(p,pad=0)=>{m.spend();return p.x-pad>=minX&&p.x+pad<=maxX&&p.y-pad>=minY&&p.y+pad<=maxY;};
  const kinds=kind==='auto'?['junction','building','road','parcel']:[kind],hits=[];
@@ -63,7 +64,7 @@ export function nwBoxNativeCandidates(plan,a,b,kind='auto',m=nwCreateStructureMe
  return hits.sort((a,b)=>{m.spend();return kinds.indexOf(a.kind)-kinds.indexOf(b.kind)||(a.id<b.id?-1:a.id>b.id?1:0);});
 }
 export function nwSelectionIds(current,ids,mode='replace'){
- if(!['replace','add','toggle'].includes(mode))throw Error('Invalid selection mode');
+ if(!['replace','add','toggle'].includes(mode))throw new NwDiagnosticError('INVALID_INPUT','Invalid selection mode',{},'inspection');
  const result=new Set(mode==='replace'?[]:current);
  for(const id of new Set(ids)){if(typeof id!=='string'||!id)continue;if(mode==='toggle'&&result.has(id))result.delete(id);else result.add(id);}
  return [...result];

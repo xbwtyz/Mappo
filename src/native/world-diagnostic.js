@@ -107,3 +107,14 @@ export function nwIsEngineRefusal(error,...origins){
 export function nwDiagnosticCodeIs(error,...codes){
  return codes.includes(nwGetDiagnostic(error)?.code);
 }
+
+// Used only after proposal validation or for replay of private accepted history.
+// Preserve resource faults; do not misreport verifier disagreement as refusal.
+export function nwRequireIndependentVerification(check){
+ try{return check();}
+ catch(error){
+  if(nwDiagnosticCodeIs(error,'RESOURCE_EXHAUSTED','INTERNAL_VERIFICATION_DEFECT'))throw error;
+  const message=typeof error?.message==='string'?error.message:'Unexpected verification failure';
+  throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT',('Native independent verification: '+message).slice(0,NW_DIAGNOSTIC_LIMITS.message),{},'verification');
+ }
+}

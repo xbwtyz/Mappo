@@ -1,3 +1,4 @@
+import { NwDiagnosticError,nwRequireIndependentVerification } from './world-diagnostic.js';
 // NW-02 A: native seeded town generation. No Schema 11 model or adapter.
 // Entropy is supplied by a future trusted host; no accepted-world mutation.
 import { nwEmptyProject,nwPlanAddresses,nwCreateStructureMeter } from './world-structure.js';
@@ -9,14 +10,14 @@ export const NW_TOWN_PRESETS=Object.freeze({
  medium:Object.freeze({rows:2,columns:3}),
  large:Object.freeze({rows:3,columns:4})
 });
-function nwGenFail(message){throw Error('Native town generator: '+message);}
+function nwGenFail(message,code='INVALID_INPUT'){throw new NwDiagnosticError(code,'Native town generator: '+message,{},'generation');}
 function nwGenInputs(input){
  if(!input||typeof input!=='object'||Object.getPrototypeOf(input)!==Object.prototype)nwGenFail('input record');
  const keys=['seed','preset','name','worldNamespace','allocationNamespace'];
  if(Reflect.ownKeys(input).length!==keys.length)nwGenFail('input keys');
  for(const key of keys){const d=Object.getOwnPropertyDescriptor(input,key);if(!d||!Object.hasOwn(d,'value')||!d.enumerable)nwGenFail('input field '+key);}
  if(!Number.isSafeInteger(input.seed)||input.seed<0||input.seed>0xffffffff||Object.is(input.seed,-0))nwGenFail('seed must be uint32');
- if(typeof input.preset!=='string'||!Object.hasOwn(NW_TOWN_PRESETS,input.preset))nwGenFail('unsupported preset');
+ if(typeof input.preset!=='string'||!Object.hasOwn(NW_TOWN_PRESETS,input.preset))nwGenFail('unsupported preset','UNSUPPORTED_CAPABILITY');
  return input;
 }
 function nwGenRandom(seed){
@@ -108,6 +109,6 @@ export function nwGenerateTown(input,m=nwCreateStructureMeter()){
  for(const s of links){
   m.spend();w.relations.push({id:ids.get(s.key),kind:s.kind,sourceId:ids.get(s.source),targetId:ids.get(s.target),payload:s.payload});
  }
- const evidence=nwValidateRelationships(project,m);
+ const evidence=nwRequireIndependentVerification(()=>nwValidateRelationships(project,m));
  return {project,evidence,generator:Object.freeze({version:NW_GENERATOR_VERSION,seed,preset})};
 }
