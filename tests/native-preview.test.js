@@ -1,3 +1,4 @@
+import {NW_PREF_KEY,NW_PREF_LIMIT,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwLoadPreferences,nwSavePreferences} from '../src/native/preview-preferences.js';
 import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -290,4 +291,20 @@ test('Royal Surveyor selected net area subtracts holes; lengths and perimeter us
  assert.deepEqual(nwSurveySelection(plan,['a','r','j','a']),{areas:1,paths:1,junctions:1,area:96,perimeter:48,length:8});
  const a=host().generate(opts),b=a.plan.areas.find(e=>e.kind==='building'),r=nwSurveySelection(a.plan,[b.id]);
  assert(r.area>0&&r.perimeter>0&&r.length===0);assert.equal(r.areas,1);
+});
+
+test('Royal Decree validates bounded local preferences and rejects shortcut conflicts',()=>{
+ const value=nwPreferenceDefaults();
+ assert.deepEqual(nwPreferenceDirection(value.keys,'arrowup'),[0,1]);
+ value.keys.apply='F';value.keys.right='l,arrowright';value.fields['nw-nudge-step']='2.5';
+ const valid=nwValidatePreferences(value);assert.equal(valid.keys.apply,'f');assert.deepEqual(nwPreferenceDirection(valid.keys,'l'),[1,0]);assert.equal(nwPreferenceDirection(valid.keys,'d'),null);
+ assert.throws(()=>nwValidatePreferences({...value,keys:{...value.keys,apply:'q'}}),/conflict/i);
+ for(const key of ['z','escape','delete','shift','ctrl+e','q,e'])assert.throws(()=>nwValidatePreferences({...value,keys:{...value.keys,apply:key}}));
+ assert.throws(()=>nwValidatePreferences({...value,fields:{...value.fields,'nw-nudge-step':'Infinity'}}));
+ assert.throws(()=>nwValidatePreferences({...value,fields:{...value.fields,'nw-snap-pixel-cap':'1'}}));
+ const withAuthority=nwValidatePreferences({...value,allowDemolition:true,fields:{...value.fields,allowClearance:true}});assert(!Object.hasOwn(withAuthority,'allowDemolition'));assert(!Object.hasOwn(withAuthority.fields,'allowClearance'));
+ let raw=null;const storage=()=>({getItem:key=>{assert.equal(key,NW_PREF_KEY);return raw;},setItem:(key,v)=>{assert.equal(key,NW_PREF_KEY);raw=v;}});
+ assert(nwSavePreferences(storage,valid));assert.deepEqual(nwLoadPreferences(storage).value,valid);
+ for(const bad of ['{','x'.repeat(NW_PREF_LIMIT+1),JSON.stringify({version:2})]){raw=bad;assert.deepEqual(nwLoadPreferences(storage).value,nwPreferenceDefaults());}
+ const unavailable=()=>{throw Error('Storage blocked');};assert.deepEqual(nwLoadPreferences(unavailable).value,nwPreferenceDefaults());assert.equal(nwSavePreferences(unavailable,valid),false);
 });

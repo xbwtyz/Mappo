@@ -82,3 +82,28 @@ Exact e5a7805033fa1788c804e0d7da8b4226af7064ec passed isolated Scout 46768414083
 
 ## Royal Administration qualification and Royal Surveyor — batch 4/6
 Exact 653cf32e2581067bbac55476d33dec32429e2e26 passed isolated Scout 46769832409 (126s, 56 files, 18/18), Native Preview 46769832424 (155s), Draft 46769844389 (22s), artifact 15551703618. Both browsers ROYAL_ADMINISTRATION true. Owner continuation RE-18: read-only planar world-space distance (2 points plus axis deltas), open polyline length, unsigned angle (3 points, middle vertex), simple polygon net area/perimeter (up to 64 points; reject self-intersections/overlap/degeneracy), selected entity net areas including holes and boundary lengths, road/access centerline length. Totals are individual sums, not geometric union. Optional reuse of enabled geometry snapping from visible layers; exact snap target used, otherwise world cursor coordinate; no solver or geometry mutation. Map click measures, drag pans, zoom does not change measurement, Escape exits, Back/Delete removes last point, clear/finish buttons. Completed survey resets on next click, accepted revision change or new edit; no archive persistence or API change (read-only presentation). Shared pure helper module, focused Node and mounted browser tests including world/history invariance; dedicated mounted snap proof not included, existing snap tests remain. No schema, engine, budget, CI or release changes. Exact-head qualification pending; next Royal Decree.
+
+## Royal Surveyor qualification and owner-approved revised sequencing (2026-12-01)
+
+Exact cd842a95213fe330729e8d0d54db30eb2628ce58: Scout 46772096442 passed 18/18, Native Preview 46772096400 passed, Draft CI 46772106423 passed its draft resolver with full matrix skipped; artifact 15552681893. No mounted measurement snapping proof yet. Royal Etiquette 4/6 qualified. Owner authorized the Open Kingdom audit corrections and revised schedule before the handoff.
+
+| Order | Operation | Scope |
+| --- | --- | --- |
+| 1 | Royal Decree (RE-19) | Configurable controls and persistent validated editor preferences. |
+| 2 | Open Kingdom — API Completion | Bounded public land creation/reshape/split, demolition, permission/protection and archive import/export contracts. |
+| 3 | Open Kingdom — API Unification | Mounted world-editing commands must use public facade; private adapter may use host; no raw host access. |
+| 4 | Open Kingdom — Developer Charter | API reference, capability discovery, examples, version policy and parity qualification. |
+| 5 | Royal Coronation (RE-20) | Editor integration, outstanding mounted angular and measurement snapping proofs, performance and closure. |
+| 6 | Royal Crossroads | Resume Road Dominion RD-4; intersection/junction reconciliation. |
+| 7 | Royal Unification | Road merging, junction consolidation and topology simplification. |
+| 8 | Royal Curvature | Bent/curved roads, editable geometry and functional access stations. |
+| 9 | Royal Highways | Width changes, connected-road transformations and junction geometry. |
+| 10 | Royal Access | Shared nearest-eligible-provider/shortest-verified-route policy across relevant engines; bounded work, preserve functional frontage and protection. |
+
+After these, Royal Road Crusade requires the appropriately authorized qualification profile. OK-3/4/5 declarative metadata, generators and asset/style contracts may be scheduled at bounded Road Dominion milestones, with separate approval for persistent contract changes. OK-6 executable mod runtime is NOT authorized; separate constitutional threat model and approval required. OK-7 documentation is partial. Existing API 0.15.0 lacks public land, standalone demolition, authority and archive parity; direct mounted host calls are not public facade parity even when transactions are valid. Royal Coronation cannot close until API Completion, Unification and Developer Charter qualify.
+
+Future campaign: **Royal Renaissance**, before release 0.4.0. Current UI is a development workbench. Fix broken interactions now; defer comprehensive visual organization to the end of major engine work. Target unified menus/toolbars, contextual inspector, coherent modes, dockable/collapsible panels, consistent visual language, desktop/ultrawide layouts, discoverable keyboard commands and accessible diagnostics. Do not couple the UI redesign to engine rewrites. No release authorization.
+
+### Royal Decree implementation candidate
+
+RE-19: configurable movement, Apply, overlap cycle, X/Y locks and directional nudge bindings (one or two aliases per direction), with collision detection and fixed Escape, Shift, Delete and Ctrl/Cmd+Z. Default Q/E/C/X/Y and arrow/WASD preserved. Explicit Save Preferences and Restore Defaults, bounded versioned local storage, safe defaults on missing/malformed/unavailable storage; retain session functionality if write fails. Persist only allowlisted editor presentation settings (nudge, grid, geometry/angle snapping), never world/recovery/demolition/authority or review state. Binding edits are refused while a gesture or review is active. Dynamic instructions reflect effective bindings. No schema/API/engine/budget/CI change. Unit proof for bounds, reserved/duplicate keys, storage failures and directional dispatch; mounted cross-browser proof for remapping, input safety, conflict refusal, undo and defaults. Exact-head qualification pending.

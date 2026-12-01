@@ -2,6 +2,7 @@ import {NW_SURVEY_LIMIT,nwSurveyMeasure,nwSurveySelection,nwSurveyText,nwDrawSur
 import {NW_ADMIN_LAYERS,nwAdminLayerPlan,nwAdminFilter,nwAdminBulk,nwAdminRelated,nwAdminFocus,nwCreateSavedGroups} from './preview-administration.js';
 import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap,nwAngularReference,nwAngularSnap } from './preview-snap.js';
 import { nwCreateRecoverySlot } from './preview-intelligence.js';
+import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwPreferenceLabel,nwLoadPreferences,nwSavePreferences} from './preview-preferences.js';
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
 import { nwVertexGuide,nwVertexPick,nwVertexVisual,nwDrawVertexGuide } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
@@ -29,6 +30,31 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;}
  let presenting=false,recoveryTimer=null,recoveryEnabled=false;
  const recovery=nwCreateRecoverySlot(()=>win.localStorage);
+ const preferenceStorage=()=>win.localStorage,loadedPreferences=nwLoadPreferences(preferenceStorage);
+ let editorPreferences=loadedPreferences.value;
+ function preferenceStatus(message){el('nw-pref-status').textContent=message;}
+ function syncPreferences(){
+  const {keys,fields}=editorPreferences;
+  for(const name of Object.keys(NW_PREF_KEYS))el('nw-pref-'+name).value=keys[name];
+  for(const [id,value] of Object.entries(fields)){const field=el(id);if(typeof value==='boolean')field.checked=value;else field.value=value;}
+  const label=name=>nwPreferenceLabel(keys[name]);
+  el('nw-pref-help').textContent='Hover to inspect; click to select. '+label('cycle')+' cycles overlapping objects. Hold '+label('move')+' + left drag to move the selection; ordinary drag pans. Shift + click toggles selection; Shift + drag adds enclosed objects.';
+  el('nw-pref-nudge-help').textContent='Nudge: up '+label('up')+', down '+label('down')+', left '+label('left')+', right '+label('right')+'. Delete previews deletion; '+label('apply')+' applies, Esc cancels.';
+  el('nw-pref-axis-help').textContent=label('axisX')+' / '+label('axisY')+': toggle X / Y drag axis before grabbing.';
+  el('nw-apply').textContent='Apply reviewed edit ('+label('apply')+')';
+  for(const hint of doc.querySelectorAll('[data-nw-apply-key]'))hint.textContent=label('apply');
+ }
+ function updatePreferences(reset){
+  if(gesture||review){preferenceStatus('Finish or cancel the reviewed edit first');return;}
+  try{
+   const value=reset?nwPreferenceDefaults():nwValidatePreferences({version:1,keys:Object.fromEntries(Object.keys(NW_PREF_KEYS).map(name=>[name,el('nw-pref-'+name).value])),fields:Object.fromEntries(Object.entries(NW_PREF_FIELDS).map(([id,spec])=>[id,typeof spec.value==='boolean'?el(id).checked:el(id).value]))});
+   editorPreferences=value;moveKey=false;syncPreferences();
+   preferenceStatus(nwSavePreferences(preferenceStorage,value)?(reset?'Defaults restored and saved':'Preferences saved'):'Preferences applied for this session; local storage unavailable');
+  }catch(error){preferenceStatus(error.message);}
+ }
+ el('nw-pref-save').addEventListener('click',()=>updatePreferences(false));
+ el('nw-pref-reset').addEventListener('click',()=>updatePreferences(true));
+ syncPreferences();preferenceStatus(loadedPreferences.message||'Defaults active; save changes explicitly');
  function recoveryStatus(message){el('nw-recovery-status').textContent=message;}
  function syncRecovery(){try{const exists=recovery.present();el('nw-recovery-restore').disabled=!exists;el('nw-recovery-clear').disabled=!exists;return exists;}catch{el('nw-recovery-restore').disabled=true;el('nw-recovery-clear').disabled=true;recoveryStatus('Local storage unavailable');return false;}}
  function flushRecovery(){
@@ -152,7 +178,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   return q;
  }
  function previewVertexControl(op,dx,dy){
-  if(review||gesture){status('Apply (E) or cancel (Esc) the reviewed edit first');return;}
+  if(review||gesture){status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit first');return;}
   try{const q=vertexIntent(op,dx,dy);integration.api.edit.preview(q,{session:vertexBase.session,revision:vertexBase.revision});}catch(error){reportError(error);}
  }
 
@@ -498,7 +524,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // Do not let a click on a visible guide fall through and cancel the review.
   if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&review&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked&&
      nwPickAreaHandle(visibleAreaHandles(host.view(),width,height),start)){
-   status('Apply (E) or cancel (Esc) the reviewed edit before another transform');return;
+   status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit before another transform');return;
   }
   if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!review&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked){
     const base=host.view(),layout=areaHandles(base,width,height),hit=nwPickAreaHandle(layout,start);
@@ -641,7 +667,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  win.addEventListener('blur',()=>{adminCloseMenu();moveKey=false;const redraw=clearHover();cancelGesture();if(redraw)paint();});
  const editable=target=>['INPUT','TEXTAREA','SELECT'].includes(target?.tagName)||target?.isContentEditable;
  doc.addEventListener('focusin',e=>{if(editable(e.target))moveKey=false;});
- win.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='q')moveKey=false;});
+ win.addEventListener('keyup',e=>{if(e.key.toLowerCase()===editorPreferences.keys.move)moveKey=false;});
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden){moveKey=false;const redraw=clearHover();cancelGesture();if(redraw)paint();}});
  canvas.addEventListener('wheel',e=>{
   if(!camera||gesture)return;e.preventDefault();clearHover();
@@ -988,9 +1014,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    e.preventDefault();if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replay(e.shiftKey?'redo':'undo');return;
   }
   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||gesture)return;
-  if(key==='q'){e.preventDefault();if(!e.repeat)moveKey=true;return;}
-  if(key==='x'||key==='y'){e.preventDefault();if(!e.repeat){const field=el('nw-drag-axis');field.value=field.value===key?'free':key;}return;}
-  if(key==='c'&&hoverPoint){e.preventDefault();if(!e.repeat)try{selectAt(hoverPoint,true);}catch(err){reportError(err);}return;}
+  if(key===editorPreferences.keys.move){e.preventDefault();if(!e.repeat)moveKey=true;return;}
+  if(key===editorPreferences.keys.axisX||key===editorPreferences.keys.axisY){e.preventDefault();if(!e.repeat){const axis=key===editorPreferences.keys.axisX?'x':'y',field=el('nw-drag-axis');field.value=field.value===axis?'free':axis;}return;}
+  if(key===editorPreferences.keys.cycle&&hoverPoint){e.preventDefault();if(!e.repeat)try{selectAt(hoverPoint,true);}catch(err){reportError(err);}return;}
   if(key==='delete'){
    if(vertexMode()!=='off'){e.preventDefault();if(!e.repeat&&vertexMode()==='points'&&vertexKeys.length)previewVertexControl('delete');else if(!e.repeat)status('Select editable control points to delete');return;}
    if(!selectedIds.length)return;
@@ -1001,16 +1027,16 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    else status('Selected object has no supported deletion operation',true);
    return;
   }
-  if(key==='e'){
+  if(key===editorPreferences.keys.apply){
    if(review&&!el('nw-apply').disabled){e.preventDefault();if(!e.repeat)el('nw-apply').click();}
    return;
   }
   if(vertexMode()!=='off'){
-   const dir={arrowup:[0,1],w:[0,1],arrowdown:[0,-1],s:[0,-1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[key];
+   const dir=nwPreferenceDirection(editorPreferences.keys,key);
    if(dir){e.preventDefault();if(!e.repeat&&vertexMode()!=='insert'&&vertexKeys.length){const step=Number(el('nw-nudge-step').value);previewVertexControl('move',dir[0]*step,dir[1]*step);}return;}
   }
   if(!selectedId&&!groupMovable||el('nw-preview').disabled)return;
-  const direction={arrowup:[0,1],w:[0,1],arrowdown:[0,-1],s:[0,-1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[key];
+  const direction=nwPreferenceDirection(editorPreferences.keys,key);
   if(!Array.isArray(direction))return;
   e.preventDefault();if(e.repeat)return;
   const step=Number(el('nw-nudge-step').value);

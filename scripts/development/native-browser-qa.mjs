@@ -857,6 +857,25 @@ for(const engine of [chromium,firefox]){
   await get('nw-nudge-step').focus();await page.keyboard.press('ArrowUp');assert(await get('nw-apply').isDisabled());
   await get('nw-nudge-step').fill('1');await get('nw-map').focus();await page.keyboard.press('s');assert(await get('nw-apply').isEnabled());await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
   const noReview=await page.evaluate(()=>window.Mappo.world.getSnapshot());await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),noReview);
+  // RE-19: remap keys without changing the world, preserve fixed safety and restore defaults.
+  await get('nw-preferences').evaluate(el=>{el.open=true;});
+  await get('nw-pref-apply').fill('q');await get('nw-pref-save').click();
+  assert.match(await get('nw-pref-status').textContent(),/conflict/i);
+  await get('nw-pref-apply').fill('f');await get('nw-pref-right').fill('l,arrowright');await get('nw-pref-axisX').fill('j');await get('nw-pref-save').click();
+  assert.match(await get('nw-apply').textContent(),/\(F\)/);
+  const decreeBase=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  await get('nw-map').focus();await page.keyboard.press('j');assert.equal(await get('nw-drag-axis').inputValue(),'x');
+  await page.keyboard.press('j');assert.equal(await get('nw-drag-axis').inputValue(),'free');
+  await page.keyboard.press('d');assert(await get('nw-apply').isDisabled());
+  await page.keyboard.press('l');assert(await get('nw-apply').isEnabled());
+  await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),decreeBase);
+  await get('nw-pref-apply').focus();await page.keyboard.press('f');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),decreeBase);
+  await get('nw-map').focus();await page.keyboard.press('f');assert(await get('nw-apply').isDisabled());
+  await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,decreeBase.project);
+  const decreeStored=await page.evaluate(()=>{try{return localStorage.getItem('mappo.native.preferences.v1');}catch{return null;}});
+  if(decreeStored)assert.equal(JSON.parse(decreeStored).keys.apply,'f');
+  await get('nw-pref-reset').click();assert.match(await get('nw-apply').textContent(),/\(E\)/);assert.equal(await get('nw-pref-right').inputValue(),'d,arrowright');
+  await get('nw-preferences').evaluate(el=>{el.open=false;});console.log('ROYAL_DECREE '+JSON.stringify({browser:engine.name(),conflict:true,remap:true,axis:true,inputSafety:true,undo:true,defaults:true,storage:!!decreeStored}));
   await page.screenshot({path:new URL(engine.name()+'-royal-etiquette.png',dir).pathname});
   // RE-7F1: committed group numeric and keyboard translation from
   // actual canvas-selected parcels; no per-root history or publication.
