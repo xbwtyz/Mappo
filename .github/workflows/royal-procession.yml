@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tournament:
-    if: contains(github.event.head_commit.message, '[royal-procession-calibration]') || contains(github.event.head_commit.message, '[royal-procession-scout]')
+    if: contains(github.event.head_commit.message, '[royal-procession-calibration]') || contains(github.event.head_commit.message, '[royal-procession-scout]') || contains(github.event.head_commit.message, '[royal-procession-vanguard]')
     strategy:
       fail-fast: false
       matrix:
@@ -24,13 +24,23 @@ jobs:
       options: --ipc=host
     timeout-minutes: 10
     env:
-      MAPPO_GROUP_TIER: ${{ contains(github.event.head_commit.message, '[royal-procession-scout]') && 'scout' || 'calibration' }}
+      MAPPO_GROUP_TIER: ${{ contains(github.event.head_commit.message, '[royal-procession-vanguard]') && 'vanguard' || contains(github.event.head_commit.message, '[royal-procession-scout]') && 'scout' || 'calibration' }}
     steps:
       - name: Reject ambiguous tier selection
         env:
           CALIBRATION: ${{ contains(github.event.head_commit.message, '[royal-procession-calibration]') }}
           SCOUT: ${{ contains(github.event.head_commit.message, '[royal-procession-scout]') }}
-        run: test "$CALIBRATION" != "$SCOUT"
+          VANGUARD: ${{ contains(github.event.head_commit.message, '[royal-procession-vanguard]') }}
+        run: |
+          count=0
+          for enabled in "$CALIBRATION" "$SCOUT" "$VANGUARD"; do
+            case "$enabled" in
+              true) count=$((count + 1));;
+              false) ;;
+              *) exit 1;;
+            esac
+          done
+          test "$count" -eq 1
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
