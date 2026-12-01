@@ -19,6 +19,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function showFacts(){const s=host.factStats();el('nw-facts').textContent='Runtime facts: '+s.entries+' · hits '+s.hits+' · avoided '+s.avoidedWork+' work · cache overhead '+s.overheadWork+' work';}
  function clearReview(){host.cancelMove();review=null;el('nw-apply').disabled=true;el('nw-consent').checked=false;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
  function syncHistory(){const h=host.history();el('nw-undo').disabled=!h.undo;el('nw-redo').disabled=!h.redo;el('nw-history').textContent=h.undo+' undo · '+h.redo+' redo (max '+h.limit+')';}
+ function syncClearanceOption(kind=el('nw-selected-kind').textContent){
+  el('nw-adaptive').disabled=kind!=='building'&&(!['road','junction'].includes(kind)||!el('nw-unified').checked);
+  if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;
+ }
  function inspect(id){
   clearReview();
   const view=host.view(),info=id&&view?nwInspectEntity(view.document.project,id):null;
@@ -28,7 +32,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-details').textContent=info?JSON.stringify({origin:info.origin,payload:info.payload,geometry:info.geometry,relations:info.relations,locks:info.locks,rules:info.rules},null,2):'Click the map or choose an entity.';
   el('nw-preview').disabled=!info||!['parcel','building','road','junction'].includes(info.kind);
   el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
-  el('nw-adaptive').disabled=info?.kind!=='building';if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;
+  syncClearanceOption(info?.kind);
   el('nw-access-repair').disabled=info?.kind!=='building'||info?.payload?.functionalClass!=='access-required';if(el('nw-access-repair').disabled)el('nw-access-repair').checked=false;
   const policyTarget=el('nw-policy-target'),options=[];
   if(info){for(const [id,label] of [[info.id,info.kind],...info.relations.map(r=>[r.id,r.kind])]){const o=doc.createElement('option');o.value=id;o.textContent=label+' · '+id.slice(id.lastIndexOf(':')+1);options.push(o);}}
@@ -136,7 +140,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-preview').addEventListener('click',preview);
  el('nw-adaptive').addEventListener('change',()=>{if(el('nw-adaptive').checked)el('nw-access-repair').checked=false;clearReview();paint();});
  el('nw-access-repair').addEventListener('change',()=>{if(el('nw-access-repair').checked){el('nw-adaptive').checked=false;el('nw-unified').checked=false;}clearReview();paint();});
- el('nw-unified').addEventListener('change',()=>{if(el('nw-unified').checked)el('nw-access-repair').checked=false;clearReview();paint();});
+ el('nw-unified').addEventListener('change',()=>{if(el('nw-unified').checked)el('nw-access-repair').checked=false;syncClearanceOption();clearReview();paint();});
  el('nw-retire').addEventListener('click',()=>{
   clearReview();
   try{

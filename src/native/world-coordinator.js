@@ -3,7 +3,7 @@ import { nwCreateStructureMeter } from './world-structure.js';
 import { nwBuildTranslation } from './world-transformation.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
-import { nwPlanClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
+import { nwPlanClearance,nwPlanRoadClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwInheritFacts } from './world-facts.js';
 const NW_COORD_SEARCH=1400000;
@@ -36,11 +36,32 @@ function nwCoordBuildCombined(base,i,plan,m){
  const r=nwBuildAccess(stripped,nwCoordAccessIntent(i),plan.route,m);
  return {...r,intent:i,effects:nwCoordSort([...plan.clearance.effects,...r.effects])};
 }
+function nwCoordRoadClearBuild(base,i,plan,m){
+ const expected=nwPlanRoadClearance(base,i,m);
+ if(!nwCoordEq(expected,plan.clearance,m))nwCoordFail('road clearance plan differs');
+ const stripped=nwClearStrip(base,expected,m);
+ const alternate=plan.reassignments===null?null:{reassignments:plan.reassignments};
+ const r=nwBuildTranslation(stripped,i,m,true,alternate,true);
+ return {...r,intent:i,effects:nwCoordSort([...expected.effects,...r.effects])};
+}
+function nwCoordRoadClearVerify(base,after,i,plan,reported,m){
+ const expected=nwPlanRoadClearance(base,i,m);
+ if(!nwCoordEq(expected,plan.clearance,m))nwCoordFail('road clearance plan differs');
+ const removed=new Set(expected.effects.map(e=>e.id)),actualRemoved=[],afterIds=new Set();
+ for(const e of [...after.world.entities,...after.world.relations]){m.spend();if(afterIds.has(e.id))nwCoordFail('duplicate road clearance record');afterIds.add(e.id);}
+ for(const e of [...base.world.entities,...base.world.relations]){m.spend();if(!afterIds.has(e.id))actualRemoved.push(e.id);}
+ if(!nwCoordEq(actualRemoved.sort(),[...removed].sort(),m))nwCoordFail('road clearance retirement inventory differs');
+ const stripped=nwClearStrip(base,expected,m),movement=reported.filter(e=>!removed.has(e.id));
+ const actual=nwVerifyRoadRepairDelta(stripped,after,i,movement,m,plan.reassignments,true);
+ if(!nwCoordEq(nwCoordSort([...expected.effects,...actual]),reported,m))nwCoordFail('road clearance effect inventory differs');
+ return reported;
+}
 export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  let r;
  if(plan.strategy==='direct')r=nwBuildTranslation(base,i,m);
  else if(plan.strategy==='road-access')r=nwBuildTranslation(base,i,m,true);
  else if(plan.strategy==='road-reassign')r=nwBuildTranslation(base,i,m,true,{reassignments:plan.reassignments});
+ else if(plan.strategy==='road-clearance')return nwCoordRoadClearBuild(base,i,plan,m);
  else if(plan.strategy==='access')r=nwBuildAccess(base,nwCoordAccessIntent(i),plan.route,m);
  else if(plan.strategy==='clearance'&&i.allowClearance)r=nwBuildClearance(base,nwCoordClearIntent(i),plan.clearance,m);
  else if(plan.strategy==='combined'&&i.allowClearance)return nwCoordBuildCombined(base,i,plan,m);
@@ -51,6 +72,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  if(plan.strategy==='direct')return nwVerifyTranslationDelta(base,after,i,reported,m);
  if(plan.strategy==='road-access')return nwVerifyRoadRepairDelta(base,after,i,reported,m);
  if(plan.strategy==='road-reassign')return nwVerifyRoadRepairDelta(base,after,i,reported,m,plan.reassignments);
+ if(plan.strategy==='road-clearance')return nwCoordRoadClearVerify(base,after,i,plan,reported,m);
  if(plan.strategy==='access')return nwVerifyAccessDelta(base,after,nwCoordAccessIntent(i),plan.route,reported,m);
  if(!i.allowClearance)nwCoordFail('clearance not authorized');
  if(plan.strategy==='clearance')return nwVerifyClearanceDelta(base,after,nwCoordClearIntent(i),plan.clearance,reported,m);
@@ -96,6 +118,17 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    const proposal=nwBuildTranslation(base,i,m,true,{discover:true});
    return {plan:{strategy:'road-reassign',reassignments:proposal.reassignments},proposal:{...proposal,intent:i}};
   });if(winner)return winner;
+  if(i.allowClearance){
+   winner=attempt('road-clearance',()=>{
+    const clearance=nwPlanRoadClearance(base,i,m);
+    return run({strategy:'road-clearance',clearance,reassignments:null});
+   });if(winner)return winner;
+   winner=attempt('road-clearance-reassign',()=>{
+    const clearance=nwPlanRoadClearance(base,i,m),stripped=nwClearStrip(base,clearance,m);
+    const r=nwBuildTranslation(stripped,i,m,true,{discover:true},true);
+    return {plan:{strategy:'road-clearance',clearance,reassignments:r.reassignments},proposal:{...r,intent:i,effects:nwCoordSort([...clearance.effects,...r.effects])}};
+   });if(winner)return winner;
+  }
   nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600));
  }
  if(target.kind!=='building')nwCoordFail('no verified supported movement: '+attempts.at(-1).reason);

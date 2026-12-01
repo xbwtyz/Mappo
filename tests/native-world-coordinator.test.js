@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwNormalizeCoordinated,nwChooseCoordinated,nwBuildCoordinated,nwVerifyCoordinatedDelta } from '../src/native/world-coordinator.js';
-import { nwCanonicalWorldBytes } from '../src/native/world-archive.js';
+import { nwCanonicalWorldBytes,nwEncodeNativeDocument,nwDecodeNativeDocument } from '../src/native/world-archive.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 function unionFixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'}),base=host.generate({preset:'small',seed:42,name:'Reunification'}).document.project,w=base.world;
@@ -111,4 +111,37 @@ test('road reassignment transfers fixed entrances to the adjacent extended road 
  assert.throws(()=>nwChooseCoordinated(denied,i),/no verified/);
  assert.throws(()=>nwBuildCoordinated(base,i,{...chosen.plan,reassignments:[]}),/reviewed alternate/);
  assert.throws(()=>nwVerifyCoordinatedDelta(base,p,i,{...chosen.plan,reassignments:[]},r.effects),/alternate plan/);
+});
+
+test('road clearance retires exact occupied obstruction and its exclusive route, repairing survivors',()=>{
+ const {host:h,first,a}=unionFixture(),doc=structuredClone(h.view().document),w=doc.project.world;
+ const building=w.entities.find(e=>e.id===first.id),path=w.entities.find(e=>e.id===a.path.id);
+ building.geometry.transform.y=4.5;path.geometry.points[0].y=4.5;
+ const base=h.open(nwEncodeNativeDocument(doc)).document.project;
+ const i=nwNormalizeCoordinated({targetId:a.connection.targetId,dx:0,dy:2,allowClearance:true});
+ assert.throws(()=>h.previewCoordinated({...i,allowClearance:false}),/no verified/);
+ const r=h.previewCoordinated(i);assert.equal(r.strategy,'road-clearance');
+ assert.equal(h.view().document.project,base);
+ assert.deepEqual(r.effects.filter(e=>e.kind==='building'&&e.action==='retire').map(e=>e.id),[building.id]);
+ assert(r.effects.some(e=>e.id===path.id&&e.action==='retire'));
+ assert(r.effects.some(e=>e.kind==='accessPath'&&e.action==='reshape'));
+ const chosen=nwChooseCoordinated(base,i);
+ assert.throws(()=>nwBuildCoordinated(base,{...i,allowClearance:false},chosen.plan),/not authorized/);
+ const badPlan={...chosen.plan,clearance:{...chosen.plan.clearance,roots:[]}};
+ assert.throws(()=>nwBuildCoordinated(base,i,badPlan),/plan differs/);
+ h.cancelMove();assert.throws(()=>apply(h,r),/Stale/);
+ const p=apply(h,h.previewCoordinated(i));
+ assert(!p.world.entities.some(e=>e.id===building.id||e.id===path.id));
+ assert.deepEqual(p.world.entities.filter(e=>e.kind==='building'),base.world.entities.filter(e=>e.kind==='building'&&e.id!==building.id));
+ assert.deepEqual(p.world.entities.filter(e=>['parcel','road'].includes(e.kind)),base.world.entities.filter(e=>['parcel','road'].includes(e.kind)));
+ assert.deepEqual(p.world.allocation,base.world.allocation);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(p));
+ assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(base));
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(p));
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:building.id,aspect:'existence'});
+ assert.throws(()=>nwChooseCoordinated(locked,i),/no verified/);
+ const authored=structuredClone(base);authored.world.entities.find(e=>e.id===building.id).origin='authored';
+ assert.throws(()=>nwChooseCoordinated(authored,i),/no verified/);
+ const extra=structuredClone(p);extra.world.entities=extra.world.entities.filter(e=>e.id!==base.world.entities.find(e=>e.kind==='parcel').id);
+ assert.throws(()=>nwVerifyCoordinatedDelta(base,extra,i,chosen.plan,r.effects),/retirement inventory/);
 });

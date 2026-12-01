@@ -55,7 +55,7 @@ export function nwVerifyTranslationDelta(before,after,intent,reported,m=nwCreate
 
 // Independent road-repair admission. Derive the only permitted junctions,
 // dependent roads and route records from the original world, not the effects.
-export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStructureMeter(),reassignments=null){
+export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStructureMeter(),reassignments=null,allowNoRepair=false){
  const a=before.world,b=after.world,eq=(x,y)=>nwDeltaEqual(x,y,m);
  if(!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null},{...b,entities:null,relations:null}))nwDeltaFail('road repair metadata changed');
  const old=new Map(),next=new Map(),prior=new Map(),edges=new Map(),effects=new Map();
@@ -116,7 +116,7 @@ export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStruct
   mark(r,'rebind');
  }
  if(reassignments!==null&&!eq(actualReassignments,reassignments))nwDeltaFail('road repair alternate inventory differs');
- if(!effects.has(i.targetId)||(!actualReassignments.length&&![...effects.values()].some(e=>e.kind==='accessPath')))nwDeltaFail('road repair has no repaired route');
+ if(!effects.has(i.targetId)||(!allowNoRepair&&!actualReassignments.length&&![...effects.values()].some(e=>e.kind==='accessPath')))nwDeltaFail('road repair has no repaired route');
  for(const e of effects.values()){m.spend();nwRequireAuthority(authority,{...e,actor:e.id===i.targetId?'manual':'automated'},{defaultAllowed:true});}
  for(const r of prior.values()){
   m.spend();if((effects.has(r.sourceId)||effects.has(r.targetId))&&!effects.has(r.id))nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});

@@ -96,7 +96,7 @@ function nwMoveAlternate(w,es,after,path,r,m,reviewed){
  if(!candidates.length)nwMoveFail('no eligible alternate road station');
  return candidates[0];
 }
-export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repairRoadAccess=false,alternate=null){
+export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repairRoadAccess=false,alternate=null,allowNoRepair=false){
  const intent=nwMoveIntent(request),{dx,dy}=intent,w=base.world,es=new Map(),changed=new Map(),relations=new Map(),effects=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  const reassignments=[],reviewed=new Map();
@@ -168,7 +168,7 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
  if(alternate){
   if(!reassignments.length)nwMoveFail('no alternate provider required');
   if(!alternate.discover&&JSON.stringify(reassignments)!==JSON.stringify(alternate.reassignments))nwMoveFail('reviewed alternate inventory differs');
- }else if(repairRoadAccess&&![...effects.values()].some(e=>e.kind==='accessPath'))nwMoveFail('no access route requires repair');
+ }else if(repairRoadAccess&&!allowNoRepair&&![...effects.values()].some(e=>e.kind==='accessPath'))nwMoveFail('no access route requires repair');
  const list=nwMoveSorted(effects.values());
  nwMovePolicy(w,list,intent.targetId,m);
  if(repairRoadAccess)for(const e of list){m.spend();e.actor=e.id===intent.targetId?'manual':'automated';}

@@ -57,7 +57,36 @@ export function nwPlanClearance(base,intent,m=nwCreateStructureMeter(),routePoin
  const w=base.world,index=nwClearIndex(w,m),{es,bindings,consumers}=index,target=es.get(intent.targetId);
  if(!target||!['parcel','building'].includes(target.kind))nwClearFail('select a parcel or building');
  const adaptive=intent.operation==='adaptive-move';
- const roots=adaptive?nwClearBlockers(w,intent,index,m,routePoints):[target.id],remove=new Map();
+ const roots=adaptive?nwClearBlockers(w,intent,index,m,routePoints):[target.id];
+ return nwClearRetirement(w,index,roots,adaptive,m);
+}
+// Road clearance is limited to actual destination footprints of the
+// selected road and any incident roads reshaped by its moved junctions.
+export function nwPlanRoadClearance(base,i,m=nwCreateStructureMeter()){
+ if(i.allowClearance!==true)nwClearFail('road clearance not authorized');
+ const w=base.world,index=nwClearIndex(w,m),target=index.es.get(i.targetId);
+ if(!target||!['road','junction'].includes(target.kind))nwClearFail('road clearance requires road or junction');
+ if(target.kind==='road'&&target.geometry.interior.length)nwClearFail('curved road translation not yet supported');
+ const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),corridors=[];
+ const position=id=>{const p=index.es.get(id).geometry.position;return moved.has(id)?nwClearShift(p,i):p;};
+ for(const e of w.entities){
+  m.spend();if(e.kind!=='road'||!moved.has(e.payload.startId)&&!moved.has(e.payload.endId))continue;
+  if(e.geometry.interior.length)nwClearFail('curved incident road clearance not yet supported');
+  corridors.push({points:[position(e.payload.startId),position(e.payload.endId)],radius:e.payload.width/2});
+ }
+ const roots=[];
+ for(const e of w.entities){
+  m.spend();if(e.kind!=='building')continue;
+  const ps=nwGeometryWorldPolygons(e,m);
+  if(corridors.some(c=>{m.spend();return nwGeometryPathHitsPolygons(c.points,c.radius,ps,m);})){
+   roots.push(e.id);if(roots.length>NW_CLEARANCE_LIMIT)nwClearFail('bounded obstruction count exceeded');
+  }
+ }
+ if(!roots.length)nwClearFail('no road footprint obstruction to retire');
+ return nwClearRetirement(w,index,roots.sort(),true,m,true);
+}
+function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false){
+ const {es,bindings,consumers}=index,remove=new Map();
  for(const id of roots){
   m.spend();const e=es.get(id);
   if(!e||adaptive&&(e.kind!=='building'||e.origin!=='generated'))nwClearFail('authored or ineligible obstruction: '+id);
@@ -78,6 +107,9 @@ export function nwPlanClearance(base,intent,m=nwCreateStructureMeter(),routePoin
  }
  const authority=nwCreateAuthority(w,m);
  for(const e of remove.values()){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
+ if(roadClearance)for(const r of w.relations){
+  m.spend();if(r.kind==='connection'&&remove.has(r.id))nwRequireAuthority(authority,{id:r.targetId,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+ }
  // Policy rows cannot dangle after retirement. Explicit row removal is
  // separate owner action, never silently done by the clearance engine.
  for(const r of w.policies.rules){m.spend();if(remove.has(r.targetId))nwClearFail('explicit policy on retiring record requires separate owner action');}
