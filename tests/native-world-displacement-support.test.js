@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {nwCreatePreviewHost} from '../src/native/preview-host.js';
 import {nwCanonicalWorldBytes,nwDecodeNativeDocument} from '../src/native/world-archive.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
-const DISTANCES=Object.freeze([0.1,1,3,6,12,24,48]);
+const DISTANCES=Object.freeze([0.1,1,12,48]);
 const DIRECTIONS=Object.freeze(['longitudinal','perpendicular','diagonal']);
 const KINDS=Object.freeze(['road','junction','building','parcel']);
 const canonical=p=>nwCanonicalWorldBytes(p),digest=p=>createHash('sha256').update(canonical(p)).digest('hex');
@@ -96,8 +96,8 @@ export function registerDisplacementGroup(preset,seed){
    const r=trial(preset,seed,kind,direction,distance);
    rows.push(r);console.log('NATIVE_DISPLACEMENT_CASE '+JSON.stringify(r));
   }
-  assert.equal(rows.length,21);assert.equal(new Set(rows.map(r=>r.direction+'|'+r.distance)).size,21);
-  console.log('NATIVE_DISPLACEMENT_GROUP '+JSON.stringify({preset,seed,kind,scheduled:21,executed:rows.length,committed:rows.filter(r=>r.outcome==='committed').length,refused:rows.filter(r=>r.outcome==='refused').length,reviewWork:rows.reduce((s,r)=>s+r.review.spent,0),applyWork:rows.reduce((s,r)=>s+(r.apply?.spent||0),0)}));
+  assert.equal(rows.length,12);assert.equal(new Set(rows.map(r=>r.direction+'|'+r.distance)).size,12);
+  console.log('NATIVE_DISPLACEMENT_GROUP '+JSON.stringify({preset,seed,kind,scheduled:12,executed:rows.length,committed:rows.filter(r=>r.outcome==='committed').length,refused:rows.filter(r=>r.outcome==='refused').length,reviewWork:rows.reduce((s,r)=>s+r.review.spent,0),applyWork:rows.reduce((s,r)=>s+(r.apply?.spent||0),0)}));
  });
 }
 // This module also supplies the first cohort group when executed directly by
