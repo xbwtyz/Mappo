@@ -7,7 +7,7 @@ function fixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
@@ -18,7 +18,7 @@ function fixture(){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.10.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.11.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -325,4 +325,17 @@ test('custom world pivot survives API review and replay, with exact geometry and
   api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,after);
   api.edit.undo();
  }
+});
+
+test('functional frontage uses exact reviewed API transactions and retains the named entrance',()=>{
+ const {api,host}=fixture(),b=api.world.getEntities('building')[0],before=host.view(),q={operation:'frontage',targetId:b.id,polygonIndex:0,edgeIndex:1};
+ assert(api.capabilities.includes('edit.frontage'));
+ const r=api.edit.preview(q);assert.deepEqual(r.intent,q);assert.equal(host.view(),before);assert(r.requiresConsent);
+ api.edit.cancel(r.reviewId);assert.equal(host.view(),before);
+ const review=api.edit.preview(q);api.edit.apply(review.reviewId,review.effects.map(e=>e.id));
+ const after=api.world.getEntity(b.id),a=b.geometry.polygons[0].outer[1],d=b.geometry.polygons[0].outer[2];
+ assert.deepEqual(after.payload.ports[0].point,{x:(a.x+d.x)/2,y:(a.y+d.y)/2});assert.equal(after.payload.ports[0].key,b.payload.ports[0].key);assert.deepEqual(after.geometry,b.geometry);
+ assert.throws(()=>api.edit.apply(review.reviewId,review.effects.map(e=>e.id)),/stale or unknown/);
+ api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,before.document.project);api.edit.redo();assert.deepEqual(api.world.getEntity(b.id),after);
+ assert.throws(()=>api.edit.preview({...q,edgeIndex:-1}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });

@@ -649,7 +649,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.10.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.11.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -1085,6 +1085,32 @@ for(const engine of [chromium,firefox]){
     await get('nw-pivot-x').fill('1');assert(await get('nw-apply').isDisabled());
     await assert.rejects(page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),custom),/stale or unknown/);
     await get('nw-pivot-mode').selectOption('center');
+   }
+   // RE-11E: actual map edge selection, indexed review and public API.
+   {
+    await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Functional Frontage',replace:true}));
+    const base=await page.evaluate(()=>window.Mappo.world.getSnapshot()),b=base.project.world.entities.find(e=>e.kind==='building');
+    await get('nw-entity').selectOption(b.id);await get('nw-fit').click();
+    assert(await get('nw-frontage-pick').isEnabled());assert.match(await get('nw-frontage-current').textContent(),/Current: polygon/);
+    const download=page.waitForEvent('download');await get('nw-save').click();
+    const saved=JSON.parse((await readFile(await (await download).path())).toString()),cam=saved.workspace.view.camera,box=await get('nw-map').boundingBox();
+    const ring=b.geometry.polygons[0].outer,t=b.geometry.transform,a=ring[1],d=ring[2],p={x:(a.x+d.x)/2,y:(a.y+d.y)/2},c=Math.cos(t.rotation),s=Math.sin(t.rotation);
+    const x=t.x+c*p.x-s*p.y,y=t.y+s*p.x+c*p.y;
+    await get('nw-frontage-pick').check();await page.mouse.click(box.x+box.width/2+(x-cam.x)*cam.zoom,box.y+box.height/2-(y-cam.y)*cam.zoom);
+    assert.equal(await get('nw-frontage-edge').inputValue(),'0:1');assert(await get('nw-apply').isEnabled());
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
+    await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
+    await get('nw-frontage-edge').selectOption('0:1');await get('nw-frontage-preview').click();assert(await get('nw-apply').isEnabled());
+    await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Functional frontage applied');
+    const after=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+    assert.deepEqual(after.project.world.entities.find(e=>e.id===b.id).payload.ports[0].point,p);
+    assert.match(await get('nw-frontage-current').textContent(),/edge 2/);nwValidateRelationships(after.project,nwCreateStructureMeter());
+    await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,base.project);
+    const review=await page.evaluate(id=>window.Mappo.edit.preview({operation:'frontage',targetId:id,polygonIndex:0,edgeIndex:1}),b.id);
+    assert(review.requiresConsent);assert.match(await get('nw-preview-label').textContent(),/API functional frontage/);
+    await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),review);
+    assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,after.project);
+    await page.screenshot({path:new URL(engine.name()+'-functional-frontage.png',dir).pathname});
    }
    // Owner regression: 90 degrees on a building in a fresh default city.
   await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Fresh Building Rotation',replace:true}));
