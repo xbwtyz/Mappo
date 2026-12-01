@@ -5,6 +5,8 @@ import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.j
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
+import { nwGeometryWorldPolygons,nwGeometryPolygonsContact,nwGeometryPathHitsPolygons } from './world-geometry.js';
+import { NW_CLEARANCE_LIMIT } from './world-clearance.js';
 function nwGroupDeltaFail(s){throw Error('Native group delta: '+s);}
 function nwGroupDeltaEqual(a,b,m){
  if(a===b)return true;
@@ -151,5 +153,90 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
  for(const row of reassigned){m.spend();nwRequireAuthority(authority,{id:row.connectionId,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:newEdges.get(row.connectionId)});}
  if(!eq(actual,reported))nwGroupDeltaFail('reported effect inventory differs');
  nwValidateRelationships(after,m);
+ return actual;
+}
+
+// RE-7E2: derive actual retired records from original/final worlds, then
+// independently prove the exact destination obstruction set and permitted
+// retirement closure. No clearance planner or staged-root builder calls.
+export function nwVerifyGroupDelta(base,after,request,plan,reported,m=nwCreateStructureMeter(),allowClearance=false){
+ if(typeof allowClearance!=='boolean')nwGroupDeltaFail('invalid clearance permission');
+ if(typeof plan?.strategy!=='string')nwGroupDeltaFail('missing group plan');
+ if(!plan.strategy.startsWith('clearance-'))return nwVerifyGroupMovementDelta(base,after,request,plan,reported,m);
+ if(!allowClearance)nwGroupDeltaFail('group clearance not authorized');
+ const strategy=plan.strategy.slice('clearance-'.length),eq=(x,y)=>nwGroupDeltaEqual(x,y,m);
+ if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDeltaFail('unsupported clearance strategy');
+ if(!eq(Object.keys(plan).sort(),strategy==='alternate-provider'?['clearance','reassignments','strategy']:['clearance','strategy']))nwGroupDeltaFail('unexpected clearance plan fields');
+ const i=nwNormalizeGroupIntent(request,m),a=base.world,b=after.world;
+ if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null},{...b,entities:null,relations:null}))nwGroupDeltaFail('metadata, allocation or policy changed');
+ const old=nwGroupDeltaIndex(a.entities,m),next=nwGroupDeltaIndex(b.entities,m),edges=nwGroupDeltaIndex(a.relations,m),newEdges=nwGroupDeltaIndex(b.relations,m),selected=new Set(i.targetIds),junctions=new Set(),protectedIds=new Set(i.targetIds),affectedRoads=[],movedBuildings=[],roots=[],consumers=new Map(),bindings=new Map();
+ for(const id of selected){
+  m.spend();const e=old.get(id),n=next.get(id);
+  if(!e||!n||!['road','junction','building','parcel'].includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)nwGroupDeltaFail('selected root missing or unsupported: '+id);
+  if(e.kind==='junction')junctions.add(id);
+  if(e.kind==='road'){junctions.add(e.payload.startId);junctions.add(e.payload.endId);}
+  if(e.kind==='building')movedBuildings.push(nwGeometryWorldPolygons(n,m));
+ }
+ for(const id of junctions){m.spend();protectedIds.add(id);if(next.get(id)?.kind!=='junction')nwGroupDeltaFail('required junction missing');}
+ for(const e of old.values()){
+  m.spend();if(e.kind!=='road'||!junctions.has(e.payload.startId)&&!junctions.has(e.payload.endId))continue;
+  if(!next.has(e.id)||e.geometry.interior.length)nwGroupDeltaFail('required road missing or curved clearance unsupported');
+  protectedIds.add(e.id);affectedRoads.push({points:[next.get(e.payload.startId).geometry.position,next.get(e.payload.endId).geometry.position],radius:e.payload.width/2});
+ }
+ for(const r of edges.values()){
+  m.spend();if(r.kind!=='access-binding')continue;
+  nwGroupDeltaPush(bindings,r.sourceId,r,m);nwGroupDeltaPush(consumers,r.targetId,r,m);
+  if(selected.has(r.sourceId)){protectedIds.add(r.id);protectedIds.add(r.targetId);}
+ }
+ for(const r of edges.values()){m.spend();if(r.kind==='connection'&&protectedIds.has(r.sourceId))protectedIds.add(r.id);}
+ for(const id of protectedIds){m.spend();if(!next.has(id)&&!newEdges.has(id))nwGroupDeltaFail('protected group companion missing: '+id);}
+ // Selected buildings are evaluated at their actual final pose; survivors
+ // must subsequently prove exact movement or complete record preservation.
+ // Unselected blockers are evaluated at their ORIGINAL pose, never a
+ // forged moved pose that could conceal a gratuitous demolition.
+ for(const e of old.values()){
+  m.spend();if(e.kind!=='building')continue;
+  const ps=nwGeometryWorldPolygons(selected.has(e.id)?next.get(e.id):e,m);
+  const hitsRoad=affectedRoads.some(c=>{m.spend();return nwGeometryPathHitsPolygons(c.points,c.radius,ps,m);});
+  if(selected.has(e.id)){if(hitsRoad)nwGroupDeltaFail('selected building intersects destination road');continue;}
+  if(hitsRoad||movedBuildings.some(p=>{m.spend();return nwGeometryPolygonsContact(p,ps,m);})){
+   if(!nwIsProceduralOrigin(e.origin))nwGroupDeltaFail('ineligible obstruction: '+e.id);
+   roots.push(e.id);if(roots.length>NW_CLEARANCE_LIMIT)nwGroupDeltaFail('obstruction limit exceeded');
+  }
+ }
+ if(!roots.length)nwGroupDeltaFail('no exact destination obstruction');
+ const remove=new Map(),retire=r=>{m.spend();if(protectedIds.has(r.id))nwGroupDeltaFail('protected retirement: '+r.id);remove.set(r.id,{id:r.id,kind:r.kind,action:'retire',actor:'automated'});};
+ for(const id of roots){
+  retire(old.get(id));const bs=bindings.get(id)||[];
+  if(bs.length>1)nwGroupDeltaFail('ambiguous retirement binding');
+  if(bs.length){
+   const path=old.get(bs[0].targetId);
+   if(path?.kind!=='accessPath'||!nwIsProceduralOrigin(path.origin)||consumers.get(path.id)?.length!==1)nwGroupDeltaFail('ineligible retirement companion');
+   retire(path);
+  }
+ }
+ const authority=nwCreateAuthority(a,m);
+ for(const r of edges.values()){
+  m.spend();const source=remove.has(r.sourceId),dest=remove.has(r.targetId);
+  if(!source&&!dest)continue;
+  if(!source||r.kind==='access-binding'&&!dest||!['admin-owner','member-of','access-binding','connection'].includes(r.kind))nwGroupDeltaFail('unsupported retirement dependency');
+  retire(r);
+  if(r.kind==='connection')nwRequireAuthority(authority,{id:r.targetId,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+ }
+ for(const e of remove.values()){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
+ for(const r of a.policies.rules){m.spend();if(remove.has(r.targetId))nwGroupDeltaFail('explicit policy on retired record');}
+ const retirement=nwGroupDeltaSorted(remove.values(),m),expected={roots:nwGroupDeltaSorted(roots,m,x=>x),effects:retirement};
+ if(!eq(expected,plan.clearance))nwGroupDeltaFail('clearance plan differs');
+ // Compare exact actual absence and forbid any new or substituted IDs.
+ for(const [prior,later] of [[old,next],[edges,newEdges]]){
+  for(const id of prior.keys()){m.spend();if(later.has(id)===remove.has(id))nwGroupDeltaFail('actual retirement inventory differs: '+id);}
+  for(const id of later.keys()){m.spend();if(!prior.has(id))nwGroupDeltaFail('unexpected created record');}
+ }
+ const stripped={...base,world:{...a,entities:a.entities.filter(e=>{m.spend();return !remove.has(e.id);}),relations:a.relations.filter(r=>{m.spend();return !remove.has(r.id);})}};
+ const movementPlan={strategy,...(strategy==='alternate-provider'?{reassignments:plan.reassignments}:{})};
+ const movement=reported.filter(e=>{m.spend();return !remove.has(e.id);});
+ const verified=nwVerifyGroupMovementDelta(stripped,after,request,movementPlan,movement,m,base);
+ const actual=nwGroupDeltaSorted([...retirement,...verified],m);
+ if(!eq(actual,reported))nwGroupDeltaFail('reported clearance effect inventory differs');
  return actual;
 }

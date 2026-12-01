@@ -2,6 +2,7 @@
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwBuildTranslation } from './world-transformation.js';
 import { nwBuildGroupTranslation } from './world-group-translation.js';
+import { nwVerifyGroupDelta } from './world-group-delta.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
@@ -194,7 +195,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
 }
 
 // RE-7D: detached group candidate agenda, same search lease and reserve.
-// RE-7E supplies the independent group delta verifier and host admission.
+// RE-7E2 admits only independently verified candidates; host remains detached.
 export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000),allowClearance=false){
  if(typeof allowClearance!=='boolean')nwCoordFail('invalid group clearance permission');
  const m=nwCoordSearchMeter(root),attempts=[],strategies=['direct','same-provider','alternate-provider'];
@@ -202,6 +203,10 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   const before=m.snapshot().spent;
   try{
    m.spend();const {plan,proposal}=build();
+   try{nwVerifyGroupDelta(base,proposal.project,intent,plan,proposal.effects,m,allowClearance);}
+   catch(e){if(/work exhausted/.test(e.message))throw e;nwCoordFail('independent group verification failed: '+e.message);}
+   // Retain the detached candidate result vocabulary for existing callers;
+   // admission now requires independent verification, not merely geometry.
    attempts.push({strategy:label,result:'candidate',work:m.snapshot().spent-before});
    return {plan,proposal,attempts};
   }catch(e){

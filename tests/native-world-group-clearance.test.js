@@ -6,6 +6,7 @@ import { nwValidateRelationships } from '../src/native/world-relationships.js';
 import { nwPlanGroupClearance } from '../src/native/world-clearance.js';
 import { nwInventoryGroupTranslation } from '../src/native/world-group-intent.js';
 import { nwChooseGroupCandidate } from '../src/native/world-coordinator.js';
+import { nwVerifyGroupDelta } from '../src/native/world-group-delta.js';
 const gen=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Bulldozers',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const es=(p,k)=>p.world.entities.filter(e=>e.kind===k),get=(p,id)=>p.world.entities.find(e=>e.id===id);
 const req=(ids,dx,dy)=>({operation:'group-translate',targetIds:ids,dx,dy});
@@ -60,4 +61,35 @@ test('clearance opt-in does not permit selected building retirement or speculati
  const r=nwChooseGroupCandidate(p,group,nwCreateStructureMeter(2000000),true);
  assert(get(r.proposal.project,b.id));assert(get(r.proposal.project,binding(p,b.id).targetId));
  assert(!r.proposal.effects.some(e=>e.action==='retire'));assert.deepEqual(p,before);
+});
+
+test('independent clearance verifier derives exact retirement and surviving movement',()=>{
+ const {p,q}=roadFixture(),r=nwChooseGroupCandidate(p,q,nwCreateStructureMeter(2000000),true),m=nwCreateStructureMeter(600000);
+ assert.deepEqual(nwVerifyGroupDelta(p,r.proposal.project,q,r.plan,r.proposal.effects,m,true),r.proposal.effects);
+ assert.throws(()=>nwVerifyGroupDelta(p,r.proposal.project,q,r.plan,r.proposal.effects),/not authorized/);
+ assert(m.snapshot().spent>0);
+ assert.throws(()=>nwVerifyGroupDelta(p,r.proposal.project,q,r.plan,r.proposal.effects,nwCreateStructureMeter(1),true),/work exhausted/);
+});
+test('independent clearance rejects fabricated plan, lost selected objects, unrelated deletion and changed effects',()=>{
+ const {p,b,q}=roadFixture(),r=nwChooseGroupCandidate(p,q,nwCreateStructureMeter(2000000),true),{project,effects}=r.proposal,verify=(after,plan=r.plan,reported=effects)=>nwVerifyGroupDelta(p,after,q,plan,reported,nwCreateStructureMeter(600000),true);
+ assert.throws(()=>verify(project,{...r.plan,clearance:{...r.plan.clearance,roots:[]}}),/clearance plan differs/);
+ assert.throws(()=>verify(project,{...r.plan,clearance:{...r.plan.clearance,effects:r.plan.clearance.effects.slice(1)}}),/clearance plan differs/);
+ const unrelated=structuredClone(project);unrelated.world.entities=unrelated.world.entities.filter(e=>e.id!==es(p,'parcel')[0].id);
+ assert.throws(()=>verify(unrelated),/actual retirement inventory/);
+ const lost=structuredClone(project);lost.world.entities=lost.world.entities.filter(e=>e.id!==q.targetIds[0]);
+ assert.throws(()=>verify(lost),/selected root missing/);
+ const restored=structuredClone(project);restored.world.entities.push(structuredClone(b));
+ assert.throws(()=>verify(restored),/actual retirement inventory/);
+ assert.throws(()=>verify(project,r.plan,effects.filter(e=>e.id!==b.id)),/clearance effect inventory/);
+ assert.throws(()=>verify(project,r.plan,[...effects,effects[0]]),/effect inventory/);
+ const locked=structuredClone(p);locked.world.policies.locks.push({targetId:b.id,aspect:'existence'});
+ const samePolicies=structuredClone(project);samePolicies.world.policies=locked.world.policies;
+ assert.throws(()=>nwVerifyGroupDelta(locked,samePolicies,q,r.plan,effects,nwCreateStructureMeter(600000),true),/hard-protected/);
+});
+test('clearance verifier checks selected access companions and independently admits building obstruction recovery',()=>{
+ const p=gen(),[a,b]=es(p,'building').filter(e=>e.geometry.transform.y>0),parcel=es(p,'parcel')[0],q=req([a.id,parcel.id],b.geometry.transform.x-a.geometry.transform.x,b.geometry.transform.y-a.geometry.transform.y);
+ const r=nwChooseGroupCandidate(p,q,nwCreateStructureMeter(2000000),true);
+ assert.deepEqual(nwVerifyGroupDelta(p,r.proposal.project,q,r.plan,r.proposal.effects,nwCreateStructureMeter(600000),true),r.proposal.effects);
+ const bad=structuredClone(r.proposal.project),path=binding(p,a.id).targetId;bad.world.entities=bad.world.entities.filter(e=>e.id!==path);
+ assert.throws(()=>nwVerifyGroupDelta(p,bad,q,r.plan,r.proposal.effects,nwCreateStructureMeter(600000),true),/protected group companion missing/);
 });

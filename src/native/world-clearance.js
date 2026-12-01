@@ -6,7 +6,7 @@ import { nwBuildTranslation } from './world-transformation.js';
 import { nwStageGroupRoots } from './world-group-translation.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
-const NW_CLEARANCE_LIMIT=8;
+export const NW_CLEARANCE_LIMIT=8;
 function nwClearFail(s){throw Error('Native clearance: '+s);}
 function nwClearSorted(items){return [...items].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
 function nwClearEqual(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
