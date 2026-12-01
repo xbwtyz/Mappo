@@ -29,6 +29,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
   el('nw-adaptive').disabled=info?.kind!=='building';if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;
   el('nw-access-repair').disabled=info?.kind!=='building'||info?.payload?.functionalClass!=='access-required';if(el('nw-access-repair').disabled)el('nw-access-repair').checked=false;
+  const policyTarget=el('nw-policy-target'),options=[];
+  if(info){for(const [id,label] of [[info.id,info.kind],...info.relations.map(r=>[r.id,r.kind])]){const o=doc.createElement('option');o.value=id;o.textContent=label+' · '+id.slice(id.lastIndexOf(':')+1);options.push(o);}}
+  policyTarget.replaceChildren(...options);el('nw-policy-rule').disabled=!info;el('nw-policy-lock').disabled=!info;refreshAuthority();
   syncHistory();paint();
  }
  function show(view,keep=false){
@@ -112,6 +115,23 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact affected records');paint();
   }catch(e){status(e.message,true);paint();}
  }
+ function refreshAuthority(){
+  const targetId=el('nw-policy-target').value;
+  if(!targetId){el('nw-policy-result').textContent='Select an entity or relationship';return;}
+  try{const d=host.eligibility({targetId,actor:el('nw-policy-actor').value,action:el('nw-policy-action').value});el('nw-policy-result').textContent=(d.allowed?'Eligible':'Denied')+' · '+d.reason+(d.sources.length?' · '+d.sources.join(', '):'');}
+  catch(e){el('nw-policy-result').textContent=e.message;}
+ }
+ for(const id of ['nw-policy-target','nw-policy-actor','nw-policy-action','nw-policy-decision','nw-policy-aspect','nw-policy-enabled'])el(id).addEventListener('change',()=>{clearReview();refreshAuthority();paint();});
+ function previewPolicy(kind){
+  clearReview();
+  try{
+   const targetId=el('nw-policy-target').value,q=kind==='rule'?{targetId,kind,actor:el('nw-policy-actor').value,action:el('nw-policy-action').value,decision:el('nw-policy-decision').value}:{targetId,kind,aspect:el('nw-policy-aspect').value,enabled:el('nw-policy-enabled').checked};
+   review=host.previewPolicy(q);el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.id).join('\n');
+   el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact policy change');paint();
+  }catch(e){status(e.message,true);paint();}
+ }
+ el('nw-policy-rule').addEventListener('click',()=>previewPolicy('rule'));
+ el('nw-policy-lock').addEventListener('click',()=>previewPolicy('lock'));
  el('nw-preview').addEventListener('click',preview);
  el('nw-adaptive').addEventListener('change',()=>{if(el('nw-adaptive').checked)el('nw-access-repair').checked=false;clearReview();paint();});
  el('nw-access-repair').addEventListener('change',()=>{if(el('nw-access-repair').checked)el('nw-adaptive').checked=false;clearReview();paint();});
@@ -154,11 +174,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||!el('nw-consent').checked)return;
   const id=selectedId;
   try{
-   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',land=!!review.intent.operation&&!clearance&&!access,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',land=!!review.intent.operation&&!clearance&&!access&&!policy,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
    const result=host.applyMove(review,review.effects.map(e=>e.id));openRequest++;
    clearReview();
    if(clearance){show(result,true);status('Native clearance applied');}
    else if(access){show(result,true);status('Native access repair applied');}
+   else if(policy){show(result,true);status('Native policy applied');}
    else if(land){show(result,true);inspect(created&&(!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id);status('Native land edit applied');}
    else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
   }catch(e){clearReview();paint();status(e.message,true);}

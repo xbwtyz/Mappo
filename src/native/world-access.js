@@ -2,6 +2,7 @@
 // No deletion, creation, change to road geometry or rights, or search at Apply.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
+import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 const NW_ACCESS_CANDIDATES=8;
 function nwRepairFail(s){throw Error('Native access repair: '+s);}
 function nwRepairEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
@@ -36,13 +37,15 @@ function nwRepairContext(base,intent,m){
  return {w,es,building,path,binding,connection,entranceEnd,axis,sign,entry,moved};
 }
 function nwRepairPolicy(c,roadId,m){
- // Conservative scope policy boundary pending NW-07. No rule/lock bypass
- // by relabeling solver-selected route and service adjustments as manual.
- const affected=new Set([c.building.id,c.path.id,c.binding.id,c.connection.id,c.connection.targetId,roadId]);
- for(const e of c.w.entities){m.spend();if(['region','settlement'].includes(e.kind))affected.add(e.id);}
- for(const r of c.w.relations){m.spend();if([c.building.id,c.path.id].includes(r.sourceId)||[c.building.id,c.path.id].includes(r.targetId))affected.add(r.id);}
- for(const l of c.w.policies.locks){m.spend();if(affected.has(l.targetId))nwRepairFail('protected route, provider or scope');}
- for(const r of c.w.policies.rules){m.spend();if(affected.has(r.targetId))nwRepairFail('explicit route or scope policy requires authority capability');}
+ const authority=nwCreateAuthority(c.w,m);
+ nwRequireAuthority(authority,{id:c.building.id,actor:'manual',action:'translate'});
+ nwRequireAuthority(authority,{id:c.path.id,actor:'automated',action:'reshape'},{defaultAllowed:true});
+ nwRequireAuthority(authority,{id:c.connection.id,actor:'automated',action:'rebind'},{defaultAllowed:true});
+ nwRequireAuthority(authority,{id:c.connection.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:{...c.connection,targetId:roadId}});
+ // Preserve explicit function protections on the service and binding.
+ for(const id of new Set([c.binding.id,c.connection.targetId,roadId])){
+  m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+ }
 }
 function nwRepairStation(c,road,m){
  m.spend();
@@ -86,7 +89,7 @@ export function nwChooseAccess(base,intent,m=nwCreateStructureMeter()){
  for(const plan of candidates.slice(0,NW_ACCESS_CANDIDATES)){
   m.spend();
   try{const proposal=nwRepairCandidate(base,intent,plan,m);return {plan,proposal};}
-  catch(e){if(!/^Native (access repair|world geometry|world relationships):/.test(e.message))throw e;last=e.message;}
+  catch(e){if(!/^Native (access repair|world geometry|world relationships|authority):/.test(e.message))throw e;last=e.message;}
  }
  nwRepairFail('no verified straight access route: '+last);
 }

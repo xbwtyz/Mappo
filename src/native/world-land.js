@@ -1,6 +1,7 @@
 // NW-05 A: explicitly authored rectangular land; no automatic clearance.
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
+import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 function nwLandFail(s){throw Error('Native land: '+s);}
 function nwLandNumber(v){if(typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>NW_LIMITS.coordinate)nwLandFail('invalid coordinate');return v||0;}
 function nwLandBounds(q){
@@ -18,12 +19,26 @@ function nwLandExistingRectangle(e){
 }
 function nwLandTarget(w,id,m){let target;for(const e of w.entities){m.spend();if(e.id===id)target=e;}if(target?.kind!=='parcel')nwLandFail('select an independent parcel');return target;}
 function nwLandScope(w,target,split,m){
- const scopes=new Set(),incident=[];
- for(const e of w.entities){m.spend();if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
+ const incident=[],authority=nwCreateAuthority(w,m);
  for(const r of w.relations){m.spend();if(target&&(r.sourceId===target.id||r.targetId===target.id))incident.push(r);}
- const ids=new Set([...(target?[target.id]:[]),...incident.map(r=>r.id)]);
- for(const l of w.policies.locks){m.spend();if(ids.has(l.targetId)||scopes.has(l.targetId))nwLandFail('protected land or scope');}
- for(const r of w.policies.rules){m.spend();if(scopes.has(r.targetId)||(ids.has(r.targetId)&&(split||r.actor==='manual'&&r.decision==='deny')))nwLandFail('land permission or inheritance requires later authority capability');}
+ if(target){
+  nwRequireAuthority(authority,{id:target.id,actor:'manual',action:'reshape'});
+  for(const r of incident){m.spend();nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
+  // Explicit direct rows on a split need lineage-aware transfer, not
+  // implicit duplication or loss. Keep this narrower capability closed.
+  if(split){
+   const ids=new Set([target.id,...incident.map(r=>r.id)]);
+   for(const r of w.policies.rules){m.spend();if(ids.has(r.targetId))nwLandFail('explicit subdivision policy transfer unsupported');}
+   for(const l of w.policies.locks){m.spend();if(ids.has(l.targetId))nwLandFail('protected subdivision record');}
+   for(const r of incident){m.spend();nwRequireAuthority(authority,{id:r.targetId,actor:'manual',action:'create'});}
+  }
+ }else{
+  // No owner-selection or spatial policy mode yet; creation into a world
+  // with an explicit create-scope restriction stays conservatively closed.
+  const scopes=new Set(w.entities.filter(e=>['region','settlement'].includes(e.kind)).map(e=>e.id));
+  for(const r of w.policies.rules){m.spend();if(scopes.has(r.targetId)&&r.action==='create'&&r.decision==='deny')nwLandFail('creation scope permission unresolved');}
+  for(const l of w.policies.locks){m.spend();if(scopes.has(l.targetId)&&l.aspect==='existence')nwLandFail('protected creation scope');}
+ }
  if(split&&incident.some(r=>r.kind!=='admin-owner'||r.sourceId!==target.id))nwLandFail('unsupported subdivision relationship');
  return incident;
 }

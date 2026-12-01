@@ -3,6 +3,7 @@ import { nwCreateStructureMeter } from './world-structure.js';
 import { nwGeometryWorldPolygons,nwGeometryPolygonsContact,nwGeometryPathHitsPolygons } from './world-geometry.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwBuildTranslation } from './world-transformation.js';
+import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
 const NW_CLEARANCE_LIMIT=8;
 function nwClearFail(s){throw Error('Native clearance: '+s);}
@@ -67,8 +68,6 @@ export function nwPlanClearance(base,intent,m=nwCreateStructureMeter()){
    remove.set(path.id,{id:path.id,kind:path.kind,action:'retire',actor:'automated'});
   }
  }
- const scopes=new Set();
- for(const e of w.entities){m.spend();if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
  for(const r of w.relations){
   m.spend();const source=remove.get(r.sourceId),dest=remove.get(r.targetId);
   if(!source&&!dest)continue;
@@ -76,12 +75,11 @@ export function nwPlanClearance(base,intent,m=nwCreateStructureMeter()){
   if(!['admin-owner','member-of','access-binding','connection'].includes(r.kind)||!source)nwClearFail('unsupported retirement dependency');
   remove.set(r.id,{id:r.id,kind:r.kind,action:'retire',actor:'automated'});
  }
- // Fail closed on explicit rules attached to disappearing records or
- // administrative scopes: policy transfer/overrides are NW-07, not here.
- if(remove.size){
-  for(const l of w.policies.locks){m.spend();if(remove.has(l.targetId)||scopes.has(l.targetId))nwClearFail('hard-protected record or scope: '+l.targetId);}
-  for(const r of w.policies.rules){m.spend();if(remove.has(r.targetId)||scopes.has(r.targetId))nwClearFail('explicit policy requires authority capability: '+r.targetId);}
- }
+ const authority=nwCreateAuthority(w,m);
+ for(const e of remove.values()){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
+ // Policy rows cannot dangle after retirement. Explicit row removal is
+ // separate owner action, never silently done by the clearance engine.
+ for(const r of w.policies.rules){m.spend();if(remove.has(r.targetId))nwClearFail('explicit policy on retiring record requires separate owner action');}
  return Object.freeze({roots:Object.freeze(roots),effects:Object.freeze(nwClearSorted(remove.values()).map(e=>Object.freeze(e)))});
 }
 function nwClearStrip(base,plan,m){

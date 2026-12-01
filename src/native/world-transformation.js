@@ -2,6 +2,7 @@
 // The host independently derives the exact reviewed result again at Apply.
 import { nwCreateStructureMeter,NW_LIMITS } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
+import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 const NW_MOVE_MAX=100;
 function nwMoveFail(message){throw Error('Native move: '+message);}
 function nwMovePoint(p,dx,dy){return {...p,x:p.x+dx||0,y:p.y+dy||0};}
@@ -10,20 +11,15 @@ function nwMoveIntent(q){
  return Object.freeze({targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
 function nwMoveSorted(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
-function nwMovePolicy(w,effects,m){
- const targets=new Set(effects.map(e=>e.id));
- const scopes=new Set(w.entities.filter(e=>e.kind==='region'||e.kind==='settlement').map(e=>e.id));
- // Inherited authority is not mounted. Do not bypass an applicable unknown
- // scope by pretending that direct-target permission is the complete policy.
- for(const r of w.policies.rules){m.spend();if(scopes.has(r.targetId))nwMoveFail('scope policy requires later authority capability');}
- for(const l of w.policies.locks){m.spend();if(targets.has(l.targetId)||scopes.has(l.targetId))nwMoveFail('protected affected record: '+l.targetId);}
- for(const r of w.policies.rules){m.spend();if(targets.has(r.targetId)&&r.actor==='manual'&&r.decision==='deny')nwMoveFail('manual permission denied: '+r.targetId);}
- // Conservatively protect explicitly locked or denied incident relationship
- // semantics even if the persisted association itself need not change.
+function nwMovePolicy(w,effects,targetId,m){
+ const authority=nwCreateAuthority(w,m),targets=new Set(effects.map(e=>e.id));
+ for(const e of effects){m.spend();nwRequireAuthority(authority,{...e,actor:e.id===targetId?'manual':'automated'},{defaultAllowed:true});}
+ // Incident associations may carry a function lock even if their stored
+ // bytes do not change. Retain conservative guard for this capability.
  for(const r of w.relations){
-  m.spend();if(!targets.has(r.sourceId)&&!targets.has(r.targetId))continue;
-  for(const l of w.policies.locks){m.spend();if(l.targetId===r.id)nwMoveFail('protected incident relationship: '+r.id);}
-  for(const p of w.policies.rules){m.spend();if(p.targetId===r.id&&p.actor==='manual'&&p.decision==='deny')nwMoveFail('incident relationship denied: '+r.id);}
+  m.spend();if(!targets.has(r.sourceId)&&!targets.has(r.targetId)||targets.has(r.id))continue;
+  const result=authority.resolve({targetId:r.id,actor:'automated',action:'rebind',defaultAllowed:true,guard:true});
+  if(!result.allowed)nwMoveFail((result.reason==='hard-lock'?'protected incident relationship':'incident relationship permission denied')+': '+r.id);
  }
 }
 function nwMoveRoadEnds(road,es){return [es.get(road.payload.startId).geometry.position,es.get(road.payload.endId).geometry.position];}
@@ -83,7 +79,7 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter()){
   }
  }
  const list=nwMoveSorted(effects.values());
- nwMovePolicy(w,list,m);
+ nwMovePolicy(w,list,intent.targetId,m);
  // Exact bounded copy-on-write replacement: identity, ownership, policies
  // and all untouched entities are preserved. No create/retire/reconstruction.
  const entities=w.entities.map(e=>{m.spend();return changed.get(e.id)||e;});

@@ -37,7 +37,7 @@ test('protection, incident relationship permission and unsupported station chang
  const p=gen(),b=p.world.entities.find(e=>e.kind==='building'),r=p.world.relations.find(e=>e.kind==='access-binding'&&e.sourceId===b.id);
  p.world.policies.locks.push({targetId:r.id,aspect:'function'});
  assert.throws(()=>nwBuildTranslation(p,{targetId:b.id,dx:0,dy:1}),/protected incident/);
- p.world.policies.locks=[];p.world.policies.rules.push({targetId:r.targetId,actor:'manual',action:'reshape',decision:'deny'});
+ p.world.policies.locks=[];p.world.policies.rules.push({targetId:r.targetId,actor:'automated',action:'reshape',decision:'deny'});
  assert.throws(()=>nwBuildTranslation(p,{targetId:b.id,dx:0,dy:1}),/permission denied/);
  const road=p.world.entities.find(e=>e.kind==='road'&&get(p,e.payload.startId).geometry.position.y===0&&get(p,e.payload.endId).geometry.position.y===0);
  assert.throws(()=>nwBuildTranslation(p,{targetId:road.id,dx:0,dy:1}),/station|road/);

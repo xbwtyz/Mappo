@@ -53,6 +53,8 @@ test('authored blockers, hard locks and explicit policy-bearing retirement refus
  const locked=structuredClone(base);locked.world.policies.locks.push({targetId:obstacle.id,aspect:'existence'});
  assert.throws(()=>nwPlanClearance(locked,intent),/hard-protected/);
  const policy=structuredClone(base);policy.world.policies.rules.push({targetId:obstacle.id,actor:'automated',action:'retire',decision:'deny'});
+ assert.throws(()=>nwPlanClearance(policy,intent),/permission denied/);
+ policy.world.policies.rules[0].decision='allow';
  assert.throws(()=>nwPlanClearance(policy,intent),/explicit policy/);
 });
 test('independent retirement verifier rejects missing effects, unexpected retirement and altered intent',()=>{

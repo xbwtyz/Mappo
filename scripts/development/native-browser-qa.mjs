@@ -174,8 +174,29 @@ for(const engine of [chromium,firefox]){
   await get('nw-undo').click();const accessUndo=page.waitForEvent('download');await get('nw-save').click();
   assert.deepEqual(JSON.parse((await readFile(await (await accessUndo).path())).toString()).project,d.project);
   await get('nw-redo').click();assert.equal(await get('nw-status').textContent(),'Native edit redone');
+  // Owner lock is an independent reviewed revision, survives archive,
+  // blocks direct movement and can be removed only by a separate edit.
+  await get('nw-entity').selectOption(building.id);await get('nw-policy-lock').click();
+  assert.match(await get('nw-effects').textContent(),/owner set lock pose/);
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native policy applied');
+  assert.match(await get('nw-policy-result').textContent(),/Denied.*hard-lock/);
+  await get('nw-access-repair').uncheck();await get('nw-dx').fill('0');await get('nw-dy').fill('1');await get('nw-preview').click();
+  assert.equal(await get('nw-status').getAttribute('data-error'),'true');
+  const policyDownload=page.waitForEvent('download');await get('nw-save').click();
+  const policyBytes=await readFile(await (await policyDownload).path());
+  const policyDoc=JSON.parse(policyBytes.toString());
+  assert(policyDoc.project.world.policies.locks.some(l=>l.targetId===building.id&&l.aspect==='pose'));
+  await get('nw-undo').click();assert.match(await get('nw-policy-result').textContent(),/Eligible/);
+  await get('nw-redo').click();assert.match(await get('nw-policy-result').textContent(),/Denied/);
+  await get('nw-open').setInputFiles({name:'policy.mappo.json',mimeType:'application/json',buffer:policyBytes});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  await get('nw-entity').selectOption(building.id);assert.match(await get('nw-policy-result').textContent(),/Denied/);
+  await get('nw-policy-enabled').uncheck();await get('nw-policy-lock').click();await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native policy applied');assert.match(await get('nw-policy-result').textContent(),/Eligible/);
+  await page.screenshot({path:new URL(engine.name()+'-royal-authority.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
