@@ -1,3 +1,4 @@
+import { NwDiagnosticError, nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePublicApi } from '../src/native/public-api.js';
@@ -195,4 +196,38 @@ test('API direct-only comparison refuses recovery while preserving same base and
  api.edit.apply(r.reviewId,apiApprove(r));const accepted=api.edit.lastAttempt();assert.equal(accepted.stage,'apply');assert(accepted.success);assert.equal(accepted.work.limit,4000000);
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);
  const direct=api.edit.preview({...apiGroup(api),directOnly:true});assert.equal(direct.directOnly,true);assert.equal(direct.attempts.length,1);assert.equal(direct.strategy,'direct');api.edit.cancel(direct.reviewId);
+});
+
+test('typed API and host boundary diagnostics preserve intent, consent and accepted state',()=>{
+ const {host,api,review}=fixture(),base=host.view(),q=apiGroup(api);
+ const expect=(fn,code,pattern)=>assert.throws(fn,error=>error instanceof NwDiagnosticError&&nwGetDiagnostic(error).code===code&&pattern.test(error.message));
+ expect(()=>api.edit.preview({...q,dx:101}),'INVALID_INPUT',/invalid or zero displacement/);
+ expect(()=>api.edit.preview({operation:'rotate'}),'UNSUPPORTED_CAPABILITY',/invalid translation/);
+ expect(()=>api.world.generate({preset:'small',seed:42,name:'Test',replace:false}),'CONSENT_REQUIRED',/replacement required/);
+ expect(()=>api.edit.preview({operation:'road-split',targetId:q.targetIds[0],distance:0}),'INVALID_INPUT',/positive split distance/);
+ expect(()=>api.edit.apply('absent',[]),'STALE_REVIEW',/stale or unknown/);
+ const r=api.edit.preview(q);
+ expect(()=>api.edit.apply(r.reviewId,[]),'CONSENT_REQUIRED',/exact affected-record consent/);
+ assert.equal(host.view(),base);assert(host.isReviewCurrent(review()));
+ api.edit.cancel(r.reviewId);
+ expect(()=>host.applyMove(review(),[]),'STALE_REVIEW',/Stale/);
+ assert.equal(host.view(),base);assert.equal(host.history().undo,0);
+});
+test('real road geometry refusal carries explicit record evidence and API attempt preserves it',()=>{
+ const {host,api}=fixture(),base=host.view(),junction=api.world.getEntities('junction')[0],{x,y}=junction.geometry.position;
+ let diagnostic;
+ assert.throws(()=>api.edit.preview({operation:'junction-create',x,y}),error=>{
+  diagnostic=nwGetDiagnostic(error);return diagnostic?.code==='GEOMETRIC_CONFLICT'&&/junction already occupies coordinates/.test(error.message);
+ });
+ assert.deepEqual(diagnostic.affectedRecordIds,[junction.id]);
+ assert(!Object.hasOwn(diagnostic,'geometryRefs'));
+ const a=api.edit.lastAttempt();assert.equal(a.success,false);assert.equal(a.stage,'review');assert.deepEqual(a.diagnostic,diagnostic);
+ assert(Object.isFrozen(a.diagnostic)&&Object.isFrozen(a.diagnostic.affectedRecordIds));assert(a.work.spent>0);
+ assert.equal(host.view(),base);assert.equal(host.history().undo,0);
+});
+test('unconverted or unexpected producer errors propagate unchanged without fabricated diagnostics',()=>{
+ const error=Error('Native world geometry: unexpected plain error'),v={revision:1};
+ const {api}=nwCreatePublicApi({view:()=>v,requestReview:()=>{throw error;},getWork:()=>({review:null,apply:null})});
+ assert.throws(()=>api.edit.preview({operation:'translate',targetId:'x',dx:1,dy:0}),e=>e===error);
+ const a=api.edit.lastAttempt();assert.equal(a.message,error.message);assert.equal(a.work,null);assert(!Object.hasOwn(a,'diagnostic'));
 });

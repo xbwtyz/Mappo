@@ -1,3 +1,4 @@
+import { NwDiagnosticError, nwGetDiagnostic } from './world-diagnostic.js';
 // Open Kingdom: versioned local integration facade. Explicit reviewed
 // commitment only; no host handle, mutable accepted records or code loader.
 import { nwNormalizeRoadEdit } from './world-road-edit.js';
@@ -10,10 +11,10 @@ function nwPublicFreeze(value){
  return value;
 }
 function nwPublicCopy(value){return nwPublicFreeze(structuredClone(value));}
-function nwPublicFail(message){throw Error('Mappo API: '+message);}
+function nwPublicFail(message,code='INVALID_INPUT'){throw new NwDiagnosticError(code,'Mappo API: '+message);}
 export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate}){
  const listeners=new Set();let active=null,sequence=0,namespace=null,lastAttempt=null,generation=null;
- function current(){const v=view();if(!v)nwPublicFail('no accepted world');return v;}
+ function current(){const v=view();if(!v)nwPublicFail('no accepted world','INVALID_INPUT');return v;}
  // One retained private review. IDs are opaque correlation handles, not
  // permission to bypass the host. Trusted same-page callers can commit.
  function generationInput(q,reset=false){
@@ -21,8 +22,8 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   const keys=reset?['replace']:['preset','seed','name','replace'];
   if(Reflect.ownKeys(q).length!==keys.length)nwPublicFail('invalid generation fields');
   for(const k of keys){const d=Object.getOwnPropertyDescriptor(q,k);if(!d||!d.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('invalid generation field '+k);}
-  if(q.replace!==true)nwPublicFail('explicit world replacement required');
-  if(reset){if(!generation)nwPublicFail('no API generation to reset');return generation;}
+  if(q.replace!==true)nwPublicFail('explicit world replacement required','CONSENT_REQUIRED');
+  if(reset){if(!generation)nwPublicFail('no API generation to reset','INVALID_INPUT');return generation;}
   if(!['small','medium','large'].includes(q.preset)||!Number.isSafeInteger(q.seed)||q.seed<0||q.seed>0xffffffff||Object.is(q.seed,-0)||typeof q.name!=='string'||!q.name.trim()||q.name.length>256)nwPublicFail('invalid generation input');
   return {preset:q.preset,seed:q.seed,name:q.name};
  }
@@ -35,16 +36,17 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
  // to a refusal that occurred before the host received the request.
  function attemptRecord(stage,baseRevision,before,success,error=null){
   const after=getWork(),field=stage==='review'?'review':'apply';
-  lastAttempt=nwPublicCopy({stage,baseRevision,success,work:after[field]!==before[field]?after[field]:null,...(error?{message:String(error.message||error).slice(0,1000)}:{})});
+  const diagnostic=nwGetDiagnostic(error);
+  lastAttempt=nwPublicCopy({stage,baseRevision,success,work:after[field]!==before[field]?after[field]:null,...(error?{message:String(error.message||error).slice(0,1000)}:{}),...(diagnostic?{diagnostic}:{})});
  }
  function startReview(intent,extra={}){
   const base=current();
   namespace??=nwSecureNamespace();
-  if(sequence>=Number.MAX_SAFE_INTEGER)nwPublicFail('review identity exhausted');
+  if(sequence>=Number.MAX_SAFE_INTEGER)nwPublicFail('review identity exhausted','RESOURCE_EXHAUSTED');
   const reviewId=namespace+':'+(++sequence);
   active=null;
   const before=getWork();let review;
-  try{review=requestReview(intent);if(!isReviewCurrent(review)||current()!==base)nwPublicFail('review no longer current');}
+  try{review=requestReview(intent);if(!isReviewCurrent(review)||current()!==base)nwPublicFail('review no longer current','STALE_REVIEW');}
   catch(error){attemptRecord('review',base.revision,before,false,error);throw error;}
   attemptRecord('review',base.revision,before,true);
   const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance,directOnly:review.directOnly}:{}),...(review.attempts?{attempts:review.attempts}:{}),work:review.work,requiresConsent:true});
@@ -52,22 +54,22 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   return result;
  }
  function findReview(id){
-  if(typeof id!=='string'||!active||active.reviewId!==id)nwPublicFail('stale or unknown review ID');
-  if(active.base!==current()||!isReviewCurrent(active.review)){active=null;nwPublicFail('stale or unknown review ID');}
+  if(typeof id!=='string'||!active||active.reviewId!==id)nwPublicFail('stale or unknown review ID','STALE_REVIEW');
+  if(active.base!==current()||!isReviewCurrent(active.review)){active=null;nwPublicFail('stale or unknown review ID','STALE_REVIEW');}
   return active;
  }
  function approvedRecords(ids,effects){
-  if(!Array.isArray(ids)||Object.getPrototypeOf(ids)!==Array.prototype||ids.length!==effects.length||Reflect.ownKeys(ids).length!==ids.length+1)nwPublicFail('exact affected-record consent required');
+  if(!Array.isArray(ids)||Object.getPrototypeOf(ids)!==Array.prototype||ids.length!==effects.length||Reflect.ownKeys(ids).length!==ids.length+1)nwPublicFail('exact affected-record consent required','CONSENT_REQUIRED');
   const out=[];
   for(let k=0;k<effects.length;k++){
    const d=Object.getOwnPropertyDescriptor(ids,String(k));
-   if(!d||!d.enumerable||!Object.hasOwn(d,'value')||d.value!==effects[k].id)nwPublicFail('exact affected-record consent required');
+   if(!d||!d.enumerable||!Object.hasOwn(d,'value')||d.value!==effects[k].id)nwPublicFail('exact affected-record consent required','CONSENT_REQUIRED');
    out.push(d.value);
   }
   return out;
  }
  function receipt(result,baseRevision,reason,effects=[]){
-  if(result!==current())nwPublicFail('accepted result differs');
+  if(result!==current())nwPublicFail('accepted result differs','INTERNAL_VERIFICATION_DEFECT');
   return nwPublicCopy({reason,baseRevision,revision:result.revision,worldId:result.document.project.world.id,effects,history:getHistory(),...(reason==='apply'?{work:getWork()}: {})});
  }
  function publish(reason){
@@ -105,7 +107,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
     if(q&&['road-create','road-retire','junction-create','junction-retire','road-split'].includes(q.operation)){
      return startReview(nwNormalizeRoadEdit(q));
     }
-    if(!q||typeof q!=='object'||q.operation!=='translate'||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwPublicFail('unsupported or invalid translation intent');
+    if(!q||typeof q!=='object'||q.operation!=='translate'||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwPublicFail('unsupported or invalid translation intent',q&&typeof q==='object'&&typeof q.operation==='string'&&q.operation!=='translate'?'UNSUPPORTED_CAPABILITY':'INVALID_INPUT');
     for(const k of ['allowClearance','allowReconstruction'])if(q[k]!==undefined&&typeof q[k]!=='boolean')nwPublicFail('invalid '+k);
     if(q.allowReconstruction&&!q.allowClearance)nwPublicFail('reconstruction requires clearance');
     return startReview({targetId:q.targetId,dx:q.dx,dy:q.dy,allowClearance:q.allowClearance===true,allowReconstruction:q.allowReconstruction===true});
@@ -129,8 +131,8 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   }),
   events:Object.freeze({
    on(type,callback){
-    if(type!=='worldChanged'||typeof callback!=='function')nwPublicFail('unsupported event or listener');
-    if(!listeners.has(callback)&&listeners.size>=64)nwPublicFail('listener limit reached');
+    if(type!=='worldChanged'||typeof callback!=='function')nwPublicFail('unsupported event or listener','UNSUPPORTED_CAPABILITY');
+    if(!listeners.has(callback)&&listeners.size>=64)nwPublicFail('listener limit reached','RESOURCE_EXHAUSTED');
     listeners.add(callback);return ()=>{listeners.delete(callback);};
    }
   })

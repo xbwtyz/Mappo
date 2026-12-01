@@ -1,8 +1,9 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7B: detached group intent and dependency inventory, not a candidate or receipt.
 // Input base is an already validated native project. Never mutate or authorize it here.
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 const NW_GROUP_KINDS=['parcel','building','road','junction'];
-function nwGroupFail(s){throw Error('Native group: '+s);}
+function nwGroupFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,'Native group: '+s,evidence);}
 // Bottom-up merge passes have a fixed, bounded charge for a given count:
 // one copied item per pass, at most one comparison per item. Precharge
 // both before doing the pass, so input permutations cannot buy extra work.
@@ -51,11 +52,11 @@ export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMete
  const intent=nwNormalizeGroupIntent(request,m),w=base.world,es=new Map(),selected=new Set(intent.targetIds),junctions=new Set(),roads=new Map(),paths=new Set(),protectedIds=new Set(intent.targetIds),mandatory=new Map(),potential=new Map(),guards=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  function effect(map,id,kind,action){m.spend();map.set(id,{id,kind,action,actor:selected.has(id)?'manual':'automated'});}
- function junction(id){m.spend();if(es.get(id)?.kind!=='junction')nwGroupFail('invalid road endpoint: '+id);junctions.add(id);protectedIds.add(id);}
+ function junction(id){m.spend();if(es.get(id)?.kind!=='junction')nwGroupFail('invalid road endpoint: '+id,'INTERNAL_VERIFICATION_DEFECT');junctions.add(id);protectedIds.add(id);}
  for(const id of intent.targetIds){
   m.spend();const e=es.get(id);
   if(!e)nwGroupFail('unknown selected root: '+id);
-  if(!NW_GROUP_KINDS.includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)nwGroupFail('unsupported selected root: '+id);
+  if(!NW_GROUP_KINDS.includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)nwGroupFail('unsupported selected root: '+id,'UNSUPPORTED_CAPABILITY',{affectedRecordIds:[id]});
   effect(mandatory,id,e.kind,'translate');
   if(e.kind==='junction')junction(id);
   if(e.kind==='road'){junction(e.payload.startId);junction(e.payload.endId);}
@@ -79,7 +80,7 @@ export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMete
   m.spend();
   if(r.kind==='access-binding'){
    const provider=es.get(r.targetId);
-   if(selected.has(r.sourceId)&&provider?.kind!=='accessPath')nwGroupFail('unsupported building provider: '+r.id);
+   if(selected.has(r.sourceId)&&provider?.kind!=='accessPath')nwGroupFail('unsupported building provider: '+r.id,'UNSUPPORTED_CAPABILITY',{affectedRecordIds:[r.id]});
    if(provider?.kind==='accessPath'){
     append(bindings,r.targetId,r);
     if(selected.has(r.sourceId))paths.add(r.targetId);
@@ -92,7 +93,7 @@ export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMete
  const access=[];
  for(const id of paths){
   m.spend();const path=es.get(id);
-  if(path?.kind!=='accessPath')nwGroupFail('invalid affected access path: '+id);
+  if(path?.kind!=='accessPath')nwGroupFail('invalid affected access path: '+id,'INTERNAL_VERIFICATION_DEFECT');
   const bs=bindings.get(id)||[],cs=connections.get(id)||[];
   const entranceRows=[],terminalRows=[];
   let selectedConsumer=false;

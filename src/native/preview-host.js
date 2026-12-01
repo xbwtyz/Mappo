@@ -1,3 +1,4 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // Private native accepted world. New world and import prepare before swap.
 // Session identity and reversible history are separate and never persisted.
 import { nwGenerateTown } from './town-generator.js';
@@ -22,17 +23,17 @@ function nwHostFreeze(v){
 }
 export function nwSecureNamespace(){
  const crypto=globalThis.crypto;
- if(!crypto||typeof crypto.getRandomValues!=='function')throw Error('Secure entropy unavailable');
+ if(!crypto||typeof crypto.getRandomValues!=='function')throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Secure entropy unavailable');
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 }
 export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm'}={}){
- if(!['off','demand','warm'].includes(factMode))throw Error('Invalid native fact mode');
+ if(!['off','demand','warm'].includes(factMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid native fact mode');
  let facts=null,adoptionWork=0,maintenanceWork=0,lastReviewWork=null,lastApplyWork=null;
  let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[];
  const EDIT_WORK=6000000,REVIEW_WORK=2000000,APPLY_WORK=EDIT_WORK-REVIEW_WORK,HISTORY_BYTES=16*1024*1024,HISTORY_ENTRIES=32;
  function fresh(excluded){
-  for(let i=0;i<16;i++){const n=entropy();if(typeof n!=='string'||!/^[a-f0-9]{32}$/.test(n))throw Error('Invalid secure namespace');if(!used.has(n)&&!excluded.has(n)){excluded.add(n);return n;}}
-  throw Error('Unable to allocate a distinct secure namespace');
+  for(let i=0;i<16;i++){const n=entropy();if(typeof n!=='string'||!/^[a-f0-9]{32}$/.test(n))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Invalid secure namespace');if(!used.has(n)&&!excluded.has(n)){excluded.add(n);return n;}}
+  throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Unable to allocate a distinct secure namespace');
  }
  function stage(document,extra){
   // All fallible validation, identity creation and render preparation precede publication.
@@ -61,32 +62,32 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  function replay(direction){
   pending=null;
   const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
-  if(!accepted||!from.length)throw Error('No '+direction+' history');
+  if(!accepted||!from.length)throw new NwDiagnosticError('INVALID_INPUT','No '+direction+' history');
   const base=accepted,entry=from.at(-1),m=nwCreateStructureMeter(APPLY_WORK);
   const expected=direction==='undo'?entry.after:entry.before,target=direction==='undo'?entry.before:entry.after;
   const expectedBytes=direction==='undo'?entry.afterBytes:entry.beforeBytes;
   const targetBytes=direction==='undo'?entry.beforeBytes:entry.afterBytes;
-  if(base.session!==entry.session||!sameBytes(nwCanonicalWorldBytes(expected,m),expectedBytes,m))throw Error('History base differs');
-  if(!sameBytes(nwCanonicalWorldBytes(target,m),targetBytes,m))throw Error('History target differs');
+  if(base.session!==entry.session||!sameBytes(nwCanonicalWorldBytes(expected,m),expectedBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
+  if(!sameBytes(nwCanonicalWorldBytes(target,m),targetBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History target differs');
   const allocation=base.document.project.world.allocation;
   const expectedLive=retainAllocation(expected,allocation,m),targetLive=retainAllocation(target,allocation,m);
-  if(!sameBytes(nwCanonicalWorldBytes(base.document.project,m),nwCanonicalWorldBytes(expectedLive,m),m))throw Error('History base differs');
+  if(!sameBytes(nwCanonicalWorldBytes(base.document.project,m),nwCanonicalWorldBytes(expectedLive,m),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
   nwValidateRelationships(targetLive,m);
   const document=nwHostFreeze({...base.document,project:targetLive}),plan=nwHostFreeze(nwRenderPlan(targetLive,m));
   const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
   const remaining=from.slice(0,-1),destination=[...to,entry];
-  if(accepted!==base)throw Error('Stale history base');
+  if(accepted!==base)throw new NwDiagnosticError('STALE_REVIEW','Stale history base');
   if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
   if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}
   revision++;accepted=staged;return accepted;
  }
  function prepare(request,kind,allowGroupClearance=false,directOnly=false){
-  pending=null;if(!accepted)throw Error('No accepted world');
+  pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
   const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
   lastReviewWork=null;lastApplyWork=null;let success=false;
   try{
   const land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group';
-  if(group&&(typeof allowGroupClearance!=='boolean'||typeof directOnly!=='boolean'||directOnly&&allowGroupClearance))throw Error('Invalid group recovery permission');
+  if(group&&(typeof allowGroupClearance!=='boolean'||typeof directOnly!=='boolean'||directOnly&&allowGroupClearance))throw new NwDiagnosticError('INVALID_INPUT','Invalid group recovery permission');
   const intent=group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
   const chosen=group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
   const reservation=road?nwReserveRoadEdit(project,intent,m):land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated||group?chosen.plan:null;
@@ -126,14 +127,14 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   previewPolicy(request){return prepare(request,'policy');},
   previewCoordinated(request){return prepare(request,'coordinated');},
   previewGroup(request,allowClearance=false,directOnly=false){return prepare(request,'group',allowClearance,directOnly);},
-  eligibility(query){if(!accepted)throw Error('No accepted world');const m=nwCreateStructureMeter(REVIEW_WORK);return nwCreateAuthority(accepted.document.project.world,m).resolve({targetId:query.targetId,actor:query.actor,action:query.action});},
+  eligibility(query){if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');const m=nwCreateStructureMeter(REVIEW_WORK);return nwCreateAuthority(accepted.document.project.world,m).resolve({targetId:query.targetId,actor:query.actor,action:query.action});},
   isReviewCurrent(review){return !!pending&&pending.review===review&&pending.base===accepted;},
   cancelMove(){pending=null;},
   applyMove(review,approvedIds){
    const p=pending;pending=null;lastApplyWork=null;
-   if(!p||p.review!==review||p.base!==accepted)throw Error('Stale or absent move review');
+   if(!p||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Stale or absent move review');
    const expected=review.effects.map(e=>e.id);
-   if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw Error('Exact affected-record consent required');
+   if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw new NwDiagnosticError('CONSENT_REQUIRED','Exact affected-record consent required');
    const m=nwCreateStructureMeter(APPLY_WORK);let success=false;
    try{
    // Reconstruct from the immutable accepted base, not from caller geometry.
@@ -149,11 +150,11 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    else nwVerifyTranslationDelta(project,next.project,review.intent,next.effects,m);
    nwAssertMonotoneAllocation(project.world.allocation,next.project.world.allocation,m);
    const bytes=nwCanonicalWorldBytes(next.project,m);
-   if(!sameBytes(bytes,p.bytes,m))throw Error('Reviewed geometry differs from independently verified result');
-   if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw Error('Reviewed effects differ');
+   if(!sameBytes(bytes,p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed geometry differs from independently verified result');
+   if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed effects differ');
    const beforeBytes=nwCanonicalWorldBytes(p.base.document.project,m);
    m.spend(Math.ceil((bytes.length+beforeBytes.length)/64));
-   if(beforeBytes.length+bytes.length>HISTORY_BYTES)throw Error('History capacity exceeded');
+   if(beforeBytes.length+bytes.length>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
    const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwHostFreeze(nwRenderPlan(document.project,m));
    const staged=Object.freeze({document,plan,session:p.base.session,revision:revision+1});
    // Private immutable snapshots and exact bytes; discard redo only after
@@ -161,13 +162,13 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const entry=Object.freeze({before:p.base.document.project,after:document.project,beforeBytes,afterBytes:bytes,session:p.base.session,effects:review.effects,bytes:beforeBytes.length+bytes.length});
    const history=[...undoStack,entry];let total=history.reduce((n,e)=>n+e.bytes,0);
    while(history.length>HISTORY_ENTRIES||total>HISTORY_BYTES){total-=history.shift().bytes;}
-   if(accepted!==p.base)throw Error('Stale accepted world');
+   if(accepted!==p.base)throw new NwDiagnosticError('STALE_REVIEW','Stale accepted world');
    if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
    undoStack=history;redoStack=[];revision++;accepted=staged;success=true;return accepted;
    }finally{lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot()});}
   },
   save(workspace){
-   if(!accepted)throw Error('No accepted world');
+   if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
    const document={...accepted.document,savedAt:now()};
    if(workspace!==undefined)document.workspace=workspace;
    return nwEncodeNativeDocument(document);
