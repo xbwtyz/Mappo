@@ -3,6 +3,7 @@ import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
 import { nwCreatePreviewHost } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld } from './preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from './preview-inspection.js';
+import { NW_LIMITS } from './world-structure.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
 import { nwAreaHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle } from './preview-handles.js';
@@ -39,6 +40,24 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   return overlay;
  }
  function dimensions(){const r=canvas.getBoundingClientRect();return {width:Math.max(1,r.width),height:Math.max(1,r.height)};}
+ function pivotFields(){
+  if(el('nw-pivot-mode').value==='center')return {};
+  const x=el('nw-pivot-x').value,y=el('nw-pivot-y').value;
+  if(!x.trim()||!y.trim()||![Number(x),Number(y)].every(n=>Number.isFinite(n)&&Math.abs(n)<=NW_LIMITS.coordinate))return null;
+  return {pivot:{x:Number(x)||0,y:Number(y)||0}};
+ }
+ function syncPivot(pivot){
+  el('nw-pivot-mode').value=pivot?'custom':'center';
+  if(pivot){el('nw-pivot-x').value=String(pivot.x);el('nw-pivot-y').value=String(pivot.y);}
+  syncPivotInputs();
+ }
+ function syncPivotInputs(){
+  const enabled=el('nw-pivot-mode').value==='custom';
+  el('nw-pivot-x').disabled=!enabled;el('nw-pivot-y').disabled=!enabled;
+ }
+ function areaHandles(view,width,height){
+  const fields=pivotFields();return fields===null?null:nwAreaHandleLayout(view.plan,selectedIds,camera,width,height,fields.pivot??null);
+ }
  function paint(){
   const view=host.view();if(!view)return;
   const {width,height}=dimensions(),dpr=win.devicePixelRatio||1;
@@ -60,7 +79,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // reviewed pose is drawn underneath its live replacement.
   nwDrawNative(ctx,live?gesture.background:review?.plan||view.plan,camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);
-  if(!gesture&&!review&&el('nw-transform-guides').checked)nwDrawAreaHandles(ctx,nwAreaHandleLayout(view.plan,selectedIds,camera,width,height));
+  if(!gesture&&!review&&el('nw-transform-guides').checked)nwDrawAreaHandles(ctx,areaHandles(view,width,height));
   el('nw-apply').disabled=!review||!!gesture;
   if(!live)showFacts();
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
@@ -242,12 +261,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(clearHover())paint();
   const start=local(e),{width,height}=dimensions();
   if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!review&&el('nw-transform-guides').checked){
-    const base=host.view(),layout=nwAreaHandleLayout(base.plan,selectedIds,camera,width,height),hit=nwPickAreaHandle(layout,start);
+    const base=host.view(),layout=areaHandles(base,width,height),hit=nwPickAreaHandle(layout,start);
     if(hit&&hit.kind!=='pivot'){
      const source=selectedIds.length===1?nwLiveTranslation(base.plan,base.document.project,selectedId):nwLiveGroupTranslation(base.plan,base.document.project,selectedIds);
      if(!source)return;
      const transform=hit.kind,descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:layout.pivot},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
-     gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(base.plan,descriptor),center:layout.handles[0],sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
+     gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(base.plan,descriptor),center:layout.handles[0],pivotFields:pivotFields(),sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
      el('nw-apply').disabled=true;canvas.setPointerCapture(e.pointerId);return;
     }
    }
@@ -305,8 +324,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
       (g.transform==='rotate'?g.sample.angleDegrees===0:g.sample.factor===1)){
      el(g.field).value=g.previousValue;clearReview();paint();return;
     }
-    if(g.transform==='rotate')previewRotation({operation:'rotate',targetIds:[...g.target],angleDegrees:g.sample.angleDegrees},g.allowClearance);
-    else previewScale({operation:'scale',mode:g.target.length===1?'resize':'group',targetIds:[...g.target],factor:g.sample.factor});
+    if(g.transform==='rotate')previewRotation({operation:'rotate',targetIds:[...g.target],angleDegrees:g.sample.angleDegrees,...g.pivotFields},g.allowClearance);
+    else previewScale({operation:'scale',mode:g.target.length===1?'resize':'group',targetIds:[...g.target],factor:g.sample.factor,...g.pivotFields});
     return;
    }
    if(g.box){try{if(g.moved)selectBox(g);else selectAt(local(e),false,true);}catch(err){reportError(err);}paint();return;}
@@ -358,13 +377,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    if(request.operation==='scale'){
     inspectSelection(request.targetIds);
-    el('nw-scale-factor').value=String(request.factor);
+    el('nw-scale-factor').value=String(request.factor);syncPivot(request.pivot);
     return previewScale(request,true);
    }
    if(request.operation==='rotate'){
     const {allowClearance,...intent}=request;
     inspectSelection(intent.targetIds);
-    el('nw-angle').value=String(intent.angleDegrees);el('nw-rotation-clearance').checked=allowClearance;
+    el('nw-angle').value=String(intent.angleDegrees);syncPivot(intent.pivot);el('nw-rotation-clearance').checked=allowClearance;
     return previewRotation(intent,allowClearance,true);
    }
    if(request.operation==='group-translate'){
@@ -441,11 +460,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el(id).addEventListener('click',()=>{
    const value=el('nw-scale-factor').value;
    if(!value.trim()){clearReview();paint();reportError(new NwDiagnosticError('INVALID_INPUT','Enter a scale factor',{},'editor'));return;}
-   previewScale({operation:'scale',mode,targetIds:[...selectedIds],factor:Number(value)});
+   const fields=pivotFields();if(fields===null){clearReview();reportError(new NwDiagnosticError('INVALID_INPUT','Enter a finite custom pivot within world bounds',{},'editor'));return;}
+   previewScale({operation:'scale',mode,targetIds:[...selectedIds],factor:Number(value),...fields});
   });
  }
  el('nw-scale-factor').addEventListener('input',()=>{clearReview();paint();});
  el('nw-transform-guides').addEventListener('change',()=>{cancelGesture();paint();});
+ for(const id of ['nw-pivot-mode','nw-pivot-x','nw-pivot-y'])el(id).addEventListener('input',()=>{clearReview();syncPivotInputs();paint();});
  function previewRotation(intent,allowClearance,fromApi=false){
   clearReview();
   try{
@@ -458,7 +479,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-rotate').addEventListener('click',()=>{
   const value=el('nw-angle').value;
   if(!value.trim()){clearReview();reportError(new NwDiagnosticError('INVALID_INPUT','Enter a rotation angle',{},'editor'));return;}
-  previewRotation({operation:'rotate',targetIds:[...selectedIds],angleDegrees:Number(value)},el('nw-rotation-clearance').checked);
+  const fields=pivotFields();if(fields===null){clearReview();reportError(new NwDiagnosticError('INVALID_INPUT','Enter a finite custom pivot within world bounds',{},'editor'));return;}
+  previewRotation({operation:'rotate',targetIds:[...selectedIds],angleDegrees:Number(value),...fields},el('nw-rotation-clearance').checked);
  });
  el('nw-angle').addEventListener('input',()=>{clearReview();paint();});
  el('nw-rotation-clearance').addEventListener('change',()=>{clearReview();paint();});

@@ -30,7 +30,7 @@ test('rotation intent retains one canonical angle and immutable root order', () 
   Object.defineProperty(accessorList, '0', { get() { throw Error('unexpected getter'); } });
   const invalid = [request([]), request([a, a]), request([, a]), request(accessorList), request(['invalid']),
     ...[0, -0, 360, -360, 361, NaN, Infinity, Number.MIN_VALUE, '90'].map(angle => request([a], angle)),
-    { ...request([a]), pivot: { x: 0, y: 0 } }];
+    { ...request([a]), pivot: { x: 0, y: 0, z: 0 } }];
   for (const input of invalid) assert.throws(() => nwNormalizeRotationIntent(input, meter), diagnostic('INVALID_INPUT'));
 });
 
@@ -106,4 +106,14 @@ test('normalization, pivot and all rotation arithmetic spend from one supplied m
   assert.deepEqual(evaluate([b.id, a.id], exact), expected);
   assert.equal(exact.snapshot().remaining, 0);
   assert.throws(() => evaluate([a.id, b.id], nwCreateStructureMeter(spent - 1)), diagnostic('RESOURCE_EXHAUSTED'));
+});
+
+test('explicit rotation pivot is immutable and validated without bypassing root eligibility',()=>{
+ const project=city(),parcel=project.world.entities.find(e=>e.kind==='parcel'),p={x:4,y:7},m=nwCreateStructureMeter();
+ const intent=nwNormalizeRotationIntent({...request([parcel.id]),pivot:p},m);
+ p.x=99;assert(Object.isFrozen(intent.pivot));assert.deepEqual(intent.pivot,{x:4,y:7});
+ assert.deepEqual(nwResolveRotationPivot(project,intent,m),{x:4,y:7});
+ for(const pivot of [null,{}, {x:Infinity,y:0},{x:NW_LIMITS.coordinate+1,y:0},{x:0,y:0,z:0},Object.defineProperty({y:0},'x',{enumerable:true,get(){throw Error('getter');}})])
+  assert.throws(()=>nwNormalizeRotationIntent({...request([parcel.id]),pivot},m),diagnostic('INVALID_INPUT'));
+ assert.throws(()=>nwResolveRotationPivot(project,{targetIds:[targetId(999)],pivot:{x:0,y:0}},m),diagnostic('INVALID_INPUT'));
 });

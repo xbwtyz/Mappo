@@ -10,9 +10,20 @@ function nwRotationFail(message, code = 'INVALID_INPUT', id) {
     id ? { affectedRecordIds: [id] } : {});
 }
 
+// A custom pivot is an explicit, immutable planar world point, not a saved field.
+export function nwNormalizeTransformPivot(p,meter){
+  meter.spend();
+  if(!p||typeof p!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(p))||
+     Reflect.ownKeys(p).length!==2||['x','y'].some(k=>{
+      const d=Object.getOwnPropertyDescriptor(p,k);
+      return !d?.enumerable||!Object.hasOwn(d,'value')||!Number.isFinite(d.value)||Math.abs(d.value)>NW_LIMITS.coordinate;
+     })) nwRotationFail('invalid custom pivot');
+  return Object.freeze({x:p.x||0,y:p.y||0});
+}
 export function nwNormalizeRotationIntent(request, meter) {
   meter.spend();
   const keys = ['operation', 'targetIds', 'angleDegrees'];
+  if(request&&Object.hasOwn(request,'pivot'))keys.push('pivot');
   if (!request || typeof request !== 'object' ||
       ![Object.prototype, null].includes(Object.getPrototypeOf(request)) ||
       Reflect.ownKeys(request).length !== keys.length || keys.some(key => {
@@ -45,7 +56,7 @@ export function nwNormalizeRotationIntent(request, meter) {
     unique.add(id);
   }
   const ids = Object.freeze(nwGroupCanonicalSort(unique, id => id, meter));
-  return Object.freeze({ operation, targetIds: ids, angleDegrees: angle });
+  return Object.freeze({ operation, targetIds: ids, angleDegrees: angle,...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,meter)}:{}) });
 }
 
 // Resolve the pivot from selected roots in the accepted project. Companions
@@ -90,7 +101,7 @@ export function nwResolveRotationPivot(project, intent, meter) {
         nwRotationFail('unsupported selected root', 'UNSUPPORTED_CAPABILITY', id);
     }
   }
-  return Object.freeze({ x: (minX + maxX) / 2 || 0, y: (minY + maxY) / 2 || 0 });
+  return Object.hasOwn(intent,'pivot')?nwNormalizeTransformPivot(intent.pivot,meter):Object.freeze({ x: (minX + maxX) / 2 || 0, y: (minY + maxY) / 2 || 0 });
 }
 
 // Reduce the normalized degree angle to at most 45 degrees. The fixed Taylor

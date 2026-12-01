@@ -40,3 +40,10 @@ test('frozen handle sampling returns world CCW angles and uniform positive ratio
  assert.deepEqual(nwSampleAreaHandle('scale',c,start,{x:100,y:-10000}),{factor:100});
  assert.equal(nwSampleAreaHandle('scale',c,c,start),null);
 });
+
+test('custom handle pivot matches explicit world coordinates, including a bounds corner',()=>{
+ const camera={x:10,y:5,zoom:2},pivot={x:20,y:0},layout=nwAreaHandleLayout(plan,['a'],camera,200,100,pivot);
+ assert.deepEqual(layout.pivot,pivot);assert.deepEqual(layout.bounds,{left:80,top:40,right:120,bottom:60});
+ assert.deepEqual(layout.handles[0],{kind:'pivot',x:120,y:60});
+ assert.equal(nwAreaHandleLayout(plan,['a'],camera,200,100,{x:NaN,y:0}),null);
+});

@@ -649,7 +649,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.9.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.10.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -1072,6 +1072,19 @@ for(const engine of [chromium,firefox]){
     await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
     await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
     await get('nw-transform-guides').uncheck();
+    // RE-11C custom numeric pivot and public API share exact reviewed intent.
+    await get('nw-pivot-mode').selectOption('custom');await get('nw-pivot-x').fill('0');await get('nw-pivot-y').fill('0');
+    await get('nw-angle').fill('90');await get('nw-rotate').click();assert(await get('nw-apply').isEnabled());
+    await get('nw-map').focus();await page.keyboard.press('e');
+    const pivotAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+    const pivotPoints=pivotAfter.project.world.entities.find(e=>e.id===parcel.id).geometry.polygons[0].outer;
+    assert.deepEqual(pivotPoints,points.map(v=>({x:-v.y||0,y:v.x||0})));
+    await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
+    const custom=await page.evaluate(id=>window.Mappo.edit.preview({operation:'rotate',targetIds:[id],angleDegrees:90,pivot:{x:0,y:0}}),parcel.id);
+    assert.deepEqual(custom.intent.pivot,{x:0,y:0});
+    await get('nw-pivot-x').fill('1');assert(await get('nw-apply').isDisabled());
+    await assert.rejects(page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),custom),/stale or unknown/);
+    await get('nw-pivot-mode').selectOption('center');
    }
    // Owner regression: 90 degrees on a building in a fresh default city.
   await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Fresh Building Rotation',replace:true}));

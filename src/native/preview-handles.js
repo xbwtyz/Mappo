@@ -3,7 +3,7 @@ import { nwWorldToScreen } from './preview-renderer.js';
 // RE-11A: display-only instruments on the accepted area selection.
 // Screen-space hit radii are CSS pixels; neither this inventory nor a hit
 // grants transaction authority. Future gestures must use the reviewed host.
-export function nwAreaHandleLayout(plan,ids,camera,width,height){
+export function nwAreaHandleLayout(plan,ids,camera,width,height,customPivot=null){
  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||
    !Number.isFinite(camera?.zoom)||camera.zoom<=0||
    !Number.isFinite(camera.x)||!Number.isFinite(camera.y)||
@@ -20,13 +20,16 @@ export function nwAreaHandleLayout(plan,ids,camera,width,height){
   }
  }
  if(found.size!==selected.size||!(maxX>minX)||!(maxY>minY))return null;
- const pivot=Object.freeze({x:(minX+maxX)/2||0,y:(minY+maxY)/2||0});
+ if(customPivot!==null&&(!Number.isFinite(customPivot?.x)||!Number.isFinite(customPivot?.y)))return null;
+ const pivot=Object.freeze(customPivot===null?{x:(minX+maxX)/2||0,y:(minY+maxY)/2||0}:{x:customPivot.x||0,y:customPivot.y||0});
  const topLeft=nwWorldToScreen({x:minX,y:maxY},camera,width,height),bottomRight=nwWorldToScreen({x:maxX,y:minY},camera,width,height);
  const center=nwWorldToScreen(pivot,camera,width,height);
  if(![topLeft,bottomRight,center].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)))return null;
  // Minimum visual separation, independent of world zoom; the true bounds
  // remain unchanged. Uniform resize follows the outward diagonal.
- const dx=bottomRight.x-center.x,dy=bottomRight.y-center.y,length=Math.hypot(dx,dy);
+ let dx=bottomRight.x-center.x,dy=bottomRight.y-center.y;
+ if(dx===0&&dy===0){dx=1;dy=1;}
+ const length=Math.hypot(dx,dy);
  if(!(length>0)||!Number.isFinite(length))return null;
  const extension=Math.max(length+12,32)/length;
  const handles=[

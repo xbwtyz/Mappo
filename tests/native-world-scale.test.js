@@ -20,7 +20,7 @@ test('scaling intent is canonical, immutable and strict about modes, factors and
  assert.deepEqual(nwNormalizeScaleIntent(request([a,b],'spacing',0.01),m),request([a,b],'spacing',0.01));
  const getter=[a,b];Object.defineProperty(getter,'0',{get(){throw Error('unexpected getter');}});
  for(const bad of [request([a]),request([a,b],'resize'),request([a,a]),request([,a]),request(getter),request([a,'invalid']),
-  ...[0,-1,1,0.009,101,Infinity,NaN,'2'].map(f=>request([a,b],'group',f)),{...q,pivot:{x:0,y:0}}]){
+  ...[0,-1,1,0.009,101,Infinity,NaN,'2'].map(f=>request([a,b],'group',f)),{...q,pivot:{x:0,y:NaN}}]){
   assert.throws(()=>nwNormalizeScaleIntent(bad,m),diagnostic('INVALID_INPUT'));
  }
  assert.throws(()=>nwNormalizeScaleIntent(request([a,b],'mirror'),m),diagnostic('UNSUPPORTED_CAPABILITY'));
@@ -107,4 +107,11 @@ test('parcel outer and interior rings scale together; sub-floor shapes refuse',(
  assert.deepEqual(scaled.geometry.polygons,[{outer:outer.map(p=>({x:2+p.x/2,y:2+p.y/2})),holes:holes.map(r=>r.map(p=>({x:2+p.x/2,y:2+p.y/2})))}]);
  parcel.geometry.polygons=[{outer:[{x:0,y:0},{x:0.5,y:0},{x:0.5,y:0.5},{x:0,y:0.5}],holes:[]}];
  assert.throws(()=>nwStageScaleRoots(project,request([parcel.id],'resize',0.01),nwCreateStructureMeter()),diagnostic('GEOMETRIC_CONFLICT'));
+});
+
+test('custom scale pivot moves an independent footprint around an explicit world point',()=>{
+ const project=city(),a=project.world.entities.find(e=>e.kind==='parcel'),q={...request([a.id],'resize',0.5),pivot:{x:0,y:0}};
+ const stage=nwStageScaleRoots(project,q,nwCreateStructureMeter()),next=stage.project.world.entities.find(e=>e.id===a.id);
+ assert.deepEqual(stage.pivot,q.pivot);assert.deepEqual(stage.intent,q);
+ assert.deepEqual(next.geometry.polygons[0].outer,a.geometry.polygons[0].outer.map(p=>({x:p.x*.5,y:p.y*.5})));
 });

@@ -1,6 +1,6 @@
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwGroupCanonicalSort } from './world-group-intent.js';
-import { nwResolveRotationPivot } from './world-rotation.js';
+import { nwResolveRotationPivot,nwNormalizeTransformPivot } from './world-rotation.js';
 import { nwGeometryWorldPolygons,nwValidateAreaShape,nwGeometryPointLocation } from './world-geometry.js';
 import { NW_LIMITS,nwParseAddress } from './world-structure.js';
 
@@ -12,6 +12,7 @@ function fail(message,code='INVALID_INPUT',id){
 export function nwNormalizeScaleIntent(request,m){
  m.spend();
  const keys=['operation','mode','targetIds','factor'];
+ if(request&&Object.hasOwn(request,'pivot'))keys.push('pivot');
  if(!request||typeof request!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(request))||
    Reflect.ownKeys(request).length!==keys.length||keys.some(k=>{
     const d=Object.getOwnPropertyDescriptor(request,k);return !d?.enumerable||!Object.hasOwn(d,'value');
@@ -31,7 +32,7 @@ export function nwNormalizeScaleIntent(request,m){
   if(unique.has(d.value))throw fail('duplicate selected root','INVALID_INPUT',d.value);
   unique.add(d.value);
  }
- return Object.freeze({operation,mode,targetIds:Object.freeze(nwGroupCanonicalSort(unique,id=>id,m)),factor});
+ return Object.freeze({operation,mode,targetIds:Object.freeze(nwGroupCanonicalSort(unique,id=>id,m)),factor,...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,m)}:{})});
 }
 // Initial root family: parcels and buildings only. Other geometry families
 // need explicit width, endpoint closure and dependency semantics before admission.

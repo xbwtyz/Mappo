@@ -18,7 +18,7 @@ function fixture(){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.9.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.10.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -253,7 +253,7 @@ test('public rotation uses exact reviewed commitment and preserves pending revie
  const r=api.edit.preview({operation:'rotate',targetIds:[...ids].reverse(),angleDegrees:180});
  assert.equal(r.intent.angleDegrees,-180);assert.deepEqual(r.intent.targetIds,[...ids].sort());assert.equal(r.allowClearance,false);
  assert.deepEqual(api.world.getSnapshot(),base);
- for(const bad of [{operation:'rotate',targetIds:ids,angleDegrees:0},{operation:'rotate',targetIds:ids,angleDegrees:90,allowClearance:'yes'},{operation:'rotate',targetIds:ids,angleDegrees:90,pivot:{x:0,y:0}}])assert.throws(()=>api.edit.preview(bad),e=>e.diagnostic?.code==='INVALID_INPUT');
+ for(const bad of [{operation:'rotate',targetIds:ids,angleDegrees:0},{operation:'rotate',targetIds:ids,angleDegrees:90,allowClearance:'yes'},{operation:'rotate',targetIds:ids,angleDegrees:90,pivot:{x:0,y:Infinity}}])assert.throws(()=>api.edit.preview(bad),e=>e.diagnostic?.code==='INVALID_INPUT');
  assert.throws(()=>api.edit.apply(r.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
  const notices=[],off=api.events.on('worldChanged',e=>notices.push(e.reason));
  const receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id));assert.equal(receipt.revision,base.revision+1);assert.equal(receipt.history.undo,1);
@@ -269,7 +269,7 @@ test('public scaling exposes capabilities and uses exact review, consent and his
  const review=api.edit.preview(q);
  assert.deepEqual(review.intent,q);assert.equal(review.requiresConsent,true);
  assert.deepEqual(api.world.getSnapshot(),base);
- for(const bad of [{...q,factor:1},{...q,mode:'group'},{...q,allowClearance:true},{...q,pivot:{x:0,y:0}}])
+ for(const bad of [{...q,factor:1},{...q,mode:'group'},{...q,allowClearance:true},{...q,pivot:{x:0,y:'0'}}])
   assert.throws(()=>api.edit.preview(bad),e=>e.diagnostic?.code==='INVALID_INPUT');
  assert.throws(()=>api.edit.apply(review.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
  assert.deepEqual(api.world.getSnapshot(),base);
@@ -310,4 +310,19 @@ test('group scaling and spacing compose with translation and rotation through on
  assert.equal(host.view(),before);assert.deepEqual(host.history(),history);
  for(let i=states.length-2;i>=0;i--){api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,states[i]);}
  for(let i=1;i<states.length;i++){api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,states[i]);}
+});
+
+test('custom world pivot survives API review and replay, with exact geometry and history',()=>{
+ const {api}=fixture(),base=api.world.getSnapshot(),p=api.world.getEntities('parcel')[0],pivot={x:0,y:0};
+ assert(api.capabilities.includes('edit.customPivot'));
+ for(const q of [{operation:'rotate',targetIds:[p.id],angleDegrees:90,pivot},{operation:'scale',mode:'resize',targetIds:[p.id],factor:.5,pivot}]){
+  const r=api.edit.preview(q);assert.deepEqual(r.intent.pivot,pivot);assert.deepEqual(api.world.getSnapshot().project,base.project);
+  assert.throws(()=>api.edit.apply(r.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
+  api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+  const after=api.world.getSnapshot().project,points=api.world.getEntity(p.id).geometry.polygons[0].outer;
+  assert.deepEqual(points,p.geometry.polygons[0].outer.map(v=>q.operation==='rotate'?{x:-v.y||0,y:v.x||0}:{x:v.x*.5,y:v.y*.5}));
+  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);
+  api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,after);
+  api.edit.undo();
+ }
 });
