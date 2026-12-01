@@ -2,7 +2,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-07: shared native permission resolution. Eligibility is not Apply authority.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
-const NW_AUTH_ACTIONS=Object.freeze({translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],create:['existence'],retire:['existence','pose','geometry','function'],reconstruct:['existence','pose','geometry','function']});
+const NW_AUTH_ACTIONS=Object.freeze({rotate:['pose','geometry'],translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],create:['existence'],retire:['existence','pose','geometry','function'],reconstruct:['existence','pose','geometry','function']});
 const NW_AUTH_ASPECTS=['pose','geometry','existence','function'];
 function nwAuthFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native authority: '+s).slice(0,1000),evidence,'authority');}
 function nwAuthEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}

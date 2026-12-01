@@ -8,7 +8,7 @@ const NW_ID=NW_NATIVE_ADDRESS_PATTERN;
 const NW_ORIGINS=['generated','authored','imported','duplicated','reconstructed'];
 // Eligibility only: every effect still requires original authority and independent validation.
 export function nwIsProceduralOrigin(origin){return origin==='generated'||origin==='reconstructed';}
-const NW_ACTIONS=['translate','reshape','connect','detach','rebind','create','retire','reconstruct'];
+const NW_ACTIONS=['rotate','translate','reshape','connect','detach','rebind','create','retire','reconstruct'];
 const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath'];
 function nwFail(message,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native world structure: '+message).slice(0,1000),evidence,'structure');}
 export function nwCreateStructureMeter(limit=NW_LIMITS.work){
