@@ -802,15 +802,28 @@ for(const engine of [chromium,firefox]){
    if(!reject(()=>a.edit.apply(older.reviewId,approved)))throw Error('superseded review accepted');
    if(!reject(()=>a.edit.apply(r.reviewId,approved.slice(1))))throw Error('partial consent accepted');
    if(a.world.getSnapshot().revision!==before.revision)throw Error('refusal changed world');
-   const committed=a.edit.apply(r.reviewId,approved);
-   if(!reject(()=>a.edit.apply(r.reviewId,approved)))throw Error('replayed review accepted');
-   return committed;
+   return {receipt:a.edit.apply(r.reviewId,approved),reviewId:r.reviewId,approved};
   },apiIds);
-  assert.equal(commitResult.reason,'apply');assert.equal(commitResult.revision,publicCommitBase.revision+1);assert.equal(commitResult.history.redo,0);
+  const {receipt}=commitResult;
+  assert.equal(receipt.reason,'apply');assert.equal(receipt.revision,publicCommitBase.revision+1);assert.equal(receipt.history.redo,0);
   assert.equal(await get('nw-status').textContent(),'Native group move applied');assert(await get('nw-apply').isDisabled());
+  assert(!(await get('nw-diagnostic').isVisible()));
   const publicCommitAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),expectedPublic=structuredClone(publicCommitBase.project);
   for(const e of expectedPublic.world.entities)if(apiIds.includes(e.id))for(const poly of e.geometry.polygons)for(const ring of [poly.outer,...poly.holes])for(const p of ring){p.x+=2;p.y+=1;}
   assert.deepEqual(publicCommitAfter.project,expectedPublic);
+  const replayedApply=await page.evaluate(({reviewId,approved})=>{
+   const a=window.Mappo,attempt=a.edit.lastAttempt();
+   try{a.edit.apply(reviewId,approved);}
+   catch(error){return {diagnostic:error.diagnostic,attempt,afterAttempt:a.edit.lastAttempt(),snapshot:a.world.getSnapshot(),history:a.edit.history()};}
+   throw Error('replayed review accepted');
+  },commitResult);
+  assert.equal(replayedApply.diagnostic.code,'STALE_REVIEW');
+  assert.equal(await get('nw-status').textContent(),replayedApply.diagnostic.message);
+  assert(await get('nw-diagnostic').isVisible());assert.equal(await get('nw-diagnostic').getAttribute('data-code'),'STALE_REVIEW');
+  assert(await get('nw-apply').isDisabled());
+  assert.equal(replayedApply.attempt.stage,'apply');assert.equal(replayedApply.attempt.success,true);
+  assert.deepEqual(replayedApply.afterAttempt,replayedApply.attempt);
+  assert.deepEqual(replayedApply.snapshot,publicCommitAfter);assert.deepEqual(replayedApply.history,receipt.history);
   await page.evaluate(()=>window.Mappo.edit.undo());assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,publicCommitBase.project);
   await page.evaluate(()=>window.Mappo.edit.redo());assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,publicCommitAfter.project);
   assert.deepEqual(await page.evaluate(()=>window.__apiCommitNotices),['apply','undo','redo']);

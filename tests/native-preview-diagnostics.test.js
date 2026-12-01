@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { NwDiagnosticError,nwCreateCandidateFailure,nwGetDiagnostic,nwGetDiagnosticCauses } from '../src/native/world-diagnostic.js';
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from '../src/native/preview-diagnostics.js';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
-function fixture(){let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});return {host,view:host.generate({preset:'small',seed:42,name:'Eyes'})};}
+function fixture(preset='small'){let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});return {host,view:host.generate({preset,seed:42,name:'Eyes'})};}
 test('terminal evidence keeps genuine strategy causes and resolves accepted records without guessing',()=>{
  const {view}=fixture(),id=view.plan.areas.find(a=>a.kind==='building').id,road=view.plan.roads[0].id,rel=view.document.project.world.relations[0].id;
  const geometry=new NwDiagnosticError('GEOMETRIC_CONFLICT','collision',{affectedRecordIds:[id,road]}),authority=new NwDiagnosticError('AUTHORITY_RESTRICTION','protected',{affectedRecordIds:[road,rel]});
@@ -25,7 +25,7 @@ test('unlocated diagnostics and proposed retirements are distinct read-only evid
 });
 
 test('terminal overlay cannot expand beyond the bounded aggregate evidence',()=>{
- const {view}=fixture(),ids=[...view.plan.areas,...view.plan.roads,...view.plan.paths,...view.plan.junctions].map(e=>e.id);
+ const {view}=fixture('medium'),ids=[...view.plan.areas,...view.plan.roads,...view.plan.paths,...view.plan.junctions].map(e=>e.id);
  assert(ids.length>32);
  const causes=[new NwDiagnosticError('GEOMETRIC_CONFLICT','first',{affectedRecordIds:ids.slice(0,32)}),new NwDiagnosticError('RELATIONSHIP_CONFLICT','second',{affectedRecordIds:ids.slice(32,64)})];
  const e=nwCreateCandidateFailure('no candidate',causes.map(nwGetDiagnostic)),o=nwBuildDiagnosticOverlay(view,e);
