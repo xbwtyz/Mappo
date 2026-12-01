@@ -1,3 +1,4 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7C/D: simultaneous detached group candidate; no host or Apply authority.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
@@ -5,7 +6,7 @@ import { nwMovePoint,nwMoveRoadEnds,nwMoveStation } from './world-transformation
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
 import { nwValidateRelationships } from './world-relationships.js';
-function nwGroupDirectFail(s){throw Error('Native group direct: '+s);}
+function nwGroupDirectFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native group direct: '+s).slice(0,1000),evidence,'group');}
 export function nwStageGroupRoots(base,request,m){
  const inventory=nwInventoryGroupTranslation(base,request,m),{intent}=inventory,{dx,dy}=intent,w=base.world;
  const old=new Map(),after=new Map(),edges=new Map(),changedEdges=new Map(),effects=new Map();
@@ -14,7 +15,7 @@ export function nwStageGroupRoots(base,request,m){
  const mark=e=>{m.spend();effects.set(e.id,e);};
  const movedPoint=p=>{
   m.spend();const q=nwMovePoint(p,dx,dy);
-  if(dx&&q.x===p.x||dy&&q.y===p.y)nwGroupDirectFail('displacement below representable precision');
+  if(dx&&q.x===p.x||dy&&q.y===p.y)nwGroupDirectFail('displacement below representable precision','GEOMETRIC_CONFLICT');
   return q;
  };
  const replace=(e,geometry)=>{m.spend();after.set(e.id,{...e,geometry});};
@@ -34,12 +35,12 @@ export function nwStageGroupRoots(base,request,m){
  return {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace};
 }
 export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct',authorityBase=base,reviewed=null){
- if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy');
+ if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy','INTERNAL_VERIFICATION_DEFECT');
  const {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace}=nwStageGroupRoots(base,request,m),{dx,dy}=intent,w=base.world;
  const repairGuards=new Set(),reassignments=[],reviewedRows=new Map();let repairs=0;
  if(reviewed!==null){
-  if(strategy!=='alternate-provider'||!Array.isArray(reviewed)||!reviewed.length)nwGroupDirectFail('invalid reviewed alternate plan');
-  for(const row of reviewed){m.spend();if(!row||typeof row.connectionId!=='string'||reviewedRows.has(row.connectionId))nwGroupDirectFail('duplicate or invalid reviewed alternate');reviewedRows.set(row.connectionId,row);}
+  if(strategy!=='alternate-provider'||!Array.isArray(reviewed)||!reviewed.length)nwGroupDirectFail('invalid reviewed alternate plan','INTERNAL_VERIFICATION_DEFECT');
+  for(const row of reviewed){m.spend();if(!row||typeof row.connectionId!=='string'||reviewedRows.has(row.connectionId))nwGroupDirectFail('duplicate or invalid reviewed alternate','INTERNAL_VERIFICATION_DEFECT');reviewedRows.set(row.connectionId,row);}
  }
  const authority=nwCreateAuthority(authorityBase.world,m);
  // Solve each affected access path only once, using both original terminal
@@ -49,10 +50,10 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
  // station using the established direct-translation primitive if necessary.
  for(const dep of inventory.affectedAccessPaths){
   m.spend();const path=old.get(dep.id),bs=dep.entrances,ts=dep.terminals;
-  if(bs.length>1||ts.length>1||bs.length&&(!ts.length||bs[0].end===ts[0].end))nwGroupDirectFail('unsupported shared or incomplete access route: '+path.id);
+  if(bs.length>1||ts.length>1||bs.length&&(!ts.length||bs[0].end===ts[0].end))nwGroupDirectFail('unsupported shared or incomplete access route: '+path.id,'CANDIDATE_UNSUPPORTED',{affectedRecordIds:[path.id]});
   const b=bs[0],t=ts[0],points=path.geometry.points;
   if(strategy!=='direct'&&!(b?.moves&&t?.roadMotion==='rigid')&&(b?.moves||t&&t.roadMotion!=='stationary')){
-   if(bs.length!==1||ts.length!==1)nwGroupDirectFail('repair requires an exclusive complete route: '+path.id);
+   if(bs.length!==1||ts.length!==1)nwGroupDirectFail('repair requires an exclusive complete route: '+path.id,'CANDIDATE_UNSUPPORTED',{affectedRecordIds:[path.id]});
    const binding=edges.get(b.id),r=edges.get(t.id),road=old.get(t.roadId);
    const mx=b.moves?dx:0,my=b.moves?dy:0;
    const row=reviewedRows.get(r.id);
@@ -80,7 +81,7 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
   }
   if(t&&t.roadMotion!=='stationary'&&!(b?.moves&&t.roadMotion==='rigid')){
    const road=old.get(t.roadId),r=edges.get(t.id);
-   if(road.geometry.interior.length)nwGroupDirectFail('curved provider remapping not supported');
+   if(road.geometry.interior.length)nwGroupDirectFail('curved provider remapping not supported','CANDIDATE_UNSUPPORTED');
    const [a,z]=nwMoveRoadEnds(road,after),p=points[t.end==='start'?0:points.length-1];
    const distance=nwMoveStation(a,z,p,road.payload.width,t.side);
    if(distance!==t.distance){
@@ -92,7 +93,7 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
  // Only actual effects require write permissions. Preserve original-world
  // incident relationship guards, including unchanged associations.
  const list=[...effects.values()].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
- if(reviewedRows.size)nwGroupDirectFail('unused reviewed alternate');
+ if(reviewedRows.size)nwGroupDirectFail('unused reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
  if(strategy==='same-provider'&&!repairs)nwGroupDirectFail('no access repair changed');
  if(strategy==='alternate-provider'&&!reassignments.length)nwGroupDirectFail('no alternate provider required');
  for(const id of repairGuards){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}

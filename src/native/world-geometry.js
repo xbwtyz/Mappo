@@ -1,3 +1,4 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c B: native geometry and flat physical interaction stage.
 // Structural validation is mandatory first. No mutation, legacy imports or
 // accepted-world authority. Coordinates refer to represented binary64 values.
@@ -6,7 +7,7 @@ import { nwPureFact } from './world-facts.js';
 
 export const NW_GEOMETRY_LIMITS=Object.freeze({edge:0.01,area:0.0001,exactSurcharge:8});
 const nwGeoBits=new DataView(new ArrayBuffer(8));
-function nwGeoFail(message){throw Error('Native world geometry: '+message);}
+function nwGeoFail(message,code='GEOMETRIC_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world geometry: '+message).slice(0,1000),evidence,'geometry');}
 function nwGeoPoint(p){
  if(!p||typeof p.x!=='number'||typeof p.y!=='number'||!Number.isFinite(p.x)||!Number.isFinite(p.y)||
     Math.abs(p.x)>NW_LIMITS.coordinate||Math.abs(p.y)>NW_LIMITS.coordinate)nwGeoFail('coordinate outside envelope');
@@ -210,7 +211,7 @@ function nwGeoRoadsMeet(a,b,m){
    m.spend();const id=nwGeoEndpointId(a,u);
    if(id&&id===nwGeoEndpointId(b,v)&&nwGeoSame(a.points[u],b.points[v]))shared=true;
   }
-  if(!shared)nwGeoFail('road intersection lacks compatible shared junction');
+  if(!shared)nwGeoFail('road intersection lacks compatible shared junction','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
  }
 }
 // Checks structure + geometry. Relationship meaning, route continuity,
@@ -241,12 +242,12 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter()){
  for(let i=0;i<buildings.length;i++)for(let j=i+1;j<buildings.length;j++){
   m.spend();const a=buildings[i],b=buildings[j];
   if(nwGeoBoxesMeet(a.box,b.box))for(const p of a.polygons)for(const q of b.polygons){
-   m.spend();if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch');
+   m.spend();if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
   }
  }
  for(const road of roads)for(const building of buildings){
   m.spend();if(nwGeoBoxesMeet(road.box,building.box,road.radius))for(const p of building.polygons){
-   m.spend();if(nwGeoRoadHitsPolygon(road,p,m))nwGeoFail('road intersects building footprint');
+   m.spend();if(nwGeoRoadHitsPolygon(road,p,m))nwGeoFail('road intersects building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id,building.id]});
   }
  }
  return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot()});

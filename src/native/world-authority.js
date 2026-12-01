@@ -1,9 +1,10 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-07: shared native permission resolution. Eligibility is not Apply authority.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 const NW_AUTH_ACTIONS=Object.freeze({translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],create:['existence'],retire:['existence','pose','geometry','function'],reconstruct:['existence','pose','geometry','function']});
 const NW_AUTH_ASPECTS=['pose','geometry','existence','function'];
-function nwAuthFail(s){throw Error('Native authority: '+s);}
+function nwAuthFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native authority: '+s).slice(0,1000),evidence,'authority');}
 function nwAuthEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 function nwAuthIndex(w,m){
  const records=new Map(),scopes=new Set(),parents=new Map(),rules=new Map(),locks=new Map();
@@ -48,7 +49,7 @@ export function nwCreateAuthority(w,m=nwCreateStructureMeter()){
 }
 export function nwRequireAuthority(authority,effect,options={}){
  const result=authority.resolve({...effect,targetId:effect.id,...options});
- if(!result.allowed)nwAuthFail((result.reason==='hard-lock'?'hard-protected':'permission denied by '+result.reason+' policy')+': '+effect.id);
+ if(!result.allowed)nwAuthFail((result.reason==='hard-lock'?'hard-protected':'permission denied by '+result.reason+' policy')+': '+effect.id,'AUTHORITY_RESTRICTION',{affectedRecordIds:[effect.id]});
  return result;
 }
 // Dedicated owner policy administration: one exact semantic row, no
@@ -82,11 +83,11 @@ export function nwBuildPolicy(base,intent,m=nwCreateStructureMeter()){
 }
 export function nwVerifyPolicyDelta(base,after,i,reported,m=nwCreateStructureMeter()){
  const a=base.world,b=after.world;
- if(base.schemaVersion!==after.schemaVersion||!nwAuthEq({...a,policies:null},{...b,policies:null},m))nwAuthFail('policy edit changed non-policy facts');
+ if(base.schemaVersion!==after.schemaVersion||!nwAuthEq({...a,policies:null},{...b,policies:null},m))nwAuthFail('policy edit changed non-policy facts','INTERNAL_VERIFICATION_DEFECT');
  const expected=nwAuthPolicyRows(a,i,m);
- if(!nwAuthEq(expected,b.policies,m))nwAuthFail('policy delta differs');
+ if(!nwAuthEq(expected,b.policies,m))nwAuthFail('policy delta differs','INTERNAL_VERIFICATION_DEFECT');
  const action=i.kind==='rule'?'set rule '+i.actor+' '+i.action+' '+i.decision:(i.enabled?'set ':'remove ')+'lock '+i.aspect;
- if(!nwAuthEq(reported,[{id:i.targetId,kind:'policy',action,actor:'owner'}],m))nwAuthFail('policy effect inventory differs');
+ if(!nwAuthEq(reported,[{id:i.targetId,kind:'policy',action,actor:'owner'}],m))nwAuthFail('policy effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
  nwValidateRelationships(after,m);
  return reported;
 }

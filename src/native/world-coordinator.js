@@ -1,3 +1,4 @@
+import { NwDiagnosticError, nwGetDiagnostic, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwBuildTranslation } from './world-transformation.js';
@@ -10,14 +11,14 @@ import { nwValidateRelationships } from './world-relationships.js';
 import { nwInheritFacts } from './world-facts.js';
 import { nwBuildReconstruction,nwVerifyReconstructionDelta } from './world-reconstruction.js';
 const NW_COORD_SEARCH=1400000;
-function nwCoordFail(s){throw Error('Native coordination: '+s);}
+function nwCoordFail(s,code='INTERNAL_VERIFICATION_DEFECT',evidence={}){throw new NwDiagnosticError(code,('Native coordination: '+s).slice(0,1000),evidence,'coordination');}
 function nwCoordEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 function nwCoordSort(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
 function nwCoordAccessIntent(i){return nwNormalizeAccess(i);}
 function nwCoordClearIntent(i){return {operation:'adaptive-move',targetId:i.targetId,dx:i.dx,dy:i.dy};}
 export function nwNormalizeCoordinated(q){
- if(!q||typeof q.targetId!=='string'||typeof q.allowClearance!=='boolean'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwCoordFail('invalid intent');
- if(q.allowReconstruction!==undefined&&typeof q.allowReconstruction!=='boolean'||q.allowReconstruction&&!q.allowClearance)nwCoordFail('invalid reconstruction permission');
+ if(!q||typeof q.targetId!=='string'||typeof q.allowClearance!=='boolean'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwCoordFail('invalid intent','INVALID_INPUT');
+ if(q.allowReconstruction!==undefined&&typeof q.allowReconstruction!=='boolean'||q.allowReconstruction&&!q.allowClearance)nwCoordFail('invalid reconstruction permission','INVALID_INPUT');
  return Object.freeze({operation:'coordinated-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0,allowClearance:q.allowClearance,...(q.allowReconstruction?{allowReconstruction:true}:{})});
 }
 function nwCoordSearchMeter(root){
@@ -25,12 +26,12 @@ function nwCoordSearchMeter(root){
  // The 4M Apply share remains separate; no refills or per-engine budgets.
  const initial=root.snapshot().remaining,limit=Math.min(NW_COORD_SEARCH,Math.max(0,initial-600000));
  let spent=0;
- return nwInheritFacts(root,Object.freeze({spend(n=1){if(!Number.isSafeInteger(n)||n<1||n>limit-spent)nwCoordFail('search work exhausted');root.spend(n);spent+=n;},snapshot(){return {spent,remaining:limit-spent};}}));
+ return nwInheritFacts(root,Object.freeze({spend(n=1){if(!Number.isSafeInteger(n)||n<1)nwCoordFail('search work exhausted');if(n>limit-spent)nwCoordFail('search work exhausted','RESOURCE_EXHAUSTED',{work:{spent,budget:limit}});root.spend(n);spent+=n;},snapshot(){return {spent,remaining:limit-spent};}}));
 }
 function nwCoordCombinedPlan(base,i,route,m){
- if(!i.allowClearance)nwCoordFail('clearance not authorized');
+ if(!i.allowClearance)nwCoordFail('clearance not authorized','CONSENT_REQUIRED');
  const points=nwAccessRoutePoints(base,nwCoordAccessIntent(i),route,m),clearance=nwPlanClearance(base,nwCoordClearIntent(i),m,points);
- if(!clearance.roots.length)nwCoordFail('combined plan has no obstruction');
+ if(!clearance.roots.length)nwCoordFail('combined plan has no obstruction','CANDIDATE_UNAVAILABLE');
  return {strategy:'combined',route,clearance};
 }
 function nwCoordBuildCombined(base,i,plan,m){
@@ -61,7 +62,7 @@ function nwCoordRoadClearVerify(base,after,i,plan,reported,m){
  return reported;
 }
 function nwCoordReconstructionBuild(base,i,plan,m){
- if(i.allowReconstruction!==true||!i.allowClearance||plan.movement?.strategy!=='road-clearance'||!plan.movement.clearance.roots.includes(plan.rootId))nwCoordFail('reconstruction not authorized');
+ if(i.allowReconstruction!==true||!i.allowClearance||plan.movement?.strategy!=='road-clearance'||!plan.movement.clearance.roots.includes(plan.rootId))nwCoordFail('reconstruction not authorized','CONSENT_REQUIRED');
  const cleared=nwCoordRoadClearBuild(base,i,plan.movement,m),r=nwBuildReconstruction(base,cleared.project,plan.rootId,m);
  return {...r,intent:i,effects:nwCoordSort([...cleared.effects,...r.effects])};
 }
@@ -84,7 +85,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  if(plan.strategy==='road-reassign')return nwVerifyRoadRepairDelta(base,after,i,reported,m,plan.reassignments);
  if(plan.strategy==='road-clearance')return nwCoordRoadClearVerify(base,after,i,plan,reported,m);
  if(plan.strategy==='road-reconstruction'){
-  if(i.allowReconstruction!==true||!i.allowClearance||plan.movement?.strategy!=='road-clearance'||!plan.movement.clearance.roots.includes(plan.rootId))nwCoordFail('reconstruction not authorized');
+  if(i.allowReconstruction!==true||!i.allowClearance||plan.movement?.strategy!=='road-clearance'||!plan.movement.clearance.roots.includes(plan.rootId))nwCoordFail('reconstruction not authorized','CONSENT_REQUIRED');
   const created=reported.filter(e=>e.action==='create'),movement=reported.filter(e=>e.action!=='create');
   const cleared=nwVerifyReconstructionDelta(base,after,plan.rootId,created,m);
   nwCoordRoadClearVerify(base,cleared,i,plan.movement,movement,m);
@@ -92,7 +93,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
   return reported;
  }
  if(plan.strategy==='access')return nwVerifyAccessDelta(base,after,nwCoordAccessIntent(i),plan.route,reported,m);
- if(!i.allowClearance)nwCoordFail('clearance not authorized');
+ if(!i.allowClearance)nwCoordFail('clearance not authorized','CONSENT_REQUIRED');
  if(plan.strategy==='clearance')return nwVerifyClearanceDelta(base,after,nwCoordClearIntent(i),plan.clearance,reported,m);
  if(plan.strategy!=='combined')nwCoordFail('strategy not admitted');
  // Re-derive exact obstructions from the actual reviewed route, not the
@@ -110,7 +111,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
 }
 export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000)){
  const m=nwCoordSearchMeter(root),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
- if(!target)nwCoordFail('unknown target');
+ if(!target)nwCoordFail('unknown target','INVALID_INPUT');
  function attempt(label,build){
   const before=m.snapshot().spent;
   try{
@@ -118,12 +119,12 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    // Only complete verified candidates qualify. Failure of an independent
    // delta assertion is a defect, not a reason to try a different engine.
    try{nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m);}
-   catch(e){if(/work exhausted/.test(e.message))throw e;nwCoordFail('independent verification failed: '+e.message);}
+   catch(e){if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;nwCoordFail('independent verification failed: '+String(e?.message??e));}
    attempts.push({strategy:label,result:'verified',work:m.snapshot().spent-before});
    return {plan,proposal,attempts};
   }catch(e){
-   if(/work exhausted|independent verification failed/.test(e.message)||!/^Native (move|world geometry|world relationships|world structure|authority|access repair|clearance|coordination):/.test(e.message))throw e;
-   attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+   if(!nwIsEngineRefusal(e,'move','geometry','relationships','structure','authority','access','clearance','coordination'))throw e;
+   attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
    return null;
   }
  }
@@ -133,23 +134,24 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   if(!i.allowReconstruction)return winner;
   const before=m.snapshot().spent,cap=Math.min(200000,m.snapshot().remaining);
   let spent=0;
-  const optional=nwInheritFacts(m,Object.freeze({spend(n=1){if(n>cap-spent)nwCoordFail('optional reconstruction cap exhausted');m.spend(n);spent+=n;},snapshot(){return {spent,remaining:cap-spent};}}));
+  const optional=nwInheritFacts(m,Object.freeze({spend(n=1){if(n>cap-spent)nwCoordFail('optional reconstruction cap exhausted','OPTIONAL_RECONSTRUCTION_CAP',{work:{spent,budget:cap}});m.spend(n);spent+=n;},snapshot(){return {spent,remaining:cap-spent};}}));
   const plan={strategy:'road-reconstruction',movement:winner.plan,rootId:winner.plan.clearance.roots[0]};
   let proposal;
   try{
    const r=nwBuildReconstruction(base,winner.proposal.project,plan.rootId,optional);
    proposal={...r,intent:i,effects:nwCoordSort([...winner.proposal.effects,...r.effects])};
   }catch(e){
-   if(!/^Native (reconstruction|world geometry|world relationships|world structure|authority|coordination):/.test(e.message))throw e;
-   attempts.push({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+   if(!nwDiagnosticCodeIs(e,'OPTIONAL_RECONSTRUCTION_CAP')&&!nwIsEngineRefusal(e,'reconstruction','geometry','relationships','structure','authority','coordination'))throw e;
+   attempts.push({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
    return winner;
   }
   try{nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,optional);}
   catch(e){
-   if(e.message==='Native coordination: optional reconstruction cap exhausted'){
-    attempts.push({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message});return winner;
+   if(nwDiagnosticCodeIs(e,'OPTIONAL_RECONSTRUCTION_CAP')){
+    attempts.push({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message,diagnostic:nwGetDiagnostic(e)});return winner;
    }
-   nwCoordFail('independent verification failed: '+e.message);
+   if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;
+   nwCoordFail('independent verification failed: '+String(e?.message??e));
   }
   attempts.push({strategy:plan.strategy,result:'verified',work:m.snapshot().spent-before});
   return {plan,proposal,attempts};
@@ -174,46 +176,46 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
     return {plan:{strategy:'road-clearance',clearance,reassignments:r.reassignments},proposal:{...r,intent:i,effects:nwCoordSort([...clearance.effects,...r.effects])}};
    });if(winner)return finishRoadClear(winner);
   }
-  nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600));
+  nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600),'NO_VERIFIED_CANDIDATE');
  }
- if(target.kind!=='building')nwCoordFail('no verified supported movement: '+attempts.at(-1).reason);
+ if(target.kind!=='building')nwCoordFail('no verified supported movement: '+attempts.at(-1).reason,'NO_VERIFIED_CANDIDATE');
  let routes=[];
  if(target.payload.functionalClass==='access-required'){
   const before=m.snapshot().spent;
   try{routes=nwAccessPlans(base,nwCoordAccessIntent(i),m);}
-  catch(e){if(/work exhausted/.test(e.message)||!/^Native access repair:/.test(e.message))throw e;attempts.push({strategy:'route-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});}
+  catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;attempts.push({strategy:'route-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});}
   for(const route of routes){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return winner;}
  }
  if(i.allowClearance){
   // Prefer preservation. Compare no further alternatives after a complete
   // feasible result; no claim of globally minimal demolition.
-  winner=attempt('clearance',()=>{const clearance=nwPlanClearance(base,nwCoordClearIntent(i),m);if(!clearance.roots.length)nwCoordFail('no direct obstruction to retire');return run({strategy:'clearance',clearance});});
+  winner=attempt('clearance',()=>{const clearance=nwPlanClearance(base,nwCoordClearIntent(i),m);if(!clearance.roots.length)nwCoordFail('no direct obstruction to retire','CANDIDATE_UNAVAILABLE');return run({strategy:'clearance',clearance});});
   if(winner)return winner;
   for(const route of routes){winner=attempt('combined',()=>run(nwCoordCombinedPlan(base,i,route,m)));if(winner)return winner;}
  }
- nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600));
+ nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600),'NO_VERIFIED_CANDIDATE');
 }
 
 // RE-7D: detached group candidate agenda, same search lease and reserve.
 // RE-7E2 admits only independently verified candidates; host remains detached.
 export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000),allowClearance=false,directOnly=false){
- if(typeof allowClearance!=='boolean')nwCoordFail('invalid group clearance permission');
- if(typeof directOnly!=='boolean'||directOnly&&allowClearance)nwCoordFail('invalid direct-only group permission');
+ if(typeof allowClearance!=='boolean')nwCoordFail('invalid group clearance permission','INVALID_INPUT');
+ if(typeof directOnly!=='boolean'||directOnly&&allowClearance)nwCoordFail('invalid direct-only group permission','INVALID_INPUT');
  const m=nwCoordSearchMeter(root),attempts=[],strategies=directOnly?['direct']:['direct','same-provider','alternate-provider'];
  function attempt(label,build){
   const before=m.snapshot().spent;
   try{
    m.spend();const {plan,proposal}=build();
    try{nwVerifyGroupDelta(base,proposal.project,intent,plan,proposal.effects,m,allowClearance);}
-   catch(e){if(/work exhausted/.test(e.message))throw e;nwCoordFail('independent group verification failed: '+e.message);}
+   catch(e){if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;nwCoordFail('independent group verification failed: '+String(e?.message??e));}
    // Retain the detached candidate result vocabulary for existing callers;
    // admission now requires independent verification, not merely geometry.
    attempts.push({strategy:label,result:'candidate',work:m.snapshot().spent-before});
    return {plan,proposal,attempts};
   }catch(e){
    // Do not swallow permission, structural, programming, or budget faults.
-   if(/work exhausted/.test(e.message)||!/^Native (move|group direct|world geometry|world relationships|access repair|clearance):/.test(e.message))throw e;
-   attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+   if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','clearance'))throw e;
+   attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
    return null;
   }
  }
@@ -229,8 +231,8 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   let clearance;
   try{m.spend();clearance=nwPlanGroupClearance(base,intent,true,m);}
   catch(e){
-   if(/work exhausted/.test(e.message)||!/^Native clearance:/.test(e.message))throw e;
-   attempts.push({strategy:'clearance-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+   if(!nwIsEngineRefusal(e,'clearance'))throw e;
+   attempts.push({strategy:'clearance-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
   }
   if(clearance){
    const stripped=nwClearStrip(base,clearance,m);
@@ -249,7 +251,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
    }
   }
  }
- nwCoordFail('no group candidate: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600));
+ nwCoordFail('no group candidate: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600),'NO_VERIFIED_CANDIDATE');
 }
 
 // RE-7E3: cold replay from the accepted base with a fixed reviewed plan.
@@ -258,7 +260,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
 export function nwBuildReviewedGroup(base,intent,plan,m=nwCreateStructureMeter(),allowClearance=false){
  if(typeof allowClearance!=='boolean'||typeof plan?.strategy!=='string')nwCoordFail('invalid reviewed group plan');
  const cleared=plan.strategy.startsWith('clearance-'),strategy=cleared?plan.strategy.slice('clearance-'.length):plan.strategy;
- if(!['direct','same-provider','alternate-provider'].includes(strategy)||cleared&&!allowClearance)nwCoordFail('reviewed group strategy not authorized');
+ if(!['direct','same-provider','alternate-provider'].includes(strategy)||cleared&&!allowClearance)nwCoordFail('reviewed group strategy not authorized','CONSENT_REQUIRED');
  if(cleared){
   const expected=nwPlanGroupClearance(base,intent,true,m);
   if(!nwCoordEq(expected,plan.clearance,m))nwCoordFail('reviewed group clearance differs');

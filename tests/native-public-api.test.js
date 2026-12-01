@@ -189,9 +189,9 @@ test('API direct-only comparison refuses recovery while preserving same base and
  assert.throws(()=>api.edit.preview({...q,directOnly:true,allowClearance:true}),/direct-only/);
  assert.throws(()=>api.edit.preview({...q,directOnly:'true'}),/direct-only/);
  assert.throws(()=>api.edit.preview({...q,directOnly:true}),/no group candidate/);
- const refused=api.edit.lastAttempt();assert.equal(refused.stage,'review');assert.equal(refused.success,false);assert(refused.work.spent>0);assert.equal(refused.work.limit,2000000);assert.match(refused.message,/no group candidate/);
+ const refused=api.edit.lastAttempt();assert.equal(refused.stage,'review');assert.equal(refused.success,false);assert(refused.work.spent>0);assert.equal(refused.work.limit,2000000);assert.match(refused.message,/no group candidate/);assert.equal(refused.diagnostic.code,'NO_VERIFIED_CANDIDATE');
  assert(Object.isFrozen(refused));assert.deepEqual(api.world.getSnapshot(),base);assert.equal(api.edit.history().undo,0);
- const r=api.edit.preview(q);assert.equal(r.strategy,'same-provider');assert.equal(r.directOnly,false);assert(r.attempts.some(a=>a.strategy==='direct'&&a.result==='refused'));
+ const r=api.edit.preview(q);assert.equal(r.strategy,'same-provider');assert.equal(r.directOnly,false);assert(r.attempts.some(a=>a.strategy==='direct'&&a.result==='refused'&&a.diagnostic?.code==='MOVE_STATION_CONFLICT'));
  assert.equal(api.edit.lastAttempt().success,true);
  api.edit.apply(r.reviewId,apiApprove(r));const accepted=api.edit.lastAttempt();assert.equal(accepted.stage,'apply');assert(accepted.success);assert.equal(accepted.work.limit,4000000);
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);

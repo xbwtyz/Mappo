@@ -1,3 +1,4 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-05 B: bounded explicit retirement and exact obstruction-driven clearance.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
 import { nwGeometryWorldPolygons,nwGeometryPolygonsContact,nwGeometryPathHitsPolygons } from './world-geometry.js';
@@ -7,7 +8,7 @@ import { nwStageGroupRoots } from './world-group-translation.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
 export const NW_CLEARANCE_LIMIT=8;
-function nwClearFail(s){throw Error('Native clearance: '+s);}
+function nwClearFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native clearance: '+s).slice(0,1000),evidence,'clearance');}
 function nwClearSorted(items){return [...items].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
 function nwClearEqual(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 function nwClearIndex(w,m){
@@ -17,9 +18,9 @@ function nwClearIndex(w,m){
  return {es,bindings,consumers};
 }
 export function nwNormalizeClearance(q){
- if(!q||typeof q.targetId!=='string'||!['retire','adaptive-move'].includes(q.operation))nwClearFail('unsupported intent');
+ if(!q||typeof q.targetId!=='string'||!['retire','adaptive-move'].includes(q.operation))nwClearFail('unsupported intent','INVALID_INPUT');
  if(q.operation==='retire')return Object.freeze({operation:q.operation,targetId:q.targetId});
- if(!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwClearFail('invalid or zero displacement');
+ if(!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwClearFail('invalid or zero displacement','INVALID_INPUT');
  return Object.freeze({operation:q.operation,targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
 function nwClearShift(p,i){return {...p,x:p.x+i.dx||0,y:p.y+i.dy||0};}
@@ -31,12 +32,12 @@ function nwClearMovedPath(path,binding,i){
 }
 function nwClearBlockers(w,intent,index,m,routePoints=null){
  const {es,bindings,consumers}=index,target=es.get(intent.targetId);
- if(target?.kind!=='building')nwClearFail('adaptive move requires a selected building');
+ if(target?.kind!=='building')nwClearFail('adaptive move requires a selected building','CANDIDATE_UNSUPPORTED');
  const moved=nwClearMovedBuilding(target,intent),polys=nwGeometryWorldPolygons(moved,m);
  const binding=bindings.get(target.id),path=binding?es.get(binding.targetId):null;
- if(path&&path.kind!=='accessPath')nwClearFail('unsupported selected access provider');
+ if(path&&path.kind!=='accessPath')nwClearFail('unsupported selected access provider','CANDIDATE_UNSUPPORTED');
  const movedPath=path?(routePoints?{...path,geometry:{...path.geometry,points:routePoints}}:nwClearMovedPath(path,binding,intent)):null,roots=new Set();
- if(routePoints&&!path)nwClearFail('reviewed route has no selected access path');
+ if(routePoints&&!path)nwClearFail('reviewed route has no selected access path','INTERNAL_VERIFICATION_DEFECT');
  for(const e of w.entities){
   m.spend();if(e.id===target.id||e.id===path?.id)continue;
   if(e.kind==='building'){
@@ -44,7 +45,7 @@ function nwClearBlockers(w,intent,index,m,routePoints=null){
    if(nwGeometryPolygonsContact(polys,other,m)||movedPath&&nwGeometryPathHitsPolygons(movedPath.geometry.points,movedPath.payload.width/2,other,m))roots.add(e.id);
   }else if(e.kind==='accessPath'&&nwGeometryPathHitsPolygons(e.geometry.points,e.payload.width/2,polys,m)){
    const owners=consumers.get(e.id)||[];
-   if(owners.length!==1||owners[0]===target.id)nwClearFail('obstructing independent or shared access path requires later route capability');
+   if(owners.length!==1||owners[0]===target.id)nwClearFail('obstructing independent or shared access path requires later route capability','CANDIDATE_UNSUPPORTED');
    roots.add(owners[0]);
   }
   if(roots.size>NW_CLEARANCE_LIMIT)nwClearFail('bounded obstruction count exceeded');
@@ -56,7 +57,7 @@ function nwClearBlockers(w,intent,index,m,routePoints=null){
 // all other dependencies are preserved or the entire operation refuses.
 export function nwPlanClearance(base,intent,m=nwCreateStructureMeter(),routePoints=null){
  const w=base.world,index=nwClearIndex(w,m),{es,bindings,consumers}=index,target=es.get(intent.targetId);
- if(!target||!['parcel','building'].includes(target.kind))nwClearFail('select a parcel or building');
+ if(!target||!['parcel','building'].includes(target.kind))nwClearFail('select a parcel or building','INVALID_INPUT');
  const adaptive=intent.operation==='adaptive-move';
  const roots=adaptive?nwClearBlockers(w,intent,index,m,routePoints):[target.id];
  return nwClearRetirement(w,index,roots,adaptive,m);
@@ -64,15 +65,15 @@ export function nwPlanClearance(base,intent,m=nwCreateStructureMeter(),routePoin
 // Road clearance is limited to actual destination footprints of the
 // selected road and any incident roads reshaped by its moved junctions.
 export function nwPlanRoadClearance(base,i,m=nwCreateStructureMeter()){
- if(i.allowClearance!==true)nwClearFail('road clearance not authorized');
+ if(i.allowClearance!==true)nwClearFail('road clearance not authorized','CONSENT_REQUIRED');
  const w=base.world,index=nwClearIndex(w,m),target=index.es.get(i.targetId);
- if(!target||!['road','junction'].includes(target.kind))nwClearFail('road clearance requires road or junction');
- if(target.kind==='road'&&target.geometry.interior.length)nwClearFail('curved road translation not yet supported');
+ if(!target||!['road','junction'].includes(target.kind))nwClearFail('road clearance requires road or junction','CANDIDATE_UNSUPPORTED');
+ if(target.kind==='road'&&target.geometry.interior.length)nwClearFail('curved road translation not yet supported','CANDIDATE_UNSUPPORTED');
  const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),corridors=[];
  const position=id=>{const p=index.es.get(id).geometry.position;return moved.has(id)?nwClearShift(p,i):p;};
  for(const e of w.entities){
   m.spend();if(e.kind!=='road'||!moved.has(e.payload.startId)&&!moved.has(e.payload.endId))continue;
-  if(e.geometry.interior.length)nwClearFail('curved incident road clearance not yet supported');
+  if(e.geometry.interior.length)nwClearFail('curved incident road clearance not yet supported','CANDIDATE_UNSUPPORTED');
   corridors.push({points:[position(e.payload.startId),position(e.payload.endId)],radius:e.payload.width/2});
  }
  const roots=[];
@@ -90,7 +91,7 @@ export function nwPlanRoadClearance(base,i,m=nwCreateStructureMeter()){
 // demolition from stale pre-move routes, or try speculative removal subsets.
 // Explicit opt-in; group-required records cannot be retirement candidates.
 export function nwPlanGroupClearance(base,intent,allowClearance,m=nwCreateStructureMeter()){
- if(allowClearance!==true)nwClearFail('group clearance not authorized');
+ if(allowClearance!==true)nwClearFail('group clearance not authorized','CONSENT_REQUIRED');
  const w=base.world,index=nwClearIndex(w,m),{inventory,after}=nwStageGroupRoots(base,intent,m);
  const protectedIds=new Set(inventory.protectedIds),selected=new Set(inventory.intent.targetIds),movedBuildings=[],corridors=[],roots=[];
  for(const e of inventory.mandatoryEffects){
@@ -99,7 +100,7 @@ export function nwPlanGroupClearance(base,intent,allowClearance,m=nwCreateStruct
  }
  for(const row of inventory.affectedRoads){
   m.spend();const road=after.get(row.id);
-  if(road.geometry.interior.length)nwClearFail('curved incident road clearance not yet supported');
+  if(road.geometry.interior.length)nwClearFail('curved incident road clearance not yet supported','CANDIDATE_UNSUPPORTED');
   corridors.push({points:[after.get(row.startId).geometry.position,after.get(row.endId).geometry.position],radius:road.payload.width/2});
  }
  for(const e of w.entities){
@@ -107,12 +108,12 @@ export function nwPlanGroupClearance(base,intent,allowClearance,m=nwCreateStruct
   const polys=nwGeometryWorldPolygons(after.get(e.id),m);
   const roadContact=corridors.some(c=>{m.spend();return nwGeometryPathHitsPolygons(c.points,c.radius,polys,m);});
   if(selected.has(e.id)){
-   if(roadContact)nwClearFail('protected group root intersects destination road: '+e.id);
+   if(roadContact)nwClearFail('protected group root intersects destination road: '+e.id,'AUTHORITY_RESTRICTION',{affectedRecordIds:[e.id]});
    continue;
   }
   const buildingContact=movedBuildings.some(b=>{m.spend();return nwGeometryPolygonsContact(b.polygons,polys,m);});
   if(roadContact||buildingContact){
-   if(protectedIds.has(e.id))nwClearFail('protected group obstruction: '+e.id);
+   if(protectedIds.has(e.id))nwClearFail('protected group obstruction: '+e.id,'AUTHORITY_RESTRICTION',{affectedRecordIds:[e.id]});
    roots.push(e.id);if(roots.length>NW_CLEARANCE_LIMIT)nwClearFail('bounded obstruction count exceeded');
   }
  }
@@ -123,24 +124,24 @@ function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false,protecte
  const {es,bindings,consumers}=index,remove=new Map();
  for(const id of roots){
   m.spend();const e=es.get(id);
-  if(protectedIds?.has(id))nwClearFail('protected group root: '+id);
-  if(!e||adaptive&&(e.kind!=='building'||!nwIsProceduralOrigin(e.origin)))nwClearFail('authored or ineligible obstruction: '+id);
+  if(protectedIds?.has(id))nwClearFail('protected group root: '+id,'AUTHORITY_RESTRICTION',{affectedRecordIds:[id]});
+  if(!e||adaptive&&(e.kind!=='building'||!nwIsProceduralOrigin(e.origin)))nwClearFail('authored or ineligible obstruction: '+id,'AUTHORITY_RESTRICTION');
   remove.set(id,{id,kind:e.kind,action:'retire',actor:adaptive?'automated':'manual'});
   const b=bindings.get(id);
   if(b){
    const path=es.get(b.targetId);
-   if(path?.kind!=='accessPath'||!nwIsProceduralOrigin(path.origin)||consumers.get(path.id)?.length!==1)nwClearFail('protected or unsupported access companion');
+   if(path?.kind!=='accessPath'||!nwIsProceduralOrigin(path.origin)||consumers.get(path.id)?.length!==1)nwClearFail('protected or unsupported access companion','AUTHORITY_RESTRICTION');
    remove.set(path.id,{id:path.id,kind:path.kind,action:'retire',actor:'automated'});
   }
  }
  for(const r of w.relations){
   m.spend();const source=remove.get(r.sourceId),dest=remove.get(r.targetId);
   if(!source&&!dest)continue;
-  if(r.kind==='access-binding'&&(!source||!dest))nwClearFail('surviving required access would be detached');
-  if(!['admin-owner','member-of','access-binding','connection'].includes(r.kind)||!source)nwClearFail('unsupported retirement dependency');
+  if(r.kind==='access-binding'&&(!source||!dest))nwClearFail('surviving required access would be detached','RELATIONSHIP_CONFLICT');
+  if(!['admin-owner','member-of','access-binding','connection'].includes(r.kind)||!source)nwClearFail('unsupported retirement dependency','CANDIDATE_UNSUPPORTED');
   remove.set(r.id,{id:r.id,kind:r.kind,action:'retire',actor:'automated'});
  }
- if(protectedIds)for(const id of remove.keys()){m.spend();if(protectedIds.has(id))nwClearFail('protected group companion: '+id);}
+ if(protectedIds)for(const id of remove.keys()){m.spend();if(protectedIds.has(id))nwClearFail('protected group companion: '+id,'AUTHORITY_RESTRICTION',{affectedRecordIds:[id]});}
  const authority=nwCreateAuthority(w,m);
  for(const e of remove.values()){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
  if(roadClearance)for(const r of w.relations){
@@ -148,7 +149,7 @@ function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false,protecte
  }
  // Policy rows cannot dangle after retirement. Explicit row removal is
  // separate owner action, never silently done by the clearance engine.
- for(const r of w.policies.rules){m.spend();if(remove.has(r.targetId))nwClearFail('explicit policy on retiring record requires separate owner action');}
+ for(const r of w.policies.rules){m.spend();if(remove.has(r.targetId))nwClearFail('explicit policy on retiring record requires separate owner action','AUTHORITY_RESTRICTION');}
  return Object.freeze({roots:Object.freeze(roots),effects:Object.freeze(nwClearSorted(remove.values()).map(e=>Object.freeze(e)))});
 }
 export function nwClearStrip(base,plan,m){
@@ -168,22 +169,22 @@ export function nwBuildClearance(base,intent,plan,m=nwCreateStructureMeter()){
 // verify remaining facts and exact requested translation. Never search on Apply.
 export function nwVerifyClearanceDelta(base,after,intent,plan,reported,m=nwCreateStructureMeter()){
  const expected=nwPlanClearance(base,intent,m);
- if(!nwClearEqual(plan,expected,m))nwClearFail('retirement plan differs');
+ if(!nwClearEqual(plan,expected,m))nwClearFail('retirement plan differs','INTERNAL_VERIFICATION_DEFECT');
  const actualIds=new Set(),beforeIds=new Set(),actualRemoved=[];
- for(const e of [...after.world.entities,...after.world.relations]){m.spend();if(actualIds.has(e.id))nwClearFail('duplicate record');actualIds.add(e.id);}
+ for(const e of [...after.world.entities,...after.world.relations]){m.spend();if(actualIds.has(e.id))nwClearFail('duplicate record','INTERNAL_VERIFICATION_DEFECT');actualIds.add(e.id);}
  for(const e of [...base.world.entities,...base.world.relations]){m.spend();beforeIds.add(e.id);if(!actualIds.has(e.id))actualRemoved.push(e.id);}
- if([...actualIds].some(id=>!beforeIds.has(id))||!nwClearEqual(actualRemoved.sort(),expected.effects.map(e=>e.id).sort(),m))nwClearFail('actual retirement inventory differs');
+ if([...actualIds].some(id=>!beforeIds.has(id))||!nwClearEqual(actualRemoved.sort(),expected.effects.map(e=>e.id).sort(),m))nwClearFail('actual retirement inventory differs','INTERNAL_VERIFICATION_DEFECT');
  const stripped=nwClearStrip(base,expected,m);
  if(intent.operation==='retire'){
-  if(!nwClearEqual(stripped,after,m)||!nwClearEqual(expected.effects,reported,m))nwClearFail('unrelated fact or effect changed');
+  if(!nwClearEqual(stripped,after,m)||!nwClearEqual(expected.effects,reported,m))nwClearFail('unrelated fact or effect changed','INTERNAL_VERIFICATION_DEFECT');
  }else{
   const retireIds=new Set(expected.effects.map(e=>e.id)),movement=reported.filter(e=>!retireIds.has(e.id));
   const actual=nwVerifyTranslationDelta(stripped,after,intent,movement,m);
-  if(!nwClearEqual(nwClearSorted([...expected.effects,...actual]),reported,m))nwClearFail('effect inventory differs');
+  if(!nwClearEqual(nwClearSorted([...expected.effects,...actual]),reported,m))nwClearFail('effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
   const idx=nwClearIndex(stripped.world,m),old=idx.es.get(intent.targetId),next=new Map(after.world.entities.map(e=>[e.id,e]));
-  if(!nwClearEqual(nwClearMovedBuilding(old,intent),next.get(old.id),m))nwClearFail('requested building displacement differs');
+  if(!nwClearEqual(nwClearMovedBuilding(old,intent),next.get(old.id),m))nwClearFail('requested building displacement differs','INTERNAL_VERIFICATION_DEFECT');
   const binding=idx.bindings.get(old.id);
-  if(binding){const path=idx.es.get(binding.targetId);if(!nwClearEqual(nwClearMovedPath(path,binding,intent),next.get(path.id),m))nwClearFail('selected path adjustment differs');}
+  if(binding){const path=idx.es.get(binding.targetId);if(!nwClearEqual(nwClearMovedPath(path,binding,intent),next.get(path.id),m))nwClearFail('selected path adjustment differs','INTERNAL_VERIFICATION_DEFECT');}
  }
  nwValidateRelationships(after,m);
  return reported;

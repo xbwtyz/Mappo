@@ -1,10 +1,11 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwValidateGeometry,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear } from './world-geometry.js';
 
 const NW_ACCESS_TOL=0.001;
-function nwLawFail(message){throw Error('Native world relationships: '+message);}
+function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
 function nwLawDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
 function nwLawClose(a,b){return nwLawDistance(a,b)<=NW_ACCESS_TOL;}
 function nwLawSame(a,b){return a.x===b.x&&a.y===b.y;}
@@ -139,7 +140,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
    const end=nwLawPathEnd(a,p.sourcePort);
    if(a.payload.rights!=='public'||b.payload.rights!=='public')nwLawFail('closed connection');
    const station=nwLawStation(b,p.targetPort,es,m);
-   if(!nwLawClose(end,station.point))nwLawFail('disconnected road station');
+   if(!nwLawClose(end,station.point))nwLawFail('disconnected road station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[a.id,b.id]});
    const key=a.id+'|'+p.sourcePort.end;
    nwLawUnique(connectionKeys,key,'connection endpoint');
    connections.set(key,{road:b,station});
@@ -168,13 +169,13 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
   for(const [id,polygons] of buildingPolys){
    m.spend();
    if(consumer?.consumer===id)nwLawEntranceClear(nwLawPathFrom(path,consumer.end),radius,polygons,m);
-   else if(nwGeometryPathHitsPolygons(path.geometry.points,radius,polygons,m))nwLawFail('access route obstructed by building');
+   else if(nwGeometryPathHitsPolygons(path.geometry.points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,id]});
   }
   for(const road of roads){
    m.spend();if(terminal?.road.id===road.id)continue;
    const rp=nwLawRoadPoints(road,es),pp=path.geometry.points,rr=radius+road.payload.width/2;
    for(let i=0;i<pp.length-1;i++)for(let j=0;j<rp.length-1;j++){
-    m.spend();if(nwGeometrySegmentsNear(pp[i],pp[i+1],rp[j],rp[j+1],rr,m))nwLawFail('access route intersects unrelated road');
+    m.spend();if(nwGeometrySegmentsNear(pp[i],pp[i+1],rp[j],rp[j+1],rr,m))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,road.id]});
    }
   }
  }
@@ -189,11 +190,11 @@ const NW_LAW_ACTIONS=Object.freeze({
 // of authority from origin or a selected command label.
 export function nwDirectEligibility(project,{targetId,actor,action},m=nwCreateStructureMeter()){
  nwValidateRelationships(project,m);
- if(!['manual','automated'].includes(actor)||!Object.hasOwn(NW_LAW_ACTIONS,action))nwLawFail('unsupported actor or action');
+ if(!['manual','automated'].includes(actor)||!Object.hasOwn(NW_LAW_ACTIONS,action))nwLawFail('unsupported actor or action','INVALID_INPUT');
  const w=project.world;
  let target=null;
  for(const record of [...w.entities,...w.relations]){m.spend();if(record.id===targetId)target=record;}
- if(!target)nwLawFail('unknown permission target');
+ if(!target)nwLawFail('unknown permission target','INVALID_INPUT');
  const result=(allowed,reason)=>Object.freeze({allowed,reason,stage:'eligibility-only'});
  for(const l of w.policies.locks){m.spend();if(l.targetId===targetId&&NW_LAW_ACTIONS[action].includes(l.aspect))return result(false,'hard-lock');}
  // No accepted destructive automation until finite consequences, explicit

@@ -1,19 +1,22 @@
+import { NW_NATIVE_LIMITS, NW_NATIVE_ADDRESS_PATTERN } from './world-primitives.js';
+import { NwDiagnosticError } from './world-diagnostic.js';
 // Native Schema 12, NW-01c A. Structural stage only; not a load/apply gate.
 // No imports from Schema 11, no entropy, no accepted-world mutation.
-export const NW_LIMITS=Object.freeze({coordinate:100000,entities:4096,relations:8192,namespaces:256,vertices:128,rings:16,polygons:8,path:128,ports:64,rules:8192,locks:8192,work:6000000});
+export const NW_LIMITS=NW_NATIVE_LIMITS;
 const NW_NS=/^[a-f0-9]{32}$/;
-const NW_ID=/^e:([a-f0-9]{32}):([1-9][0-9]{0,15})$/;
+const NW_ID=NW_NATIVE_ADDRESS_PATTERN;
 const NW_ORIGINS=['generated','authored','imported','duplicated','reconstructed'];
 // Eligibility only: every effect still requires original authority and independent validation.
 export function nwIsProceduralOrigin(origin){return origin==='generated'||origin==='reconstructed';}
 const NW_ACTIONS=['translate','reshape','connect','detach','rebind','create','retire','reconstruct'];
 const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath'];
-function nwFail(message){throw new Error('Native world structure: '+message);}
+function nwFail(message,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native world structure: '+message).slice(0,1000),evidence,'structure');}
 export function nwCreateStructureMeter(limit=NW_LIMITS.work){
  if(!Number.isSafeInteger(limit)||limit<1||limit>NW_LIMITS.work)nwFail('invalid work limit');
  let spent=0;
  return Object.freeze({spend(n=1){
-  if(!Number.isSafeInteger(n)||n<1||n>limit-spent)nwFail('work exhausted');
+  if(!Number.isSafeInteger(n)||n<1)nwFail('work exhausted','INTERNAL_VERIFICATION_DEFECT');
+  if(n>limit-spent)nwFail('work exhausted','RESOURCE_EXHAUSTED',{work:{spent,budget:limit}});
   spent+=n;
  },snapshot(){return Object.freeze({spent,remaining:limit-spent});}});
 }
@@ -42,7 +45,7 @@ function nwArray(v,max,label,m,min=0){
 function nwChoice(v,choices,label){if(!choices.includes(v))nwFail(label);return v;}
 function nwText(v,max,label){if(typeof v!=='string'||!v.trim()||v.length>max)nwFail(label);return v;}
 function nwSafe(v,min,label){if(!Number.isSafeInteger(v)||v<min)nwFail(label);return v;}
-function nwNumber(v,min,max,label){if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max||Object.is(v,-0))nwFail(label);return v;}
+function nwNumber(v,min,max,label){if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max||Object.is(v,-0))nwFail(label,typeof v==='number'&&Number.isFinite(v)&&['x','y'].includes(label)&&(v<min||v>max)?'GEOMETRIC_CONFLICT':'INVALID_INPUT');return v;}
 function nwPositive(v,max,label){nwNumber(v,0,max,label);if(v===0)nwFail(label);return v;}
 function nwNamespace(v){if(typeof v!=='string'||!NW_NS.test(v))nwFail('namespace');return v;}
 export function nwParseAddress(id){
@@ -79,7 +82,7 @@ export function nwPlanAddresses(allocation,namespace,keys,m=nwCreateStructureMet
  for(const key of keys){nwText(key,128,'reservation key');if(!/^[A-Za-z0-9:._/-]+$/.test(key)||seen.has(key))nwFail('invalid or duplicate reservation key');seen.add(key);}
  const ordered=[...keys].sort((a,b)=>{m.spend();return a<b?-1:a>b?1:0;});
  const high=map.get(namespace);
- if(ordered.length>Number.MAX_SAFE_INTEGER-high)nwFail('namespace exhausted');
+ if(ordered.length>Number.MAX_SAFE_INTEGER-high)nwFail('namespace exhausted','RESOURCE_EXHAUSTED');
  const addresses=ordered.map((key,i)=>{m.spend();return Object.freeze({key,id:'e:'+namespace+':'+(high+i+1)});});
  map.set(namespace,high+ordered.length);
  const next=Object.freeze({version:1,namespaces:Object.freeze([...map].map(([ns,highWater])=>Object.freeze({namespace:ns,highWater})))});
@@ -87,7 +90,7 @@ export function nwPlanAddresses(allocation,namespace,keys,m=nwCreateStructureMet
 }
 export function nwAssertMonotoneAllocation(before,after,m=nwCreateStructureMeter()){
  const a=nwAllocation(before,m),b=nwAllocation(after,m);
- for(const [ns,high] of a){m.spend();if(!b.has(ns)||b.get(ns)<high)nwFail('allocation rollback');}
+ for(const [ns,high] of a){m.spend();if(!b.has(ns)||b.get(ns)<high)nwFail('allocation rollback','INTERNAL_VERIFICATION_DEFECT');}
  return true;
 }
 function nwXY(p,m){

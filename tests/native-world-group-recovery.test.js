@@ -1,3 +1,4 @@
+import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
@@ -44,7 +45,7 @@ test('authority, authored routes, final overlap and reserve are not bypassed',()
  path.origin='authored';const before=structuredClone(p);
  assert.throws(()=>nwChooseGroupCandidate(p,q),/no group candidate.*exclusive/);assert.deepEqual(p,before);
  path.origin='generated';p.world.policies.locks.push({targetId:path.id,aspect:'geometry'});
- assert.throws(()=>nwChooseGroupCandidate(p,q),/hard-protected/);
+ assert.throws(()=>nwChooseGroupCandidate(p,q),e=>/hard-protected/.test(e.message)&&nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');
  p.world.policies.locks=[];const root=nwCreateStructureMeter(600001);assert.throws(()=>nwChooseGroupCandidate(p,q,root),/search work exhausted/);assert(root.snapshot().remaining>=600000);
  const [a,b]=es(p,'building'),parcel=es(p,'parcel')[0],collision=req([a.id,parcel.id],b.geometry.transform.x-a.geometry.transform.x,b.geometry.transform.y-a.geometry.transform.y);
  assert.throws(()=>nwChooseGroupCandidate(p,collision),/no group candidate/);
@@ -79,7 +80,7 @@ test('alternate provider cannot bypass original connection or new road authority
  const p=gen(),[road,adjacent]=es(p,'road'),parcel=es(p,'parcel')[0],q=req([road.payload.endId,parcel.id],16,0);
  const r=nwChooseGroupCandidate(p,q),row=r.plan.reassignments[0];
  p.world.policies.locks.push({targetId:row.connectionId,aspect:'function'});
- assert.throws(()=>nwChooseGroupCandidate(p,q),/hard-protected/);
+ assert.throws(()=>nwChooseGroupCandidate(p,q),e=>/hard-protected/.test(e.message)&&nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');
  p.world.policies.locks=[];p.world.policies.rules.push({targetId:road.id,actor:'automated',action:'rebind',decision:'deny'});
  assert.throws(()=>nwChooseGroupCandidate(p,q),/permission denied|no group candidate/);
  p.world.policies.rules=[];const root=nwCreateStructureMeter(600001);

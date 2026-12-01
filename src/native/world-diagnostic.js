@@ -1,6 +1,6 @@
 // RE-8A: diagnostic vocabulary, independent of accepted state and recovery policy.
 // Producers supply evidence from their actual checks, never from message parsing.
-import { nwParseAddress, NW_LIMITS } from './world-structure.js';
+import { NW_NATIVE_LIMITS, NW_NATIVE_ADDRESS_PATTERN } from './world-primitives.js';
 export const NW_DIAGNOSTIC_VERSION=1;
 export const NW_DIAGNOSTIC_LIMITS=Object.freeze({message:1000,records:32});
 const nwDiagnosticDefinitions=Object.freeze({
@@ -12,10 +12,17 @@ const nwDiagnosticDefinitions=Object.freeze({
  'RESOURCE_EXHAUSTED':Object.freeze(['resource','none',false]),
  'STALE_REVIEW':Object.freeze(['transaction','user-action',false]),
  'CONSENT_REQUIRED':Object.freeze(['transaction','user-action',false]),
- 'INTERNAL_VERIFICATION_DEFECT':Object.freeze(['internal','none',false])
+ 'INTERNAL_VERIFICATION_DEFECT':Object.freeze(['internal','none',false]),
+ 'CANDIDATE_UNSUPPORTED':Object.freeze(['unsupported-capability','candidate-recovery',true]),
+ 'CANDIDATE_UNAVAILABLE':Object.freeze(['candidate','candidate-recovery',true]),
+ 'MOVE_STATION_CONFLICT':Object.freeze(['relationship','candidate-recovery',true]),
+ 'MOVE_ALTERNATE_CONFLICT':Object.freeze(['relationship','candidate-recovery',true]),
+ 'OPTIONAL_RECONSTRUCTION_CAP':Object.freeze(['resource','none',false]),
+ 'NO_VERIFIED_CANDIDATE':Object.freeze(['candidate','user-action',false])
 });
 export const NW_DIAGNOSTIC_CODES=Object.freeze(Object.keys(nwDiagnosticDefinitions));
 const nwDiagnosticErrors=new WeakSet();
+const nwDiagnosticOrigins=new WeakMap();
 function nwDiagnosticInvalid(field){throw new TypeError('Invalid native diagnostic '+field);}
 function nwDiagnosticRecord(value,required,optional=[]){
  if(!value||typeof value!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(value)))nwDiagnosticInvalid('record');
@@ -39,7 +46,8 @@ function nwDiagnosticArray(value){
  return out;
 }
 function nwDiagnosticAddress(id){
- try{nwParseAddress(id);}catch{nwDiagnosticInvalid('record ID');}
+ const match=typeof id==='string'&&id.length<=51?NW_NATIVE_ADDRESS_PATTERN.exec(id):null;
+ if(!match||!Number.isSafeInteger(Number(match[2])))nwDiagnosticInvalid('record ID');
  return id;
 }
 function nwDiagnosticUnique(values){
@@ -66,18 +74,19 @@ export function nwCreateDiagnostic(code,message,evidence={}){
  }
  if(Object.hasOwn(input,'work')){
   const {spent,budget}=nwDiagnosticRecord(input.work,['spent','budget']);
-  if(!Number.isSafeInteger(spent)||!Number.isSafeInteger(budget)||Object.is(spent,-0)||Object.is(budget,-0)||spent<0||budget<spent||budget>NW_LIMITS.work)nwDiagnosticInvalid('work');
+  if(!Number.isSafeInteger(spent)||!Number.isSafeInteger(budget)||Object.is(spent,-0)||Object.is(budget,-0)||spent<0||budget<spent||budget>NW_NATIVE_LIMITS.work)nwDiagnosticInvalid('work');
   diagnostic.work=Object.freeze({spent,budget});
  }
  return Object.freeze(diagnostic);
 }
 export class NwDiagnosticError extends Error{
- constructor(code,message,evidence={}){
+ constructor(code,message,evidence={},origin=null){
   const diagnostic=nwCreateDiagnostic(code,message,evidence);
   super(diagnostic.message);
   this.name='NwDiagnosticError';
   Object.defineProperty(this,'diagnostic',{value:diagnostic,enumerable:true});
   nwDiagnosticErrors.add(this);
+  if(origin!==null)nwDiagnosticOrigins.set(this,origin);
  }
 }
 export function nwGetDiagnostic(error){
@@ -88,4 +97,13 @@ export function nwGetDiagnostic(error){
 export function nwIsCandidateRefusal(error){
  const diagnostic=nwGetDiagnostic(error);
  return diagnostic!==null&&nwDiagnosticDefinitions[diagnostic.code][2];
+}
+
+// Internal producer provenance is not part of the public payload. Preserve the
+// existing strategy-specific catch boundaries without matching readable prose.
+export function nwIsEngineRefusal(error,...origins){
+ return nwIsCandidateRefusal(error)&&origins.includes(nwDiagnosticOrigins.get(error));
+}
+export function nwDiagnosticCodeIs(error,...codes){
+ return codes.includes(nwGetDiagnostic(error)?.code);
 }

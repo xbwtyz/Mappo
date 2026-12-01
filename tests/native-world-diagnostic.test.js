@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NW_DIAGNOSTIC_VERSION,NW_DIAGNOSTIC_CODES,NW_DIAGNOSTIC_LIMITS,nwCreateDiagnostic,NwDiagnosticError,nwGetDiagnostic,nwIsCandidateRefusal } from '../src/native/world-diagnostic.js';
+import { NW_DIAGNOSTIC_VERSION,NW_DIAGNOSTIC_CODES,NW_DIAGNOSTIC_LIMITS,nwCreateDiagnostic,NwDiagnosticError,nwGetDiagnostic,nwIsCandidateRefusal,nwIsEngineRefusal,nwDiagnosticCodeIs } from '../src/native/world-diagnostic.js';
 const id='e:'+'a'.repeat(32)+':1',other='e:'+'b'.repeat(32)+':2';
 test('diagnostic v1 freezes the explicit vocabulary and derives classification from code',()=>{
  const expected=[
@@ -12,7 +12,13 @@ test('diagnostic v1 freezes the explicit vocabulary and derives classification f
  ['RESOURCE_EXHAUSTED','resource','none',false],
  ['STALE_REVIEW','transaction','user-action',false],
  ['CONSENT_REQUIRED','transaction','user-action',false],
- ['INTERNAL_VERIFICATION_DEFECT','internal','none',false]];
+ ['INTERNAL_VERIFICATION_DEFECT','internal','none',false],
+ ["CANDIDATE_UNSUPPORTED","unsupported-capability","candidate-recovery",true],
+ ["CANDIDATE_UNAVAILABLE","candidate","candidate-recovery",true],
+ ["MOVE_STATION_CONFLICT","relationship","candidate-recovery",true],
+ ["MOVE_ALTERNATE_CONFLICT","relationship","candidate-recovery",true],
+ ["OPTIONAL_RECONSTRUCTION_CAP","resource","none",false],
+ ["NO_VERIFIED_CANDIDATE","candidate","user-action",false]];
  assert.equal(NW_DIAGNOSTIC_VERSION,1);
  assert.deepEqual(NW_DIAGNOSTIC_CODES,expected.map(row=>row[0]));
  assert(Object.isFrozen(NW_DIAGNOSTIC_CODES));
@@ -60,4 +66,13 @@ test('untyped, forged, internal and resource failures cannot enter ordinary cand
  assert.equal(nwIsCandidateRefusal(real),true);
  assert.equal(nwIsCandidateRefusal(new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','geometry conflict')),false);
  assert.equal(nwIsCandidateRefusal(new NwDiagnosticError('RESOURCE_EXHAUSTED','geometry conflict')),false);
+});
+
+test('producer-aware routing distinguishes real refusals, scope and cap exhaustion without prose',()=>{
+ const e=new NwDiagnosticError('RELATIONSHIP_CONFLICT','arbitrary text',{},'access');
+ assert(nwIsEngineRefusal(e,'access'));assert(!nwIsEngineRefusal(e,'clearance'));
+ assert(!nwIsEngineRefusal(new Error('Native access repair: refused'),'access'));
+ assert(!nwIsEngineRefusal(new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','refused',{},'access'),'access'));
+ assert(nwDiagnosticCodeIs(new NwDiagnosticError('OPTIONAL_RECONSTRUCTION_CAP','anything'),'OPTIONAL_RECONSTRUCTION_CAP'));
+ assert(!nwDiagnosticCodeIs(new Error('Native coordination: optional reconstruction cap exhausted'),'OPTIONAL_RECONSTRUCTION_CAP'));
 });

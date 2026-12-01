@@ -1,3 +1,4 @@
+import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
@@ -38,7 +39,7 @@ test('combined plans cannot bypass original locks or grant clearance implicitly'
  const {base,neighbor,intent}=unionFixture(),i=nwNormalizeCoordinated(intent),p=structuredClone(base);
  p.world.policies.locks.push({targetId:neighbor.id,aspect:'existence'});
  assert.throws(()=>nwChooseCoordinated(p,i),/no verified.*protected/);
- assert.throws(()=>nwChooseCoordinated(base,i,nwCreateStructureMeter(600001)),/search work exhausted/);
+ assert.throws(()=>nwChooseCoordinated(base,i,nwCreateStructureMeter(600001)),e=>/search work exhausted/.test(e.message)&&nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED'&&nwGetDiagnostic(e).work.budget===1);
  const chosen=nwChooseCoordinated(base,i);
  assert.throws(()=>nwBuildCoordinated(base,{...i,allowClearance:false},chosen.plan),/not admitted|not authorized/);
 });

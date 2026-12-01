@@ -1,10 +1,11 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // Independent effect inventory for the first translation-only capability.
 // No reliance on the generator's proposed write list; derive actual record
 // and intrinsic road endpoint changes against the exact accepted base.
 import { nwCreateStructureMeter,nwAssertMonotoneAllocation,nwIsProceduralOrigin } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
-function nwDeltaFail(message){throw Error('Native transaction delta: '+message);}
+function nwDeltaFail(message,code='INTERNAL_VERIFICATION_DEFECT',evidence={}){throw new NwDiagnosticError(code,('Native transaction delta: '+message).slice(0,1000),evidence,'verification');}
 function nwDeltaEqual(a,b,m){
  if(a===b)return true;
  const x=JSON.stringify(a),y=JSON.stringify(b);

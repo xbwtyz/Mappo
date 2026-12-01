@@ -1,40 +1,41 @@
+import { NwDiagnosticError, nwIsEngineRefusal } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
 // No deletion, creation, change to road geometry or rights, or search at Apply.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 const NW_ACCESS_CANDIDATES=8;
-function nwRepairFail(s){throw Error('Native access repair: '+s);}
+function nwRepairFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native access repair: '+s).slice(0,1000),evidence,'access');}
 function nwRepairEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 function nwRepairSort(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
 export function nwNormalizeAccess(q){
- if(!q||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwRepairFail('invalid or zero displacement');
+ if(!q||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwRepairFail('invalid or zero displacement','INVALID_INPUT');
  return Object.freeze({operation:'access-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
 // Shared original route terminal and departure contract for single and group repair.
 function nwRepairEntrance(path,binding,connection,dx,dy){
  const entranceEnd=binding.payload.providerPort.end,pts=path.geometry.points;
- if(pts.length<2||pts.length>3||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight or one-bend exclusive route supported');
+ if(pts.length<2||pts.length>3||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight or one-bend exclusive route supported','CANDIDATE_UNSUPPORTED');
  const start=pts[entranceEnd==='start'?0:pts.length-1],other=pts[entranceEnd==='start'?1:pts.length-2];
  const vx=other.x-start.x,vy=other.y-start.y;
- if((vx===0)===(vy===0))nwRepairFail('axis-aligned entrance departure required');
+ if((vx===0)===(vy===0))nwRepairFail('axis-aligned entrance departure required','CANDIDATE_UNSUPPORTED');
  return {entranceEnd,axis:vx===0?'y':'x',sign:Math.sign(vx||vy),entry:{x:start.x+dx||0,y:start.y+dy||0,z:0}};
 }
 function nwRepairContext(base,intent,m){
  const w=base.world,es=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  const building=es.get(intent.targetId);
- if(building?.kind!=='building'||building.payload.functionalClass!=='access-required')nwRepairFail('select an access-required building');
+ if(building?.kind!=='building'||building.payload.functionalClass!=='access-required')nwRepairFail('select an access-required building','CANDIDATE_UNSUPPORTED');
  const bindings=[],connections=[];
  for(const r of w.relations){m.spend();if(r.kind==='access-binding'&&r.sourceId===building.id)bindings.push(r);}
- if(bindings.length!==1)nwRepairFail('exactly one required binding supported');
+ if(bindings.length!==1)nwRepairFail('exactly one required binding supported','CANDIDATE_UNSUPPORTED');
  const binding=bindings[0],path=es.get(binding.targetId);
- if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin))nwRepairFail('only exclusive generated or reconstructed public access paths supported');
+ if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin))nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
  for(const r of w.relations){
-  m.spend();if(r.kind==='access-binding'&&r.targetId===path.id&&r.id!==binding.id)nwRepairFail('shared path unsupported');
+  m.spend();if(r.kind==='access-binding'&&r.targetId===path.id&&r.id!==binding.id)nwRepairFail('shared path unsupported','CANDIDATE_UNSUPPORTED');
   if(r.kind==='connection'&&r.sourceId===path.id)connections.push(r);
  }
- if(connections.length!==1)nwRepairFail('exactly one road terminal supported');
+ if(connections.length!==1)nwRepairFail('exactly one road terminal supported','CANDIDATE_UNSUPPORTED');
  const connection=connections[0],{entranceEnd,axis,sign,entry}=nwRepairEntrance(path,binding,connection,intent.dx,intent.dy);
  const t=building.geometry.transform,moved={...building,geometry:{...building.geometry,transform:{...t,x:t.x+intent.dx||0,y:t.y+intent.dy||0}}};
  return {w,es,building,path,binding,connection,entranceEnd,axis,sign,entry,moved};
@@ -83,13 +84,13 @@ function nwRepairPoints(c,plan){
 // changes here; authority is resolved against the original world by caller.
 function nwGroupAccessContext(path,binding,connection,es,dx,dy,m){
  m.spend();
- if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported');
+ if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
  return {path,es,...nwRepairEntrance(path,binding,connection,dx,dy)};
 }
 export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m);
  const plan=nwRepairStation(c,road,m);
- if(road?.id!==connection.targetId||!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station');
+ if(road?.id!==connection.targetId||!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station','RELATIONSHIP_CONFLICT');
  return {points:nwRepairPoints(c,plan),station:plan.station};
 }
 // One bounded linear scan per affected route, same-provider preferred.
@@ -97,7 +98,7 @@ export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,
 // No Cartesian product, retries on blocked geometry, or per-route budget.
 export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m);
- if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider');
+ if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
  const original=nwRepairStation(c,road,m);
  if(original&&original.station.side===connection.payload.targetPort.side)return {roadId:road.id,points:nwRepairPoints(c,original),station:original.station};
  for(const id of [binding.id,road.id]){
@@ -116,29 +117,29 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
   m.spend();
   if(!best||plan.length<best.length||plan.length===best.length&&plan.roadId<best.roadId)best=plan;
  }
- if(!best)nwRepairFail('no authorized alternate provider station');
+ if(!best)nwRepairFail('no authorized alternate provider station','RELATIONSHIP_CONFLICT');
  return {roadId:best.roadId,points:nwRepairPoints(c,best),station:best.station};
 }
 // Cold replay of an exact reviewed alternate. No discovery, ranking or
 // retry. The independent group delta verifier still checks the entire world.
 export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m){
  const ctx=nwGroupAccessContext(path,binding,connection,es,dx,dy,m);
- if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider');
+ if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
  if(!row){
   const plan=nwRepairStation(ctx,road,m);
-  if(!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('missing reviewed alternate');
+  if(!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('missing reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
   return {roadId:road.id,points:nwRepairPoints(ctx,plan),station:plan.station};
  }
- if(row.connectionId!==connection.id||row.roadId===road.id)nwRepairFail('invalid reviewed alternate');
+ if(row.connectionId!==connection.id||row.roadId===road.id)nwRepairFail('invalid reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
  const original=nwRepairStation(ctx,road,m);
- if(original&&original.station.side===connection.payload.targetPort.side)nwRepairFail('reviewed alternate replaces eligible original');
+ if(original&&original.station.side===connection.payload.targetPort.side)nwRepairFail('reviewed alternate replaces eligible original','INTERNAL_VERIFICATION_DEFECT');
  const plan=nwRepairStation(ctx,es.get(row.roadId),m);
- if(!plan||plan.station.side!==row.side||plan.station.distance!==row.distance)nwRepairFail('reviewed alternate station differs');
+ if(!plan||plan.station.side!==row.side||plan.station.distance!==row.distance)nwRepairFail('reviewed alternate station differs','INTERNAL_VERIFICATION_DEFECT');
  return {roadId:plan.roadId,points:nwRepairPoints(ctx,plan),station:plan.station};
 }
 function nwRepairCandidate(base,intent,plan,m){
  const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);
- if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station');
+ if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station','INTERNAL_VERIFICATION_DEFECT');
  nwRepairPolicy(c,plan.roadId,m);
  const points=nwRepairPoints(c,plan);
  const path={...c.path,geometry:{...c.path.geometry,points}};
@@ -161,7 +162,7 @@ export function nwAccessPlans(base,intent,m=nwCreateStructureMeter()){
 }
 export function nwAccessRoutePoints(base,intent,plan,m=nwCreateStructureMeter()){
  const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);
- if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station');
+ if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station','INTERNAL_VERIFICATION_DEFECT');
  nwRepairPolicy(c,plan.roadId,m);
  return nwRepairPoints(c,station);
 }
@@ -171,38 +172,38 @@ export function nwChooseAccess(base,intent,m=nwCreateStructureMeter()){
  for(const plan of candidates){
   m.spend();
   try{const proposal=nwRepairCandidate(base,intent,plan,m);return {plan,proposal};}
-  catch(e){if(!/^Native (access repair|world geometry|world relationships|authority):/.test(e.message))throw e;last=e.message;}
+  catch(e){if(!nwIsEngineRefusal(e,'access','geometry','relationships','authority'))throw e;last=e.message;}
  }
- nwRepairFail('no verified access route: '+last);
+ nwRepairFail('no verified access route: '+last,'NO_VERIFIED_CANDIDATE');
 }
 export function nwBuildAccess(base,intent,plan,m=nwCreateStructureMeter()){return nwRepairCandidate(base,intent,plan,m);}
 export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateStructureMeter()){
  const c=nwRepairContext(base,intent,m),a=base.world,b=after.world;
  nwRepairPolicy(c,plan.roadId,m);
  const eq=(x,y)=>nwRepairEq(x,y,m);
- if(base.schemaVersion!==after.schemaVersion||a.id!==b.id||a.name!==b.name||a.units!==b.units||a.coordinateSystem!==b.coordinateSystem||!eq(a.allocation,b.allocation)||!eq(a.policies,b.policies))nwRepairFail('delta metadata changed');
- if(a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)nwRepairFail('delta lifecycle changed');
+ if(base.schemaVersion!==after.schemaVersion||a.id!==b.id||a.name!==b.name||a.units!==b.units||a.coordinateSystem!==b.coordinateSystem||!eq(a.allocation,b.allocation)||!eq(a.policies,b.policies))nwRepairFail('delta metadata changed','INTERNAL_VERIFICATION_DEFECT');
+ if(a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)nwRepairFail('delta lifecycle changed','INTERNAL_VERIFICATION_DEFECT');
  const seen=new Set(),actual=[];
  for(const e of b.entities){
-  m.spend();const old=c.es.get(e.id);if(!old||seen.has(e.id))nwRepairFail('delta entity identity changed');seen.add(e.id);
-  if(e.id===c.building.id){if(!eq(c.moved,e))nwRepairFail('delta building displacement differs');actual.push({id:e.id,kind:e.kind,action:'translate',actor:'manual'});}
+  m.spend();const old=c.es.get(e.id);if(!old||seen.has(e.id))nwRepairFail('delta entity identity changed','INTERNAL_VERIFICATION_DEFECT');seen.add(e.id);
+  if(e.id===c.building.id){if(!eq(c.moved,e))nwRepairFail('delta building displacement differs','INTERNAL_VERIFICATION_DEFECT');actual.push({id:e.id,kind:e.kind,action:'translate',actor:'manual'});}
   else if(e.id===c.path.id){
    const points=nwRepairPoints(c,plan);
-   if(!eq({...old,geometry:{...old.geometry,points}},e))nwRepairFail('delta route differs');
+   if(!eq({...old,geometry:{...old.geometry,points}},e))nwRepairFail('delta route differs','INTERNAL_VERIFICATION_DEFECT');
    if(!eq(old,e))actual.push({id:e.id,kind:e.kind,action:'reshape',actor:'automated'});
-  }else if(!eq(old,e))nwRepairFail('delta unrelated entity changed');
+  }else if(!eq(old,e))nwRepairFail('delta unrelated entity changed','INTERNAL_VERIFICATION_DEFECT');
  }
  const prior=new Map(a.relations.map(r=>[r.id,r]));seen.clear();
  for(const e of b.relations){
-  m.spend();const old=prior.get(e.id);if(!old||seen.has(e.id))nwRepairFail('delta relation identity changed');seen.add(e.id);
+  m.spend();const old=prior.get(e.id);if(!old||seen.has(e.id))nwRepairFail('delta relation identity changed','INTERNAL_VERIFICATION_DEFECT');seen.add(e.id);
   if(e.id===c.connection.id){
-   if(!eq({...old,targetId:plan.roadId,payload:{...old.payload,targetPort:plan.station}},e))nwRepairFail('delta service rebind differs');
+   if(!eq({...old,targetId:plan.roadId,payload:{...old.payload,targetPort:plan.station}},e))nwRepairFail('delta service rebind differs','INTERNAL_VERIFICATION_DEFECT');
    if(!eq(old,e))actual.push({id:e.id,kind:e.kind,action:'rebind',actor:'automated'});
-  }else if(!eq(old,e))nwRepairFail('delta unrelated relation changed');
+  }else if(!eq(old,e))nwRepairFail('delta unrelated relation changed','INTERNAL_VERIFICATION_DEFECT');
  }
- if(!eq(nwRepairSort(actual),reported))nwRepairFail('delta effect inventory differs');
+ if(!eq(nwRepairSort(actual),reported))nwRepairFail('delta effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
  const road=c.es.get(plan.roadId),station=nwRepairStation(c,road,m);
- if(!station||!eq(station,plan))nwRepairFail('delta reviewed station differs');
+ if(!station||!eq(station,plan))nwRepairFail('delta reviewed station differs','INTERNAL_VERIFICATION_DEFECT');
  nwValidateRelationships(after,m);
  return actual;
 }

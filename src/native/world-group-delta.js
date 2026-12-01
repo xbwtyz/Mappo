@@ -1,3 +1,4 @@
+import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7E1: independently derive non-destructive group admission from
 // original graph, intent and actual delta. Never call the candidate builder,
 // its staged roots, inventory, strategy discovery or proposed effect list.
@@ -7,7 +8,7 @@ import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwGeometryWorldPolygons,nwGeometryPolygonsContact,nwGeometryPathHitsPolygons } from './world-geometry.js';
 import { NW_CLEARANCE_LIMIT } from './world-clearance.js';
-function nwGroupDeltaFail(s){throw Error('Native group delta: '+s);}
+function nwGroupDeltaFail(s,code='INTERNAL_VERIFICATION_DEFECT',evidence={}){throw new NwDiagnosticError(code,('Native group delta: '+s).slice(0,1000),evidence,'verification');}
 function nwGroupDeltaEqual(a,b,m){
  if(a===b)return true;
  const x=JSON.stringify(a),y=JSON.stringify(b);
