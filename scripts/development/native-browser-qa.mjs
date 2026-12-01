@@ -18,9 +18,36 @@ for(const engine of [chromium,firefox]){
   await page.screenshot({path:new URL(engine.name()+'-medium.png',dir).pathname});
   const pending=page.waitForEvent('download');await get('nw-save').click();const download=await pending;
   const saved=await readFile(await download.path());const d=JSON.parse(saved.toString('utf8'));assert.equal(d.project.schemaVersion,12);assert.equal(d.project.world.id,original);
+  // Use saved real world geometry/camera to click a building on the canvas.
+  const building=d.project.world.entities.find(e=>e.kind==='building'),t=building.geometry.transform,c=d.workspace.view.camera,box=await get('nw-map').boundingBox();
+  const p={x:box.x+box.width/2+(t.x+1-c.x)*c.zoom,y:box.y+box.height/2-(t.y+1-c.y)*c.zoom};
+  await page.mouse.click(p.x,p.y);
+  assert.equal(await get('nw-selected-id').textContent(),building.id);
+  assert.equal(await get('nw-selected-kind').textContent(),'building');
+  assert.match(await get('nw-details').textContent(),/access-binding/);
+  await get('nw-kind').selectOption('parcel');await page.mouse.click(p.x,p.y);
+  assert.equal(await get('nw-selected-kind').textContent(),'parcel');
+  await get('nw-entity').selectOption(building.id);
+  assert.equal(await get('nw-selected-id').textContent(),building.id);
+  const beforeZoom=await get('nw-zoom').textContent();
+  await get('nw-zoom-in').click();assert.notEqual(await get('nw-zoom').textContent(),beforeZoom);
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();await page.mouse.move(box.x+box.width/2+100,box.y+box.height/2+40,{steps:4});await page.mouse.up();
+  assert.equal(await get('nw-selected-id').textContent(),building.id);
+  await page.mouse.wheel(0,-120);
+  await page.waitForFunction(v=>document.getElementById('nw-zoom').textContent!==v,beforeZoom);
+  const second=page.waitForEvent('download');await get('nw-save').click();
+  const changed=JSON.parse((await readFile(await (await second).path())).toString('utf8'));
+  assert.deepEqual(changed.project,d.project);assert.notDeepEqual(changed.workspace.view.camera,c);
+  assert.equal(await get('nw-revision').textContent(),'1');
+  await get('nw-clear').click();assert.equal(await get('nw-selected-id').textContent(),'');
+  await page.setViewportSize({width:2560,height:720});await get('nw-fit').click();
+  await get('nw-entity').selectOption(building.id);
+  await page.screenshot({path:new URL(engine.name()+'-inspection-ultrawide.png',dir).pathname});
   await get('nw-preset').selectOption('large');await get('nw-generate').click();
   assert.match(await get('nw-counts').textContent(),/14 roads · 48 buildings/);
   assert.notEqual(await get('nw-identity').textContent(),original);
+  assert.equal(await get('nw-selected-id').textContent(),'');
   await get('nw-open').setInputFiles({name:'native.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   assert.equal(await get('nw-identity').textContent(),original);
@@ -30,7 +57,7 @@ for(const engine of [chromium,firefox]){
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.equal(await get('nw-revision').textContent(),revision);assert.equal(await get('nw-identity').textContent(),original);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

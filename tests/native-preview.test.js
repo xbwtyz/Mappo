@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
+import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from '../src/native/preview-inspection.js';
 import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
 const opts={preset:'medium',seed:42,name:'First Living City'};
@@ -33,4 +34,28 @@ test('native standalone is deterministic, self-contained and executable syntax',
  assert.doesNotMatch(a,/<script[^>]+src=|<link[^>]+href=|https?:\/\//i);
  const script=a.match(/<script>([\s\S]*?)<\/script>/)[1];
  new vm.Script(script);
+});
+
+test('native picking distinguishes overlapping independent land, building, road and junction IDs',()=>{
+ const v=host().generate(opts),plan=v.plan,project=v.document.project,camera={x:0,y:0,zoom:10};
+ const building=project.world.entities.find(e=>e.kind==='building'),t=building.geometry.transform;
+ const p={x:t.x+1,y:t.y+1};
+ assert.equal(nwPickNative(plan,p,camera),building.id);
+ assert.equal(nwPickNative(plan,p,camera,'parcel'),plan.areas.find(a=>a.kind==='parcel'&&a.polygons[0].outer[0].x===2&&a.polygons[0].outer[0].y===2).id);
+ const road=plan.roads[0],a=road.points[0],b=road.points[1];
+ assert.equal(nwPickNative(plan,{x:(a.x+b.x)/2,y:(a.y+b.y)/2},camera,'road'),road.id);
+ assert.equal(nwPickNative(plan,a,camera,'junction'),plan.junctions.find(j=>j.position.x===a.x&&j.position.y===a.y).id);
+ assert.equal(nwPickNative(plan,{x:500,y:500},camera),null);
+ const info=nwInspectEntity(project,building.id);assert.equal(info.id,building.id);assert.equal(info.kind,'building');assert(info.relations.some(r=>r.kind==='access-binding'));assert.equal(nwInspectEntity(project,'unknown'),null);
+ assert.equal(v.revision,1);
+});
+test('pan and cursor zoom preserve the world point under the pointer and respect archive bounds',()=>{
+ const c={x:10,y:20,zoom:4},screen={x:1200,y:230},w=1600,h=800;
+ const p=nwScreenToWorld(screen,c,w,h),z=nwZoomCamera(c,1.4,screen,w,h);
+ const q=nwScreenToWorld(screen,z,w,h);
+ assert(Math.abs(p.x-q.x)<1e-9&&Math.abs(p.y-q.y)<1e-9);
+ assert.deepEqual(nwPanCamera(c,40,80),{x:0,y:40,zoom:4});
+ assert.equal(nwZoomCamera(c,1e99,{x:w/2,y:h/2},w,h).zoom,10000);
+ assert.equal(nwPanCamera(c,1e9,1e9).x,-100000);
+ assert.deepEqual(c,{x:10,y:20,zoom:4});
 });
