@@ -7,7 +7,7 @@ import { nwLiveTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInvento
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
- let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null;
+ let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
  const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
@@ -86,6 +86,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function clearReview(){clearHover();dropGesture();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
  function syncHistory(){const h=host.history();el('nw-undo').disabled=!h.undo;el('nw-redo').disabled=!h.redo;el('nw-history').textContent=h.undo+' undo · '+h.redo+' redo (max '+h.limit+')';}
  function syncClearanceOption(kind=el('nw-selected-kind').textContent){
+  if(groupMode){el('nw-adaptive').disabled=!groupClearance;if(!groupClearance)el('nw-adaptive').checked=false;el('nw-reconstruct').disabled=true;el('nw-reconstruct').checked=false;return;}
   el('nw-adaptive').disabled=kind!=='building'&&(!['road','junction'].includes(kind)||!el('nw-unified').checked);
   if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;
   el('nw-reconstruct').disabled=!['road','junction'].includes(kind)||!el('nw-unified').checked||!el('nw-adaptive').checked;
@@ -123,15 +124,22 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const view=host.view(),entities=view?.document.project.world.entities||[],byId=new Map(entities.map(e=>[e.id,e]));
   selectedIds=nwSelectionIds([],ids).filter(id=>byId.has(id));
   const group=selectedIds.length>1,id=selectedIds.length===1?selectedIds[0]:null,info=id?nwInspectEntity(view.document.project,id):null;
+  const roots=selectedIds.map(id=>byId.get(id));
+  groupMovable=group&&roots.every(e=>['parcel','building','road','junction'].includes(e.kind)&&!(e.kind==='road'&&e.geometry.interior.length));
+  groupClearance=groupMovable&&roots.some(e=>['building','road','junction'].includes(e.kind));
+  if(group&&!groupMode)previousUnified=el('nw-unified').checked;
+  if(groupMode&&!group)el('nw-unified').checked=previousUnified;
+  if(group||groupMode){el('nw-adaptive').checked=false;el('nw-reconstruct').checked=false;}
+  groupMode=group;el('nw-unified').disabled=group;if(group)el('nw-unified').checked=true;
   selectedId=info?.id||null;el('nw-entity').value=selectedId||'';
   el('nw-selection-count').textContent=String(selectedIds.length)+' selected';
   const counts=new Map();for(const id of selectedIds){const kind=byId.get(id).kind;counts.set(kind,(counts.get(kind)||0)+1);}
-  el('nw-selection-summary').textContent=group?[...counts].map(([k,n])=>n+' '+k).join(' · ')+' — group editing arrives in RE-7':'';
+  el('nw-selection-summary').textContent=group?[...counts].map(([k,n])=>n+' '+k).join(' · ')+(groupMovable?' — group translation':' — unsupported group translation'):'';
   for(const field of ['nw-land-load','nw-land-preview','nw-road-create','nw-junction-create'])el(field).disabled=group;
   el('nw-selected-kind').textContent=group?'Multiple selection':info?info.kind:'No selection';
   el('nw-selected-id').textContent=info?.id||'';
   showDetails(info);if(group)el('nw-details').textContent='Multiple selection · select one object to inspect its individual properties.';
-  el('nw-preview').disabled=!info||!['parcel','building','road','junction'].includes(info.kind);
+  el('nw-preview').disabled=group?!groupMovable:!info||!['parcel','building','road','junction'].includes(info.kind);
   el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
   el('nw-road-split').disabled=info?.kind!=='road';
@@ -175,7 +183,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function reviewedTranslation(){
   const i=review?.intent;
-  return i&&i.targetId===selectedId&&Number.isFinite(i.dx)&&Number.isFinite(i.dy)&&(!i.operation||['coordinated-move','adaptive-move','access-move'].includes(i.operation))?{dx:i.dx,dy:i.dy}:null;
+  const sameGroup=i?.operation==='group-translate'&&groupMovable&&i.targetIds.length===selectedIds.length&&i.targetIds.every(id=>selectedIds.includes(id));
+  const sameSingle=!!selectedId&&i?.targetId===selectedId&&(!i.operation||['coordinated-move','adaptive-move','access-move'].includes(i.operation));
+  return i&&(sameGroup||sameSingle)&&Number.isFinite(i.dx)&&Number.isFinite(i.dy)?{dx:i.dx,dy:i.dy}:null;
  }
  function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
  canvas.addEventListener('pointerdown',e=>{
@@ -184,7 +194,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(clearHover())paint();
   const start=local(e),{width,height}=dimensions();
   const box=e.button===0&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
-  if(e.button===0&&moveKey&&!box&&selectedIds.length>1){status('Group transformations arrive in RE-7; select one object to move now',true);return;}
+  if(e.button===0&&moveKey&&!box&&selectedIds.length>1){status('Group drag is not enabled yet; use numeric displacement or keyboard movement',true);return;}
   let edit=false,offset={dx:0,dy:0};
   if(e.button===0&&moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&selectedId&&!el('nw-preview').disabled){
    const kind=el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height),prior=reviewedTranslation();
@@ -296,12 +306,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function preview(){
   clearReview();
   try{
-   if(selectedIds.length>1)throw Error('Group transformations arrive in RE-7');
-   if(!selectedId)throw Error('Select an entity first');
+   const group=selectedIds.length>1;
+   if(group&&!groupMovable)throw Error('Group contains an unsupported movement root');
+   if(!group&&!selectedId)throw Error('Select an entity first');
    const dx=el('nw-dx').value,dy=el('nw-dy').value;
    if(!dx.trim()||!dy.trim())throw Error('Enter both displacement values');
    const request={targetId:selectedId,dx:Number(dx),dy:Number(dy)};
-   review=el('nw-unified').checked?host.previewCoordinated({...request,allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}):el('nw-access-repair').checked?host.previewAccess(request):el('nw-adaptive').checked?host.previewClearance({...request,operation:'adaptive-move'}):host.previewMove(request);
+   review=group?host.previewGroup({operation:'group-translate',targetIds:selectedIds,dx:request.dx,dy:request.dy},el('nw-adaptive').checked):el('nw-unified').checked?host.previewCoordinated({...request,allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}):el('nw-access-repair').checked?host.previewAccess(request):el('nw-adaptive').checked?host.previewClearance({...request,operation:'adaptive-move'}):host.previewMove(request);
    el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
    el('nw-preview-label').textContent='REVIEW — not applied'+(review.strategy?' · '+review.strategy+' · '+review.work+' work':'');status('Review exact affected records');paint();return true;
   }catch(e){status(e.message,true);paint();return false;}
@@ -405,13 +416,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||gesture)return;
   const id=selectedId;
   try{
-   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
    const result=host.applyMove(review,review.effects.map(e=>e.id));openRequest++;
    clearReview();
    if(clearance){show(result,true);status('Native clearance applied');}
    else if(access){show(result,true);status('Native access repair applied');}
    else if(policy){show(result,true);status('Native policy applied');}
    else if(coordinated){show(result,true);status('Native coordinated move applied');}
+   else if(group){show(result,true);status('Native group move applied');}
    else if(road){show(result,true);if(roadCreated)inspect(roadCreated);status('Native road edit applied');}
    else if(land){show(result,true);inspect(created&&(!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id);status('Native land edit applied');}
    else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
@@ -441,19 +453,19 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(review&&!el('nw-apply').disabled){e.preventDefault();if(!e.repeat)el('nw-apply').click();}
    return;
   }
-  if(!selectedId||el('nw-preview').disabled)return;
+  if(!selectedId&&!groupMovable||el('nw-preview').disabled)return;
   const direction={arrowup:[0,1],w:[0,1],arrowdown:[0,-1],s:[0,-1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[key];
   if(!Array.isArray(direction))return;
   e.preventDefault();if(e.repeat)return;
   const step=Number(el('nw-nudge-step').value);
   if(!Number.isFinite(step)||step<.001||step>100){status('Keyboard step must be between 0.001 and 100 m',true);return;}
-  const prior=reviewedTranslation()||(nudge&&nudge.target===selectedId&&nudge.base===host.view()?nudge:{dx:0,dy:0});
+  const prior=reviewedTranslation()||(nudge&&nudge.target===selectedIds&&nudge.base===host.view()?nudge:{dx:0,dy:0});
   const dx=Math.round((prior.dx+direction[0]*step)*1000)/1000,dy=Math.round((prior.dy+direction[1]*step)*1000)/1000;
   if(Math.abs(dx)>100||Math.abs(dy)>100){status('Keyboard preview is limited to 100 m per axis; apply or cancel first',true);return;}
   el('nw-dx').value=String(dx);el('nw-dy').value=String(dy);
   if(!dx&&!dy){clearReview();paint();status('Keyboard displacement returned to zero');return;}
   preview();
-  if(review)nudge={target:selectedId,base:host.view(),dx,dy};
+  if(review)nudge={target:selectedIds,base:host.view(),dx,dy};
  });
  el('nw-generate').addEventListener('click',generate);
  el('nw-fit').addEventListener('click',()=>{clearHover();cancelGesture();camera=null;paint();});

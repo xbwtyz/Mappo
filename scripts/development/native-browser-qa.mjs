@@ -74,16 +74,19 @@ for(const engine of [chromium,firefox]){
   assert.equal(await get('nw-preview-label').textContent(),'Accepted city');
   assert(await get('nw-apply').isDisabled());
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),shiftWorld);
-  // RE-6: add/toggle two objects, reject partial group editing, and
+  // RE-7F1: add/toggle two objects, review group keyboard movement, and
   // marquee-select all buildings with a filtered reverse-direction drag.
   await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(building.id);
   const other=d.project.world.entities.filter(e=>e.kind==='building')[1],ot=other.geometry.transform;
   const op={x:box.x+box.width/2+(ot.x+1-c.x)*c.zoom,y:box.y+box.height/2-(ot.y+1-c.y)*c.zoom};
   await get('nw-map').focus();await page.keyboard.down('Shift');await page.mouse.click(op.x,op.y);await page.keyboard.up('Shift');
   assert.equal(await get('nw-selection-count').textContent(),'2 selected');
-  assert.equal(await get('nw-selected-id').textContent(),'');assert(await get('nw-preview').isDisabled());assert(await get('nw-retire').isDisabled());assert(await get('nw-land-preview').isDisabled());
+  assert.equal(await get('nw-selected-id').textContent(),'');assert(await get('nw-preview').isEnabled());assert(await get('nw-retire').isDisabled());assert(await get('nw-land-preview').isDisabled());assert(await get('nw-unified').isDisabled());assert(await get('nw-reconstruct').isDisabled());
   const beforeGroup=await page.evaluate(()=>window.Mappo.world.getSnapshot());
-  await page.keyboard.press('d');await page.keyboard.press('e');
+  await page.keyboard.press('d');assert(await get('nw-apply').isEnabled());
+  await page.keyboard.press('d');assert.equal(Number(await get('nw-dx').inputValue()),2);
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeGroup);
+  await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
   await page.keyboard.down('q');await page.mouse.move(op.x,op.y);await page.mouse.down();await page.mouse.move(op.x+15,op.y);await page.mouse.up();await page.keyboard.up('q');
   assert.equal(await get('nw-selection-count').textContent(),'2 selected');assert(await get('nw-apply').isDisabled());
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeGroup);
@@ -709,8 +712,38 @@ for(const engine of [chromium,firefox]){
   await get('nw-nudge-step').fill('1');await get('nw-map').focus();await page.keyboard.press('s');assert(await get('nw-apply').isEnabled());await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
   const noReview=await page.evaluate(()=>window.Mappo.world.getSnapshot());await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),noReview);
   await page.screenshot({path:new URL(engine.name()+'-royal-etiquette.png',dir).pathname});
+  // RE-7F1: committed group numeric and keyboard translation from
+  // actual canvas-selected parcels; no per-root history or publication.
+  await get('nw-preset').selectOption('small');await get('nw-generate').click();await get('nw-fit').click();
+  const groupSave=page.waitForEvent('download');await get('nw-save').click();
+  const gd=JSON.parse((await readFile(await (await groupSave).path())).toString()),gc=gd.workspace.view.camera,gb=await get('nw-map').boundingBox();
+  const parcels=gd.project.world.entities.filter(e=>e.kind==='parcel').slice(0,2),coords=parcels.map(e=>{
+   const ring=e.geometry.polygons[0].outer,x=ring.reduce((n,p)=>n+p.x,0)/ring.length,y=ring.reduce((n,p)=>n+p.y,0)/ring.length;
+   return {x:gb.x+gb.width/2+(x-gc.x)*gc.zoom,y:gb.y+gb.height/2-(y-gc.y)*gc.zoom};
+  });
+  await get('nw-kind').selectOption('parcel');await page.mouse.click(coords[0].x,coords[0].y);
+  await page.keyboard.down('Shift');await page.mouse.click(coords[1].x,coords[1].y);await page.keyboard.up('Shift');
+  assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+  assert(await get('nw-preview').isEnabled());assert(await get('nw-adaptive').isDisabled());assert(await get('nw-retire').isDisabled());
+  const groupBase=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  await get('nw-dx').fill('1');await get('nw-dy').fill('2');await get('nw-preview').click();
+  assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/REVIEW.*direct/);
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),groupBase);
+  await get('nw-cancel').click();
+  await get('nw-nudge-step').fill('1');await get('nw-map').focus();await page.keyboard.press('d');await page.keyboard.press('ArrowRight');await page.keyboard.press('w');
+  assert.equal(Number(await get('nw-dx').inputValue()),2);assert.equal(Number(await get('nw-dy').inputValue()),1);
+  assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),groupBase);
+  await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Native group move applied');
+  assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+  assert.match(await get('nw-history').textContent(),/^1 undo · 0 redo/);
+  const groupAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),expectedGroup=structuredClone(groupBase.project);
+  for(const e of expectedGroup.world.entities)if(parcels.some(p=>p.id===e.id))for(const poly of e.geometry.polygons)for(const ring of [poly.outer,...poly.holes])for(const p of ring){p.x+=2;p.y+=1;}
+  assert.deepEqual(groupAfter.project,expectedGroup);assert.equal(groupAfter.revision,groupBase.revision+1);
+  await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,groupBase.project);
+  await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,groupAfter.project);
+  await page.screenshot({path:new URL(engine.name()+'-group-keyboard.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);
