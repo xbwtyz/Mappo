@@ -235,3 +235,16 @@ test('native foundation exact scope includes all native tests on a CI-only repla
   assert.throws(()=>verifyFocusPlan(plan,{...context,nativeFoundation:'fallback'}),/exact head/);
   assert.throws(()=>verifyFocusPlan({...plan,tests:plan.tests.filter(f=>f!==native[0])},context),/selected inventory/);
 });
+
+test('native preview-only tooling keeps native coverage without granting a shared app exemption',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
+ const inventory=[...inv,'tests/native-world-structure.test.js','tests/native-preview.test.js'];
+ const tools=['scripts/development/native-standalone.mjs','scripts/development/native-browser-qa.mjs','.github/workflows/native-preview.yml'];
+ const paths=['src/native/preview-app.js',...tools,'tests/native-preview.test.js'];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:paths,push:paths,inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests(paths,inventory,false,false,'isolated').profiles,['native-foundation']);
+ assert(selectTests(paths,inventory,false,false,'isolated').tests.includes('tests/native-world-structure.test.js'));
+ assert.equal(nativeFoundationRoute({...args,cumulative:[...paths,'src/app.js']}),'fallback');
+ assert.equal(nativeFoundationRoute({...args,push:[...paths,'scripts/build.mjs']}),'fallback');
+});

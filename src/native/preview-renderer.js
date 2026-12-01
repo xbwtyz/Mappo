@@ -1,0 +1,49 @@
+// Native first mounted renderer. One read-only derived render view.
+import { nwCreateStructureMeter,NW_LIMITS } from './world-structure.js';
+import { nwGeometryWorldPolygons } from './world-geometry.js';
+export function nwRenderPlan(project,m=nwCreateStructureMeter()){
+ const entities=new Map(),areas=[],roads=[],paths=[],junctions=[];
+ for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ const add=p=>{m.spend();minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);};
+ for(const e of entities.values()){
+  m.spend();const g=e.geometry;
+  if(g.kind==='area'||g.kind==='localArea'){
+   const polygons=nwGeometryWorldPolygons(e,m);
+   for(const p of polygons){for(const v of p.outer)add(v);for(const h of p.holes)for(const v of h)add(v);}
+   areas.push({id:e.id,kind:e.kind,polygons});
+  }else if(g.kind==='point'){add(g.position);junctions.push({id:e.id,position:g.position});}
+  else{
+   const points=g.kind==='path'?[entities.get(e.payload.startId).geometry.position,...g.interior,entities.get(e.payload.endId).geometry.position]:g.points;
+   for(const p of points){const r=e.payload.width/2;add({x:p.x-r,y:p.y-r});add({x:p.x+r,y:p.y+r});}
+   (e.kind==='road'?roads:paths).push({id:e.id,points,width:e.payload.width});
+  }
+ }
+ const bounds=Number.isFinite(minX)?{minX,minY,maxX,maxY}:{minX:-10,minY:-10,maxX:10,maxY:10};
+ return {areas,roads,paths,junctions,bounds};
+}
+export function nwFitCamera(bounds,width,height){
+ const spanX=Math.max(1,bounds.maxX-bounds.minX),spanY=Math.max(1,bounds.maxY-bounds.minY);
+ return {x:(bounds.minX+bounds.maxX)/2,y:(bounds.minY+bounds.maxY)/2,zoom:Math.max(.0001,Math.min(10000,Math.min(Math.max(1,width-64)/spanX,Math.max(1,height-64)/spanY)))};
+}
+export function nwWorldToScreen(point,camera,width,height){
+ return {x:width/2+(point.x-camera.x)*camera.zoom,y:height/2-(point.y-camera.y)*camera.zoom};
+}
+export function nwScreenToWorld(point,camera,width,height){
+ return {x:camera.x+(point.x-width/2)/camera.zoom,y:camera.y-(point.y-height/2)/camera.zoom};
+}
+export function nwDrawNative(ctx,plan,camera,width,height){
+ const xy=p=>nwWorldToScreen(p,camera,width,height);
+ function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
+ function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+ function line(a,stroke){ctx.beginPath();const p=xy(a.points[0]);ctx.moveTo(p.x,p.y);for(const v of a.points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(.5,a.width*camera.zoom);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
+ ctx.fillStyle='#e6e5d8';ctx.fillRect(0,0,width,height);
+ for(const kind of ['settlement','region','parcel'])for(const a of plan.areas)if(a.kind===kind){
+  if(kind==='settlement')area(a,'#d1d7bf','#7e9078');
+  if(kind==='region')area(a,'#c4ccb2','#a2ad92');
+  if(kind==='parcel')area(a,'#dbe0ca','#9ca88d');
+ }
+ for(const r of plan.roads)line(r,'#f8f4e9');
+ for(const r of plan.paths)line(r,'#a89a80');
+ for(const a of plan.areas)if(a.kind==='building')area(a,'#ad8b65','#765e45');
+}
