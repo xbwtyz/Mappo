@@ -18,6 +18,17 @@ for(const [i,k] of levels.entries()){
 assert.equal(spec.counts.grand,432);
 assert.deepEqual(spec.divisions,['unassisted','preservation','full']);
 const ids=spec.cohorts[tier],expected=ids.flatMap(id=>spec.divisions.map(d=>id+'|'+d)),rows=[];
+// Compare each frozen scenario/division against the permanent Grand ledger.
+const ledgerText=await readFile(new URL('../../docs/development/checkpoints/schema-12-royal-procession-grand-baseline.md',import.meta.url),'utf8');
+const ledger=new Map();
+for(const line of ledgerText.split('\n')){
+ const match=/^\| ((?:small|medium|large)\/[^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/.exec(line);
+ if(!match)continue;
+ const caseId=match[1].replaceAll('/','|');assert(byId.has(caseId));assert(!ledger.has(caseId));
+ ledger.set(caseId,match.slice(2).map(cell=>cell.trim()));
+}
+assert.equal(ledger.size,432);
+const baselineCell=row=>row.outcome==='refused'?'refused':row.strategy+' ('+row.retiredBuildings+'/'+row.retiredPaths+')';
 const browser=await ({firefox,chromium})[engineName].launch({headless:true});
 const dir=new URL('../../artifacts/royal-procession/',import.meta.url);
 await mkdir(dir,{recursive:true});
@@ -34,10 +45,12 @@ function verify(t,c,division){
  if(refusal){
   // An unexpected exception, invalid intent, independent verifier failure or
   // Apply failure is a broken tournament, never an ordinary refused move.
-  assert.match(refusal,/^(Native coordination: (no group candidate|search work exhausted)|Native world structure: work exhausted)/);
+  assert(['NO_VERIFIED_CANDIDATE','RESOURCE_EXHAUSTED'].includes(evidence.diagnostic?.code),'unexpected typed refusal: '+refusal);
+  assert.equal(evidence.diagnostic.version,1);assert.equal(evidence.diagnostic.message,refusal);
+  assert.deepEqual(t.refusalDiagnostic,evidence.diagnostic);
   assert.equal(evidence.success,false);assert.deepEqual(after,base);assert.deepEqual(historyAfter,historyBefore);
   assert.deepEqual(events,[]);assert.equal(review,null);
-  return {outcome:'refused',reason:refusal,reviewWork:evidence.work,applyWork:null,retiredBuildings:0,retiredPaths:0};
+  return {outcome:'refused',reason:refusal,diagnostic:evidence.diagnostic,reviewWork:evidence.work,applyWork:null,retiredBuildings:0,retiredPaths:0};
  }
  assert(review&&receipt&&undo&&redo);assert.equal(evidence.success,true);
  assert.equal(receipt.baseRevision,base.revision);assert.equal(after.revision,base.revision+1);assert.equal(receipt.revision,after.revision);
@@ -95,24 +108,25 @@ try{
     const targetIds=targets[c.group],d=c.distance,vector=c.direction==='longitudinal'?{dx:d,dy:0}:c.direction==='perpendicular'?{dx:0,dy:d}:{dx:d/Math.SQRT2,dy:d/Math.SQRT2};
     const q={operation:'group-translate',targetIds,...vector,directOnly:division==='unassisted',allowClearance:division==='full'&&c.group!=='parcels'};
     const off=a.events.on('worldChanged',e=>events.push(e.reason));
-    let review=null,receipt=null,refusal=null,undo=null,redo=null;
+    let review=null,receipt=null,refusal=null,refusalDiagnostic=null,undo=null,redo=null;
     try{
-     try{review=a.edit.preview(q);}catch(e){refusal=e.message;}
+     try{review=a.edit.preview(q);}catch(e){refusal=e.message;refusalDiagnostic=e.diagnostic??null;}
      if(a.world.getSnapshot().revision!==base.revision||a.edit.history().undo!==0)throw Error('Preview changed accepted world');
      if(review)receipt=a.edit.apply(review.reviewId,review.effects.map(e=>e.id));
      const after=a.world.getSnapshot(),historyAfter=a.edit.history(),evidence=a.edit.lastAttempt();
      if(receipt){a.edit.undo();undo=a.world.getSnapshot();a.edit.redo();redo=a.world.getSnapshot();}
      await Promise.resolve();
-     return {base,after,historyBefore,historyAfter,review,receipt,refusal,evidence,undo,redo,targetIds,vector,events};
+     return {base,after,historyBefore,historyAfter,review,receipt,refusal,refusalDiagnostic,evidence,undo,redo,targetIds,vector,events};
     }finally{off();}
    },{c,division});
    const result=verify(t,c,division),elapsedMs=performance.now()-started;
    const row={id:id+'|'+division,caseId:id,division,...c,id:id+'|'+division,engine:engineName,roots:t.targetIds.length,vector:t.vector,...result,elapsedMs:Math.round(elapsedMs),baseHash:hash(t.base.project),resultHash:hash(t.after.project)};
+   assert.equal(baselineCell(row),ledger.get(id)[spec.divisions.indexOf(division)],'Frozen baseline mismatch: '+row.id);
    rows.push(row);console.log('ROYAL_PROCESSION_CASE '+JSON.stringify(row));
   }
  }
  assert.deepEqual(rows.map(r=>r.id),expected);assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
- const summary={tier,engine:engineName,expected:expected.length,executed:rows.length,elapsedMs:rows.reduce((n,r)=>n+r.elapsedMs,0),divisions:Object.fromEntries(spec.divisions.map(d=>{const rs=rows.filter(r=>r.division===d);return [d,{accepted:rs.filter(r=>r.outcome==='committed').length,refused:rs.filter(r=>r.outcome==='refused').length,retiredBuildings:rs.reduce((n,r)=>n+r.retiredBuildings,0),reviewWork:rs.reduce((n,r)=>n+r.reviewWork.spent,0),applyWork:rs.reduce((n,r)=>n+(r.applyWork?.spent||0),0)}];}))};
+ const summary={tier,engine:engineName,baselineMatched:rows.length,expected:expected.length,executed:rows.length,elapsedMs:rows.reduce((n,r)=>n+r.elapsedMs,0),divisions:Object.fromEntries(spec.divisions.map(d=>{const rs=rows.filter(r=>r.division===d);return [d,{accepted:rs.filter(r=>r.outcome==='committed').length,refused:rs.filter(r=>r.outcome==='refused').length,retiredBuildings:rs.reduce((n,r)=>n+r.retiredBuildings,0),reviewWork:rs.reduce((n,r)=>n+r.reviewWork.spent,0),applyWork:rs.reduce((n,r)=>n+(r.applyWork?.spent||0),0)}];}))};
  await writeFile(new URL(engineName+'-'+tier+'.json',dir),JSON.stringify({summary,expected,rows},null,2)+'\n');
  console.log('ROYAL_PROCESSION_SUMMARY '+JSON.stringify(summary));
 }finally{await browser.close();}
