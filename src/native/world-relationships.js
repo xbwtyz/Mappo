@@ -1,0 +1,206 @@
+// NW-01c C: native relation and initial authority semantics, read-only.
+// Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
+import { nwCreateStructureMeter } from './world-structure.js';
+import { nwValidateGeometry,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear } from './world-geometry.js';
+
+const NW_ACCESS_TOL=0.001;
+function nwLawFail(message){throw Error('Native world relationships: '+message);}
+function nwLawDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function nwLawClose(a,b){return nwLawDistance(a,b)<=NW_ACCESS_TOL;}
+function nwLawSame(a,b){return a.x===b.x&&a.y===b.y;}
+function nwLawOn(a,b,p,m){
+ return nwOrientation(a,b,p,m)===0&&p.x>=Math.min(a.x,b.x)&&p.x<=Math.max(a.x,b.x)&&p.y>=Math.min(a.y,b.y)&&p.y<=Math.max(a.y,b.y);
+}
+function nwLawPathEnd(path,loc){
+ if(loc.kind!=='endpoint')nwLawFail('path endpoint locator required');
+ return path.geometry.points[loc.end==='start'?0:path.geometry.points.length-1];
+}
+function nwLawRoadPoints(road,es){
+ return [es.get(road.payload.startId).geometry.position,...road.geometry.interior,es.get(road.payload.endId).geometry.position];
+}
+function nwLawStation(road,loc,es,m){
+ if(loc.kind!=='roadStation')nwLawFail('road station locator required');
+ const points=nwLawRoadPoints(road,es);let remaining=loc.distance;
+ for(let i=0;i<points.length-1;i++){
+  m.spend();const a=points[i],b=points[i+1],len=nwLawDistance(a,b);
+  if(remaining<=len){
+   // Initial service ports are strictly inside a segment, not at bends or caps.
+   if(remaining<=NW_ACCESS_TOL||len-remaining<=NW_ACCESS_TOL)nwLawFail('ambiguous road station at endpoint or bend');
+   const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,side=loc.side==='left'?1:-1,r=road.payload.width/2;
+   return {point:{x:a.x+ux*remaining-uy*r*side,y:a.y+uy*remaining+ux*r*side},normal:{x:-uy*side,y:ux*side},segment:i,points};
+  }
+  remaining-=len;
+ }
+ nwLawFail('road station outside path');
+}
+function nwLawEntrance(building,locator,m){
+ if(locator.kind!=='port')nwLawFail('building entrance locator required');
+ let port=null;
+ for(const p of building.payload.ports){m.spend();if(p.key===locator.key)port=p;}
+ if(!port)nwLawFail('unknown entrance port');
+ if(nwGeometryPointLocation(port.point,building.geometry.polygons,m)!=='boundary')nwLawFail('entrance not on building boundary');
+ const t=building.geometry.transform,c=Math.cos(t.rotation),s=Math.sin(t.rotation);
+ return {x:t.x+c*port.point.x-s*port.point.y,y:t.y+s*port.point.x+c*port.point.y};
+}
+function nwLawUnique(set,key,label){if(set.has(key))nwLawFail('duplicate '+label);set.add(key);}
+function nwLawCycle(owners,m){
+ const done=new Set();
+ for(const start of owners.keys()){
+  const active=new Set();let current=start;
+  while(owners.has(current)&&!done.has(current)){
+   m.spend();if(active.has(current))nwLawFail('administrative ownership cycle');
+   active.add(current);current=owners.get(current);
+  }
+  for(const id of active){m.spend();done.add(id);}
+ }
+}
+function nwLawPathFrom(path,end){return end==='start'?path.geometry.points:[...path.geometry.points].reverse();}
+function nwLawStrip(a,b,r){
+ const len=nwLawDistance(a,b),x=-(b.y-a.y)*r/len,y=(b.x-a.x)*r/len;
+ return [{x:a.x+x,y:a.y+y},{x:a.x-x,y:a.y-y},{x:b.x-x,y:b.y-y},{x:b.x+x,y:b.y+y}];
+}
+// Narrow supported entrance: terminal strip cap lies wholly on one straight
+// boundary edge and all other strip vertices are outside occupied material.
+// No exemption for the rest of the route or unrelated buildings.
+function nwLawEntranceClear(points,r,polygons,m){
+ const a=points[0],b=points[1],strip=nwLawStrip(a,b,r);
+ let face=null;
+ for(const polygon of polygons)for(const ring of [polygon.outer,...polygon.holes])for(let i=0;i<ring.length;i++){
+  m.spend();const c=ring[i],d=ring[(i+1)%ring.length];
+  if(nwLawOn(c,d,strip[0],m)&&nwLawOn(c,d,strip[1],m)){if(face)nwLawFail('ambiguous entrance face');face=[c,d];}
+ }
+ if(!face)nwLawFail('entrance corridor must meet a straight face at full width');
+ for(const p of [strip[2],strip[3],b])if(nwGeometryPointLocation(p,polygons,m)!=='outside')nwLawFail('entrance corridor inside building');
+ for(const polygon of polygons)for(const ring of [polygon.outer,...polygon.holes])for(let i=0;i<ring.length;i++){
+  m.spend();const c=ring[i],d=ring[(i+1)%ring.length];
+  const permitted=c===face[0]&&d===face[1];
+  for(let j=0;j<4;j++){
+   m.spend();const rel=nwSegmentRelation(strip[j],strip[(j+1)%4],c,d,m);
+   if(rel!=='disjoint'&&!(permitted&&(j===0?rel==='overlap':(j===1||j===3)&&rel==='touch')))nwLawFail('entrance corridor obstruction');
+  }
+  // Detect a boundary component wholly inside the strip.
+  if(nwGeometryPointLocation(c,[{outer:strip,holes:[]}],m)==='inside')nwLawFail('entrance corridor obstruction');
+ }
+ // End cap at b and all later swept segments must be clear of this building.
+ if(points.length>2&&nwGeometryPathHitsPolygons(points.slice(1),r,polygons,m))nwLawFail('route returns into consumer building');
+ // A very short terminal strip cannot hide an oversized endpoint cap.
+ if(nwLawDistance(a,b)<=r)nwLawFail('entrance segment too short for clearance');
+}
+// Verify endpoint is at the selected physical road edge and last segment
+// approaches perpendicularly from the outside. Earlier segments and other
+// road segments cannot occupy that road corridor. This is intentionally a
+// conservative first-slice access contract, not a general route solver.
+function nwLawRoadClear(points,r,station,road,es,m){
+ const a=points[points.length-2],b=points[points.length-1];
+ if(!nwLawClose(b,station.point))nwLawFail('path does not reach selected road station');
+ const dx=a.x-b.x,dy=a.y-b.y,len=Math.hypot(dx,dy);
+ const dot=(dx*station.normal.x+dy*station.normal.y)/len;
+ if(dot<1-1e-12||len<=r+NW_ACCESS_TOL)nwLawFail('path must approach road station from outside');
+ const rp=nwLawRoadPoints(road,es),rr=road.payload.width/2+r;
+ for(let i=0;i<points.length-1;i++)for(let j=0;j<rp.length-1;j++){
+  m.spend();if(i===points.length-2&&j===station.segment)continue;
+  if(nwGeometrySegmentsNear(points[i],points[i+1],rp[j],rp[j+1],rr,m))nwLawFail('access route intersects road outside terminal');
+ }
+ // The full width of the terminal cap must remain inside the straight
+ // station segment span, not project into an ambiguous endpoint/bend.
+ const c=rp[station.segment],d=rp[station.segment+1],length=nwLawDistance(c,d);
+ const ux=(d.x-c.x)/length,uy=(d.y-c.y)/length;
+ const along=(b.x-c.x)*ux+(b.y-c.y)*uy;
+ if(along<=r+NW_ACCESS_TOL||length-along<=r+NW_ACCESS_TOL)nwLawFail('access cap exceeds road segment span');
+}
+export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
+ const geometry=nwValidateGeometry(project,m),es=new Map(),owners=new Map(),members=new Set(),bindings=new Map(),connections=new Map(),connectionKeys=new Set(),buildingPolys=new Map(),roads=[];
+ for(const e of project.world.entities){m.spend();es.set(e.id,e);
+  if(e.kind==='building')buildingPolys.set(e.id,nwGeometryWorldPolygons(e,m));
+  if(e.kind==='road')roads.push(e);
+ }
+ for(const r of project.world.relations){
+  m.spend();const a=es.get(r.sourceId),b=es.get(r.targetId),p=r.payload;
+  if(r.kind==='admin-owner'||r.kind==='member-of'){
+   if(!['settlement','region'].includes(b.kind))nwLawFail('invalid administrative target');
+   if(r.kind==='admin-owner'){
+    if(owners.has(a.id))nwLawFail('multiple administrative owners');owners.set(a.id,b.id);
+   }else nwLawUnique(members,a.id+'|'+b.id+'|'+p.role,'membership');
+  }else if(r.kind==='access-binding'){
+   if(a.kind!=='building'||a.payload.functionalClass!=='access-required'||!['road','accessPath'].includes(b.kind))nwLawFail('ineligible access binding');
+   if(bindings.has(a.id))nwLawFail('duplicate required access slot');
+   const entry=nwLawEntrance(a,p.entrance,m);
+   if(b.payload.rights!=='public')nwLawFail('closed access provider');
+   if(b.kind==='road'){
+    // Direct doorway-to-road service is not a supported physical terminal
+    // in this slice; the geometry stage disallows road/building contact.
+    nwLawStation(b,p.providerPort,es,m);nwLawFail('direct road binding requires reviewed terminal capability');
+   }
+   const end=nwLawPathEnd(b,p.providerPort);
+   if(!nwLawSame(entry,end))nwLawFail('entrance and path endpoint do not coincide');
+   bindings.set(a.id,{path:b,end:p.providerPort.end});
+  }else if(r.kind==='connection'){
+   if(a.kind!=='accessPath'||b.kind!=='road')nwLawFail('unsupported connection endpoints');
+   const end=nwLawPathEnd(a,p.sourcePort);
+   if(a.payload.rights!=='public'||b.payload.rights!=='public')nwLawFail('closed connection');
+   const station=nwLawStation(b,p.targetPort,es,m);
+   if(!nwLawClose(end,station.point))nwLawFail('disconnected road station');
+   const key=a.id+'|'+p.sourcePort.end;
+   nwLawUnique(connectionKeys,key,'connection endpoint');
+   connections.set(key,{road:b,station});
+  }
+ }
+ nwLawCycle(owners,m);
+ for(const e of es.values()){
+  m.spend();if(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bindings.has(e.id))nwLawFail('missing required pedestrian binding');
+ }
+ // Every explicit connection must describe a real terminal even without a
+ // current consumer. Validate shared routes against all consumers/obstacles.
+ const pathConsumers=new Map();
+ for(const [consumer,binding] of bindings){
+  m.spend();const a=pathConsumers.get(binding.path.id)||[];
+  a.push({consumer,end:binding.end});pathConsumers.set(binding.path.id,a);
+ }
+ for(const path of es.values()){
+  m.spend();if(path.kind!=='accessPath')continue;
+  const consumers=pathConsumers.get(path.id)||[],radius=path.payload.width/2;
+  const start=connections.get(path.id+'|start'),end=connections.get(path.id+'|end');
+  if(consumers.length>1)nwLawFail('multiple consumer terminals on one path require later shared-route capability');
+  if(start&&end)nwLawFail('two road terminals require later through-route capability');
+  const consumer=consumers[0],terminal=start||end;
+  if(consumer&&(!terminal||(consumer.end==='start'?!!start:!!end)))nwLawFail('required route does not terminate at eligible road');
+  if(terminal){const ordered=nwLawPathFrom(path,start?'end':'start');nwLawRoadClear(ordered,radius,terminal.station,terminal.road,es,m);}
+  for(const [id,polygons] of buildingPolys){
+   m.spend();
+   if(consumer?.consumer===id)nwLawEntranceClear(nwLawPathFrom(path,consumer.end),radius,polygons,m);
+   else if(nwGeometryPathHitsPolygons(path.geometry.points,radius,polygons,m))nwLawFail('access route obstructed by building');
+  }
+  for(const road of roads){
+   m.spend();if(terminal?.road.id===road.id)continue;
+   const rp=nwLawRoadPoints(road,es),pp=path.geometry.points,rr=radius+road.payload.width/2;
+   for(let i=0;i<pp.length-1;i++)for(let j=0;j<rp.length-1;j++){
+    m.spend();if(nwGeometrySegmentsNear(pp[i],pp[i+1],rp[j],rp[j+1],rr,m))nwLawFail('access route intersects unrelated road');
+   }
+  }
+ }
+ return Object.freeze({stage:'relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:bindings.size,work:m.snapshot()});
+}
+const NW_LAW_ACTIONS=Object.freeze({
+ translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],
+ retire:['existence','pose','geometry','function'],reconstruct:['existence','pose','geometry','function'],create:['existence']
+});
+// Pure initial direct-target eligibility, never a grant to Apply. Caller
+// must supply trusted actor and actual effects in future host. No inference
+// of authority from origin or a selected command label.
+export function nwDirectEligibility(project,{targetId,actor,action},m=nwCreateStructureMeter()){
+ nwValidateRelationships(project,m);
+ if(!['manual','automated'].includes(actor)||!Object.hasOwn(NW_LAW_ACTIONS,action))nwLawFail('unsupported actor or action');
+ const w=project.world;
+ let target=null;
+ for(const record of [...w.entities,...w.relations]){m.spend();if(record.id===targetId)target=record;}
+ if(!target)nwLawFail('unknown permission target');
+ const result=(allowed,reason)=>Object.freeze({allowed,reason,stage:'eligibility-only'});
+ for(const l of w.policies.locks){m.spend();if(l.targetId===targetId&&NW_LAW_ACTIONS[action].includes(l.aspect))return result(false,'hard-lock');}
+ // No accepted destructive automation until finite consequences, explicit
+ // review and independent transition verifier are available.
+ if(actor==='automated'&&['retire','reconstruct'].includes(action))return result(false,'destructive-capability-disabled');
+ if(['create','reconstruct'].includes(action))return result(false,'creation-capability-not-mounted');
+ for(const r of w.policies.rules){m.spend();if(r.targetId===targetId&&r.actor===actor&&r.action===action)return result(r.decision==='allow','direct-rule');}
+ if(actor==='manual')return result(true,'direct-manual-eligibility');
+ return result(false,'default-deny');
+}

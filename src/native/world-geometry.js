@@ -244,3 +244,22 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter()){
  }
  return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot()});
 }
+
+// Native relationship-stage helpers. Call only on structurally validated records.
+export function nwGeometryPointLocation(point,polygons,m){
+ nwGeoPoint(point);
+ let boundary=false;
+ for(const p of polygons){m.spend();const loc=nwGeoInPolygon(point,p,m);
+  if(loc==='inside')return loc;if(loc==='boundary')boundary=true;}
+ return boundary?'boundary':'outside';
+}
+export function nwGeometryWorldPolygons(entity,m){
+ return entity.geometry.kind==='localArea'?nwGeoTransformPolygons(entity.geometry.polygons,entity.geometry.transform,m):entity.geometry.polygons;
+}
+export function nwGeometryPathHitsPolygons(points,radius,polygons,m){
+ for(const p of polygons){m.spend();if(nwGeoRoadHitsPolygon({points,radius},p,m))return true;}
+ return false;
+}
+export function nwGeometrySegmentsNear(a,b,c,d,radius,m){
+ return nwGeoSegmentsNear(a,b,c,d,radius,m);
+}
