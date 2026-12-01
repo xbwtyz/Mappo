@@ -1069,7 +1069,9 @@ for(const engine of [chromium,firefox]){
     await page.evaluate(()=>{
      const ctx=document.getElementById('nw-map').getContext('2d'),strokeRect=ctx.strokeRect;
      window.__guideRects=[];
-     ctx.strokeRect=function(x,y,w,h){if(this.strokeStyle==='#087b83')window.__guideRects.push({x,y,w,h});return strokeRect.call(this,x,y,w,h);};
+     // The dashed bounds and solid 10px scale handle both use strokeRect.
+     // Record only the dashed guide bounds, with the actual pending alpha.
+     ctx.strokeRect=function(x,y,w,h){if(this.strokeStyle==='#087b83'&&this.getLineDash().length>0)window.__guideRects.push({x,y,w,h,alpha:this.globalAlpha});return strokeRect.call(this,x,y,w,h);};
      window.__guideRestore=()=>{ctx.strokeRect=strokeRect;delete window.__guideRects;delete window.__guideRestore;};
     });
     const points=parcel.geometry.polygons[0].outer,minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxY=Math.max(...points.map(p=>p.y));
@@ -1077,14 +1079,19 @@ for(const engine of [chromium,firefox]){
     const top=c.y-(maxY-minY)*cam.zoom/2,rotation={x:c.x,y:Math.min(top-24,c.y-32)},dist=c.y-rotation.y;
     await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(c.x-dist,c.y,{steps:4});
     assert.match(await get('nw-preview-label').textContent(),/LIVE/);assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hb);
-    await page.waitForFunction(()=>window.__guideRects.length>0);
+    await page.waitForFunction(()=>window.__guideRects.some(r=>r.alpha<1));
     await page.keyboard.press('Escape');await page.mouse.up();assert(await get('nw-apply').isDisabled());
     await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(c.x-dist,c.y,{steps:4});await page.mouse.up();
     assert(await get('nw-apply').isEnabled());assert(Math.abs(Number(await get('nw-angle').inputValue())-90)<2);
     const reviewedGuide=await page.evaluate(()=>window.__guideRects.at(-1));
-    assert(reviewedGuide,'rotation review must retain visible instruments');
-    assert(Math.abs(reviewedGuide.w-(maxY-minY)*cam.zoom)<4&&Math.abs(reviewedGuide.h-(maxX-minX)*cam.zoom)<4);
-    const reviewedRotation={x:c.x,y:Math.min(c.y-reviewedGuide.h/2-24,c.y-32)};
+    assert(reviewedGuide&&reviewedGuide.alpha<1,'rotation review must retain pending instruments');
+    // Compute the expected rotated screen bounds using the actual sampled angle.
+    const angle=Number(await get('nw-angle').inputValue())*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),px=(minX+maxX)/2,py=(minY+maxY)/2;
+    const rotated=points.map(v=>({x:box.width/2+(px+cos*(v.x-px)-sin*(v.y-py)-cam.x)*cam.zoom,y:box.height/2-(py+sin*(v.x-px)+cos*(v.y-py)-cam.y)*cam.zoom}));
+    const expected={x:Math.min(...rotated.map(v=>v.x)),y:Math.min(...rotated.map(v=>v.y))};
+    expected.w=Math.max(...rotated.map(v=>v.x))-expected.x;expected.h=Math.max(...rotated.map(v=>v.y))-expected.y;
+    for(const k of ['x','y','w','h'])assert(Math.abs(reviewedGuide[k]-expected[k])<.1,`rotation guide ${k}: actual ${reviewedGuide[k]}, expected ${expected[k]}`);
+    const reviewedRotation={x:c.x,y:Math.min(box.y+expected.y-24,c.y-32)};
     await page.mouse.click(reviewedRotation.x,reviewedRotation.y);
     assert(await get('nw-apply').isEnabled(),'clicking a pending guide must not clear the review');
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hb);
@@ -1093,10 +1100,12 @@ for(const engine of [chromium,firefox]){
     const dx=(maxX-minX)*cam.zoom/2,dy=(maxY-minY)*cam.zoom/2,k=Math.max(Math.hypot(dx,dy)+12,32)/Math.hypot(dx,dy),handle={x:c.x+dx*k,y:c.y+dy*k};
     await page.evaluate(()=>{window.__guideRects=[];});
     await page.mouse.move(handle.x,handle.y);await page.mouse.down();await page.mouse.move(c.x+dx*k/2,c.y+dy*k/2,{steps:4});
-    await page.waitForFunction(w=>window.__guideRects.some(r=>r.w<w*.8),(maxX-minX)*cam.zoom);
+    await page.waitForFunction(w=>window.__guideRects.some(r=>r.alpha<1&&r.w<w*.8),(maxX-minX)*cam.zoom);
     await page.mouse.up();
     assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/resize/);
-    const scaleGuide=await page.evaluate(()=>window.__guideRects.at(-1));assert(scaleGuide&&scaleGuide.w<(maxX-minX)*cam.zoom*.8);
+    const scaleGuide=await page.evaluate(()=>window.__guideRects.at(-1)),factor=Number(await get('nw-scale-factor').inputValue());
+    assert(scaleGuide&&scaleGuide.alpha<1&&factor<.8);
+    assert(Math.abs(scaleGuide.w-(maxX-minX)*cam.zoom*factor)<.1&&Math.abs(scaleGuide.h-(maxY-minY)*cam.zoom*factor)<.1,'reviewed scale guide must match transformed bounds');
     await page.evaluate(()=>window.__guideRestore());
     await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
     await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
