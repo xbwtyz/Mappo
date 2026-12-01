@@ -5,6 +5,7 @@ import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
 import { nwPlanClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
+import { nwInheritFacts } from './world-facts.js';
 const NW_COORD_SEARCH=1400000;
 function nwCoordFail(s){throw Error('Native coordination: '+s);}
 function nwCoordEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
@@ -20,7 +21,7 @@ function nwCoordSearchMeter(root){
  // The 4M Apply share remains separate; no refills or per-engine budgets.
  const initial=root.snapshot().remaining,limit=Math.min(NW_COORD_SEARCH,Math.max(0,initial-600000));
  let spent=0;
- return Object.freeze({spend(n=1){if(!Number.isSafeInteger(n)||n<1||n>limit-spent)nwCoordFail('search work exhausted');root.spend(n);spent+=n;},snapshot(){return {spent,remaining:limit-spent};}});
+ return nwInheritFacts(root,Object.freeze({spend(n=1){if(!Number.isSafeInteger(n)||n<1||n>limit-spent)nwCoordFail('search work exhausted');root.spend(n);spent+=n;},snapshot(){return {spent,remaining:limit-spent};}}));
 }
 function nwCoordCombinedPlan(base,i,route,m){
  if(!i.allowClearance)nwCoordFail('clearance not authorized');

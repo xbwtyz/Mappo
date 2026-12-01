@@ -13,9 +13,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   canvas.width=Math.max(1,Math.round(width*dpr));canvas.height=Math.max(1,Math.round(height*dpr));
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!camera)camera=nwFitCamera(view.plan.bounds,width,height);
-  nwDrawNative(ctx,review?.plan||view.plan,camera,width,height,selectedId);
+  nwDrawNative(ctx,review?.plan||view.plan,camera,width,height,selectedId);showFacts();
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
  }
+ function showFacts(){const s=host.factStats();el('nw-facts').textContent='Runtime facts: '+s.entries+' · hits '+s.hits+' · avoided '+s.avoidedWork+' work · cache overhead '+s.overheadWork+' work';}
  function clearReview(){host.cancelMove();review=null;el('nw-apply').disabled=true;el('nw-consent').checked=false;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
  function syncHistory(){const h=host.history();el('nw-undo').disabled=!h.undo;el('nw-redo').disabled=!h.redo;el('nw-history').textContent=h.undo+' undo · '+h.redo+' redo (max '+h.limit+')';}
  function inspect(id){

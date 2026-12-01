@@ -2,6 +2,7 @@
 // Structural validation is mandatory first. No mutation, legacy imports or
 // accepted-world authority. Coordinates refer to represented binary64 values.
 import { NW_LIMITS, nwCreateStructureMeter, nwValidateStructure } from './world-structure.js';
+import { nwPureFact } from './world-facts.js';
 
 export const NW_GEOMETRY_LIMITS=Object.freeze({edge:0.01,area:0.0001,exactSurcharge:8});
 const nwGeoBits=new DataView(new ArrayBuffer(8));
@@ -136,6 +137,12 @@ function nwGeoCheckPolygons(ps,m){
   m.spend();if(nwGeoPolygonsMeet(ps[i],ps[j],m))nwGeoFail('multipart overlap or touch');
  }
 }
+function nwGeoCheckCached(ps,m){
+ return nwPureFact(m,'polygon-valid-v1',[ps],0,()=>{nwGeoCheckPolygons(ps,m);return true;});
+}
+function nwGeoPrepared(g,m){
+ return nwPureFact(m,'world-polygons-v1',[g],0,()=>nwGeoTransformPolygons(g.polygons,g.transform,m));
+}
 function nwGeoTransformPolygons(ps,t,m){
  const c=Math.cos(t.rotation),s=Math.sin(t.rotation);
  const ring=r=>r.map(p=>{
@@ -213,12 +220,12 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter()){
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
  for(const e of entities.values()){
   m.spend();const g=e.geometry;
-  if(g.kind==='area')nwGeoCheckPolygons(g.polygons,m);
+  if(g.kind==='area')nwGeoCheckCached(g.polygons,m);
   else if(g.kind==='localArea'){
-   nwGeoCheckPolygons(g.polygons,m);
-   const ps=nwGeoTransformPolygons(g.polygons,g.transform,m);
+   nwGeoCheckCached(g.polygons,m);
+   const ps=nwGeoPrepared(g,m);
    // Validate transformed represented points as well, not only local shape.
-   nwGeoCheckPolygons(ps,m);
+   nwGeoCheckCached(ps,m);
    if(e.payload.height<NW_GEOMETRY_LIMITS.edge)nwGeoFail('height below numerical floor');
    buildings.push({id:e.id,polygons:ps,box:nwGeoPolyBox(ps,m)});
   }else if(g.kind==='path'||g.kind==='freePath'){
@@ -254,11 +261,13 @@ export function nwGeometryPointLocation(point,polygons,m){
  return boundary?'boundary':'outside';
 }
 export function nwGeometryWorldPolygons(entity,m){
- return entity.geometry.kind==='localArea'?nwGeoTransformPolygons(entity.geometry.polygons,entity.geometry.transform,m):entity.geometry.polygons;
+ return entity.geometry.kind==='localArea'?nwGeoPrepared(entity.geometry,m):entity.geometry.polygons;
 }
 export function nwGeometryPathHitsPolygons(points,radius,polygons,m){
- for(const p of polygons){m.spend();if(nwGeoRoadHitsPolygon({points,radius},p,m))return true;}
- return false;
+ return nwPureFact(m,'corridor-contact-v1',[points,polygons],radius,()=>{
+  for(const p of polygons){m.spend();if(nwGeoRoadHitsPolygon({points,radius},p,m))return true;}
+  return false;
+ });
 }
 export function nwGeometrySegmentsNear(a,b,c,d,radius,m){
  return nwGeoSegmentsNear(a,b,c,d,radius,m);

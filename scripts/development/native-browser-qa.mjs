@@ -220,8 +220,23 @@ for(const engine of [chromium,firefox]){
   await page.screenshot({path:new URL(engine.name()+'-engine-reunification.png',dir).pathname});
   await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/24 buildings/);
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/23 buildings/);
+  // Warm facts are runtime-only; repeated exact previews reuse pure inputs.
+  await get('nw-open').setInputFiles({name:'foreknowledge.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  const fp=d.project.world.entities.find(e=>e.kind==='parcel');
+  await get('nw-entity').selectOption(fp.id);await get('nw-unified').check();await get('nw-dx').fill('1');await get('nw-dy').fill('0');
+  const stats0=await get('nw-facts').textContent();assert.match(stats0,/Runtime facts: [1-9]/);
+  await get('nw-preview').click();assert.match(await get('nw-preview-label').textContent(),/REVIEW.*direct/);
+  await get('nw-cancel').click();await get('nw-preview').click();
+  assert.notEqual(await get('nw-facts').textContent(),stats0);
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
+  const rfDownload=page.waitForEvent('download');await get('nw-save').click();
+  const rf=JSON.parse((await readFile(await (await rfDownload).path())).toString());
+  assert.deepEqual(Object.keys(rf.project.world).sort(),Object.keys(d.project.world).sort());
+  await page.screenshot({path:new URL(engine.name()+'-royal-foreknowledge.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,royalForeknowledge:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

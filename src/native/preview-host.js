@@ -13,6 +13,7 @@ import { nwNormalizeClearance,nwPlanClearance,nwBuildClearance,nwVerifyClearance
 import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
 import { nwNormalizePolicy,nwBuildPolicy,nwVerifyPolicyDelta,nwCreateAuthority } from './world-authority.js';
 import { nwNormalizeCoordinated,nwChooseCoordinated,nwBuildCoordinated,nwVerifyCoordinatedDelta } from './world-coordinator.js';
+import { nwCreateFactCache,nwAttachFacts } from './world-facts.js';
 function nwHostFreeze(v){
  if(v&&typeof v==='object'){for(const x of Object.values(v))nwHostFreeze(x);Object.freeze(v);}return v;
 }
@@ -21,7 +22,9 @@ export function nwSecureNamespace(){
  if(!crypto||typeof crypto.getRandomValues!=='function')throw Error('Secure entropy unavailable');
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString()}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm'}={}){
+ if(!['off','demand','warm'].includes(factMode))throw Error('Invalid native fact mode');
+ let facts=null,adoptionWork=0,maintenanceWork=0;
  let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[];
  const EDIT_WORK=6000000,REVIEW_WORK=2000000,APPLY_WORK=EDIT_WORK-REVIEW_WORK,HISTORY_BYTES=16*1024*1024,HISTORY_ENTRIES=32;
  function fresh(excluded){
@@ -30,15 +33,19 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  }
  function stage(document,extra){
   // All fallible validation, identity creation and render preparation precede publication.
-  nwValidateRelationships(document.project);
   const ex=new Set(extra),w=document.project.world;
   ex.add(w.id.slice(2));ex.add(document.documentId.slice(2));
   for(const n of w.allocation.namespaces)ex.add(n.namespace);
   const session=fresh(ex);
-  const detached=nwHostFreeze(structuredClone(document));
-  const plan=nwHostFreeze(nwRenderPlan(detached.project));
+  const detached=nwHostFreeze(structuredClone(document)),m=nwCreateStructureMeter();
+  const nextFacts=factMode==='off'?null:nwCreateFactCache();
+  if(nextFacts)nextFacts.registerWorld(detached.project,m);
+  if(factMode==='warm')nwAttachFacts(m,nextFacts);
+  nwValidateRelationships(detached.project,m);
+  const plan=nwHostFreeze(nwRenderPlan(detached.project,m));
   const next=Object.freeze({document:detached,plan,session,revision:revision+1});
-  used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];return accepted;
+  used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];
+  facts=nextFacts;adoptionWork=m.snapshot().spent;maintenanceWork=0;return accepted;
  }
  function sameBytes(a,b,m){
   m.spend(1+Math.ceil((a.length+b.length)/64));
@@ -66,12 +73,13 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
   const remaining=from.slice(0,-1),destination=[...to,entry];
   if(accepted!==base)throw Error('Stale history base');
+  if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
   if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}
   revision++;accepted=staged;return accepted;
  }
  function prepare(request,kind){
   pending=null;if(!accepted)throw Error('No accepted world');
-  const base=accepted,m=nwCreateStructureMeter(REVIEW_WORK),project=base.document.project;
+  const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
   const land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated';
   const intent=land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
   const chosen=access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
@@ -89,6 +97,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  }
  return Object.freeze({
   view(){return accepted;},
+  factStats(){return Object.freeze({mode:factMode,adoptionWork,maintenanceWork,...(facts?.stats()||{entries:0,hits:0,misses:0,evictions:0,estimatedBytes:0,avoidedWork:0,overheadWork:0})});},
   history(){return Object.freeze({undo:undoStack.length,redo:redoStack.length,limit:HISTORY_ENTRIES,bytes:[...undoStack,...redoStack].reduce((n,e)=>n+e.bytes,0),byteLimit:HISTORY_BYTES});},
   undo(){return replay('undo');},
   redo(){return replay('redo');},
@@ -137,6 +146,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const history=[...undoStack,entry];let total=history.reduce((n,e)=>n+e.bytes,0);
    while(history.length>HISTORY_ENTRIES||total>HISTORY_BYTES){total-=history.shift().bytes;}
    if(accepted!==p.base)throw Error('Stale accepted world');
+   if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
    undoStack=history;redoStack=[];revision++;accepted=staged;return accepted;
   },
   save(workspace){
