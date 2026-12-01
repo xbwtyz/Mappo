@@ -7,6 +7,7 @@ function fixture(){let n=0;const h=nwCreatePreviewHost({entropy:()=>String(++n).
 function apply(h,r){return h.applyMove(r,r.effects.map(e=>e.id));}
 test('slightly angled road uses one access bend and straight alignment restores a straight route',()=>{
  const {h,road,buildingId,pathId}=fixture();
+ assert.equal(h.view().document.project.world.entities.find(e=>e.id===pathId).geometry.points.length,2);
  apply(h,h.previewRotation({operation:'rotate',targetIds:[road.id],angleDegrees:1}));
  assert.equal(h.view().document.project.world.entities.find(e=>e.id===pathId).geometry.points.length,3);
  const before=h.view();apply(h,h.previewCoordinated({targetId:buildingId,dx:1,dy:0,allowClearance:false}));
@@ -14,7 +15,10 @@ test('slightly angled road uses one access bend and straight alignment restores 
  h.undo();assert.deepEqual(h.view().document.project,before.document.project);h.redo();
  apply(h,h.previewRotation({operation:'rotate',targetIds:[road.id],angleDegrees:-1}));
  assert.equal(h.view().document.project.world.entities.find(e=>e.id===pathId).geometry.points.length,2);
- nwValidateRelationships(h.view().document.project,nwCreateStructureMeter());
+ const restored=h.view().document.project;
+ nwValidateRelationships(restored,nwCreateStructureMeter());
+ h.undo();assert.equal(h.view().document.project.world.entities.find(e=>e.id===pathId).geometry.points.length,3);
+ h.redo();assert.deepEqual(h.view().document.project,restored);
 });
 test('turning an entrance away from its road retains the required two-bend bypass',()=>{
  const {h,buildingId,pathId}=fixture(),before=h.view();

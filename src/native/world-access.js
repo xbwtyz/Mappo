@@ -86,6 +86,22 @@ function nwRepairStation(c,road,m){
  const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
  if(height<=rad+0.001)return null;
  const straight=vx===-nx&&vy===-ny;
+ // The inverse of an oblique rotation need not restore bitwise cardinal
+ // alignment. Try a straight ray in the actual entrance direction before
+ // adding a corner, using the existing road approach/entrance predicates.
+ // The dot threshold is only a prefilter, never a new validity tolerance.
+ if(c.bounds&&!straight&&approach>=1-1e-12){
+  const travel=height/approach;
+  const end={x:c.entry.x+vx*travel||0,y:c.entry.y+vy*travel||0,z:0};
+  const distance=(end.x-a.x)*ux+(end.y-a.y)*uy;
+  if(travel>rad+0.001&&distance>rad+0.001&&len-distance>rad+0.001){
+   const plan={roadId:road.id,station:{kind:'roadStation',distance,side},end,length:travel};
+   const path={...c.path,geometry:{...c.path.geometry,points:nwRepairPoints(c,plan)}};
+   const connection={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:plan.station}};
+   try{nwValidateExclusiveAccessRoute(path,c.binding,connection,c.es,m);return plan;}
+   catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;}
+  }
+ }
  if(c.bounds&&!straight&&approach>0){
   const travel=height/(2*approach),bend={x:c.entry.x+vx*travel||0,y:c.entry.y+vy*travel||0,z:0};
   const distance=(bend.x-a.x)*ux+(bend.y-a.y)*uy;
