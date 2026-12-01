@@ -3,7 +3,7 @@ import { nwFitCamera,nwDrawNative,nwScreenToWorld } from './preview-renderer.js'
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from './preview-inspection.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
-import { nwLiveTranslation,nwLiveVisual,nwLiveDisplacement } from './preview-live.js';
+import { nwLiveTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveFeedback } from './preview-live.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null;
@@ -19,13 +19,17 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!camera)camera=nwFitCamera(view.plan.bounds,width,height);
   const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,{dx:gesture.dx,dy:gesture.dy}):null;
+  if(live){
+   live.feedback=nwLiveFeedback(gesture.inventory,live,gesture,gesture.snap);
+   el('nw-live-feedback').textContent=live.feedback.measurement+' · '+live.feedback.hint;
+  }else el('nw-live-feedback').textContent='';
   nwDrawNative(ctx,review?.plan||view.plan,camera,width,height,selectedId,live);
   if(!live)showFacts();
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
  }
  function queuePaint(){if(frame===null)frame=win.requestAnimationFrame(()=>{frame=null;paint();});}
  function dropGesture(restore=true){
-  const g=gesture;gesture=null;
+  const g=gesture;gesture=null;el('nw-live-feedback').textContent='';
   if(frame!==null){win.cancelAnimationFrame(frame);frame=null;}
   if(g&&canvas.hasPointerCapture(g.id))canvas.releasePointerCapture(g.id);
   if(g?.edit&&restore){el('nw-dx').value=g.previous.dx;el('nw-dy').value=g.previous.dy;el('nw-preview-label').textContent='Accepted city';}
@@ -101,7 +105,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   if(edit)clearReview();
   const base=host.view(),descriptor=edit?nwLiveTranslation(base.plan,base.document.project,selectedId):null;
-  gesture={id:e.pointerId,start,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedId,base,descriptor,dx:0,dy:0,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
+  gesture={id:e.pointerId,start,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedId,base,descriptor,inventory:descriptor?nwLiveFeedbackInventory(base.plan,descriptor):null,snap:el('nw-live-snap').checked,dx:0,dy:0,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
   canvas.setPointerCapture(e.pointerId);
  });
  function sampleGesture(e){
@@ -111,7 +115,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!gesture.moved&&Math.hypot(dx,dy)<4)return;
   gesture.moved=true;
   if(gesture.edit){
-   Object.assign(gesture,nwLiveDisplacement(gesture.start,p,gesture.camera.zoom));
+   Object.assign(gesture,nwLiveSnapDisplacement(nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),gesture.snap));
    el('nw-dx').value=String(gesture.dx);el('nw-dy').value=String(gesture.dy);
    el('nw-preview-label').textContent='LIVE — unvalidated · release to review';
   }else camera=nwPanCamera(gesture.camera,dx,dy);
@@ -150,6 +154,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-zoom-out').addEventListener('click',()=>centerZoom(.8));
  el('nw-entity').addEventListener('change',()=>inspect(el('nw-entity').value));
  el('nw-clear').addEventListener('click',()=>inspect(null));
+ el('nw-live-snap').addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
   if(gesture)throw Error('Mappo API: finish current pointer gesture first');
   clearReview();

@@ -90,3 +90,59 @@ export function nwLiveVisual(d,s){
 export function nwLiveDisplacement(start,point,zoom){
  return {dx:Math.round((point.x-start.x)/zoom*1000)/1000,dy:Math.round((start.y-point.y)/zoom*1000)/1000};
 }
+
+ // LC-6: indicative 2D broad phase only. Parcel overlap is legal; do not
+ // treat it as a collision. Road/road crossings and function/policy checks
+ // remain the authoritative engine's job. Limits bound display-only work.
+const NW_LIVE_FEEDBACK_LIMIT=512,NW_LIVE_PAIR_LIMIT=2048;
+function nwLiveBounds(kind,record){
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ const add=p=>{minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);};
+ if(kind==='building')for(const poly of record.polygons)for(const p of poly.outer)add(p);
+ else if(kind==='road')for(const p of record.points)add(p);
+ else if(kind==='junction')add(record.position);
+ if(!Number.isFinite(minX))return null;
+ const pad=kind==='road'?record.width/2:0;
+ return {id:record.id,kind,minX:minX-pad,minY:minY-pad,maxX:maxX+pad,maxY:maxY+pad};
+}
+export function nwLiveFeedbackInventory(plan,descriptor){
+ const moved=new Set([descriptor.targetId,...descriptor.areas.map(a=>a.id),...descriptor.roads.map(r=>r.record.id),...descriptor.junctions.map(j=>j.id)]);
+ const boxes=[];let partial=false;
+ for(const [kind,records] of [['building',plan.areas],['road',plan.roads],['junction',plan.junctions]])for(const record of records){
+  if(moved.has(record.id)||kind==='building'&&record.kind!=='building')continue;
+  if(boxes.length>=NW_LIVE_FEEDBACK_LIMIT){partial=true;break;}
+  const b=nwLiveBounds(kind,record);if(b)boxes.push(Object.freeze(b));
+ }
+ return Object.freeze({boxes:Object.freeze(boxes),partial});
+}
+export function nwLiveSnapDisplacement(sample,enabled=false){
+ if(!Number.isFinite(sample?.dx)||!Number.isFinite(sample?.dy))return null;
+ if(!enabled)return {dx:sample.dx,dy:sample.dy};
+ // Optional 1m displacement grid, symmetric at ties, not an absolute
+ // world grid. Preserves the exact starting pose when there is no motion.
+ const snap=n=>Math.sign(n)*Math.round(Math.abs(n))||0;
+ return {dx:snap(sample.dx),dy:snap(sample.dy)};
+}
+export function nwLiveFeedback(inventory,live,sample,snapped=false){
+ if(!inventory||!live||!Number.isFinite(sample?.dx)||!Number.isFinite(sample?.dy))return null;
+ const candidates=[];
+ for(const [kind,records] of [['building',live.areas],['road',live.roads],['junction',live.junctions]])for(const record of records){
+  if(kind==='building'&&record.kind!=='building')continue;
+  const b=nwLiveBounds(kind,record);if(b)candidates.push(b);
+ }
+ const hits=new Set();let checks=0,partial=inventory.partial;
+ scan:for(const a of candidates)for(const b of inventory.boxes){
+  if(checks>=NW_LIVE_PAIR_LIMIT){partial=true;break scan;}
+  checks++;
+  if(a.kind==='junction'||b.kind==='junction'){
+   if(a.kind==='junction'&&b.kind==='junction'&&Math.hypot(a.minX-b.minX,a.minY-b.minY)<=.001)hits.add(b.id);
+   continue;
+  }
+  if(a.kind==='road'&&b.kind==='road')continue;
+  if(a.minX<b.maxX&&a.maxX>b.minX&&a.minY<b.maxY&&a.maxY>b.minY)hits.add(b.id);
+ }
+ // No validity conclusion follows from a bounding box, even when no pair is found.
+ const {dx,dy}=sample,distance=Math.hypot(dx,dy),possible=hits.size;
+ return {dx,dy,distance,snapped,possible,partial,checks,measurement:'ΔX '+dx.toFixed(2)+' m · ΔY '+dy.toFixed(2)+' m · '+distance.toFixed(2)+' m'+(snapped?' · 1 m snap':''),
+  hint:possible?'Possible overlap ('+possible+')'+(partial?' · partial scan':''):partial?'Limited overlap scan':'No broad-phase warning'};
+}

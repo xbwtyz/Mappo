@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from '../src/native/preview-inspection.js';
-import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual } from '../src/native/preview-live.js';
+import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveFeedback } from '../src/native/preview-live.js';
 import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
 const opts={preset:'medium',seed:42,name:'First Living City'};
@@ -124,4 +124,26 @@ test('Living Canvas rotation and resize share translation dependencies, control 
  assert.equal(nwLiveControlDescriptor(sample,old.id,0),null);
  assert.equal(nwLiveControlDescriptor(sample,old.id,2),null);
  assert.equal(JSON.stringify(plan),base);
+});
+
+test('Living Canvas optional symmetric displacement snapping preserves free move and exact zero',()=>{
+ assert.deepEqual(nwLiveSnapDisplacement({dx:1.234,dy:-2.543}),{dx:1.234,dy:-2.543});
+ assert.deepEqual(nwLiveSnapDisplacement({dx:1.5,dy:-1.5},true),{dx:2,dy:-2});
+ assert.deepEqual(nwLiveSnapDisplacement({dx:-.49,dy:.49},true),{dx:0,dy:0});
+ assert.equal(nwLiveSnapDisplacement({dx:Infinity,dy:0},true),null);
+});
+test('Living Canvas broad phase warns about possible building overlap, not legal land overlap',()=>{
+ const v=host().generate(opts),plan=v.plan,p=v.document.project,b=plan.areas.filter(a=>a.kind==='building');
+ const d=nwLiveTranslation(plan,p,b[0].id),inventory=nwLiveFeedbackInventory(plan,d);
+ assert(!inventory.boxes.some(x=>x.id===b[0].id||x.kind==='parcel'));
+ const a=b[0].polygons[0].outer[0],c=b[1].polygons[0].outer[0],sample={dx:c.x-a.x,dy:c.y-a.y};
+ const live=nwLiveVisual(d,sample),f=nwLiveFeedback(inventory,live,sample,true);
+ assert(f.possible>=1);assert.match(f.hint,/Possible overlap/);assert.match(f.measurement,/1 m snap/);
+ assert.equal(f.distance,Math.hypot(sample.dx,sample.dy));assert(f.checks<=2048);
+ const parcel=plan.areas.find(a=>a.kind==='parcel'),pd=nwLiveTranslation(plan,p,parcel.id),ps={dx:0,dy:0};
+ assert.equal(nwLiveFeedback(nwLiveFeedbackInventory(plan,pd),nwLiveVisual(pd,ps),ps).possible,0);
+ const crowded={...plan,areas:Array.from({length:600},(_,i)=>({...b[1],id:'extra-'+i}))};
+ const bounded=nwLiveFeedbackInventory(crowded,d);assert.equal(bounded.boxes.length,512);assert(bounded.partial);
+ const many={...live,areas:Array.from({length:20},()=>live.areas[0])};
+ const limited=nwLiveFeedback(bounded,many,sample);assert.equal(limited.checks,2048);assert(limited.partial);
 });

@@ -57,12 +57,18 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  // Amber/blue is deliberately not a validity or authority verdict.
  if(live){
   ctx.save();ctx.globalAlpha=.8;
-  for(const a of live.areas)area(a,'#68bad3','#075c87');
-  for(const r of live.roads){line({...r,width:r.width+3/camera.zoom},'#075c87');line(r,'#86d4eb');}
+  const warn=!!live.feedback?.possible;
+  for(const a of live.areas)area(a,warn?'#e9ba72':'#68bad3',warn?'#96510d':'#075c87');
+  for(const r of live.roads){line({...r,width:r.width+3/camera.zoom},warn?'#96510d':'#075c87');line(r,warn?'#e9ba72':'#86d4eb');}
   for(const r of live.paths)line({...r,width:Math.max(r.width,2/camera.zoom)},'#d58a21');
   for(const g of live.guides||[])line(g,'#075c87');
   for(const p0 of live.handles||[]){const p=xy(p0);ctx.beginPath();ctx.arc(p.x,p.y,5,0,2*Math.PI);ctx.fillStyle='#86d4eb';ctx.fill();ctx.strokeStyle='#075c87';ctx.lineWidth=2;ctx.stroke();}
-  for(const j of live.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,7,0,2*Math.PI);ctx.fillStyle='#86d4eb';ctx.fill();ctx.strokeStyle='#075c87';ctx.lineWidth=2;ctx.stroke();}
+  for(const j of live.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,7,0,2*Math.PI);ctx.fillStyle=warn?'#e9ba72':'#86d4eb';ctx.fill();ctx.strokeStyle=warn?'#96510d':'#075c87';ctx.lineWidth=2;ctx.stroke();}
+  if(live.feedback){
+   const f=live.feedback;ctx.globalAlpha=1;ctx.font='12px system-ui,sans-serif';ctx.textBaseline='top';
+   ctx.fillStyle='#faf9f3';ctx.fillRect(8,8,Math.min(width-16,Math.max(ctx.measureText(f.measurement).width,ctx.measureText(f.hint).width)+16),40);
+   ctx.fillStyle='#303b32';ctx.fillText(f.measurement,16,14);ctx.fillStyle=warn?'#96510d':'#455b66';ctx.fillText(f.hint+' · unvalidated',16,30);
+  }
   ctx.restore();
  }
 }

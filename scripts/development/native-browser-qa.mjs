@@ -82,6 +82,7 @@ for(const engine of [chromium,firefox]){
   await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+20,py,{steps:4});
   await page.waitForFunction(p=>document.getElementById('nw-map').toDataURL()!==p,liveBefore.pixels);
   assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);
+  assert.match(await get('nw-live-feedback').textContent(),/ΔX .* m · ΔY .* m/);
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),liveBefore.world);
   assert(await get('nw-apply').isDisabled());
   await page.screenshot({path:new URL(engine.name()+'-living-canvas-parcel.png',dir).pathname});
@@ -91,6 +92,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-cancel').click();
   // Each remaining supported target must visibly change before pointerup;
   // Escape cancels the gesture without review, event, revision or history.
+  await get('nw-live-snap').check();
   for(const kind of ['building','road','junction']){
    await get('nw-kind').selectOption(kind);
    const entity=dragDoc.project.world.entities.find(e=>e.kind===kind);
@@ -111,14 +113,18 @@ for(const engine of [chromium,firefox]){
    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+20,y-10,{steps:4});
    await page.waitForFunction(p=>document.getElementById('nw-map').toDataURL()!==p,before.pixels);
    assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/,engine.name()+' '+kind+' must enter live editing rather than pan');
+   assert.match(await get('nw-live-feedback').textContent(),/1 m snap/);
+   assert(Number.isInteger(Number(await get('nw-dx').inputValue())));
+   assert(Number.isInteger(Number(await get('nw-dy').inputValue())));
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before.world);
    await page.screenshot({path:new URL(engine.name()+'-living-canvas-'+kind+'.png',dir).pathname});
    await page.keyboard.press('Escape');await page.mouse.up();
    assert.equal(await get('nw-preview-label').textContent(),'Accepted city');
+   assert.equal(await get('nw-live-feedback').textContent(),'');
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before.world);
    assert(await get('nw-apply').isDisabled());
   }
-  await get('nw-drag-mode').uncheck();
+  await get('nw-live-snap').uncheck();await get('nw-drag-mode').uncheck();
   await get('nw-entity').selectOption(building.id);
   await get('nw-dx').fill('0');await get('nw-dy').fill(String(t.y>0?-t.y:t.y===0?20:-t.y));
   await get('nw-preview').click();assert.equal(await get('nw-status').getAttribute('data-error'),'true');
@@ -469,7 +475,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/8 roads/);
   await page.screenshot({path:new URL(engine.name()+'-road-split.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
