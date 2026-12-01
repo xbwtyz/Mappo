@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports } from '../scripts/ci-focused.mjs';
+import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports } from '../scripts/ci-focused.mjs';
 const head='a'.repeat(40),before='b'.repeat(40),main='c'.repeat(40),old='d'.repeat(40);
 const range={head,before,parents:[before,main],mainAncestor:main,verifiedMain:main,isAncestor:()=>true};
 test('only a verified exact-main two-parent reconciliation narrows the range',()=>{
@@ -197,4 +197,41 @@ test('explicit bounded ARES interactive route includes exact Roads/SRE coverage 
   assert.deepEqual(verifyFocusPlan(plan,context),execution);
   assert.throws(()=>verifyFocusPlan(plan,{...context,aresInteractive:false}),/exact head/);
   assert.throws(()=>verifyFocusPlan({...plan,aresInteractive:false},context),/exact head/);
+});
+
+test('native foundation exact scope includes all native tests on a CI-only replacement push',()=>{
+  const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
+  const native=['tests/native-world-structure.test.js','tests/native-geometry.test.js','tests/schema-12-nw01-calibration.test.js'];
+  const inventory=[...inv,...native];
+  const correction=['scripts/ci-focused.mjs','tests/ci-focused.test.js','docs/contributing/ci-policy.md'];
+  const cumulative=['src/native/world-structure.js','src/native/geometry.js',...native,...correction];
+  const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative,push:correction,inventory};
+  assert.equal(nativeFoundationRoute(args),'isolated');
+  const p=selectTests(correction,inventory,false,false,'isolated');
+  assert.deepEqual(p.profiles,['infrastructure','native-foundation']);
+  assert(native.every(f=>p.tests.includes(f)));
+  assert(!p.tests.includes('tests/spatial-recovery-quality.test.js'));
+  assert(!p.tests.includes('tests/geometry.test.js'));
+  const future=selectTests(['src/native/geometry.js'],inventory,false,false,'isolated');
+  assert.deepEqual(future.profiles,['native-foundation']);
+  assert(native.every(f=>future.tests.includes(f)));
+  assert(future.tests.includes('tests/ci-focused.test.js'));
+  assert.deepEqual(selectTests(['src/native/geometry.js'],inventory).tests,[...inventory].sort());
+  assert.deepEqual(selectTests(correction,inventory,true,false,'isolated').tests,[...inventory].sort());
+  assert.deepEqual(selectTests([...correction,'tests/native-deleted.test.js'],inventory,false,false,'isolated').tests,[...inventory].sort());
+  assert.equal(nativeFoundationRoute({...args,requested:false}),'none');
+  for(const change of [{base:null},{mainTip:head},{baseline:head},{cumulative:correction},
+    {cumulative:[...cumulative,'src/app.js']},{cumulative:[...cumulative,'src/core/geometry.js']},
+    {cumulative:[...cumulative,'tests/other.test.js']},{cumulative:[...cumulative,'scripts/build.mjs']},
+    {push:[...correction,'src/renderer/camera.js']},{inventory:inventory.filter(f=>f!==native[0])}]){
+    assert.equal(nativeFoundationRoute({...args,...change}),'fallback');
+    assert.deepEqual(selectTests(correction,inventory,false,false,'fallback').tests,[...inventory].sort());
+  }
+  const weights=JSON.parse(readFileSync(new URL('../scripts/ci-node-weights.json',import.meta.url),'utf8'));
+  const execution=adaptiveFocusGroups(weights,p.tests);
+  const plan={version:2,head,runId:'42',attempt:'1',base:before,changedPaths:correction,nativeFoundation:'isolated',...p,execution};
+  const context={head,runId:'42',attempt:'1',inventory,weights,nativeFoundation:'isolated'};
+  assert.deepEqual(verifyFocusPlan(plan,context),execution);
+  assert.throws(()=>verifyFocusPlan(plan,{...context,nativeFoundation:'fallback'}),/exact head/);
+  assert.throws(()=>verifyFocusPlan({...plan,tests:plan.tests.filter(f=>f!==native[0])},context),/selected inventory/);
 });

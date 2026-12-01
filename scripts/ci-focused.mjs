@@ -35,6 +35,7 @@ const smoke = [
   'build','core','persistence','ci-trigger','road-preview','c7-junction-preview-worker','c7-p2-worker-cancellation'
 ];
 const profiles = {
+  'native-foundation':/^(?:native-[a-z0-9-]+|schema-12-nw[a-z0-9-]+|ci-focused)\.test\.js$/,
   infrastructure:/^(ci-|dev-opt-|h1-release-policy)/,
   'ares-isolated-worker':/^(?:build|ares-road-commit-plan|ares-road-recovery-mounted|ares-p7-operation-input|ares-diagnostic-replay|ares-p7-retained-replay|ares-standard-refusal-replay)\.test\.js$/,
   'ares-interactive-roads':/^(?:draft-engine|input-controller-a2|pending-changes|road-application|road-editor-acceptance|road-group-b1|road-group-intent-b1|road-preview|road-reconciliation-preview|selection-a1|selection-information|spatial-recovery-mounted|spatial-recovery-review-gate|spatial-recovery-worker|undo-context|workspace-menus|workspace-presentation|workspace)\.test\.js$/,
@@ -70,6 +71,23 @@ function aresInteractiveScope(paths,requested) {
   return requested===true&&paths.every(path=>aresInteractivePaths.has(path)||
     path.startsWith('docs/')||/^tests\/[^/]+\.test\.js$/.test(path)||
     path==='index.html'||/^dist\/mappo-[^/]+\.html$/.test(path));
+}
+// Owner-approved isolated native foundation route. Pinned to the qualified
+// Ascension baseline; expire automatically at integration or main movement.
+const NATIVE_FOUNDATION_BASE='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
+const nativeSource=path=>/^src\/native\/[a-z0-9-]+\.js$/.test(path);
+const nativeTest=path=>/^tests\/(?:native-[a-z0-9-]+|schema-12-nw[a-z0-9-]+|ci-focused)\.test\.js$/.test(path);
+const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||
+  path==='scripts/ci-focused.mjs'||/^docs\/.+\.md$/.test(path);
+export function nativeFoundationRoute({requested,base,mainTip,baseline,cumulative,push,inventory}){
+  if(!requested)return 'none';
+  if(!base||mainTip!==NATIVE_FOUNDATION_BASE||baseline!==NATIVE_FOUNDATION_BASE||
+     !Array.isArray(cumulative)||!Array.isArray(push)||!Array.isArray(inventory)||
+     !cumulative.some(nativeSource)||!cumulative.some(p=>nativeTest(p)&&p!=='tests/ci-focused.test.js')||
+     ![...cumulative,...push].every(nativeAllowed)||
+     [...cumulative,...push].some(p=>nativeTest(p)&&!inventory.includes(p)))
+    return 'fallback';
+  return 'isolated';
 }
 function classify(path) {
   if (path.startsWith('docs/') || /^(AGENTS|README|LICENSE|CHANGELOG)(\..*)?$/.test(path)) return [];
@@ -107,7 +125,7 @@ function classify(path) {
   // tooling may affect anything. Never silently narrow them.
   return ['all'];
 }
-export function selectTests(paths, inventory, broad=false, aresInteractive=false) {
+export function selectTests(paths, inventory, broad=false, aresInteractive=false,nativeFoundation='none') {
   if (!Array.isArray(paths) || !Array.isArray(inventory) || !inventory.length ||
       inventory.some(p=>typeof p!=='string'||!/^tests\/[^/]+\.test\.js$/.test(p)) ||
       paths.some(p=>typeof p!=='string'||!p)) throw Error('Invalid incremental inventory');
@@ -115,9 +133,14 @@ export function selectTests(paths, inventory, broad=false, aresInteractive=false
   if (names.size!==inventory.length) throw Error('Duplicate test inventory');
   const deletedTest=paths.some(p=>/^tests\/[^/]+\.test\.js$/.test(p)&&!names.has(p));
   const scoped=!broad&&!deletedTest&&aresInteractiveScope(paths,aresInteractive);
-  const tags = new Set(broad||deletedTest?['all']:paths.flatMap(path=>
+  if(!['none','isolated','fallback'].includes(nativeFoundation))throw Error('Invalid native foundation route');
+  const nativeScoped=!broad&&!deletedTest&&nativeFoundation==='isolated'&&paths.every(nativeAllowed);
+  const nativeFallback=nativeFoundation!=='none'&&!nativeScoped;
+  const tags = new Set(broad||deletedTest||nativeFallback?['all']:paths.flatMap(path=>
+    nativeScoped&&nativeSource(path)?['native-foundation']:
     scoped&&aresCommitSharedPaths.has(path)?['ares-atomic-commit']:
     scoped&&path==='src/ui/road-inspection.js'?['ares-interactive-roads']:classify(path)));
+  if(nativeScoped)tags.add('native-foundation');
   if(scoped)for(const profile of ['infrastructure','ares-isolated-worker','ares-interactive-roads','ares-atomic-commit'])tags.add(profile);
   const selected = new Set(smoke.map(n=>'tests/'+n+'.test.js').filter(p=>names.has(p)));
   // Required base smoke tests cannot disappear silently.
@@ -161,11 +184,12 @@ export function adaptiveFocusGroups(manifest,tests,{broad=false}={}){
 }
 function exactInventory(){return trackedNodeInventory();}
 const manifest=()=>JSON.parse(readFileSync('scripts/ci-node-weights.json','utf8'));
-export function verifyFocusPlan(selection,{head,runId,attempt,inventory,weights,aresInteractive=false}){
+export function verifyFocusPlan(selection,{head,runId,attempt,inventory,weights,aresInteractive=false,nativeFoundation='none'}){
   if(selection?.version!==2||selection.head!==head||selection.runId!==runId||selection.attempt!==attempt||
      !VALID(head)||!Array.isArray(selection.changedPaths))throw Error('Stale or invalid focus plan');
   if((selection.aresInteractive??false)!==aresInteractive)throw Error('Focused ARES request differs from exact head');
-  const selected=selectTests(selection.changedPaths,inventory,!selection.base,aresInteractive);
+  if((selection.nativeFoundation??'none')!==nativeFoundation)throw Error('Focused native foundation route differs from exact head');
+  const selected=selectTests(selection.changedPaths,inventory,!selection.base,aresInteractive,nativeFoundation);
   const expected=adaptiveFocusGroups(weights,selected.tests,{broad:selected.profiles.includes('all')});
   if(JSON.stringify(selection.tests)!==JSON.stringify(selected.tests)||
      JSON.stringify(selection.profiles)!==JSON.stringify(selected.profiles)||
@@ -192,6 +216,23 @@ function requestedAresInteractive(env,head) {
   return env.GITHUB_REF_NAME==='feature/ares-p1-diagnostics'&&
     git(['show','-s','--format=%B',head]).toLowerCase().includes('[ares-interactive]');
 }
+function requestedNativeFoundation(env,head,range,paths,inventory){
+  const requested=env.GITHUB_REF_NAME==='feature/new-world-native-foundation'&&
+    git(['show','-s','--format=%B',head]).toLowerCase().includes('[native-foundation]');
+  if(!requested)return 'none';
+  // Examine the whole branch delta, not merely the correction push. This
+  // retains native coverage after a canceled predecessor, and disallows any
+  // mounting/shared change even if it was made in an earlier commit.
+  try{
+    const mainTip=git(['rev-parse','--verify','refs/remotes/origin/main']).trim();
+    const baseline=git(['merge-base',mainTip,head]).trim();
+    const cumulative=nul(git(['diff','--no-renames','--name-only','-z',baseline,head,'--']));
+    const changedModes=nul(git(['diff','--no-renames','--diff-filter=DT','--name-only','-z',baseline,head,'--']));
+    const pushModes=range.base?nul(git(['diff','--no-renames','--diff-filter=DT','--name-only','-z',range.base,head,'--'])):['missing-range'];
+    if(changedModes.length||pushModes.length)return 'fallback';
+    return nativeFoundationRoute({requested,base:range.base,mainTip,baseline,cumulative,push:paths,inventory});
+  }catch(error){console.warn('::warning::Native isolation evidence unavailable; keep complete Node inventory.');return 'fallback';}
+}
 function deriveFocusPlan(env) {
   const event=JSON.parse(readFileSync(env.GITHUB_EVENT_PATH,'utf8'));
   const head=git(['rev-parse','HEAD']).trim();
@@ -207,9 +248,10 @@ function deriveFocusPlan(env) {
   const inventory=exactInventory();
   const paths=range.base?nul(git(['diff','--no-renames','--name-only','-z',range.base,head,'--'])):nul(git(['ls-files','-z']));
   const aresInteractive=requestedAresInteractive(env,head);
-  const selection=selectTests(paths,inventory,!range.base,aresInteractive);
+  const nativeFoundation=requestedNativeFoundation(env,head,range,paths,inventory);
+  const selection=selectTests(paths,inventory,!range.base,aresInteractive,nativeFoundation);
   const execution=adaptiveFocusGroups(manifest(),selection.tests,{broad:selection.profiles.includes('all')});
-  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...selection,execution};
+  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...(nativeFoundation!=='none'?{nativeFoundation}:{}),...selection,execution};
   return output;
 }
 function plan(env){
@@ -228,10 +270,10 @@ function runCLI(mode,env=process.env) {
   const selection=JSON.parse(readFileSync(planPath(env),'utf8'));
   const head=git(['rev-parse','HEAD']).trim();
   if(head!==env.GITHUB_SHA)throw Error('Stale focus checkout');
-  const execution=verifyFocusPlan(selection,{head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,inventory:exactInventory(),weights:manifest(),aresInteractive:requestedAresInteractive(env,head)});
   // Independent reconstruction from the event and exact checked-out history.
   // A self-consistent but narrowed artifact must not omit changed tests.
   const independentlyDerived=deriveFocusPlan(env);
+  const execution=verifyFocusPlan(selection,{head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,inventory:exactInventory(),weights:manifest(),aresInteractive:requestedAresInteractive(env,head),nativeFoundation:independentlyDerived.nativeFoundation??'none'});
   if(JSON.stringify(selection)!==JSON.stringify(independentlyDerived))throw Error('Focused plan differs from exact push evidence');
   if(mode==='syntax') {
     for(const p of selection.changedPaths) if(/^(src|scripts|tests)\/.*\.(js|mjs)$/.test(p)&&existsSync(p)) runNode(['--check',p]);
