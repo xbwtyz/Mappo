@@ -4,6 +4,8 @@ export const NW_LIMITS=Object.freeze({coordinate:100000,entities:4096,relations:
 const NW_NS=/^[a-f0-9]{32}$/;
 const NW_ID=/^e:([a-f0-9]{32}):([1-9][0-9]{0,15})$/;
 const NW_ORIGINS=['generated','authored','imported','duplicated','reconstructed'];
+// Eligibility only: every effect still requires original authority and independent validation.
+export function nwIsProceduralOrigin(origin){return origin==='generated'||origin==='reconstructed';}
 const NW_ACTIONS=['translate','reshape','connect','detach','rebind','create','retire','reconstruct'];
 const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath'];
 function nwFail(message){throw new Error('Native world structure: '+message);}

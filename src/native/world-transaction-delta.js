@@ -1,7 +1,7 @@
 // Independent effect inventory for the first translation-only capability.
 // No reliance on the generator's proposed write list; derive actual record
 // and intrinsic road endpoint changes against the exact accepted base.
-import { nwCreateStructureMeter,nwAssertMonotoneAllocation } from './world-structure.js';
+import { nwCreateStructureMeter,nwAssertMonotoneAllocation,nwIsProceduralOrigin } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 function nwDeltaFail(message){throw Error('Native transaction delta: '+message);}
@@ -92,7 +92,7 @@ export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStruct
   }
   if(eq(e,n))continue;
   const r=routes.get(e.id),bs=bindings.get(e.id)||[],road=r&&old.get(r.targetId);
-  if(e.kind!=='accessPath'||e.origin!=='generated'||e.payload.rights!=='public'||!r||road?.payload.rights!=='public'||road.geometry.interior.length||bs.length!==1||connectionCounts.get(e.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||!eq({...e,geometry:null},{...n,geometry:null}))nwDeltaFail('road repair unrelated or ineligible route changed');
+  if(e.kind!=='accessPath'||!nwIsProceduralOrigin(e.origin)||e.payload.rights!=='public'||!r||road?.payload.rights!=='public'||road.geometry.interior.length||bs.length!==1||connectionCounts.get(e.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||!eq({...e,geometry:null},{...n,geometry:null}))nwDeltaFail('road repair unrelated or ineligible route changed');
   const order=ps=>r.payload.sourcePort.end==='end'?ps:[...ps].reverse(),p=order(e.geometry.points),q=order(n.geometry.points);
   if(p.length<2||p.length>3||q.length<2||q.length>3||!eq({...e.geometry,points:null},{...n.geometry,points:null})||!eq(p[0],q[0]))nwDeltaFail('road repair entrance changed');
   const x=p[1].x-p[0].x,y=p[1].y-p[0].y,u=q[1].x-q[0].x,v=q[1].y-q[0].y;
@@ -107,7 +107,7 @@ export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStruct
   if(r.kind!=='connection'||!roads.has(r.targetId))nwDeltaFail('road repair unrelated relation changed');
   if(r.targetId!==n.targetId){
    const row=reviewed.get(r.id),p=old.get(r.sourceId),bs=bindings.get(r.sourceId)||[],provider=old.get(n.targetId),original=old.get(r.targetId);
-   if(!row||!eq(row,{connectionId:r.id,roadId:n.targetId,side:n.payload.targetPort.side})||p?.kind!=='accessPath'||p.origin!=='generated'||p.payload.rights!=='public'||original?.payload.rights!=='public'||provider?.kind!=='road'||provider.payload.rights!=='public'||original.geometry.interior.length||provider.geometry.interior.length||bs.length!==1||connectionCounts.get(p.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||p.geometry.points.length<2||p.geometry.points.length>3)nwDeltaFail('road repair ineligible alternate provider');
+   if(!row||!eq(row,{connectionId:r.id,roadId:n.targetId,side:n.payload.targetPort.side})||p?.kind!=='accessPath'||!nwIsProceduralOrigin(p.origin)||p.payload.rights!=='public'||original?.payload.rights!=='public'||provider?.kind!=='road'||provider.payload.rights!=='public'||original.geometry.interior.length||provider.geometry.interior.length||bs.length!==1||connectionCounts.get(p.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||p.geometry.points.length<2||p.geometry.points.length>3)nwDeltaFail('road repair ineligible alternate provider');
    if(!eq({...r,targetId:null,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:0,side:null}}},{...n,targetId:null,payload:{...n.payload,targetPort:{...n.payload.targetPort,distance:0,side:null}}}))nwDeltaFail('road repair alternate semantics changed');
    for(const id of new Set([bs[0].id,r.targetId,n.targetId]))nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
    nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:n});

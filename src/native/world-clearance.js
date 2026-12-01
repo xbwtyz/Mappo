@@ -1,5 +1,5 @@
 // NW-05 B: bounded explicit retirement and exact obstruction-driven clearance.
-import { nwCreateStructureMeter } from './world-structure.js';
+import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
 import { nwGeometryWorldPolygons,nwGeometryPolygonsContact,nwGeometryPathHitsPolygons } from './world-geometry.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwBuildTranslation } from './world-transformation.js';
@@ -89,12 +89,12 @@ function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false){
  const {es,bindings,consumers}=index,remove=new Map();
  for(const id of roots){
   m.spend();const e=es.get(id);
-  if(!e||adaptive&&(e.kind!=='building'||e.origin!=='generated'))nwClearFail('authored or ineligible obstruction: '+id);
+  if(!e||adaptive&&(e.kind!=='building'||!nwIsProceduralOrigin(e.origin)))nwClearFail('authored or ineligible obstruction: '+id);
   remove.set(id,{id,kind:e.kind,action:'retire',actor:adaptive?'automated':'manual'});
   const b=bindings.get(id);
   if(b){
    const path=es.get(b.targetId);
-   if(path?.kind!=='accessPath'||path.origin!=='generated'||consumers.get(path.id)?.length!==1)nwClearFail('protected or unsupported access companion');
+   if(path?.kind!=='accessPath'||!nwIsProceduralOrigin(path.origin)||consumers.get(path.id)?.length!==1)nwClearFail('protected or unsupported access companion');
    remove.set(path.id,{id:path.id,kind:path.kind,action:'retire',actor:'automated'});
   }
  }

@@ -1,6 +1,6 @@
 // NW-04 A: bounded explicit translations, no solver-selected writes.
 // The host independently derives the exact reviewed result again at Apply.
-import { nwCreateStructureMeter,NW_LIMITS } from './world-structure.js';
+import { nwCreateStructureMeter,NW_LIMITS,nwIsProceduralOrigin } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 const NW_MOVE_MAX=100;
@@ -43,8 +43,8 @@ function nwMoveRepairRoute(w,es,after,road,path,r,m,side=r.payload.targetPort.si
   if(edge.kind==='connection'&&edge.sourceId===path.id)connections.push(edge);
  }
  const binding=bindings[0],end=r.payload.sourcePort.end,points=path.geometry.points;
- if(path.origin!=='generated'||path.payload.rights!=='public'||road.payload.rights!=='public'||bindings.length!==1||connections.length!==1||binding.payload.providerPort.end===end||points.length<2||points.length>3)
-  nwMoveFail('only exclusive generated public entrance routes supported for road repair');
+ if(!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||road.payload.rights!=='public'||bindings.length!==1||connections.length!==1||binding.payload.providerPort.end===end||points.length<2||points.length>3)
+  nwMoveFail('only exclusive generated or reconstructed public entrance routes supported for road repair');
  const entry=end==='end'?points[0]:points.at(-1),departure=end==='end'?points[1]:points.at(-2);
  const vx=departure.x-entry.x,vy=departure.y-entry.y;
  if((vx===0)===(vy===0))nwMoveFail('road repair requires cardinal entrance departure');

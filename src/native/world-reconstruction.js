@@ -1,6 +1,6 @@
 // RL-N4: one bounded replacement in a retired building's former footprint.
 // No mandatory rebuilding, no recursive demolition or speculative topology.
-import { nwCreateStructureMeter,nwPlanAddresses } from './world-structure.js';
+import { nwCreateStructureMeter,nwPlanAddresses,nwIsProceduralOrigin } from './world-structure.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 function nwReconFail(s){throw Error('Native reconstruction: '+s);}
@@ -11,7 +11,7 @@ function nwReconSpec(base,cleared,rootId,m){
  for(const e of w.entities){m.spend();old.set(e.id,e);}
  for(const e of v.entities){m.spend();live.set(e.id,e);}
  const b=old.get(rootId),g=b?.geometry,p=b?.payload;
- if(b?.kind!=='building'||b.origin!=='generated'||live.has(rootId)||p.functionalClass!=='access-required'||g.transform.rotation!==0||g.transform.z!==0||g.polygons.length!==1||g.polygons[0].holes.length||g.polygons[0].outer.length!==4||p.ports.length!==1)nwReconFail('unsupported retired building');
+ if(b?.kind!=='building'||!nwIsProceduralOrigin(b.origin)||live.has(rootId)||p.functionalClass!=='access-required'||g.transform.rotation!==0||g.transform.z!==0||g.polygons.length!==1||g.polygons[0].holes.length||g.polygons[0].outer.length!==4||p.ports.length!==1)nwReconFail('unsupported retired building');
  const ring=g.polygons[0].outer,W=Math.max(...ring.map(q=>q.x)),D=Math.max(...ring.map(q=>q.y)),port=p.ports[0];
  if(W<3||D<4||![[0,0],[W,0],[W,D],[0,D]].every(([x,y])=>ring.some(q=>q.x===x&&q.y===y))||port.point.x<=0||port.point.x>=W||![0,D].includes(port.point.y))nwReconFail('unsupported rectangular entrance');
  const links=[],owners=[];
@@ -19,7 +19,7 @@ function nwReconSpec(base,cleared,rootId,m){
  if(links.length!==1||owners.length!==1||!live.has(owners[0].targetId))nwReconFail('missing exclusive owner or access');
  const binding=links[0],path=old.get(binding.targetId),connections=[];
  for(const r of w.relations){m.spend();if(r.sourceId===path?.id&&r.kind==='connection')connections.push(r);}
- if(path?.kind!=='accessPath'||path.origin!=='generated'||path.payload.rights!=='public'||path.geometry.points.length!==2||live.has(path.id)||connections.length!==1||binding.payload.providerPort.end!=='start'||binding.payload.entrance.key!==port.key)nwReconFail('unsupported retired access');
+ if(path?.kind!=='accessPath'||!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||path.geometry.points.length!==2||live.has(path.id)||connections.length!==1||binding.payload.providerPort.end!=='start'||binding.payload.entrance.key!==port.key)nwReconFail('unsupported retired access');
  const connection=connections[0],road=live.get(connection.targetId);
  if(road?.kind!=='road'||road.payload.rights!=='public'||road.geometry.interior.length||connection.payload.sourcePort.end!=='end')nwReconFail('unsupported reconstruction provider');
  const a=live.get(road.payload.startId).geometry.position,z=live.get(road.payload.endId).geometry.position;
@@ -34,7 +34,7 @@ function nwReconSpec(base,cleared,rootId,m){
  nwRequireAuthority(authority,{id:road.id,actor:'automated',action:'connect'},{defaultAllowed:true,guard:true});
  const reservation=nwPlanAddresses(v.allocation,v.allocation.namespaces[0].namespace,['building','path','owner','binding','connection'],m),ids=new Map(reservation.addresses.map(r=>[r.key,r.id]));
  const newBuilding={...b,id:ids.get('building'),origin:'reconstructed',geometry:{...g,transform:{...g.transform,y:g.transform.y+(sign===1?half:0)},polygons:[{outer:[{x:0,y:0},{x:W,y:0},{x:W,y:half},{x:0,y:half}],holes:[]}]},payload:{...p,ports:[{...port,point:{x:port.point.x,y:sign===1?0:half}}]}};
- const newPath={...path,id:ids.get('path'),geometry:{...path.geometry,points:[{x,y,z:0},{x,y:terminalY,z:0}]}};
+ const newPath={...path,id:ids.get('path'),origin:'reconstructed',geometry:{...path.geometry,points:[{x,y,z:0},{x,y:terminalY,z:0}]}};
  const entities=[newBuilding,newPath],relations=[
   {...owners[0],id:ids.get('owner'),sourceId:newBuilding.id},
   {...binding,id:ids.get('binding'),sourceId:newBuilding.id,targetId:newPath.id},

@@ -176,3 +176,42 @@ test('road reconstruction creates fresh replacement identities, optional open sp
  assert(!fallback.proposal.effects.some(e=>e.action==='create'));
  assert(fallback.attempts.some(e=>e.strategy==='road-reconstruction'&&e.result==='refused'));
 });
+
+test('reconstructed buildings and paths can adapt, retire and rebuild in later distinct edits without ID reuse',()=>{
+ const {host:h,first,a}=unionFixture(),doc=structuredClone(h.view().document),w=doc.project.world;
+ const building=w.entities.find(e=>e.id===first.id),path=w.entities.find(e=>e.id===a.path.id);
+ // First root has exactly 8m depth; other north entrances have sufficient room.
+ for(const e of w.entities.filter(e=>e.kind==='building'&&e.geometry.transform.y>0&&e.id!==building.id)){
+  e.geometry.transform.y+=4;
+  const b=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===e.id);
+  w.entities.find(p=>p.id===b.targetId).geometry.points[0].y+=4;
+ }
+ for(const v of building.geometry.polygons[0].outer)if(v.y>0)v.y=8;
+ building.geometry.transform.y=4.5;path.geometry.points[0].y=4.5;
+ const base=h.open(nwEncodeNativeDocument(doc)).document.project;
+ const i=nwNormalizeCoordinated({targetId:a.connection.targetId,dx:0,dy:2,allowClearance:true,allowReconstruction:true});
+ const firstReview=h.previewCoordinated(i);assert.equal(firstReview.strategy,'road-reconstruction');
+ const p=apply(h,firstReview),b=p.world.entities.find(e=>e.kind==='building'&&e.origin==='reconstructed'),route=p.world.entities.find(e=>e.kind==='accessPath'&&e.origin==='reconstructed');
+ assert(b&&route);assert.equal(b.geometry.transform.y,8.5);
+ const firstNewIds=firstReview.effects.filter(e=>e.action==='create').map(e=>e.id);
+ const adaptive=h.previewCoordinated({targetId:b.id,dx:0.1,dy:0,allowClearance:false});
+ assert.equal(adaptive.strategy,'access');assert(adaptive.effects.some(e=>e.id===route.id&&e.action==='reshape'));h.cancelMove();
+ const next=nwNormalizeCoordinated({...i,dy:3.75});
+ const repair=h.previewCoordinated({...next,allowReconstruction:false});assert.equal(repair.strategy,'road-clearance');
+ assert(repair.effects.some(e=>e.id===b.id&&e.action==='retire'));assert(repair.effects.some(e=>e.id===route.id&&e.action==='retire'));h.cancelMove();
+ const locked=structuredClone(p);locked.world.policies.locks.push({targetId:b.id,aspect:'existence'});
+ assert.throws(()=>nwChooseCoordinated(locked,next),/no verified/);
+ const authored=structuredClone(p);authored.world.entities.find(e=>e.id===b.id).origin='authored';
+ assert.throws(()=>nwChooseCoordinated(authored,next),/no verified/);
+ const secondReview=h.previewCoordinated(next);assert.equal(secondReview.strategy,'road-reconstruction');
+ const secondIds=secondReview.effects.filter(e=>e.action==='create').map(e=>e.id);
+ assert.equal(secondIds.length,5);assert(secondIds.every(id=>!firstNewIds.includes(id)));
+ const p2=apply(h,secondReview);
+ assert(!p2.world.entities.some(e=>e.id===b.id||e.id===route.id));
+ assert(p2.world.entities.some(e=>e.kind==='building'&&e.origin==='reconstructed'&&secondIds.includes(e.id)));
+ assert.equal(p2.world.allocation.namespaces[0].highWater,base.world.allocation.namespaces[0].highWater+10);
+ const undo=h.undo().document.project;
+ assert.deepEqual(undo.world.entities,p.world.entities);assert.deepEqual(undo.world.relations,p.world.relations);assert.deepEqual(undo.world.allocation,p2.world.allocation);
+ const undo2=h.undo().document.project;assert.deepEqual(undo2.world.entities,base.world.entities);assert.deepEqual(undo2.world.relations,base.world.relations);assert.deepEqual(undo2.world.allocation,p2.world.allocation);
+ h.redo();assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(p2));
+});

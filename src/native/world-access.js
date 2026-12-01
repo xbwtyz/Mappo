@@ -1,6 +1,6 @@
 // NW-06: bounded straight access repair with stable consumer/path/edge IDs.
 // No deletion, creation, change to road geometry or rights, or search at Apply.
-import { nwCreateStructureMeter } from './world-structure.js';
+import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 const NW_ACCESS_CANDIDATES=8;
@@ -20,7 +20,7 @@ function nwRepairContext(base,intent,m){
  for(const r of w.relations){m.spend();if(r.kind==='access-binding'&&r.sourceId===building.id)bindings.push(r);}
  if(bindings.length!==1)nwRepairFail('exactly one required binding supported');
  const binding=bindings[0],path=es.get(binding.targetId);
- if(path?.kind!=='accessPath'||path.payload.rights!=='public'||path.origin!=='generated')nwRepairFail('only exclusive generated public access paths supported');
+ if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin))nwRepairFail('only exclusive generated or reconstructed public access paths supported');
  for(const r of w.relations){
   m.spend();if(r.kind==='access-binding'&&r.targetId===path.id&&r.id!==binding.id)nwRepairFail('shared path unsupported');
   if(r.kind==='connection'&&r.sourceId===path.id)connections.push(r);
