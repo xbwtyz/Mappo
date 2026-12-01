@@ -269,3 +269,30 @@ test('vertex screen guides distinguish editable path points, endpoints and polyg
  const f=pathFixture(),p=nwRenderPlan(f.base),g=nwVertexGuide(p,f.road.id),start=g.points[0];assert.equal(start.editable,false);assert.equal(nwVertexPick(g,'points',nwWorldToScreen(start.point,cam,500,500),cam,500,500),null);
  assert.deepEqual(nwVertexVisual(p,g,[start.key],2,2),p);
 });
+
+
+import {nwEntranceFacePosition} from '../src/native/world-geometry.js';
+test('frontage endpoint displacement keeps the same oblique face and repairs the actual named entrance',()=>{
+ const base=city(),before=structuredClone(base),b=base.world.entities.find(e=>e.kind==='building'),front=nwVertexFrontageWitness(base,b.id),ring=b.geometry.polygons[0].outer,a=ring[front.edgeIndex],d=ring[(front.edgeIndex+1)%ring.length],len=Math.hypot(d.x-a.x,d.y-a.y);
+ // A single dragged endpoint yields a slanted local frontage, not a
+ // rotated rectangle. Use non-dyadic displacement as produced by UI drag.
+ for(const amount of [.137,.375,.731]){
+  const dx=-(d.y-a.y)/len*amount,dy=(d.x-a.x)/len*amount,q={operation:'vertex-frontage',edit:{operation:'vertex-move',vertices:[address(b,front.edgeIndex)],dx,dy}};
+  const {proposal,plan}=nwChooseVertexFrontage(base,q),next=proposal.project.world.entities.find(e=>e.id===b.id),witness=nwVertexFrontageWitness(proposal.project,b.id);
+  assert.equal(witness.edgeIndex,front.edgeIndex);assert.equal(witness.portKey,front.portKey);assert.equal(witness.bindingId,front.bindingId);assert.equal(witness.pathId,front.pathId);
+  const outer=next.geometry.polygons[0].outer,p=next.payload.ports[0].point,f=nwEntranceFacePosition(outer[front.edgeIndex],outer[(front.edgeIndex+1)%ring.length],p,nwCreateStructureMeter());
+  assert(f&&Math.abs(f.fraction-front.fraction)<1e-12);
+  assert.deepEqual(nwBuildReviewedVertexFrontage(base,q,plan).project,proposal.project);
+  assert.deepEqual(nwVerifyVertexFrontageDelta(base,proposal.project,q,plan,proposal.effects,proposal.lineage),proposal.effects);
+  nwValidateRelationships(proposal.project);
+  const forged=structuredClone(proposal.project),root=forged.world.entities.find(e=>e.id===b.id);root.payload.ports[0].point.y+=.01;
+  assert.throws(()=>nwValidateRelationships(forged),code('RELATIONSHIP_CONFLICT'));
+ }
+ assert.deepEqual(base,before);
+});
+test('oblique face witness admits binary64 interpolation roundoff but not geometric displacement',()=>{
+ const a={x:0,y:.137},b={x:8,y:0},p={x:3.2,y:a.y+(b.y-a.y)*.4},m=nwCreateStructureMeter();
+ assert(nwEntranceFacePosition(a,b,p,m));
+ assert.equal(nwEntranceFacePosition(a,b,{...p,y:p.y+1e-8},m),null);
+ assert.equal(nwEntranceFacePosition({x:0,y:0},{x:8,y:0},{x:4,y:1e-12},m),null);
+});

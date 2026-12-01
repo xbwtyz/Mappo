@@ -1,7 +1,7 @@
 // RE-11E: read-only functional frontage guides; never grant edit authority.
 import { nwWorldToScreen } from './preview-renderer.js';
 import { nwPosePoint } from './world-pose.js';
-import { nwOrientation } from './world-geometry.js';
+import { nwEntranceFacePosition } from './world-geometry.js';
 import { nwCreateStructureMeter } from './world-structure.js';
 
 export function nwFrontageGuide(view,id){
@@ -15,7 +15,7 @@ export function nwFrontageGuide(view,id){
     w.relations.filter(r=>r.kind==='connection'&&r.sourceId===path.id).length!==1)return null;
  const area=view.plan.areas.find(a=>a.id===id);if(!area)return null;
  const m=nwCreateStructureMeter(),edges=[],matches=[];
- const on=(a,d,p)=>nwOrientation(a,d,p,m)===0&&p.x>=Math.min(a.x,d.x)&&p.x<=Math.max(a.x,d.x)&&p.y>=Math.min(a.y,d.y)&&p.y<=Math.max(a.y,d.y);
+ const on=(a,d,p)=>!!nwEntranceFacePosition(a,d,p,m);
  for(const [polygonIndex,poly] of b.geometry.polygons.entries()){
   const outer=poly.outer,world=area.polygons[polygonIndex].outer;
   for(let edgeIndex=0;edgeIndex<outer.length;edgeIndex++){

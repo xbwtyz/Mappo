@@ -3,7 +3,7 @@
 // selection authority, geometry validation, or permission to edit.
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { NW_LIMITS,nwParseAddress,nwCreateStructureMeter } from './world-structure.js';
-import { nwOrientation,nwValidateAreaShape } from './world-geometry.js';
+import { nwOrientation,nwValidateAreaShape,nwEntranceFacePosition } from './world-geometry.js';
 import { nwChooseReshapedFrontage,nwBuildReviewedReshapedFrontage,nwVerifyReshapedFrontageDelta } from './world-frontage.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
@@ -86,9 +86,8 @@ export function nwVertexFrontageWitness(project,id,m=nwCreateStructureMeter()){
   for(const [ringIndex,ring] of [poly.outer,...poly.holes].entries()){
    for(let edgeIndex=0;edgeIndex<ring.length;edgeIndex++){
     m.spend();const a=ring[edgeIndex],b=ring[(edgeIndex+1)%ring.length];
-    if(p.x<Math.min(a.x,b.x)||p.x>Math.max(a.x,b.x)||p.y<Math.min(a.y,b.y)||p.y>Math.max(a.y,b.y)||nwOrientation(a,b,p,m)!==0)continue;
-    const axis=Math.abs(b.x-a.x)>=Math.abs(b.y-a.y)?'x':'y';
-    const fraction=(p[axis]-a[axis])/(b[axis]-a[axis]);
+    const position=nwEntranceFacePosition(a,b,p,m);if(!position)continue;
+    const fraction=position.fraction;
     matches.push({polygonIndex,ringIndex,edgeIndex,fraction});
    }
   }
@@ -278,8 +277,8 @@ export function nwVerifyVertexTopologyDelta(base,after,request,reported,lineage,
 // an accepted project. Only the complete verified candidate is returned.
 function nwVertexFaceContains(a,b,p,width,m){
  m.spend();
- if(p.x<Math.min(a.x,b.x)||p.x>Math.max(a.x,b.x)||p.y<Math.min(a.y,b.y)||p.y>Math.max(a.y,b.y)||nwOrientation(a,b,p,m)!==0)return false;
- return Math.hypot(p.x-a.x,p.y-a.y)>=width/2&&Math.hypot(p.x-b.x,p.y-b.y)>=width/2;
+ const f=nwEntranceFacePosition(a,b,p,m);
+ return !!f&&f.along>=width/2&&f.len-f.along>=width/2;
 }
 function nwVertexRecoveryStage(base,q,m){
  m.spend();
@@ -328,10 +327,17 @@ function nwVertexRecoveryStage(base,q,m){
    // Same-topology movement retains the old relative position; split and
    // merge retain the old actual port only on its uniquely valid child.
    const displaced=['vertex-move','edge-move'].includes(c.intent.operation);
-   const p=displaced&&(!same(a,oldA)||!same(b,oldB))?lerp(a,b,front.fraction):{...port};
+   let p=displaced&&(!same(a,oldA)||!same(b,oldB))?lerp(a,b,front.fraction):{...port};
+   // For a continuing moved face, preserve the fraction if it fits; if
+   // shortening leaves insufficient end clearance, recenter on that face.
+   // Do not silently replace a user-selected frontage with a different side.
+   if(displaced&&!nwVertexFaceContains(a,b,p,width,m))p=lerp(a,b,.5);
    if(nwVertexFaceContains(a,b,p,width,m))choices.push({i,p});
   }
-  if(choices.length!==1)nwVertexFail('frontage continuity is ambiguous or too narrow; explicitly select a replacement edge','UNSUPPORTED_CAPABILITY',id);
+  if(choices.length!==1){
+   if(['vertex-move','edge-move'].includes(c.intent.operation))nwVertexFail('reshaped frontage cannot accommodate the full-width entrance','GEOMETRIC_CONFLICT',id);
+   nwVertexFail('frontage continuity is ambiguous or too narrow; explicitly select a replacement edge','UNSUPPORTED_CAPABILITY',id);
+  }
   edgeIndex=choices[0].i;point=choices[0].p;
  }
  if(!nwVertexFaceContains(outer[edgeIndex],outer[(edgeIndex+1)%outer.length],point,width,m))

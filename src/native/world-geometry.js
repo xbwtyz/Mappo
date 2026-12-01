@@ -288,3 +288,20 @@ export function nwValidateAreaShape(entity,m){
  nwGeoCheckCached(entity.geometry.polygons,m);
  if(entity.geometry.kind==='localArea')nwGeoCheckCached(nwGeoPrepared(entity.geometry,m),m);
 }
+
+
+// Entrance interpolation can round off an oblique local face by a few
+// binary64 ulps. Only this named-face witness has a roundoff allowance;
+// polygon topology and unrelated collision predicates remain exact.
+export function nwEntranceFacePosition(a,b,p,m){
+ m.spend();const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+ if(!(len>0))return null;
+ const ux=dx/len,uy=dy/len,x=p.x-a.x,y=p.y-a.y;
+ const along=x*ux+y*uy,perp=x*uy-y*ux;
+ const roundoff=32*Number.EPSILON*Math.max(1,Math.abs(a.x),Math.abs(a.y),Math.abs(b.x),Math.abs(b.y),Math.abs(p.x),Math.abs(p.y));
+ if(dx===0||dy===0){
+  if(nwOrientation(a,b,p,m)!==0||p.x<Math.min(a.x,b.x)||p.x>Math.max(a.x,b.x)||p.y<Math.min(a.y,b.y)||p.y>Math.max(a.y,b.y))return null;
+ }else if(Math.abs(perp)>roundoff||along< -roundoff||along>len+roundoff)return null;
+ const axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+ return {fraction:(p[axis]-a[axis])/(b[axis]-a[axis]),along,len,roundoff};
+}

@@ -3,7 +3,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
 import { nwCreateStructureMeter } from './world-structure.js';
-import { nwValidateGeometry,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear } from './world-geometry.js';
+import { nwValidateGeometry,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition } from './world-geometry.js';
 
 const NW_ACCESS_TOL=0.001;
 function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
@@ -40,7 +40,13 @@ function nwLawEntrance(building,locator,m){
  let port=null;
  for(const p of building.payload.ports){m.spend();if(p.key===locator.key)port=p;}
  if(!port)nwLawFail('unknown entrance port');
- if(nwGeometryPointLocation(port.point,building.geometry.polygons,m)!=='boundary')nwLawFail('entrance not on building boundary');
+ if(nwGeometryPointLocation(port.point,building.geometry.polygons,m)!=='boundary'){
+  let count=0;
+  for(const poly of building.geometry.polygons)for(const ring of [poly.outer,...poly.holes])for(let i=0;i<ring.length;i++){
+   m.spend();if(nwEntranceFacePosition(ring[i],ring[(i+1)%ring.length],port.point,m))count++;
+  }
+  if(count!==1)nwLawFail('entrance not on building boundary');
+ }
  return nwPosePoint(port.point,building.geometry.transform);
 }
 function nwLawUnique(set,key,label){if(set.has(key))nwLawFail('duplicate '+label);set.add(key);}
@@ -92,22 +98,37 @@ function nwLawEntranceClear(points,r,polygons,m){
 // footprint is modified, and all unrelated-world collision checks stay exact.
 function nwLawBuildingEntranceClear(points,r,building,locator,worldPolygons,m){
  const t=building.geometry.transform;
- if(t.rotation===0)return nwLawEntranceClear(points,r,worldPolygons,m);
  const port=building.payload.ports.find(p=>{m.spend();return p.key===locator.key;});
  const entry=nwPosePoint(port.point,t),a=points[0],b=points[1];
  if(!nwLawSame(entry,a))nwLawFail('entrance and path endpoint do not coincide');
- let normal=null;
- for(const polygon of building.geometry.polygons)for(const ring of [polygon.outer,...polygon.holes])for(let i=0;i<ring.length;i++){
-  m.spend();const c=ring[i],d=ring[(i+1)%ring.length];
-  if(!nwLawOn(c,d,port.point,m))continue;
+ let normal=null,face=null;
+ for(const [pi,polygon] of building.geometry.polygons.entries())for(const [hi,ring] of [polygon.outer,...polygon.holes].entries())for(let i=0;i<ring.length;i++){
+  m.spend();const c=ring[i],d=ring[(i+1)%ring.length],position=nwEntranceFacePosition(c,d,port.point,m);
+  if(!position)continue;
   if(normal)nwLawFail('ambiguous entrance face');
-  const dx=d.x-c.x,dy=d.y-c.y,length=Math.hypot(dx,dy);normal={x:dy/length,y:-dx/length};
+  const dx=d.x-c.x,dy=d.y-c.y,length=position.len;normal={x:dy/length,y:-dx/length};face={pi,hi,i,position,oblique:dx!==0&&dy!==0};
  }
  if(!normal)nwLawFail('entrance not on a straight local face');
+ if(!face.oblique&&t.rotation===0)return nwLawEntranceClear(points,r,worldPolygons,m);
  const {cos,sin}=nwPoseBasis(t.rotation),nx=cos*normal.x-sin*normal.y,ny=sin*normal.x+cos*normal.y;
  const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy),scale=Math.max(1,Math.abs(a.x),Math.abs(a.y),Math.abs(b.x),Math.abs(b.y),Math.abs(t.x),Math.abs(t.y));
  const roundoff=128*Number.EPSILON*scale;
  if(length<=r||Math.abs(dx*ny-dy*nx)>roundoff||dx*nx+dy*ny<=0)nwLawFail('route must leave the projected entrance face perpendicularly');
+ if(face.oblique){
+  // A rotated cap cannot be required to contain two exactly collinear
+  // binary64 points. Instead prove the full-width span analytically and
+  // conservatively check the first swept segment against EVERY other face.
+  // The only exempt edge is the uniquely witnessed actual entrance face.
+  const f=face.position;
+  if(f.along<=r+f.roundoff||f.len-f.along<=r+f.roundoff)nwLawFail('entrance corridor must meet a straight face at full width');
+  if(nwGeometryPointLocation(b,worldPolygons,m)!=='outside')nwLawFail('entrance corridor inside building');
+  for(const [pi,polygon] of worldPolygons.entries())for(const [hi,ring] of [polygon.outer,...polygon.holes].entries())for(let i=0;i<ring.length;i++){
+   m.spend();if(pi===face.pi&&hi===face.hi&&i===face.i)continue;
+   if(nwGeometrySegmentsNear(a,b,ring[i],ring[(i+1)%ring.length],r,m))nwLawFail('entrance corridor obstruction');
+  }
+  if(points.length>2&&nwGeometryPathHitsPolygons(points.slice(1),r,worldPolygons,m))nwLawFail('route returns into consumer building');
+  return;
+ }
  const local=points.map(p=>{m.spend();const x=p.x-t.x,y=p.y-t.y;return {x:cos*x+sin*y,y:-sin*x+cos*y};});
  local[0]={...port.point};local[1]={x:port.point.x+normal.x*length,y:port.point.y+normal.y*length};
  nwLawEntranceClear(local,r,building.geometry.polygons,m);
