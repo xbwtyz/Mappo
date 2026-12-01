@@ -1,0 +1,221 @@
+// Native Schema 12, NW-01c A. Structural stage only; not a load/apply gate.
+// No imports from Schema 11, no entropy, no accepted-world mutation.
+export const NW_LIMITS=Object.freeze({coordinate:100000,entities:4096,relations:8192,namespaces:256,vertices:128,rings:16,polygons:8,path:128,ports:64,rules:8192,locks:8192,work:6000000});
+const NW_NS=/^[a-f0-9]{32}$/;
+const NW_ID=/^e:([a-f0-9]{32}):([1-9][0-9]{0,15})$/;
+const NW_ORIGINS=['generated','authored','imported','duplicated','reconstructed'];
+const NW_ACTIONS=['translate','reshape','connect','detach','rebind','create','retire','reconstruct'];
+const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath'];
+function nwFail(message){throw new Error('Native world structure: '+message);}
+export function nwCreateStructureMeter(limit=NW_LIMITS.work){
+ if(!Number.isSafeInteger(limit)||limit<1||limit>NW_LIMITS.work)nwFail('invalid work limit');
+ let spent=0;
+ return Object.freeze({spend(n=1){
+  if(!Number.isSafeInteger(n)||n<1||n>limit-spent)nwFail('work exhausted');
+  spent+=n;
+ },snapshot(){return Object.freeze({spent,remaining:limit-spent});}});
+}
+function nwRecord(v,keys,label,m){
+ m.spend(1+keys.length);
+ if(v===null||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))nwFail(label+' record');
+ const own=Reflect.ownKeys(v);
+ if(own.length!==keys.length)nwFail(label+' keys');
+ for(const key of keys){
+  const d=Object.getOwnPropertyDescriptor(v,key);
+  if(!d||!Object.hasOwn(d,'value')||!d.enumerable)nwFail(label+' field '+key);
+ }
+ return v;
+}
+function nwArray(v,max,label,m,min=0){
+ m.spend();
+ if(!Array.isArray(v)||v.length<min||v.length>max||Object.getPrototypeOf(v)!==Array.prototype)nwFail(label+' length');
+ m.spend(1+v.length);
+ if(Reflect.ownKeys(v).length!==v.length+1)nwFail(label+' extra keys');
+ for(let i=0;i<v.length;i++){
+  const d=Object.getOwnPropertyDescriptor(v,String(i));
+  if(!d||!Object.hasOwn(d,'value')||!d.enumerable)nwFail(label+' sparse or accessor');
+ }
+ return v;
+}
+function nwChoice(v,choices,label){if(!choices.includes(v))nwFail(label);return v;}
+function nwText(v,max,label){if(typeof v!=='string'||!v.trim()||v.length>max)nwFail(label);return v;}
+function nwSafe(v,min,label){if(!Number.isSafeInteger(v)||v<min)nwFail(label);return v;}
+function nwNumber(v,min,max,label){if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max||Object.is(v,-0))nwFail(label);return v;}
+function nwPositive(v,max,label){nwNumber(v,0,max,label);if(v===0)nwFail(label);return v;}
+function nwNamespace(v){if(typeof v!=='string'||!NW_NS.test(v))nwFail('namespace');return v;}
+export function nwParseAddress(id){
+ if(typeof id!=='string'||id.length>51)nwFail('address');
+ const match=NW_ID.exec(id);
+ if(!match)nwFail('address');
+ return Object.freeze({namespace:match[1],sequence:nwSafe(Number(match[2]),1,'sequence')});
+}
+function nwAllocation(a,m){
+ nwRecord(a,['version','namespaces'],'allocation',m);
+ if(a.version!==1)nwFail('allocation version');
+ const rows=nwArray(a.namespaces,NW_LIMITS.namespaces,'namespaces',m,1), map=new Map();
+ for(const row of rows){
+  nwRecord(row,['namespace','highWater'],'namespace row',m);
+  const ns=nwNamespace(row.namespace);
+  if(map.has(ns))nwFail('duplicate namespace');
+  map.set(ns,nwSafe(row.highWater,0,'high water'));
+ }
+ return map;
+}
+function nwAddressIn(id,map){
+ const parsed=nwParseAddress(id);
+ if(!map.has(parsed.namespace)||parsed.sequence>map.get(parsed.namespace))nwFail('address outside allocation');
+ return id;
+}
+// Allocation plans are detached arithmetic, NOT host receipts or commit authority.
+// The caller supplies a known namespace and stable logical request keys.
+export function nwPlanAddresses(allocation,namespace,keys,m=nwCreateStructureMeter()){
+ const map=nwAllocation(allocation,m);
+ nwNamespace(namespace);
+ if(!map.has(namespace))nwFail('unknown reservation namespace');
+ nwArray(keys,NW_LIMITS.entities+NW_LIMITS.relations,'reservation keys',m);
+ const seen=new Set();
+ for(const key of keys){nwText(key,128,'reservation key');if(!/^[A-Za-z0-9:._/-]+$/.test(key)||seen.has(key))nwFail('invalid or duplicate reservation key');seen.add(key);}
+ const ordered=[...keys].sort((a,b)=>{m.spend();return a<b?-1:a>b?1:0;});
+ const high=map.get(namespace);
+ if(ordered.length>Number.MAX_SAFE_INTEGER-high)nwFail('namespace exhausted');
+ const addresses=ordered.map((key,i)=>{m.spend();return Object.freeze({key,id:'e:'+namespace+':'+(high+i+1)});});
+ map.set(namespace,high+ordered.length);
+ const next=Object.freeze({version:1,namespaces:Object.freeze([...map].map(([ns,highWater])=>Object.freeze({namespace:ns,highWater})))});
+ return Object.freeze({addresses:Object.freeze(addresses),allocation:next});
+}
+export function nwAssertMonotoneAllocation(before,after,m=nwCreateStructureMeter()){
+ const a=nwAllocation(before,m),b=nwAllocation(after,m);
+ for(const [ns,high] of a){m.spend();if(!b.has(ns)||b.get(ns)<high)nwFail('allocation rollback');}
+ return true;
+}
+function nwXY(p,m){
+ nwRecord(p,['x','y'],'XY',m);
+ nwNumber(p.x,-NW_LIMITS.coordinate,NW_LIMITS.coordinate,'x');
+ nwNumber(p.y,-NW_LIMITS.coordinate,NW_LIMITS.coordinate,'y');
+}
+function nwXYZ(p,m){
+ nwRecord(p,['x','y','z'],'XYZ',m);
+ nwNumber(p.x,-NW_LIMITS.coordinate,NW_LIMITS.coordinate,'x');
+ nwNumber(p.y,-NW_LIMITS.coordinate,NW_LIMITS.coordinate,'y');
+ nwNumber(p.z,0,0,'first-slice z');
+}
+function nwRing(r,m){for(const p of nwArray(r,NW_LIMITS.vertices,'ring',m,3))nwXY(p,m);}
+function nwPolygons(ps,m){
+ for(const p of nwArray(ps,NW_LIMITS.polygons,'polygons',m,1)){
+  nwRecord(p,['outer','holes'],'polygon',m);nwRing(p.outer,m);
+  for(const r of nwArray(p.holes,NW_LIMITS.rings-1,'holes',m))nwRing(r,m);
+ }
+}
+function nwGeometry(g,kind,m){
+ if(['settlement','region','parcel'].includes(kind)){
+  nwRecord(g,['kind','z','polygons'],'area',m);nwChoice(g.kind,['area'],'area kind');
+  nwNumber(g.z,0,0,'area z');nwPolygons(g.polygons,m);
+ }else if(kind==='junction'){
+  nwRecord(g,['kind','position'],'point',m);nwChoice(g.kind,['point'],'point kind');nwXYZ(g.position,m);
+ }else if(kind==='road'){
+  nwRecord(g,['kind','interior'],'path',m);nwChoice(g.kind,['path'],'path kind');
+  for(const p of nwArray(g.interior,NW_LIMITS.path-2,'road interior',m))nwXYZ(p,m);
+ }else if(kind==='accessPath'){
+  nwRecord(g,['kind','points'],'free path',m);nwChoice(g.kind,['freePath'],'free path kind');
+  for(const p of nwArray(g.points,NW_LIMITS.path,'access points',m,2))nwXYZ(p,m);
+ }else{
+  nwRecord(g,['kind','polygons','transform'],'local area',m);nwChoice(g.kind,['localArea'],'local area kind');
+  nwPolygons(g.polygons,m);
+  const t=nwRecord(g.transform,['x','y','z','rotation'],'transform',m);
+  nwNumber(t.x,-NW_LIMITS.coordinate,NW_LIMITS.coordinate,'transform x');nwNumber(t.y,-NW_LIMITS.coordinate,NW_LIMITS.coordinate,'transform y');
+  nwNumber(t.z,0,0,'transform z');nwNumber(t.rotation,-Math.PI,Math.PI,'rotation');
+ }
+}
+function nwPortKey(k){if(typeof k!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(k))nwFail('port key');return k;}
+function nwPayload(p,kind,allocation,m){
+ if(kind==='settlement'||kind==='junction')nwRecord(p,[],'empty payload',m);
+ else if(kind==='region'||kind==='parcel'){nwRecord(p,['role'],'role payload',m);nwChoice(p.role,[kind==='region'?'conceptual':'independent'],'role');}
+ else if(kind==='road'||kind==='accessPath'){
+  nwRecord(p,kind==='road'?['startId','endId','width','class','rights']:['width','rights'],'path payload',m);
+  nwPositive(p.width,NW_LIMITS.coordinate,'width');nwChoice(p.rights,['public','closed'],'rights');
+  if(kind==='road'){nwChoice(p.class,['ordinary'],'road class');nwAddressIn(p.startId,allocation);nwAddressIn(p.endId,allocation);if(p.startId===p.endId)nwFail('same road endpoints');}
+ }else{
+  nwRecord(p,['functionalClass','height','ports'],'building payload',m);
+  nwChoice(p.functionalClass,['access-required','decorative'],'building function');
+  nwPositive(p.height,NW_LIMITS.coordinate,'height');
+  const seen=new Set();
+  for(const port of nwArray(p.ports,NW_LIMITS.ports,'ports',m)){
+   nwRecord(port,['key','point','role'],'port',m);nwPortKey(port.key);
+   if(seen.has(port.key))nwFail('duplicate port');seen.add(port.key);
+   nwXY(port.point,m);nwChoice(port.role,['entrance'],'port role');
+  }
+ }
+}
+function nwLocator(v,m){
+ // Read kind through descriptor before choosing the exact field set.
+ if(v===null||typeof v!=='object')nwFail('locator');
+ const kind=Object.getOwnPropertyDescriptor(v,'kind')?.value;
+ if(kind==='port'){nwRecord(v,['kind','key'],'port locator',m);nwPortKey(v.key);}
+ else if(kind==='endpoint'){nwRecord(v,['kind','end'],'endpoint locator',m);nwChoice(v.end,['start','end'],'endpoint');}
+ else if(kind==='roadStation'){nwRecord(v,['kind','distance','side'],'station locator',m);nwNumber(v.distance,0,2*NW_LIMITS.coordinate*NW_LIMITS.path,'station distance');nwChoice(v.side,['left','right'],'station side');}
+ else nwFail('unsupported locator');
+}
+function nwRelation(r,allocation,m){
+ nwRecord(r,['id','kind','sourceId','targetId','payload'],'relation',m);
+ nwAddressIn(r.id,allocation);nwAddressIn(r.sourceId,allocation);nwAddressIn(r.targetId,allocation);
+ if(r.sourceId===r.targetId)nwFail('self relation');
+ const p=r.payload;
+ if(r.kind==='admin-owner')nwRecord(p,[],'owner payload',m);
+ else if(r.kind==='member-of'){nwRecord(p,['role'],'membership payload',m);nwChoice(p.role,['member'],'member role');}
+ else if(r.kind==='access-binding'){
+  nwRecord(p,['slot','entrance','providerPort','mode'],'binding payload',m);
+  nwChoice(p.slot,['pedestrian'],'access slot');nwChoice(p.mode,['pedestrian'],'access mode');nwLocator(p.entrance,m);nwLocator(p.providerPort,m);
+ }else if(r.kind==='connection'){
+  nwRecord(p,['sourcePort','targetPort','mode'],'connection payload',m);nwLocator(p.sourcePort,m);nwLocator(p.targetPort,m);nwChoice(p.mode,['pedestrian'],'connection mode');
+ }else nwFail('unsupported relation kind');
+}
+function nwPolicies(p,ids,m){
+ nwRecord(p,['profile','rules','locks'],'policies',m);nwChoice(p.profile,['adaptive-clearance'],'policy profile');
+ const rules=new Set(),locks=new Set();
+ for(const r of nwArray(p.rules,NW_LIMITS.rules,'rules',m)){
+  nwRecord(r,['targetId','actor','action','decision'],'rule',m);
+  if(!ids.has(r.targetId))nwFail('unknown rule target');
+  nwChoice(r.actor,['manual','automated'],'actor');nwChoice(r.action,NW_ACTIONS,'action');nwChoice(r.decision,['allow','deny'],'decision');
+  const k=[r.targetId,r.actor,r.action].join('|');if(rules.has(k))nwFail('duplicate rule');rules.add(k);
+ }
+ for(const l of nwArray(p.locks,NW_LIMITS.locks,'locks',m)){
+  nwRecord(l,['targetId','aspect'],'lock',m);
+  if(!ids.has(l.targetId))nwFail('unknown lock target');
+  nwChoice(l.aspect,['pose','geometry','existence','function'],'lock aspect');
+  if(ids.get(l.targetId)==='relation'&&['pose','geometry'].includes(l.aspect))nwFail('relation geometry lock');
+  const k=l.targetId+'|'+l.aspect;if(locks.has(k))nwFail('duplicate lock');locks.add(k);
+ }
+}
+// Returns only structural evidence; never claims geometry/authority/transition validity.
+export function nwValidateStructure(project,m=nwCreateStructureMeter()){
+ nwRecord(project,['schemaVersion','world'],'project',m);if(project.schemaVersion!==12)nwFail('schema version');
+ const w=nwRecord(project.world,['id','name','units','coordinateSystem','allocation','entities','relations','policies'],'world',m);
+ if(typeof w.id!=='string'||!/^w:[a-f0-9]{32}$/.test(w.id))nwFail('world identity');
+ nwText(w.name,256,'world name');nwChoice(w.units,['m'],'units');nwChoice(w.coordinateSystem,['cartesian-xyz'],'coordinates');
+ const allocation=nwAllocation(w.allocation,m),ids=new Map(),entities=new Map();
+ for(const e of nwArray(w.entities,NW_LIMITS.entities,'entities',m)){
+  nwRecord(e,['id','kind','origin','geometry','payload'],'entity',m);nwAddressIn(e.id,allocation);
+  if(ids.has(e.id))nwFail('duplicate address');ids.set(e.id,'entity');entities.set(e.id,e);
+  nwChoice(e.kind,NW_KINDS,'entity kind');nwChoice(e.origin,NW_ORIGINS,'origin');
+  nwGeometry(e.geometry,e.kind,m);nwPayload(e.payload,e.kind,allocation,m);
+ }
+ for(const r of nwArray(w.relations,NW_LIMITS.relations,'relations',m)){
+  nwRelation(r,allocation,m);
+  if(ids.has(r.id))nwFail('duplicate address');ids.set(r.id,'relation');
+  if(!entities.has(r.sourceId)||!entities.has(r.targetId))nwFail('dangling relation');
+ }
+ for(const e of entities.values()){
+  m.spend();
+  if(e.kind==='road'&&(entities.get(e.payload.startId)?.kind!=='junction'||entities.get(e.payload.endId)?.kind!=='junction'))nwFail('road endpoint kind or missing');
+ }
+ nwPolicies(w.policies,ids,m);
+ return Object.freeze({stage:'structure',entityCount:entities.size,relationCount:w.relations.length,work:m.snapshot()});
+}
+// A fresh world has no accepted geometry or semantic facts. Entropy must be
+// injected by the future trusted host, never chosen inside a solver.
+export function nwEmptyProject(worldNamespace,allocationNamespace,name){
+ nwNamespace(worldNamespace);nwNamespace(allocationNamespace);
+ if(worldNamespace===allocationNamespace)nwFail('distinct world and allocator identity required');
+ nwText(name,256,'world name');
+ return {schemaVersion:12,world:{id:'w:'+worldNamespace,name,units:'m',coordinateSystem:'cartesian-xyz',allocation:{version:1,namespaces:[{namespace:allocationNamespace,highWater:0}]},entities:[],relations:[],policies:{profile:'adaptive-clearance',rules:[],locks:[]}}};
+}
