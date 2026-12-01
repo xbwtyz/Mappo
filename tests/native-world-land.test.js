@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwNormalizeLandIntent,nwReserveLand,nwBuildLand,nwVerifyLandDelta } from '../src/native/world-land.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
-import { nwDecodeNativeDocument } from '../src/native/world-archive.js';
+import { nwDecodeNativeDocument,nwCanonicalWorldBytes } from '../src/native/world-archive.js';
 function fixture(){let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});const view=host.generate({preset:'small',seed:42,name:'Land'});return {host,base:view.document.project};}
 const create={operation:'create',minX:160,minY:0,maxX:180,maxY:20};
 const apply=(h,q)=>{const r=h.previewLand(q);return h.applyMove(r,r.effects.map(e=>e.id)).document.project;};
@@ -16,7 +16,12 @@ test('creation is detached, consent-bound, persisted and never reuses an undone 
  const u=h.undo().document.project;assert.equal(high(u),high(p));assert.equal(get(u,id),undefined);
  assert.equal(get(h.redo().document.project,id).id,id);
  h.undo();const q=apply(h,create);assert.equal(high(q),high(p)+1);assert.equal(get(q,id),undefined);assert.equal(h.history().redo,0);
- assert.deepEqual(nwDecodeNativeDocument(h.save()).document.project,q);
+ const reopened=nwDecodeNativeDocument(h.save()).document.project;
+ // Archive canonicalizes the order of addressable records; compare every
+ // canonical semantic byte rather than incidental generator array order.
+ assert.deepEqual(nwCanonicalWorldBytes(reopened),nwCanonicalWorldBytes(q));
+ assert.equal(high(reopened),high(q));assert.equal(get(reopened,id),undefined);
+ const replacement=q.world.entities.find(e=>!get(base,e.id));assert.deepEqual(get(reopened,replacement.id),replacement);
 });
 test('subdivision preserves low-side identity and explicit owner; other world facts unchanged',()=>{
  const {host:h,base}=fixture(),parcel=base.world.entities.find(e=>e.kind==='parcel'),r=parcel.geometry.polygons[0].outer;
