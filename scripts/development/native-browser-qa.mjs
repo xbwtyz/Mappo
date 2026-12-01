@@ -366,8 +366,31 @@ for(const engine of [chromium,firefox]){
   await get('nw-entity').selectOption(served);await get('nw-road-retire').click();
   assert.equal(await get('nw-status').getAttribute('data-error'),'true');
   assert.match(await get('nw-status').textContent(),/dependent relationships/);
+  // Public API: immutable snapshots, real mounted review, UI consent,
+  // accepted change events and no event on cancellation or invalid review.
+  await page.evaluate(()=>{
+   const a=window.Mappo;
+   if(a.apiVersion!=='0.1.0'||a.schemaVersion!==12||typeof a.edit.apply!=='undefined'||!Object.isFrozen(a))throw Error('invalid API surface');
+   window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
+   const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
+   if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
+   window.apiParcel=p.id;window.apiBefore=a.world.getSnapshot();
+   const r=a.edit.preview({operation:'translate',targetId:p.id,dx:1,dy:0});
+   if(!r.requiresConsent||r.strategy!=='direct'||a.world.getSnapshot().revision!==window.apiBefore.revision)throw Error('uncommitted review differs');
+  });
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW.*API request/);
+  assert(await get('nw-apply').isDisabled());
+  await get('nw-cancel').click();assert.equal(await page.evaluate(()=>window.apiNotices.length),0);
+  await page.evaluate(()=>window.Mappo.edit.preview({operation:'translate',targetId:window.apiParcel,dx:1,dy:0}));
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
+  assert.deepEqual(await page.evaluate(()=>window.apiNotices.map(e=>e.reason)),['apply']);
+  await get('nw-undo').click();await get('nw-redo').click();
+  assert.deepEqual(await page.evaluate(()=>window.apiNotices.map(e=>e.reason)),['apply','undo','redo']);
+  await page.evaluate(()=>window.apiUnsubscribe());
+  await get('nw-undo').click();assert.equal(await page.evaluate(()=>window.apiNotices.length),3);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

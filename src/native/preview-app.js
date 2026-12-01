@@ -2,9 +2,12 @@ import { nwCreatePreviewHost } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld } from './preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from './preview-inspection.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
+import { nwCreatePublicApi } from './public-api.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null;
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview});
+ Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  function dimensions(){const r=canvas.getBoundingClientRect();return {width:Math.max(1,r.width),height:Math.max(1,r.height)};}
  function paint(){
@@ -69,7 +72,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const seedText=el('nw-seed').value.trim();
    if(!/^\d{1,10}$/.test(seedText))throw Error('Seed must be an unsigned 32-bit integer');
    const view=host.generate({preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value});
-   show(view);status('Native city generated');
+   show(view);status('Native city generated');integration.publish('generate');
   }catch(e){status(e.message,true);}
  }
  function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
@@ -118,6 +121,24 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-zoom-out').addEventListener('click',()=>centerZoom(.8));
  el('nw-entity').addEventListener('change',()=>inspect(el('nw-entity').value));
  el('nw-clear').addEventListener('click',()=>inspect(null));
+ function requestPublicReview(request){
+  if(gesture)throw Error('Mappo API: finish current pointer gesture first');
+  clearReview();
+  try{
+   const target=host.view().document.project.world.entities.find(e=>e.id===request.targetId);
+   if(!target||!['parcel','building','road','junction'].includes(target.kind))throw Error('Mappo API: unsupported target');
+   if(request.allowClearance&&target.kind==='parcel'||request.allowReconstruction&&!['road','junction'].includes(target.kind))throw Error('Mappo API: unsupported recovery option for target');
+   inspect(target.id);
+   el('nw-unified').checked=true;el('nw-access-repair').checked=false;
+   el('nw-adaptive').checked=request.allowClearance;syncClearanceOption();
+   el('nw-reconstruct').checked=request.allowReconstruction;
+   el('nw-dx').value=String(request.dx);el('nw-dy').value=String(request.dy);
+   review=host.previewCoordinated(request);
+   el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
+   el('nw-preview-label').textContent='REVIEW — API request · '+review.strategy;
+   status('Review exact affected records');paint();return review;
+  }catch(e){clearReview();status(e.message,true);paint();throw e;}
+ }
  function preview(){
   clearReview();
   try{
@@ -214,11 +235,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    else if(road){show(result,true);if(roadCreated)inspect(roadCreated);status('Native road edit applied');}
    else if(land){show(result,true);inspect(created&&(!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id);status('Native land edit applied');}
    else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
+   integration.publish('apply');
   }catch(e){clearReview();paint();status(e.message,true);}
  });
  function replay(direction){
   clearReview();cancelGesture();
-  try{const result=host[direction]();openRequest++;show(result,true);status(direction==='undo'?'Native edit undone':'Native edit redone');}
+  try{const result=host[direction]();openRequest++;show(result,true);status(direction==='undo'?'Native edit undone':'Native edit redone');integration.publish(direction);}
   catch(e){syncHistory();paint();status(e.message,true);}
  }
  el('nw-undo').addEventListener('click',()=>replay('undo'));
@@ -243,7 +265,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(file.size>NW_ARCHIVE_LIMITS.bytes)throw Error('Native archive exceeds byte limit');
    const bytes=new Uint8Array(await file.arrayBuffer());
    if(request!==openRequest)return;
-   const view=host.open(bytes);show(view);status('Native archive opened');
+   const view=host.open(bytes);show(view);status('Native archive opened');integration.publish('open');
   }catch(e){if(request===openRequest)status(e.message,true);}
  });
  win.addEventListener('resize',paint);
