@@ -228,11 +228,29 @@ function nwRepairCandidate(base,intent,plan,m){
  const evidence=nwValidateRelationships(project,m);
  return {project,intent,effects:nwRepairSort(effects),evidence};
 }
+// Distance from the moved doorway to the physical road corridor.
+function nwAccessRoadDistance(entry,road,es,m){
+ if(road?.kind!=='road'||road.payload.rights!=='public')return Infinity;
+ const points=[es.get(road.payload.startId).geometry.position,...road.geometry.interior,es.get(road.payload.endId).geometry.position];
+ let best=Infinity;
+ for(let i=1;i<points.length;i++){
+  m.spend();const a=points[i-1],b=points[i],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;if(!l)continue;
+  const t=Math.max(0,Math.min(1,((entry.x-a.x)*dx+(entry.y-a.y)*dy)/l));
+  best=Math.min(best,Math.max(0,Math.hypot(entry.x-a.x-t*dx,entry.y-a.y-t*dy)-road.payload.width/2));
+ }
+ return best;
+}
+export function nwAccessProviderDistances(base,intent,m){
+ const c=nwRepairContext(base,intent,m),distances=new Map();
+ for(const road of c.w.entities){m.spend();if(road.kind==='road')distances.set(road.id,nwAccessRoadDistance(c.entry,road,c.es,m));}
+ return {original:c.connection.targetId,distances};
+}
 export function nwAccessPlans(base,intent,m=nwCreateStructureMeter()){
  const c=nwRepairContext(base,intent,m),candidates=[];
- // Prefer existing provider, then shortest eligible alternate and stable ID.
- for(const road of c.w.entities){m.spend();if(road.kind!=='road')continue;const p=nwRepairStation(c,road,m);if(p)candidates.push(p);}
- candidates.sort((a,b)=>{m.spend();return Number(b.roadId===c.connection.targetId)-Number(a.roadId===c.connection.targetId)||a.length-b.length||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:0);});
+ // Closest physical road first; shorter route breaks equal proximity.
+ const distances=new Map();
+ for(const road of c.w.entities){m.spend();if(road.kind!=='road')continue;const p=nwRepairStation(c,road,m);if(p){candidates.push(p);distances.set(road.id,nwAccessRoadDistance(c.entry,road,c.es,m));}}
+ candidates.sort((a,b)=>{m.spend();return distances.get(a.roadId)-distances.get(b.roadId)||a.length-b.length||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:0);});
  return candidates.slice(0,NW_ACCESS_CANDIDATES);
 }
 export function nwAccessRoutePoints(base,intent,plan,m=nwCreateStructureMeter()){

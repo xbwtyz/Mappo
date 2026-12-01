@@ -5,7 +5,7 @@ import { nwBuildTranslation } from './world-transformation.js';
 import { nwBuildGroupTranslation } from './world-group-translation.js';
 import { nwVerifyGroupDelta } from './world-group-delta.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
-import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
+import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessProviderDistances } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwInheritFacts } from './world-facts.js';
@@ -158,7 +158,9 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  }
  const run=plan=>({plan,proposal:nwBuildCoordinated(base,i,plan,m)});
  let winner=attempt('direct',()=>run({strategy:'direct'}));
- if(winner)return winner;
+ const directWinner=winner;
+ const accessConsumer=target.kind==='building'&&target.payload.functionalClass==='access-required';
+ if(winner&&!accessConsumer)return winner;
  if(['road','junction'].includes(target.kind)){
   winner=attempt('road-access',()=>run({strategy:'road-access'}));if(winner)return winner;
   winner=attempt('road-reassign',()=>{
@@ -184,6 +186,13 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   const before=m.snapshot().spent;
   try{routes=nwAccessPlans(base,nwCoordAccessIntent(i),m);}
   catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;attempts.push({strategy:'route-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});}
+  if(directWinner){
+   let ranking;
+   try{ranking=nwAccessProviderDistances(base,nwCoordAccessIntent(i),m);}catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;return directWinner;}
+   const oldDistance=ranking.distances.get(ranking.original)??Infinity;
+   for(const route of routes){if(!(ranking.distances.get(route.roadId)<oldDistance))continue;winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return winner;}
+   return directWinner;
+  }
   for(const route of routes){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return winner;}
  }
  if(i.allowClearance){

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwCanonicalWorldBytes,nwEncodeNativeDocument,nwDecodeNativeDocument } from '../src/native/world-archive.js';
-import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta } from '../src/native/world-access.js';
+import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta,nwAccessPlans,nwAccessProviderDistances } from '../src/native/world-access.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 function accessFixture(remote=false){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
@@ -81,4 +81,24 @@ test('building access recovery remains repeatable after its provider is slanted 
   for(const e of before.world.entities)if(![building.id,path.id].includes(e.id))assert.deepEqual(after.world.entities.find(x=>x.id===e.id),e);
  }
  const after=h.view().document.project;h.undo();assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(after));
+});
+
+
+test('movement recovery orders eligible providers by moved entrance distance, not old identity',()=>{
+ const {base,connection,intent,roadId}=accessFixture(true),i=nwNormalizeAccess(intent),m=nwCreateStructureMeter();
+ const {original,distances}=nwAccessProviderDistances(base,i,m),plans=nwAccessPlans(base,i,m);
+ assert.equal(original,connection.targetId);assert(distances.get(roadId)<distances.get(original));
+ assert.equal(plans[0].roadId,roadId);
+ for(let k=1;k<plans.length;k++)assert(distances.get(plans[k-1].roadId)<=distances.get(plans[k].roadId));
+});
+test('coordinated move rebinds to nearer eligible road, preserving path and binding IDs',()=>{
+ const {host,base,building,path,binding,connection,roadId,intent}=accessFixture(true);
+ const r=host.previewCoordinated({...intent,allowClearance:false});
+ assert.equal(host.view().document.project,base);assert(r.effects.every(e=>!['create','retire'].includes(e.action)));
+ const p=apply(host,r),edge=p.world.relations.find(e=>e.id===connection.id);
+ assert.equal(edge.targetId,roadId);assert.deepEqual(p.world.relations.find(e=>e.id===binding.id),binding);
+ assert.equal(p.world.entities.find(e=>e.id===path.id).kind,'accessPath');
+ assert.equal(p.world.entities.find(e=>e.id===building.id).geometry.transform.x,building.geometry.transform.x+intent.dx);
+ assert.deepEqual(nwCanonicalWorldBytes(host.undo().document.project),nwCanonicalWorldBytes(base));
+ assert.deepEqual(nwCanonicalWorldBytes(host.redo().document.project),nwCanonicalWorldBytes(p));
 });
