@@ -3,11 +3,35 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url),file=new URL('mappo-new-world.html',dir);
 const results=[];
+const lcPerfResults=[];
+function lcTiming(values){
+ const sorted=[...values].sort((a,b)=>a-b);
+ const percentile=p=>Number(sorted[Math.max(0,Math.ceil(sorted.length*p)-1)].toFixed(2));
+ return {samples:sorted.length,p50:percentile(.5),p95:percentile(.95),max:percentile(1)};
+}
 for(const engine of [chromium,firefox]){
  const browser=await engine.launch({headless:true});
  try{
   const page=await browser.newPage({viewport:{width:1600,height:900},offline:true,acceptDownloads:true});
   const errors=[],network=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
+  // Test-only frame instrumentation. Count actual canvas redraw callbacks,
+  // not pointer events or synthetic FPS estimates. No app/API telemetry.
+  await page.addInitScript(()=>{
+   const raf=window.requestAnimationFrame.bind(window),proto=CanvasRenderingContext2D.prototype,fill=proto.fillRect;
+   proto.fillRect=function(...args){
+    if(window.__lcTrial&&this.canvas.id==='nw-map')window.__lcTrial.canvasFills++;
+    return fill.apply(this,args);
+   };
+   window.requestAnimationFrame=fn=>raf(ts=>{
+    const trial=window.__lcTrial;
+    if(!trial)return fn(ts);
+    const before=trial.canvasFills,start=performance.now();
+    try{return fn(ts);}
+    finally{
+     if(trial.canvasFills>before){trial.costs.push(performance.now()-start);trial.times.push(ts);}
+    }
+   });
+  });
   await page.goto(file.href);
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
   const get=id=>page.locator('#'+id);
@@ -474,9 +498,84 @@ for(const engine of [chromium,firefox]){
   await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/7 roads/);
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/8 roads/);
   await page.screenshot({path:new URL(engine.name()+'-road-split.png',dir).pathname});
+  // LC-7: bounded medium/large mounted interaction trials. Real pointerdown
+  // and initial move establish capture; scripted bursts stress the same
+  // pointermove handler without introducing Playwright transport latency
+  // into the measured callback or animation-frame intervals.
+  for(const profile of [{preset:'medium',width:1600,height:900},{preset:'large',width:2560,height:720}]){
+   await page.setViewportSize({width:profile.width,height:profile.height});
+   await get('nw-preset').selectOption(profile.preset);await get('nw-generate').click();await get('nw-fit').click();
+   await get('nw-live-snap').uncheck();await get('nw-drag-mode').check();
+   const savedPerf=page.waitForEvent('download');await get('nw-save').click();
+   const perfDoc=JSON.parse((await readFile(await (await savedPerf).path())).toString());
+   const pc=perfDoc.workspace.view.camera,entities=perfDoc.project.world.entities;
+   for(const kind of ['parcel','building','road','junction']){
+    const entity=entities.find(e=>e.kind===kind);
+    let point;
+    if(kind==='building'||kind==='parcel'){
+     const ring=entity.geometry.polygons[0].outer,x=ring.reduce((n,p)=>n+p.x,0)/ring.length,y=ring.reduce((n,p)=>n+p.y,0)/ring.length;
+     if(kind==='building'){const t=entity.geometry.transform;point={x:t.x+x*Math.cos(t.rotation)-y*Math.sin(t.rotation),y:t.y+x*Math.sin(t.rotation)+y*Math.cos(t.rotation)};}
+     else point={x,y};
+    }else if(kind==='junction')point=entity.geometry.position;
+    else{
+     const a=entities.find(e=>e.id===entity.payload.startId).geometry.position,b=entities.find(e=>e.id===entity.payload.endId).geometry.position;
+     point={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    }
+    await get('nw-kind').selectOption(kind);await get('nw-entity').selectOption(entity.id);
+    const rect=await get('nw-map').boundingBox(),x=rect.x+rect.width/2+(point.x-pc.x)*pc.zoom,y=rect.y+rect.height/2-(point.y-pc.y)*pc.zoom;
+    const snapshot=await page.evaluate(()=>window.Mappo.world.getSnapshot()),history=await get('nw-history').textContent(),facts=await get('nw-facts').textContent();
+    await page.evaluate(()=>{
+     window.__lcPointer=null;window.__lcEvents=[];
+     window.__lcStop=window.Mappo.events.on('worldChanged',e=>window.__lcEvents.push(e));
+     document.getElementById('nw-map').addEventListener('pointerdown',e=>{window.__lcPointer=e.pointerId;},{once:true});
+    });
+    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+12,y-4);
+    await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('ΔX'));
+    const timing=await page.evaluate(async({x,y})=>{
+     const canvas=document.getElementById('nw-map'),id=window.__lcPointer;
+     if(id===null||!canvas.hasPointerCapture(id))throw Error('LC-7 requires captured real pointer');
+     const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+     // Settle the previous real pointer movement before starting the sample.
+     await tick();await tick();
+     const trial={canvasFills:0,costs:[],times:[]};window.__lcTrial=trial;
+     try{
+      for(let i=0;i<24;i++){
+       await tick();
+       for(let j=0;j<4;j++)canvas.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:id,pointerType:'mouse',buttons:1,clientX:x+12+i*1.5+j*.25,clientY:y-4-i*.3}));
+      }
+      await tick();await tick();
+      return {costs:trial.costs,times:trial.times,canvas:{width:canvas.width,height:canvas.height}};
+     }finally{window.__lcTrial=null;}
+    },{x,y});
+    const label=engine.name()+' '+profile.preset+' '+kind;
+    assert.equal(timing.costs.length,24,label+' must coalesce 96 samples into 24 actual canvas redraws');
+    assert(timing.costs.every(n=>Number.isFinite(n)&&n>=0),label+' invalid redraw timing');
+    const intervals=timing.times.slice(1).map((n,i)=>n-timing.times[i]);
+    assert(intervals.every(n=>Number.isFinite(n)&&n>0),label+' invalid frame spacing');
+    assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);
+    assert(await get('nw-apply').isDisabled());
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),snapshot);
+    assert.equal(await get('nw-history').textContent(),history);assert.equal(await get('nw-facts').textContent(),facts);
+    assert.equal(await page.evaluate(()=>window.__lcEvents.length),0);
+    await page.keyboard.press('Escape');await page.mouse.up();
+    assert.equal(await get('nw-preview-label').textContent(),'Accepted city');assert.equal(await get('nw-live-feedback').textContent(),'');
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),snapshot);
+    assert.equal(await get('nw-history').textContent(),history);assert.equal(await page.evaluate(()=>window.__lcEvents.length),0);
+    await page.evaluate(()=>window.__lcStop());
+    const redrawMs=lcTiming(timing.costs),frameIntervalMs=lcTiming(intervals);
+    const record={engine:engine.name(),...profile,kind,canvas:timing.canvas,pointerSamples:96,redraws:timing.costs.length,redrawMs,frameIntervalMs,redrawBudgetMet:timing.costs.filter(n=>n<=1000/60).length,redrawBudgetSamples:24};
+    // Timing is evidence, not an absolute FPS promise; no machine-speed
+    // dependent hard pass/fail threshold on shared hosted runners.
+    lcPerfResults.push(record);console.log('LIVING_CANVAS_TRIAL '+JSON.stringify(record));
+   }
+   await get('nw-drag-mode').uncheck();
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true});
  }finally{await browser.close();}
 }
+assert.equal(lcPerfResults.length,16);
+await writeFile(new URL('living-canvas-performance.json',dir),JSON.stringify({method:'24 animation-frame bursts of 4 pointer samples, actual redraw callback duration and spacing; headless shared-runner observations, not presentation FPS',trials:lcPerfResults},null,2)+'\n');
+console.log('LIVING_CANVAS_PERFORMANCE '+JSON.stringify(lcPerfResults));
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
 console.log('NATIVE_BROWSER '+JSON.stringify(results));
