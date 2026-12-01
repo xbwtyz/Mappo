@@ -26,7 +26,7 @@ test('scaling intent is canonical, immutable and strict about modes, factors and
 test('uniform scaling and spacing preserve height coordinates and accepted pivot',()=>{
  const m=nwCreateStructureMeter(),pivot={x:10,y:20},p={x:14,y:23,z:0};
  assert.deepEqual(nwScalePoint(p,pivot,2,m),{x:18,y:26,z:0});
- assert.deepEqual(nwScalePoint(p,pivot,0.5,m),{x:12,y:21,z:0});
+ assert.deepEqual(nwScalePoint(p,pivot,0.5,m),{x:12,y:21.5,z:0});
  assert.deepEqual(nwScalePoint(pivot,pivot,2,m),pivot);
  const delta=nwScaleSpacingDelta(p,pivot,2,m);
  assert.deepEqual(delta,{dx:4,dy:3});

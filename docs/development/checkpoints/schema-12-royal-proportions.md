@@ -13,3 +13,6 @@ Approved roadmap distinguishes resize (one root), group (scale footprints and po
 - F: focused API and browser qualification, composition tests (move/rotate/scale/move), refusal atomicity and history; larger tournaments only when justified.
 
 No implementation of B–F in A. Nonuniform scaling, custom pivots, polygon front selection and vertex editing remain separately designed; RE-11 front selection must persist across scaling. Initial numeric factor bounds and area-only scope are implementation choices for this first slice, not permanent product limits. Exact-head Fast Checks Scout; Native Preview if routed, no Grand. Revert A to roll back.
+
+## RE-10A corrective qualification
+Exact source 3ab8076206bc188e06e2a76bfc37f2705a9e5d89 passed Native Preview 46617760100 (114s) and Draft CI 46617771125 (21s), but Fast Checks 46617760058 shard 9 failed one new arithmetic assertion. For accepted pivot (10,20), point (14,23), and factor 0.5, the exact expected result is (12,21.5), not (12,21). Correct the erroneous expected y value only; keep exact equality and all other tests. No application source, policy, schema, or CI change. Requalify exact head before B. Owner continuation received but failed qualification is not bypassed.
