@@ -44,6 +44,31 @@ for(const engine of [chromium,firefox]){
   await page.setViewportSize({width:2560,height:720});await get('nw-fit').click();
   await get('nw-entity').selectOption(building.id);
   await page.screenshot({path:new URL(engine.name()+'-inspection-ultrawide.png',dir).pathname});
+  // Native parcel move is independent from buildings/roads; canceled
+  // preview and save during preview must preserve the accepted world.
+  const parcel=d.project.world.entities.find(e=>e.kind==='parcel');
+  await get('nw-entity').selectOption(parcel.id);
+  await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
+  assert.equal(await get('nw-revision').textContent(),'1');
+  assert.equal(await get('nw-apply').isDisabled(),true);
+  const during=page.waitForEvent('download');await get('nw-save').click();
+  assert.deepEqual(JSON.parse((await readFile(await (await during).path())).toString()).project,d.project);
+  await get('nw-cancel').click();assert.equal(await get('nw-revision').textContent(),'1');
+  await get('nw-preview').click();await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native move applied');
+  assert.equal(await get('nw-revision').textContent(),'2');
+  const movedSave=page.waitForEvent('download');await get('nw-save').click();
+  const moved=JSON.parse((await readFile(await (await movedSave).path())).toString()).project;
+  const expected=structuredClone(d.project);
+  const movedParcel=expected.world.entities.find(e=>e.id===parcel.id);
+  for(const p of movedParcel.geometry.polygons)for(const ring of [p.outer,...p.holes])for(const v of ring)v.x+=1;
+  assert.deepEqual(moved,expected);
+  await get('nw-entity').selectOption(building.id);
+  await get('nw-dx').fill('0');await get('nw-dy').fill(String(t.y>0?-t.y:t.y===0?20:-t.y));
+  await get('nw-preview').click();assert.equal(await get('nw-status').getAttribute('data-error'),'true');
+  assert.equal(await get('nw-apply').isDisabled(),true);assert.equal(await get('nw-revision').textContent(),'2');
+  await page.screenshot({path:new URL(engine.name()+'-transformation.png',dir).pathname});
   await get('nw-preset').selectOption('large');await get('nw-generate').click();
   assert.match(await get('nw-counts').textContent(),/14 roads · 48 buildings/);
   assert.notEqual(await get('nw-identity').textContent(),original);
@@ -57,7 +82,7 @@ for(const engine of [chromium,firefox]){
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.equal(await get('nw-revision').textContent(),revision);assert.equal(await get('nw-identity').textContent(),original);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

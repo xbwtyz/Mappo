@@ -4,7 +4,7 @@ import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from './preview
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
- const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null;
+ const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null;
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  function dimensions(){const r=canvas.getBoundingClientRect();return {width:Math.max(1,r.width),height:Math.max(1,r.height)};}
  function paint(){
@@ -13,15 +13,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   canvas.width=Math.max(1,Math.round(width*dpr));canvas.height=Math.max(1,Math.round(height*dpr));
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!camera)camera=nwFitCamera(view.plan.bounds,width,height);
-  nwDrawNative(ctx,view.plan,camera,width,height,selectedId);
+  nwDrawNative(ctx,review?.plan||view.plan,camera,width,height,selectedId);
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
  }
+ function clearReview(){host.cancelMove();review=null;el('nw-apply').disabled=true;el('nw-consent').checked=false;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
  function inspect(id){
+  clearReview();
   const view=host.view(),info=id&&view?nwInspectEntity(view.document.project,id):null;
   selectedId=info?.id||null;el('nw-entity').value=selectedId||'';
   el('nw-selected-kind').textContent=info?info.kind:'No selection';
   el('nw-selected-id').textContent=info?.id||'';
-  el('nw-details').textContent=info?JSON.stringify({origin:info.origin,payload:info.payload,geometry:info.geometry,relations:info.relations,locks:info.locks,rules:info.rules},null,2):'Click the map or choose an entity. View-only: editing arrives in First Transformation.';
+  el('nw-details').textContent=info?JSON.stringify({origin:info.origin,payload:info.payload,geometry:info.geometry,relations:info.relations,locks:info.locks,rules:info.rules},null,2):'Click the map or choose an entity.';
+  el('nw-preview').disabled=!info||!['parcel','building','road','junction'].includes(info.kind);
   paint();
  }
  function show(view){
@@ -38,7 +41,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   list.replaceChildren(...options);inspect(null);
  }
  function generate(){
-  openRequest++;
+  openRequest++;clearReview();
   try{
    const seedText=el('nw-seed').value.trim();
    if(!/^\d{1,10}$/.test(seedText))throw Error('Seed must be an unsigned 32-bit integer');
@@ -80,6 +83,28 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-zoom-out').addEventListener('click',()=>centerZoom(.8));
  el('nw-entity').addEventListener('change',()=>inspect(el('nw-entity').value));
  el('nw-clear').addEventListener('click',()=>inspect(null));
+ el('nw-preview').addEventListener('click',()=>{
+  clearReview();
+  try{
+   if(!selectedId)throw Error('Select an entity first');
+   const dx=el('nw-dx').value,dy=el('nw-dy').value;
+   if(!dx.trim()||!dy.trim())throw Error('Enter both displacement values');
+   review=host.previewMove({targetId:selectedId,dx:Number(dx),dy:Number(dy)});
+   el('nw-effects').textContent=review.effects.map(e=>e.action+' '+e.kind+' '+e.id).join('\n');
+   el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact affected records');paint();
+  }catch(e){status(e.message,true);paint();}
+ });
+ el('nw-consent').addEventListener('change',()=>{el('nw-apply').disabled=!review||!el('nw-consent').checked;});
+ for(const id of ['nw-dx','nw-dy'])el(id).addEventListener('input',()=>{clearReview();paint();});
+ el('nw-cancel').addEventListener('click',()=>{clearReview();paint();status('Move canceled');});
+ el('nw-apply').addEventListener('click',()=>{
+  if(!review||!el('nw-consent').checked)return;
+  const id=selectedId;
+  try{
+   const result=host.applyMove(review,review.effects.map(e=>e.id));
+   clearReview();el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');
+  }catch(e){clearReview();paint();status(e.message,true);}
+ });
  el('nw-generate').addEventListener('click',generate);
  el('nw-fit').addEventListener('click',()=>{camera=null;paint();});
  el('nw-save').addEventListener('click',()=>{
