@@ -52,3 +52,61 @@ test('frontage cannot bypass functional locks, route protection, invalid faces o
  assert.throws(()=>nwChooseFrontage(base,{...q,edgeIndex:99},nwCreateStructureMeter()),code('INVALID_INPUT'));
  assert.throws(()=>nwChooseFrontage(base,q,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
 });
+
+import { nwCreatePreviewHost } from '../src/native/preview-host.js';
+
+function hostFixture(){
+ let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-01T00:00:00.000Z'});
+ const base=host.generate({preset:'small',seed:42,name:'Royal Frontage Host'}),building=base.document.project.world.entities.find(e=>e.kind==='building');
+ return {host,base,building,q:{operation:'frontage',targetId:building.id,polygonIndex:0,edgeIndex:1}};
+}
+test('frontage host reviews immutable selected face and exact station, commits only with exact consent',()=>{
+ const {host,base,building,q}=hostFixture(),history=host.history();
+ let review=host.previewFrontage(q);
+ assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+ assert.deepEqual(review.intent,q);assert(Object.isFrozen(review)&&Object.isFrozen(review.intent)&&Object.isFrozen(review.frontageStation)&&Object.isFrozen(review.effects));
+ assert(host.isReviewCurrent(review));assert(host.attemptWork().review.success);
+ assert.throws(()=>host.applyMove(review,[]),code('CONSENT_REQUIRED'));
+ assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+ assert(!host.isReviewCurrent(review));
+ review=host.previewFrontage(q);
+ const stale=review;review=host.previewFrontage(q);
+ assert.throws(()=>host.applyMove(stale,stale.effects.map(e=>e.id)),code('STALE_REVIEW'));
+ assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+ review=host.previewFrontage(q);
+ const expected=nwBuildReviewedFrontage(base.document.project,q,review.frontageStation,nwCreateStructureMeter());
+ const after=host.applyMove(review,review.effects.map(e=>e.id));
+ assert.equal(after.revision,base.revision+1);assert.deepEqual(after.document.project,expected.project);
+ assert.deepEqual(after.plan,review.plan);assert(host.attemptWork().apply.success);
+ assert.equal(host.history().undo,1);assert.equal(host.history().redo,0);
+ assert.throws(()=>host.applyMove(review,review.effects.map(e=>e.id)),code('STALE_REVIEW'));
+ assert.equal(host.view(),after);
+ assert.deepEqual(host.undo().document.project,base.document.project);
+ assert.deepEqual(host.redo().document.project,after.document.project);
+ // Native archive preserves the real port and route, not an independent frontage flag.
+ const reopened=host.open(host.save());
+ const record=p=>p.world.entities.find(e=>e.id===building.id);
+ assert.deepEqual(record(reopened.document.project),record(after.document.project));
+ assert.deepEqual(reopened.plan,after.plan);assert.equal(host.history().undo,0);
+ nwValidateRelationships(reopened.document.project,nwCreateStructureMeter());
+});
+test('invalid and canceled frontage previews preserve accepted geometry and redo history',()=>{
+ const {host,base,q}=hostFixture();
+ const first=host.previewFrontage(q);
+ host.applyMove(first,first.effects.map(e=>e.id));host.undo();
+ const accepted=host.view(),history=host.history();
+ const preview=host.previewFrontage(q);host.cancelMove();
+ assert(!host.isReviewCurrent(preview));
+ assert.throws(()=>host.applyMove(preview,preview.effects.map(e=>e.id)),code('STALE_REVIEW'));
+ assert.throws(()=>host.previewFrontage({...q,edgeIndex:99}),code('INVALID_INPUT'));
+ assert.equal(host.view(),accepted);assert.deepEqual(host.history(),history);
+ assert.deepEqual(accepted.document.project,base.document.project);
+ host.redo();assert.equal(host.history().undo,1);
+});
+test('frontage host refuses protected entrance atomically',()=>{
+ const {host,building,q}=hostFixture(),lock=host.previewPolicy({kind:'lock',targetId:building.id,aspect:'function',enabled:true});
+ host.applyMove(lock,lock.effects.map(e=>e.id));
+ const base=host.view(),history=host.history();
+ assert.throws(()=>host.previewFrontage(q),code('AUTHORITY_RESTRICTION'));
+ assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.equal(host.attemptWork().review.success,false);
+});
