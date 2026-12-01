@@ -1,0 +1,91 @@
+// RE-8A: diagnostic vocabulary, independent of accepted state and recovery policy.
+// Producers supply evidence from their actual checks, never from message parsing.
+import { nwParseAddress, NW_LIMITS } from './world-structure.js';
+export const NW_DIAGNOSTIC_VERSION=1;
+export const NW_DIAGNOSTIC_LIMITS=Object.freeze({message:1000,records:32});
+const nwDiagnosticDefinitions=Object.freeze({
+ 'INVALID_INPUT':Object.freeze(['invalid-input','user-action',false]),
+ 'UNSUPPORTED_CAPABILITY':Object.freeze(['unsupported-capability','none',false]),
+ 'GEOMETRIC_CONFLICT':Object.freeze(['geometry','candidate-recovery',true]),
+ 'RELATIONSHIP_CONFLICT':Object.freeze(['relationship','candidate-recovery',true]),
+ 'AUTHORITY_RESTRICTION':Object.freeze(['authority','user-action',true]),
+ 'RESOURCE_EXHAUSTED':Object.freeze(['resource','none',false]),
+ 'STALE_REVIEW':Object.freeze(['transaction','user-action',false]),
+ 'CONSENT_REQUIRED':Object.freeze(['transaction','user-action',false]),
+ 'INTERNAL_VERIFICATION_DEFECT':Object.freeze(['internal','none',false])
+});
+export const NW_DIAGNOSTIC_CODES=Object.freeze(Object.keys(nwDiagnosticDefinitions));
+const nwDiagnosticErrors=new WeakSet();
+function nwDiagnosticInvalid(field){throw new TypeError('Invalid native diagnostic '+field);}
+function nwDiagnosticRecord(value,required,optional=[]){
+ if(!value||typeof value!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(value)))nwDiagnosticInvalid('record');
+ const out=Object.create(null);
+ for(const key of Reflect.ownKeys(value)){
+  const d=Object.getOwnPropertyDescriptor(value,key);
+  if(![...required,...optional].includes(key)||!d.enumerable||!Object.hasOwn(d,'value'))nwDiagnosticInvalid('field');
+  out[key]=d.value;
+ }
+ for(const key of required)if(!Object.hasOwn(out,key))nwDiagnosticInvalid('missing field');
+ return out;
+}
+function nwDiagnosticArray(value){
+ if(!Array.isArray(value)||Object.getPrototypeOf(value)!==Array.prototype||value.length>NW_DIAGNOSTIC_LIMITS.records||Reflect.ownKeys(value).length!==value.length+1)nwDiagnosticInvalid('array');
+ const out=[];
+ for(let i=0;i<value.length;i++){
+  const d=Object.getOwnPropertyDescriptor(value,String(i));
+  if(!d||!d.enumerable||!Object.hasOwn(d,'value'))nwDiagnosticInvalid('array entry');
+  out.push(d.value);
+ }
+ return out;
+}
+function nwDiagnosticAddress(id){
+ try{nwParseAddress(id);}catch{nwDiagnosticInvalid('record ID');}
+ return id;
+}
+function nwDiagnosticUnique(values){
+ if(new Set(values).size!==values.length)nwDiagnosticInvalid('duplicate record ID');
+ return Object.freeze(values);
+}
+export function nwCreateDiagnostic(code,message,evidence={}){
+ if(typeof code!=='string'||!Object.hasOwn(nwDiagnosticDefinitions,code))nwDiagnosticInvalid('code');
+ if(typeof message!=='string'||!message.trim()||message.length>NW_DIAGNOSTIC_LIMITS.message)nwDiagnosticInvalid('message');
+ const input=nwDiagnosticRecord(evidence,[],['affectedRecordIds','geometryRefs','work']);
+ const [category,recoverability]=nwDiagnosticDefinitions[code];
+ const affectedRecordIds=nwDiagnosticUnique(Object.hasOwn(input,'affectedRecordIds')?nwDiagnosticArray(input.affectedRecordIds).map(nwDiagnosticAddress):[]);
+ const diagnostic={version:NW_DIAGNOSTIC_VERSION,code,category,message,affectedRecordIds,recoverability};
+ if(Object.hasOwn(input,'geometryRefs')){
+  // Whole-record geometry references only. Actual geometry validation belongs
+  // to the producer's independent check; syntax here is not proof of existence.
+  const refs=nwDiagnosticArray(input.geometryRefs).map(value=>{
+   const ref=nwDiagnosticRecord(value,['recordId','part']);
+   if(!affectedRecordIds.includes(nwDiagnosticAddress(ref.recordId))||ref.part!=='whole')nwDiagnosticInvalid('geometry reference');
+   return Object.freeze({recordId:ref.recordId,part:ref.part});
+  });
+  nwDiagnosticUnique(refs.map(ref=>ref.recordId));
+  diagnostic.geometryRefs=Object.freeze(refs);
+ }
+ if(Object.hasOwn(input,'work')){
+  const {spent,budget}=nwDiagnosticRecord(input.work,['spent','budget']);
+  if(!Number.isSafeInteger(spent)||!Number.isSafeInteger(budget)||Object.is(spent,-0)||Object.is(budget,-0)||spent<0||budget<spent||budget>NW_LIMITS.work)nwDiagnosticInvalid('work');
+  diagnostic.work=Object.freeze({spent,budget});
+ }
+ return Object.freeze(diagnostic);
+}
+export class NwDiagnosticError extends Error{
+ constructor(code,message,evidence={}){
+  const diagnostic=nwCreateDiagnostic(code,message,evidence);
+  super(diagnostic.message);
+  this.name='NwDiagnosticError';
+  Object.defineProperty(this,'diagnostic',{value:diagnostic,enumerable:true});
+  nwDiagnosticErrors.add(this);
+ }
+}
+export function nwGetDiagnostic(error){
+ return nwDiagnosticErrors.has(error)?error.diagnostic:null;
+}
+// A plain Error, a spoofed diagnostic, exhaustion or verification defect is
+// never an ordinary candidate refusal. This helper grants no retry authority.
+export function nwIsCandidateRefusal(error){
+ const diagnostic=nwGetDiagnostic(error);
+ return diagnostic!==null&&nwDiagnosticDefinitions[diagnostic.code][2];
+}
