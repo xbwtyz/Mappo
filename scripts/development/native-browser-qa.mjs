@@ -243,6 +243,26 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(JSON.parse((await readFile(await (await roadUndo).path())).toString()).project,roadBase);
   await get('nw-redo').click();assert.equal(await get('nw-status').textContent(),'Native edit redone');
   await page.screenshot({path:new URL(engine.name()+'-road-liberation.png',dir).pathname});
+  // The shared junction moves along its axis, extending one provider
+  // while shrinking the neighboring provider past two fixed entrances.
+  await get('nw-preset').selectOption('small');await get('nw-generate').click();
+  const reassignBaseDownload=page.waitForEvent('download');await get('nw-save').click();
+  const reassignBase=JSON.parse((await readFile(await (await reassignBaseDownload).path())).toString()).project;
+  const aw=reassignBase.world,ac=aw.relations.find(e=>e.kind==='connection'),ar=aw.entities.find(e=>e.id===ac.targetId);
+  await get('nw-entity').selectOption(ar.payload.endId);await get('nw-unified').check();
+  await get('nw-dx').fill('16');await get('nw-dy').fill('0');await get('nw-preview').click();
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW.*road-reassign/);
+  assert.match(await get('nw-effects').textContent(),/automated rebind connection/);
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native coordinated move applied');
+  const reassignedDownload=page.waitForEvent('download');await get('nw-save').click();
+  const reassigned=JSON.parse((await readFile(await (await reassignedDownload).path())).toString()).project;
+  assert(reassigned.world.relations.some(e=>e.kind==='connection'&&e.targetId!==aw.relations.find(r=>r.id===e.id).targetId));
+  assert.deepEqual(reassigned.world.entities.filter(e=>e.kind==='building'||e.kind==='parcel'),aw.entities.filter(e=>e.kind==='building'||e.kind==='parcel'));
+  await get('nw-undo').click();const reassignUndo=page.waitForEvent('download');await get('nw-save').click();
+  assert.deepEqual(JSON.parse((await readFile(await (await reassignUndo).path())).toString()).project,reassignBase);
+  await get('nw-redo').click();assert.equal(await get('nw-status').textContent(),'Native edit redone');
+  await page.screenshot({path:new URL(engine.name()+'-road-reassignment.png',dir).pathname});
   // Warm facts are runtime-only; repeated exact previews reuse pure inputs.
   await get('nw-open').setInputFiles({name:'foreknowledge.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
@@ -259,7 +279,7 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(Object.keys(rf.project.world).sort(),Object.keys(d.project.world).sort());
   await page.screenshot({path:new URL(engine.name()+'-royal-foreknowledge.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,royalForeknowledge:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,royalForeknowledge:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

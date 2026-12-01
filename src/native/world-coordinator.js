@@ -40,6 +40,7 @@ export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  let r;
  if(plan.strategy==='direct')r=nwBuildTranslation(base,i,m);
  else if(plan.strategy==='road-access')r=nwBuildTranslation(base,i,m,true);
+ else if(plan.strategy==='road-reassign')r=nwBuildTranslation(base,i,m,true,{reassignments:plan.reassignments});
  else if(plan.strategy==='access')r=nwBuildAccess(base,nwCoordAccessIntent(i),plan.route,m);
  else if(plan.strategy==='clearance'&&i.allowClearance)r=nwBuildClearance(base,nwCoordClearIntent(i),plan.clearance,m);
  else if(plan.strategy==='combined'&&i.allowClearance)return nwCoordBuildCombined(base,i,plan,m);
@@ -49,6 +50,7 @@ export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
 export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateStructureMeter()){
  if(plan.strategy==='direct')return nwVerifyTranslationDelta(base,after,i,reported,m);
  if(plan.strategy==='road-access')return nwVerifyRoadRepairDelta(base,after,i,reported,m);
+ if(plan.strategy==='road-reassign')return nwVerifyRoadRepairDelta(base,after,i,reported,m,plan.reassignments);
  if(plan.strategy==='access')return nwVerifyAccessDelta(base,after,nwCoordAccessIntent(i),plan.route,reported,m);
  if(!i.allowClearance)nwCoordFail('clearance not authorized');
  if(plan.strategy==='clearance')return nwVerifyClearanceDelta(base,after,nwCoordClearIntent(i),plan.clearance,reported,m);
@@ -90,6 +92,10 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  if(winner)return winner;
  if(['road','junction'].includes(target.kind)){
   winner=attempt('road-access',()=>run({strategy:'road-access'}));if(winner)return winner;
+  winner=attempt('road-reassign',()=>{
+   const proposal=nwBuildTranslation(base,i,m,true,{discover:true});
+   return {plan:{strategy:'road-reassign',reassignments:proposal.reassignments},proposal:{...proposal,intent:i}};
+  });if(winner)return winner;
   nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600));
  }
  if(target.kind!=='building')nwCoordFail('no verified supported movement: '+attempts.at(-1).reason);

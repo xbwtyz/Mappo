@@ -55,7 +55,7 @@ export function nwVerifyTranslationDelta(before,after,intent,reported,m=nwCreate
 
 // Independent road-repair admission. Derive the only permitted junctions,
 // dependent roads and route records from the original world, not the effects.
-export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStructureMeter()){
+export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStructureMeter(),reassignments=null){
  const a=before.world,b=after.world,eq=(x,y)=>nwDeltaEqual(x,y,m);
  if(!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null},{...b,entities:null,relations:null}))nwDeltaFail('road repair metadata changed');
  const old=new Map(),next=new Map(),prior=new Map(),edges=new Map(),effects=new Map();
@@ -77,7 +77,11 @@ export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStruct
   if(r.kind==='access-binding'){const list=bindings.get(r.targetId)||[];list.push(r);bindings.set(r.targetId,list);}
   if(r.kind==='connection'){connectionCounts.set(r.sourceId,(connectionCounts.get(r.sourceId)||0)+1);if(roads.has(r.targetId))routes.set(r.sourceId,r);}
  }
- const authority=nwCreateAuthority(a,m);
+ const authority=nwCreateAuthority(a,m),reviewed=new Map(),actualReassignments=[];
+ if(reassignments!==null){
+  if(!Array.isArray(reassignments)||!reassignments.length)nwDeltaFail('road repair missing alternate plan');
+  for(const r of reassignments){m.spend();if(!r||reviewed.has(r.connectionId))nwDeltaFail('road repair duplicate alternate');reviewed.set(r.connectionId,r);}
+ }
  for(const e of old.values()){
   m.spend();const n=next.get(e.id);
   if(!n)nwDeltaFail('road repair entity identity changed');
@@ -100,10 +104,19 @@ export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStruct
   m.spend();const n=edges.get(r.id);
   if(!n)nwDeltaFail('road repair relation identity changed');
   if(eq(r,n))continue;
-  if(r.kind!=='connection'||!roads.has(r.targetId)||!eq({...r,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:0}}},{...n,payload:{...n.payload,targetPort:{...n.payload.targetPort,distance:0}}}))nwDeltaFail('road repair unrelated relation or station semantics changed');
+  if(r.kind!=='connection'||!roads.has(r.targetId))nwDeltaFail('road repair unrelated relation changed');
+  if(r.targetId!==n.targetId){
+   const row=reviewed.get(r.id),p=old.get(r.sourceId),bs=bindings.get(r.sourceId)||[],provider=old.get(n.targetId),original=old.get(r.targetId);
+   if(!row||!eq(row,{connectionId:r.id,roadId:n.targetId,side:n.payload.targetPort.side})||p?.kind!=='accessPath'||p.origin!=='generated'||p.payload.rights!=='public'||original?.payload.rights!=='public'||provider?.kind!=='road'||provider.payload.rights!=='public'||original.geometry.interior.length||provider.geometry.interior.length||bs.length!==1||connectionCounts.get(p.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||p.geometry.points.length<2||p.geometry.points.length>3)nwDeltaFail('road repair ineligible alternate provider');
+   if(!eq({...r,targetId:null,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:0,side:null}}},{...n,targetId:null,payload:{...n.payload,targetPort:{...n.payload.targetPort,distance:0,side:null}}}))nwDeltaFail('road repair alternate semantics changed');
+   for(const id of new Set([bs[0].id,r.targetId,n.targetId]))nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+   nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:n});
+   actualReassignments.push(row);
+  }else if(!eq({...r,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:0}}},{...n,payload:{...n.payload,targetPort:{...n.payload.targetPort,distance:0}}}))nwDeltaFail('road repair station semantics changed');
   mark(r,'rebind');
  }
- if(!effects.has(i.targetId)||![...effects.values()].some(e=>e.kind==='accessPath'))nwDeltaFail('road repair has no repaired route');
+ if(reassignments!==null&&!eq(actualReassignments,reassignments))nwDeltaFail('road repair alternate inventory differs');
+ if(!effects.has(i.targetId)||(!actualReassignments.length&&![...effects.values()].some(e=>e.kind==='accessPath')))nwDeltaFail('road repair has no repaired route');
  for(const e of effects.values()){m.spend();nwRequireAuthority(authority,{...e,actor:e.id===i.targetId?'manual':'automated'},{defaultAllowed:true});}
  for(const r of prior.values()){
   m.spend();if((effects.has(r.sourceId)||effects.has(r.targetId))&&!effects.has(r.id))nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});

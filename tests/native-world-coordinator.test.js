@@ -85,3 +85,30 @@ test('road liberation: protection and tampered delta refuse',()=>{
  const mislabel=chosen.proposal.effects.map(e=>e.kind==='accessPath'?{...e,actor:'manual'}:e);
  assert.throws(()=>nwVerifyCoordinatedDelta(base,chosen.proposal.project,i,chosen.plan,mislabel),/inventory/);
 });
+
+test('road reassignment transfers fixed entrances to the adjacent extended road atomically',()=>{
+ const {host:h,base,a}=unionFixture(),w=base.world,road=w.entities.find(e=>e.id===a.connection.targetId),junction=w.entities.find(e=>e.id===road.payload.endId);
+ const adjacent=w.entities.find(e=>e.kind==='road'&&e.payload.startId===junction.id);
+ const i=nwNormalizeCoordinated({targetId:junction.id,dx:16,dy:0,allowClearance:false});
+ const r=h.previewCoordinated(i);assert.equal(r.strategy,'road-reassign');
+ assert.equal(h.view().document.project,base);
+ assert(r.effects.every(e=>e.action!=='retire'));
+ const chosen=nwChooseCoordinated(base,i);
+ assert(chosen.plan.reassignments.length>=2);
+ assert(chosen.plan.reassignments.every(row=>row.roadId===road.id));
+ for(const row of chosen.plan.reassignments){
+  const edge=w.relations.find(e=>e.id===row.connectionId);assert.equal(edge.targetId,adjacent.id);
+ }
+ const p=apply(h,r);
+ assert.deepEqual(p.world.entities.filter(e=>['building','parcel','road'].includes(e.kind)),w.entities.filter(e=>['building','parcel','road'].includes(e.kind)));
+ assert.deepEqual(p.world.allocation,w.allocation);assert.deepEqual(p.world.policies,w.policies);
+ for(const row of chosen.plan.reassignments)assert.equal(p.world.relations.find(e=>e.id===row.connectionId).targetId,road.id);
+ assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(base));
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(p));
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:chosen.plan.reassignments[0].connectionId,aspect:'function'});
+ assert.throws(()=>nwChooseCoordinated(locked,i),/no verified/);
+ const denied=structuredClone(base);denied.world.policies.rules.push({targetId:road.id,actor:'automated',action:'rebind',decision:'deny'});
+ assert.throws(()=>nwChooseCoordinated(denied,i),/no verified/);
+ assert.throws(()=>nwBuildCoordinated(base,i,{...chosen.plan,reassignments:[]}),/reviewed alternate/);
+ assert.throws(()=>nwVerifyCoordinatedDelta(base,p,i,{...chosen.plan,reassignments:[]},r.effects),/alternate plan/);
+});
