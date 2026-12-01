@@ -1,0 +1,32 @@
+# Royal Etiquette — Expanded editor roadmap
+
+Owner approved expansion following RE-7F3 qualification, and explicitly added structured diagnostics. This supersedes the earlier remaining RE-8–10 scheduling, not the established transaction, schema, authority or qualification rules. Road Dominion remains paused. Each operation is subject to exact-head evidence and owner continuation. No older-schema migration.
+
+| Operation | Scope |
+| --- | --- |
+| RE-7G | Royal Procession Tournament: group translation only; freeze nested cohorts before execution and compare unassisted, preservation and opt-in clearance. Include public API/host parity and expected refusal checks; no rotation, scaling or reconstruction in this tournament. |
+| RE-8 | Structured refusal diagnostics and visual error reporting, including API-visible errors, implicated geometry, protection, access, demolition and camera focus. |
+| RE-9 | Individual and group rotation. |
+| RE-10 | Individual resizing and group scaling, including distinct object-size and spacing-only modes. |
+| RE-11 | Transform handles, numeric input and selectable/custom pivots. |
+| RE-12 | Vertex and interior control-point manipulation. |
+| RE-13 | Intelligent geometry snapping. |
+| RE-14 | Copy, paste, duplicate and mirror, including fresh identities and safe relationship reconstruction. |
+| RE-15 | Alignment and distribution. |
+| RE-16 | Advanced selection, saved groups, selection filters and layer visibility. |
+| RE-17 | Context menus and camera focus. |
+| RE-18 | Measurement tools. |
+| RE-19 | Configurable controls and persistent preferences. |
+| RE-20 | Comprehensive editor qualification. |
+
+## Cross-cutting structured diagnostics (approved)
+
+Define one versioned machine-readable error contract in RE-8. Stable error code, category, readable message, bounded affected record IDs and recoverability classification; optional validated geometry references and work/budget evidence when available. Distinguish invalid input, unsupported capability, geometry, relationship/access, authority, resource exhaustion, stale review/consent and internal verification defects. Do not infer a conflicting entity ID or actionable geometry from an unstructured message. Preserve errors as errors rather than converting internal faults into ordinary recovery refusals. Keep existing readable messages where practical. Public API consumers must not need to parse prose; use a typed error with stable fields or a documented structured result consistently. Test machine-readable outcomes, visual presentation and API/editor parity. Every future editing capability must use the shared diagnostic contract and expose corresponding versioned API requests where applicable, not duplicate recovery engines.
+
+## Public commitment proposal (discussion only; NOT authorized)
+
+Current qualified public API 0.4.0 is request-only by deliberate policy; no public Apply. Owner asked why that restriction exists. Technical architecture can support a public commitment interface without exposing private host references or bypassing authority. Proposed design: opaque review identity bound to accepted session/revision and exact reviewed effects, explicit caller acceptance of exact affected records (including lifecycle effects), cold host replay and independent verification, unchanged bytes/effect parity and shared Review/Apply budgets, one history entry and worldChanged notice, stale/canceled/replayed token rejection. Separate explicit owner decision on whether and how integrations are granted commitment capability (including destructive edits and untrusted same-page scripts). Do not implement or schedule a public Apply capability as approved until that decision. No executable mod loader or permission escalation. Keep currently qualified API contract intact.
+
+## Shared engineering rules
+
+All future tools use one transaction/authority/recovery/history framework, with operation-specific geometry semantics and independent delta verification. No per-root treasury refill. New public features require capability discovery and documented contracts. Prefer focused CI and browser qualification for routine changes; dedicated nested tournaments for substantial capability measurement. No production merge, release or Pages without authorization.
