@@ -282,3 +282,23 @@ export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateSt
  nwValidateRelationships(after,m);
  return actual;
 }
+
+// RE-11D: fixed frontage departure. Reuse the existing bounded station
+// geometry, but derive the departure from the selected local face rather
+// than the old route. No discovery or authority is granted by this helper.
+export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m){
+ const c=nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true});
+ c.direction=direction;
+ const plan=nwRepairStation(c,road,m);
+ if(!plan)nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
+ const points=nwRepairPoints(c,plan);
+ // Remove only exactly collinear forward intermediate points. The original
+ // entrance and road approach are unchanged; full predicates still apply.
+ for(let i=1;i<points.length-1;){
+  m.spend();const a=points[i-1],b=points[i],d=points[i+1],ux=b.x-a.x,uy=b.y-a.y,vx=d.x-b.x,vy=d.y-b.y;
+  if(ux*vy-uy*vx===0&&ux*vx+uy*vy>0)points.splice(i,1);else i++;
+ }
+ const nextPath={...path,geometry:{...path.geometry,points}},nextEdge={...connection,targetId:road.id,payload:{...connection.payload,targetPort:plan.station}};
+ nwValidateExclusiveAccessRoute(nextPath,binding,nextEdge,es,m);
+ return {roadId:road.id,station:plan.station,points};
+}

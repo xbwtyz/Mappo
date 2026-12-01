@@ -1,0 +1,143 @@
+import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
+import { NW_LIMITS,nwParseAddress } from './world-structure.js';
+import { nwPoseBasis } from './world-pose.js';
+import { nwGeometryWorldPolygons } from './world-geometry.js';
+import { nwAccessFrontageProvider } from './world-access.js';
+import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
+import { nwValidateRelationships } from './world-relationships.js';
+
+// RE-11D1: detached frontage intent and fixed provider replay. The selected
+// exterior face is functional: its midpoint becomes the named entrance.
+// No second saved frontage field, lifecycle change or host authority.
+function nwFrontFail(message,code='INVALID_INPUT',id){
+ throw new NwDiagnosticError(code,'Native frontage: '+message,id?{affectedRecordIds:[id]}:{},'frontage');
+}
+function nwFrontEq(a,b,m){
+ if(a===b)return true;
+ const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;
+}
+export function nwNormalizeFrontage(request,m){
+ m.spend();
+ const keys=['operation','targetId','polygonIndex','edgeIndex'];
+ if(!request||typeof request!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(request))||
+   Reflect.ownKeys(request).length!==keys.length||keys.some(k=>{
+    const d=Object.getOwnPropertyDescriptor(request,k);return !d?.enumerable||!Object.hasOwn(d,'value');
+   }))nwFrontFail('invalid intent fields');
+ const {operation,targetId,polygonIndex,edgeIndex}=request;
+ if(operation!=='frontage')nwFrontFail('unsupported operation','UNSUPPORTED_CAPABILITY');
+ nwParseAddress(targetId);
+ for(const [v,max] of [[polygonIndex,NW_LIMITS.polygons],[edgeIndex,NW_LIMITS.vertices]])
+  if(!Number.isSafeInteger(v)||Object.is(v,-0)||v<0||v>=max)nwFrontFail('invalid exterior edge index');
+ return Object.freeze({operation,targetId,polygonIndex,edgeIndex});
+}
+function nwFrontContext(base,request,m){
+ const intent=nwNormalizeFrontage(request,m),w=base.world,es=new Map();
+ for(const e of w.entities){m.spend();es.set(e.id,e);}
+ const building=es.get(intent.targetId);
+ if(!building)nwFrontFail('unknown building');
+ if(building.kind!=='building'||building.payload.functionalClass!=='access-required'||building.payload.ports.length!==1)
+  nwFrontFail('one access-required building with one entrance supported','UNSUPPORTED_CAPABILITY',building.id);
+ const ring=building.geometry.polygons[intent.polygonIndex]?.outer;
+ if(!ring||intent.edgeIndex>=ring.length)nwFrontFail('selected exterior edge does not exist','INVALID_INPUT',building.id);
+ const bindings=[];
+ for(const r of w.relations){m.spend();if(r.kind==='access-binding'&&r.sourceId===building.id)bindings.push(r);}
+ if(bindings.length!==1)nwFrontFail('one access binding required','UNSUPPORTED_CAPABILITY',building.id);
+ const binding=bindings[0],path=es.get(binding.targetId),port=building.payload.ports[0],connections=[];
+ if(path?.kind!=='accessPath'||binding.payload.entrance.key!==port.key)nwFrontFail('exclusive connected entrance required','UNSUPPORTED_CAPABILITY',building.id);
+ for(const r of w.relations){
+  m.spend();
+  if(r.kind==='access-binding'&&r.targetId===path.id&&r.id!==binding.id)nwFrontFail('shared access unsupported','UNSUPPORTED_CAPABILITY',path.id);
+  if(r.kind==='connection'&&r.sourceId===path.id)connections.push(r);
+ }
+ if(connections.length!==1)nwFrontFail('one road terminal required','UNSUPPORTED_CAPABILITY',path.id);
+ const connection=connections[0],a=ring[intent.edgeIndex],b=ring[(intent.edgeIndex+1)%ring.length],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+ if(!(len>path.payload.width))nwFrontFail('chosen edge cannot contain the corridor width','GEOMETRIC_CONFLICT',building.id);
+ const point={x:(a.x+b.x)/2||0,y:(a.y+b.y)/2||0};
+ if(nwFrontEq(point,port.point,m))nwFrontFail('entrance already at selected midpoint');
+ const nextBuilding={...building,payload:{...building.payload,ports:[{...port,point}]}};
+ const {cos,sin}=nwPoseBasis(building.geometry.transform.rotation),nx=dy/len,ny=-dx/len;
+ const direction={x:cos*nx-sin*ny||0,y:sin*nx+cos*ny||0},bounds={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
+ for(const p of nwGeometryWorldPolygons(building,m))for(const v of p.outer){
+  m.spend();bounds.minX=Math.min(bounds.minX,v.x);bounds.minY=Math.min(bounds.minY,v.y);bounds.maxX=Math.max(bounds.maxX,v.x);bounds.maxY=Math.max(bounds.maxY,v.y);
+ }
+ es.set(building.id,nextBuilding);
+ const authority=nwCreateAuthority(w,m);
+ const require=(id,action,actor='automated',options={})=>nwRequireAuthority(authority,{id,action,actor},{defaultAllowed:true,...options});
+ require(building.id,'rebind','manual');
+ require(path.id,'reshape');
+ for(const id of [binding.id,connection.targetId])require(id,'rebind','automated',{guard:true});
+ return {base,w,intent,es,building,nextBuilding,path,binding,connection,direction,bounds,authority,require};
+}
+function nwFrontRoute(c,road,m){
+ if(road?.kind!=='road')nwFrontFail('unsupported road provider','CANDIDATE_UNSUPPORTED');
+ c.require(road.id,'rebind','automated',{guard:true});
+ const route=nwAccessFrontageProvider(c.path,c.binding,c.connection,road,c.es,c.direction,c.bounds,m);
+ const nextEdge={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:route.station}};
+ if(!nwFrontEq(nextEdge,c.connection,m)){
+  c.require(c.connection.id,'rebind');c.require(c.connection.id,'rebind','automated',{recordOverride:nextEdge});
+ }
+ return {route,nextEdge};
+}
+function nwFrontEffects(c,nextPath,nextEdge,m){
+ const effects=[{id:c.building.id,kind:'building',action:'rebind',actor:'manual'}];
+ if(!nwFrontEq(nextPath,c.path,m))effects.push({id:c.path.id,kind:'accessPath',action:'reshape',actor:'automated'});
+ if(!nwFrontEq(nextEdge,c.connection,m))effects.push({id:c.connection.id,kind:'connection',action:'rebind',actor:'automated'});
+ const ids=new Set(effects.map(e=>e.id));
+ for(const r of c.w.relations){m.spend();if(!ids.has(r.id)&&(ids.has(r.sourceId)||ids.has(r.targetId)))c.require(r.id,'rebind','automated',{guard:true});}
+ return effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+}
+function nwFrontProposal(c,chosen,m){
+ const nextPath={...c.path,geometry:{...c.path.geometry,points:chosen.route.points}},nextEdge=chosen.nextEdge;
+ const effects=nwFrontEffects(c,nextPath,nextEdge,m);
+ const project={...c.base,world:{...c.w,entities:c.w.entities.map(e=>{m.spend();return e.id===c.building.id?c.nextBuilding:e.id===c.path.id?nextPath:e;}),relations:c.w.relations.map(r=>{m.spend();return r.id===nextEdge.id?nextEdge:r;})}};
+ const evidence=nwValidateRelationships(project,m);
+ return {project,intent:c.intent,effects,evidence};
+}
+function nwFrontPlan(route){return Object.freeze({roadId:route.roadId,side:route.station.side,distance:route.station.distance});}
+function nwFrontLength(points,m){let n=0;for(let i=1;i<points.length;i++){m.spend();n+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);}return n;}
+export function nwChooseFrontage(base,request,m){
+ const c=nwFrontContext(base,request,m),causes=[];
+ let best=null;
+ // One deterministic, metered provider pass. Each road gets one bounded
+ // station attempt; rank valid results by bends, old provider, then length.
+ for(const road of c.es.values()){
+  m.spend();if(road.kind!=='road')continue;
+  let chosen;
+  try{chosen=nwFrontRoute(c,road,m);}
+  catch(error){if(!nwIsEngineRefusal(error,'access','geometry','relationships','authority','frontage'))throw error;if(causes.length<16)causes.push(nwGetDiagnostic(error));continue;}
+  const n=chosen.route.points.length,old=road.id===c.connection.targetId?0:1,length=nwFrontLength(chosen.route.points,m);
+  if(!best||n<best.n||n===best.n&&(old<best.old||old===best.old&&(length<best.length||length===best.length&&road.id<best.chosen.route.roadId)))best={chosen,n,old,length};
+ }
+ if(!best)throw nwCreateCandidateFailure('Native frontage: no verified route to the selected face',causes);
+ return {proposal:nwFrontProposal(c,best.chosen,m),plan:nwFrontPlan(best.chosen.route)};
+}
+function nwFrontReplay(c,plan,m){
+ m.spend();
+ if(!plan||Reflect.ownKeys(plan).length!==3||typeof plan.roadId!=='string'||!['left','right'].includes(plan.side)||!Number.isFinite(plan.distance))
+  nwFrontFail('invalid reviewed station','INTERNAL_VERIFICATION_DEFECT');
+ const chosen=nwFrontRoute(c,c.es.get(plan.roadId),m);
+ if(!nwFrontEq(plan,nwFrontPlan(chosen.route),m))nwFrontFail('reviewed station differs','INTERNAL_VERIFICATION_DEFECT');
+ return chosen;
+}
+export function nwBuildReviewedFrontage(base,request,plan,m){
+ const c=nwFrontContext(base,request,m);return nwFrontProposal(c,nwFrontReplay(c,plan,m),m);
+}
+// Derive exact permitted records from accepted face and fixed provider,
+// then inspect every actual record, identity, relation and metadata field.
+export function nwVerifyFrontageDelta(base,after,request,plan,reported,m){
+ const c=nwFrontContext(base,request,m),chosen=nwFrontReplay(c,plan,m),w=after.world;
+ const eq=(a,b)=>nwFrontEq(a,b,m),bad=msg=>nwFrontFail(msg,'INTERNAL_VERIFICATION_DEFECT');
+ if(!eq({...base,world:null},{...after,world:null})||!eq({...c.w,entities:null,relations:null},{...w,entities:null,relations:null})||
+    c.w.entities.length!==w.entities.length||c.w.relations.length!==w.relations.length)bad('world metadata or record lifecycle differs');
+ const path={...c.path,geometry:{...c.path.geometry,points:chosen.route.points}},edge=chosen.nextEdge;
+ for(let i=0;i<c.w.entities.length;i++){
+  m.spend();const old=c.w.entities[i],expected=old.id===c.building.id?c.nextBuilding:old.id===c.path.id?path:old;
+  if(!eq(expected,w.entities[i]))bad('unexpected entity delta');
+ }
+ for(let i=0;i<c.w.relations.length;i++){
+  m.spend();const old=c.w.relations[i];if(!eq(old.id===edge.id?edge:old,w.relations[i]))bad('unexpected relationship delta');
+ }
+ const effects=nwFrontEffects(c,path,edge,m);
+ if(!eq(effects,reported))bad('effect inventory differs');
+ nwValidateRelationships(after,m);return effects;
+}
