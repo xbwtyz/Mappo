@@ -61,6 +61,7 @@ test('road liberation: same-provider multi-consumer access repairs with no demol
   const r=h.previewCoordinated(i);assert.equal(r.strategy,'road-access');
   assert.equal(h.view().document.project,base);assert(r.effects.filter(e=>e.kind==='accessPath').length>=4);
   assert(r.effects.every(e=>e.action!=='retire'));
+  assert(r.effects.every(e=>e.actor===(e.id===target.id?'manual':'automated')));
   const p=apply(h,r);
   assert.deepEqual(p.world.entities.filter(e=>['building','parcel','road'].includes(e.kind)),w.entities.filter(e=>['building','parcel','road'].includes(e.kind)));
   assert.deepEqual(p.world.allocation,w.allocation);assert.deepEqual(p.world.policies,w.policies);
@@ -81,4 +82,6 @@ test('road liberation: protection and tampered delta refuse',()=>{
  p.world.entities.find(e=>e.kind==='building').geometry.transform.x+=1;
  assert.throws(()=>nwVerifyCoordinatedDelta(base,p,i,chosen.plan,chosen.proposal.effects),/ineligible route/);
  assert.throws(()=>nwVerifyCoordinatedDelta(base,chosen.proposal.project,i,chosen.plan,chosen.proposal.effects.slice(1)),/inventory/);
+ const mislabel=chosen.proposal.effects.map(e=>e.kind==='accessPath'?{...e,actor:'manual'}:e);
+ assert.throws(()=>nwVerifyCoordinatedDelta(base,chosen.proposal.project,i,chosen.plan,mislabel),/inventory/);
 });

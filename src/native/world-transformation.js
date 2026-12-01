@@ -124,6 +124,7 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
  if(repairRoadAccess&&![...effects.values()].some(e=>e.kind==='accessPath'))nwMoveFail('no access route requires repair');
  const list=nwMoveSorted(effects.values());
  nwMovePolicy(w,list,intent.targetId,m);
+ if(repairRoadAccess)for(const e of list){m.spend();e.actor=e.id===intent.targetId?'manual':'automated';}
  // Exact bounded copy-on-write replacement: identity, ownership, policies
  // and all untouched entities are preserved. No create/retire/reconstruction.
  const entities=w.entities.map(e=>{m.spend();return changed.get(e.id)||e;});

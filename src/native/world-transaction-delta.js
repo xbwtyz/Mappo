@@ -64,7 +64,7 @@ export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStruct
  const target=old.get(i.targetId);
  if(!target||!['road','junction'].includes(target.kind))nwDeltaFail('invalid road repair target');
  const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),roads=new Set();
- const mark=(e,action)=>effects.set(e.id,{id:e.id,kind:e.kind,action});
+ const mark=(e,action)=>effects.set(e.id,{id:e.id,kind:e.kind,action,actor:e.id===i.targetId?'manual':'automated'});
  for(const e of old.values()){
   m.spend();
   if(e.kind==='road'&&(moved.has(e.payload.startId)||moved.has(e.payload.endId))){
