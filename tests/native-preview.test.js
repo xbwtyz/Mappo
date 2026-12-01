@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwInspectEntity } from '../src/native/preview-inspection.js';
-import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveFeedback,nwLiveBackground } from '../src/native/preview-live.js';
+import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from '../src/native/preview-live.js';
 import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
 const opts={preset:'medium',seed:42,name:'First Living City'};
@@ -137,6 +137,12 @@ test('Living Canvas optional symmetric displacement snapping preserves free move
  assert.deepEqual(nwLiveSnapDisplacement({dx:1.5,dy:-1.5},true),{dx:2,dy:-2});
  assert.deepEqual(nwLiveSnapDisplacement({dx:-.49,dy:.49},true),{dx:0,dy:0});
  assert.equal(nwLiveSnapDisplacement({dx:Infinity,dy:0},true),null);
+ assert.deepEqual(nwLiveSnapDisplacement({dx:1.375,dy:-1.375},true,.25,'x'),{dx:1.5,dy:0});
+ assert.deepEqual(nwLiveSnapDisplacement({dx:1.375,dy:-1.375},true,.25,'y'),{dx:0,dy:-1.5});
+ assert.deepEqual(nwLiveSnapDisplacement({dx:1.234,dy:-2.543},false,1,'y'),{dx:0,dy:-2.543});
+ assert.deepEqual(nwLiveSnapDisplacement({dx:.001,dy:-.001},true,.001),{dx:.001,dy:-.001});
+ for(const step of [0,.0001,.1234,101,NaN]){assert.equal(nwLiveGridStepValid(step),false);assert.equal(nwLiveSnapDisplacement({dx:1,dy:2},true,step),null);}
+ assert(nwLiveGridStepValid(.125));assert(nwLiveGridStepValid(100));
 });
 test('Living Canvas broad phase warns about possible building overlap, not legal land overlap',()=>{
  const v=host().generate(opts),plan=v.plan,p=v.document.project,b=plan.areas.filter(a=>a.kind==='building');
@@ -145,6 +151,7 @@ test('Living Canvas broad phase warns about possible building overlap, not legal
  const a=b[0].polygons[0].outer[0],c=b[1].polygons[0].outer[0],sample={dx:c.x-a.x,dy:c.y-a.y};
  const live=nwLiveVisual(d,sample),f=nwLiveFeedback(inventory,live,sample,true);
  assert(f.possible>=1);assert.match(f.hint,/Possible overlap/);assert.match(f.measurement,/1 m snap/);
+ assert.match(nwLiveFeedback(inventory,live,{dx:.001,dy:0},true,.001,'x').measurement,/ΔX 0\.001 m.*0\.001 m snap.*X locked/);
  assert.equal(f.distance,Math.hypot(sample.dx,sample.dy));assert(f.checks<=2048);
  const parcel=plan.areas.find(a=>a.kind==='parcel'),pd=nwLiveTranslation(plan,p,parcel.id),ps={dx:0,dy:0};
  assert.equal(nwLiveFeedback(nwLiveFeedbackInventory(plan,pd),nwLiveVisual(pd,ps),ps).possible,0);

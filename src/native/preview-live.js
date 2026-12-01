@@ -123,15 +123,17 @@ export function nwLiveFeedbackInventory(plan,descriptor){
  }
  return Object.freeze({boxes:Object.freeze(boxes),partial});
 }
-export function nwLiveSnapDisplacement(sample,enabled=false){
- if(!Number.isFinite(sample?.dx)||!Number.isFinite(sample?.dy))return null;
- if(!enabled)return {dx:sample.dx,dy:sample.dy};
- // Optional 1m displacement grid, symmetric at ties, not an absolute
- // world grid. Preserves the exact starting pose when there is no motion.
- const snap=n=>Math.sign(n)*Math.round(Math.abs(n))||0;
- return {dx:snap(sample.dx),dy:snap(sample.dy)};
+export function nwLiveGridStepValid(step){
+ return Number.isFinite(step)&&step>=.001&&step<=100&&Math.abs(step*1000-Math.round(step*1000))<1e-7;
 }
-export function nwLiveFeedback(inventory,live,sample,snapped=false){
+export function nwLiveSnapDisplacement(sample,enabled=false,step=1,axis='free'){
+ if(!Number.isFinite(sample?.dx)||!Number.isFinite(sample?.dy)||!['free','x','y'].includes(axis)||enabled&&!nwLiveGridStepValid(step))return null;
+ // Snap relative to this grab, not the absolute world or prior review.
+ // Integer millimetres preserve symmetric ties and the native precision.
+ const unit=Math.round(step*1000),snap=n=>enabled?(Math.sign(n)*Math.round(Math.round(Math.abs(n)*1000)/unit)*unit/1000||0):n;
+ return {dx:axis==='y'?0:snap(sample.dx),dy:axis==='x'?0:snap(sample.dy)};
+}
+export function nwLiveFeedback(inventory,live,sample,snapped=false,step=1,axis='free'){
  if(!inventory||!live||!Number.isFinite(sample?.dx)||!Number.isFinite(sample?.dy))return null;
  const candidates=[];
  for(const [kind,records] of [['building',live.areas],['road',live.roads],['junction',live.junctions]])for(const record of records){
@@ -151,6 +153,6 @@ export function nwLiveFeedback(inventory,live,sample,snapped=false){
  }
  // No validity conclusion follows from a bounding box, even when no pair is found.
  const {dx,dy}=sample,distance=Math.hypot(dx,dy),possible=hits.size;
- return {dx,dy,distance,snapped,possible,partial,checks,measurement:'ΔX '+dx.toFixed(2)+' m · ΔY '+dy.toFixed(2)+' m · '+distance.toFixed(2)+' m'+(snapped?' · 1 m snap':''),
+ return {dx,dy,distance,snapped,possible,partial,checks,measurement:'ΔX '+dx.toFixed(3)+' m · ΔY '+dy.toFixed(3)+' m · '+distance.toFixed(3)+' m'+(snapped?' · '+step+' m snap':'')+(axis==='free'?'':' · '+axis.toUpperCase()+' locked'),
   hint:possible?'Possible overlap ('+possible+')'+(partial?' · partial scan':''):partial?'Limited overlap scan':'No broad-phase warning'};
 }

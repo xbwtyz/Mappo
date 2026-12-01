@@ -67,6 +67,12 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   for(const g of live.guides||[])line(g,'#075c87');
   for(const p0 of live.handles||[]){const p=xy(p0);ctx.beginPath();ctx.arc(p.x,p.y,5,0,2*Math.PI);ctx.fillStyle='#86d4eb';ctx.fill();ctx.strokeStyle='#075c87';ctx.lineWidth=2;ctx.stroke();}
   for(const j of live.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,7,0,2*Math.PI);ctx.fillStyle=warn?'#e9ba72':'#86d4eb';ctx.fill();ctx.strokeStyle=warn?'#96510d':'#075c87';ctx.lineWidth=2;ctx.stroke();}
+  if(live.motionGuide){
+   const {start,dx,dy,axis}=live.motionGuide,x=start.x+dx,y=start.y+dy;
+   ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.strokeStyle='#3b5367';ctx.setLineDash([5,4]);
+   ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(x,start.y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+   if(axis!=='free'){ctx.strokeStyle='#527b97';ctx.globalAlpha=.55;ctx.beginPath();if(axis==='x'){ctx.moveTo(0,start.y);ctx.lineTo(width,start.y);}else{ctx.moveTo(start.x,0);ctx.lineTo(start.x,height);}ctx.stroke();ctx.globalAlpha=1;}
+  }
   if(live.feedback){
    const f=live.feedback;ctx.globalAlpha=1;ctx.font='12px system-ui,sans-serif';ctx.textBaseline='top';
    ctx.fillStyle='#faf9f3';ctx.fillRect(8,8,Math.min(width-16,Math.max(ctx.measureText(f.measurement).width,ctx.measureText(f.hint).width)+16),40);

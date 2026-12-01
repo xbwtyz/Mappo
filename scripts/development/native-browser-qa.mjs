@@ -184,6 +184,28 @@ for(const engine of [chromium,firefox]){
   assert(await get('nw-apply').isDisabled());
   await get('nw-undo').click();
   assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,liveBefore.world.project);
+  // RE-5: actual diagonal pointer gestures, axis locks and quarter-metre
+  // increments, with the same sampled displacement passed to review.
+  await get('nw-entity').selectOption(parcel.id);
+  await get('nw-live-snap').check();await get('nw-grid-step').fill('0.25');
+  const precisionBase=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  for(const axis of ['x','y']){
+   await get('nw-drag-axis').selectOption('free');await get('nw-map').focus();await page.keyboard.press(axis);
+   assert.equal(await get('nw-drag-axis').inputValue(),axis);
+   await page.keyboard.down('q');await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+19,py-13,{steps:4});
+   await page.waitForFunction(axis=>document.getElementById('nw-live-feedback').textContent.includes(axis.toUpperCase()+' locked'),axis);
+   assert.match(await get('nw-live-feedback').textContent(),/0\.25 m snap/);
+   const dx=Number(await get('nw-dx').inputValue()),dy=Number(await get('nw-dy').inputValue());
+   assert.equal(axis==='x'?dy:dx,0);assert((axis==='x'?dx:dy)>0);assert(Number.isInteger((axis==='x'?dx:dy)*4));
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),precisionBase);
+   await page.mouse.up();await page.keyboard.up('q');
+   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
+   assert.equal(Number(await get('nw-dx').inputValue()),dx);assert.equal(Number(await get('nw-dy').inputValue()),dy);
+   await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),precisionBase);
+   await page.keyboard.press(axis);assert.equal(await get('nw-drag-axis').inputValue(),'free');
+  }
+  await get('nw-grid-step').fill('1');
   // Each remaining supported target must visibly change before pointerup;
   // Escape cancels the gesture without review, event, revision or history.
   await get('nw-live-snap').check();
@@ -662,7 +684,7 @@ for(const engine of [chromium,firefox]){
   const noReview=await page.evaluate(()=>window.Mappo.world.getSnapshot());await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),noReview);
   await page.screenshot({path:new URL(engine.name()+'-royal-etiquette.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);
