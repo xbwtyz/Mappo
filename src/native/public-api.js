@@ -13,7 +13,11 @@ import { NwDiagnosticError, nwGetDiagnostic, nwGetDiagnosticCauses, NW_DIAGNOSTI
 import { nwNormalizeRoadEdit } from './world-road-edit.js';
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwSecureNamespace } from './preview-host.js';
-const NW_PUBLIC_API_VERSION='0.15.0';
+import {nwNormalizeLandIntent} from './world-land.js';
+import {nwNormalizePolicy} from './world-authority.js';
+import {nwNormalizeClearance} from './world-clearance.js';
+import {NW_ARCHIVE_LIMITS} from './world-archive.js';
+const NW_PUBLIC_API_VERSION='0.16.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -21,7 +25,25 @@ function nwPublicFreeze(value){
 }
 function nwPublicCopy(value){return nwPublicFreeze(structuredClone(value));}
 function nwPublicFail(message,code='INVALID_INPUT'){throw new NwDiagnosticError(code,'Mappo API: '+message);}
-export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate,onError=()=>{},onFault=()=>{}}){
+function nwPublicExactFields(q,fields){
+ if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==fields.length)nwPublicFail('invalid request fields');
+ const out={};for(const key of fields){const d=Object.getOwnPropertyDescriptor(q,key);if(!d?.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('invalid request field '+key);out[key]=d.value;}return out;
+}
+function nwPublicLandPolicyIntent(q){
+ const op=q.operation;
+ if(op==='land-create'||op==='land-reshape'||op==='land-split'){
+  const operation=op.slice(5),fields=operation==='split'?['operation','targetId','axis','cut']:['operation',...(operation==='reshape'?['targetId']:[]),'minX','minY','maxX','maxY'];
+  return nwNormalizeLandIntent({...nwPublicExactFields(q,fields),operation});
+ }
+ if(op==='retire')return nwNormalizeClearance(nwPublicExactFields(q,['operation','targetId']));
+ if(op==='policy'){
+  const kind=Object.getOwnPropertyDescriptor(q,'kind')?.value;
+  const fields=kind==='rule'?['operation','kind','targetId','actor','action','decision']:['operation','kind','targetId','aspect','enabled'];
+  return nwNormalizePolicy(nwPublicExactFields(q,fields));
+ }
+ return null;
+}
+export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate,requestOpen,requestSave,onError=()=>{},onFault=()=>{}}){
  const listeners=new Set(),journal=nwCreateDiagnosticJournal();let active=null,sequence=0,namespace=null,lastAttempt=null,generation=null,lastFault=null;
  function current(){const v=view();if(!v)nwPublicFail('no accepted world','INVALID_INPUT');return v;}
  function vertexReference(v=current()){return Object.freeze({session:v.session,revision:v.revision});}
@@ -120,10 +142,22 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:12,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','edit.land','edit.retire','edit.policy','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
+   exportArchive(){current();return new TextDecoder('utf-8',{fatal:true}).decode(requestSave());},
+   importArchive(q){
+    const input=nwPublicExactFields(q,['text','replace']);
+    if(input.replace!==true)nwPublicFail('explicit world replacement required','CONSENT_REQUIRED');
+    if(typeof input.text!=='string'||!input.text.length)nwPublicFail('native archive text required');
+    if(input.text.length>NW_ARCHIVE_LIMITS.bytes)nwPublicFail('native archive exceeds byte limit','RESOURCE_EXHAUSTED');
+    const bytes=new TextEncoder().encode(input.text);
+    if(bytes.length>NW_ARCHIVE_LIMITS.bytes)nwPublicFail('native archive exceeds byte limit','RESOURCE_EXHAUSTED');
+    const base=current(),result=requestOpen(bytes);
+    active=null;lastAttempt=null;generation=null;
+    return receipt(result,base.revision,'open');
+   },
    getSnapshot(){const v=current();return nwPublicCopy({revision:v.revision,project:v.document.project});},
    getVertexSnapshot(){const v=current();return nwPublicCopy({reference:vertexReference(v),project:v.document.project});},
    getEntities(kind){if(kind!==undefined&&!NW_PUBLIC_KINDS.includes(kind))nwPublicFail('unknown entity kind');return nwPublicCopy(current().document.project.world.entities.filter(e=>kind===undefined||e.kind===kind));},
@@ -135,6 +169,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    diagnosticJournal(){return journal.snapshot();},
    clearDiagnosticJournal(){journal.clear();},
    preview(q,reference){
+    if(q&&['land-create','land-reshape','land-split','retire','policy'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value))return startReview(nwPublicLandPolicyIntent(q));
     if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(q))){requireReference(reference);return startReview(q);}
     if(q?.operation==='frontage'){requireReference(reference);return startReview(nwNormalizeFrontage(q,nwCreateStructureMeter()));}
     if(nwVertexOperation(q)==='replicate')return startReview(nwNormalizeReplication(q,nwCreateStructureMeter()));

@@ -24,7 +24,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,onError:reportError,onFault:showRuntimeFault});
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:()=>host.save(),onError:reportError,onFault:showRuntimeFault});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;}
@@ -468,6 +468,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   inspectSelection(keep?priorIds:[]);
  }
+ function requestPublicOpen(bytes){
+  if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
+  const result=host.open(bytes);
+  return finishAccepted(result,'open',()=>{clearReview();show(result);status('Native archive opened');});
+ }
  function requestPublicGenerate(spec){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   try{
@@ -740,6 +745,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(request))){
     const target=nwVertexTarget(request);if(typeof target==='string')inspect(target);
     review=host.previewVertex(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — API vertex edit';return review;
+   }
+   if(['create','reshape','split','retire','policy'].includes(request.operation)){
+    if(request.targetId&&request.operation!=='policy')inspect(request.targetId);
+    review=request.operation==='policy'?host.previewPolicy(request):request.operation==='retire'?host.previewClearance(request):host.previewLand(request);
+    displayRoadReview(true);return review;
    }
    if(request.operation==='frontage'){inspect(request.targetId);return previewFrontage(request,true);}
    if(request.operation==='replicate'){

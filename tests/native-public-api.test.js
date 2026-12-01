@@ -7,18 +7,18 @@ function fixture(factMode='warm'){
  let n=0;const host=nwCreatePreviewHost({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='replicate'){review=host.previewReplication(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='replicate'){review=host.previewReplication(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else if(['create','reshape','split'].includes(q.operation)){review=host.previewLand(q);}else if(q.operation==='retire'){review=host.previewClearance(q);}else if(q.operation==='policy'){review=host.previewPolicy(q);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
   requestHistory:direction=>{const result=host[direction]();integration.publish(direction);return result;},
-  getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:spec=>{const result=host.generate(spec);integration.publish('generate');return result;}
+  getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestSave:()=>host.save(),requestOpen:bytes=>{const result=host.open(bytes);integration.publish('open');return result;},requestGenerate:spec=>{const result=host.generate(spec);integration.publish('generate');return result;}
  });
  return {host,...integration,review:()=>review};
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.15.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.16.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -33,7 +33,7 @@ test('public preview forwards only normalized movement intent, returns detached 
  assert.equal(r.requiresConsent,true);assert.equal(r.strategy,'direct');assert.equal(r.baseRevision,before.revision);
  assert.equal(r.intent.allowClearance,false);assert(!Object.hasOwn(r.intent,'extra'));
  assert(Object.isFrozen(r.effects));assert.equal(host.view(),before);assert.notEqual(r,review());
- assert.throws(()=>api.edit.preview({operation:'retire',targetId:p.id,dx:1,dy:0}),/invalid translation/);
+ assert.throws(()=>api.edit.preview({operation:'retire',targetId:p.id,dx:1,dy:0}),/invalid request fields/);
  assert.throws(()=>api.edit.preview({operation:'translate',targetId:p.id,dx:1,dy:0,allowClearance:'true'}),/invalid allowClearance/);
  assert.throws(()=>api.edit.preview({operation:'translate',targetId:p.id,dx:1,dy:0,allowReconstruction:true}),/requires clearance/);
  host.cancelMove();assert.throws(()=>host.applyMove(review(),r.effects.map(e=>e.id)),/Stale/);
@@ -678,4 +678,34 @@ test('overlapping functional copy refuses atomically without allocation, history
  const {api,host,b}=replicationFunctionalFixture(),before=host.view(),history=host.history();
  assert.throws(()=>api.edit.preview({operation:'replicate',targetIds:[b.id],mode:'copy',dx:1,dy:0}),e=>['NO_VERIFIED_CANDIDATE','GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT'].includes(nwGetDiagnostic(e)?.code));
  assert.equal(host.view(),before);assert.deepEqual(host.history(),history);
+});
+
+test('Open Kingdom: land, protection and retirement use exact public review and commit',()=>{
+ const {api,host}=fixture();
+ const before=host.view(),q={operation:'land-create',minX:160,minY:0,maxX:180,maxY:20};
+ assert(api.capabilities.includes('edit.land'));assert(api.capabilities.includes('edit.policy'));assert(api.capabilities.includes('edit.retire'));
+ const create=api.edit.preview(q);assert.equal(host.view(),before);
+ const id=create.effects.find(e=>e.kind==='parcel'&&e.action==='create').id;
+ api.edit.apply(create.reviewId,create.effects.map(e=>e.id));assert(api.world.getEntity(id));
+ const reshape=api.edit.preview({operation:'land-reshape',targetId:id,minX:160,minY:0,maxX:182,maxY:20});
+ api.edit.apply(reshape.reviewId,reshape.effects.map(e=>e.id));
+ const split=api.edit.preview({operation:'land-split',targetId:id,axis:'x',cut:170});api.edit.apply(split.reviewId,split.effects.map(e=>e.id));
+ assert(api.world.getEntity(id));
+ const lock=api.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'existence',enabled:true});api.edit.apply(lock.reviewId,lock.effects.map(e=>e.id));
+ const protectedBase=host.view();assert.throws(()=>api.edit.preview({operation:'retire',targetId:id}));assert.equal(host.view(),protectedBase);
+ const unlock=api.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'existence',enabled:false});api.edit.apply(unlock.reviewId,unlock.effects.map(e=>e.id));
+ const retire=api.edit.preview({operation:'retire',targetId:id});assert(api.world.getEntity(id));api.edit.apply(retire.reviewId,retire.effects.map(e=>e.id));assert.equal(api.world.getEntity(id),null);
+ api.edit.undo();assert(api.world.getEntity(id));
+});
+test('Open Kingdom: native archive import is explicit, bounded, atomic and invalidates old reviews',async()=>{
+ const {api,host}=fixture(),snapshot=api.world.getSnapshot(),text=api.world.exportArchive(),base=host.view();
+ assert.equal(typeof text,'string');assert(api.capabilities.includes('world.archiveImport'));
+ assert.throws(()=>api.world.importArchive({text,replace:false}),/replacement required/);
+ assert.throws(()=>api.world.importArchive({text:'{',replace:true}));assert.equal(host.view(),base);
+ assert.throws(()=>api.world.importArchive({text:'x'.repeat(20*1024*1024+1),replace:true}),/byte limit/);assert.equal(host.view(),base);
+ const id=api.world.getEntities('parcel')[0].id,r=api.edit.preview({operation:'translate',targetId:id,dx:1,dy:0});
+ const notices=[];const off=api.events.on('worldChanged',e=>notices.push(e));
+ const receipt=api.world.importArchive({text,replace:true});assert.equal(receipt.reason,'open');assert.deepEqual(api.world.getSnapshot().project,snapshot.project);
+ assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),/stale/i);
+ await Promise.resolve();assert.equal(notices.length,1);assert.equal(notices[0].reason,'open');off();
 });
