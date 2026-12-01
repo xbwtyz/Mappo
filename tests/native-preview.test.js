@@ -269,3 +269,25 @@ test('saved groups are bounded, deterministic, revision-safe and scoped to sessi
  assert.throws(()=>g.save('extra',['a'],ids),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert(g.remove('Test'));assert.deepEqual(g.recall('Test',ids),[]);g.adopt('s2');assert.deepEqual(g.list(ids),[]);
 });
+
+
+import {nwSurveyMeasure,nwSurveySelection,nwSurveyText,NW_SURVEY_LIMIT} from '../src/native/preview-survey.js';
+test('Royal Surveyor exact planar measurement and invalid boundaries',()=>{
+ const a={x:10000,y:10000},b={x:10003,y:10000},c={x:10003,y:10004},d={x:10000,y:10004};
+ assert.deepEqual(nwSurveyMeasure('distance',[a,c]),{length:5,dx:3,dy:4});
+ assert.deepEqual(nwSurveyMeasure('path',[a,b,c]),{length:7});
+ assert.deepEqual(nwSurveyMeasure('angle',[a,b,c]),{degrees:90});
+ assert.deepEqual(nwSurveyMeasure('area',[a,b,c,d]),{area:12,perimeter:14});
+ assert.deepEqual(nwSurveyMeasure('area',[d,c,b,a]),{area:12,perimeter:14});
+ for(const ps of [[a,c,b,d],[a,a,b,c],[a,b,c,a]])assert.throws(()=>nwSurveyMeasure('area',ps),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwSurveyMeasure('angle',[a,a,b]),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwSurveyMeasure('path',Array(NW_SURVEY_LIMIT+1).fill(a)),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.match(nwSurveyText(nwSurveyMeasure('area',[a,b,c,d])),/12\.000 m²/);
+});
+test('Royal Surveyor selected net area subtracts holes; lengths and perimeter use world geometry',()=>{
+ const rect=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+ const plan={areas:[{id:'a',polygons:[{outer:rect(0,0,10,10),holes:[rect(2,2,2,2).reverse()]}]}],roads:[{id:'r',points:[{x:0,y:0},{x:3,y:4},{x:6,y:4}],width:2}],paths:[],junctions:[{id:'j',position:{x:0,y:0}}]};
+ assert.deepEqual(nwSurveySelection(plan,['a','r','j','a']),{areas:1,paths:1,junctions:1,area:96,perimeter:48,length:8});
+ const a=host().generate(opts),b=a.plan.areas.find(e=>e.kind==='building'),r=nwSurveySelection(a.plan,[b.id]);
+ assert(r.area>0&&r.perimeter>0&&r.length===0);assert.equal(r.areas,1);
+});

@@ -223,6 +223,25 @@ for(const engine of [chromium,firefox]){
    console.log('ROYAL_ADMINISTRATION '+JSON.stringify({browser:engine.name(),groups:true,filters:true,layers:true,focus:true,context:true,immutable:true}));
   }
   await page.keyboard.press('Escape');assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+  // RE-18 real pointer surveying with an unchanged accepted world and
+  // history. Use integer screen coordinates and compare actual world deltas.
+  {
+   const base=await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()}));
+   await get('nw-surveyor').evaluate(e=>e.open=true);await get('nw-survey-snap').uncheck();
+   const bounds=await get('nw-map').boundingBox(),a={x:Math.round(bounds.x+bounds.width/2-60),y:Math.round(bounds.y+bounds.height/2-40)},b={x:a.x+60,y:a.y},cc={x:b.x,y:b.y+80},dd={x:a.x,y:cc.y};
+   await get('nw-survey-mode').selectOption('distance');await page.mouse.click(a.x,a.y);await page.mouse.click(cc.x,cc.y);
+   const result=await get('nw-survey-result').textContent();assert.match(result,/Length:/);assert(Math.abs(Number(result.match(/Length: ([0-9.]+)/)[1])-100/c.zoom)<.002);
+   await get('nw-zoom-in').click();assert.equal(await get('nw-survey-result').textContent(),result);
+   await get('nw-fit').click();await get('nw-survey-mode').selectOption('angle');for(const p of [a,b,cc])await page.mouse.click(p.x,p.y);assert.equal(await get('nw-survey-result').textContent(),'Angle: 90.000°');
+   await get('nw-survey-mode').selectOption('area');for(const p of [a,b,cc,dd])await page.mouse.click(p.x,p.y);
+   await get('nw-survey-finish').click();assert.match(await get('nw-survey-result').textContent(),/Area:/);assert(Math.abs(Number((await get('nw-survey-result').textContent()).match(/Area: ([0-9.]+)/)[1])-4800/c.zoom**2)<.002);
+   const areaResult=await get('nw-survey-result').textContent();await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(a.x+20,a.y+20,{steps:3});await page.mouse.up();assert.equal(await get('nw-survey-result').textContent(),areaResult);
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.equal(await get('nw-survey-mode').inputValue(),'off');
+   await get('nw-entity').selectOption(building.id);await get('nw-survey-selection').click();assert.match(await get('nw-survey-selection-result').textContent(),/1 area\(s\).*Area:/);
+   assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),base);
+   await get('nw-survey-snap').check();await get('nw-surveyor').evaluate(e=>e.open=false);await get('nw-fit').click();
+   console.log('ROYAL_SURVEYOR '+JSON.stringify({browser:engine.name(),distance:true,angle:true,area:true,zoom:true,pan:true,selection:true,immutable:true}));
+  }
   await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(building.id);
   await get('nw-fit').click();
   await get('nw-name').focus();await page.keyboard.down('q');

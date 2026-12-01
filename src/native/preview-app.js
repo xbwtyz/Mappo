@@ -1,3 +1,4 @@
+import {NW_SURVEY_LIMIT,nwSurveyMeasure,nwSurveySelection,nwSurveyText,nwDrawSurvey} from './preview-survey.js';
 import {NW_ADMIN_LAYERS,nwAdminLayerPlan,nwAdminFilter,nwAdminBulk,nwAdminRelated,nwAdminFocus,nwCreateSavedGroups} from './preview-administration.js';
 import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap,nwAngularReference,nwAngularSnap } from './preview-snap.js';
 import { nwCreateRecoverySlot } from './preview-intelligence.js';
@@ -19,6 +20,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let diagnosticError=null,diagnosticCache=null,replicationClipboard=null;
+ let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
  const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,onError:reportError,onFault:showRuntimeFault});
@@ -220,6 +222,34 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(changed){layerCache=null;filterCache=null;}
  }
  function adminCloseMenu(){el('nw-context-menu').hidden=true;}
+ function surveyReset(off=false){
+  surveyPoints=[];surveyDone=false;surveyHit=null;surveyView=host.view();
+  if(off){surveyMode='off';el('nw-survey-mode').value='off';}
+  el('nw-survey-result').textContent=surveyMode==='off'?'Choose a survey mode':'Click measurement points; drag or middle-drag to pan';
+  el('nw-survey-finish').disabled=true;el('nw-survey-back').disabled=true;
+ }
+ function surveyReport(){
+  el('nw-survey-back').disabled=!surveyPoints.length;
+  el('nw-survey-finish').disabled=surveyDone||!((surveyMode==='path'&&surveyPoints.length>=2)||(surveyMode==='area'&&surveyPoints.length>=3));
+  const count=surveyPoints.length,required=surveyMode==='distance'?2:surveyMode==='angle'?3:null;
+  if(surveyDone||required===count){
+   try{const result=nwSurveyMeasure(surveyMode,surveyPoints);surveyDone=true;el('nw-survey-finish').disabled=true;el('nw-survey-result').textContent=nwSurveyText(result);}
+   catch(e){surveyDone=false;el('nw-survey-finish').disabled=!(surveyMode==='area'||surveyMode==='path');el('nw-survey-result').textContent=e.message;}
+  }else el('nw-survey-result').textContent=count+' point(s)'+(required?' / '+required:' · Finish when ready');
+ }
+ function surveyClick(screen){
+  const view=host.view();if(surveyView!==view||surveyDone)surveyReset();
+  if(surveyPoints.length===NW_SURVEY_LIMIT||surveyMode==='distance'&&surveyPoints.length===2||surveyMode==='angle'&&surveyPoints.length===3){el('nw-survey-result').textContent='Remove a point or clear the survey first';return;}
+  const {width,height}=dimensions(),raw=nwScreenToWorld(screen,camera,width,height);
+  surveyHit=null;const mode=el('nw-geometry-snap').value;
+  if(mode!=='off'&&el('nw-survey-snap').checked){
+   const inventory=nwSnapInventory(layerPlan(view.plan),[],camera,width,height,Number(el('nw-snap-radius').value),Number(el('nw-snap-pixel-cap').value));
+   surveyHit=nwSnapDisplacement(inventory,raw,{dx:0,dy:0},mode);
+  }
+  const point=surveyHit?.target||raw;
+  if(Math.abs(point.x)>NW_LIMITS.coordinate||Math.abs(point.y)>NW_LIMITS.coordinate){el('nw-survey-result').textContent='Point outside world coordinate limits';return;}
+  surveyPoints.push({x:point.x,y:point.y});surveyReport();
+ }
  function paintScene(){
   const view=host.view();if(!view)return;
   const {width,height}=dimensions(),dpr=win.devicePixelRatio||1;
@@ -243,13 +273,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // reviewed pose is drawn underneath its live replacement.
   nwDrawNative(ctx,layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);
+  if(surveyMode!=='off'&&surveyView===view&&!review&&!live){nwDrawSurvey(ctx,surveyPoints,surveyDone&&surveyMode==='area',camera,width,height);if(surveyHit)nwDrawSnap(ctx,surveyHit,camera,width,height);}
   if(gesture?.geometryHit){nwDrawSnap(ctx,gesture.geometryHit,camera,width,height);el('nw-live-feedback').textContent+=' · geometry snap: '+gesture.geometryHit.kind;}
   else if(gesture?.geometryInventory?.overflow)el('nw-live-feedback').textContent+=' · geometry snap unavailable (dense viewport)';
   else if(gesture?.geometryMode&&!gesture.geometryInventory)el('nw-live-feedback').textContent+=' · invalid geometry snapping settings';
-  if(vertexMode()!=='off'&&vertexGuide){nwDrawVertexGuide(ctx,vertexLive||review?nwVertexGuide(vertexLive||review.plan,selectedId):vertexGuide,vertexMode(),review?[]:vertexKeys,camera,width,height,!!review);}
-  if(vertexMode()==='off'&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked)
+  if(surveyMode==='off'&&vertexMode()!=='off'&&vertexGuide){nwDrawVertexGuide(ctx,vertexLive||review?nwVertexGuide(vertexLive||review.plan,selectedId):vertexGuide,vertexMode(),review?[]:vertexKeys,camera,width,height,!!review);}
+  if(surveyMode==='off'&&vertexMode()==='off'&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked)
    nwDrawAreaHandles(ctx,visibleAreaHandles(view,width,height,live),!!review||!!gesture?.edit);
-  if(vertexMode()==='off'&&!gesture&&frontageGuide&&(!review||review.intent.operation==='frontage'))nwDrawFrontageGuide(ctx,frontageGuide,review?.intent.operation==='frontage'||el('nw-frontage-pick').checked?selectedFrontageEdge():null,camera,width,height,el('nw-frontage-pick').checked);
+  if(surveyMode==='off'&&vertexMode()==='off'&&!gesture&&frontageGuide&&(!review||review.intent.operation==='frontage'))nwDrawFrontageGuide(ctx,frontageGuide,review?.intent.operation==='frontage'||el('nw-frontage-pick').checked?selectedFrontageEdge():null,camera,width,height,el('nw-frontage-pick').checked);
   vertexControls();el('nw-apply').disabled=!review||!!gesture;
   const busy=!!review||!!gesture,groupChosen=!!el('nw-saved-groups').value;
   el('nw-group-save').disabled=busy||!selectedIds.length;el('nw-group-recall').disabled=busy||!groupChosen;el('nw-group-delete').disabled=busy||!groupChosen;el('nw-select-related').disabled=busy||!selectedIds.length;el('nw-focus-selection').disabled=!!gesture||!selectedIds.length;
@@ -308,7 +339,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   return g;
  }
  function showFacts(){const s=host.factStats();el('nw-facts').textContent='Runtime facts: '+s.entries+' · hits '+s.hits+' · avoided '+s.avoidedWork+' work · cache overhead '+s.overheadWork+' work';}
- function clearReview(){adminCloseMenu();clearDiagnostic();clearHover();dropGesture();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
+ function clearReview(){adminCloseMenu();if(surveyMode!=='off')surveyReset(true);clearDiagnostic();clearHover();dropGesture();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
  function syncHistory(){const h=host.history();el('nw-undo').disabled=!h.undo;el('nw-redo').disabled=!h.redo;el('nw-history').textContent=h.undo+' undo · '+h.redo+' redo (max '+h.limit+')';}
  function syncClearanceOption(kind=el('nw-selected-kind').textContent){
   if(groupMode){el('nw-adaptive').disabled=!groupClearance||!el('nw-unified').checked;if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;el('nw-reconstruct').disabled=true;el('nw-reconstruct').checked=false;return;}
@@ -347,7 +378,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function inspectSelection(ids){
   clearReview();
   const view=host.view(),entities=view?.document.project.world.entities||[],byId=new Map(entities.map(e=>[e.id,e]));
-  selectedIds=nwSelectionIds([],ids).filter(id=>byId.has(id));
+  selectedIds=nwSelectionIds([],ids).filter(id=>byId.has(id));el('nw-survey-selection-result').textContent='';
   // Explicit selection (dropdown, recalled group or API) can reveal its
   // layers. Picking and bulk operations never select hidden geometry.
   adminReveal(selectedIds,view);
@@ -390,7 +421,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   syncFrontage(view);syncVertex(view);syncHistory();adminSync(view);paint();
  }
  function show(view,keep=false){
-  savedGroups.adopt(view.session);adminCloseMenu();layerCache=null;filterCache=null;
+  surveyReset(true);savedGroups.adopt(view.session);adminCloseMenu();layerCache=null;filterCache=null;
   const priorIds=selectedIds;
   const w=view.document.project.world,counts={};for(const e of w.entities)counts[e.kind]=(counts[e.kind]||0)+1;
   el('nw-title').textContent=w.name;
@@ -440,6 +471,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   e.preventDefault();canvas.focus({preventScroll:true});
   if(clearHover())paint();
   const start=local(e),{width,height}=dimensions();
+  if(surveyMode!=='off'){
+   gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},moved:e.button===1,panOnly:e.button===1,survey:true};canvas.setPointerCapture(e.pointerId);return;
+  }
   if(e.button===0&&vertexMode()!=='off'&&vertexGuide){
    if(vertexBase!==host.view()||e.ctrlKey||e.metaKey||e.altKey)return;
    const mode=vertexMode(),hit=review?null:nwVertexPick(vertexGuide,mode,start,camera,width,height);
@@ -548,13 +582,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   else camera=nwPanCamera(gesture.camera,dx,dy);
   queuePaint();
  }
- canvas.addEventListener('pointermove',e=>{if(gesture)sampleGesture(e);else queueHover(local(e));});
+ canvas.addEventListener('pointermove',e=>{if(gesture)sampleGesture(e);else if(surveyMode==='off')queueHover(local(e));});
  canvas.addEventListener('pointerleave',()=>{if(!gesture&&clearHover())paint();});
  canvas.addEventListener('pointerup',e=>{
   if(!gesture||gesture.id!==e.pointerId)return;
   sampleGesture(e);
   if(!gesture)return;
   const g=dropGesture(false);
+  if(g.survey){if(!g.moved&&!g.panOnly&&g.base===host.view())surveyClick(local(e));paint();return;}
   if(g.vertexPan){
    if(!g.moved&&!review&&g.base===host.view()&&g.target===selectedIds&&g.mode===vertexMode()){
     if(g.mode==='insert'&&g.hitKey){chooseVertex(g.hitKey);previewVertexControl('insert');return;}
@@ -616,6 +651,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function centerZoom(factor){if(!camera||gesture)return;clearHover();const {width,height}=dimensions();camera=nwZoomCamera(camera,factor,{x:width/2,y:height/2},width,height);paint();}
  el('nw-zoom-in').addEventListener('click',()=>centerZoom(1.25));
  el('nw-zoom-out').addEventListener('click',()=>centerZoom(.8));
+ el('nw-survey-mode').addEventListener('change',()=>{
+  const mode=el('nw-survey-mode').value;if(!adminIdle()){el('nw-survey-mode').value=surveyMode;return;}
+  moveKey=false;clearHover();surveyMode=mode;surveyReset();paint();
+ });
+ el('nw-survey-clear').addEventListener('click',()=>{if(!gesture){surveyReset();paint();}});
+ el('nw-survey-back').addEventListener('click',()=>{if(!gesture&&surveyPoints.length){surveyPoints.pop();surveyDone=false;surveyHit=null;surveyReport();paint();}});
+ el('nw-survey-finish').addEventListener('click',()=>{if(!gesture&&!el('nw-survey-finish').disabled){surveyDone=true;surveyReport();paint();}});
+ el('nw-survey-selection').addEventListener('click',()=>{if(gesture||!host.view())return;const result=nwSurveySelection(host.view().plan,selectedIds);el('nw-survey-selection-result').textContent=selectedIds.length?result.areas+' area(s) · '+result.paths+' path(s) · '+result.junctions+' junction(s) · '+nwSurveyText(result)+' (individual totals, not union area)':'Select entities first';});
  el('nw-kind').addEventListener('change',()=>{filterCache=null;cancelGesture();if(clearHover())paint();});
  el('nw-origin-filter').addEventListener('change',()=>{filterCache=null;cancelGesture();if(clearHover())paint();});
  for(const kind of NW_ADMIN_LAYERS)el('nw-layer-'+kind).addEventListener('change',()=>{
@@ -643,7 +686,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  });
  el('nw-group-delete').addEventListener('click',()=>{if(adminIdle()&&savedGroups.remove(el('nw-saved-groups').value)){adminSync();status('Selection group deleted');}});
  canvas.addEventListener('contextmenu',e=>{
-  e.preventDefault();if(gesture)return;
+  e.preventDefault();if(gesture||surveyMode!=='off')return;
   try{
    if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
     const hit=selectionHits(local(e))[0];if(hit&&!selectedIds.includes(hit.id))inspect(hit.id);
@@ -936,6 +979,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
   if(e.key==='Escape'&&(gesture||review||nudge||diagnosticError)){e.preventDefault();if(gesture)cancelGesture();else{clearReview();paint();status('Move canceled');}return;}
   if(editable(e.target))return;
+  if(surveyMode!=='off'){if(e.key==='Escape'){e.preventDefault();surveyReset(true);paint();}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();el('nw-survey-back').click();}return;}
   if(e.key==='Escape'&&el('nw-frontage-pick').checked){e.preventDefault();el('nw-frontage-pick').checked=false;paint();return;}
   if(e.key==='Escape'&&vertexMode()!=='off'){e.preventDefault();el('nw-vertex-mode').value='off';vertexKeys=[];syncVertexOptions();paint();return;}
   if(e.key==='Escape'&&selectedIds.length>1){e.preventDefault();inspect(null);return;}
