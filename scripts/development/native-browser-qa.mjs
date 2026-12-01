@@ -78,10 +78,40 @@ for(const engine of [chromium,firefox]){
   const dragDoc=JSON.parse((await readFile(await (await ds).path())).toString()),dc=dragDoc.workspace.view.camera,db=await get('nw-map').boundingBox();
   const corner=movedParcel.geometry.polygons[0].outer[0];
   const px=db.x+db.width/2+(corner.x+2-dc.x)*dc.zoom,py=db.y+db.height/2-(corner.y+2-dc.y)*dc.zoom;
-  await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+20,py,{steps:4});await page.mouse.up();
+  const liveBefore=await page.evaluate(()=>({pixels:document.getElementById('nw-map').toDataURL(),world:window.Mappo.world.getSnapshot()}));
+  await page.mouse.move(px,py);await page.mouse.down();await page.mouse.move(px+20,py,{steps:4});
+  await page.waitForFunction(p=>document.getElementById('nw-map').toDataURL()!==p,liveBefore.pixels);
+  assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),liveBefore.world);
+  assert(await get('nw-apply').isDisabled());
+  await page.screenshot({path:new URL(engine.name()+'-living-canvas-parcel.png',dir).pathname});
+  await page.mouse.up();
   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
   assert.equal(await get('nw-revision').textContent(),'4');assert(await get('nw-apply').isDisabled());
-  await get('nw-cancel').click();await get('nw-drag-mode').uncheck();
+  await get('nw-cancel').click();
+  // Each remaining supported target must visibly change before pointerup;
+  // Escape cancels the gesture without review, event, revision or history.
+  for(const kind of ['building','road','junction']){
+   await get('nw-kind').selectOption(kind);
+   const entity=dragDoc.project.world.entities.find(e=>e.kind===kind);
+   const point=kind==='building'?entity.geometry.transform:kind==='junction'?entity.geometry.position:(()=>{
+    const a=dragDoc.project.world.entities.find(e=>e.id===entity.payload.startId).geometry.position,b=dragDoc.project.world.entities.find(e=>e.id===entity.payload.endId).geometry.position;
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+   })();
+   await get('nw-entity').selectOption(entity.id);
+   const x=db.x+db.width/2+(point.x-dc.x)*dc.zoom,y=db.y+db.height/2-(point.y-dc.y)*dc.zoom;
+   const before=await page.evaluate(()=>({pixels:document.getElementById('nw-map').toDataURL(),world:window.Mappo.world.getSnapshot()}));
+   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+20,y-10,{steps:4});
+   await page.waitForFunction(p=>document.getElementById('nw-map').toDataURL()!==p,before.pixels);
+   assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before.world);
+   await page.screenshot({path:new URL(engine.name()+'-living-canvas-'+kind+'.png',dir).pathname});
+   await page.keyboard.press('Escape');await page.mouse.up();
+   assert.equal(await get('nw-preview-label').textContent(),'Accepted city');
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before.world);
+   assert(await get('nw-apply').isDisabled());
+  }
+  await get('nw-drag-mode').uncheck();
   await get('nw-entity').selectOption(building.id);
   await get('nw-dx').fill('0');await get('nw-dy').fill(String(t.y>0?-t.y:t.y===0?20:-t.y));
   await get('nw-preview').click();assert.equal(await get('nw-status').getAttribute('data-error'),'true');
@@ -432,7 +462,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/8 roads/);
   await page.screenshot({path:new URL(engine.name()+'-road-split.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from '../src/native/preview-inspection.js';
+import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement } from '../src/native/preview-live.js';
 import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
 const opts={preset:'medium',seed:42,name:'First Living City'};
@@ -58,4 +59,30 @@ test('pan and cursor zoom preserve the world point under the pointer and respect
  assert.equal(nwZoomCamera(c,1e99,{x:w/2,y:h/2},w,h).zoom,10000);
  assert.equal(nwPanCamera(c,1e9,1e9).x,-100000);
  assert.deepEqual(c,{x:10,y:20,zoom:4});
+});
+
+test('Living Canvas detached translation follows all supported entity kinds without modifying accepted geometry',()=>{
+ const v=host().generate(opts),p=v.document.project,plan=v.plan,bytes=JSON.stringify(plan),before=JSON.stringify(p);
+ const move=(id)=>nwLiveGeometry(nwLiveTranslation(plan,p,id),3,-4);
+ const parcel=plan.areas.find(a=>a.kind==='parcel'),building=plan.areas.find(a=>a.kind==='building');
+ for(const a of [parcel,building]){
+  const ghost=move(a.id),point=a.polygons[0].outer[0];
+  assert.deepEqual(ghost.areas[0].polygons[0].outer[0],{...point,x:point.x+3,y:point.y-4});
+  if(a.kind==='building'){
+   assert.equal(ghost.paths.length,1);
+   const old=plan.paths.find(x=>x.id===ghost.paths[0].id);
+   assert.notDeepEqual(ghost.paths[0].points,old.points);
+   assert(ghost.paths[0].points.some((q,i)=>q===old.points[i]));
+  }
+ }
+ const r=plan.roads[0],road=move(r.id);assert.equal(road.junctions.length,2);
+ assert.deepEqual(road.roads.find(x=>x.id===r.id).points,r.points.map(q=>({...q,x:q.x+3,y:q.y-4})));
+ const j=plan.junctions.find(j=>j.position.x===r.points[0].x&&j.position.y===r.points[0].y),junction=move(j.id);
+ assert.equal(junction.junctions.length,1);assert(junction.roads.length);
+ assert.deepEqual(junction.roads.find(x=>x.id===r.id).points[1],r.points[1]);
+ assert.equal(JSON.stringify(plan),bytes);assert.equal(JSON.stringify(p),before);
+ assert.deepEqual(nwLiveDisplacement({x:10,y:20},{x:22,y:4},4),{dx:3,dy:4});
+ const calls=[],ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>calls.push([k,...args])),set:(o,k,v)=>(o[k]=v,true)});
+ nwDrawNative(ctx,plan,nwFitCamera(plan.bounds,1000,600),1000,600,parcel.id,move(parcel.id));
+ assert(calls.some(c=>c[0]==='save'));assert(calls.some(c=>c[0]==='restore'));
 });

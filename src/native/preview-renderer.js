@@ -32,7 +32,7 @@ export function nwWorldToScreen(point,camera,width,height){
 export function nwScreenToWorld(point,camera,width,height){
  return {x:camera.x+(point.x-width/2)/camera.zoom,y:camera.y-(point.y-height/2)/camera.zoom};
 }
-export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null){
+export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=null){
  const xy=p=>nwWorldToScreen(p,camera,width,height);
  function ring(points){const p=xy(points[0]);ctx.moveTo(p.x,p.y);for(let i=1;i<points.length;i++){const q=xy(points[i]);ctx.lineTo(q.x,q.y);}ctx.closePath();}
  function area(a,fill,stroke){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.fillStyle=fill;ctx.fill('evenodd');ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
@@ -52,5 +52,15 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null){
   if(a){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.strokeStyle='#087b83';ctx.lineWidth=3;ctx.stroke();}
   if(l){line({...l,width:l.width+4/camera.zoom},'#087b83');line(l,'#cce9df');}
   if(j){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,8,0,2*Math.PI);ctx.strokeStyle='#087b83';ctx.lineWidth=3;ctx.stroke();}
+ }
+ // Draw only the intended, unvalidated motion over the accepted city.
+ // Amber/blue is deliberately not a validity or authority verdict.
+ if(live){
+  ctx.save();ctx.globalAlpha=.8;
+  for(const a of live.areas)area(a,'#68bad3','#075c87');
+  for(const r of live.roads){line({...r,width:r.width+3/camera.zoom},'#075c87');line(r,'#86d4eb');}
+  for(const r of live.paths)line({...r,width:Math.max(r.width,2/camera.zoom)},'#d58a21');
+  for(const j of live.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,7,0,2*Math.PI);ctx.fillStyle='#86d4eb';ctx.fill();ctx.strokeStyle='#075c87';ctx.lineWidth=2;ctx.stroke();}
+  ctx.restore();
  }
 }
