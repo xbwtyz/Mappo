@@ -3,14 +3,17 @@ import { nwCreateStructureMeter } from './world-structure.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
 import { nwMovePoint,nwMoveRoadEnds,nwMoveStation } from './world-transformation.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
+import { nwAccessGroupSameProvider } from './world-access.js';
 import { nwValidateRelationships } from './world-relationships.js';
 function nwGroupDirectFail(s){throw Error('Native group direct: '+s);}
-export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter()){
+export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct'){
+ if(!['direct','same-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy');
  const inventory=nwInventoryGroupTranslation(base,request,m),{intent}=inventory,{dx,dy}=intent,w=base.world;
  const old=new Map(),after=new Map(),edges=new Map(),changedEdges=new Map(),effects=new Map();
  for(const e of w.entities){m.spend();old.set(e.id,e);after.set(e.id,e);}
  for(const r of w.relations){m.spend();edges.set(r.id,r);}
  const mark=e=>{m.spend();effects.set(e.id,e);};
+ const repairGuards=new Set();let repairs=0;
  const movedPoint=p=>{
   m.spend();const q=nwMovePoint(p,dx,dy);
   if(dx&&q.x===p.x||dy&&q.y===p.y)nwGroupDirectFail('displacement below representable precision');
@@ -39,6 +42,21 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter())
   m.spend();const path=old.get(dep.id),bs=dep.entrances,ts=dep.terminals;
   if(bs.length>1||ts.length>1||bs.length&&(!ts.length||bs[0].end===ts[0].end))nwGroupDirectFail('unsupported shared or incomplete access route: '+path.id);
   const b=bs[0],t=ts[0],points=path.geometry.points;
+  if(strategy==='same-provider'&&!(b?.moves&&t?.roadMotion==='rigid')&&(b?.moves||t&&t.roadMotion!=='stationary')){
+   if(bs.length!==1||ts.length!==1)nwGroupDirectFail('repair requires an exclusive complete route: '+path.id);
+   const binding=edges.get(b.id),r=edges.get(t.id),road=old.get(t.roadId);
+   const repair=nwAccessGroupSameProvider(path,binding,r,road,after,b.moves?dx:0,b.moves?dy:0,m);
+   for(const id of [binding.id,road.id]){m.spend();repairGuards.add(id);}
+   // Preserve original records and effect list for unchanged route/station.
+   let differs=points.length!==repair.points.length;
+   if(!differs)for(let j=0;j<points.length;j++){m.spend();const p=points[j],q=repair.points[j];if(p.x!==q.x||p.y!==q.y||p.z!==q.z)differs=true;}
+   if(differs){replace(path,{...path.geometry,points:repair.points});mark({id:path.id,kind:path.kind,action:'reshape',actor:'automated'});repairs++;}
+   if(repair.station.distance!==t.distance){
+    changedEdges.set(r.id,{...r,payload:{...r.payload,targetPort:repair.station}});
+    mark({id:r.id,kind:r.kind,action:'rebind',actor:'automated'});repairs++;
+   }
+   continue;
+  }
   if(b?.moves){
    const next=t?.roadMotion==='rigid'?points.map(movedPoint):[...points];
    if(t?.roadMotion!=='rigid'){const i=b.end==='start'?0:next.length-1;next[i]=movedPoint(points[i]);}
@@ -59,7 +77,9 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter())
  // Only actual effects require write permissions. Preserve original-world
  // incident relationship guards, including unchanged associations.
  const list=[...effects.values()].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+ if(strategy==='same-provider'&&!repairs)nwGroupDirectFail('no access repair changed');
  const authority=nwCreateAuthority(w,m);
+ for(const id of repairGuards){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
  for(const e of list){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
  for(const r of w.relations){
   m.spend();

@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { nwGenerateTown } from '../src/native/town-generator.js';
+import { nwCreateStructureMeter } from '../src/native/world-structure.js';
+import { nwBuildGroupTranslation } from '../src/native/world-group-translation.js';
+import { nwChooseGroupCandidate } from '../src/native/world-coordinator.js';
+const gen=()=>nwGenerateTown({preset:'small',seed:42,name:'Group recovery',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
+const es=(p,k)=>p.world.entities.filter(e=>e.kind===k),get=(p,id)=>p.world.entities.find(e=>e.id===id);
+const req=(ids,dx,dy)=>({operation:'group-translate',targetIds:ids,dx,dy});
+test('same-provider joint road repair succeeds where direct disconnects, with one shared lease',()=>{
+ const p=gen(),before=structuredClone(p),roads=es(p,'road'),q=req(roads.map(e=>e.id),0,1),root=nwCreateStructureMeter(2000000);
+ assert.throws(()=>nwBuildGroupTranslation(p,q),/station|disconnect/);
+ const r=nwChooseGroupCandidate(p,q,root),after=r.proposal.project;
+ assert.deepEqual(r.attempts.map(a=>[a.strategy,a.result]),[['direct','refused'],['same-provider','candidate']]);
+ assert.equal(r.plan.strategy,'same-provider');assert.equal(root.snapshot().spent,r.attempts.reduce((n,a)=>n+a.work,0));assert(root.snapshot().remaining>=600000);
+ for(const j of es(p,'junction'))assert.deepEqual(get(after,j.id).geometry.position,{...j.geometry.position,y:j.geometry.position.y+1});
+ for(const b of es(p,'building'))assert.equal(get(after,b.id),b);
+ for(const path of es(p,'accessPath')){
+  const points=path.geometry.points,next=get(after,path.id).geometry.points;
+  assert.deepEqual(next[0],points[0]);assert.deepEqual(next.at(-1),{...points.at(-1),y:points.at(-1).y+1});
+ }
+ assert.deepEqual(after.world.relations,p.world.relations);assert.equal(after.world.allocation,p.world.allocation);assert.equal(after.world.policies,p.world.policies);
+ assert.deepEqual(after.world.entities.map(e=>e.id),p.world.entities.map(e=>e.id));assert.deepEqual(p,before);
+});
+test('selected buildings move simultaneously with existing road station remapping',()=>{
+ const p=gen(),bs=es(p,'building').filter(e=>e.geometry.transform.y>0).slice(0,2),q=req(bs.map(e=>e.id),1,0);
+ assert.throws(()=>nwBuildGroupTranslation(p,q),/entrance|route|corridor|approach/);
+ const r=nwChooseGroupCandidate(p,q),after=r.proposal.project;assert.equal(r.plan.strategy,'same-provider');
+ for(const b of bs){
+  assert.equal(get(after,b.id).geometry.transform.x,b.geometry.transform.x+1);
+  const binding=p.world.relations.find(x=>x.kind==='access-binding'&&x.sourceId===b.id),edge=p.world.relations.find(x=>x.kind==='connection'&&x.sourceId===binding.targetId),next=after.world.relations.find(x=>x.id===edge.id);
+  assert.equal(next.targetId,edge.targetId);assert.equal(next.payload.targetPort.side,edge.payload.targetPort.side);assert.equal(next.payload.targetPort.distance,edge.payload.targetPort.distance+1);
+  assert.equal(get(after,binding.targetId).geometry.points[0].x,get(p,binding.targetId).geometry.points[0].x+1);
+ }
+ assert.deepEqual(nwChooseGroupCandidate(p,req([...q.targetIds].reverse(),1,0)),r);
+});
+test('direct wins without recovery; co-moved routes keep existing station and geometry',()=>{
+ const p=gen(),ids=p.world.entities.filter(e=>['road','building','junction','parcel'].includes(e.kind)).map(e=>e.id),r=nwChooseGroupCandidate(p,req(ids,1,1));
+ assert.equal(r.plan.strategy,'direct');assert.equal(r.attempts.length,1);
+ assert.deepEqual(r.proposal.project.world.relations,p.world.relations);
+});
+test('authority, authored routes, final overlap and reserve are not bypassed',()=>{
+ const p=gen(),roads=es(p,'road'),q=req(roads.map(e=>e.id),0,1),path=es(p,'accessPath')[0];
+ path.origin='authored';const before=structuredClone(p);
+ assert.throws(()=>nwChooseGroupCandidate(p,q),/no group candidate.*exclusive/);assert.deepEqual(p,before);
+ path.origin='generated';p.world.policies.locks.push({targetId:path.id,aspect:'geometry'});
+ assert.throws(()=>nwChooseGroupCandidate(p,q),/hard-protected/);
+ p.world.policies.locks=[];const root=nwCreateStructureMeter(600001);assert.throws(()=>nwChooseGroupCandidate(p,q,root),/search work exhausted/);assert(root.snapshot().remaining>=600000);
+ const [a,b]=es(p,'building'),parcel=es(p,'parcel')[0],collision=req([a.id,parcel.id],b.geometry.transform.x-a.geometry.transform.x,b.geometry.transform.y-a.geometry.transform.y);
+ assert.throws(()=>nwChooseGroupCandidate(p,collision),/no group candidate/);
+});

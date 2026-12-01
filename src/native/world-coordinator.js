@@ -1,6 +1,7 @@
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwBuildTranslation } from './world-transformation.js';
+import { nwBuildGroupTranslation } from './world-group-translation.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
@@ -190,4 +191,24 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   for(const route of routes){winner=attempt('combined',()=>run(nwCoordCombinedPlan(base,i,route,m)));if(winner)return winner;}
  }
  nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600));
+}
+
+// RE-7D1: detached group candidate agenda. Uses the identical search lease
+// and reserve as the existing coordinator. This is not the verified host
+// admission path; RE-7E will supply the independent group delta verifier.
+export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000)){
+ const m=nwCoordSearchMeter(root),attempts=[];
+ for(const strategy of ['direct','same-provider']){
+  const before=m.snapshot().spent;
+  try{
+   m.spend();const proposal=nwBuildGroupTranslation(base,intent,m,strategy);
+   attempts.push({strategy,result:'candidate',work:m.snapshot().spent-before});
+   return {plan:{strategy},proposal,attempts};
+  }catch(e){
+   // Do not swallow permission, structural, programming, or budget faults.
+   if(/work exhausted/.test(e.message)||!/^Native (move|group direct|world geometry|world relationships|access repair):/.test(e.message))throw e;
+   attempts.push({strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+  }
+ }
+ nwCoordFail('no group candidate: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600));
 }

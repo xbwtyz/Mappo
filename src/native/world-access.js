@@ -11,6 +11,15 @@ export function nwNormalizeAccess(q){
  if(!q||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwRepairFail('invalid or zero displacement');
  return Object.freeze({operation:'access-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
+// Shared original route terminal and departure contract for single and group repair.
+function nwRepairEntrance(path,binding,connection,dx,dy){
+ const entranceEnd=binding.payload.providerPort.end,pts=path.geometry.points;
+ if(pts.length<2||pts.length>3||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight or one-bend exclusive route supported');
+ const start=pts[entranceEnd==='start'?0:pts.length-1],other=pts[entranceEnd==='start'?1:pts.length-2];
+ const vx=other.x-start.x,vy=other.y-start.y;
+ if((vx===0)===(vy===0))nwRepairFail('axis-aligned entrance departure required');
+ return {entranceEnd,axis:vx===0?'y':'x',sign:Math.sign(vx||vy),entry:{x:start.x+dx||0,y:start.y+dy||0,z:0}};
+}
 function nwRepairContext(base,intent,m){
  const w=base.world,es=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
@@ -26,13 +35,7 @@ function nwRepairContext(base,intent,m){
   if(r.kind==='connection'&&r.sourceId===path.id)connections.push(r);
  }
  if(connections.length!==1)nwRepairFail('exactly one road terminal supported');
- const connection=connections[0],entranceEnd=binding.payload.providerPort.end,pts=path.geometry.points;
- if(pts.length<2||pts.length>3||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight or one-bend exclusive route supported');
- const start=pts[entranceEnd==='start'?0:pts.length-1],other=pts[entranceEnd==='start'?1:pts.length-2];
- const vx=other.x-start.x,vy=other.y-start.y;
- if((vx===0)===(vy===0))nwRepairFail('axis-aligned entrance departure required');
- const axis=vx===0?'y':'x',sign=Math.sign(vx||vy);
- const entry={x:start.x+intent.dx||0,y:start.y+intent.dy||0,z:0};
+ const connection=connections[0],{entranceEnd,axis,sign,entry}=nwRepairEntrance(path,binding,connection,intent.dx,intent.dy);
  const t=building.geometry.transform,moved={...building,geometry:{...building.geometry,transform:{...t,x:t.x+intent.dx||0,y:t.y+intent.dy||0}}};
  return {w,es,building,path,binding,connection,entranceEnd,axis,sign,entry,moved};
 }
@@ -74,6 +77,17 @@ function nwRepairStation(c,road,m){
 function nwRepairPoints(c,plan){
  const points=plan.bend?[c.entry,plan.bend,plan.end]:[c.entry,plan.end];
  return c.entranceEnd==='start'?points:points.reverse();
+}
+// Detached same-provider repair against staged group geometry. Caller supplies
+// the complete indexed closure and checks original-world authority; never
+// validate partially moved worlds or allocate new identities here.
+export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m){
+ m.spend();
+ if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id||connection.targetId!==road?.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported');
+ const c={path,es,...nwRepairEntrance(path,binding,connection,dx,dy)};
+ const plan=nwRepairStation(c,road,m);
+ if(!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station');
+ return {points:nwRepairPoints(c,plan),station:plan.station};
 }
 function nwRepairCandidate(base,intent,plan,m){
  const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);
