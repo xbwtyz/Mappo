@@ -134,7 +134,7 @@ test('API review identities are single-use, superseded by newer review or invali
  assert.equal(api.edit.cancel(s.reviewId).canceled,true);
  assert.throws(()=>api.edit.apply(s.reviewId,apiApprove(s)),/stale or unknown/);
  const t=api.edit.preview(q);host.cancelMove();assert.throws(()=>api.edit.apply(t.reviewId,apiApprove(t)),/stale or unknown/);
- const u=api.edit.preview(q);host.previewCoordinated({targetId:q.targetIds[0],dx:1,dy:0});assert.throws(()=>api.edit.cancel(u.reviewId),/stale or unknown/);
+ const u=api.edit.preview(q);host.previewCoordinated({targetId:q.targetIds[0],dx:1,dy:0,allowClearance:false});assert.throws(()=>api.edit.cancel(u.reviewId),/stale or unknown/);
  assert.deepEqual(api.world.getSnapshot(),base);assert.equal(api.edit.history().undo,0);
  const w=api.edit.preview(q);host.generate({preset:'small',seed:42,name:'Different world'});
  assert.throws(()=>api.edit.apply(w.reviewId,apiApprove(w)),/stale or unknown/);assert.equal(api.edit.history().undo,0);

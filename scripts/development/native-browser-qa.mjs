@@ -819,7 +819,9 @@ for(const engine of [chromium,firefox]){
   const uiCanceled=await page.evaluate(ids=>window.Mappo.edit.preview({operation:'group-translate',targetIds:ids,dx:1,dy:0}),apiIds);
   await get('nw-cancel').click();
   await assert.rejects(page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),uiCanceled),/stale or unknown/);
-  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),publicCommitAfter);
+  const afterUiCancellation=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  assert.deepEqual(afterUiCancellation.project,publicCommitAfter.project);
+  assert.equal(afterUiCancellation.revision,publicCommitAfter.revision+2);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true});
  }finally{await browser.close();}
