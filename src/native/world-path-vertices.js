@@ -4,7 +4,7 @@
 // remain authoritative. No allocation, no accepted-world write authority.
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { NW_LIMITS,nwCreateStructureMeter,nwParseAddress } from './world-structure.js';
-import { nwOrientation } from './world-geometry.js';
+import { nwInteriorSplitPoint } from './world-geometry.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwRetainRoadStation,nwValidateRelationships } from './world-relationships.js';
 function fail(message,code='INVALID_INPUT',id,geometryRefs){
@@ -36,8 +36,9 @@ function context(base,q,m){
   const i=index(q.segmentIndex,0,n-2),f=q.fraction;
   if(!Number.isFinite(f)||f<=0||f>=1)fail('split fraction must be within segment');
   if(n>=NW_LIMITS.path)fail('path point limit reached','GEOMETRIC_CONFLICT',root.id);
-  const a=points[i],b=points[i+1];point={x:a.x+(b.x-a.x)*f||0,y:a.y+(b.y-a.y)*f||0,z:0};
-  if(nwOrientation(a,b,point,m)!==0||(point.x===a.x&&point.y===a.y)||(point.x===b.x&&point.y===b.y))fail('split point not exactly representable inside segment','GEOMETRIC_CONFLICT',root.id,[{recordId:root.id,part:'path-segment',index:i}]);
+  const a=points[i],b=points[i+1],split=nwInteriorSplitPoint(a,b,f,m);
+  if(!split)fail('split must retain two nondegenerate child segments','GEOMETRIC_CONFLICT',root.id,[{recordId:root.id,part:'path-segment',index:i}]);
+  point={...split,z:0};
   intent=Object.freeze({operation,targetId:root.id,segmentIndex:i,fraction:f});
  }else{
   const list=q.pointIndices;
@@ -73,7 +74,7 @@ function stationChanges(c,next,m){
  if(!c.road)return changes;
  for(const r of c.base.world.relations){
   m.spend();if(r.kind!=='connection'||r.targetId!==c.root.id)continue;
-  const station=nwRetainRoadStation(c.root,next,r.payload.targetPort,c.es,m);
+  const station=nwRetainRoadStation(c.root,next,r.payload.targetPort,c.es,m,c.intent.operation==='path-point-insert');
   if(eq(station,r.payload.targetPort,m))continue;
   const replacement={...r,payload:{...r.payload,targetPort:station}};
   c.check(r.sourceId,'rebind','automated',{guard:true});

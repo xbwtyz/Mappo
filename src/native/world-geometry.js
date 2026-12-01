@@ -305,3 +305,17 @@ export function nwEntranceFacePosition(a,b,p,m){
  const axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
  return {fraction:(p[axis]-a[axis])/(b[axis]-a[axis]),along,len,roundoff};
 }
+
+
+// RS-B correction: construct the representable interpolation of a strict
+// interior split. A tiny interpolation rounding displacement is permitted
+// only at construction; all downstream topology, width and collision
+// checks operate on the actual represented points, not an idealized line.
+export function nwInteriorSplitPoint(a,b,fraction,m){
+ m.spend();
+ if(!Number.isFinite(fraction)||fraction<=0||fraction>=1)return null;
+ const p={x:a.x+(b.x-a.x)*fraction||0,y:a.y+(b.y-a.y)*fraction||0};
+ const witness=nwEntranceFacePosition(a,b,p,m);
+ if(!witness||witness.fraction<=0||witness.fraction>=1||witness.along<=0||witness.along>=witness.len)return null;
+ return p;
+}

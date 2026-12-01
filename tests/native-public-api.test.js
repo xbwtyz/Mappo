@@ -490,7 +490,7 @@ test('recovery slot preserves last good archive on quota, corrupt input and over
  assert.throws(()=>slot.write(save),/quota/);assert.equal(store.get(NW_CHECKPOINT_KEY),prior);
  assert.throws(()=>slot.write(new Uint8Array(NW_CHECKPOINT_LIMIT+1)));assert.throws(()=>slot.write(new TextEncoder().encode('bad')));
  store.set(NW_CHECKPOINT_KEY,'bad');assert.throws(()=>slot.read());assert.equal(host.view(),base);
- store.set(NW_CHECKPOINT_KEY,prior);host.open(slot.read());assert.deepEqual(api.world.getSnapshot().project,base.document.project);assert.equal(host.history().undo,0);
+ store.set(NW_CHECKPOINT_KEY,prior);host.open(slot.read());assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(base.document.project));assert.equal(host.history().undo,0);
  slot.clear();assert.equal(slot.present(),false);
 });
 test('public journal records genuine attempt and accepted evidence and can be cleared',()=>{

@@ -296,3 +296,36 @@ test('oblique face witness admits binary64 interpolation roundoff but not geomet
  assert.equal(nwEntranceFacePosition(a,b,{...p,y:p.y+1e-8},m),null);
  assert.equal(nwEntranceFacePosition({x:0,y:0},{x:8,y:0},{x:4,y:1e-12},m),null);
 });
+
+
+import {nwInteriorSplitPoint,nwOrientation} from '../src/native/world-geometry.js';
+test('ordinary fractional insertion works on non-dyadic slanted polygon edges without relaxing topology',()=>{
+ const {base,entity}=complexFixture(),ring=entity.geometry.polygons[0].outer;
+ ring[0]={x:.137,y:.731};ring[1]={x:20,y:0};
+ const before=structuredClone(base),a=ring[0],b=ring[1],f=.37,m=nwCreateStructureMeter(),point=nwInteriorSplitPoint(a,b,f,m);
+ assert(point);assert.notEqual(nwOrientation(a,b,point,m),0,'fixture must exercise rounded rather than exact collinearity');
+ const q={operation:'vertex-insert',edge:address(entity,0),fraction:f};
+ for(const [build,verify] of [[nwBuildComplexVertexEdit,nwVerifyComplexVertexDelta]]){
+  const result=build(base,q);
+  assert.deepEqual(result.project.world.entities[0].geometry.polygons[0].outer,[a,point,...ring.slice(1)]);
+  assert.deepEqual(verify(base,result.project,q,result.effects,result.lineage),result.effects);
+  nwValidateRelationships(result.project);
+  const del={operation:'vertex-delete',vertices:[address(entity,1)]},merged=build(result.project,del);assert.deepEqual(merged.project,base);
+ }
+ assert.deepEqual(base,before);
+ assert.equal(nwInteriorSplitPoint(a,b,0,m),null);assert.equal(nwInteriorSplitPoint(a,b,1,m),null);
+ assert.equal(nwInteriorSplitPoint({x:1,y:1},{x:1,y:1},.5,m),null);
+});
+test('slanted exterior insertion and bent path insertion use represented geometry and preserve endpoints',()=>{
+ const base=city(),parcel=base.world.entities.find(e=>e.kind==='parcel'),ring=parcel.geometry.polygons[0].outer;
+ const a=ring[0],center={x:ring.reduce((s,p)=>s+p.x,0)/ring.length,y:ring.reduce((s,p)=>s+p.y,0)/ring.length};
+ const move={operation:'vertex-move',vertices:[address(parcel,0)],dx:Math.sign(center.x-a.x)*.137,dy:Math.sign(center.y-a.y)*.731};
+ const reshaped=nwBuildComplexVertexEdit(base,move).project,q={operation:'vertex-insert',edge:address(parcel,0),fraction:.37};
+ const result=nwBuildVertexTopology(reshaped,q);
+ assert.deepEqual(nwVerifyVertexTopologyDelta(reshaped,result.project,q,result.effects,result.lineage),result.effects);
+ const {base:pb,path}=pathFixture(),bend={operation:'path-point-move',targetId:path.id,pointIndices:[2],dx:.731,dy:0},bent=nwBuildPathPointEdit(pb,bend).project;
+ const split={operation:'path-point-insert',targetId:path.id,segmentIndex:1,fraction:.37},inserted=nwBuildPathPointEdit(bent,split),points=inserted.project.world.entities.find(e=>e.id===path.id).geometry.points;
+ assert.deepEqual([points[0],points.at(-1)],[path.geometry.points[0],path.geometry.points.at(-1)]);
+ assert.deepEqual(nwVerifyPathPointDelta(bent,inserted.project,split,inserted.effects),inserted.effects);
+ nwValidateRelationships(inserted.project);
+});

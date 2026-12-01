@@ -3,7 +3,7 @@
 // selection authority, geometry validation, or permission to edit.
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { NW_LIMITS,nwParseAddress,nwCreateStructureMeter } from './world-structure.js';
-import { nwOrientation,nwValidateAreaShape,nwEntranceFacePosition } from './world-geometry.js';
+import { nwOrientation,nwValidateAreaShape,nwEntranceFacePosition,nwInteriorSplitPoint } from './world-geometry.js';
 import { nwChooseReshapedFrontage,nwBuildReviewedReshapedFrontage,nwVerifyReshapedFrontageDelta } from './world-frontage.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
@@ -179,9 +179,8 @@ function nwTopologyContext(base,q,m,allowFrontage=false){
   if(!Number.isFinite(q.fraction)||q.fraction<=0||q.fraction>=1)nwVertexFail('split fraction must be strictly within the edge');
   if(n>=NW_LIMITS.vertices)nwVertexFail('vertex limit reached','GEOMETRIC_CONFLICT',id);
   const a=ring[i],b=ring[(i+1)%n];
-  point={x:a.x+(b.x-a.x)*q.fraction||0,y:a.y+(b.y-a.y)*q.fraction||0};
-  // No approximate collinearity, implicit snapping or degenerate split.
-  if(nwOrientation(a,b,point,m)!==0||point.x===a.x&&point.y===a.y||point.x===b.x&&point.y===b.y)nwVertexFail('split point is not exactly representable inside edge','GEOMETRIC_CONFLICT',id);
+  point=nwInteriorSplitPoint(a,b,q.fraction,m);
+  if(!point)nwVertexFail('split must retain two nondegenerate child edges','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'edge',polygonIndex:0,ringIndex:0,index:i}]);
   intent=Object.freeze({operation,edge:selection[0].address,fraction:q.fraction});
  }else if(operation==='vertex-delete'){
   if(n-indices.size<3)nwVertexFail('a polygon must retain at least three vertices','GEOMETRIC_CONFLICT',id);
@@ -399,8 +398,8 @@ function nwComplexVertexContext(base,q,m){
   if(operation==='vertex-insert'){
    if(n>=NW_LIMITS.vertices)nwVertexFail('vertex limit reached','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'ring',polygonIndex:c.polygonIndex,ringIndex:c.ringIndex}]);
    const i=selection[0].address.vertexIndex,a=c.ring[i],b=c.ring[(i+1)%n];
-   c.point={x:a.x+(b.x-a.x)*q.fraction||0,y:a.y+(b.y-a.y)*q.fraction||0};
-   if(nwOrientation(a,b,c.point,m)!==0||(c.point.x===a.x&&c.point.y===a.y)||(c.point.x===b.x&&c.point.y===b.y))nwVertexFail('split point is not exactly representable inside edge','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'edge',polygonIndex:c.polygonIndex,ringIndex:c.ringIndex,index:i}]);
+   c.point=nwInteriorSplitPoint(a,b,q.fraction,m);
+   if(!c.point)nwVertexFail('split must retain two nondegenerate child edges','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'edge',polygonIndex:c.polygonIndex,ringIndex:c.ringIndex,index:i}]);
   }
   if(moving&&front&&c.polygonIndex===front.polygonIndex&&c.ringIndex===0&&(c.indices.has(front.edgeIndex)||c.indices.has((front.edgeIndex+1)%n)))nwVertexFail('complex footprint entrance movement requires recovery','UNSUPPORTED_CAPABILITY',id);
  }
