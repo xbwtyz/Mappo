@@ -100,7 +100,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   else if(coordinated)nwVerifyCoordinatedDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else nwVerifyTranslationDelta(project,proposal.project,proposal.intent,proposal.effects,m);
   const plan=nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes=nwCanonicalWorldBytes(proposal.project,m);
-  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance}:{})});
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,groupReassignments:reservation.reassignments||[]}:{})});
   pending={base,review,bytes,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:access||coordinated||group?nwHostFreeze(reservation):reservation};success=true;return review;
   }finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});}
  }

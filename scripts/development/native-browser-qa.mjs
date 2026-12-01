@@ -87,7 +87,10 @@ for(const engine of [chromium,firefox]){
   await page.keyboard.press('d');assert.equal(Number(await get('nw-dx').inputValue()),2);
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeGroup);
   await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
-  await page.keyboard.down('q');await page.mouse.move(op.x,op.y);await page.mouse.down();await page.mouse.move(op.x+15,op.y);await page.mouse.up();await page.keyboard.up('q');
+  await page.keyboard.down('q');await page.mouse.move(op.x,op.y);await page.mouse.down();await page.mouse.move(op.x+15,op.y);
+  await page.waitForFunction(()=>document.getElementById('nw-preview-label').textContent.startsWith('LIVE'));
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeGroup);
+  await page.keyboard.press('Escape');await page.mouse.up();await page.keyboard.up('q');
   assert.equal(await get('nw-selection-count').textContent(),'2 selected');assert(await get('nw-apply').isDisabled());
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeGroup);
   await page.keyboard.down('Shift');await page.mouse.click(op.x,op.y);await page.keyboard.up('Shift');
@@ -742,8 +745,33 @@ for(const engine of [chromium,firefox]){
   await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,groupBase.project);
   await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,groupAfter.project);
   await page.screenshot({path:new URL(engine.name()+'-group-keyboard.png',dir).pathname});
+  // RE-7F2: regrab the visible reviewed group, not its accepted pose.
+  await get('nw-undo').click();
+  const grabBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),grabHistory=await get('nw-history').textContent(),grabFacts=await get('nw-facts').textContent();
+  await get('nw-live-snap').check();await get('nw-grid-step').fill('1');await get('nw-drag-axis').selectOption('x');
+  const drag=async(start,delta)=>{
+   await get('nw-map').focus();await page.keyboard.down('q');await page.mouse.move(start.x,start.y);await page.mouse.down();
+   await page.mouse.move(start.x+delta*gc.zoom,start.y-8,{steps:4});
+   await page.waitForFunction(()=>document.getElementById('nw-preview-label').textContent.startsWith('LIVE'));
+   assert(await get('nw-apply').isDisabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),grabBase);
+   assert.equal(await get('nw-history').textContent(),grabHistory);
+   await page.mouse.up();await page.keyboard.up('q');
+   assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/REVIEW.*direct/);
+  };
+  await drag(coords[0],2);
+  assert.equal(Number(await get('nw-dx').inputValue()),2);assert.equal(Number(await get('nw-dy').inputValue()),0);
+  await drag({x:coords[1].x+2*gc.zoom,y:coords[1].y},3);
+  assert.equal(Number(await get('nw-dx').inputValue()),5);assert.equal(Number(await get('nw-dy').inputValue()),0);
+  await page.screenshot({path:new URL(engine.name()+'-group-drag.png',dir).pathname});
+  await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Native group move applied');
+  const grabAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),expectedGrab=structuredClone(grabBase.project);
+  for(const e of expectedGrab.world.entities)if(parcels.some(p=>p.id===e.id))for(const poly of e.geometry.polygons)for(const ring of [poly.outer,...poly.holes])for(const p of ring)p.x+=5;
+  assert.deepEqual(grabAfter.project,expectedGrab);assert.equal(grabAfter.revision,grabBase.revision+1);
+  assert.match(await get('nw-history').textContent(),/^1 undo · 0 redo/);
+  await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,grabBase.project);
+  await get('nw-live-snap').uncheck();await get('nw-drag-axis').selectOption('free');
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);

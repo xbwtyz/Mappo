@@ -16,6 +16,46 @@ export function nwLiveTranslation(plan,project,targetId){
  const paths=plan.paths.filter(p=>endpoints.has(p.id)).map(p=>({record:p,first:endpoints.get(p.id)==='start',last:endpoints.get(p.id)==='end'}));
  return Object.freeze({operation:'translate',targetId,areas,roads,junctions,paths});
 }
+// RE-7F2: one display-only group inventory, independent of the solver.
+// Use the visible scene and the exact reviewed provider overrides on a
+// repeated grab. The accepted project is never mutated or revalidated here.
+export function nwLiveGroupTranslation(plan,project,targetIds,reassignments=[]){
+ if(!Array.isArray(targetIds)||targetIds.length<2)return null;
+ const selected=new Set(targetIds),entities=new Map(project.world.entities.map(e=>[e.id,e])),moved=new Set();
+ if(selected.size!==targetIds.length)return null;
+ for(const id of selected){
+  const e=entities.get(id);
+  if(!e||!['building','parcel','road','junction'].includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)return null;
+  if(e.kind==='junction')moved.add(id);
+  if(e.kind==='road'){moved.add(e.payload.startId);moved.add(e.payload.endId);}
+ }
+ const areas=plan.areas.filter(a=>selected.has(a.id));
+ const roads=[],rigid=new Set();
+ for(const record of plan.roads){
+  const e=entities.get(record.id),first=moved.has(e.payload.startId),last=moved.has(e.payload.endId);
+  if(!first&&!last)continue;
+  const all=first&&last&&!e.geometry.interior.length;
+  if(all)rigid.add(e.id);
+  roads.push({record,first,last,all});
+ }
+ const junctions=plan.junctions.filter(j=>moved.has(j.id)),entrances=new Map(),terminals=new Map(),overrides=new Map(reassignments.map(r=>[r.connectionId,r.roadId]));
+ for(const r of project.world.relations){
+  if(r.kind==='access-binding'&&selected.has(r.sourceId)&&r.payload.providerPort.kind==='endpoint'){
+   const mask=entrances.get(r.targetId)||{first:false,last:false};
+   if(r.payload.providerPort.end==='start')mask.first=true;else if(r.payload.providerPort.end==='end')mask.last=true;
+   entrances.set(r.targetId,mask);
+  }else if(r.kind==='connection')terminals.set(r.sourceId,overrides.get(r.id)||r.targetId);
+ }
+ // Direct visual approximation: move selected entrance anchors, preserving
+ // the full path only when its road and consumer translate together.
+ // A stationary consumer's route remains fixed until authoritative review.
+ const paths=[];
+ for(const record of plan.paths){
+  const mask=entrances.get(record.id);if(!mask)continue;
+  paths.push({record,...mask,all:rigid.has(terminals.get(record.id))});
+ }
+ return Object.freeze({operation:'translate',targetId:null,targetIds:Object.freeze([...selected].sort()),areas,roads,junctions,paths});
+}
 // Prepare a display-only background once per gesture. Remove the moving
 // records, including directly affected companions, so the live geometry is
 // their sole depiction. Never mutate the input scene or its records.

@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from '../src/native/preview-inspection.js';
-import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from '../src/native/preview-live.js';
+import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from '../src/native/preview-live.js';
 import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
 const opts={preset:'medium',seed:42,name:'First Living City'};
@@ -190,4 +190,34 @@ test('repeat drag starts with reviewed geometry and removes only moving records 
    for(const row of live[k])assert(!bg[k].some(a=>a.id===row.id));
   }
  }
+});
+
+test('group live descriptor merges shared junctions and selected entrance/road masks once',()=>{
+ const v=host().generate(opts),p=v.document.project,plan=v.plan,before=structuredClone(plan);
+ const roads=p.world.entities.filter(e=>e.kind==='road'),a=roads[0],b=roads.find(e=>e.payload.startId===a.payload.endId),j=a.payload.endId;
+ assert(b);
+ const selectedBuildings=p.world.entities.filter(e=>e.kind==='building').filter(e=>{
+  const binding=p.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===e.id),edge=p.world.relations.find(r=>r.kind==='connection'&&r.sourceId===binding?.targetId);
+  return edge?.targetId===a.id;
+ });
+ assert(selectedBuildings.length);
+ const ids=[a.id,b.id,j,...selectedBuildings.map(e=>e.id)],d=nwLiveGroupTranslation(plan,p,ids),g=nwLiveVisual(d,{dx:3,dy:-4}),bg=nwLiveBackground(plan,d);
+ assert.equal(d.junctions.filter(r=>r.id===j).length,1);assert.equal(g.junctions.filter(r=>r.id===j).length,1);
+ const shift=q=>({...q,x:q.x+3,y:q.y-4});
+ for(const road of [a,b])assert.deepEqual(g.roads.find(r=>r.id===road.id).points,plan.roads.find(r=>r.id===road.id).points.map(shift));
+ for(const r of d.paths){assert(r.all);assert.deepEqual(g.paths.find(x=>x.id===r.record.id).points,r.record.points.map(shift));}
+ assert(d.paths.length);
+ for(const [field,rows] of [['roads',g.roads],['paths',g.paths],['junctions',g.junctions],['areas',g.areas]])for(const r of rows)assert(!bg[field].some(x=>x.id===r.id));
+ assert.deepEqual(nwLiveVisual(nwLiveGroupTranslation(plan,p,[...ids].reverse()),{dx:3,dy:-4}),g);
+ assert.deepEqual(plan,before);
+ assert.equal(nwLiveGroupTranslation(plan,p,[a.id,a.id]),null);
+ assert.equal(nwLiveGroupTranslation(plan,p,[a.id,'missing']),null);
+});
+test('regrabbing reviewed group uses reviewed coordinates without double displacement',()=>{
+ const h=host(),v=h.generate(opts),p=v.document.project,ids=p.world.entities.filter(e=>e.kind==='parcel').slice(0,2).map(e=>e.id);
+ const review=h.previewGroup({operation:'group-translate',targetIds:ids,dx:2,dy:1});
+ const d=nwLiveGroupTranslation(review.plan,p,ids,review.groupReassignments),g=nwLiveVisual(d,{dx:3,dy:-1});
+ const accepted=ids.map(id=>v.plan.areas.find(a=>a.id===id));
+ for(const a of accepted)assert.deepEqual(g.areas.find(x=>x.id===a.id).polygons,a.polygons.map(poly=>({outer:poly.outer.map(q=>({...q,x:q.x+5})),holes:poly.holes.map(r=>r.map(q=>({...q,x:q.x+5})))})));
+ assert.equal(h.view(),v);assert.equal(h.history().undo,0);
 });
