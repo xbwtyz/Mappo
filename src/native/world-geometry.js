@@ -319,3 +319,6 @@ export function nwInteriorSplitPoint(a,b,fraction,m){
  if(!witness||witness.fraction<=0||witness.fraction>=1||witness.along<=0||witness.along>=witness.len)return null;
  return p;
 }
+
+// Detached access candidate geometry uses the exact full-world path law.
+export function nwValidateCandidatePath(points,m){nwGeoCheckPath(points,m);}

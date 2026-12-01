@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
-import { nwNormalizeFrontage,nwChooseFrontage,nwBuildReviewedFrontage,nwVerifyFrontageDelta } from '../src/native/world-frontage.js';
+import { nwNormalizeFrontage,nwChooseFrontage,nwBuildReviewedFrontage,nwVerifyFrontageDelta,nwCompareFrontageRoutes } from '../src/native/world-frontage.js';
 import { nwValidateRelationships } from '../src/native/world-relationships.js';
 import { nwPosePoint } from '../src/native/world-pose.js';
 
@@ -118,4 +118,32 @@ test('frontage host refuses protected entrance atomically',()=>{
  const base=host.view(),history=host.history();
  assert.throws(()=>host.previewFrontage(q),code('AUTHORITY_RESTRICTION'));
  assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.equal(host.attemptWork().review.success,false);
+});
+
+
+import {nwAccessFrontageProvider} from '../src/native/world-access.js';
+import {nwGeometryWorldPolygons} from '../src/native/world-geometry.js';
+import {nwIsEngineRefusal} from '../src/native/world-diagnostic.js';
+test('frontage length takes precedence over bends and old provider',()=>{
+ const long={length:20,n:2,old:0,roadId:'a'},short={length:9,n:4,old:1,roadId:'b'};
+ assert(nwCompareFrontageRoutes(short,long)<0);
+ assert(nwCompareFrontageRoutes(long,short)>0);
+ assert(nwCompareFrontageRoutes({...short,n:3},short)<0);
+ assert(nwCompareFrontageRoutes({...short,old:0},short)<0);
+});
+test('frontage selects the shortest eligible provider route and exact replay retains it',()=>{
+ const {base,building,path,binding,connection,q}=fixture(),before=structuredClone(base),ring=building.geometry.polygons[0].outer;
+ const a=ring[q.edgeIndex],b=ring[(q.edgeIndex+1)%ring.length],len=Math.hypot(b.x-a.x,b.y-a.y),direction={x:(b.y-a.y)/len,y:-(b.x-a.x)/len};
+ const staged={...building,payload:{...building.payload,ports:[{...building.payload.ports[0],point:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}]}},es=new Map(base.world.entities.map(e=>[e.id,e]));es.set(staged.id,staged);
+ const points=nwGeometryWorldPolygons(staged,nwCreateStructureMeter()).flatMap(p=>p.outer),bounds={minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minY:Math.min(...points.map(p=>p.y)),maxY:Math.max(...points.map(p=>p.y))};
+ const length=points=>points.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-points[i].x,p.y-points[i].y),0),valid=[];
+ for(const road of base.world.entities.filter(e=>e.kind==='road')){
+  try{const route=nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,nwCreateStructureMeter());valid.push({roadId:road.id,length:length(route.points),n:route.points.length,old:road.id===connection.targetId?0:1,route});}
+  catch(e){if(!nwIsEngineRefusal(e,'access','geometry','relationships'))throw e;}
+ }
+ assert(valid.length>0);valid.sort(nwCompareFrontageRoutes);
+ const {proposal,plan}=nwChooseFrontage(base,q,nwCreateStructureMeter()),route=proposal.project.world.entities.find(e=>e.id===path.id).geometry.points;
+ assert.equal(plan.roadId,valid[0].roadId);assert.deepEqual(route,valid[0].route.points);assert.equal(length(route),valid[0].length);
+ assert.deepEqual(nwBuildReviewedFrontage(base,q,plan,nwCreateStructureMeter()).project,proposal.project);
+ nwValidateRelationships(proposal.project,nwCreateStructureMeter());assert.deepEqual(base,before);
 });

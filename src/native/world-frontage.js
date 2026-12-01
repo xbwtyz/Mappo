@@ -97,19 +97,23 @@ function nwFrontProposal(c,chosen,m){
 }
 function nwFrontPlan(route){return Object.freeze({roadId:route.roadId,side:route.station.side,distance:route.station.distance});}
 function nwFrontLength(points,m){let n=0;for(let i=1;i<points.length;i++){m.spend();n+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);}return n;}
+// Length dominates complexity and continuity; stable ties only.
+export function nwCompareFrontageRoutes(a,b){return a.length-b.length||a.n-b.n||a.old-b.old||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:0);}
 export function nwChooseFrontage(base,request,m){return nwChooseFrontContext(nwFrontContext(base,request,m),m);}
 function nwChooseFrontContext(c,m){
  const causes=[];
  let best=null;
  // One deterministic, metered provider pass. Each road gets one bounded
- // station attempt; rank valid results by bends, old provider, then length.
+ // bounded shortest-route search; rank by actual route length first,
+ // fewer bends and existing provider only on equal length.
  for(const road of c.es.values()){
   m.spend();if(road.kind!=='road')continue;
   let chosen;
   try{chosen=nwFrontRoute(c,road,m);}
   catch(error){if(!nwIsEngineRefusal(error,'access','geometry','relationships','authority','frontage'))throw error;if(causes.length<16)causes.push(nwGetDiagnostic(error));continue;}
   const n=chosen.route.points.length,old=road.id===c.connection.targetId?0:1,length=nwFrontLength(chosen.route.points,m);
-  if(!best||n<best.n||n===best.n&&(old<best.old||old===best.old&&(length<best.length||length===best.length&&road.id<best.chosen.route.roadId)))best={chosen,n,old,length};
+  const candidate={chosen,n,old,length,roadId:road.id};
+  if(!best||nwCompareFrontageRoutes(candidate,best)<0)best=candidate;
  }
  if(!best)throw nwCreateCandidateFailure('Native frontage: no verified route to the selected face',causes);
  return {proposal:nwFrontProposal(c,best.chosen,m),plan:nwFrontPlan(best.chosen.route)};
