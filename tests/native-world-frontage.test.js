@@ -54,6 +54,7 @@ test('frontage cannot bypass functional locks, route protection, invalid faces o
 });
 
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
+import { nwCanonicalWorldBytes } from '../src/native/world-archive.js';
 
 function hostFixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-01T00:00:00.000Z'});
@@ -84,10 +85,18 @@ test('frontage host reviews immutable selected face and exact station, commits o
  assert.deepEqual(host.undo().document.project,base.document.project);
  assert.deepEqual(host.redo().document.project,after.document.project);
  // Native archive preserves the real port and route, not an independent frontage flag.
- const reopened=host.open(host.save());
+ const saved=host.save(),reopened=host.open(saved);
  const record=p=>p.world.entities.find(e=>e.id===building.id);
  assert.deepEqual(record(reopened.document.project),record(after.document.project));
- assert.deepEqual(reopened.plan,after.plan);assert.equal(host.history().undo,0);
+ // Archive ordering is canonical by ID; render records follow entity order.
+ // Only sort the top-level record collections, retaining complete records,
+ // ordered polygon rings, path points, widths and bounds.
+ const byId=records=>[...records].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+ const canonicalPlan=plan=>({...plan,areas:byId(plan.areas),roads:byId(plan.roads),paths:byId(plan.paths),junctions:byId(plan.junctions)});
+ assert.deepEqual(canonicalPlan(reopened.plan),canonicalPlan(after.plan));
+ assert.deepEqual(nwCanonicalWorldBytes(reopened.document.project),nwCanonicalWorldBytes(after.document.project));
+ assert.deepEqual(host.save(),saved); // Fixed fixture clock: exact portable archive round-trip.
+ assert.equal(host.history().undo,0);
  nwValidateRelationships(reopened.document.project,nwCreateStructureMeter());
 });
 test('invalid and canceled frontage previews preserve accepted geometry and redo history',()=>{
