@@ -24,7 +24,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    el('nw-live-feedback').textContent=live.feedback.measurement+' · '+live.feedback.hint;
   }else el('nw-live-feedback').textContent='';
   nwDrawNative(ctx,review?.plan||view.plan,camera,width,height,selectedId,live);
-  el('nw-apply').disabled=!review;
+  el('nw-apply').disabled=!review||!!gesture;
   if(!live)showFacts();
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
  }
@@ -120,19 +120,27 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    show(view);status('Native city generated');integration.publish('generate');
   }catch(e){status(e.message,true);}
  }
+ function reviewedTranslation(){
+  const i=review?.intent;
+  return i&&i.targetId===selectedId&&Number.isFinite(i.dx)&&Number.isFinite(i.dy)&&(!i.operation||['coordinated-move','adaptive-move','access-move'].includes(i.operation))?{dx:i.dx,dy:i.dy}:null;
+ }
  function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
  canvas.addEventListener('pointerdown',e=>{
   if(!camera||gesture||e.button!==0&&e.button!==1)return;
   e.preventDefault();canvas.focus({preventScroll:true});
   const start=local(e),{width,height}=dimensions();
-  let edit=false;
+  let edit=false,offset={dx:0,dy:0};
   if(e.button===0&&e.shiftKey&&selectedId&&!el('nw-preview').disabled){
-   const kind=el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height);
-   try{edit=nwPickNative(host.view().plan,p,camera,kind)===selectedId;}catch(err){status(err.message,true);return;}
+   const kind=el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height),prior=reviewedTranslation();
+   // Hit-test the visible selected geometry, not the accepted location
+   // behind it. Restrict picking to this ID, including overlapping parcels.
+   const plan=review?.plan||host.view().plan,only={...plan,areas:plan.areas.filter(a=>a.id===selectedId),roads:plan.roads.filter(a=>a.id===selectedId),junctions:plan.junctions.filter(a=>a.id===selectedId)};
+   try{edit=(!review||!!prior)&&nwPickNative(only,p,camera,kind)===selectedId;}catch(err){status(err.message,true);return;}
+   if(edit&&prior)offset=prior;
   }
-  if(edit)clearReview();
   const base=host.view(),descriptor=edit?nwLiveTranslation(base.plan,base.document.project,selectedId):null;
-  gesture={id:e.pointerId,start,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedId,base,descriptor,inventory:descriptor?nwLiveFeedbackInventory(base.plan,descriptor):null,snap:el('nw-live-snap').checked,dx:0,dy:0,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
+  gesture={id:e.pointerId,start,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedId,base,descriptor,inventory:descriptor?nwLiveFeedbackInventory(base.plan,descriptor):null,snap:el('nw-live-snap').checked,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
+  if(edit)el('nw-apply').disabled=true;
   canvas.setPointerCapture(e.pointerId);
  });
  function sampleGesture(e){
@@ -140,9 +148,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(gesture.base!==host.view()||gesture.edit&&gesture.target!==selectedId){cancelGesture();return;}
   const p=local(e),dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
   if(!gesture.moved&&Math.hypot(dx,dy)<4)return;
+  if(gesture.edit&&!gesture.moved){
+   host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';
+  }
   gesture.moved=true;
   if(gesture.edit){
-   Object.assign(gesture,nwLiveSnapDisplacement(nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),gesture.snap));
+   const delta=nwLiveSnapDisplacement(nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),gesture.snap);
+   gesture.dx=Math.round((gesture.offset.dx+delta.dx)*1000)/1000;
+   gesture.dy=Math.round((gesture.offset.dy+delta.dy)*1000)/1000;
    el('nw-dx').value=String(gesture.dx);el('nw-dy').value=String(gesture.dy);
    el('nw-preview-label').textContent='LIVE — unvalidated · release to review';
   }else camera=nwPanCamera(gesture.camera,dx,dy);
@@ -154,7 +167,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   sampleGesture(e);
   if(!gesture)return;
   const g=dropGesture(false);
-  if(g.edit&&g.moved){
+  if(g.edit){
+   if(!g.moved){paint();return;}
    if(g.base===host.view()&&g.target===selectedId&&(g.dx||g.dy))preview();
    else{clearReview();paint();}
    return;
@@ -348,7 +362,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   e.preventDefault();if(e.repeat)return;
   const step=Number(el('nw-nudge-step').value);
   if(!Number.isFinite(step)||step<.001||step>100){status('Keyboard step must be between 0.001 and 100 m',true);return;}
-  const prior=nudge&&nudge.target===selectedId&&nudge.base===host.view()?nudge:{dx:0,dy:0};
+  const prior=reviewedTranslation()||(nudge&&nudge.target===selectedId&&nudge.base===host.view()?nudge:{dx:0,dy:0});
   const dx=Math.round((prior.dx+direction[0]*step)*1000)/1000,dy=Math.round((prior.dy+direction[1]*step)*1000)/1000;
   if(Math.abs(dx)>100||Math.abs(dy)>100){status('Keyboard preview is limited to 100 m per axis; apply or cancel first',true);return;}
   el('nw-dx').value=String(dx);el('nw-dy').value=String(dy);

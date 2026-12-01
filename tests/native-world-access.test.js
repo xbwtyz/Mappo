@@ -61,3 +61,24 @@ test('review is cancelable, stale and requires exact consent; verifier rejects a
  const r=h.previewAccess(intent);h.cancelMove();assert.throws(()=>apply(h,r),/Stale/);
  const r2=h.previewAccess(intent);assert.throws(()=>h.applyMove(r2,[]),/consent/);assert.equal(h.view().document.project,base);
 });
+
+test('building access recovery remains repeatable after its provider is slanted by a junction edit',()=>{
+ const {host:h,building,path,connection}=accessFixture(),w=h.view().document.project.world,road=w.entities.find(e=>e.id===connection.targetId);
+ const tilt=h.previewCoordinated({targetId:road.payload.endId,dx:0,dy:1,allowClearance:false});
+ apply(h,tilt);
+ const base=h.view().document.project;
+ assert.equal(base.world.entities.find(e=>e.id===path.id).geometry.points.length,3);
+ for(const dx of [-1,1,1]){
+  const before=h.view().document.project,old=before.world.entities.find(e=>e.id===building.id);
+  const r=h.previewCoordinated({targetId:building.id,dx,dy:0,allowClearance:false});
+  assert.equal(r.strategy,'access');assert(r.effects.every(e=>e.action!=='retire'));
+  assert.equal(h.view().document.project,before);
+  const after=apply(h,r),moved=after.world.entities.find(e=>e.id===building.id);
+  assert.equal(moved.geometry.transform.x,old.geometry.transform.x+dx);
+  assert.equal(after.world.entities.find(e=>e.id===path.id).geometry.points.length,3);
+  assert.equal(after.world.relations.find(e=>e.id===connection.id).targetId,road.id);
+  assert.deepEqual(after.world.allocation,before.world.allocation);
+  for(const e of before.world.entities)if(![building.id,path.id].includes(e.id))assert.deepEqual(after.world.entities.find(x=>x.id===e.id),e);
+ }
+ const after=h.view().document.project;h.undo();assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(after));
+});

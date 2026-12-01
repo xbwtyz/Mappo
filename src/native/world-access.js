@@ -1,4 +1,4 @@
-// NW-06: bounded straight access repair with stable consumer/path/edge IDs.
+// NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
 // No deletion, creation, change to road geometry or rights, or search at Apply.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
@@ -27,8 +27,8 @@ function nwRepairContext(base,intent,m){
  }
  if(connections.length!==1)nwRepairFail('exactly one road terminal supported');
  const connection=connections[0],entranceEnd=binding.payload.providerPort.end,pts=path.geometry.points;
- if(pts.length!==2||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight exclusive route supported');
- const start=pts[entranceEnd==='start'?0:1],other=pts[entranceEnd==='start'?1:0];
+ if(pts.length<2||pts.length>3||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight or one-bend exclusive route supported');
+ const start=pts[entranceEnd==='start'?0:pts.length-1],other=pts[entranceEnd==='start'?1:pts.length-2];
  const vx=other.x-start.x,vy=other.y-start.y;
  if((vx===0)===(vy===0))nwRepairFail('axis-aligned entrance departure required');
  const axis=vx===0?'y':'x',sign=Math.sign(vx||vy);
@@ -52,23 +52,34 @@ function nwRepairStation(c,road,m){
  if(road?.kind!=='road'||road.payload.rights!=='public'||road.geometry.interior.length)return null;
  const a=c.es.get(road.payload.startId).geometry.position,b=c.es.get(road.payload.endId).geometry.position;
  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
- // A straight route keeps its original departure direction and meets a
- // perpendicular axis-aligned road. Preserve actual station-side semantics.
- if(!len||c.axis==='y'&&(dy!==0||dx===0)||c.axis==='x'&&(dx!==0||dy===0))return null;
- const ux=dx/len,uy=dy/len,r=road.payload.width/2;
- const distance=(c.entry.x-a.x)*ux+(c.entry.y-a.y)*uy;
- if(distance<=c.path.payload.width/2+0.001||len-distance<=c.path.payload.width/2+0.001)return null;
- const side=c.axis==='y'?(c.sign===-ux?'left':'right'):(c.sign===uy?'left':'right');
- const s=side==='left'?1:-1;
- const end={x:a.x+ux*distance-uy*r*s||0,y:a.y+uy*distance+ux*r*s||0,z:0};
- if((end[c.axis]-c.entry[c.axis])*c.sign<=c.path.payload.width/2+0.001)return null;
- return {roadId:road.id,station:{kind:'roadStation',distance,side},end,length:Math.hypot(end.x-c.entry.x,end.y-c.entry.y)};
+ // Preserve cardinal doorway departure and approach the physical road
+ // edge perpendicularly. Same half-height bend construction already used
+ // by road repair. A straight candidate retains the previous station math.
+ if(!len)return null;
+ const ux=dx/len,uy=dy/len,r=road.payload.width/2,rad=c.path.payload.width/2;
+ const vx=c.axis==='x'?c.sign:0,vy=c.axis==='y'?c.sign:0;
+ const side=vx*(-uy)+vy*ux<0?'left':'right',s=side==='left'?1:-1;
+ const nx=-uy*s,ny=ux*s,approach=-(vx*nx+vy*ny);
+ const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
+ if(approach<=0||height<=rad+0.001)return null;
+ const straight=vx===-nx&&vy===-ny,travel=straight?0:height/(2*approach);
+ const bend={x:c.entry.x+vx*travel||0,y:c.entry.y+vy*travel||0,z:0};
+ const distance=(bend.x-a.x)*ux+(bend.y-a.y)*uy;
+ if(distance<=rad+0.001||len-distance<=rad+0.001)return null;
+ const end={x:a.x+ux*distance+nx*r||0,y:a.y+uy*distance+ny*r||0,z:0};
+ const terminal=Math.hypot(end.x-bend.x,end.y-bend.y);
+ if(terminal<=rad+0.001||!straight&&travel<=rad+0.001)return null;
+ return {roadId:road.id,station:{kind:'roadStation',distance,side},end,...(!straight?{bend}:{}),length:travel+terminal};
+}
+function nwRepairPoints(c,plan){
+ const points=plan.bend?[c.entry,plan.bend,plan.end]:[c.entry,plan.end];
+ return c.entranceEnd==='start'?points:points.reverse();
 }
 function nwRepairCandidate(base,intent,plan,m){
  const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);
  if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station');
  nwRepairPolicy(c,plan.roadId,m);
- const points=c.entranceEnd==='start'?[c.entry,plan.end]:[plan.end,c.entry];
+ const points=nwRepairPoints(c,plan);
  const path={...c.path,geometry:{...c.path.geometry,points}};
  const connection={...c.connection,targetId:plan.roadId,payload:{...c.connection.payload,targetPort:plan.station}};
  const effects=[{id:c.building.id,kind:'building',action:'translate',actor:'manual'}];
@@ -91,17 +102,17 @@ export function nwAccessRoutePoints(base,intent,plan,m=nwCreateStructureMeter())
  const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);
  if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station');
  nwRepairPolicy(c,plan.roadId,m);
- return c.entranceEnd==='start'?[c.entry,station.end]:[station.end,c.entry];
+ return nwRepairPoints(c,station);
 }
 export function nwChooseAccess(base,intent,m=nwCreateStructureMeter()){
  const candidates=nwAccessPlans(base,intent,m);
- let last='no eligible straight road station';
+ let last='no eligible road station';
  for(const plan of candidates){
   m.spend();
   try{const proposal=nwRepairCandidate(base,intent,plan,m);return {plan,proposal};}
   catch(e){if(!/^Native (access repair|world geometry|world relationships|authority):/.test(e.message))throw e;last=e.message;}
  }
- nwRepairFail('no verified straight access route: '+last);
+ nwRepairFail('no verified access route: '+last);
 }
 export function nwBuildAccess(base,intent,plan,m=nwCreateStructureMeter()){return nwRepairCandidate(base,intent,plan,m);}
 export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateStructureMeter()){
@@ -115,7 +126,7 @@ export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateSt
   m.spend();const old=c.es.get(e.id);if(!old||seen.has(e.id))nwRepairFail('delta entity identity changed');seen.add(e.id);
   if(e.id===c.building.id){if(!eq(c.moved,e))nwRepairFail('delta building displacement differs');actual.push({id:e.id,kind:e.kind,action:'translate',actor:'manual'});}
   else if(e.id===c.path.id){
-   const points=c.entranceEnd==='start'?[c.entry,plan.end]:[plan.end,c.entry];
+   const points=nwRepairPoints(c,plan);
    if(!eq({...old,geometry:{...old.geometry,points}},e))nwRepairFail('delta route differs');
    if(!eq(old,e))actual.push({id:e.id,kind:e.kind,action:'reshape',actor:'automated'});
   }else if(!eq(old,e))nwRepairFail('delta unrelated entity changed');

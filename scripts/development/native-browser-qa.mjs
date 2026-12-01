@@ -113,6 +113,19 @@ for(const engine of [chromium,firefox]){
   await page.mouse.up();await page.keyboard.up('Shift');
   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
   assert.equal(await get('nw-revision').textContent(),'4');assert(await get('nw-apply').isEnabled());
+  // Regrab near the far edge of the visible translated parcel, beyond
+  // its accepted east edge. Keep the first review displacement as origin.
+  const firstDx=Number(await get('nw-dx').inputValue()),firstDy=Number(await get('nw-dy').inputValue());
+  const east=Math.max(...movedParcel.geometry.polygons[0].outer.map(p=>p.x));
+  const grabX=db.x+db.width/2+(east-1+firstDx-dc.x)*dc.zoom,grabY=py-firstDy*dc.zoom;
+  assert(east-1+firstDx>east,'fixture must regrab outside accepted parcel');
+  await page.keyboard.down('Shift');await page.mouse.move(grabX,grabY);await page.mouse.down();await page.mouse.move(grabX+10,grabY,{steps:4});
+  await page.waitForFunction(()=>document.getElementById('nw-preview-label').textContent.startsWith('LIVE'));
+  assert(Number(await get('nw-dx').inputValue())>firstDx);
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),liveBefore.world);
+  await page.mouse.up();await page.keyboard.up('Shift');
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW/);assert(await get('nw-apply').isEnabled());
+  assert.equal(await get('nw-revision').textContent(),'4');
   await get('nw-cancel').click();
   // Each remaining supported target must visibly change before pointerup;
   // Escape cancels the gesture without review, event, revision or history.
