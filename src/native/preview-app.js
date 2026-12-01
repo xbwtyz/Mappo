@@ -1,3 +1,4 @@
+import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
 import { nwVertexGuide,nwVertexPick,nwVertexVisual,nwDrawVertexGuide } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diagnostics.js';
@@ -16,14 +17,30 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let diagnosticError=null,diagnosticCache=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,onError:reportError});
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,onError:reportError,onFault:showRuntimeFault});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;}
+ let presenting=false;
+ function showRuntimeFault(error,fault){
+  const prefix=fault.committed?'World accepted at revision '+fault.revision+' · '+fault.stage+' fault: ':'Application fault: ';
+  status(prefix+fault.message,true);
+  try{win.console?.error('Mappo '+fault.stage+' fault',error);}catch{}
+ }
  function reportError(error){
-  const message=typeof error?.message==='string'?error.message:'Unexpected operation failure';
-  if(diagnosticError===error&&el('nw-status').textContent===message)return;
-  diagnosticError=nwGetDiagnostic(error)?error:null;diagnosticCache=null;status(message,true);paint();
+  nwObserveFailure(()=>{
+   const message=typeof error?.message==='string'?error.message:'Unexpected operation failure';
+   if(diagnosticError===error&&el('nw-status').textContent===message)return;
+   diagnosticError=nwGetDiagnostic(error)?error:null;diagnosticCache=null;status(message,true);
+   if(!diagnosticError)integration.reportFault(error,{stage:'command'});
+   paint();
+  },error,{stage:'command'});
+ }
+ function finishAccepted(result,reason,presentation){
+  openRequest++;review=null;nudge=null;vertexKeys=[];vertexBase=null;
+  presenting=true;
+  try{return nwFinishAccepted(result,{present:presentation,repair:v=>{clearReview();show(v,true);},notify:()=>integration.publish(reason),report:(e,c)=>integration.reportFault(e,c)});}
+  finally{presenting=false;}
  }
  function diagnosticOverlay(view){
   if(diagnosticCache?.view===view&&diagnosticCache.error===diagnosticError&&diagnosticCache.review===review)return diagnosticCache.overlay;
@@ -117,7 +134,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function previewVertexControl(op,dx,dy){
   if(review||gesture){status('Apply (E) or cancel (Esc) the reviewed edit first');return;}
-  try{const q=vertexIntent(op,dx,dy);integration.api.edit.preview(q);}catch(error){reportError(error);}
+  try{const q=vertexIntent(op,dx,dy);integration.api.edit.preview(q,{session:vertexBase.session,revision:vertexBase.revision});}catch(error){reportError(error);}
  }
 
  function syncFrontage(view){
@@ -151,6 +168,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   previewFrontage({operation:'frontage',targetId:frontageGuide.targetId,polygonIndex:edge.polygonIndex,edgeIndex:edge.edgeIndex});
  }
  function paint(){
+  try{paintScene();}catch(error){if(presenting)throw error;integration.reportFault(error,{stage:'render'});}
+ }
+ function paintScene(){
   const view=host.view();if(!view)return;
   const {width,height}=dimensions(),dpr=win.devicePixelRatio||1;
   const cw=Math.max(1,Math.round(width*dpr)),ch=Math.max(1,Math.round(height*dpr));
@@ -331,9 +351,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function requestPublicGenerate(spec){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   try{
-   const result=host.generate(spec);openRequest++;clearReview();
-   el('nw-preset').value=spec.preset;el('nw-seed').value=String(spec.seed);el('nw-name').value=spec.name;
-   show(result);status('Native city generated');integration.publish('generate');return result;
+   const result=host.generate(spec);
+   return finishAccepted(result,'generate',()=>{clearReview();el('nw-preset').value=spec.preset;el('nw-seed').value=String(spec.seed);el('nw-name').value=spec.name;show(result);status('Native city generated');});
   }catch(e){reportError(e);throw e;}
  }
  function generate(){
@@ -342,7 +361,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const seedText=el('nw-seed').value.trim();
    if(!/^\d{1,10}$/.test(seedText))throw new NwDiagnosticError('INVALID_INPUT','Seed must be an unsigned 32-bit integer',{},'editor');
    const view=host.generate({preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value});
-   show(view);status('Native city generated');integration.publish('generate');
+   finishAccepted(view,'generate',()=>{show(view);status('Native city generated');});
   }catch(e){reportError(e);}
  }
  function reviewedTranslation(){
@@ -705,7 +724,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const id=selectedId;
   try{
    const vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
-   const result=host.applyMove(review,approvedIds);openRequest++;
+   const result=host.applyMove(review,approvedIds);
+   return finishAccepted(result,'apply',()=>{
    clearReview();
    if(vertex){show(result,true);status('Native vertex edit applied');}
    else if(frontage){show(result,true);status('Functional frontage applied');}
@@ -719,8 +739,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    else if(road){show(result,true);if(roadCreated)inspect(roadCreated);status('Native road edit applied');}
    else if(land){show(result,true);inspect(created&&(!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id);status('Native land edit applied');}
    else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
-   integration.publish('apply');return result;
-  }catch(e){clearReview();paint();reportError(e);if(propagate)throw e;}
+   });
+  }catch(e){nwObserveFailure(()=>{clearReview();paint();},e,{stage:'cleanup'});reportError(e);if(propagate)throw e;}
  }
  el('nw-apply').addEventListener('click',()=>{if(review&&!gesture)commitReview(review.effects.map(e=>e.id));});
  function requestPublicApply(expected,approvedIds){
@@ -737,8 +757,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function replay(direction,propagate=false){
   clearReview();cancelGesture();
-  try{const result=host[direction]();openRequest++;show(result,true);status(direction==='undo'?'Native edit undone':'Native edit redone');integration.publish(direction);return result;}
-  catch(e){syncHistory();paint();reportError(e);if(propagate)throw e;}
+  try{const result=host[direction]();return finishAccepted(result,direction,()=>{show(result,true);status(direction==='undo'?'Native edit undone':'Native edit redone');});}
+  catch(e){nwObserveFailure(()=>{syncHistory();paint();},e,{stage:'cleanup'});reportError(e);if(propagate)throw e;}
  }
  el('nw-undo').addEventListener('click',()=>replay('undo'));
  el('nw-redo').addEventListener('click',()=>replay('redo'));
@@ -810,9 +830,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(file.size>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Native archive exceeds byte limit',{},'editor');
    const bytes=new Uint8Array(await file.arrayBuffer());
    if(request!==openRequest)return;
-   cancelGesture();const view=host.open(bytes);show(view);status('Native archive opened');integration.publish('open');
+   cancelGesture();const view=host.open(bytes);finishAccepted(view,'open',()=>{show(view);status('Native archive opened');});
   }catch(e){if(request===openRequest)reportError(e);}
  });
+ win.addEventListener('error',event=>{integration.reportFault(event.error||new Error(event.message||'Unhandled runtime error'),{stage:'runtime'});});
+ win.addEventListener('unhandledrejection',event=>{integration.reportFault(event.reason,{stage:'unhandled-rejection'});});
  win.addEventListener('resize',()=>{clearHover();cancelGesture();paint();});
  generate();
 }

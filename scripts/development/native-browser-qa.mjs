@@ -656,7 +656,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.12.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.13.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -1151,7 +1151,7 @@ for(const engine of [chromium,firefox]){
     assert.deepEqual(after.project.world.entities.find(e=>e.id===b.id).payload.ports[0].point,p);
     assert.match(await get('nw-frontage-current').textContent(),/edge 2/);nwValidateRelationships(after.project,nwCreateStructureMeter());
     await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,base.project);
-    const review=await page.evaluate(id=>window.Mappo.edit.preview({operation:'frontage',targetId:id,polygonIndex:0,edgeIndex:1}),b.id);
+    const review=await page.evaluate(id=>window.Mappo.edit.preview({operation:'frontage',targetId:id,polygonIndex:0,edgeIndex:1},window.Mappo.edit.vertexReference()),b.id);
     assert(review.requiresConsent);assert.match(await get('nw-preview-label').textContent(),/API functional frontage/);
     await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),review);
     assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,after.project);
@@ -1221,7 +1221,7 @@ for(const engine of [chromium,firefox]){
     for(let i=1;i<states.length;i++){await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,states[i]);verifyFrontage(states[i]);}
     // Refuse a repeated no-op frontage selection without altering history.
     const beforeRefusal=await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()}));
-    const refusal=await page.evaluate(id=>{try{window.Mappo.edit.preview({operation:'frontage',targetId:id,polygonIndex:0,edgeIndex:1});return null;}catch(e){return e.diagnostic;}},id);
+    const refusal=await page.evaluate(id=>{try{window.Mappo.edit.preview({operation:'frontage',targetId:id,polygonIndex:0,edgeIndex:1},window.Mappo.edit.vertexReference());return null;}catch(e){return e.diagnostic;}},id);
     assert.equal(refusal?.code,'INVALID_INPUT');assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),beforeRefusal);
     const pending=page.waitForEvent('download');await get('nw-save').click();const bytes=await readFile(await (await pending).path());
     await get('nw-open').setInputFiles({name:'integrated-frontage.mappo.json',mimeType:'application/json',buffer:bytes});
@@ -1234,13 +1234,13 @@ for(const engine of [chromium,firefox]){
    // RE-12G1 mounted public API: exact split, undo, redo and cancel.
    {
     const vb=await page.evaluate(()=>window.Mappo.world.getSnapshot()),parcel=vb.project.world.entities.find(e=>e.kind==='parcel'),edge={targetId:parcel.id,polygonIndex:0,ringIndex:0,vertexIndex:0};
-    const split=await page.evaluate(edge=>window.Mappo.edit.preview({operation:'vertex-insert',edge,fraction:.5}),edge);
+    const split=await page.evaluate(edge=>window.Mappo.edit.preview({operation:'vertex-insert',edge,fraction:.5},window.Mappo.edit.vertexReference()),edge);
     assert.equal(split.vertexPlan.family,'polygon');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),vb);
     await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native vertex edit applied');
     assert.equal(await page.evaluate(id=>window.Mappo.world.getEntity(id).geometry.polygons[0].outer.length,parcel.id),parcel.geometry.polygons[0].outer.length+1);
     await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),vb.project);
     await get('nw-redo').click();
-    const removal=await page.evaluate(edge=>window.Mappo.edit.preview({operation:'vertex-delete',vertices:[{...edge,vertexIndex:1}]}),edge);
+    const removal=await page.evaluate(edge=>window.Mappo.edit.preview({operation:'vertex-delete',vertices:[{...edge,vertexIndex:1}]},window.Mappo.edit.vertexReference()),edge);
     await page.evaluate(id=>window.Mappo.edit.cancel(id),removal.reviewId);assert(await get('nw-apply').isDisabled());
     await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),vb.project);
    }

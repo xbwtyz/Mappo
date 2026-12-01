@@ -18,7 +18,7 @@ function fixture(factMode='warm'){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.12.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.13.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -327,24 +327,25 @@ test('custom world pivot survives API review and replay, with exact geometry and
  }
 });
 
+function indexed(api,q){return api.edit.preview(q,api.edit.vertexReference());}
 test('functional frontage uses exact reviewed API transactions and retains the named entrance',()=>{
  const {api,host}=fixture(),b=api.world.getEntities('building')[0],before=host.view(),q={operation:'frontage',targetId:b.id,polygonIndex:0,edgeIndex:1};
  assert(api.capabilities.includes('edit.frontage'));
- const r=api.edit.preview(q);assert.deepEqual(r.intent,q);assert.equal(host.view(),before);assert(r.requiresConsent);
+ const r=indexed(api,q);assert.deepEqual(r.intent,q);assert.equal(host.view(),before);assert(r.requiresConsent);
  api.edit.cancel(r.reviewId);assert.equal(host.view(),before);
- const review=api.edit.preview(q);api.edit.apply(review.reviewId,review.effects.map(e=>e.id));
+ const review=indexed(api,q);api.edit.apply(review.reviewId,review.effects.map(e=>e.id));
  const after=api.world.getEntity(b.id),a=b.geometry.polygons[0].outer[1],d=b.geometry.polygons[0].outer[2];
  assert.deepEqual(after.payload.ports[0].point,{x:(a.x+d.x)/2,y:(a.y+d.y)/2});assert.equal(after.payload.ports[0].key,b.payload.ports[0].key);assert.deepEqual(after.geometry,b.geometry);
  assert.throws(()=>api.edit.apply(review.reviewId,review.effects.map(e=>e.id)),/stale or unknown/);
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,before.document.project);api.edit.redo();assert.deepEqual(api.world.getEntity(b.id),after);
- assert.throws(()=>api.edit.preview({...q,edgeIndex:-1}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>indexed(api,{...q,edgeIndex:-1}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
 
 
 test('public vertex edits use the same immutable reviewed transaction, exact consent and history',()=>{
  const {api,host}=fixture(),base=host.view(),parcel=api.world.getEntities('parcel')[0],edge={targetId:parcel.id,polygonIndex:0,ringIndex:0,vertexIndex:0};
  for(const capability of ['edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints'])assert(api.capabilities.includes(capability));
- const q={operation:'vertex-insert',edge,fraction:.5},r=api.edit.preview(q);
+ const q={operation:'vertex-insert',edge,fraction:.5},r=indexed(api,q);
  assert.equal(host.view(),base);assert.equal(r.vertexPlan.family,'polygon');assert(Object.isFrozen(r.vertexPlan.lineage));
  assert.throws(()=>api.edit.apply(r.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
  assert.equal(host.view(),base);
@@ -352,10 +353,10 @@ test('public vertex edits use the same immutable reviewed transaction, exact con
  assert.equal(api.world.getEntity(parcel.id).geometry.polygons[0].outer.length,parcel.geometry.polygons[0].outer.length+1);
  api.edit.undo();assert.deepEqual(host.view().document.project,base.document.project);
  api.edit.redo();const restored=host.view(),restoredHistory=host.history();assert.deepEqual(restored.document.project,after.document.project);
- const stale=api.edit.preview({operation:'vertex-delete',vertices:[{...edge,vertexIndex:1}]});
+ const stale=indexed(api,{operation:'vertex-delete',vertices:[{...edge,vertexIndex:1}]});
  api.edit.cancel(stale.reviewId);assert.throws(()=>api.edit.apply(stale.reviewId,stale.effects.map(e=>e.id)),e=>e.diagnostic?.code==='STALE_REVIEW');
  assert.equal(host.view(),restored);assert.deepEqual(host.history(),restoredHistory);
- assert.throws(()=>api.edit.preview({...q,extra:true}),e=>e.diagnostic?.code==='INVALID_INPUT');
+ assert.throws(()=>indexed(api,{...q,extra:true}),e=>e.diagnostic?.code==='INVALID_INPUT');
  assert.equal(host.view(),restored);assert.deepEqual(host.history(),restoredHistory);
 });
 test('public recovered frontage is reviewed and cold-replayed with exact route plan',()=>{
@@ -363,16 +364,16 @@ test('public recovered frontage is reviewed and cold-replayed with exact route p
  const i=ring.findIndex((a,k)=>{const d=ring[(k+1)%ring.length];return a.y===d.y&&p.y===a.y&&p.x>Math.min(a.x,d.x)&&p.x<Math.max(a.x,d.x);});
  const a=ring[i],d=ring[(i+1)%ring.length],dy=Math.sign(d.x-a.x)*.25;
  const q={operation:'vertex-frontage',edit:{operation:'edge-move',edge:{targetId:b.id,polygonIndex:0,ringIndex:0,vertexIndex:i},dx:0,dy}};
- const r=api.edit.preview(q);assert.equal(host.view(),base);assert.equal(r.vertexPlan.family,'frontage');assert(Object.isFrozen(r.vertexPlan.station));
+ const r=indexed(api,q);assert.equal(host.view(),base);assert.equal(r.vertexPlan.family,'frontage');assert(Object.isFrozen(r.vertexPlan.station));
  assert(r.effects.length>=2);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));assert.equal(api.world.getEntity(b.id).payload.ports[0].point.y,p.y+dy);
  api.edit.undo();assert.deepEqual(host.view().document.project,base.document.project);
 });
 test('public path insert and remove are atomic and reject endpoint movement',()=>{
  const {api,host}=fixture(),path=api.world.getEntities('accessPath')[0],base=host.view(),q={operation:'path-point-insert',targetId:path.id,segmentIndex:0,fraction:.5};
- const r=api.edit.preview(q);assert.equal(r.vertexPlan.family,'path');api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const r=indexed(api,q);assert.equal(r.vertexPlan.family,'path');api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
  assert.equal(api.world.getEntity(path.id).geometry.points.length,3);
- const before=host.view();assert.throws(()=>api.edit.preview({operation:'path-point-move',targetId:path.id,pointIndices:[0],dx:1,dy:0}),e=>e.diagnostic?.code==='INVALID_INPUT');assert.equal(host.view(),before);
- const del=api.edit.preview({operation:'path-point-delete',targetId:path.id,pointIndices:[1]});api.edit.apply(del.reviewId,del.effects.map(e=>e.id));assert.deepEqual(host.view().document.project,base.document.project);
+ const before=host.view();assert.throws(()=>indexed(api,{operation:'path-point-move',targetId:path.id,pointIndices:[0],dx:1,dy:0}),e=>e.diagnostic?.code==='INVALID_INPUT');assert.equal(host.view(),before);
+ const del=indexed(api,{operation:'path-point-delete',targetId:path.id,pointIndices:[1]});api.edit.apply(del.reviewId,del.effects.map(e=>e.id));assert.deepEqual(host.view().document.project,base.document.project);
 });
 
 
@@ -385,7 +386,7 @@ test('RE-12H composed vertex transactions are identical in off, demand and warm 
   const parcel=api.world.getEntities('parcel')[0],building=api.world.getEntities('building')[0],path=api.world.getEntities('accessPath')[0];
   const addr=(entity,vertexIndex=0)=>({targetId:entity.id,polygonIndex:0,ringIndex:0,vertexIndex});
   const run=q=>{
-   const before=host.view(),history=host.history(),r=api.edit.preview(q);
+   const before=host.view(),history=host.history(),r=indexed(api,q);
    assert.equal(host.view(),before);assert.deepEqual(host.history(),history);assert(r.requiresConsent);
    const receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),after=api.world.getSnapshot();
    assert.equal(after.revision,before.revision+1);assert.equal(receipt.history.undo,history.undo+1);
@@ -421,12 +422,12 @@ test('RE-12H composed vertex transactions are identical in off, demand and warm 
   assert.deepEqual(api.world.getEntity(other.id),other);
   // Refusal with redo history: no unintended state or history mutation.
   api.edit.undo();const preserved=host.view(),history=host.history();
-  assert.throws(()=>api.edit.preview({operation:'path-point-move',targetId:other.id,pointIndices:[0],dx:1,dy:0}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+  assert.throws(()=>indexed(api,{operation:'path-point-move',targetId:other.id,pointIndices:[0],dx:1,dy:0}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
   assert.equal(host.view(),preserved);assert.deepEqual(host.history(),history);
   api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,states.at(-1));
   for(let k=states.length-2;k>=0;k--){api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,states[k]);}
   for(let k=1;k<states.length;k++){api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,states[k]);}
-  const final=api.world.getSnapshot().project,save=host.save(),r=api.edit.preview({operation:'vertex-insert',edge:addr(parcel),fraction:.5});
+  const final=api.world.getSnapshot().project,save=host.save(),r=indexed(api,{operation:'vertex-insert',edge:addr(parcel),fraction:.5});
   host.open(save);assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(final));
   assert.deepEqual(host.save(),save);assert.equal(host.history().undo,0);
   assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
@@ -434,4 +435,40 @@ test('RE-12H composed vertex transactions are identical in off, demand and warm 
   console.log('ROYAL_SCULPTOR_COMPOSITION '+JSON.stringify({mode,operations:work.length,work,archive:true,history:true,stale:true}));
  }
  assert.deepEqual(results[1],results[0]);assert.deepEqual(results[2],results[0]);
+});
+
+
+import {nwFinishAccepted,nwFailureKind} from '../src/native/preview-failure.js';
+test('indexed requests are bound to the exact session and revision, without consuming an existing valid review',()=>{
+ const {api,host}=fixture(),before=api.world.getVertexSnapshot(),p=before.project.world.entities.find(e=>e.kind==='parcel'),q={operation:'vertex-insert',edge:{targetId:p.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5};
+ assert(Object.isFrozen(before.reference));assert.deepEqual(before.reference,api.edit.vertexReference());
+ assert(api.capabilities.includes('edit.revisionBoundReferences'));
+ const r=api.edit.preview(q,before.reference),base=host.view();
+ assert.throws(()=>api.edit.preview(q),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ const invalid={...before.reference};Object.defineProperty(invalid,'revision',{enumerable:true,get(){throw Error('getter called');}});
+ assert.throws(()=>api.edit.preview(q,invalid),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.equal(host.view(),base);
+ api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ for(const change of [()=>{},()=>api.edit.undo(),()=>api.edit.redo(),()=>host.open(host.save()),()=>api.world.generate({preset:'small',seed:42,name:'Fresh',replace:true})]){
+  change();const v=host.view(),hist=host.history();
+  assert.throws(()=>api.edit.preview(q,before.reference),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+  assert.equal(host.view(),v);assert.deepEqual(host.history(),hist);
+ }
+ const other=fixture(),foreign={...api.edit.vertexReference(),session:'not-this-session'};
+ assert.throws(()=>other.api.edit.preview(q,foreign),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+});
+test('accepted presentation faults cannot undo or duplicate commitment; repair and notification are independent',()=>{
+ const {api,host}=fixture(),p=api.world.getEntities('parcel')[0],base=host.view(),q={operation:'vertex-insert',edge:{targetId:p.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5},r=indexed(api,q);
+ const receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),accepted=host.view(),history=host.history(),first=new Error('draw failure'),second=new Error('repair failure'),third=new Error('notice failure'),faults=[];let presents=0,repairs=0,notices=0;
+ const result=nwFinishAccepted(accepted,{present(){presents++;throw first;},repair(){repairs++;throw second;},notify(){notices++;throw third;},report(e,c){faults.push({e,c});}});
+ assert.equal(result,accepted);assert.equal(host.view(),accepted);assert.equal(accepted.revision,base.revision+1);assert.equal(receipt.revision,accepted.revision);assert.deepEqual(host.history(),history);
+ assert.deepEqual([presents,repairs,notices],[1,1,1]);assert.deepEqual(faults.map(f=>f.e),[first,second,third]);assert.deepEqual(faults.map(f=>f.c.stage),['presentation','presentation-repair','notification']);assert(faults.every(f=>f.c.committed&&f.c.revision===accepted.revision));
+ assert.equal(nwFailureKind(first),'internal');assert.equal(nwFailureKind(new NwDiagnosticError('RESOURCE_EXHAUSTED','cap')),'resource');assert.equal(nwFailureKind(new NwDiagnosticError('INVALID_INPUT','bad request')),'refusal');
+ assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+});
+test('subscriber exceptions and rejected promises are observational and do not consume accepted history',async()=>{
+ const {api,host}=fixture(),events=[];api.events.on('worldChanged',()=>{throw new Error('sync listener');});api.events.on('worldChanged',async()=>{throw new Error('async listener');});api.events.on('worldChanged',e=>events.push(e));
+ const p=api.world.getEntities('parcel')[0],r=indexed(api,{operation:'vertex-insert',edge:{targetId:p.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5}),receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),accepted=host.view();
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(events.length,1);assert.equal(events[0].revision,receipt.revision);assert.equal(host.view(),accepted);assert.equal(host.history().undo,1);
+ assert.equal(api.edit.lastFault().stage,'subscriber');assert.equal(api.edit.lastFault().committed,true);assert.equal(api.edit.lastFault().revision,receipt.revision);
 });

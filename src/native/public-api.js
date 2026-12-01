@@ -1,3 +1,4 @@
+import { nwFailureKind,nwObserveFailure } from './preview-failure.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation } from './world-vertex-edit.js';
 import { nwNormalizeFrontage } from './world-frontage.js';
 import { nwNormalizeScaleIntent } from './world-scale.js';
@@ -9,7 +10,7 @@ import { NwDiagnosticError, nwGetDiagnostic, nwGetDiagnosticCauses, NW_DIAGNOSTI
 import { nwNormalizeRoadEdit } from './world-road-edit.js';
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwSecureNamespace } from './preview-host.js';
-const NW_PUBLIC_API_VERSION='0.12.0';
+const NW_PUBLIC_API_VERSION='0.13.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -17,9 +18,21 @@ function nwPublicFreeze(value){
 }
 function nwPublicCopy(value){return nwPublicFreeze(structuredClone(value));}
 function nwPublicFail(message,code='INVALID_INPUT'){throw new NwDiagnosticError(code,'Mappo API: '+message);}
-export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate,onError=()=>{}}){
- const listeners=new Set();let active=null,sequence=0,namespace=null,lastAttempt=null,generation=null;
+export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate,onError=()=>{},onFault=()=>{}}){
+ const listeners=new Set();let active=null,sequence=0,namespace=null,lastAttempt=null,generation=null,lastFault=null;
  function current(){const v=view();if(!v)nwPublicFail('no accepted world','INVALID_INPUT');return v;}
+ function vertexReference(v=current()){return Object.freeze({session:v.session,revision:v.revision});}
+ function requireReference(ref){
+  if(!ref||typeof ref!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(ref))||Reflect.ownKeys(ref).length!==2)nwPublicFail('indexed edit requires session and revision reference');
+  const s=Object.getOwnPropertyDescriptor(ref,'session'),r=Object.getOwnPropertyDescriptor(ref,'revision');
+  if(!s?.enumerable||!r?.enumerable||!Object.hasOwn(s,'value')||!Object.hasOwn(r,'value')||typeof s.value!=='string'||!Number.isSafeInteger(r.value))nwPublicFail('invalid indexed edit reference');
+  const v=current();if(s.value!==v.session||r.value!==v.revision)nwPublicFail('indexed geometry reference is stale; read current geometry','STALE_REVIEW');
+ }
+ function reportFault(error,context={}){
+  const diagnostic=nwGetDiagnostic(error),v=view(),message=typeof error?.message==='string'?error.message.slice(0,1000):'Unexpected operation failure';
+  lastFault=nwPublicCopy({stage:context.stage||'runtime',committed:context.committed===true,revision:context.revision??v?.revision??null,kind:nwFailureKind(error),message,...(diagnostic?{diagnostic}:{})});
+  nwObserveFailure(onFault,error,lastFault);
+ }
  // One retained private review. IDs are opaque correlation handles, not
  // permission to bypass the host. Trusted same-page callers can commit.
  function generationInput(q,reset=false){
@@ -75,20 +88,23 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
  }
  function receipt(result,baseRevision,reason,effects=[]){
   if(result!==current())nwPublicFail('accepted result differs','INTERNAL_VERIFICATION_DEFECT');
-  return nwPublicCopy({reason,baseRevision,revision:result.revision,worldId:result.document.project.world.id,effects,history:getHistory(),...(reason==='apply'?{work:getWork()}: {})});
+  return nwPublicCopy({reason,baseRevision,revision:result.revision,worldId:result.document.project.world.id,effects,history:getHistory(),...(reason==='apply'?{work:getWork()}: {}),...(lastFault?.committed&&lastFault.revision===result.revision&&['presentation','presentation-repair','notification'].includes(lastFault.stage)?{presentationFault:lastFault}:{})});
  }
  function publish(reason){
   const v=current(),event=nwPublicCopy({type:'worldChanged',reason,revision:v.revision,worldId:v.document.project.world.id});
   const recipients=[...listeners];
   // Deliver after the synchronous host/UI update, isolate subscriber failures,
   // and honor unsubscribe before delivery. Events are notices, not authority.
-  queueMicrotask(()=>{for(const callback of recipients)if(listeners.has(callback)){try{callback(event);}catch(error){globalThis.console?.error('Mappo API subscriber failed',error);}}});
+  queueMicrotask(()=>{for(const callback of recipients)if(listeners.has(callback)){
+   const failed=error=>reportFault(error,{stage:'subscriber',committed:true,revision:event.revision});
+   try{const result=callback(event);if(result&&typeof result.then==='function')Promise.resolve(result).catch(failed);}catch(error){failed(error);}
+  }});
  }
  // Reporting is observational: never replace the original error or dispatch
  // another edit, including malformed consent or stale review rejection.
  function guard(methods){
   return Object.freeze(Object.fromEntries(Object.entries(methods).map(([key,fn])=>[key,function(...args){
-   try{return fn(...args);}catch(error){try{onError(error);}catch{/* Presentation cannot change the thrown error. */}throw error;}
+   try{return fn(...args);}catch(error){nwObserveFailure(onError,error,{stage:'api',committed:false});throw error;}
   }])));
  }
  const api=Object.freeze({
@@ -96,18 +112,21 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:12,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
    getSnapshot(){const v=current();return nwPublicCopy({revision:v.revision,project:v.document.project});},
+   getVertexSnapshot(){const v=current();return nwPublicCopy({reference:vertexReference(v),project:v.document.project});},
    getEntities(kind){if(kind!==undefined&&!NW_PUBLIC_KINDS.includes(kind))nwPublicFail('unknown entity kind');return nwPublicCopy(current().document.project.world.entities.filter(e=>kind===undefined||e.kind===kind));},
    getEntity(id){if(typeof id!=='string')nwPublicFail('entity ID required');return nwPublicCopy(current().document.project.world.entities.find(e=>e.id===id)||null);}
   }),
   edit:guard({
-   preview(q){
-    if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(q)))return startReview(q);
-    if(q?.operation==='frontage')return startReview(nwNormalizeFrontage(q,nwCreateStructureMeter()));
+   vertexReference(){return vertexReference();},
+   lastFault(){return lastFault;},
+   preview(q,reference){
+    if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(q))){requireReference(reference);return startReview(q);}
+    if(q?.operation==='frontage'){requireReference(reference);return startReview(nwNormalizeFrontage(q,nwCreateStructureMeter()));}
     if(q?.operation==='scale')return startReview(nwNormalizeScaleIntent(q,nwCreateStructureMeter()));
     if(q?.operation==='rotate'){
      if(![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid rotation request');
@@ -164,5 +183,5 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    }
   })
  });
- return Object.freeze({api,publish});
+ return Object.freeze({api,publish,reportFault});
 }
