@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { nwCreatePreviewHost } from '../src/native/preview-host.js';
+import { nwCanonicalWorldBytes,nwEncodeNativeDocument,nwDecodeNativeDocument } from '../src/native/world-archive.js';
+import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta } from '../src/native/world-access.js';
+import { nwCreateStructureMeter } from '../src/native/world-structure.js';
+function accessFixture(remote=false){
+ let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
+ const view=host.generate({preset:'small',seed:42,name:'Access'}),doc=structuredClone(view.document),w=doc.project.world;
+ const building=w.entities.filter(e=>e.kind==='building'&&e.geometry.transform.y>0).sort((a,b)=>b.geometry.transform.x-a.geometry.transform.x)[0];
+ const binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id),path=w.entities.find(e=>e.id===binding.targetId);
+ const connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id);
+ let roadId=null,dx=1;
+ if(remote){
+  const a=w.allocation.namespaces[0],id=()=> 'e:'+a.namespace+':'+(++a.highWater),j1=id(),j2=id();roadId=id();
+  for(const [i,x] of [[j1,110],[j2,150]])w.entities.push({id:i,kind:'junction',origin:'authored',geometry:{kind:'point',position:{x,y:0,z:0}},payload:{}});
+  w.entities.push({id:roadId,kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId:j1,endId:j2,width:6,class:'ordinary',rights:'public'}});
+  dx=130-path.geometry.points[0].x;
+ }
+ const base=host.open(nwEncodeNativeDocument(doc)).document.project;
+ return {host,base,building,binding,path,connection,roadId,intent:{targetId:building.id,dx,dy:0}};
+}
+const apply=(h,r)=>h.applyMove(r,r.effects.map(e=>e.id)).document.project;
+test('lateral move repairs exact entrance and road station without demolition',()=>{
+ const {host:h,base,building,path,connection,intent}=accessFixture();
+ assert.throws(()=>h.previewMove(intent),/approach|corridor|road/);
+ const r=h.previewAccess(intent);assert.equal(h.view().document.project,base);
+ assert.deepEqual(new Set(r.effects.map(e=>e.id)),new Set([building.id,path.id,connection.id]));
+ assert(r.effects.some(e=>e.id===connection.id&&e.actor==='automated'));
+ const p=apply(h,r),b=p.world.entities.find(e=>e.id===building.id),c=p.world.relations.find(e=>e.id===connection.id);
+ assert.equal(b.geometry.transform.x,building.geometry.transform.x+1);assert.equal(c.targetId,connection.targetId);
+ assert.equal(p.world.entities.length,base.world.entities.length);assert.deepEqual(p.world.allocation,base.world.allocation);
+ assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(base));
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(p));
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(p));
+});
+test('repair selects alternate service road while preserving all record identities',()=>{
+ const {host:h,base,building,path,binding,connection,roadId,intent}=accessFixture(true);
+ const r=h.previewAccess(intent),p=apply(h,r),c=p.world.relations.find(e=>e.id===connection.id);
+ assert.equal(c.targetId,roadId);assert.equal(c.payload.targetPort.distance,20);
+ assert.deepEqual(p.world.relations.find(e=>e.id===binding.id),base.world.relations.find(e=>e.id===binding.id));
+ assert.deepEqual(p.world.entities.map(e=>e.id),base.world.entities.map(e=>e.id));
+ assert.deepEqual(p.world.relations.map(e=>e.id),base.world.relations.map(e=>e.id));
+ for(const e of base.world.entities)if(![building.id,path.id].includes(e.id))assert.deepEqual(p.world.entities.find(x=>x.id===e.id),e);
+});
+test('hard protections, explicit route policy, no provider and bounded exhaustion refuse',()=>{
+ const {base,path,intent}=accessFixture(),i=nwNormalizeAccess(intent);
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:path.id,aspect:'geometry'});
+ assert.throws(()=>nwChooseAccess(locked,i),/protected/);
+ const denied=structuredClone(base);denied.world.policies.rules.push({targetId:path.id,actor:'automated',action:'reshape',decision:'deny'});
+ assert.throws(()=>nwChooseAccess(denied,i),/policy/);
+ assert.throws(()=>nwChooseAccess(base,nwNormalizeAccess({...intent,dx:100})),/no verified/);
+ assert.throws(()=>nwChooseAccess(base,i,nwCreateStructureMeter(1)),/work exhausted/);
+});
+test('review is cancelable, stale and requires exact consent; verifier rejects altered geometry and omitted effects',()=>{
+ const {host:h,base,intent,building}=accessFixture(),i=nwNormalizeAccess(intent),chosen=nwChooseAccess(base,i),p=nwBuildAccess(base,i,chosen.plan);
+ nwVerifyAccessDelta(base,p.project,i,chosen.plan,p.effects);
+ assert.throws(()=>nwVerifyAccessDelta(base,p.project,i,chosen.plan,p.effects.slice(1)),/inventory/);
+ const bad=structuredClone(p.project);bad.world.entities.find(e=>e.id===building.id).geometry.transform.x+=1;
+ assert.throws(()=>nwVerifyAccessDelta(base,bad,i,chosen.plan,p.effects),/displacement/);
+ const r=h.previewAccess(intent);h.cancelMove();assert.throws(()=>apply(h,r),/Stale/);
+ const r2=h.previewAccess(intent);assert.throws(()=>h.applyMove(r2,[]),/consent/);assert.equal(h.view().document.project,base);
+});

@@ -152,8 +152,30 @@ for(const engine of [chromium,firefox]){
   await page.screenshot({path:new URL(engine.name()+'-adaptive-clearance.png',dir).pathname});
   await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/25 buildings/);
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/24 buildings/);
+  // A lateral building move normally leaves a diagonal invalid terminal.
+  // Freedom of Access keeps its identity and finds a new perpendicular station.
+  await get('nw-open').setInputFiles({name:'access.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  await get('nw-entity').selectOption(building.id);await get('nw-dx').fill('1');await get('nw-dy').fill('0');
+  await get('nw-adaptive').uncheck();await get('nw-preview').click();
+  assert.equal(await get('nw-status').getAttribute('data-error'),'true');
+  await get('nw-access-repair').check();await get('nw-preview').click();
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
+  assert.match(await get('nw-effects').textContent(),/automated reshape accessPath/);
+  assert.match(await get('nw-effects').textContent(),/automated rebind connection/);
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native access repair applied');
+  const repairedDownload=page.waitForEvent('download');await get('nw-save').click();
+  const repaired=JSON.parse((await readFile(await (await repairedDownload).path())).toString()).project;
+  assert.equal(repaired.world.entities.find(e=>e.id===building.id).geometry.transform.x,t.x+1);
+  assert.equal(repaired.world.entities.length,d.project.world.entities.length);
+  assert.deepEqual(repaired.world.allocation,d.project.world.allocation);
+  await page.screenshot({path:new URL(engine.name()+'-freedom-of-access.png',dir).pathname});
+  await get('nw-undo').click();const accessUndo=page.waitForEvent('download');await get('nw-save').click();
+  assert.deepEqual(JSON.parse((await readFile(await (await accessUndo).path())).toString()).project,d.project);
+  await get('nw-redo').click();assert.equal(await get('nw-status').textContent(),'Native edit redone');
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
