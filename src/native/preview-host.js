@@ -127,6 +127,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   previewCoordinated(request){return prepare(request,'coordinated');},
   previewGroup(request,allowClearance=false){return prepare(request,'group',allowClearance);},
   eligibility(query){if(!accepted)throw Error('No accepted world');const m=nwCreateStructureMeter(REVIEW_WORK);return nwCreateAuthority(accepted.document.project.world,m).resolve({targetId:query.targetId,actor:query.actor,action:query.action});},
+  isReviewCurrent(review){return !!pending&&pending.review===review&&pending.base===accepted;},
   cancelMove(){pending=null;},
   applyMove(review,approvedIds){
    const p=pending;pending=null;lastApplyWork=null;

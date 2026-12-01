@@ -8,7 +8,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview});
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork()});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  function dimensions(){const r=canvas.getBoundingClientRect();return {width:Math.max(1,r.width),height:Math.max(1,r.height)};}
@@ -424,12 +424,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  for(const id of ['nw-land-operation','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut'])el(id).addEventListener('input',()=>{clearReview();paint();});
  for(const id of ['nw-dx','nw-dy'])el(id).addEventListener('input',()=>{clearReview();paint();});
  el('nw-cancel').addEventListener('click',()=>{clearReview();paint();status('Move canceled');});
- el('nw-apply').addEventListener('click',()=>{
-  if(!review||gesture)return;
+ function commitReview(approvedIds,propagate=false){
+  if(!review||gesture){if(propagate)throw Error('Mappo API: finish current pointer gesture or request a review first');return;}
   const id=selectedId;
   try{
    const clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
-   const result=host.applyMove(review,review.effects.map(e=>e.id));openRequest++;
+   const result=host.applyMove(review,approvedIds);openRequest++;
    clearReview();
    if(clearance){show(result,true);status('Native clearance applied');}
    else if(access){show(result,true);status('Native access repair applied');}
@@ -439,13 +439,26 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    else if(road){show(result,true);if(roadCreated)inspect(roadCreated);status('Native road edit applied');}
    else if(land){show(result,true);inspect(created&&(!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id);status('Native land edit applied');}
    else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
-   integration.publish('apply');
-  }catch(e){clearReview();paint();status(e.message,true);}
- });
- function replay(direction){
+   integration.publish('apply');return result;
+  }catch(e){clearReview();paint();status(e.message,true);if(propagate)throw e;}
+ }
+ el('nw-apply').addEventListener('click',()=>{if(review&&!gesture)commitReview(review.effects.map(e=>e.id));});
+ function requestPublicApply(expected,approvedIds){
+  if(gesture||review!==expected||!host.isReviewCurrent(expected))throw Error('Mappo API: stale review or active pointer gesture');
+  return commitReview(approvedIds,true);
+ }
+ function requestPublicCancel(expected){
+  if(gesture||review!==expected||!host.isReviewCurrent(expected))throw Error('Mappo API: stale review or active pointer gesture');
+  clearReview();paint();status('Move canceled');
+ }
+ function requestPublicHistory(direction){
+  if(gesture)throw Error('Mappo API: finish current pointer gesture first');
+  return replay(direction,true);
+ }
+ function replay(direction,propagate=false){
   clearReview();cancelGesture();
-  try{const result=host[direction]();openRequest++;show(result,true);status(direction==='undo'?'Native edit undone':'Native edit redone');integration.publish(direction);}
-  catch(e){syncHistory();paint();status(e.message,true);}
+  try{const result=host[direction]();openRequest++;show(result,true);status(direction==='undo'?'Native edit undone':'Native edit redone');integration.publish(direction);return result;}
+  catch(e){syncHistory();paint();status(e.message,true);if(propagate)throw e;}
  }
  el('nw-undo').addEventListener('click',()=>replay('undo'));
  el('nw-redo').addEventListener('click',()=>replay('redo'));

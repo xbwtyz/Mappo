@@ -561,7 +561,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.4.0'||a.schemaVersion!==12||typeof a.edit.apply!=='undefined'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.5.0'||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -790,8 +790,38 @@ for(const engine of [chromium,firefox]){
   await page.evaluate(()=>window.groupApiOff());
   await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,apiGroupBase.project);
   await page.screenshot({path:new URL(engine.name()+'-group-api.png',dir).pathname});
+  // RE-7F4A: public Apply/cancel/history only, no simulated control input.
+  const publicCommitBase=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  const commitResult=await page.evaluate(ids=>{
+   const a=window.Mappo,before=a.world.getSnapshot(),q={operation:'group-translate',targetIds:ids,dx:2,dy:1},notices=[];
+   window.__apiCommitNotices=notices;window.__apiCommitOff=a.events.on('worldChanged',e=>notices.push(e.reason));
+   const reject=fn=>{try{fn();return false;}catch{return true;}};
+   const canceled=a.edit.preview(q);a.edit.cancel(canceled.reviewId);
+   if(!reject(()=>a.edit.apply(canceled.reviewId,canceled.effects.map(e=>e.id))))throw Error('canceled review accepted');
+   const older=a.edit.preview(q),r=a.edit.preview(q),approved=r.effects.map(e=>e.id);
+   if(!reject(()=>a.edit.apply(older.reviewId,approved)))throw Error('superseded review accepted');
+   if(!reject(()=>a.edit.apply(r.reviewId,approved.slice(1))))throw Error('partial consent accepted');
+   if(a.world.getSnapshot().revision!==before.revision)throw Error('refusal changed world');
+   const committed=a.edit.apply(r.reviewId,approved);
+   if(!reject(()=>a.edit.apply(r.reviewId,approved)))throw Error('replayed review accepted');
+   return committed;
+  },apiIds);
+  assert.equal(commitResult.reason,'apply');assert.equal(commitResult.revision,publicCommitBase.revision+1);assert.equal(commitResult.history.redo,0);
+  assert.equal(await get('nw-status').textContent(),'Native group move applied');assert(await get('nw-apply').isDisabled());
+  const publicCommitAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),expectedPublic=structuredClone(publicCommitBase.project);
+  for(const e of expectedPublic.world.entities)if(apiIds.includes(e.id))for(const poly of e.geometry.polygons)for(const ring of [poly.outer,...poly.holes])for(const p of ring){p.x+=2;p.y+=1;}
+  assert.deepEqual(publicCommitAfter.project,expectedPublic);
+  await page.evaluate(()=>window.Mappo.edit.undo());assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,publicCommitBase.project);
+  await page.evaluate(()=>window.Mappo.edit.redo());assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,publicCommitAfter.project);
+  assert.deepEqual(await page.evaluate(()=>window.__apiCommitNotices),['apply','undo','redo']);
+  await page.evaluate(()=>window.__apiCommitOff());
+  // UI cancellation must invalidate the public token without canceling a newer review.
+  const uiCanceled=await page.evaluate(ids=>window.Mappo.edit.preview({operation:'group-translate',targetIds:ids,dx:1,dy:0}),apiIds);
+  await get('nw-cancel').click();
+  await assert.rejects(page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),uiCanceled),/stale or unknown/);
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),publicCommitAfter);
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);
