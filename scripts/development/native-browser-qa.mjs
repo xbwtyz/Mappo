@@ -1390,7 +1390,12 @@ for(const engine of [chromium,firefox]){
      const after=await page.evaluate(()=>window.Mappo.world.getSnapshot()),oldIds=new Set(base.project.world.entities.map(e=>e.id)),added=after.project.world.entities.filter(e=>!oldIds.has(e.id));
      assert.equal(added.length,1);assert.equal(added[0].kind,'parcel');assert.equal(after.revision,base.revision+1);assert(await get('nw-paste').isDisabled());
      await get('nw-undo').click();const restored=await page.evaluate(()=>window.Mappo.world.getSnapshot());
-     assert.deepEqual(restored.project.world.entities,base.project.world.entities);assert.deepEqual(restored.project.world.relations,base.project.world.relations);
+     // Undo restores all original world records but cannot unallocate IDs.
+     const beforeHigh=base.project.world.allocation.namespaces[0].highWater,afterHigh=after.project.world.allocation.namespaces[0].highWater;
+     assert.equal(afterHigh-beforeHigh,after.project.world.entities.length-base.project.world.entities.length+after.project.world.relations.length-base.project.world.relations.length);
+     assert(afterHigh>beforeHigh);
+     assert.deepEqual(restored.project,{...base.project,world:{...base.project.world,allocation:after.project.world.allocation}});
+     assert.deepEqual(restored.project.world.allocation,after.project.world.allocation);
      await get('nw-entity').selectOption(parcel.id);
      console.log('ROYAL_REPLICATION '+JSON.stringify({browser:engine.name(),clipboard:true,copy:true,undo:true,stale:true}));
     }
@@ -1419,7 +1424,11 @@ for(const engine of [chromium,firefox]){
     assert.equal(calamity.injected,1,'mounted redraw fault must actually execute');assert(calamity.receipt.presentationFault,'accepted receipt must report the injected presentation fault');
     assert.equal(calamity.receipt.presentationFault.stage,'presentation');assert.equal(calamity.fault.committed,true);assert.equal(calamity.notices.length,1);assert(calamity.calls>=2&&calamity.stale);
     assert(calamity.journal.entries.some(e=>e.stage==='presentation'&&e.committed));
-    await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    // The fault trial starts after replication has allocated and undone
+    // records; compare with its actual pre-commit world, including the
+    // retained high-water mark, not the pre-replication snapshot.
+    assert.deepEqual(calamity.base.project,{...original.project,world:{...original.project.world,allocation:calamity.base.project.world.allocation}});
+    await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),calamity.base.project);
     // Real browser checkpoint storage, if supported by this file origin.
     const storageAvailable=await page.evaluate(()=>{try{localStorage.setItem('mappo-rs-c-probe','1');localStorage.removeItem('mappo-rs-c-probe');return true;}catch{return false;}});
     if(storageAvailable){
