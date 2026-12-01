@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from '../src/native/preview-inspection.js';
-import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement } from '../src/native/preview-live.js';
+import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual } from '../src/native/preview-live.js';
 import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
 const opts={preset:'medium',seed:42,name:'First Living City'};
@@ -85,4 +85,43 @@ test('Living Canvas detached translation follows all supported entity kinds with
  const calls=[],ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>calls.push([k,...args])),set:(o,k,v)=>(o[k]=v,true)});
  nwDrawNative(ctx,plan,nwFitCamera(plan.bounds,1000,600),1000,600,parcel.id,move(parcel.id));
  assert(calls.some(c=>c[0]==='save'));assert(calls.some(c=>c[0]==='restore'));
+});
+
+test('Living Canvas unified draw envelope supports incomplete and completed geometry without identity allocation',()=>{
+ const vertices=[{x:1,y:2},{x:5,y:2}],d=nwLiveDrawDescriptor('polygon',vertices);
+ vertices[0].x=100;
+ const live=nwLiveVisual(d,{point:{x:5,y:7}});
+ assert.deepEqual(live.areas[0].polygons[0].outer,[{x:1,y:2},{x:5,y:2},{x:5,y:7}]);
+ assert.equal(live.targetId,null);assert.equal(live.areas[0].id,undefined);
+ const open=nwLiveVisual(nwLiveDrawDescriptor('polygon',[{x:1,y:2}]),{point:{x:4,y:6}});
+ assert.equal(open.areas.length,0);assert.equal(open.guides[0].points.length,2);
+ const rect=nwLiveVisual(nwLiveDrawDescriptor('rectangle',[{x:2,y:3}]),{point:{x:-1,y:8}});
+ assert.deepEqual(rect.areas[0].polygons[0].outer,[{x:2,y:3},{x:-1,y:3},{x:-1,y:8},{x:2,y:8}]);
+ const path=nwLiveVisual(nwLiveDrawDescriptor('path',vertices,4),{point:{x:6,y:6}});
+ assert.equal(path.guides[0].width,4);
+ const point=nwLiveVisual(nwLiveDrawDescriptor('point',[]),{point:{x:7,y:8}});
+ assert.deepEqual(point.handles,[{x:7,y:8}]);
+ assert.equal(nwLiveDrawDescriptor('polygon',[{x:NaN,y:0}]),null);
+ assert.equal(nwLiveVisual(d,{point:{x:Infinity,y:0}}),null);
+ const calls=[],ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>calls.push([k,...args])),set:(o,k,v)=>(o[k]=v,true)});
+ nwDrawNative(ctx,host().generate(opts).plan,{x:0,y:0,zoom:4},1000,600,null,open);
+ assert(calls.some(c=>c[0]==='arc'));assert(calls.some(c=>c[0]==='save'));
+});
+test('Living Canvas rotation and resize share translation dependencies, control points keep endpoints',()=>{
+ const v=host().generate(opts),p=v.document.project,plan=v.plan,b=plan.areas.find(a=>a.kind==='building'),base=JSON.stringify(plan);
+ const pivot=b.polygons[0].outer[0],point=b.polygons[0].outer[1],rotate=nwLiveTransformDescriptor(plan,p,b.id,'rotate',pivot);
+ const g=nwLiveVisual(rotate,{angle:Math.PI/2}),q=g.areas[0].polygons[0].outer[1];
+ assert(Math.abs(q.x-(pivot.x-(point.y-pivot.y)))<1e-9);
+ assert(Math.abs(q.y-(pivot.y+(point.x-pivot.x)))<1e-9);
+ assert.equal(g.paths.length,1);
+ const resize=nwLiveTransformDescriptor(plan,p,b.id,'resize',pivot),scaled=nwLiveVisual(resize,{scaleX:2,scaleY:3});
+ assert.deepEqual(scaled.areas[0].polygons[0].outer[1],{...point,x:pivot.x+2*(point.x-pivot.x),y:pivot.y+3*(point.y-pivot.y)});
+ assert.equal(nwLiveVisual(resize,{scaleX:0,scaleY:1}),null);
+ assert.equal(nwLiveTransformDescriptor(plan,p,plan.roads[0].id,'rotate',pivot),null);
+ const old={id:'test-line',width:4,points:[{x:0,y:0,z:0},{x:4,y:3,z:0},{x:10,y:0,z:0}]},sample={...plan,roads:[old]};
+ const control=nwLiveControlDescriptor(sample,old.id,1),live=nwLiveVisual(control,{point:{x:6,y:4}});
+ assert.deepEqual(live.roads[0].points,[old.points[0],{x:6,y:4,z:0},old.points[2]]);
+ assert.equal(nwLiveControlDescriptor(sample,old.id,0),null);
+ assert.equal(nwLiveControlDescriptor(sample,old.id,2),null);
+ assert.equal(JSON.stringify(plan),base);
 });

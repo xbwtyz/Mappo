@@ -3,7 +3,7 @@ import { nwFitCamera,nwDrawNative,nwScreenToWorld } from './preview-renderer.js'
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwInspectEntity } from './preview-inspection.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
-import { nwLiveTranslation,nwLiveGeometry,nwLiveDisplacement } from './preview-live.js';
+import { nwLiveTranslation,nwLiveVisual,nwLiveDisplacement } from './preview-live.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null;
@@ -18,7 +18,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!camera)camera=nwFitCamera(view.plan.bounds,width,height);
-  const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveGeometry(gesture.descriptor,gesture.dx,gesture.dy):null;
+  const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,{dx:gesture.dx,dy:gesture.dy}):null;
   nwDrawNative(ctx,review?.plan||view.plan,camera,width,height,selectedId,live);
   if(!live)showFacts();
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';

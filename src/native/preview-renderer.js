@@ -60,6 +60,8 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
   for(const a of live.areas)area(a,'#68bad3','#075c87');
   for(const r of live.roads){line({...r,width:r.width+3/camera.zoom},'#075c87');line(r,'#86d4eb');}
   for(const r of live.paths)line({...r,width:Math.max(r.width,2/camera.zoom)},'#d58a21');
+  for(const g of live.guides||[])line(g,'#075c87');
+  for(const p0 of live.handles||[]){const p=xy(p0);ctx.beginPath();ctx.arc(p.x,p.y,5,0,2*Math.PI);ctx.fillStyle='#86d4eb';ctx.fill();ctx.strokeStyle='#075c87';ctx.lineWidth=2;ctx.stroke();}
   for(const j of live.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,7,0,2*Math.PI);ctx.fillStyle='#86d4eb';ctx.fill();ctx.strokeStyle='#075c87';ctx.lineWidth=2;ctx.stroke();}
   ctx.restore();
  }
