@@ -13,7 +13,8 @@ export function nwBuildDiagnosticOverlay(view,error=null,review=null){
   if(!old||nwDiagnosticPriority.indexOf(category)<nwDiagnosticPriority.indexOf(old))categories.set(id,category);
  };
  if(diagnostic){
-  for(const d of causes)if(Object.hasOwn(nwDiagnosticColors,d.category))for(const id of d.affectedRecordIds)add(id,d.category);
+  const allowed=new Set(diagnostic.affectedRecordIds);
+  for(const d of causes)if(Object.hasOwn(nwDiagnosticColors,d.category))for(const id of d.affectedRecordIds)if(allowed.has(id))add(id,d.category);
   for(const id of diagnostic.affectedRecordIds)if(!categories.has(id))add(id,Object.hasOwn(nwDiagnosticColors,diagnostic.category)?diagnostic.category:'candidate');
  }
  const retired=review?.effects.filter(e=>e.action==='retire')||[];

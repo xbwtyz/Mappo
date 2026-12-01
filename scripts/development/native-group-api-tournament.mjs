@@ -48,6 +48,7 @@ function verify(t,c,division){
   assert(['NO_VERIFIED_CANDIDATE','RESOURCE_EXHAUSTED'].includes(evidence.diagnostic?.code),'unexpected typed refusal: '+refusal);
   assert.equal(evidence.diagnostic.version,1);assert.equal(evidence.diagnostic.message,refusal);
   assert.deepEqual(t.refusalDiagnostic,evidence.diagnostic);
+  assert.deepEqual(t.refusalCauses,evidence.diagnosticCauses||[]);
   assert.equal(evidence.success,false);assert.deepEqual(after,base);assert.deepEqual(historyAfter,historyBefore);
   assert.deepEqual(events,[]);assert.equal(review,null);
   return {outcome:'refused',reason:refusal,diagnostic:evidence.diagnostic,reviewWork:evidence.work,applyWork:null,retiredBuildings:0,retiredPaths:0};
@@ -86,7 +87,8 @@ try{
  const page=await browser.newPage({viewport:{width:1280,height:800},offline:true});
  const errors=[],network=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
  await page.goto(new URL('../../artifacts/native-preview/mappo-new-world.html',import.meta.url).href);
- assert.equal(await page.evaluate(()=>window.Mappo.apiVersion),'0.6.0');
+ assert.equal(await page.evaluate(()=>window.Mappo.apiVersion),'0.7.0');
+ assert(await page.evaluate(()=>window.Mappo.diagnosticVersion===1&&window.Mappo.capabilities.includes('edit.structuredDiagnostics')));
  for(const id of ids){
   const c=byId.get(id);
   for(const division of spec.divisions){
@@ -108,15 +110,15 @@ try{
     const targetIds=targets[c.group],d=c.distance,vector=c.direction==='longitudinal'?{dx:d,dy:0}:c.direction==='perpendicular'?{dx:0,dy:d}:{dx:d/Math.SQRT2,dy:d/Math.SQRT2};
     const q={operation:'group-translate',targetIds,...vector,directOnly:division==='unassisted',allowClearance:division==='full'&&c.group!=='parcels'};
     const off=a.events.on('worldChanged',e=>events.push(e.reason));
-    let review=null,receipt=null,refusal=null,refusalDiagnostic=null,undo=null,redo=null;
+    let review=null,receipt=null,refusal=null,refusalDiagnostic=null,refusalCauses=[],undo=null,redo=null;
     try{
-     try{review=a.edit.preview(q);}catch(e){refusal=e.message;refusalDiagnostic=e.diagnostic??null;}
+     try{review=a.edit.preview(q);}catch(e){refusal=e.message;refusalDiagnostic=e.diagnostic??null;refusalCauses=e.diagnosticCauses??[];}
      if(a.world.getSnapshot().revision!==base.revision||a.edit.history().undo!==0)throw Error('Preview changed accepted world');
      if(review)receipt=a.edit.apply(review.reviewId,review.effects.map(e=>e.id));
      const after=a.world.getSnapshot(),historyAfter=a.edit.history(),evidence=a.edit.lastAttempt();
      if(receipt){a.edit.undo();undo=a.world.getSnapshot();a.edit.redo();redo=a.world.getSnapshot();}
      await Promise.resolve();
-     return {base,after,historyBefore,historyAfter,review,receipt,refusal,refusalDiagnostic,evidence,undo,redo,targetIds,vector,events};
+     return {base,after,historyBefore,historyAfter,review,receipt,refusal,refusalDiagnostic,refusalCauses,evidence,undo,redo,targetIds,vector,events};
     }finally{off();}
    },{c,division});
    const result=verify(t,c,division),elapsedMs=performance.now()-started;

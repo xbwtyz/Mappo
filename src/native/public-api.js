@@ -1,10 +1,10 @@
-import { NwDiagnosticError, nwGetDiagnostic, nwGetDiagnosticCauses } from './world-diagnostic.js';
+import { NwDiagnosticError, nwGetDiagnostic, nwGetDiagnosticCauses, NW_DIAGNOSTIC_VERSION, NW_DIAGNOSTIC_CODES } from './world-diagnostic.js';
 // Open Kingdom: versioned local integration facade. Explicit reviewed
 // commitment only; no host handle, mutable accepted records or code loader.
 import { nwNormalizeRoadEdit } from './world-road-edit.js';
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwSecureNamespace } from './preview-host.js';
-const NW_PUBLIC_API_VERSION='0.6.0';
+const NW_PUBLIC_API_VERSION='0.7.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -12,7 +12,7 @@ function nwPublicFreeze(value){
 }
 function nwPublicCopy(value){return nwPublicFreeze(structuredClone(value));}
 function nwPublicFail(message,code='INVALID_INPUT'){throw new NwDiagnosticError(code,'Mappo API: '+message);}
-export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate}){
+export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate,onError=()=>{}}){
  const listeners=new Set();let active=null,sequence=0,namespace=null,lastAttempt=null,generation=null;
  function current(){const v=view();if(!v)nwPublicFail('no accepted world','INVALID_INPUT');return v;}
  // One retained private review. IDs are opaque correlation handles, not
@@ -79,18 +79,27 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   // and honor unsubscribe before delivery. Events are notices, not authority.
   queueMicrotask(()=>{for(const callback of recipients)if(listeners.has(callback)){try{callback(event);}catch(error){globalThis.console?.error('Mappo API subscriber failed',error);}}});
  }
+ // Reporting is observational: never replace the original error or dispatch
+ // another edit, including malformed consent or stale review rejection.
+ function guard(methods){
+  return Object.freeze(Object.fromEntries(Object.entries(methods).map(([key,fn])=>[key,function(...args){
+   try{return fn(...args);}catch(error){try{onError(error);}catch{/* Presentation cannot change the thrown error. */}throw error;}
+  }])));
+ }
  const api=Object.freeze({
   apiVersion:NW_PUBLIC_API_VERSION,
   schemaVersion:12,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
-  world:Object.freeze({
+  diagnosticVersion:NW_DIAGNOSTIC_VERSION,
+  diagnosticCodes:NW_DIAGNOSTIC_CODES,
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
    getSnapshot(){const v=current();return nwPublicCopy({revision:v.revision,project:v.document.project});},
    getEntities(kind){if(kind!==undefined&&!NW_PUBLIC_KINDS.includes(kind))nwPublicFail('unknown entity kind');return nwPublicCopy(current().document.project.world.entities.filter(e=>kind===undefined||e.kind===kind));},
    getEntity(id){if(typeof id!=='string')nwPublicFail('entity ID required');return nwPublicCopy(current().document.project.world.entities.find(e=>e.id===id)||null);}
   }),
-  edit:Object.freeze({
+  edit:guard({
    preview(q){
     if(q?.operation==='group-translate'){
      if(![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid group request');
@@ -129,7 +138,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    undo(){const base=current();active=null;return receipt(requestHistory('undo'),base.revision,'undo');},
    redo(){const base=current();active=null;return receipt(requestHistory('redo'),base.revision,'redo');}
   }),
-  events:Object.freeze({
+  events:guard({
    on(type,callback){
     if(type!=='worldChanged'||typeof callback!=='function')nwPublicFail('unsupported event or listener','UNSUPPORTED_CAPABILITY');
     if(!listeners.has(callback)&&listeners.size>=64)nwPublicFail('listener limit reached','RESOURCE_EXHAUSTED');

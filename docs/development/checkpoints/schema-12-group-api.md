@@ -1,4 +1,4 @@
-# Open Kingdom — Native group translation and commitment API 0.6.0
+# Open Kingdom — Native group translation and commitment API 0.7.0
 
 Development capability for Mappo 0.4.0-dev, Schema 12. API version is separate from application and save schema versions. This is a local integration surface for trusted same-page callers, not an executable mod loader or permission escalation mechanism. Owner explicitly authorized programmatic commitment before the Royal Procession tournament.
 
@@ -53,3 +53,29 @@ Integrations should feature-detect capabilities rather than infer support from a
 - edit.preview group-translate supports directOnly:true for unassisted baseline, default false for preservation; allowClearance:true enables full eligible recovery. Parcel-only groups use identical preservation/full semantics because clearance is unavailable. Direct-only uses the same bounded coordinator lease and independently verified direct plan, never alternative discovery. Mounted Coordinate recovery automatically checkbox now controls direct-only group previews; default remains recovery on.
 - Review summaries expose actual strategy attempts and work. edit.lastAttempt() returns the last dispatched Review/Apply outcome with stage, baseRevision, success, actual meter snapshot (or null if no new host meter), and bounded descriptive refusal message when available. Malformed requests rejected before dispatch do not replace that evidence. This is not the RE-8 error taxonomy. Generation/reset clear attempt evidence. Successful Apply receipts retain both measured host shares.
 - All tournament generation, reads, previews, explicit effect consent, Apply, undo/redo and resets must use the public facade. Independent external result assertions may read public snapshots; no direct coordinator submissions or simulated UI input in tournament cases.
+
+## Structured diagnostics (0.7.0 candidate)
+
+Feature-detect `edit.structuredDiagnostics` and `Mappo.diagnosticVersion === 1`. `Mappo.diagnosticCodes` is a frozen code inventory. Existing API methods and consent semantics are unchanged.
+
+```js
+try {
+  Mappo.edit.preview({operation:'translate',targetId,dx:1,dy:0});
+} catch (error) {
+  if (error.diagnostic?.version === 1) {
+    const {code,category,message,affectedRecordIds,recoverability,work} = error.diagnostic;
+    console.log(code,category,message,affectedRecordIds,recoverability,work);
+    console.log(error.diagnosticCauses ?? []);
+  } else {
+    throw error; // unexpected failure is not a normal refusal
+  }
+}
+```
+
+Payload: version, code, category, message (maximum 1000 characters), affectedRecordIds (maximum 32 unique native addresses), recoverability, optional geometryRefs (validated whole-record references only) and work (spent/budget). The fifteen stable v1 codes are INVALID_INPUT, UNSUPPORTED_CAPABILITY, GEOMETRIC_CONFLICT, RELATIONSHIP_CONFLICT, AUTHORITY_RESTRICTION, RESOURCE_EXHAUSTED, STALE_REVIEW, CONSENT_REQUIRED, INTERNAL_VERIFICATION_DEFECT, CANDIDATE_UNSUPPORTED, CANDIDATE_UNAVAILABLE, MOVE_STATION_CONFLICT, MOVE_ALTERNATE_CONFLICT, OPTIONAL_RECONSTRUCTION_CAP, NO_VERIFIED_CANDIDATE. Recoverability describes evidence, never permission to bypass review. Actual resource faults and independent verification defects must not be treated as ordinary candidate refusals. Unexpected plain errors remain errors.
+
+A terminal candidate failure can additionally carry a frozen `diagnosticCauses` array (up to 16 genuine strategy diagnostics); causes are individual rejected strategy evidence, not all necessary global blockers. `edit.lastAttempt()` includes diagnostic/diagnosticCauses for dispatched typed failures, plus the existing actual work snapshot; pre-dispatch rejection leaves that historical record unchanged. The thrown error is the evidence for the particular rejected request. Successful dispatch replaces attempt evidence; generation/reset clear it.
+
+Mounted API reporting and editor host failures share one read-only diagnostic presentation. Before-dispatch errors do not invalidate an otherwise valid pending review or consume consent. Map highlights show accepted locations only, never inferred failed-destination geometry; the aggregate ID cap is enforced. Relationship records without drawable geometry are counted but not guessed. A reviewed retirement is distinct from an error and never implies automatic approval. Focus changes camera only. No executable mod loader or new mutation authority.
+
+API 0.7.0 is additive; existing API 0.6.0 history above is retained. Candidate qualification is pending.

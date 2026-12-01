@@ -23,3 +23,11 @@ test('unlocated diagnostics and proposed retirements are distinct read-only evid
  const review=host.previewClearance({operation:'retire',targetId:id}),overlay=nwBuildDiagnosticOverlay(view,null,review);
  assert(overlay.retirementCount>0);assert(overlay.records.some(r=>r.row.id===id&&r.category==='retirement'));assert.equal(host.view(),view);assert.equal(host.history().undo,0);
 });
+
+test('terminal overlay cannot expand beyond the bounded aggregate evidence',()=>{
+ const {view}=fixture(),ids=[...view.plan.areas,...view.plan.roads,...view.plan.paths,...view.plan.junctions].map(e=>e.id);
+ assert(ids.length>32);
+ const causes=[new NwDiagnosticError('GEOMETRIC_CONFLICT','first',{affectedRecordIds:ids.slice(0,32)}),new NwDiagnosticError('RELATIONSHIP_CONFLICT','second',{affectedRecordIds:ids.slice(32,64)})];
+ const e=nwCreateCandidateFailure('no candidate',causes.map(nwGetDiagnostic)),o=nwBuildDiagnosticOverlay(view,e);
+ assert.equal(o.records.length,32);assert(o.records.every(r=>e.diagnostic.affectedRecordIds.includes(r.row.id)));
+});

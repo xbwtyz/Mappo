@@ -18,7 +18,7 @@ function fixture(){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.6.0');assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.7.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -230,4 +230,19 @@ test('unconverted or unexpected producer errors propagate unchanged without fabr
  const {api}=nwCreatePublicApi({view:()=>v,requestReview:()=>{throw error;},getWork:()=>({review:null,apply:null})});
  assert.throws(()=>api.edit.preview({operation:'translate',targetId:'x',dx:1,dy:0}),e=>e===error);
  const a=api.edit.lastAttempt();assert.equal(a.message,error.message);assert.equal(a.work,null);assert(!Object.hasOwn(a,'diagnostic'));
+});
+
+test('API pre-dispatch reporting is observational and does not overwrite attempt evidence or consume consent',()=>{
+ const {host,api:original}=fixture(),base=host.view(),seen=[];
+ const {api}=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>host.previewCoordinated(q),isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:(r,ids)=>host.applyMove(r,ids),requestCancel:()=>host.cancelMove(),getHistory:()=>host.history(),getWork:()=>host.attemptWork(),onError:e=>seen.push(e)});
+ const id=original.world.getEntities('parcel')[0].id,r=api.edit.preview({operation:'translate',targetId:id,dx:1,dy:0}),prior=api.edit.lastAttempt();
+ for(const [fn,code] of [[()=>api.edit.preview({operation:'rotate'}),'UNSUPPORTED_CAPABILITY'],[()=>api.edit.apply(r.reviewId,[]),'CONSENT_REQUIRED'],[()=>api.edit.apply('stale',[]),'STALE_REVIEW']]){
+  assert.throws(fn,e=>seen.at(-1)===e&&nwGetDiagnostic(e).code===code);assert.equal(api.edit.lastAttempt(),prior);assert.equal(host.view(),base);
+ }
+ assert.equal(api.edit.apply(r.reviewId,apiApprove(r)).revision,base.revision+1);
+});
+test('diagnostic reporter cannot replace unexpected thrown error',()=>{
+ const original=Error('unexpected'),v={revision:1};
+ const {api}=nwCreatePublicApi({view:()=>v,requestReview:()=>{throw original;},getWork:()=>({review:null,apply:null}),onError:()=>{throw Error('reporter failed');}});
+ assert.throws(()=>api.edit.preview({operation:'translate',targetId:'x',dx:1,dy:0}),e=>e===original);
 });

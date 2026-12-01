@@ -11,11 +11,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let diagnosticError=null,diagnosticCache=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate});
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,onError:reportError});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
- function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;el('nw-diagnostic').hidden=true;}
- function reportError(error){diagnosticError=nwGetDiagnostic(error)?error:null;diagnosticCache=null;status(error.message,true);paint();}
+ function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;}
+ function reportError(error){
+  const message=typeof error?.message==='string'?error.message:'Unexpected operation failure';
+  if(diagnosticError===error&&el('nw-status').textContent===message)return;
+  diagnosticError=nwGetDiagnostic(error)?error:null;diagnosticCache=null;status(message,true);paint();
+ }
  function diagnosticOverlay(view){
   if(diagnosticCache?.view===view&&diagnosticCache.error===diagnosticError&&diagnosticCache.review===review)return diagnosticCache.overlay;
   const overlay=nwBuildDiagnosticOverlay(view,diagnosticError,review);
@@ -225,7 +229,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(clearHover())paint();
   const start=local(e),{width,height}=dimensions();
   const box=e.button===0&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
-  if(e.button===0&&moveKey&&!box&&selectedIds.length>1&&!groupMovable){status('Group contains an unsupported movement root',true);return;}
+  if(e.button===0&&moveKey&&!box&&selectedIds.length>1&&!groupMovable){reportError(new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Group contains an unsupported movement root',{},'editor'));return;}
   let edit=false,offset={dx:0,dy:0};
   if(e.button===0&&moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(selectedId||groupMovable)&&!el('nw-preview').disabled){
    const kind=groupMovable?'auto':el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height),prior=reviewedTranslation(),ids=new Set(selectedIds);
@@ -237,7 +241,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   const base=host.view(),prior=edit?reviewedTranslation():null,scene=prior?review.plan:base.plan;
   const snap=el('nw-live-snap').checked,step=Number(el('nw-grid-step').value),axis=el('nw-drag-axis').value;
-  if(edit&&snap&&!nwLiveGridStepValid(step)){status('Drag snap increment must be 0.001–100 m in millimetre steps',true);return;}
+  if(edit&&snap&&!nwLiveGridStepValid(step)){reportError(new NwDiagnosticError('INVALID_INPUT','Drag snap increment must be 0.001–100 m in millimetre steps',{},'editor'));return;}
   const descriptor=edit?(groupMovable?nwLiveGroupTranslation(scene,base.document.project,selectedIds,prior?review.groupReassignments:[]):nwLiveTranslation(scene,base.document.project,selectedId)):null;
   gesture={id:e.pointerId,start,end:start,box,kind:el('nw-kind').value,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedIds,base,descriptor,background:descriptor?nwLiveBackground(scene,descriptor):null,inventory:descriptor?nwLiveFeedbackInventory(scene,descriptor):null,prior,snap,step,axis,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
   if(edit)el('nw-apply').disabled=true;
@@ -494,7 +498,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-undo').addEventListener('click',()=>replay('undo'));
  el('nw-redo').addEventListener('click',()=>replay('redo'));
  win.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&(gesture||review||nudge)){e.preventDefault();if(gesture)cancelGesture();else{clearReview();paint();status('Move canceled');}return;}
+  if(e.key==='Escape'&&(gesture||review||nudge||diagnosticError)){e.preventDefault();if(gesture)cancelGesture();else{clearReview();paint();status('Move canceled');}return;}
   if(editable(e.target))return;
   if(e.key==='Escape'&&selectedIds.length>1){e.preventDefault();inspect(null);return;}
   const key=e.key.toLowerCase();
@@ -514,10 +518,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!Array.isArray(direction))return;
   e.preventDefault();if(e.repeat)return;
   const step=Number(el('nw-nudge-step').value);
-  if(!Number.isFinite(step)||step<.001||step>100){status('Keyboard step must be between 0.001 and 100 m',true);return;}
+  if(!Number.isFinite(step)||step<.001||step>100){reportError(new NwDiagnosticError('INVALID_INPUT','Keyboard step must be between 0.001 and 100 m',{},'editor'));return;}
   const prior=reviewedTranslation()||(nudge&&nudge.target===selectedIds&&nudge.base===host.view()?nudge:{dx:0,dy:0});
   const dx=Math.round((prior.dx+direction[0]*step)*1000)/1000,dy=Math.round((prior.dy+direction[1]*step)*1000)/1000;
-  if(Math.abs(dx)>100||Math.abs(dy)>100){status('Keyboard preview is limited to 100 m per axis; apply or cancel first',true);return;}
+  if(Math.abs(dx)>100||Math.abs(dy)>100){reportError(new NwDiagnosticError('INVALID_INPUT','Keyboard preview is limited to 100 m per axis; apply or cancel first',{},'editor'));return;}
   el('nw-dx').value=String(dx);el('nw-dy').value=String(dy);
   if(!dx&&!dy){clearReview();paint();status('Keyboard displacement returned to zero');return;}
   preview();

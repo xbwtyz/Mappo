@@ -561,7 +561,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.6.0'||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.7.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -855,6 +855,21 @@ for(const engine of [chromium,firefox]){
   assert.equal(await get('nw-diagnostic').getAttribute('data-code'),'GEOMETRIC_CONFLICT');
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),diagBase.snapshot);
   await get('nw-cancel').click();assert(!(await get('nw-diagnostic').isVisible()));
+  // RE-8D: pre-dispatch rejection surfaces identical typed evidence, without
+  // consuming a valid review or replacing the last dispatched work record.
+  const parity=await page.evaluate(()=>{
+   const a=window.Mappo,p=a.world.getEntities('parcel')[0],base=a.world.getSnapshot();
+   const r=a.edit.preview({operation:'translate',targetId:p.id,dx:1,dy:0}),prior=a.edit.lastAttempt();
+   let consent;try{a.edit.apply(r.reviewId,[]);}catch(e){consent=e.diagnostic;}
+   return {base,r,prior,consent,after:a.edit.lastAttempt()};
+  });
+  assert.equal(parity.consent.code,'CONSENT_REQUIRED');assert.deepEqual(parity.prior,parity.after);
+  assert.equal(await get('nw-diagnostic').getAttribute('data-code'),parity.consent.code);
+  assert.equal(await get('nw-diagnostic-message').textContent(),parity.consent.message);
+  assert(await get('nw-diagnostic-focus').isDisabled());assert(!(await get('nw-apply').isDisabled()));
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),parity.base);
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),parity.r);
+  assert(!(await get('nw-diagnostic').isVisible()));
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true});
  }finally{await browser.close();}
