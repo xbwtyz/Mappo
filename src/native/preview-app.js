@@ -1,3 +1,4 @@
+import { nwVertexGuide,nwVertexPick,nwVertexVisual,nwDrawVertexGuide } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
@@ -67,7 +68,58 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    ['rotate','scale'].includes(review?.intent.operation)?areaHandles(view,width,height)?.pivot:undefined;
   return areaHandles(view,width,height,live||review?.plan||view.plan,fixedPivot);
  }
- let frontageGuide=null;
+ let frontageGuide=null,vertexGuide=null,vertexBase=null,vertexKeys=[];
+ function vertexMode(){return el('nw-vertex-mode').value;}
+ function syncVertex(view){
+  vertexBase=view;vertexGuide=selectedId?nwVertexGuide(view.plan,selectedId):null;vertexKeys=[];el('nw-vertex-replacement').value='';
+  el('nw-vertex-mode').disabled=!vertexGuide;if(!vertexGuide)el('nw-vertex-mode').value='off';
+  syncVertexOptions();
+ }
+ function syncVertexOptions(){
+  const mode=vertexMode(),list=el('nw-vertex-index'),rows=mode==='points'?vertexGuide?.points.filter(p=>p.editable):mode==='off'?[]:vertexGuide?.edges;
+  const empty=doc.createElement('option');empty.value='';empty.textContent='Choose control point or edge';
+  list.replaceChildren(empty,...(rows||[]).map(r=>{const o=doc.createElement('option');o.value=r.key;o.textContent=r.label;return o;}));
+  list.value=vertexKeys.length===1?vertexKeys[0]:'';
+  vertexControls();
+ }
+ function vertexControls(){
+  const mode=vertexMode(),active=!!vertexGuide&&mode!=='off'&&vertexBase===host.view(),ready=active&&!review&&!gesture;
+  el('nw-vertex-index').disabled=!ready;
+  el('nw-vertex-move').disabled=!ready||!vertexKeys.length||mode==='insert'||mode==='edges'&&!vertexGuide.area;
+  el('nw-vertex-insert').disabled=!ready||mode!=='insert'||vertexKeys.length!==1;
+  el('nw-vertex-delete').disabled=!ready||mode!=='points'||!vertexKeys.length;
+  el('nw-vertex-count').textContent=active?vertexKeys.length+' control(s) selected'+(review?' · apply or cancel review':''):'Select one parcel, building, road or access path';
+ }
+ function chooseVertex(key,toggle=false){
+  if(toggle)vertexKeys=vertexKeys.includes(key)?vertexKeys.filter(k=>k!==key):[...vertexKeys,key];else vertexKeys=key?[key]:[];
+  el('nw-vertex-index').value=vertexKeys.length===1?vertexKeys[0]:'';vertexControls();
+ }
+ function vertexIntent(op,dx=0,dy=0){
+  if(vertexBase!==host.view()||!vertexGuide||!vertexKeys.length)throw new NwDiagnosticError('STALE_REVIEW','Select current control points first',{},'editor');
+  const guide=vertexGuide,keys=new Set(vertexKeys),points=guide.points.filter(p=>keys.has(p.key)&&p.editable),edge=guide.edges.find(e=>keys.has(e.key));let q;
+  if(op==='insert'){
+   const raw=el('nw-vertex-fraction').value;if(!edge||!raw.trim())throw new NwDiagnosticError('INVALID_INPUT','Choose an edge and interior split fraction',{},'editor');
+   const fraction=Number(raw);q=guide.area?{operation:'vertex-insert',edge:edge.address,fraction}:{operation:'path-point-insert',targetId:guide.id,segmentIndex:edge.address,fraction};
+  }else if(op==='delete')q=guide.area?{operation:'vertex-delete',vertices:points.map(p=>p.address)}:{operation:'path-point-delete',targetId:guide.id,pointIndices:points.map(p=>p.address)};
+  else if(vertexMode()==='edges'){
+   if(!guide.area||!edge)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Select polygon edge or use point mode for paths',{},'editor');
+   q={operation:'edge-move',edge:edge.address,dx,dy};
+  }else q=guide.area?{operation:'vertex-move',vertices:points.map(p=>p.address),dx,dy}:{operation:'path-point-move',targetId:guide.id,pointIndices:points.map(p=>p.address),dx,dy};
+  // Explicitly choose the established recovery family if a simple functional
+  // entrance face is affected. No speculative retry on generic failure.
+  const entity=host.view().document.project.world.entities.find(e=>e.id===guide.id),front=frontageGuide?.current,replacement=el('nw-vertex-replacement').value.trim();
+  if(entity?.kind==='building'&&frontageGuide&&entity.geometry.polygons.length===1&&!entity.geometry.polygons[0].holes.length){
+   const n=entity.geometry.polygons[0].outer.length,ends=front?[front.edgeIndex,(front.edgeIndex+1)%n]:[];
+   const affected=front&&(op==='insert'?edge?.address.vertexIndex===front.edgeIndex:vertexMode()==='edges'?edge&&[edge.address.vertexIndex,(edge.address.vertexIndex+1)%n].some(i=>ends.includes(i)):points.some(p=>ends.includes(p.address.vertexIndex)));
+   if(affected||replacement){if(replacement&&(!/^\\d+$/.test(replacement)||Number(replacement)<1))throw new NwDiagnosticError('INVALID_INPUT','Replacement edge must be a positive one-based index',{},'editor');q={operation:'vertex-frontage',edit:q,...(replacement?{replacementEdge:Number(replacement)-1}:{})};}
+  }else if(replacement)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Replacement frontage requires a simple functional building',{},'editor');
+  return q;
+ }
+ function previewVertexControl(op,dx,dy){
+  if(review||gesture){status('Apply (E) or cancel (Esc) the reviewed edit first');return;}
+  try{const q=vertexIntent(op,dx,dy);integration.api.edit.preview(q);}catch(error){reportError(error);}
+ }
+
  function syncFrontage(view){
   frontageGuide=selectedId?nwFrontageGuide(view,selectedId):null;
   const picker=el('nw-frontage-pick'),list=el('nw-frontage-edge'),btn=el('nw-frontage-preview');
@@ -106,6 +158,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!camera)camera=nwFitCamera(view.plan.bounds,width,height);
   const transform=gesture?.transform;
+  const vertexLive=gesture?.vertex&&gesture.moved&&gesture.base===view?nwVertexVisual(view.plan,vertexGuide,gesture.keys,gesture.dx,gesture.dy):null;
   const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,transform?(gesture.sample?transform==='rotate'?{angle:gesture.sample.angleDegrees*Math.PI/180}:{scaleX:gesture.sample.factor,scaleY:gesture.sample.factor}:null):{dx:gesture.dx-gesture.offset.dx,dy:gesture.dy-gesture.offset.dy}):null;
   if(live&&transform){
    el('nw-live-feedback').textContent=(transform==='rotate'?gesture.sample.angleDegrees+'°':gesture.sample.factor+'×')+' · unvalidated';
@@ -113,16 +166,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    live.feedback=nwLiveFeedback(gesture.inventory,live,gesture,gesture.snap,gesture.step,gesture.axis);
    live.motionGuide={start:gesture.start,dx:(gesture.dx-gesture.offset.dx)*gesture.camera.zoom,dy:-(gesture.dy-gesture.offset.dy)*gesture.camera.zoom,axis:gesture.axis};
    el('nw-live-feedback').textContent=live.feedback.measurement+' · '+live.feedback.hint;
-  }else el('nw-live-feedback').textContent='';
+  }else if(vertexLive)el('nw-live-feedback').textContent=gesture.dx+' m, '+gesture.dy+' m · unvalidated';
+  else el('nw-live-feedback').textContent='';
   // A moving object is drawn exactly once, on the frozen visual scene
   // captured at pointerdown. Neither the accepted pose nor the previous
   // reviewed pose is drawn underneath its live replacement.
-  nwDrawNative(ctx,live?gesture.background:review?.plan||view.plan,camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
+  nwDrawNative(ctx,live?gesture.background:vertexLive||review?.plan||view.plan,camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);
-  if(!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked)
+  if(vertexMode()!=='off'&&vertexGuide){nwDrawVertexGuide(ctx,vertexLive||review?nwVertexGuide(vertexLive||review.plan,selectedId):vertexGuide,vertexMode(),review?[]:vertexKeys,camera,width,height,!!review);}
+  if(vertexMode()==='off'&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked)
    nwDrawAreaHandles(ctx,visibleAreaHandles(view,width,height,live),!!review||!!gesture?.edit);
-  if(!gesture&&frontageGuide&&(!review||review.intent.operation==='frontage'))nwDrawFrontageGuide(ctx,frontageGuide,review?.intent.operation==='frontage'||el('nw-frontage-pick').checked?selectedFrontageEdge():null,camera,width,height,el('nw-frontage-pick').checked);
-  el('nw-apply').disabled=!review||!!gesture;
+  if(vertexMode()==='off'&&!gesture&&frontageGuide&&(!review||review.intent.operation==='frontage'))nwDrawFrontageGuide(ctx,frontageGuide,review?.intent.operation==='frontage'||el('nw-frontage-pick').checked?selectedFrontageEdge():null,camera,width,height,el('nw-frontage-pick').checked);
+  vertexControls();el('nw-apply').disabled=!review||!!gesture;
   if(!live)showFacts();
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
  }
@@ -250,7 +305,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const policyTarget=el('nw-policy-target'),options=[];
   if(info){for(const [id,label] of [[info.id,info.kind],...info.relations.map(r=>[r.id,r.kind])]){const o=doc.createElement('option');o.value=id;o.textContent=label+' · '+id.slice(id.lastIndexOf(':')+1);options.push(o);}}
   policyTarget.replaceChildren(...options);el('nw-policy-rule').disabled=!info;el('nw-policy-lock').disabled=!info;refreshAuthority();
-  syncFrontage(view);syncHistory();paint();
+  syncFrontage(view);syncVertex(view);syncHistory();paint();
  }
  function show(view,keep=false){
   const priorIds=selectedIds;
@@ -302,6 +357,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   e.preventDefault();canvas.focus({preventScroll:true});
   if(clearHover())paint();
   const start=local(e),{width,height}=dimensions();
+  if(e.button===0&&vertexMode()!=='off'&&vertexGuide){
+   if(review){status('Apply (E) or cancel (Esc) the reviewed edit first');return;}
+   if(vertexBase!==host.view()||e.ctrlKey||e.metaKey||e.altKey)return;
+   const mode=vertexMode(),hit=nwVertexPick(vertexGuide,mode,start,camera,width,height);
+   if(!hit){chooseVertex(null);paint();return;}
+   if(mode==='points'&&e.shiftKey){chooseVertex(hit.key,true);paint();return;}
+   if(!vertexKeys.includes(hit.key)||mode!=='points')chooseVertex(hit.key);
+   if(mode==='insert'){previewVertexControl('insert');return;}
+   if(mode==='edges'&&!vertexGuide.area){status('Use point mode to reshape paths');paint();return;}
+   gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertex:true,keys:[...vertexKeys],camera:{...camera},moved:false,dx:0,dy:0};
+   canvas.setPointerCapture(e.pointerId);paint();return;
+  }
   // Pending handles are visible but cannot start an unrelated transaction.
   // Do not let a click on a visible guide fall through and cancel the review.
   if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&review&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked&&
@@ -342,6 +409,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(gesture.base!==host.view()||gesture.edit&&gesture.target!==selectedIds){cancelGesture();return;}
   const p=local(e),dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
   if(!gesture.moved&&Math.hypot(dx,dy)<4)return;
+  if(gesture.vertex){
+   gesture.moved=true;gesture.dx=Math.round(dx/gesture.camera.zoom*1000)/1000;gesture.dy=Math.round(-dy/gesture.camera.zoom*1000)/1000;
+   el('nw-preview-label').textContent='LIVE — unvalidated · release to review';queuePaint();return;
+  }
   if(gesture.edit&&!gesture.moved){
    clearDiagnostic();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';
   }
@@ -367,6 +438,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   sampleGesture(e);
   if(!gesture)return;
   const g=dropGesture(false);
+  if(g.vertex){if(g.moved&&g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy))previewVertexControl('move',g.dx,g.dy);else paint();return;}
   if(g.transform){
     if(!g.moved||!g.sample||g.base!==host.view()||g.target!==selectedIds||
       (g.transform==='rotate'?g.sample.angleDegrees===0:g.sample.factor===1)){
@@ -402,7 +474,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    try{selectAt(local(e));}catch(err){reportError(err);}
   }
  });
- function cancelGesture(){if(!gesture)return;const g=dropGesture();if(g.edit){clearReview();status('Live gesture canceled');}paint();}
+ function cancelGesture(){if(!gesture)return;const g=dropGesture();if(g.edit||g.vertex){clearReview();status('Live gesture canceled');}paint();}
  function cancelPointer(e){if(gesture?.id===e.pointerId)cancelGesture();}
  canvas.addEventListener('pointercancel',cancelPointer);
  canvas.addEventListener('lostpointercapture',cancelPointer);
@@ -522,7 +594,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    previewScale({operation:'scale',mode,targetIds:[...selectedIds],factor:Number(value),...fields});
   });
  }
- el('nw-frontage-pick').addEventListener('change',()=>{clearReview();paint();});
+ el('nw-vertex-mode').addEventListener('change',()=>{clearReview();vertexKeys=[];el('nw-vertex-replacement').value='';el('nw-frontage-pick').checked=false;syncVertexOptions();paint();});
+ el('nw-vertex-index').addEventListener('change',()=>{if(!review&&!gesture){chooseVertex(el('nw-vertex-index').value);paint();}});
+ el('nw-vertex-move').addEventListener('click',()=>{const x=el('nw-vertex-dx').value,y=el('nw-vertex-dy').value;if(x.trim()&&y.trim())previewVertexControl('move',Number(x),Number(y));else status('Enter both vertex displacement values',true);});
+ el('nw-vertex-insert').addEventListener('click',()=>previewVertexControl('insert'));
+ el('nw-vertex-delete').addEventListener('click',()=>previewVertexControl('delete'));
+ el('nw-frontage-pick').addEventListener('change',()=>{clearReview();if(el('nw-frontage-pick').checked){el('nw-vertex-mode').value='off';vertexKeys=[];syncVertexOptions();}paint();});
  el('nw-frontage-edge').addEventListener('change',()=>{clearReview();paint();});
  el('nw-frontage-preview').addEventListener('click',()=>reviewSelectedFrontage(selectedFrontageEdge()));
  el('nw-scale-factor').addEventListener('input',()=>{clearReview();paint();});
@@ -669,6 +746,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(e.key==='Escape'&&(gesture||review||nudge||diagnosticError)){e.preventDefault();if(gesture)cancelGesture();else{clearReview();paint();status('Move canceled');}return;}
   if(editable(e.target))return;
   if(e.key==='Escape'&&el('nw-frontage-pick').checked){e.preventDefault();el('nw-frontage-pick').checked=false;paint();return;}
+  if(e.key==='Escape'&&vertexMode()!=='off'){e.preventDefault();el('nw-vertex-mode').value='off';vertexKeys=[];syncVertexOptions();paint();return;}
   if(e.key==='Escape'&&selectedIds.length>1){e.preventDefault();inspect(null);return;}
   const key=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='z'){
@@ -679,6 +757,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(key==='x'||key==='y'){e.preventDefault();if(!e.repeat){const field=el('nw-drag-axis');field.value=field.value===key?'free':key;}return;}
   if(key==='c'&&hoverPoint){e.preventDefault();if(!e.repeat)try{selectAt(hoverPoint,true);}catch(err){reportError(err);}return;}
   if(key==='delete'){
+   if(vertexMode()!=='off'){e.preventDefault();if(!e.repeat&&vertexMode()==='points'&&vertexKeys.length)previewVertexControl('delete');else if(!e.repeat)status('Select editable control points to delete');return;}
    if(!selectedIds.length)return;
    e.preventDefault();if(e.repeat)return;
    if(selectedIds.length!==1){status('Atomic group deletion is not yet supported; select one object',true);return;}
@@ -690,6 +769,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(key==='e'){
    if(review&&!el('nw-apply').disabled){e.preventDefault();if(!e.repeat)el('nw-apply').click();}
    return;
+  }
+  if(vertexMode()!=='off'){
+   const dir={arrowup:[0,1],w:[0,1],arrowdown:[0,-1],s:[0,-1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[key];
+   if(dir){e.preventDefault();if(!e.repeat&&vertexMode()!=='insert'&&vertexKeys.length){const step=Number(el('nw-nudge-step').value);previewVertexControl('move',dir[0]*step,dir[1]*step);}return;}
   }
   if(!selectedId&&!groupMovable||el('nw-preview').disabled)return;
   const direction={arrowup:[0,1],w:[0,1],arrowdown:[0,-1],s:[0,-1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[key];

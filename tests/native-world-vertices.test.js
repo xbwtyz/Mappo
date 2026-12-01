@@ -258,3 +258,14 @@ test('access path control points admit exact bends and preserve both fixed endpo
  assert.throws(()=>nwBuildPathPointEdit(lock,q),code('AUTHORITY_RESTRICTION'));
  assert.throws(()=>nwBuildPathPointEdit(base,q,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
 });
+
+
+import {nwVertexGuide,nwVertexPick,nwVertexVisual} from '../src/native/preview-vertices.js';
+import {nwRenderPlan,nwWorldToScreen} from '../src/native/preview-renderer.js';
+test('vertex screen guides distinguish editable path points, endpoints and polygon rings without mutating render plan',()=>{
+ const {base,entity}=complexFixture(),plan=nwRenderPlan(base),before=structuredClone(plan),guide=nwVertexGuide(plan,entity.id),key='p:0:1:0',row=guide.points.find(p=>p.key===key),cam={x:0,y:0,zoom:10},screen=nwWorldToScreen(row.point,cam,500,500);
+ assert.equal(nwVertexPick(guide,'points',screen,cam,500,500).key,key);
+ const visual=nwVertexVisual(plan,guide,[key],.25,0);assert.equal(visual.areas[0].polygons[0].holes[0][0].x,row.point.x+.25);assert.deepEqual(plan,before);
+ const f=pathFixture(),p=nwRenderPlan(f.base),g=nwVertexGuide(p,f.road.id),start=g.points[0];assert.equal(start.editable,false);assert.equal(nwVertexPick(g,'points',nwWorldToScreen(start.point,cam,500,500),cam,500,500),null);
+ assert.deepEqual(nwVertexVisual(p,g,[start.key],2,2),p);
+});

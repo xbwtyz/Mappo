@@ -1244,6 +1244,38 @@ for(const engine of [chromium,firefox]){
     await page.evaluate(id=>window.Mappo.edit.cancel(id),removal.reviewId);assert(await get('nw-apply').isDisabled());
     await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),vb.project);
    }
+   // G2 mounted vertex mode: insertion, Delete isolation, live mouse preview.
+   {
+    const original=await page.evaluate(()=>window.Mappo.world.getSnapshot()),parcel=original.project.world.entities.find(e=>e.kind==='parcel'),ring=parcel.geometry.polygons[0].outer;
+    await get('nw-entity').selectOption(parcel.id);await get('nw-vertex-mode').selectOption('insert');
+    await get('nw-vertex-index').selectOption('e:0:0:0');await get('nw-vertex-insert').click();
+    assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),original);
+    await get('nw-map').focus();await page.keyboard.press('e');
+    assert.equal(await get('nw-status').textContent(),'Native vertex edit applied');
+    assert.equal(await page.evaluate(id=>window.Mappo.world.getEntity(id).geometry.polygons[0].outer.length,parcel.id),ring.length+1);
+    await get('nw-vertex-mode').selectOption('points');await get('nw-vertex-index').selectOption('p:0:0:1');
+    await get('nw-map').focus();await page.keyboard.press('Delete');assert(await get('nw-apply').isEnabled());
+    assert.match(await get('nw-effects').textContent(),/manual reshape parcel/);
+    await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    assert.match(await get('nw-vertex-count').textContent(),/^0 control/);
+    await page.keyboard.press('Delete');assert(await get('nw-apply').isDisabled());
+    await get('nw-fit').click();
+    const download=page.waitForEvent('download');await get('nw-save').click();const saved=JSON.parse((await readFile(await (await download).path())).toString()),cam=saved.workspace.view.camera,rect=await get('nw-map').boundingBox();
+    const a=ring[0],center={x:ring.reduce((sum,p)=>sum+p.x,0)/ring.length,y:ring.reduce((sum,p)=>sum+p.y,0)/ring.length};
+    const sx=rect.x+rect.width/2+(a.x-cam.x)*cam.zoom,sy=rect.y+rect.height/2-(a.y-cam.y)*cam.zoom;
+    const mx=Math.sign(center.x-a.x)*5,my=-Math.sign(center.y-a.y)*5;
+    const before=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+    await page.mouse.move(sx,sy);await page.mouse.down();await page.mouse.move(sx+mx,sy+my,{steps:3});
+    assert.match(await get('nw-preview-label').textContent(),/LIVE/);
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before);
+    await page.mouse.up();assert(await get('nw-apply').isEnabled());
+    await get('nw-map').focus();await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),before);
+    await get('nw-vertex-mode').selectOption('off');
+    await get('nw-undo').click();await get('nw-undo').click();
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    console.log('ROYAL_VERTEX_UI '+JSON.stringify({browser:engine.name(),insert:true,delete:true,live:true,cancel:true,history:true}));
+   }
     console.log('ROYAL_INSTRUMENTS_INTEGRATION '+JSON.stringify({browser:engine.name(),outcomes,archive:true,history:true,camera:true,stale:true}));
     await get('nw-transform-guides').uncheck();
    }
