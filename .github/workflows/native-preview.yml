@@ -31,7 +31,7 @@ jobs:
           node-version: '22'
       - name: Compile exact native development standalone
         run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
           node scripts/development/native-standalone.mjs
       - name: Install matching test-only browser package
         env:
