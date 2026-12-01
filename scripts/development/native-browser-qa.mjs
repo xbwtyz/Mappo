@@ -98,8 +98,30 @@ for(const engine of [chromium,firefox]){
   await get('nw-open').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.equal(await get('nw-revision').textContent(),revision);assert.equal(await get('nw-identity').textContent(),original);
+  // Native land lifecycle, real controls and archive with monotone allocation.
+  await get('nw-land-operation').selectOption('create');
+  await get('nw-land-preview').click();assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
+  await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native land edit applied');assert.match(await get('nw-counts').textContent(),/25 parcels/);
+  const createdId=await get('nw-selected-id').textContent();assert(createdId);
+  await get('nw-land-load').click();await get('nw-land-operation').selectOption('reshape');await get('nw-land-maxy').fill('24');
+  await get('nw-land-preview').click();await get('nw-consent').check();await get('nw-apply').click();
+  assert.equal(await get('nw-status').textContent(),'Native land edit applied');
+  await get('nw-land-load').click();await get('nw-land-operation').selectOption('split');
+  await get('nw-land-preview').click();await get('nw-consent').check();await get('nw-apply').click();
+  assert.match(await get('nw-counts').textContent(),/26 parcels/);
+  await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/25 parcels/);
+  await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/26 parcels/);
+  const landDownload=page.waitForEvent('download');await get('nw-save').click();
+  const landBytes=await readFile(await (await landDownload).path()),landDoc=JSON.parse(landBytes.toString());
+  assert.equal(landDoc.project.world.entities.filter(e=>e.kind==='parcel').length,26);
+  assert.deepEqual(landDoc.project.world.entities.filter(e=>e.kind!=='parcel'),d.project.world.entities.filter(e=>e.kind!=='parcel'));
+  await page.screenshot({path:new URL(engine.name()+'-land-liberation.png',dir).pathname});
+  await get('nw-open').setInputFiles({name:'land.mappo.json',mimeType:'application/json',buffer:landBytes});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  assert.match(await get('nw-counts').textContent(),/26 parcels/);assert(await get('nw-undo').isDisabled());
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true});
  }finally{await browser.close();}
 }
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');

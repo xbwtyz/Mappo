@@ -8,6 +8,7 @@ import { nwBuildTranslation } from './world-transformation.js';
 import { nwCreateStructureMeter,nwAssertMonotoneAllocation } from './world-structure.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
 import { nwCanonicalWorldBytes } from './world-archive.js';
+import { nwNormalizeLandIntent,nwReserveLand,nwBuildLand,nwVerifyLandDelta } from './world-land.js';
 function nwHostFreeze(v){
  if(v&&typeof v==='object'){for(const x of Object.values(v))nwHostFreeze(x);Object.freeze(v);}return v;
 }
@@ -39,6 +40,10 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   m.spend(1+Math.ceil((a.length+b.length)/64));
   return a.length===b.length&&!a.some((x,i)=>x!==b[i]);
  }
+ function retainAllocation(project,allocation,m){
+  nwAssertMonotoneAllocation(project.world.allocation,allocation,m);
+  return {...project,world:{...project.world,allocation}};
+ }
  function replay(direction){
   pending=null;
   const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
@@ -47,15 +52,29 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const expected=direction==='undo'?entry.after:entry.before,target=direction==='undo'?entry.before:entry.after;
   const expectedBytes=direction==='undo'?entry.afterBytes:entry.beforeBytes;
   const targetBytes=direction==='undo'?entry.beforeBytes:entry.afterBytes;
-  if(base.session!==entry.session||!sameBytes(nwCanonicalWorldBytes(base.document.project,m),expectedBytes,m))throw Error('History base differs');
-  nwAssertMonotoneAllocation(base.document.project.world.allocation,target.world.allocation,m);
+  if(base.session!==entry.session||!sameBytes(nwCanonicalWorldBytes(expected,m),expectedBytes,m))throw Error('History base differs');
   if(!sameBytes(nwCanonicalWorldBytes(target,m),targetBytes,m))throw Error('History target differs');
-  const document=nwHostFreeze({...base.document,project:target}),plan=nwHostFreeze(nwRenderPlan(target,m));
+  const allocation=base.document.project.world.allocation;
+  const expectedLive=retainAllocation(expected,allocation,m),targetLive=retainAllocation(target,allocation,m);
+  if(!sameBytes(nwCanonicalWorldBytes(base.document.project,m),nwCanonicalWorldBytes(expectedLive,m),m))throw Error('History base differs');
+  nwValidateRelationships(targetLive,m);
+  const document=nwHostFreeze({...base.document,project:targetLive}),plan=nwHostFreeze(nwRenderPlan(targetLive,m));
   const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
   const remaining=from.slice(0,-1),destination=[...to,entry];
   if(accepted!==base)throw Error('Stale history base');
   if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}
   revision++;accepted=staged;return accepted;
+ }
+ function prepare(request,land){
+  pending=null;if(!accepted)throw Error('No accepted world');
+  const base=accepted,m=nwCreateStructureMeter(REVIEW_WORK),project=base.document.project;
+  const intent=land?nwNormalizeLandIntent(request):null,reservation=land?nwReserveLand(project,intent,m):null;
+  const proposal=land?nwBuildLand(project,intent,reservation,m):nwBuildTranslation(project,request,m);
+  if(land)nwVerifyLandDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
+  else nwVerifyTranslationDelta(project,proposal.project,proposal.intent,proposal.effects,m);
+  const plan=nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes=nwCanonicalWorldBytes(proposal.project,m);
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent});
+  pending={base,review,bytes,land,reservation};return review;
  }
  return Object.freeze({
   view(){return accepted;},
@@ -69,16 +88,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    return stage(document,ex);
   },
   open(bytes){const r=nwDecodeNativeDocument(bytes);return stage(r.document,[]);},
-  previewMove(request){
-   pending=null;if(!accepted)throw Error('No accepted world');
-   const base=accepted,m=nwCreateStructureMeter(REVIEW_WORK);
-   const proposal=nwBuildTranslation(base.document.project,request,m);
-   nwVerifyTranslationDelta(base.document.project,proposal.project,proposal.intent,proposal.effects,m);
-   const plan=nwHostFreeze(nwRenderPlan(proposal.project,m));
-   const bytes=nwCanonicalWorldBytes(proposal.project,m);
-   const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent});
-   pending={base,review,bytes};return review;
-  },
+  previewMove(request){return prepare(request,false);},
+  previewLand(request){return prepare(request,true);},
   cancelMove(){pending=null;},
   applyMove(review,approvedIds){
    const p=pending;pending=null;
@@ -87,8 +98,11 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw Error('Exact affected-record consent required');
    const m=nwCreateStructureMeter(APPLY_WORK);
    // Reconstruct from the immutable accepted base, not from caller geometry.
-   const next=nwBuildTranslation(p.base.document.project,review.intent,m);
-   nwVerifyTranslationDelta(p.base.document.project,next.project,review.intent,next.effects,m);
+   const project=p.base.document.project;
+   const next=p.land?nwBuildLand(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m);
+   if(p.land)nwVerifyLandDelta(project,next.project,review.intent,p.reservation,next.effects,m);
+   else nwVerifyTranslationDelta(project,next.project,review.intent,next.effects,m);
+   nwAssertMonotoneAllocation(project.world.allocation,next.project.world.allocation,m);
    const bytes=nwCanonicalWorldBytes(next.project,m);
    if(!sameBytes(bytes,p.bytes,m))throw Error('Reviewed geometry differs from independently verified result');
    if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw Error('Reviewed effects differ');
