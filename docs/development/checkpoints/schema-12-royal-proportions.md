@@ -1,0 +1,15 @@
+# RE-10 — Operation Royal Proportions
+Owner continued “green” after RE-9H2 exact source 1f3238467050ff960d9b2fda021e74371f9cffe0 qualified Fast Checks 46617001875 (118s), Native Preview 46617001827 (141s), Draft CI 46617012647 (18s), artifact 15470238557. The previously failing straight-route regression passed without weakening. Bends remain permissible; prefer simpler verified candidates in the existing bounded family. No global optimization claim. PR165 remains draft; Road Dominion paused. No migration, merge, release or publication.
+
+## RE-10A — detached scaling intent and mathematical foundation
+Approved roadmap distinguishes resize (one root), group (scale footprints and positions about a common pivot), spacing (scale accepted root centres about common pivot while translating footprints rigidly). Proposed initial implementation is uniform XY scaling, positive factor 0.01–100 excluding 1, no reflection, height changes, custom pivot or nonuniform deformation. This initial slice supports only parcel/building roots; roads, junctions, widths and mixed endpoint graphs need explicit semantics before admission. Local building footprint and named ports must scale together, with orientation unchanged; translate the building origin to preserve the requested world pivot. Parcel rings/holes scale in world coordinates. Spacing-only retains local footprint and named ports. Existing accepted bounds-centre pivot reused, no recovery companion changes pivot. Reuse canonical root sorting, shared meter and native coordinate envelope; strict own-data intent, no duplicate or unknown roots. Detached point and spacing math only; no world mutation, API or UI yet. No assumption that math implies valid geometry or authority.
+
+## Proposed bounded sequence
+- A: detached intent, pivot, point and spacing arithmetic, focused tests.
+- B: simultaneous parcel/building root staging, local port and footprint semantics, no-op and collapse checks.
+- C: access dependency repair with existing direction-aware kernel, original provider preferred, bounded alternative discovery; preserve stable IDs and protections. Establish road/junction scope separately, never scale widths implicitly.
+- D: independent exact delta/effect verification, shared budget, explicit review, atomic cold Apply and history; optional clearance only after its operation-specific safety is established.
+- E: mounted numeric controls and capability-discovered API for qualified modes; typed errors and exact consent.
+- F: focused API and browser qualification, composition tests (move/rotate/scale/move), refusal atomicity and history; larger tournaments only when justified.
+
+No implementation of B–F in A. Nonuniform scaling, custom pivots, polygon front selection and vertex editing remain separately designed; RE-11 front selection must persist across scaling. Initial numeric factor bounds and area-only scope are implementation choices for this first slice, not permanent product limits. Exact-head Fast Checks Scout; Native Preview if routed, no Grand. Revert A to roll back.

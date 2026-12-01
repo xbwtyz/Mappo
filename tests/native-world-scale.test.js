@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { nwGenerateTown } from '../src/native/town-generator.js';
+import { NW_LIMITS,nwCreateStructureMeter } from '../src/native/world-structure.js';
+import { nwNormalizeScaleIntent,nwResolveScalePivot,nwScalePoint,nwScaleSpacingDelta } from '../src/native/world-scale.js';
+
+const ns='0123456789abcdef0123456789abcdef';
+const id=n=>'e:'+ns+':'+n;
+const request=(targetIds,mode='group',factor=2)=>({operation:'scale',mode,targetIds,factor});
+const diagnostic=code=>error=>error.diagnostic?.code===code;
+const city=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Proportions',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:ns}).project;
+
+test('scaling intent is canonical, immutable and strict about modes, factors and root counts',()=>{
+ const m=nwCreateStructureMeter(),a=id(1),b=id(2),q=request([b,a]),intent=nwNormalizeScaleIntent(q,m);
+ assert.deepEqual(intent,request([a,b]));assert.deepEqual(q,request([b,a]));
+ assert(Object.isFrozen(intent)&&Object.isFrozen(intent.targetIds));
+ assert.deepEqual(nwNormalizeScaleIntent(request([a],'resize',0.5),m),request([a],'resize',0.5));
+ assert.deepEqual(nwNormalizeScaleIntent(request([a,b],'spacing',0.01),m),request([a,b],'spacing',0.01));
+ const getter=[a,b];Object.defineProperty(getter,'0',{get(){throw Error('unexpected getter');}});
+ for(const bad of [request([a]),request([a,b],'resize'),request([a,a]),request([,a]),request(getter),request([a,'invalid']),
+  ...[0,-1,1,0.009,101,Infinity,NaN,'2'].map(f=>request([a,b],'group',f)),{...q,pivot:{x:0,y:0}}]){
+  assert.throws(()=>nwNormalizeScaleIntent(bad,m),diagnostic('INVALID_INPUT'));
+ }
+ assert.throws(()=>nwNormalizeScaleIntent(request([a,b],'mirror'),m),diagnostic('UNSUPPORTED_CAPABILITY'));
+});
+test('uniform scaling and spacing preserve height coordinates and accepted pivot',()=>{
+ const m=nwCreateStructureMeter(),pivot={x:10,y:20},p={x:14,y:23,z:0};
+ assert.deepEqual(nwScalePoint(p,pivot,2,m),{x:18,y:26,z:0});
+ assert.deepEqual(nwScalePoint(p,pivot,0.5,m),{x:12,y:21,z:0});
+ assert.deepEqual(nwScalePoint(pivot,pivot,2,m),pivot);
+ const delta=nwScaleSpacingDelta(p,pivot,2,m);
+ assert.deepEqual(delta,{dx:4,dy:3});
+ const other={x:16,y:24};
+ assert.deepEqual({x:other.x+delta.dx-(p.x+delta.dx),y:other.y+delta.dy-(p.y+delta.dy)},{x:2,y:1});
+ assert.deepEqual(p,{x:14,y:23,z:0});
+ assert.throws(()=>nwScalePoint({x:NW_LIMITS.coordinate,y:0},{x:0,y:0},2,m),diagnostic('GEOMETRIC_CONFLICT'));
+});
+test('scale pivot depends only on accepted supported roots, not ordering or recovery companions',()=>{
+ const project=city(),before=structuredClone(project),m=nwCreateStructureMeter();
+ const [a,b]=project.world.entities.filter(e=>e.kind==='parcel');
+ const building=project.world.entities.find(e=>e.kind==='building'),road=project.world.entities.find(e=>e.kind==='road');
+ const resolve=ids=>nwResolveScalePivot(project,nwNormalizeScaleIntent(request(ids,ids.length===1?'resize':'group'),m),m);
+ const points=[...a.geometry.polygons,...b.geometry.polygons].flatMap(p=>p.outer);
+ assert.deepEqual(resolve([a.id,b.id]),{x:(Math.min(...points.map(p=>p.x))+Math.max(...points.map(p=>p.x)))/2,y:(Math.min(...points.map(p=>p.y))+Math.max(...points.map(p=>p.y)))/2});
+ assert.deepEqual(resolve([a.id,building.id]),resolve([building.id,a.id]));
+ assert.throws(()=>resolve([road.id]),diagnostic('UNSUPPORTED_CAPABILITY'));
+ assert.throws(()=>resolve([id(999)]),diagnostic('INVALID_INPUT'));
+ assert.deepEqual(project,before);
+});
+test('intent, pivot and arithmetic draw from one metered allowance',()=>{
+ const project=city(),[a,b]=project.world.entities.filter(e=>e.kind==='parcel');
+ function run(ids,m){const q=nwNormalizeScaleIntent(request(ids),m),p=nwResolveScalePivot(project,q,m);return nwScalePoint(a.geometry.polygons[0].outer[0],p,q.factor,m);}
+ const m=nwCreateStructureMeter(),result=run([a.id,b.id],m),spent=m.snapshot().spent;
+ const exact=nwCreateStructureMeter(spent);assert.deepEqual(run([b.id,a.id],exact),result);assert.equal(exact.snapshot().remaining,0);
+ assert.throws(()=>run([a.id,b.id],nwCreateStructureMeter(spent-1)),diagnostic('RESOURCE_EXHAUSTED'));
+});
