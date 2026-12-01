@@ -610,3 +610,72 @@ test('replication refuses copying protected source, duplicate roots and unsuppor
  assert.throws(()=>api.edit.preview({...q,targetIds:[p.id,p.id]}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>api.edit.preview({...q,targetIds:[road.id]}),e=>nwGetDiagnostic(e)?.code==='UNSUPPORTED_CAPABILITY');assert.equal(host.view(),base);
 });
+
+
+import {nwEncodeNativeDocument,nwDecodeNativeDocument} from '../src/native/world-archive.js';
+import {nwCreateStructureMeter} from '../src/native/world-structure.js';
+import {nwGeometryWorldPolygons} from '../src/native/world-geometry.js';
+import {nwPosePoint} from '../src/native/world-pose.js';
+import {nwChooseReplication,nwBuildReviewedReplication,nwVerifyReplicationDelta} from '../src/native/world-replication.js';
+// Controlled sparse city retains a real generated road and exclusive
+// entrance. Remove other consumers and routes, not the service network.
+function replicationFunctionalFixture(){
+ const {api,host}=fixture(),doc=structuredClone(host.view().document),w=doc.project.world;
+ const b=w.entities.find(e=>e.kind==='building'&&e.geometry.transform.y>0);
+ const binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id),path=w.entities.find(e=>e.id===binding.targetId),connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id);
+ const removed=new Set(w.entities.filter(e=>e.kind==='building'&&e.id!==b.id||e.kind==='accessPath'&&e.id!==path.id).map(e=>e.id));
+ w.entities=w.entities.filter(e=>!removed.has(e.id));w.relations=w.relations.filter(r=>!removed.has(r.sourceId)&&!removed.has(r.targetId));
+ const view=host.open(nwEncodeNativeDocument(doc));
+ return {api,host,base:view.document.project,b,binding,path,connection};
+}
+function replicationAssertService(p,id,source){
+ const w=p.world,b=w.entities.find(e=>e.id===id),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===id);
+ assert(binding);const path=w.entities.find(e=>e.id===binding.targetId),connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id);
+ assert(connection);assert(w.entities.some(e=>e.id===connection.targetId&&e.kind==='road'));
+ assert.equal(b.payload.height,source.payload.height);assert.equal(b.payload.functionalClass,'access-required');
+ assert.equal(b.payload.ports[0].key,source.payload.ports[0].key);
+ const entry=nwPosePoint(b.payload.ports[0].point,b.geometry.transform),v=path.geometry.points[binding.payload.providerPort.end==='start'?0:path.geometry.points.length-1];
+ assert.deepEqual(v,{...entry,z:0});nwValidateRelationships(p);
+ return {b,binding,path,connection};
+}
+test('functional replication creates independent access records and exact replay; no source mutation',()=>{
+ const {api,host,base,b,binding,path,connection}=replicationFunctionalFixture(),q={operation:'replicate',targetIds:[b.id],mode:'copy',dx:20,dy:0};
+ const chosen=nwChooseReplication(base,q,nwCreateStructureMeter(2000000));
+ const result=nwBuildReviewedReplication(base,q,chosen.plan,nwCreateStructureMeter(4000000));assert.deepEqual(result.project,chosen.proposal.project);
+ nwVerifyReplicationDelta(base,result.project,q,chosen.plan,result.effects,nwCreateStructureMeter(4000000));
+ const r=api.edit.preview(q),newId=r.effects.find(e=>e.kind==='building').id;
+ assert.equal(host.view().document.project,base);assert.equal(r.effects.length,5);assert(r.effects.every(e=>e.action==='create'));
+ api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const after=host.view().document.project,service=replicationAssertService(after,newId,b);
+ assert.notEqual(service.binding.id,binding.id);assert.notEqual(service.path.id,path.id);assert.notEqual(service.connection.id,connection.id);
+ assert.equal(service.path.origin,'reconstructed');assert.equal(service.b.origin,'authored');
+ assert.deepEqual(service.b.geometry.transform,{...b.geometry.transform,x:b.geometry.transform.x+20});
+ for(const e of base.world.entities)assert.deepEqual(after.world.entities.find(x=>x.id===e.id),e);
+ for(const e of base.world.relations)assert.deepEqual(after.world.relations.find(x=>x.id===e.id),e);
+ const altered=structuredClone(result.project);altered.world.entities.find(e=>e.id===b.id).payload.height++;
+ assert.throws(()=>nwVerifyReplicationDelta(base,altered,q,chosen.plan,result.effects,nwCreateStructureMeter(4000000)),e=>nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(host.save()).document.project),nwCanonicalWorldBytes(after));
+ api.edit.undo();assert.deepEqual(host.view().document.project,{...base,world:{...base.world,allocation:after.world.allocation}});
+ api.edit.redo();assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(after));
+});
+test('functional mirror X preserves identities; reflected copy Y reaches opposite road side',()=>{
+ const {api,host,base,b,binding,path,connection}=replicationFunctionalFixture();
+ const mirror={operation:'replicate',targetIds:[b.id],mode:'mirror-x',dx:0,dy:0};
+ const before=host.view(),r=api.edit.preview(mirror);assert.equal(host.view(),before);assert(r.effects.every(e=>e.action!=='create'&&e.action!=='retire'));
+ api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const after=host.view().document.project,s=replicationAssertService(after,b.id,b);
+ assert.equal(s.binding.id,binding.id);assert.equal(s.path.id,path.id);assert.equal(s.connection.id,connection.id);assert.deepEqual(after.world.allocation,base.world.allocation);
+ const points=e=>nwGeometryWorldPolygons(e,nwCreateStructureMeter()).flatMap(p=>p.outer).map(v=>[v.x,v.y]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ assert.deepEqual(points(s.b),points(b));api.edit.undo();assert.deepEqual(host.view().document.project,base);
+ // Reflect across the source bounds center then offset across the
+ // horizontal provider centerline, giving the copy a north-facing door.
+ const ys=points(b).map(v=>v[1]),pivot=(Math.min(...ys)+Math.max(...ys))/2,road=base.world.entities.find(e=>e.id===connection.targetId),j=base.world.entities.find(e=>e.id===road.payload.startId);
+ const q={operation:'replicate',targetIds:[b.id],mode:'copy-mirror-y',dx:0,dy:2*(j.geometry.position.y-pivot)};
+ const rr=api.edit.preview(q),id=rr.effects.find(e=>e.kind==='building').id;api.edit.apply(rr.reviewId,rr.effects.map(e=>e.id));
+ const ss=replicationAssertService(host.view().document.project,id,b);
+ assert.equal(ss.connection.targetId,connection.targetId);assert.notEqual(ss.connection.payload.targetPort.side,connection.payload.targetPort.side);
+ assert.deepEqual(points(ss.b),points(b).map(([x,y])=>[x,2*j.geometry.position.y-y]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]));
+});
+test('overlapping functional copy refuses atomically without allocation, history or events',()=>{
+ const {api,host,b}=replicationFunctionalFixture(),before=host.view(),history=host.history();
+ assert.throws(()=>api.edit.preview({operation:'replicate',targetIds:[b.id],mode:'copy',dx:1,dy:0}),e=>['NO_VERIFIED_CANDIDATE','GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT'].includes(nwGetDiagnostic(e)?.code));
+ assert.equal(host.view(),before);assert.deepEqual(host.history(),history);
+});

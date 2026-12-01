@@ -1452,6 +1452,30 @@ for(const engine of [chromium,firefox]){
     console.log('ROYAL_INSTRUMENTS_INTEGRATION '+JSON.stringify({browser:engine.name(),outcomes,archive:true,history:true,camera:true,stale:true}));
     await get('nw-transform-guides').uncheck();
    }
+   // RE-14 functional building copy and in-place mirror in a controlled
+   // sparse native document; independent subsequent scenarios regenerate.
+   {
+    const sparse=JSON.parse(saved.toString('utf8')),w=sparse.project.world,b=w.entities.find(e=>e.kind==='building'&&e.geometry.transform.y>0);
+    const binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id),path=w.entities.find(e=>e.id===binding.targetId);
+    const removed=new Set(w.entities.filter(e=>e.kind==='building'&&e.id!==b.id||e.kind==='accessPath'&&e.id!==path.id).map(e=>e.id));
+    w.entities=w.entities.filter(e=>!removed.has(e.id));w.relations=w.relations.filter(r=>!removed.has(r.sourceId)&&!removed.has(r.targetId));
+    await get('nw-open').setInputFiles({name:'royal-replication.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(sparse))});
+    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+    await get('nw-entity').selectOption(b.id);const base=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+    await get('nw-mirror-x').click();assert(await get('nw-apply').isEnabled());await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Royal replication applied');
+    const mirrored=await page.evaluate(()=>window.Mappo.world.getSnapshot());assert.deepEqual(mirrored.project.world.allocation,base.project.world.allocation);assert.equal(mirrored.project.world.entities.length,base.project.world.entities.length);
+    assert.equal(mirrored.project.world.entities.find(e=>e.id===b.id).geometry.transform.rotation,Math.PI);
+    nwValidateRelationships(mirrored.project,nwCreateStructureMeter());
+    await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),base.project);
+    await get('nw-entity').selectOption(b.id);await get('nw-copy-dx').fill('20');await get('nw-copy-dy').fill('0');await get('nw-copy-mode').selectOption('copy');await get('nw-duplicate').click();
+    assert(await get('nw-apply').isEnabled());await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Royal replication applied');
+    const after=await page.evaluate(()=>window.Mappo.world.getSnapshot()),newBuilding=after.project.world.entities.find(e=>e.kind==='building'&&e.id!==b.id),newBinding=after.project.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===newBuilding.id);
+    assert.notEqual(newBinding.targetId,path.id);assert.equal(newBuilding.geometry.transform.x,b.geometry.transform.x+20);
+    assert.deepEqual(after.project.world.entities.find(e=>e.id===b.id),b);nwValidateRelationships(after.project,nwCreateStructureMeter());
+    assert.equal(after.project.world.entities.length,base.project.world.entities.length+2);assert.equal(after.project.world.relations.length,base.project.world.relations.length+3);
+    await get('nw-undo').click();const restored=await page.evaluate(()=>window.Mappo.world.getSnapshot());assert.deepEqual(restored.project,{...base.project,world:{...base.project.world,allocation:after.project.world.allocation}});
+    console.log('ROYAL_REPLICATION_FUNCTIONAL '+JSON.stringify({browser:engine.name(),copy:true,mirror:true,access:true,source:true,undo:true}));
+   }
    // Owner regression: 90 degrees on a building in a fresh default city.
   await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Fresh Building Rotation',replace:true}));
   const freshRotationBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),freshBuilding=freshRotationBase.project.world.entities.find(e=>e.kind==='building');

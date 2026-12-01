@@ -93,6 +93,7 @@ function nwRepRoute(c,row,building,path,binding,connection,es,m,provider){
   m.spend();if(road?.kind!=='road')continue;
   try{
    c.require(road.id,'rebind','automated',{guard:true});
+   c.require(row.connection.id,c.copy?'create':'rebind','automated',{recordOverride:{...row.connection,targetId:road.id}});
    const route=nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m);
    let length=0;for(let j=1;j<route.points.length;j++){m.spend();length+=Math.hypot(route.points[j].x-route.points[j-1].x,route.points[j].y-route.points[j-1].y);}
    if(!best||length<best.length||length===best.length&&road.id<best.route.roadId)best={route,length};
