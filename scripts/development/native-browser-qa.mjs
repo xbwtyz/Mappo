@@ -649,7 +649,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.8.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.9.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -999,7 +999,24 @@ for(const engine of [chromium,firefox]){
   assert.equal(committedRotation.review.intent.angleDegrees,-180);assert.equal(committedRotation.receipt.history.undo,1);
   assert.equal(await get('nw-status').textContent(),'Rotation applied');assert.equal(await get('nw-selection-count').textContent(),'2 selected');
   await page.evaluate(()=>window.Mappo.edit.undo());assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,rotationBase.project);
-  // Owner regression: 90 degrees on a building in a fresh default city.
+  // RE-10E: mounted scaling controls and public API share the reviewed transaction host.
+   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Royal Proportions',replace:true}));
+   const scaleBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaleBuilding=scaleBase.project.world.entities.find(e=>e.kind==='building');
+   await get('nw-entity').selectOption(scaleBuilding.id);
+   assert(await get('nw-resize').isEnabled());assert(await get('nw-group-scale').isDisabled());assert(await get('nw-spacing-scale').isDisabled());
+   await get('nw-scale-factor').fill('0.5');await get('nw-resize').click();
+   assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/resize.*0.5/);
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaleBase);
+   await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
+   const scaleAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+   await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaleBase.project);
+   const apiScale=await page.evaluate(id=>window.Mappo.edit.preview({operation:'scale',mode:'resize',targetIds:[id],factor:0.5}),scaleBuilding.id);
+   assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/API resize/);
+   await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),apiScale);
+   assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaleAfter.project);
+   await page.evaluate(()=>window.Mappo.edit.undo());
+   assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaleBase.project);
+   // Owner regression: 90 degrees on a building in a fresh default city.
   await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Fresh Building Rotation',replace:true}));
   const freshRotationBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),freshBuilding=freshRotationBase.project.world.entities.find(e=>e.kind==='building');
   await get('nw-entity').selectOption(freshBuilding.id);await get('nw-angle').fill('90');await get('nw-rotate').click();

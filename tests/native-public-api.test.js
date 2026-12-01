@@ -7,7 +7,7 @@ function fixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
@@ -18,7 +18,7 @@ function fixture(){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.8.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.9.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -260,4 +260,23 @@ test('public rotation uses exact reviewed commitment and preserves pending revie
  const after=api.world.getSnapshot();api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,after.project);
  await Promise.resolve();assert.deepEqual(notices,['apply','undo','redo']);off();
  assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),e=>e.diagnostic?.code==='STALE_REVIEW');
+});
+
+test('public scaling exposes capabilities and uses exact review, consent and history',()=>{
+ const {api}=fixture(),building=api.world.getEntities('building')[0],base=api.world.getSnapshot();
+ for(const c of ['edit.scale','edit.resize','edit.groupScale','edit.spacingScale'])assert(api.capabilities.includes(c));
+ const q={operation:'scale',mode:'resize',targetIds:[building.id],factor:0.5};
+ const review=api.edit.preview(q);
+ assert.deepEqual(review.intent,q);assert.equal(review.requiresConsent,true);
+ assert.deepEqual(api.world.getSnapshot(),base);
+ for(const bad of [{...q,factor:1},{...q,mode:'group'},{...q,allowClearance:true},{...q,pivot:{x:0,y:0}}])
+  assert.throws(()=>api.edit.preview(bad),e=>e.diagnostic?.code==='INVALID_INPUT');
+ assert.throws(()=>api.edit.apply(review.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
+ assert.deepEqual(api.world.getSnapshot(),base);
+ const result=api.edit.apply(review.reviewId,review.effects.map(e=>e.id)),after=api.world.getSnapshot();
+ assert.equal(result.history.undo,1);assert.equal(after.revision,base.revision+1);
+ assert.notDeepEqual(after.project,base.project);
+ assert.equal(api.world.getEntity(building.id).geometry.transform.rotation,building.geometry.transform.rotation);
+ api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);
+ api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,after.project);
 });

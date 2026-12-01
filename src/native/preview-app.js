@@ -169,6 +169,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-preview').disabled=group?!groupMovable:!info||!['parcel','building','road','junction'].includes(info.kind);
   el('nw-rotate').disabled=!roots.length||roots.some(e=>!['parcel','building','road','junction'].includes(e.kind))||roots.length===1&&roots[0].kind==='junction';
   el('nw-rotation-clearance').checked=false;
+   const areaOnly=roots.length>0&&roots.every(e=>['parcel','building'].includes(e.kind));
+   el('nw-resize').disabled=!areaOnly||group;
+   el('nw-group-scale').disabled=!areaOnly||!group;
+   el('nw-spacing-scale').disabled=!areaOnly||!group;
+   el('nw-scale-factor').disabled=!areaOnly;
   el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
   el('nw-road-split').disabled=info?.kind!=='road';
@@ -322,6 +327,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(selectedIds.length>1)inspect(null);
   clearReview();
   try{
+   if(request.operation==='scale'){
+    inspectSelection(request.targetIds);
+    el('nw-scale-factor').value=String(request.factor);
+    return previewScale(request,true);
+   }
    if(request.operation==='rotate'){
     const {allowClearance,...intent}=request;
     inspectSelection(intent.targetIds);
@@ -389,6 +399,23 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  el('nw-policy-rule').addEventListener('click',()=>previewPolicy('rule'));
  el('nw-policy-lock').addEventListener('click',()=>previewPolicy('lock'));
+ function previewScale(intent,fromApi=false){
+  clearReview();
+  try{
+   review=host.previewScale(intent);
+   el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
+   el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API ':'')+review.intent.mode+' · '+review.intent.factor+'× · '+review.strategy;
+   status('Review exact scaling effects');paint();return review;
+  }catch(error){reportError(error);if(fromApi)throw error;return null;}
+ }
+ for(const [id,mode] of [['nw-resize','resize'],['nw-group-scale','group'],['nw-spacing-scale','spacing']]){
+  el(id).addEventListener('click',()=>{
+   const value=el('nw-scale-factor').value;
+   if(!value.trim()){clearReview();paint();reportError(new NwDiagnosticError('INVALID_INPUT','Enter a scale factor',{},'editor'));return;}
+   previewScale({operation:'scale',mode,targetIds:[...selectedIds],factor:Number(value)});
+  });
+ }
+ el('nw-scale-factor').addEventListener('input',()=>{clearReview();paint();});
  function previewRotation(intent,allowClearance,fromApi=false){
   clearReview();
   try{
@@ -487,10 +514,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
   const id=selectedId;
   try{
-   const rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
    const result=host.applyMove(review,approvedIds);openRequest++;
    clearReview();
-   if(rotation){show(result,true);status('Rotation applied');}
+   if(scale){show(result,true);status('Scaling applied');}
+    else if(rotation){show(result,true);status('Rotation applied');}
    else if(clearance){show(result,true);status('Native clearance applied');}
    else if(access){show(result,true);status('Native access repair applied');}
    else if(policy){show(result,true);status('Native policy applied');}
