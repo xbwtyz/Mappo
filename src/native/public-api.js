@@ -1,3 +1,4 @@
+import {nwNormalizeFormation} from './world-formation.js';
 import { nwCreateDiagnosticJournal } from './preview-intelligence.js';
 import { nwFailureKind,nwObserveFailure } from './preview-failure.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation } from './world-vertex-edit.js';
@@ -11,7 +12,7 @@ import { NwDiagnosticError, nwGetDiagnostic, nwGetDiagnosticCauses, NW_DIAGNOSTI
 import { nwNormalizeRoadEdit } from './world-road-edit.js';
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwSecureNamespace } from './preview-host.js';
-const NW_PUBLIC_API_VERSION='0.13.0';
+const NW_PUBLIC_API_VERSION='0.14.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -118,7 +119,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:12,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.formation','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -135,6 +136,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    preview(q,reference){
     if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(q))){requireReference(reference);return startReview(q);}
     if(q?.operation==='frontage'){requireReference(reference);return startReview(nwNormalizeFrontage(q,nwCreateStructureMeter()));}
+    if(nwVertexOperation(q)==='formation')return startReview(nwNormalizeFormation(q,nwCreateStructureMeter()));
     if(q?.operation==='scale')return startReview(nwNormalizeScaleIntent(q,nwCreateStructureMeter()));
     if(q?.operation==='rotate'){
      if(![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid rotation request');

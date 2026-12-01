@@ -7,7 +7,7 @@ function fixture(factMode='warm'){
  let n=0;const host=nwCreatePreviewHost({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
@@ -18,7 +18,7 @@ function fixture(factMode='warm'){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.13.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.14.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -479,7 +479,7 @@ test('journal is bounded, redacted, detached and observational; reports omit wor
  const journal=nwCreateDiagnosticJournal(),id='e:'+'a'.repeat(32)+':1',error=new NwDiagnosticError('GEOMETRIC_CONFLICT','secret@example.com',{affectedRecordIds:[id],geometryRefs:[{recordId:id,part:'edge',polygonIndex:0,ringIndex:0,index:1}]});
  for(let i=0;i<100;i++)journal.record({stage:'review',operation:'vertex-move',revision:i,session:'a'.repeat(32),error,work:{spent:50,limit:100}});
  const snapshot=journal.snapshot();assert.equal(snapshot.entries.length,64);assert(snapshot.bytes<=NW_JOURNAL_LIMITS.bytes);assert.equal(snapshot.entries[0].revision,36);assert(Object.isFrozen(snapshot.entries[0]));
- const report=journal.report({apiVersion:'0.13.0',revision:99,session:'a'.repeat(32)});
+ const report=journal.report({apiVersion:'0.14.0',revision:99,session:'a'.repeat(32)});
  assert(!JSON.stringify(report).includes('secret@example.com'));assert(!Object.hasOwn(report,'archive'));assert.equal(report.journal.entries.at(-1).diagnostic.geometryRefs[0].index,1);
  journal.clear();assert.equal(journal.snapshot().entries.length,0);assert.equal(snapshot.entries.length,64);
 });
@@ -555,4 +555,32 @@ test('Royal Calamity: malformed review/consent, corrupt archive and cache modes 
   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),bytes);
   api.edit.apply(r.reviewId,ids);assert.equal(host.history().undo,1);
  }
+});
+
+
+import {nwFormationMoves,nwNormalizeFormation} from '../src/native/world-formation.js';
+test('Royal Compass formation uses one exact reviewed transaction, one event and one undo',async()=>{
+ const {api,host}=fixture(),base=host.view(),parcels=api.world.getEntities('parcel'),history=host.history(),events=[];
+ const off=api.events.on('worldChanged',e=>events.push(e));
+ let request,moves;
+ for(const a of parcels.slice(0,8))for(const b of parcels.slice(0,8)){
+  if(request||a.id===b.id)continue;
+  const q={operation:'formation',targetIds:[a.id,b.id],mode:'left'};
+  try{moves=nwFormationMoves(base.document.project,q);request=q;}catch(e){if(nwGetDiagnostic(e)?.code!=='INVALID_INPUT')throw e;}
+ }
+ assert(request);assert(api.capabilities.includes('edit.formation'));
+ const r=api.edit.preview(request);assert.equal(r.strategy,'formation');assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+ assert.deepEqual(r.effects.map(e=>e.id),moves.map(q=>q.targetId));api.edit.cancel(r.reviewId);
+ const again=api.edit.preview({...request,targetIds:[...request.targetIds].reverse()});assert.deepEqual(again.effects,r.effects);
+ api.edit.apply(again.reviewId,again.effects.map(e=>e.id));await Promise.resolve();assert.equal(events.length,1);assert.equal(host.history().undo,1);
+ for(const q of moves){const a=base.document.project.world.entities.find(e=>e.id===q.targetId),b=api.world.getEntity(q.targetId);assert.deepEqual(b.geometry.polygons,a.geometry.polygons.map(p=>({outer:p.outer.map(v=>({...v,x:v.x+q.dx||0,y:v.y+q.dy||0})),holes:p.holes.map(h=>h.map(v=>({...v,x:v.x+q.dx||0,y:v.y+q.dy||0})))})));}
+ api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.document.project);off();
+ const bad={...request};Object.defineProperty(bad,'mode',{enumerable:true,get(){throw Error('getter must not execute');}});assert.throws(()=>nwNormalizeFormation(bad),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+test('formation distribution fixes outer anchors and computes equal centers or gaps',()=>{
+ const p=(id,x,w)=>({id,kind:'parcel',geometry:{kind:'area',polygons:[{outer:[{x,y:0},{x:x+w,y:0},{x:x+w,y:2},{x,y:2}],holes:[]}]}});
+ const base={world:{entities:[p('a',0,2),p('b',4,4),p('c',20,2)]}},ids=['c','a','b'];
+ assert.deepEqual(nwFormationMoves(base,{operation:'formation',targetIds:ids,mode:'centers-x'}).map(q=>[q.targetId,q.dx]),[['b',5]]);
+ assert.deepEqual(nwFormationMoves(base,{operation:'formation',targetIds:ids,mode:'gaps-x'}).map(q=>[q.targetId,q.dx]),[['b',5]]);
+ assert.deepEqual(nwFormationMoves(base,{operation:'formation',targetIds:ids,mode:'left'}).map(q=>[q.targetId,q.dx]),[['b',-4],['c',-20]]);
 });

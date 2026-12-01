@@ -98,3 +98,18 @@ test('world-space snap radius stays fixed across zoom and optional screen cap ne
  for(const bad of [0,-1,101,NaN,Infinity])assert.equal(nwSnapInventory(p,[],{x:0,y:0,zoom:1},100,100,bad),null);
  assert.equal(nwSnapInventory(p,[],{x:0,y:0,zoom:1},100,100,1,1),null);
 });
+
+
+import {nwAngularReference,nwAngularSnap} from '../src/native/preview-snap.js';
+test('Royal Compass angular increments and parallel/perpendicular directions are bounded and deterministic',()=>{
+ const inv={rows:[{id:'r',key:'e',a:{x:0,y:0},b:{x:10,y:10}}],overflow:false};
+ assert.equal(nwAngularReference(plan.areas),0);
+ assert.equal(nwAngularSnap(43,'increment',15,5,0,inv).angleDegrees,45);
+ assert.equal(nwAngularSnap(41,'geometry',15,5,0,inv).kind,'parallel');
+ assert.equal(nwAngularSnap(132,'geometry',15,5,0,inv).kind,'perpendicular');
+ assert.equal(nwAngularSnap(-134,'geometry',15,5,0,inv).angleDegrees,-135);
+ assert.equal(nwAngularSnap(30,'geometry',15,5,0,inv),null);
+ assert.equal(nwAngularSnap(43,'off',15,5,0,inv),null);
+ assert.equal(nwAngularSnap(43,'geometry',15,5,0,{...inv,overflow:true}),null);
+ assert.equal(nwAngularSnap(43,'both',15,5,0,inv).kind,'parallel');
+});

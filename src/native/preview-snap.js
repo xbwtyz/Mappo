@@ -84,3 +84,35 @@ export function nwDrawSnap(ctx,snap,camera,width,height){
  ctx.save();ctx.strokeStyle='#087b83';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-10,p.y);ctx.lineTo(p.x+10,p.y);ctx.moveTo(p.x,p.y-10);ctx.lineTo(p.x,p.y+10);ctx.stroke();
  ctx.strokeRect(p.x-4,p.y-4,8,8);ctx.font='12px system-ui,sans-serif';ctx.fillStyle='#faf9f3';const label='Snap: '+snap.kind;ctx.fillRect(p.x+12,p.y-17,ctx.measureText(label).width+10,20);ctx.fillStyle='#075c87';ctx.fillText(label,p.x+17,p.y-3);ctx.restore();
 }
+
+
+// Rotation attraction uses degrees, independent of camera zoom. The
+// selected reference is the longest world-space exterior edge, with a
+// stable direction tie-break; nearby stationary directions come from the
+// same bounded viewport inventory as positional snapping.
+const wrapAngle=a=>((a+180)%360+360)%360-180;
+export function nwAngularReference(areas){
+ let best=null;
+ for(const a of areas)for(const poly of a.polygons)for(let i=0;i<poly.outer.length;i++){
+  const p=poly.outer[i],q=poly.outer[(i+1)%poly.outer.length],len=Math.hypot(q.x-p.x,q.y-p.y),angle=((Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI)%180+180)%180;
+  if(len>0&&(!best||len>best.len||len===best.len&&angle<best.angle))best={len,angle};
+ }
+ return best?.angle??null;
+}
+export function nwAngularSnap(raw,mode,step,tolerance,reference,inventory){
+ if(!Number.isFinite(raw)||!['increment','geometry','both'].includes(mode)||!Number.isFinite(tolerance)||tolerance<.1||tolerance>45)return null;
+ let best=null;
+ function add(angle,kind,key){
+  angle=wrapAngle(angle);const distance=Math.abs(wrapAngle(angle-raw));if(distance>tolerance)return;
+  if(!best||distance<best.distance||distance===best.distance&&key<best.key)best={angleDegrees:Math.round(angle*1000)/1000||0,kind,distance,key};
+ }
+ if(mode!=='geometry'&&Number.isFinite(step)&&step>=.1&&step<=180)add(Math.round(raw/step)*step,'increment','1');
+ if(mode!=='increment'&&Number.isFinite(reference)&&inventory&&!inventory.overflow)for(const row of inventory.rows){
+  if(!row.b)continue;const dx=row.b.x-row.a.x,dy=row.b.y-row.a.y;if(!dx&&!dy)continue;
+  const angle=Math.atan2(dy,dx)*180/Math.PI-reference;
+  // Nearest parallel/perpendicular direction, including reverse orientation.
+  const turns=Math.round((raw-angle)/90),target=angle+90*turns;
+  add(target,Math.abs(turns%2)===0?'parallel':'perpendicular','0|'+row.id+'|'+row.key);
+ }
+ return best;
+}

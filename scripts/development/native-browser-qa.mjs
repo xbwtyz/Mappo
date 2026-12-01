@@ -658,7 +658,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.13.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.14.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -1362,6 +1362,19 @@ for(const engine of [chromium,firefox]){
      }
      assert(zooms[1]<zooms[0]);await get('nw-geometry-snap').selectOption('off');await get('nw-vertex-mode').selectOption('off');
      console.log('ROYAL_MAGNET_METRES '+JSON.stringify({browser:engine.name(),zooms,metres:1,live:true,cancel:true,commit:true,undo:true}));
+    }
+    // RE-15: mounted API and UI share the same atomic formation review.
+    {
+     const apiBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),ids=apiBase.project.world.entities.filter(e=>e.kind==='parcel').slice(0,8).map(e=>e.id);
+     const choice=await page.evaluate(ids=>{const api=window.Mappo;for(const a of ids)for(const b of ids){if(a===b)continue;try{const q={operation:'formation',targetIds:[a,b],mode:'left'},r=api.edit.preview(q);api.edit.cancel(r.reviewId);return {q,effects:r.effects};}catch(e){if(e.diagnostic?.code!=='INVALID_INPUT')throw e;}}return null;},ids);
+     assert(choice);await get('nw-formation-preview').click();assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/formation/);
+     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),apiBase);
+     await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Royal formation applied');
+     const after=await page.evaluate(()=>window.Mappo.world.getSnapshot()),min=e=>Math.min(...e.geometry.polygons.flatMap(p=>p.outer.map(v=>v.x)));
+     const selected=after.project.world.entities.filter(e=>choice.q.targetIds.includes(e.id));assert(Math.abs(min(selected[0])-min(selected[1]))<1e-8);assert.equal(after.revision,apiBase.revision+1);
+     await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),apiBase.project);
+     await get('nw-entity').selectOption(parcel.id);
+     console.log('ROYAL_COMPASS_FORMATION '+JSON.stringify({browser:engine.name(),api:true,ui:true,atomic:true,undo:true}));
     }
     // RS-B: export without city by default. Offline file storage is
     // browser-dependent; the deterministic storage tests cover slot semantics.
