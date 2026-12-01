@@ -561,7 +561,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.3.0'||a.schemaVersion!==12||typeof a.edit.apply!=='undefined'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.4.0'||a.schemaVersion!==12||typeof a.edit.apply!=='undefined'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -770,8 +770,28 @@ for(const engine of [chromium,firefox]){
   assert.match(await get('nw-history').textContent(),/^1 undo · 0 redo/);
   await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,grabBase.project);
   await get('nw-live-snap').uncheck();await get('nw-drag-axis').selectOption('free');
+  // RE-7F3: mounted API uses the same consent-bound group selection.
+  const apiGroupBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),apiIds=parcels.map(e=>e.id);
+  const apiGroupReview=await page.evaluate(ids=>window.Mappo.edit.preview({operation:'group-translate',targetIds:[...ids].reverse(),dx:3,dy:1}),apiIds);
+  assert(apiGroupReview.requiresConsent);assert.equal(apiGroupReview.strategy,'direct');assert.equal(apiGroupReview.allowClearance,false);
+  assert.deepEqual(apiGroupReview.intent.targetIds,[...apiIds].sort());assert.equal(apiGroupReview.plan,undefined);
+  assert.equal(await get('nw-selection-count').textContent(),'2 selected');assert(await get('nw-apply').isEnabled());
+  assert.match(await get('nw-preview-label').textContent(),/REVIEW.*API request/);
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),apiGroupBase);
+  await page.evaluate(()=>{window.groupApiEvents=[];window.groupApiOff=window.Mappo.events.on('worldChanged',e=>window.groupApiEvents.push(e));});
+  await get('nw-cancel').click();assert(await get('nw-apply').isDisabled());assert.equal(await page.evaluate(()=>window.groupApiEvents.length),0);
+  await page.evaluate(ids=>window.Mappo.edit.preview({operation:'group-translate',targetIds:ids,dx:3,dy:1}),apiIds);
+  await get('nw-map').focus();await page.keyboard.press('e');
+  assert.equal(await get('nw-status').textContent(),'Native group move applied');assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+  const apiGroupAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),expectedApiGroup=structuredClone(apiGroupBase.project);
+  for(const e of expectedApiGroup.world.entities)if(apiIds.includes(e.id))for(const poly of e.geometry.polygons)for(const ring of [poly.outer,...poly.holes])for(const p of ring){p.x+=3;p.y+=1;}
+  assert.deepEqual(apiGroupAfter.project,expectedApiGroup);assert.equal(apiGroupAfter.revision,apiGroupBase.revision+1);
+  assert.deepEqual(await page.evaluate(()=>window.groupApiEvents.map(e=>e.reason)),['apply']);
+  await page.evaluate(()=>window.groupApiOff());
+  await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,apiGroupBase.project);
+  await page.screenshot({path:new URL(engine.name()+'-group-api.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);

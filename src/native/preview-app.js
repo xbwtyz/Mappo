@@ -285,6 +285,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(selectedIds.length>1)inspect(null);
   clearReview();
   try{
+   if(request.operation==='group-translate'){
+    const {allowClearance,...intent}=request;
+    inspectSelection(intent.targetIds);
+    if(!groupMovable||selectedIds.length!==intent.targetIds.length)throw Error('Mappo API: unsupported or missing group target');
+    if(allowClearance&&!groupClearance)throw Error('Mappo API: unsupported group clearance option');
+    el('nw-adaptive').checked=allowClearance;syncClearanceOption();
+    el('nw-dx').value=String(intent.dx);el('nw-dy').value=String(intent.dy);
+    review=host.previewGroup(intent,allowClearance);
+    el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+    el('nw-preview-label').textContent='REVIEW — API request · '+review.strategy;
+    status('Review exact affected records');paint();return review;
+   }
    if(['road-create','road-retire','junction-create','junction-retire','road-split'].includes(request.operation)){
     if(request.targetId)inspect(request.targetId);
     review=host.previewRoad(request);displayRoadReview(true);return review;
