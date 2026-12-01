@@ -3,7 +3,7 @@
 import { nwNormalizeRoadEdit } from './world-road-edit.js';
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwSecureNamespace } from './preview-host.js';
-const NW_PUBLIC_API_VERSION='0.5.0';
+const NW_PUBLIC_API_VERSION='0.6.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -11,20 +11,43 @@ function nwPublicFreeze(value){
 }
 function nwPublicCopy(value){return nwPublicFreeze(structuredClone(value));}
 function nwPublicFail(message){throw Error('Mappo API: '+message);}
-export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork}){
- const listeners=new Set();let active=null,sequence=0,namespace=null;
+export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApply,requestCancel,requestHistory,getHistory,getWork,requestGenerate}){
+ const listeners=new Set();let active=null,sequence=0,namespace=null,lastAttempt=null,generation=null;
  function current(){const v=view();if(!v)nwPublicFail('no accepted world');return v;}
  // One retained private review. IDs are opaque correlation handles, not
  // permission to bypass the host. Trusted same-page callers can commit.
+ function generationInput(q,reset=false){
+  if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid generation request');
+  const keys=reset?['replace']:['preset','seed','name','replace'];
+  if(Reflect.ownKeys(q).length!==keys.length)nwPublicFail('invalid generation fields');
+  for(const k of keys){const d=Object.getOwnPropertyDescriptor(q,k);if(!d||!d.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('invalid generation field '+k);}
+  if(q.replace!==true)nwPublicFail('explicit world replacement required');
+  if(reset){if(!generation)nwPublicFail('no API generation to reset');return generation;}
+  if(!['small','medium','large'].includes(q.preset)||!Number.isSafeInteger(q.seed)||q.seed<0||q.seed>0xffffffff||Object.is(q.seed,-0)||typeof q.name!=='string'||!q.name.trim()||q.name.length>256)nwPublicFail('invalid generation input');
+  return {preset:q.preset,seed:q.seed,name:q.name};
+ }
+ function generatePublic(q,reset=false){
+  const spec=generationInput(q,reset),base=current(),result=requestGenerate(spec);
+  active=null;lastAttempt=null;generation=Object.freeze({...spec});
+  return receipt(result,base.revision,'generate');
+ }
+ // Capture only the new host meter record; never attribute a stale meter
+ // to a refusal that occurred before the host received the request.
+ function attemptRecord(stage,baseRevision,before,success,error=null){
+  const after=getWork(),field=stage==='review'?'review':'apply';
+  lastAttempt=nwPublicCopy({stage,baseRevision,success,work:after[field]!==before[field]?after[field]:null,...(error?{message:String(error.message||error).slice(0,1000)}:{})});
+ }
  function startReview(intent,extra={}){
   const base=current();
   namespace??=nwSecureNamespace();
   if(sequence>=Number.MAX_SAFE_INTEGER)nwPublicFail('review identity exhausted');
   const reviewId=namespace+':'+(++sequence);
   active=null;
-  const review=requestReview(intent);
-  if(!isReviewCurrent(review)||current()!==base)nwPublicFail('review no longer current');
-  const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance}:{}),work:review.work,requiresConsent:true});
+  const before=getWork();let review;
+  try{review=requestReview(intent);if(!isReviewCurrent(review)||current()!==base)nwPublicFail('review no longer current');}
+  catch(error){attemptRecord('review',base.revision,before,false,error);throw error;}
+  attemptRecord('review',base.revision,before,true);
+  const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance,directOnly:review.directOnly}:{}),...(review.attempts?{attempts:review.attempts}:{}),work:review.work,requiresConsent:true});
   active={reviewId,base,review};
   return result;
  }
@@ -57,8 +80,10 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
  const api=Object.freeze({
   apiVersion:NW_PUBLIC_API_VERSION,
   schemaVersion:12,
-  capabilities:Object.freeze(['world.read','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:Object.freeze({
+   generate(q){return generatePublic(q);},
+   reset(q){return generatePublic(q,true);},
    getSnapshot(){const v=current();return nwPublicCopy({revision:v.revision,project:v.document.project});},
    getEntities(kind){if(kind!==undefined&&!NW_PUBLIC_KINDS.includes(kind))nwPublicFail('unknown entity kind');return nwPublicCopy(current().document.project.world.entities.filter(e=>kind===undefined||e.kind===kind));},
    getEntity(id){if(typeof id!=='string')nwPublicFail('entity ID required');return nwPublicCopy(current().document.project.world.entities.find(e=>e.id===id)||null);}
@@ -67,14 +92,15 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    preview(q){
     if(q?.operation==='group-translate'){
      if(![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid group request');
-     const fields=['operation','targetIds','dx','dy','allowClearance'];
+     const fields=['operation','targetIds','dx','dy','allowClearance','directOnly'];
      for(const key of Reflect.ownKeys(q)){
       const d=Object.getOwnPropertyDescriptor(q,key);
       if(!fields.includes(key)||!d.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('unsupported group request field');
      }
      if(Object.hasOwn(q,'allowClearance')&&typeof q.allowClearance!=='boolean')nwPublicFail('invalid allowClearance');
+     if(Object.hasOwn(q,'directOnly')&&typeof q.directOnly!=='boolean'||q.directOnly===true&&q.allowClearance===true)nwPublicFail('invalid direct-only group permission');
      const intent=nwNormalizeGroupIntent({operation:q.operation,targetIds:q.targetIds,dx:q.dx,dy:q.dy});
-     return startReview({...intent,allowClearance:q.allowClearance===true});
+     return startReview({...intent,allowClearance:q.allowClearance===true,directOnly:q.directOnly===true});
     }
     if(q&&['road-create','road-retire','junction-create','junction-retire','road-split'].includes(q.operation)){
      return startReview(nwNormalizeRoadEdit(q));
@@ -87,13 +113,17 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    apply(reviewId,approvedIds){
     const p=findReview(reviewId),ids=approvedRecords(approvedIds,p.review.effects);
     active=null;
-    return receipt(requestApply(p.review,ids),p.base.revision,'apply',p.review.effects);
+    const before=getWork();let result;
+    try{result=requestApply(p.review,ids);}catch(error){attemptRecord('apply',p.base.revision,before,false,error);throw error;}
+    attemptRecord('apply',p.base.revision,before,true);
+    return receipt(result,p.base.revision,'apply',p.review.effects);
    },
    cancel(reviewId){
     const p=findReview(reviewId);active=null;requestCancel(p.review);
     return nwPublicCopy({canceled:true,revision:current().revision});
    },
    history(){return nwPublicCopy(getHistory());},
+   lastAttempt(){return lastAttempt;},
    undo(){const base=current();active=null;return receipt(requestHistory('undo'),base.revision,'undo');},
    redo(){const base=current();active=null;return receipt(requestHistory('redo'),base.revision,'redo');}
   }),

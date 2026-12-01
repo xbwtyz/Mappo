@@ -1,4 +1,4 @@
-# Open Kingdom — Native group translation and commitment API 0.5.0
+# Open Kingdom — Native group translation and commitment API 0.6.0
 
 Development capability for Mappo 0.4.0-dev, Schema 12. API version is separate from application and save schema versions. This is a local integration surface for trusted same-page callers, not an executable mod loader or permission escalation mechanism. Owner explicitly authorized programmatic commitment before the Royal Procession tournament.
 
@@ -28,7 +28,7 @@ Mappo.edit.redo();
 
 - operation: group-translate; targetIds: at least two unique existing supported root IDs; parcels, buildings, straight roads and junctions. Unknown, duplicate or unsupported roots reject the entire request. Canonical ordering is independent of selection order.
 - dx and dy: finite metres, each within ±100, not both zero. No rotation, resize or inferred parcel ownership movement.
-- allowClearance: optional boolean, defaults false; allows bounded eligible footprint-obstruction retirement only after preservation strategies refuse. Mounted parcel-only groups cannot opt in. Selected roots and required companions are protected. No reconstruction flag or other fields accepted.
+- allowClearance: optional boolean, defaults false; allows bounded eligible footprint-obstruction retirement only after preservation strategies refuse. Mounted parcel-only groups cannot opt in. Selected roots and required companions are protected. No reconstruction flag or other fields accepted except optional directOnly, a boolean defaulting false. directOnly:true prohibits recovery and cannot be combined with allowClearance:true.
 
 ## Review and authority
 
@@ -46,3 +46,10 @@ Integrations should feature-detect capabilities rather than infer support from a
 - Successful Apply returns a detached frozen receipt with reason, baseRevision, revision, worldId, exact effects, history and measured Review/Apply work. History operations return revision/history receipts. Errors throw; no success receipt on refusal. Existing descriptive errors remain; structured engine diagnostics are scheduled for RE-8.
 - These calls intentionally grant trusted scripts running in the Mappo page authority to request and approve changes, including explicitly opted-in eligible clearance. They do not sandbox untrusted scripts; loading third-party executable mods is not authorized. No direct mutation, policy escalation, raw host access or new recovery permission. Do not invoke untrusted code in the page.
 - Tournament API preparation continues with world setup/reset and direct-only comparison selection, after this commitment batch qualifies. No tournament launched in F4A.
+
+## API-only tournament readiness (0.6.0 candidate)
+
+- world.generate({preset,seed,name,replace:true}) requires explicit replacement permission, creates a fresh deterministic seeded city with new identity/session and clears history/reviews. world.reset({replace:true}) regenerates the most recent successful API generation spec with fresh identities; callers must reacquire object IDs. Both return detached receipts and emit generate notices. Invalid inputs refuse without replacing the accepted world.
+- edit.preview group-translate supports directOnly:true for unassisted baseline, default false for preservation; allowClearance:true enables full eligible recovery. Parcel-only groups use identical preservation/full semantics because clearance is unavailable. Direct-only uses the same bounded coordinator lease and independently verified direct plan, never alternative discovery. Mounted Coordinate recovery automatically checkbox now controls direct-only group previews; default remains recovery on.
+- Review summaries expose actual strategy attempts and work. edit.lastAttempt() returns the last dispatched Review/Apply outcome with stage, baseRevision, success, actual meter snapshot (or null if no new host meter), and bounded descriptive refusal message when available. Malformed requests rejected before dispatch do not replace that evidence. This is not the RE-8 error taxonomy. Generation/reset clear attempt evidence. Successful Apply receipts retain both measured host shares.
+- All tournament generation, reads, previews, explicit effect consent, Apply, undo/redo and resets must use the public facade. Independent external result assertions may read public snapshots; no direct coordinator submissions or simulated UI input in tournament cases.

@@ -80,15 +80,15 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}
   revision++;accepted=staged;return accepted;
  }
- function prepare(request,kind,allowGroupClearance=false){
+ function prepare(request,kind,allowGroupClearance=false,directOnly=false){
   pending=null;if(!accepted)throw Error('No accepted world');
   const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
   lastReviewWork=null;lastApplyWork=null;let success=false;
   try{
   const land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group';
-  if(group&&typeof allowGroupClearance!=='boolean')throw Error('Invalid group clearance permission');
+  if(group&&(typeof allowGroupClearance!=='boolean'||typeof directOnly!=='boolean'||directOnly&&allowGroupClearance))throw Error('Invalid group recovery permission');
   const intent=group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
-  const chosen=group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
+  const chosen=group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
   const reservation=road?nwReserveRoadEdit(project,intent,m):land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated||group?chosen.plan:null;
   const proposal=road?nwBuildRoadEdit(project,intent,reservation,m):land?nwBuildLand(project,intent,reservation,m):clearance?nwBuildClearance(project,intent,reservation,m):access||coordinated||group?chosen.proposal:policy?nwBuildPolicy(project,intent,m):nwBuildTranslation(project,request,m);
   if(group)nwVerifyGroupDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m,allowGroupClearance);
@@ -100,7 +100,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   else if(coordinated)nwVerifyCoordinatedDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else nwVerifyTranslationDelta(project,proposal.project,proposal.intent,proposal.effects,m);
   const plan=nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes=nwCanonicalWorldBytes(proposal.project,m);
-  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,groupReassignments:reservation.reassignments||[]}:{})});
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
   pending={base,review,bytes,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:access||coordinated||group?nwHostFreeze(reservation):reservation};success=true;return review;
   }finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});}
  }
@@ -125,7 +125,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   previewAccess(request){return prepare(request,'access');},
   previewPolicy(request){return prepare(request,'policy');},
   previewCoordinated(request){return prepare(request,'coordinated');},
-  previewGroup(request,allowClearance=false){return prepare(request,'group',allowClearance);},
+  previewGroup(request,allowClearance=false,directOnly=false){return prepare(request,'group',allowClearance,directOnly);},
   eligibility(query){if(!accepted)throw Error('No accepted world');const m=nwCreateStructureMeter(REVIEW_WORK);return nwCreateAuthority(accepted.document.project.world,m).resolve({targetId:query.targetId,actor:query.actor,action:query.action});},
   isReviewCurrent(review){return !!pending&&pending.review===review&&pending.base===accepted;},
   cancelMove(){pending=null;},

@@ -196,9 +196,10 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
 
 // RE-7D: detached group candidate agenda, same search lease and reserve.
 // RE-7E2 admits only independently verified candidates; host remains detached.
-export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000),allowClearance=false){
+export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000),allowClearance=false,directOnly=false){
  if(typeof allowClearance!=='boolean')nwCoordFail('invalid group clearance permission');
- const m=nwCoordSearchMeter(root),attempts=[],strategies=['direct','same-provider','alternate-provider'];
+ if(typeof directOnly!=='boolean'||directOnly&&allowClearance)nwCoordFail('invalid direct-only group permission');
+ const m=nwCoordSearchMeter(root),attempts=[],strategies=directOnly?['direct']:['direct','same-provider','alternate-provider'];
  function attempt(label,build){
   const before=m.snapshot().spent;
   try{

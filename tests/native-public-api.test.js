@@ -6,18 +6,18 @@ function fixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(q.operation==='group-translate'){const {allowClearance,...intent}=q;review=host.previewGroup(intent,allowClearance);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
   requestHistory:direction=>{const result=host[direction]();integration.publish(direction);return result;},
-  getHistory:()=>host.history(),getWork:()=>host.attemptWork()
+  getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:spec=>{const result=host.generate(spec);integration.publish('generate');return result;}
  });
  return {host,...integration,review:()=>review};
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.5.0');assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.6.0');assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -162,4 +162,37 @@ test('API single-object and road lifecycle commitment use identical reviewed hos
  const restored=api.world.getSnapshot().project;
  assert.deepEqual(restored.world.allocation,allocation);
  assert.deepEqual(restored,{...base.project,world:{...base.project.world,allocation}});
+});
+
+test('public API deterministic generation and reset replace only with explicit consent and fresh identities',async()=>{
+ const {api}=fixture(),before=api.world.getSnapshot(),q={preset:'small',seed:42,name:'Tournament',replace:true};
+ for(const bad of [{...q,replace:false},{...q,seed:-1},{...q,preset:'unknown'},{...q,extra:true}])assert.throws(()=>api.world.generate(bad));
+ assert.throws(()=>api.world.reset({replace:true}),/no API generation/);
+ assert.deepEqual(api.world.getSnapshot(),before);
+ const notices=[],off=api.events.on('worldChanged',e=>notices.push(e.reason));
+ const gen=api.world.generate(q),base=api.world.getSnapshot(),ids=api.world.getEntities('parcel').slice(0,2).map(e=>e.id);
+ assert.equal(gen.revision,before.revision+1);assert.equal(gen.reason,'generate');assert.equal(gen.history.undo,0);assert.notEqual(base.project.world.id,before.project.world.id);
+ const r=api.edit.preview({operation:'group-translate',targetIds:ids,dx:2,dy:0});api.edit.apply(r.reviewId,apiApprove(r));
+ const next=api.edit.preview({operation:'group-translate',targetIds:ids,dx:1,dy:0});
+ assert.throws(()=>api.world.reset({replace:false}),/explicit world replacement/);
+ const reset=api.world.reset({replace:true}),restored=api.world.getSnapshot();
+ assert.equal(reset.history.undo,0);assert.equal(reset.history.redo,0);assert.equal(api.edit.lastAttempt(),null);
+ assert.notEqual(restored.project.world.id,base.project.world.id);assert.equal(api.world.getEntity(ids[0]),null);
+ const shapes=p=>p.project.world.entities.map(e=>({kind:e.kind,geometry:e.geometry}));
+ assert.deepEqual(shapes(restored),shapes(base));
+ assert.throws(()=>api.edit.apply(next.reviewId,apiApprove(next)),/stale or unknown/);
+ await Promise.resolve();assert.deepEqual(notices,['generate','apply','generate']);off();
+});
+test('API direct-only comparison refuses recovery while preserving same base and reports actual meter work',()=>{
+ const {api}=fixture(),ids=api.world.getEntities('road').map(e=>e.id),base=api.world.getSnapshot(),q={operation:'group-translate',targetIds:ids,dx:0,dy:1};
+ assert.throws(()=>api.edit.preview({...q,directOnly:true,allowClearance:true}),/direct-only/);
+ assert.throws(()=>api.edit.preview({...q,directOnly:'true'}),/direct-only/);
+ assert.throws(()=>api.edit.preview({...q,directOnly:true}),/no group candidate/);
+ const refused=api.edit.lastAttempt();assert.equal(refused.stage,'review');assert.equal(refused.success,false);assert(refused.work.spent>0);assert.equal(refused.work.limit,2000000);assert.match(refused.message,/no group candidate/);
+ assert(Object.isFrozen(refused));assert.deepEqual(api.world.getSnapshot(),base);assert.equal(api.edit.history().undo,0);
+ const r=api.edit.preview(q);assert.equal(r.strategy,'same-provider');assert.equal(r.directOnly,false);assert(r.attempts.some(a=>a.strategy==='direct'&&a.result==='refused'));
+ assert.equal(api.edit.lastAttempt().success,true);
+ api.edit.apply(r.reviewId,apiApprove(r));const accepted=api.edit.lastAttempt();assert.equal(accepted.stage,'apply');assert(accepted.success);assert.equal(accepted.work.limit,4000000);
+ api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);
+ const direct=api.edit.preview({...apiGroup(api),directOnly:true});assert.equal(direct.directOnly,true);assert.equal(direct.attempts.length,1);assert.equal(direct.strategy,'direct');api.edit.cancel(direct.reviewId);
 });

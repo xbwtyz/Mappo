@@ -81,7 +81,7 @@ for(const engine of [chromium,firefox]){
   const op={x:box.x+box.width/2+(ot.x+1-c.x)*c.zoom,y:box.y+box.height/2-(ot.y+1-c.y)*c.zoom};
   await get('nw-map').focus();await page.keyboard.down('Shift');await page.mouse.click(op.x,op.y);await page.keyboard.up('Shift');
   assert.equal(await get('nw-selection-count').textContent(),'2 selected');
-  assert.equal(await get('nw-selected-id').textContent(),'');assert(await get('nw-preview').isEnabled());assert(await get('nw-retire').isDisabled());assert(await get('nw-land-preview').isDisabled());assert(await get('nw-unified').isDisabled());assert(await get('nw-reconstruct').isDisabled());
+  assert.equal(await get('nw-selected-id').textContent(),'');assert(await get('nw-preview').isEnabled());assert(await get('nw-retire').isDisabled());assert(await get('nw-land-preview').isDisabled());assert(await get('nw-unified').isEnabled());assert(await get('nw-unified').isChecked());assert(await get('nw-reconstruct').isDisabled());
   const beforeGroup=await page.evaluate(()=>window.Mappo.world.getSnapshot());
   await page.keyboard.press('d');assert(await get('nw-apply').isEnabled());
   await page.keyboard.press('d');assert.equal(Number(await get('nw-dx').inputValue()),2);
@@ -561,7 +561,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.5.0'||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.6.0'||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -822,8 +822,28 @@ for(const engine of [chromium,firefox]){
   const afterUiCancellation=await page.evaluate(()=>window.Mappo.world.getSnapshot());
   assert.deepEqual(afterUiCancellation.project,publicCommitAfter.project);
   assert.equal(afterUiCancellation.revision,publicCommitAfter.revision+2);
+  // RE-7F4B: exercise complete tournament workflow via public API only.
+  const tournamentApi=await page.evaluate(()=>{
+   const a=window.Mappo,generate=a.world.generate({preset:'small',seed:42,name:'API Tournament',replace:true}),base=a.world.getSnapshot();
+   const targetIds=a.world.getEntities('road').map(e=>e.id),q={operation:'group-translate',targetIds,dx:0,dy:1};
+   let refused=false;try{a.edit.preview({...q,directOnly:true});}catch{refused=true;}
+   if(!refused)throw Error('expected unassisted refusal');
+   const failure=a.edit.lastAttempt();if(failure.success||!failure.work||!failure.work.spent)throw Error('missing refusal work');
+   if(a.world.getSnapshot().revision!==base.revision||a.edit.history().undo!==0)throw Error('refusal mutated state');
+   const r=a.edit.preview(q);if(r.strategy!=='same-provider'||r.directOnly)throw Error('unexpected preservation strategy');
+   const receipt=a.edit.apply(r.reviewId,r.effects.map(e=>e.id)),after=a.world.getSnapshot();
+   a.edit.undo();const undone=a.world.getSnapshot();a.edit.redo();const redone=a.world.getSnapshot();
+   const reset=a.world.reset({replace:true}),fresh=a.world.getSnapshot();
+   return {generate,base,failure,r,receipt,after,undone,redone,reset,fresh,oldEntity:a.world.getEntity(targetIds[0]),lastAttempt:a.edit.lastAttempt()};
+  });
+  assert.equal(tournamentApi.receipt.revision,tournamentApi.base.revision+1);
+  assert.deepEqual(tournamentApi.undone.project,tournamentApi.base.project);assert.deepEqual(tournamentApi.redone.project,tournamentApi.after.project);
+  assert.equal(tournamentApi.reset.history.undo,0);assert.equal(tournamentApi.reset.history.redo,0);assert.equal(tournamentApi.oldEntity,null);assert.equal(tournamentApi.lastAttempt,null);
+  assert.notEqual(tournamentApi.fresh.project.world.id,tournamentApi.base.project.world.id);
+  assert.deepEqual(tournamentApi.fresh.project.world.entities.map(e=>e.geometry),tournamentApi.base.project.world.entities.map(e=>e.geometry));
+  assert.equal(await get('nw-title').textContent(),'API Tournament');assert.equal(await get('nw-selection-count').textContent(),'0 selected');
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);

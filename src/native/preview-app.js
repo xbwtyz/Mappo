@@ -8,7 +8,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork()});
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  function dimensions(){const r=canvas.getBoundingClientRect();return {width:Math.max(1,r.width),height:Math.max(1,r.height)};}
@@ -86,7 +86,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function clearReview(){clearHover();dropGesture();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
  function syncHistory(){const h=host.history();el('nw-undo').disabled=!h.undo;el('nw-redo').disabled=!h.redo;el('nw-history').textContent=h.undo+' undo · '+h.redo+' redo (max '+h.limit+')';}
  function syncClearanceOption(kind=el('nw-selected-kind').textContent){
-  if(groupMode){el('nw-adaptive').disabled=!groupClearance;if(!groupClearance)el('nw-adaptive').checked=false;el('nw-reconstruct').disabled=true;el('nw-reconstruct').checked=false;return;}
+  if(groupMode){el('nw-adaptive').disabled=!groupClearance||!el('nw-unified').checked;if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;el('nw-reconstruct').disabled=true;el('nw-reconstruct').checked=false;return;}
   el('nw-adaptive').disabled=kind!=='building'&&(!['road','junction'].includes(kind)||!el('nw-unified').checked);
   if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;
   el('nw-reconstruct').disabled=!['road','junction'].includes(kind)||!el('nw-unified').checked||!el('nw-adaptive').checked;
@@ -130,7 +130,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(group&&!groupMode)previousUnified=el('nw-unified').checked;
   if(groupMode&&!group)el('nw-unified').checked=previousUnified;
   if(group||groupMode){el('nw-adaptive').checked=false;el('nw-reconstruct').checked=false;}
-  groupMode=group;el('nw-unified').disabled=group;if(group)el('nw-unified').checked=true;
+  groupMode=group;el('nw-unified').disabled=group&&!groupMovable;if(group)el('nw-unified').checked=true;
   selectedId=info?.id||null;el('nw-entity').value=selectedId||'';
   el('nw-selection-count').textContent=String(selectedIds.length)+' selected';
   const counts=new Map();for(const id of selectedIds){const kind=byId.get(id).kind;counts.set(kind,(counts.get(kind)||0)+1);}
@@ -171,6 +171,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    select.replaceChildren(...opts);if(keep&&opts.some(o=>o.value===prior))select.value=prior;
   }
   inspectSelection(keep?priorIds:[]);
+ }
+ function requestPublicGenerate(spec){
+  if(gesture)throw Error('Mappo API: finish current pointer gesture first');
+  try{
+   const result=host.generate(spec);openRequest++;clearReview();
+   el('nw-preset').value=spec.preset;el('nw-seed').value=String(spec.seed);el('nw-name').value=spec.name;
+   show(result);status('Native city generated');integration.publish('generate');return result;
+  }catch(e){status(e.message,true);throw e;}
  }
  function generate(){
   openRequest++;clearReview();
@@ -286,13 +294,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   clearReview();
   try{
    if(request.operation==='group-translate'){
-    const {allowClearance,...intent}=request;
+    const {allowClearance,directOnly,...intent}=request;
     inspectSelection(intent.targetIds);
     if(!groupMovable||selectedIds.length!==intent.targetIds.length)throw Error('Mappo API: unsupported or missing group target');
     if(allowClearance&&!groupClearance)throw Error('Mappo API: unsupported group clearance option');
-    el('nw-adaptive').checked=allowClearance;syncClearanceOption();
+    el('nw-unified').checked=!directOnly;el('nw-adaptive').checked=allowClearance;syncClearanceOption();
     el('nw-dx').value=String(intent.dx);el('nw-dy').value=String(intent.dy);
-    review=host.previewGroup(intent,allowClearance);
+    review=host.previewGroup(intent,allowClearance,directOnly);
     el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
     el('nw-preview-label').textContent='REVIEW — API request · '+review.strategy;
     status('Review exact affected records');paint();return review;
@@ -324,7 +332,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const dx=el('nw-dx').value,dy=el('nw-dy').value;
    if(!dx.trim()||!dy.trim())throw Error('Enter both displacement values');
    const request={targetId:selectedId,dx:Number(dx),dy:Number(dy)};
-   review=group?host.previewGroup({operation:'group-translate',targetIds:selectedIds,dx:request.dx,dy:request.dy},el('nw-adaptive').checked):el('nw-unified').checked?host.previewCoordinated({...request,allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}):el('nw-access-repair').checked?host.previewAccess(request):el('nw-adaptive').checked?host.previewClearance({...request,operation:'adaptive-move'}):host.previewMove(request);
+   review=group?host.previewGroup({operation:'group-translate',targetIds:selectedIds,dx:request.dx,dy:request.dy},el('nw-adaptive').checked,!el('nw-unified').checked):el('nw-unified').checked?host.previewCoordinated({...request,allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}):el('nw-access-repair').checked?host.previewAccess(request):el('nw-adaptive').checked?host.previewClearance({...request,operation:'adaptive-move'}):host.previewMove(request);
    el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
    el('nw-preview-label').textContent='REVIEW — not applied'+(review.strategy?' · '+review.strategy+' · '+review.work+' work':'');status('Review exact affected records');paint();return true;
   }catch(e){status(e.message,true);paint();return false;}
