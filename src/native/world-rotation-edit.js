@@ -1,3 +1,4 @@
+import { nwPosePoint } from './world-pose.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
 import { NwDiagnosticError,nwIsEngineRefusal,nwGetDiagnostic,nwCreateCandidateFailure } from './world-diagnostic.js';
 import { nwNormalizeRotationIntent,nwResolveRotationPivot,nwCreateRotation,nwRotatePoint,nwRotateOrientation } from './world-rotation.js';
@@ -99,10 +100,17 @@ function nwRotationStage(base,context,m,strategy,reviewed=null){
    if(bs.length!==1||cs.length!==1)nwRotationEditFail('exclusive complete access route required','CANDIDATE_UNSUPPORTED',old.id);
    // Fully co-rotated anchors already retain their original route/station.
    if(movingBuilding&&context.rigidRoads.has(cs[0].targetId))continue;
-   const source=movingBuilding?{...old,geometry:{...old.geometry,points:old.geometry.points.map(p=>nwRotatePoint(p,context.rotation,m))}}:old;
+   let source=old;
+   if(movingBuilding){
+    const building=after.get(bs[0].sourceId),port=building.payload.ports.find(p=>{m.spend();return p.key===bs[0].payload.entrance.key;});
+    if(!port)nwRotationEditFail('missing entrance port');
+    const points=old.geometry.points.map(p=>nwRotatePoint(p,context.rotation,m)),end=bs[0].payload.providerPort.end==='start'?0:points.length-1;
+    points[end]={...points[end],...nwPosePoint(port.point,building.geometry.transform)};
+    source={...old,geometry:{...old.geometry,points}};
+   }
    for(const id of [bs[0].id,cs[0].targetId]){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
    const connection=cs[0],road=after.get(connection.targetId),row=rows.get(connection.id);
-   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m);
+   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,true):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,true):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,true);
    if(row)rows.delete(connection.id);
    const roadId=repair.roadId||connection.targetId;
    if(roadId!==connection.targetId){

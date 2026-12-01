@@ -13,13 +13,15 @@ export function nwNormalizeAccess(q){
  return Object.freeze({operation:'access-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
 // Shared original route terminal and departure contract for single and group repair.
-function nwRepairEntrance(path,binding,connection,dx,dy){
+function nwRepairEntrance(path,binding,connection,dx,dy,directional=false){
  const entranceEnd=binding.payload.providerPort.end,pts=path.geometry.points;
  if(pts.length<2||pts.length>3||connection.payload.sourcePort.end===entranceEnd)nwRepairFail('only existing straight or one-bend exclusive route supported','CANDIDATE_UNSUPPORTED');
  const start=pts[entranceEnd==='start'?0:pts.length-1],other=pts[entranceEnd==='start'?1:pts.length-2];
  const vx=other.x-start.x,vy=other.y-start.y;
- if((vx===0)===(vy===0))nwRepairFail('axis-aligned entrance departure required','CANDIDATE_UNSUPPORTED');
- return {entranceEnd,axis:vx===0?'y':'x',sign:Math.sign(vx||vy),entry:{x:start.x+dx||0,y:start.y+dy||0,z:0}};
+ const length=Math.hypot(vx,vy);
+ if(directional&&(!Number.isFinite(length)||length===0))nwRepairFail('invalid entrance departure','CANDIDATE_UNSUPPORTED');
+ if(!directional&&(vx===0)===(vy===0))nwRepairFail('axis-aligned entrance departure required','CANDIDATE_UNSUPPORTED');
+ return {entranceEnd,...(directional?{direction:{x:vx/length||0,y:vy/length||0}}:{}),axis:vx===0?'y':'x',sign:Math.sign(vx||vy),entry:{x:start.x+dx||0,y:start.y+dy||0,z:0}};
 }
 function nwRepairContext(base,intent,m){
  const w=base.world,es=new Map();
@@ -61,7 +63,7 @@ function nwRepairStation(c,road,m){
  // by road repair. A straight candidate retains the previous station math.
  if(!len)return null;
  const ux=dx/len,uy=dy/len,r=road.payload.width/2,rad=c.path.payload.width/2;
- const vx=c.axis==='x'?c.sign:0,vy=c.axis==='y'?c.sign:0;
+ const vx=c.direction?.x??(c.axis==='x'?c.sign:0),vy=c.direction?.y??(c.axis==='y'?c.sign:0);
  const side=vx*(-uy)+vy*ux<0?'left':'right',s=side==='left'?1:-1;
  const nx=-uy*s,ny=ux*s,approach=-(vx*nx+vy*ny);
  const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
@@ -82,13 +84,13 @@ function nwRepairPoints(c,plan){
 // Detached group recovery uses the existing station/departure kernel against
 // the complete staged geometry. No lifecycle, world validation or permission
 // changes here; authority is resolved against the original world by caller.
-function nwGroupAccessContext(path,binding,connection,es,dx,dy,m){
+function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=false){
  m.spend();
  if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
- return {path,es,...nwRepairEntrance(path,binding,connection,dx,dy)};
+ return {path,es,...nwRepairEntrance(path,binding,connection,dx,dy,directional)};
 }
-export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m){
- const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m);
+export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false){
+ const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  const plan=nwRepairStation(c,road,m);
  if(road?.id!==connection.targetId||!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station','RELATIONSHIP_CONFLICT');
  return {points:nwRepairPoints(c,plan),station:plan.station};
@@ -96,8 +98,8 @@ export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,
 // One bounded linear scan per affected route, same-provider preferred.
 // Select only the shortest authorized alternate (stable ID tie-break).
 // No Cartesian product, retries on blocked geometry, or per-route budget.
-export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m){
- const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m);
+export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m,directional=false){
+ const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
  const original=nwRepairStation(c,road,m);
  if(original&&original.station.side===connection.payload.targetPort.side)return {roadId:road.id,points:nwRepairPoints(c,original),station:original.station};
@@ -122,8 +124,8 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
 }
 // Cold replay of an exact reviewed alternate. No discovery, ranking or
 // retry. The independent group delta verifier still checks the entire world.
-export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m){
- const ctx=nwGroupAccessContext(path,binding,connection,es,dx,dy,m);
+export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m,directional=false){
+ const ctx=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
  if(!row){
   const plan=nwRepairStation(ctx,road,m);

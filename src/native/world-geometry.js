@@ -1,3 +1,4 @@
+import { nwPosePoint } from './world-pose.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c B: native geometry and flat physical interaction stage.
 // Structural validation is mandatory first. No mutation, legacy imports or
@@ -145,10 +146,9 @@ function nwGeoPrepared(g,m){
  return nwPureFact(m,'world-polygons-v1',[g],0,()=>nwGeoTransformPolygons(g.polygons,g.transform,m));
 }
 function nwGeoTransformPolygons(ps,t,m){
- const c=Math.cos(t.rotation),s=Math.sin(t.rotation);
  const ring=r=>r.map(p=>{
   m.spend();
-  return nwGeoPoint({x:t.x+(c*p.x-s*p.y),y:t.y+(s*p.x+c*p.y)});
+  return nwGeoPoint(nwPosePoint(p,t));
  });
  return ps.map(p=>({outer:ring(p.outer),holes:p.holes.map(ring)}));
 }

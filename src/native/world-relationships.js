@@ -1,3 +1,4 @@
+import { nwPosePoint } from './world-pose.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
@@ -40,8 +41,7 @@ function nwLawEntrance(building,locator,m){
  for(const p of building.payload.ports){m.spend();if(p.key===locator.key)port=p;}
  if(!port)nwLawFail('unknown entrance port');
  if(nwGeometryPointLocation(port.point,building.geometry.polygons,m)!=='boundary')nwLawFail('entrance not on building boundary');
- const t=building.geometry.transform,c=Math.cos(t.rotation),s=Math.sin(t.rotation);
- return {x:t.x+c*port.point.x-s*port.point.y,y:t.y+s*port.point.x+c*port.point.y};
+ return nwPosePoint(port.point,building.geometry.transform);
 }
 function nwLawUnique(set,key,label){if(set.has(key))nwLawFail('duplicate '+label);set.add(key);}
 function nwLawCycle(owners,m){
