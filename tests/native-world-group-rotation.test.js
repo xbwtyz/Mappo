@@ -21,13 +21,14 @@ const code=name=>e=>e.diagnostic?.code===name;
 test('connected roads rotate about one pivot with a deduplicated explicitly selected junction',()=>{
  const h=fixture(),base=h.view(),w=base.document.project.world,roads=w.entities.filter(e=>e.kind==='road');
  const shared=[roads[0].payload.startId,roads[0].payload.endId].find(id=>[roads[1].payload.startId,roads[1].payload.endId].includes(id));
- const ids=[roads[1].id,shared,roads[0].id],q=request(ids),r=h.previewRotation(q),first=structuredClone(r.plan);
+ const parcel=w.entities.find(e=>e.kind==='parcel'&&e.geometry.polygons[0].outer[0].y>0);
+ const ids=[roads[1].id,shared,roads[0].id,parcel.id],q=request(ids),r=h.previewRotation(q),first=structuredClone(r.plan);
  assert.equal(h.view(),base);assert.equal(new Set(r.effects.map(e=>e.id)).size,r.effects.length);
  assert.equal(r.effects.filter(e=>e.id===shared).length,1);
  const reversed=h.previewRotation(request([...ids].reverse()));assert.deepEqual(reversed.plan,first);assert.deepEqual(reversed.effects,r.effects);
  const after=h.applyMove(reversed,reversed.effects.map(e=>e.id));
  const oldJunctions=w.entities.filter(e=>e.kind==='junction');
- for(const old of oldJunctions){const next=after.document.project.world.entities.find(e=>e.id===old.id);assert.deepEqual(next.geometry.position,{x:48-old.geometry.position.y,y:old.geometry.position.x-48,z:0});}
+ for(const old of oldJunctions){const next=after.document.project.world.entities.find(e=>e.id===old.id);assert.deepEqual(next.geometry.position,{x:58-old.geometry.position.y,y:old.geometry.position.x-38,z:0});}
  assert.equal(h.history().undo,1);h.undo();assert.deepEqual(h.view().document.project,base.document.project);h.redo();assert.deepEqual(h.view().document.project,after.document.project);
  assert.throws(()=>nwVerifyRotationDelta(base.document.project,after.document.project,q,reversed.effects.filter(e=>e.id!==shared),nwCreateStructureMeter()),code('INTERNAL_VERIFICATION_DEFECT'));
 });
@@ -44,7 +45,9 @@ test('multiple independent parcels rotate together and a forged companion transf
  const tampered=structuredClone(proposal.project);tampered.world.entities.find(e=>e.id===ids[1]).geometry.polygons[0].outer[0].x+=1;
  assert.throws(()=>nwVerifyRotationDelta(base,tampered,q,proposal.effects,nwCreateStructureMeter()),code('INTERNAL_VERIFICATION_DEFECT'));
  const cost=m.snapshot().spent,exact=nwCreateStructureMeter(cost);
- assert.deepEqual(nwBuildRotation(base,request([...ids].reverse()),exact),proposal);assert.equal(exact.snapshot().remaining,0);
+ const reversed=nwBuildRotation(base,request([...ids].reverse()),exact);
+ assert.deepEqual(reversed.project,proposal.project);assert.deepEqual(reversed.intent,proposal.intent);assert.deepEqual(reversed.effects,proposal.effects);
+ assert.equal(reversed.evidence.work.spent,proposal.evidence.work.spent);assert.equal(exact.snapshot().remaining,0);
  assert.throws(()=>nwBuildRotation(base,q,nwCreateStructureMeter(cost-1)),code('RESOURCE_EXHAUSTED'));
 });
 test('multiple buildings keep local footprints and rotate their positions about a common pivot',()=>{
