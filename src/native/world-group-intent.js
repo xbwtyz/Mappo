@@ -79,7 +79,7 @@ export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMete
   let selectedConsumer=false;
   for(const r of bs){
    m.spend();const moves=selected.has(r.sourceId);selectedConsumer||=moves;
-   entranceRows.push({id:r.id,buildingId:r.sourceId,end:r.payload.providerPort.end,entrance:r.payload.entrance,moves});
+   entranceRows.push({id:r.id,buildingId:r.sourceId,end:r.payload.providerPort.end,entrance:Object.freeze({...r.payload.entrance}),moves});
    if(moves)protectedIds.add(r.id);
   }
   for(const r of cs){

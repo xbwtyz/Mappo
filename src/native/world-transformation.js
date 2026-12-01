@@ -5,7 +5,7 @@ import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 const NW_MOVE_MAX=100;
 function nwMoveFail(message){throw Error('Native move: '+message);}
-function nwMovePoint(p,dx,dy){return {...p,x:p.x+dx||0,y:p.y+dy||0};}
+export function nwMovePoint(p,dx,dy){return {...p,x:p.x+dx||0,y:p.y+dy||0};}
 function nwMoveIntent(q){
  if(!q||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_MOVE_MAX||Math.abs(q.dy)>NW_MOVE_MAX||(!q.dx&&!q.dy))nwMoveFail('invalid or zero displacement (maximum 100 m per axis)');
  return Object.freeze({targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
@@ -22,8 +22,8 @@ function nwMovePolicy(w,effects,targetId,m){
   if(!result.allowed)nwMoveFail((result.reason==='hard-lock'?'protected incident relationship':'incident relationship permission denied')+': '+r.id);
  }
 }
-function nwMoveRoadEnds(road,es){return [es.get(road.payload.startId).geometry.position,es.get(road.payload.endId).geometry.position];}
-function nwMoveStation(a,b,p,width,side){
+export function nwMoveRoadEnds(road,es){return [es.get(road.payload.startId).geometry.position,es.get(road.payload.endId).geometry.position];}
+export function nwMoveStation(a,b,p,width,side){
  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
  if(!len||dx!==0&&dy!==0)nwMoveFail('access station remapping needs straight axis-aligned road');
  const ux=dx/len,uy=dy/len,sign=side==='left'?1:-1,r=width/2;
