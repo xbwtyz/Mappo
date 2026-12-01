@@ -209,3 +209,52 @@ test('editing a courtyard in an occupied building retains its actual entrance an
  assert.deepEqual(nwVerifyComplexVertexDelta(base,result.project,q,result.effects,result.lineage),result.effects);
  assert.throws(()=>nwBuildComplexVertexEdit(base,{...q,vertices:[address(building,front.edgeIndex)]}),code('UNSUPPORTED_CAPABILITY'));
 });
+
+
+import {nwBuildPathPointEdit,nwVerifyPathPointDelta} from '../src/native/world-path-vertices.js';
+import {nwValidateRelationships} from '../src/native/world-relationships.js';
+function pathFixture(){
+ const ns='0123456789abcdef0123456789abcdef',base=nwEmptyProject('fedcba9876543210fedcba9876543210',ns,'Royal Road Sculpting'),id=n=>'e:'+ns+':'+n,p=(x,y)=>({x,y}),xyz=(x,y)=>({x,y,z:0}),w=base.world;
+ const add=(n,kind,geometry,payload)=>({id:id(n),kind,origin:'authored',geometry,payload});
+ const road=add(3,'road',{kind:'path',interior:[xyz(10,0),xyz(20,0)]},{startId:id(1),endId:id(2),width:2,class:'ordinary',rights:'public'});
+ const path=add(5,'accessPath',{kind:'freePath',points:[xyz(30,12),xyz(30,9),xyz(30,6),xyz(30,3),xyz(30,1)]},{width:.5,rights:'public'});
+ w.entities=[add(1,'junction',{kind:'point',position:xyz(0,0)},{}),add(2,'junction',{kind:'point',position:xyz(40,0)},{}),road,add(4,'building',{kind:'localArea',polygons:[{outer:[p(0,0),p(4,0),p(4,4),p(0,4)],holes:[]}],transform:{x:28,y:12,z:0,rotation:0}},{functionalClass:'access-required',height:3,ports:[{key:'entry',point:p(2,0),role:'entrance'}]}),path];
+ w.relations=[{id:id(6),kind:'access-binding',sourceId:id(4),targetId:id(5),payload:{slot:'pedestrian',entrance:{kind:'port',key:'entry'},providerPort:{kind:'endpoint',end:'start'},mode:'pedestrian'}},{id:id(7),kind:'connection',sourceId:id(5),targetId:id(3),payload:{sourcePort:{kind:'endpoint',end:'end'},targetPort:{kind:'roadStation',distance:30,side:'left'},mode:'pedestrian'}}];
+ w.allocation.namespaces[0].highWater=7;nwValidateRelationships(base);
+ return {base,road,path};
+}
+test('road point insertion and deletion retain junctions, station and exact path identities',()=>{
+ const {base,road}=pathFixture(),before=structuredClone(base),q={operation:'path-point-insert',targetId:road.id,segmentIndex:0,fraction:.5},split=nwBuildPathPointEdit(base,q);
+ assert.deepEqual(split.project.world.entities[2].geometry.interior,[{x:5,y:0,z:0},...road.geometry.interior]);
+ assert.deepEqual(split.project.world.relations,base.world.relations);
+ assert.deepEqual(nwVerifyPathPointDelta(base,split.project,q,split.effects),split.effects);
+ const remove={operation:'path-point-delete',targetId:road.id,pointIndices:[1]},merged=nwBuildPathPointEdit(split.project,remove);
+ assert.deepEqual(merged.project,base);assert.deepEqual(nwVerifyPathPointDelta(split.project,merged.project,remove,merged.effects),merged.effects);
+ assert.deepEqual(base,before);
+});
+test('road control-point movement updates distance along the road without moving the served terminal',()=>{
+ const {base,road,path}=pathFixture(),q={operation:'path-point-move',targetId:road.id,pointIndices:[1],dx:0,dy:1},result=nwBuildPathPointEdit(base,q),connection=result.project.world.relations[1];
+ assert.deepEqual(result.project.world.entities[2].geometry.interior,[{x:10,y:1,z:0},{x:20,y:0,z:0}]);
+ assert.deepEqual(result.project.world.entities[4],path);
+ assert.equal(connection.payload.targetPort.side,'left');
+ assert(Math.abs(connection.payload.targetPort.distance-(2*Math.hypot(10,1)+10))<1e-10);
+ assert.deepEqual(result.effects.map(e=>e.action).sort(),['rebind','reshape']);
+ assert.deepEqual(nwVerifyPathPointDelta(base,result.project,q,result.effects),result.effects);
+ const forged=structuredClone(result.project);forged.world.relations[1].payload.targetPort.distance+=.25;
+ assert.throws(()=>nwVerifyPathPointDelta(base,forged,q,result.effects),code('INTERNAL_VERIFICATION_DEFECT'));
+ assert.throws(()=>nwBuildPathPointEdit(base,{...q,pointIndices:[2]}),code('RELATIONSHIP_CONFLICT'));
+});
+test('access path control points admit exact bends and preserve both fixed endpoints',()=>{
+ const {base,path}=pathFixture(),q={operation:'path-point-move',targetId:path.id,pointIndices:[2],dx:1,dy:0},result=nwBuildPathPointEdit(base,q),next=result.project.world.entities[4].geometry.points;
+ assert.deepEqual(next,path.geometry.points.map((p,i)=>i===2?{...p,x:p.x+1}:p));
+ assert.deepEqual(result.project.world.relations,base.world.relations);
+ assert.deepEqual(nwVerifyPathPointDelta(base,result.project,q,result.effects),result.effects);
+ const insert={operation:'path-point-insert',targetId:path.id,segmentIndex:0,fraction:.5},split=nwBuildPathPointEdit(base,insert);
+ const del={operation:'path-point-delete',targetId:path.id,pointIndices:[1,2]},merged=nwBuildPathPointEdit(split.project,del);
+ assert.deepEqual(nwVerifyPathPointDelta(split.project,merged.project,del,merged.effects),merged.effects);
+ for(const indices of [[0],[4],[1,1]])assert.throws(()=>nwBuildPathPointEdit(base,{...q,pointIndices:indices}),code('INVALID_INPUT'));
+ assert.throws(()=>nwBuildPathPointEdit(base,{...q,pointIndices:[1]}),code('RELATIONSHIP_CONFLICT'));
+ const lock=structuredClone(base);lock.world.policies.locks.push({targetId:path.id,aspect:'geometry'});
+ assert.throws(()=>nwBuildPathPointEdit(lock,q),code('AUTHORITY_RESTRICTION'));
+ assert.throws(()=>nwBuildPathPointEdit(base,q,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+});

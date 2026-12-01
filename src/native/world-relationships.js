@@ -252,3 +252,28 @@ export function nwDirectEligibility(project,{targetId,actor,action},m=nwCreateSt
  if(actor==='manual')return result(true,'direct-manual-eligibility');
  return result(false,'default-deny');
 }
+
+
+// RE-12F: preserve an accepted station on an unchanged collinear portion
+// of a reshaped road. This is a locator remap, not a route search. The
+// original side and physical terminal are retained; ambiguity refuses.
+export function nwRetainRoadStation(oldRoad,newRoad,locator,entities,m){
+ const old=nwLawStation(oldRoad,locator,entities,m),a=old.points[old.segment],b=old.points[old.segment+1];
+ const points=nwLawRoadPoints(newRoad,entities),radius=oldRoad.payload.width/2;
+ const center={x:old.point.x-old.normal.x*radius,y:old.point.y-old.normal.y*radius};
+ let prefix=0;const matches=[];
+ for(let i=0;i<points.length-1;i++){
+  m.spend();const c=points[i],d=points[i+1],len=nwLawDistance(c,d);
+  if(len>0&&nwOrientation(a,b,c,m)===0&&nwOrientation(a,b,d,m)===0&&(b.x-a.x)*(d.x-c.x)+(b.y-a.y)*(d.y-c.y)>0){
+   const along=(center.x-c.x)*(d.x-c.x)/len+(center.y-c.y)*(d.y-c.y)/len;
+   if(along>NW_ACCESS_TOL&&len-along>NW_ACCESS_TOL){
+    const next={...locator,distance:prefix+along};
+    const witness=nwLawStation(newRoad,next,entities,m);
+    if(witness.segment===i&&nwLawClose(witness.point,old.point))matches.push(next);
+   }
+  }
+  prefix+=len;
+ }
+ if(matches.length!==1)nwLawFail('road reshape requires a unique continuing access station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[oldRoad.id]});
+ return matches[0];
+}
