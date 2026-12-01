@@ -156,5 +156,10 @@ test('API single-object and road lifecycle commitment use identical reviewed hos
  assert.equal(api.world.getEntity(p.id).geometry.polygons[0].outer[0].x,p.geometry.polygons[0].outer[0].x+1);
  const create=api.edit.preview({operation:'junction-create',x:170,y:44});
  api.edit.apply(create.reviewId,apiApprove(create));const id=create.effects[0].id;assert(api.world.getEntity(id));
- assert.equal(api.edit.history().undo,2);api.edit.undo();assert.equal(api.world.getEntity(id),null);api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);
+ const allocation=api.world.getSnapshot().project.world.allocation;
+ assert.notDeepEqual(allocation,base.project.world.allocation);
+ assert.equal(api.edit.history().undo,2);api.edit.undo();assert.equal(api.world.getEntity(id),null);api.edit.undo();
+ const restored=api.world.getSnapshot().project;
+ assert.deepEqual(restored.world.allocation,allocation);
+ assert.deepEqual(restored,{...base.project,world:{...base.project.world,allocation}});
 });
