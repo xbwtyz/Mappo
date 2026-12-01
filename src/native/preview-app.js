@@ -672,6 +672,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(key==='q'){e.preventDefault();if(!e.repeat)moveKey=true;return;}
   if(key==='x'||key==='y'){e.preventDefault();if(!e.repeat){const field=el('nw-drag-axis');field.value=field.value===key?'free':key;}return;}
   if(key==='c'&&hoverPoint){e.preventDefault();if(!e.repeat)try{selectAt(hoverPoint,true);}catch(err){reportError(err);}return;}
+  if(key==='delete'){
+   if(!selectedIds.length)return;
+   e.preventDefault();if(e.repeat)return;
+   if(selectedIds.length!==1){status('Atomic group deletion is not yet supported; select one object',true);return;}
+   const button=['parcel','building'].includes(el('nw-selected-kind').textContent)?'nw-retire':el('nw-selected-kind').textContent==='road'?'nw-road-retire':el('nw-selected-kind').textContent==='junction'?'nw-junction-retire':null;
+   if(button&&!el(button).disabled)el(button).click();
+   else status('Selected object has no supported deletion operation',true);
+   return;
+  }
   if(key==='e'){
    if(review&&!el('nw-apply').disabled){e.preventDefault();if(!e.repeat)el('nw-apply').click();}
    return;

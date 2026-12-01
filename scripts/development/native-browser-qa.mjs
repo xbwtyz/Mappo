@@ -402,7 +402,13 @@ for(const engine of [chromium,firefox]){
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   assert.match(await get('nw-counts').textContent(),/26 parcels/);assert(await get('nw-undo').isDisabled());
   // Manual parcel demolition and exact restoration, no effect on buildings.
-  await get('nw-entity').selectOption(createdId);await get('nw-retire').click();
+  await get('nw-entity').selectOption(createdId);
+  const deleteBase=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  await get('nw-name').focus();await page.keyboard.press('Delete');assert(await get('nw-apply').isDisabled());
+  await get('nw-map').focus();await page.keyboard.press('Delete');assert(await get('nw-apply').isEnabled());
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),deleteBase);
+  await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
+  await page.keyboard.press('Delete');
   assert.match(await get('nw-effects').textContent(),/manual retire parcel/);
   await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native clearance applied');assert.match(await get('nw-counts').textContent(),/25 parcels/);
@@ -633,7 +639,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-road-create').click();assert.match(await get('nw-effects').textContent(),/manual create road/);
   await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native road edit applied');
   const newRoadId=await get('nw-selected-id').textContent();assert.match(await get('nw-counts').textContent(),/8 roads/);
-  await get('nw-road-retire').click();assert.match(await get('nw-effects').textContent(),/manual retire road/);
+  await get('nw-map').focus();await page.keyboard.press('Delete');assert.match(await get('nw-effects').textContent(),/manual retire road/);
   await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native road edit applied');
   const rdDownload=page.waitForEvent('download');await get('nw-save').click();
   const rd=JSON.parse((await readFile(await (await rdDownload).path())).toString()).project;
@@ -643,7 +649,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-entity').selectOption(newRoadId);await page.screenshot({path:new URL(engine.name()+'-road-dominion.png',dir).pathname});
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/7 roads/);
   const served=dominion.relations.find(r=>r.kind==='connection').targetId;
-  await get('nw-entity').selectOption(served);await get('nw-road-retire').click();
+  await get('nw-entity').selectOption(served);await get('nw-map').focus();await page.keyboard.press('Delete');
   assert.equal(await get('nw-status').getAttribute('data-error'),'true');
   assert.match(await get('nw-status').textContent(),/dependent relationships/);
   // Public API: immutable snapshots, real mounted review, UI consent,
@@ -684,7 +690,7 @@ for(const engine of [chromium,firefox]){
   assert.match(await get('nw-status').textContent(),/incident roads/);
   await page.evaluate(id=>window.Mappo.edit.preview({operation:'road-retire',targetId:id}),extension);
   await get('nw-apply').click();
-  await get('nw-entity').selectOption(freshJunction);await get('nw-junction-retire').click();
+  await get('nw-entity').selectOption(freshJunction);await get('nw-map').focus();await page.keyboard.press('Delete');
   assert.match(await get('nw-effects').textContent(),/manual retire junction/);
   await get('nw-apply').click();
   assert.equal(await page.evaluate(id=>window.Mappo.world.getEntity(id),freshJunction),null);

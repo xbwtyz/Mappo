@@ -4,7 +4,7 @@ import {nwGenerateTown} from '../src/native/town-generator.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwPosePoint} from '../src/native/world-pose.js';
 import {nwChooseFrontage} from '../src/native/world-frontage.js';
-import {nwNormalizeVertexAddress,nwResolveVertexAddress,nwResolveVertexSelection,nwVertexFrontageWitness} from '../src/native/world-vertices.js';
+import {nwNormalizeVertexAddress,nwResolveVertexAddress,nwResolveVertexSelection,nwVertexFrontageWitness,nwBuildVertexMove,nwVerifyVertexMoveDelta} from '../src/native/world-vertices.js';
 const city=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Vertices',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const code=c=>e=>e.diagnostic?.code===c;
 const address=(e,vertexIndex=0,ringIndex=0,polygonIndex=0)=>({targetId:e.id,polygonIndex,ringIndex,vertexIndex});
@@ -49,4 +49,33 @@ test('frontage witness derives the chosen exterior face and fraction from the ac
  assert.deepEqual(nwVertexFrontageWitness(corner,b.id),{status:'replacement-required'});
  const parcel=base.world.entities.find(e=>e.kind==='parcel');
  assert.deepEqual(nwVertexFrontageWitness(base,parcel.id),{status:'unsupported'});
+});
+
+
+test('single and multi exterior vertex displacement preserve exact unrelated records and verify independently',()=>{
+ const base=city(),before=structuredClone(base),parcel=base.world.entities.find(e=>e.kind==='parcel'),id=parcel.id;
+ const ring=parcel.geometry.polygons[0].outer;
+ const center={x:(Math.min(...ring.map(v=>v.x))+Math.max(...ring.map(v=>v.x)))/2,y:(Math.min(...ring.map(v=>v.y))+Math.max(...ring.map(v=>v.y)))/2};
+ for(const vertices of [[address(parcel)],[address(parcel,3),address(parcel,0)]]){
+  const first=ring[0],q={operation:'vertex-move',vertices,dx:(center.x>first.x?.25:-.25),dy:vertices.length===1?(center.y>first.y?.25:-.25):0};
+  const proposal=nwBuildVertexMove(base,q),root=proposal.project.world.entities.find(e=>e.id===id);
+  const chosen=new Set(vertices.map(v=>v.vertexIndex));
+  assert.deepEqual(root.geometry.polygons[0].outer,ring.map((v,i)=>chosen.has(i)?{x:v.x+q.dx||0,y:v.y+q.dy||0}:v));
+  assert.deepEqual(nwVerifyVertexMoveDelta(base,proposal.project,q,proposal.effects),proposal.effects);
+  assert.deepEqual(base,before);
+  const forged=structuredClone(proposal.project);forged.world.entities.find(e=>e.id===id).geometry.polygons[0].outer[1].x+=.25;
+  assert.throws(()=>nwVerifyVertexMoveDelta(base,forged,q,proposal.effects),code('INTERNAL_VERIFICATION_DEFECT'));
+  assert.throws(()=>nwVerifyVertexMoveDelta(base,proposal.project,q,[]),code('INTERNAL_VERIFICATION_DEFECT'));
+ }
+});
+test('vertex move refuses protected geometry, degenerate shapes, frontage endpoints and exhausted work',()=>{
+ const base=city(),parcel=base.world.entities.find(e=>e.kind==='parcel'),b=base.world.entities.find(e=>e.kind==='building'),ring=parcel.geometry.polygons[0].outer;
+ const q={operation:'vertex-move',vertices:[address(parcel)],dx:.25,dy:.25};
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:parcel.id,aspect:'geometry'});
+ assert.throws(()=>nwBuildVertexMove(locked,q),code('AUTHORITY_RESTRICTION'));
+ assert.throws(()=>nwBuildVertexMove(base,{...q,dx:ring[1].x-ring[0].x,dy:ring[1].y-ring[0].y}),code('GEOMETRIC_CONFLICT'));
+ const front=nwVertexFrontageWitness(base,b.id);
+ assert.throws(()=>nwBuildVertexMove(base,{...q,vertices:[address(b,front.edgeIndex)]}),code('UNSUPPORTED_CAPABILITY'));
+ assert.throws(()=>nwBuildVertexMove(base,{...q,dx:0,dy:0}),code('INVALID_INPUT'));
+ assert.throws(()=>nwBuildVertexMove(base,q,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
 });
