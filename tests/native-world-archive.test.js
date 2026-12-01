@@ -34,7 +34,14 @@ test('canonical logical bytes ignore order of unordered collections but preserve
  const parcel=w.entities.find(e=>e.kind==='parcel'),road=w.entities.find(e=>e.kind==='road');
  w.policies.rules=[{targetId:parcel.id,actor:'manual',action:'reshape',decision:'deny'},{targetId:road.id,actor:'automated',action:'translate',decision:'deny'}];
  w.policies.locks=[{targetId:parcel.id,aspect:'existence'},{targetId:road.id,aspect:'geometry'}];
+ // The generator returns a frozen allocation plan. Construct a detached
+ // test-only allocation variant without changing the generator's contract.
+ const originalAllocation=w.allocation;
+ assert(Object.isFrozen(originalAllocation.namespaces));
+ assert(Object.isFrozen(originalAllocation.namespaces[0]));
+ w.allocation=structuredClone(originalAllocation);
  w.allocation.namespaces.push({namespace:'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',highWater:17});
+ assert.equal(originalAllocation.namespaces.length,1);
  const canonical=nwCanonicalWorldBytes(d.project),archive=nwEncodeNativeDocument(d);
  w.entities.reverse();w.relations.reverse();w.allocation.namespaces.reverse();w.policies.rules.reverse();w.policies.locks.reverse();
  assert.deepEqual(nwCanonicalWorldBytes(d.project),canonical);assert.deepEqual(nwEncodeNativeDocument(d),archive);
