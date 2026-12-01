@@ -49,3 +49,39 @@ test('authority, authored routes, final overlap and reserve are not bypassed',()
  const [a,b]=es(p,'building'),parcel=es(p,'parcel')[0],collision=req([a.id,parcel.id],b.geometry.transform.x-a.geometry.transform.x,b.geometry.transform.y-a.geometry.transform.y);
  assert.throws(()=>nwChooseGroupCandidate(p,collision),/no group candidate/);
 });
+
+test('joint junction and parcel move reassigns disconnected entrances to the extended road',()=>{
+ const p=gen(),before=structuredClone(p),[road,adjacent]=es(p,'road'),parcel=es(p,'parcel')[0],j=get(p,road.payload.endId);
+ assert.equal(adjacent.payload.startId,j.id);
+ const q=req([j.id,parcel.id],16,0),root=nwCreateStructureMeter(2000000);
+ assert.throws(()=>nwBuildGroupTranslation(p,q));
+ assert.throws(()=>nwBuildGroupTranslation(p,q,nwCreateStructureMeter(),'same-provider'),/station/);
+ const r=nwChooseGroupCandidate(p,q,root),after=r.proposal.project;
+ assert.deepEqual(r.attempts.map(a=>[a.strategy,a.result]),[['direct','refused'],['same-provider','refused'],['alternate-provider','candidate']]);
+ assert(r.plan.reassignments.length>=2);
+ assert.deepEqual(r.plan.reassignments,r.proposal.reassignments);
+ for(const row of r.plan.reassignments){
+  const old=p.world.relations.find(e=>e.id===row.connectionId),next=after.world.relations.find(e=>e.id===row.connectionId);
+  assert.equal(old.targetId,adjacent.id);assert.equal(next.targetId,road.id);
+  assert.equal(next.sourceId,old.sourceId);assert.equal(next.payload.targetPort.distance,row.distance);assert.equal(next.payload.targetPort.side,row.side);
+  assert.deepEqual(r.proposal.effects.find(e=>e.id===row.connectionId),{id:row.connectionId,kind:'connection',action:'rebind',actor:'automated'});
+ }
+ assert.equal(get(after,j.id).geometry.position.x,j.geometry.position.x+16);
+ assert.equal(get(after,parcel.id).geometry.polygons[0].outer[0].x,parcel.geometry.polygons[0].outer[0].x+16);
+ for(const e of es(p,'building').concat(es(p,'road')))assert.equal(get(after,e.id),e);
+ assert.deepEqual(after.world.entities.map(e=>e.id),p.world.entities.map(e=>e.id));
+ assert.deepEqual(after.world.relations.map(e=>e.id),p.world.relations.map(e=>e.id));
+ assert.equal(after.world.policies,p.world.policies);assert.equal(after.world.allocation,p.world.allocation);
+ assert.equal(root.snapshot().spent,r.attempts.reduce((n,a)=>n+a.work,0));assert(root.snapshot().remaining>=600000);
+ assert.deepEqual(nwChooseGroupCandidate(p,req([parcel.id,j.id],16,0)),r);assert.deepEqual(p,before);
+});
+test('alternate provider cannot bypass original connection or new road authority',()=>{
+ const p=gen(),[road,adjacent]=es(p,'road'),parcel=es(p,'parcel')[0],q=req([road.payload.endId,parcel.id],16,0);
+ const r=nwChooseGroupCandidate(p,q),row=r.plan.reassignments[0];
+ p.world.policies.locks.push({targetId:row.connectionId,aspect:'function'});
+ assert.throws(()=>nwChooseGroupCandidate(p,q),/hard-protected/);
+ p.world.policies.locks=[];p.world.policies.rules.push({targetId:road.id,actor:'automated',action:'rebind',decision:'deny'});
+ assert.throws(()=>nwChooseGroupCandidate(p,q),/permission denied|no group candidate/);
+ p.world.policies.rules=[];const root=nwCreateStructureMeter(600001);
+ assert.throws(()=>nwChooseGroupCandidate(p,q,root),/search work exhausted/);assert(root.snapshot().remaining>=600000);
+});

@@ -78,16 +78,46 @@ function nwRepairPoints(c,plan){
  const points=plan.bend?[c.entry,plan.bend,plan.end]:[c.entry,plan.end];
  return c.entranceEnd==='start'?points:points.reverse();
 }
-// Detached same-provider repair against staged group geometry. Caller supplies
-// the complete indexed closure and checks original-world authority; never
-// validate partially moved worlds or allocate new identities here.
-export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m){
+// Detached group recovery uses the existing station/departure kernel against
+// the complete staged geometry. No lifecycle, world validation or permission
+// changes here; authority is resolved against the original world by caller.
+function nwGroupAccessContext(path,binding,connection,es,dx,dy,m){
  m.spend();
- if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id||connection.targetId!==road?.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported');
- const c={path,es,...nwRepairEntrance(path,binding,connection,dx,dy)};
+ if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported');
+ return {path,es,...nwRepairEntrance(path,binding,connection,dx,dy)};
+}
+export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m){
+ const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m);
  const plan=nwRepairStation(c,road,m);
- if(!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station');
+ if(road?.id!==connection.targetId||!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station');
  return {points:nwRepairPoints(c,plan),station:plan.station};
+}
+// One bounded linear scan per affected route, same-provider preferred.
+// Select only the shortest authorized alternate (stable ID tie-break).
+// No Cartesian product, retries on blocked geometry, or per-route budget.
+export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m){
+ const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m);
+ if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider');
+ const original=nwRepairStation(c,road,m);
+ if(original&&original.station.side===connection.payload.targetPort.side)return {roadId:road.id,points:nwRepairPoints(c,original),station:original.station};
+ for(const id of [binding.id,road.id]){
+  m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+ }
+ for(const effect of [{id:path.id,action:'reshape'},{id:connection.id,action:'rebind'}]){
+  m.spend();nwRequireAuthority(authority,{...effect,actor:'automated'},{defaultAllowed:true});
+ }
+ let best=null;
+ for(const candidate of es.values()){
+  m.spend();if(candidate.kind!=='road'||candidate.id===road.id)continue;
+  const plan=nwRepairStation(c,candidate,m);if(!plan)continue;
+  if(!authority.resolve({targetId:candidate.id,actor:'automated',action:'rebind',defaultAllowed:true,guard:true}).allowed)continue;
+  const override={...connection,targetId:candidate.id,payload:{...connection.payload,targetPort:plan.station}};
+  if(!authority.resolve({targetId:connection.id,actor:'automated',action:'rebind',defaultAllowed:true,recordOverride:override}).allowed)continue;
+  m.spend();
+  if(!best||plan.length<best.length||plan.length===best.length&&plan.roadId<best.roadId)best=plan;
+ }
+ if(!best)nwRepairFail('no authorized alternate provider station');
+ return {roadId:best.roadId,points:nwRepairPoints(c,best),station:best.station};
 }
 function nwRepairCandidate(base,intent,plan,m){
  const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);

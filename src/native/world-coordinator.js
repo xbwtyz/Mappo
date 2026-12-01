@@ -193,17 +193,17 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600));
 }
 
-// RE-7D1: detached group candidate agenda. Uses the identical search lease
+// RE-7D1/D2: detached group candidate agenda. Uses the identical search lease
 // and reserve as the existing coordinator. This is not the verified host
 // admission path; RE-7E will supply the independent group delta verifier.
 export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000)){
  const m=nwCoordSearchMeter(root),attempts=[];
- for(const strategy of ['direct','same-provider']){
+ for(const strategy of ['direct','same-provider','alternate-provider']){
   const before=m.snapshot().spent;
   try{
    m.spend();const proposal=nwBuildGroupTranslation(base,intent,m,strategy);
    attempts.push({strategy,result:'candidate',work:m.snapshot().spent-before});
-   return {plan:{strategy},proposal,attempts};
+   return {plan:{strategy,...(strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})},proposal,attempts};
   }catch(e){
    // Do not swallow permission, structural, programming, or budget faults.
    if(/work exhausted/.test(e.message)||!/^Native (move|group direct|world geometry|world relationships|access repair):/.test(e.message))throw e;
