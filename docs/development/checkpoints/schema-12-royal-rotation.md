@@ -1,71 +1,107 @@
-# RE-9A — Royal Rotation foundation
+# Open Kingdom — Native group translation and commitment API 0.8.0
 
-Owner continuation “all green” after RE-8D1 at `acb9e5720d5df1dd7e2b1fa928b3330e559e0285`. [Fast Checks](https://github.com/xbwtyz/Mappo/actions/runs/46600133411) passed 18/18 with 280 tests across 40 files. [Native Preview](https://github.com/xbwtyz/Mappo/actions/runs/46600133460) passed offline Firefox and Chromium and produced [the playable API 0.7.0 build](https://github.com/xbwtyz/Mappo/actions/runs/46600133460/artifacts/15462978865). [Draft CI routing](https://github.com/xbwtyz/Mappo/actions/runs/46600141930) passed. PR #165 remains draft. The RE-8D [Royal Procession Scout](https://github.com/xbwtyz/Mappo/actions/runs/46598740483) passed on the same application code.
+Development capability for Mappo 0.4.0-dev, Schema 12. API version is separate from application and save schema versions. This is a local integration surface for trusted same-page callers, not an executable mod loader or permission escalation mechanism. Owner explicitly authorized programmatic commitment before the Royal Procession tournament.
 
-The detached rotation intent takes a canonical sorted list of one or more native root IDs and a finite signed angle in degrees within one turn. Positive angles turn counterclockwise in the world coordinate system. Equivalent nonzero angles normalize to the same signed half-open interval from −180° through values below 180°. Zero and full-turn edits refuse. Default pivot is the centre of the selected geometry's world-aligned bounds, computed from accepted polygon exteriors, road centrelines and junction points. A building uses its projected footprint. Companions do not contribute to the pivot. An individual junction requires an off-position pivot. A single caller-supplied meter accounts for normalization, pivot discovery and transform arithmetic.
+## Capability discovery
 
-Fixed binary64 arithmetic gives exact quarter-turn basis vectors and bounded reduction for arbitrary angles. Point transforms preserve elevation and reject coordinates outside the native world envelope. Building orientations compose separately from local shape geometry. Existing accepted building projection is reused for pivot calculation. There is no cross-browser exactness claim for the projection of previously rotated building footprints at this detached stage. Focused tests cover canonicalization, known-angle geometry, world bounds, pivot semantics, refusal and exact shared-work exhaustion. No public capability or editor controls are introduced in A.
+```js
+if (window.Mappo.capabilities.includes('edit.groupTranslate')) {
+  const ids = Mappo.world.getEntities('parcel').slice(0, 2).map(e => e.id);
+  const review = Mappo.edit.preview({
+    operation: 'group-translate', targetIds: ids, dx: 2, dy: -1,
+    allowClearance: false
+  });
+  console.log(review.strategy, review.effects, review.requiresConsent);
+}
+```
 
-Qualify isolated Native Foundation Scout, offline Native Preview and Draft CI. RE-9B will connect parcel and building rotation through the existing intent, authority, relationship, independent delta verification and history flow. Respect Constitution D31 and D57 when admitting rotation and resolving locks. Cases whose access connection cannot be verified must refuse until a verified recovery exists. Roads, group dependency staging, recovery, opt-in clearance and editor/API exposure follow in their respective batches. Road Dominion stays paused. Revert the isolated RE-9A commit to remove this foundation.
+The call creates a visible review, not an accepted edit. Commit through E or Apply in the UI, or explicitly approve every reviewed effect through the API. Read APIs and events remain unchanged.
 
-## RE-9B — Individual parcel and building host transactions
+```js
+const review = Mappo.edit.preview({operation:'group-translate',targetIds:ids,dx:2,dy:-1});
+const receipt = Mappo.edit.apply(review.reviewId, review.effects.map(e => e.id));
+Mappo.edit.undo();
+Mappo.edit.redo();
+```
 
-Owner continued with “all green continue” after RE-9A source `4296b95fbc5066617a4b54a6347672236536de5d` passed Fast Checks 46601042369 (18/18, 285 tests), Native Preview 46601042381 and Draft CI 46601049304. Individual parcel/building rotation now enters the private native host Review/Apply flow. Exact normalized intent and accepted geometry determine the pivot. Parcel exterior and hole rings rotate together. Buildings retain local polygons, ports and payload while their world pose rotates. Existing entrance endpoints follow the requested turn and the full relationship validator must approve the resulting route.
+## Request contract
 
-The authority vocabulary adds `rotate` with pose and geometry lock coverage, satisfying the operation distinction required by D57. Existing stored policies remain valid. Incident relationship guards and automated route reshape permissions apply. Independent delta admission reconstructs permitted record geometry, checks metadata, identities, relationships, policies, allocation, exact effects and authority, then validates the complete world. Apply cold-reconstructs the same request under the existing budget and byte/effect consent checks and records one undo entry. Tests exercise parcel and decorative-building success, functional-building refusal, policy and lock refusal, forged geometry, effect concealment and history restoration.
+- operation: group-translate; targetIds: at least two unique existing supported root IDs; parcels, buildings, straight roads and junctions. Unknown, duplicate or unsupported roots reject the entire request. Canonical ordering is independent of selection order.
+- dx and dy: finite metres, each within ±100, not both zero. No rotation, resize or inferred parcel ownership movement.
+- allowClearance: optional boolean, defaults false; allows bounded eligible footprint-obstruction retirement only after preservation strategies refuse. Mounted parcel-only groups cannot opt in. Selected roots and required companions are protected. No reconstruction flag or other fields accepted except optional directOnly, a boolean defaulting false. directOnly:true prohibits recovery and cannot be combined with allowClearance:true.
 
-Qualification pending through isolated Fast Checks Scout, Native Preview and Draft CI. Rotation remains a host capability in B. Numeric UI and public facade exposure arrive in RE-9G, after roads, groups and recovery. Road Dominion remains paused. Roll back this batch by reverting its commit.
+## Review and authority
 
-## RE-9C — Road rotation and intrinsic junction effects
+The detached frozen summary contains baseRevision, canonical intent, strategy, exact affected-record effects, work, allowClearance and requiresConsent. It additionally contains an opaque reviewId; no private render plan, host reference, mutable project or private host review is exposed. One shared recovery treasury; no per-root budget refill. All effects undergo independent verification and exact consent; Apply cold-reconstructs the reviewed strategy, validates bytes and commits atomically. An accepted group transaction produces one undo entry and one worldChanged notice. A preview alone publishes no worldChanged notice. Requests while a pointer gesture is active refuse.
 
-Owner continuation “all green” after B source `e34f4607ddf904238d480660ae3d7c1c7d3fe001` qualified. Fast Checks 46601870262 passed 18/18 with 289 tests in 42 files (110 seconds), Native Preview 46601870269 passed (87 seconds), and Draft CI 46601878096 passed (23 seconds). Artifact 15464306678 contains the qualified playable build.
+## Modularity and compatibility
 
-C rotates a selected road's endpoint junctions and interior control points around its accepted centreline bounds. Intrinsic road geometry changes even when a straight road's stored interior array stays empty. Shared junctions retain identity and affect neighboring roads, whose reshape effects are explicitly inventoried and checked. Endpoint rotate permission uses the automated actor. Adjacent road geometry locks and incident relationship guards remain effective. Independent delta checks derive endpoint and neighboring-road effects from the accepted graph and reject concealed effects. Full geometry and relationship validation refuses disconnected required access or invalid road crossings before review. Recovery remains RE-9E. A standalone junction has no directional geometry and requires the future off-position pivot control to turn around another location.
+Integrations should feature-detect capabilities rather than infer support from app version. Existing world.read, edit.requestReview, road/junction lifecycle, road split and events.worldChanged remain supported. Use the public facade, not internal candidate builders or canvas state. Internal recovery and verification modules are deliberately not a public ABI. Executable extension loading, arbitrary mutation, external network access, group rotation, reconstruction and older-schema migration remain outside this capability. This document describes the candidate until exact-head qualification.
 
-Tests cover an actual road turn with shared junctions, exact endpoint coordinates, neighboring effect inventory, atomic history, denied automated endpoints, protected neighbors and safe access refusal. Qualify Fast Checks Scout, Native Preview and Draft CI. UI/API exposure remains RE-9G. Revert this batch to roll back C.
+## Public commitment lifecycle (0.5.0 candidate)
 
-## RE-9D — Simultaneous group rotation
+- Feature-detect edit.applyReviewed, edit.cancelReview and edit.history.
+- edit.apply(reviewId, approvedIds) accepts the exact ordered record IDs from review.effects, including retire/create effects. No implicit approval or partial commit; malformed consent rejects before dispatch. The handle is single-use on dispatch, tied to the current private review and accepted base; a newer review, cancellation, world replacement, UI commit or history traversal invalidates it. An unknown/stale handle cannot cancel a newer review. No recovery rediscovery at Apply.
+- edit.cancel(reviewId) cancels only the corresponding current review, without history or world change. edit.history() returns frozen counts and limits. edit.undo() / edit.redo() use the existing atomic host replay, invalidating pending reviews and publishing one notice only on success.
+- Successful Apply returns a detached frozen receipt with reason, baseRevision, revision, worldId, exact effects, history and measured Review/Apply work. History operations return revision/history receipts. Errors throw; no success receipt on refusal. Existing descriptive errors remain; structured engine diagnostics are scheduled for RE-8.
+- These calls intentionally grant trusted scripts running in the Mappo page authority to request and approve changes, including explicitly opted-in eligible clearance. They do not sandbox untrusted scripts; loading third-party executable mods is not authorized. No direct mutation, policy escalation, raw host access or new recovery permission. Do not invoke untrusted code in the page.
+- Tournament API preparation continues with world setup/reset and direct-only comparison selection, after this commitment batch qualifies. No tournament launched in F4A.
 
-Owner continued “all green” after C source `907b623f03a9276937ca0ab0aef6f754664715fc` passed Fast Checks 46602434172 (18/18, 292 tests in 43 files, 104 seconds), Native Preview 46602433992 (82 seconds) and Draft CI 46602443914. Qualified playable artifact 15464741012. PR165 stays draft.
+## API-only tournament readiness (0.6.0 candidate)
 
-D extends the existing rotation transaction to multiple parcels, buildings, roads and selected junctions around the common accepted-selection pivot. Each original record is visited once for staging. Endpoint closure deduplicates shared junctions and explicit selection controls the manual actor. Selected roads rotate their control points, while neighboring road geometry derives from the resulting endpoint positions. Existing exclusive access routes rotate rigidly when both the selected building and its rigid road turn together. Other selected-building routes move only the bound entrance endpoint and must independently pass full relationship validation. Shared or incomplete affected routes fail with typed unsupported evidence. No alternate-route search is added in D.
+- world.generate({preset,seed,name,replace:true}) requires explicit replacement permission, creates a fresh deterministic seeded city with new identity/session and clears history/reviews. world.reset({replace:true}) regenerates the most recent successful API generation spec with fresh identities; callers must reacquire object IDs. Both return detached receipts and emit generate notices. Invalid inputs refuse without replacing the accepted world.
+- edit.preview group-translate supports directOnly:true for unassisted baseline, default false for preservation; allowClearance:true enables full eligible recovery. Parcel-only groups use identical preservation/full semantics because clearance is unavailable. Direct-only uses the same bounded coordinator lease and independently verified direct plan, never alternative discovery. Mounted Coordinate recovery automatically checkbox now controls direct-only group previews; default remains recovery on.
+- Review summaries expose actual strategy attempts and work. edit.lastAttempt() returns the last dispatched Review/Apply outcome with stage, baseRevision, success, actual meter snapshot (or null if no new host meter), and bounded descriptive refusal message when available. Malformed requests rejected before dispatch do not replace that evidence. This is not the RE-8 error taxonomy. Generation/reset clear attempt evidence. Successful Apply receipts retain both measured host shares.
+- All tournament generation, reads, previews, explicit effect consent, Apply, undo/redo and resets must use the public facade. Independent external result assertions may read public snapshots; no direct coordinator submissions or simulated UI input in tournament cases.
 
-The delta verifier reconstructs geometry and intrinsic effects from original selection, endpoint and relationship facts. One supplied meter covers the joint operation, and one host transaction supplies exact consent, cold Apply replay and atomic undo/redo. Focused tests cover shared junction deduplication, explicit/manual versus implicit/automated authority, common-pivot parcel and building turns, selection-order parity, hidden companion changes, budget exhaustion and exact history. Native Foundation Scout, Native Preview and Draft CI qualification pending. RE-9E next adds verified preservation/access recovery. Editor and public API rotation exposure remains RE-9G. Revert this commit to roll back D.
+## Structured diagnostics (0.7.0 candidate)
 
-### RE-9D1 corrective qualification
+Feature-detect `edit.structuredDiagnostics` and `Mappo.diagnosticVersion === 1`. `Mappo.diagnosticCodes` is a frozen code inventory. Existing API methods and consent semantics are unchanged.
 
-D source `a7d3cddec5030eacc6669a61aecf8fe64a002172` failed new group test fixtures in Fast Checks 46603135742. The shared junction was at the common pivot and correctly had no actual write effect. Add a north-side selected parcel to move the pivot and independently assert the resulting junction coordinates. The exact-budget test compared whole evidence objects despite different initial limits and therefore different legitimate remaining allowances. Compare project, intent, effects and spent work, retaining exact-zero remaining and one-unit-short exhaustion assertions. Application code is unchanged. Requalify exact-head Fast Checks Scout, Native Preview and Draft CI.
+```js
+try {
+  Mappo.edit.preview({operation:'translate',targetId,dx:1,dy:0});
+} catch (error) {
+  if (error.diagnostic?.version === 1) {
+    const {code,category,message,affectedRecordIds,recoverability,work} = error.diagnostic;
+    console.log(code,category,message,affectedRecordIds,recoverability,work);
+    console.log(error.diagnosticCauses ?? []);
+  } else {
+    throw error; // unexpected failure is not a normal refusal
+  }
+}
+```
 
-## RE-9E1 — Same-provider access preservation
+Payload: version, code, category, message (maximum 1000 characters), affectedRecordIds (maximum 32 unique native addresses), recoverability, optional geometryRefs (validated whole-record references only) and work (spent/budget). The fifteen stable v1 codes are INVALID_INPUT, UNSUPPORTED_CAPABILITY, GEOMETRIC_CONFLICT, RELATIONSHIP_CONFLICT, AUTHORITY_RESTRICTION, RESOURCE_EXHAUSTED, STALE_REVIEW, CONSENT_REQUIRED, INTERNAL_VERIFICATION_DEFECT, CANDIDATE_UNSUPPORTED, CANDIDATE_UNAVAILABLE, MOVE_STATION_CONFLICT, MOVE_ALTERNATE_CONFLICT, OPTIONAL_RECONSTRUCTION_CAP, NO_VERIFIED_CANDIDATE. Recoverability describes evidence, never permission to bypass review. Actual resource faults and independent verification defects must not be treated as ordinary candidate refusals. Unexpected plain errors remain errors.
 
-Owner continuation “all green” after D1 `de017fb7b193ee6cba44872a8785fa9350e7c32c` qualified Fast Checks 46603464501 (18/18, 296 tests across 44 files, 113 seconds), Native Preview 46603464656 (94 seconds) and Draft CI 46603473182. Artifact 15465196112. Same draft PR165.
+A terminal candidate failure can additionally carry a frozen `diagnosticCauses` array (up to 16 genuine strategy diagnostics); causes are individual rejected strategy evidence, not all necessary global blockers. `edit.lastAttempt()` includes diagnostic/diagnosticCauses for dispatched typed failures, plus the existing actual work snapshot; pre-dispatch rejection leaves that historical record unchanged. The thrown error is the evidence for the particular rejected request. Successful dispatch replaces attempt evidence; generation/reset clear it.
 
-E1 tries direct exact rotation first, then one same-provider preservation strategy using the existing access station/departure kernel on the complete staged geometry. Each affected exclusive generated route is processed once. Selected-building departure rotates with its pose; stationary buildings retain their original departure. Existing provider and side stay fixed while the route and station may change. Full world validation decides feasibility. The original Review meter covers both attempts. Typed geometry/relationship/access candidate failures permit the next strategy. Authority faults, resource exhaustion, internal verification defects and plain errors abort. Bounded terminal diagnostics retain actual rejected causes.
+Mounted API reporting and editor host failures share one read-only diagnostic presentation. Before-dispatch errors do not invalidate an otherwise valid pending review or consume consent. Map highlights show accepted locations only, never inferred failed-destination geometry; the aggregate ID cap is enforced. Relationship records without drawable geometry are counted but not guessed. A reviewed retirement is distinct from an error and never implies automatic approval. Focus changes camera only. No executable mod loader or new mutation authority.
 
-The host privately retains the chosen strategy and cold-replays it at Apply. Independent delta admission reconstructs the same allowed route/station changes from the accepted relationships, verifies exact record effects and original authority, then validates the complete world. Existing byte parity, effect consent and history flow stay operative. No alternate provider scan occurs at Apply. Focused tests cover a one-degree road turn recovered by same-provider access repair, exact replay, forged station refusal, policy denial and shared exhaustion. Qualification pending via Fast Checks Scout, Native Preview and Draft CI. RE-9E2 will address alternate providers and the rotation/entrance projection limits after inspecting E1 evidence. RE-9F clearance and RE-9G UI/API remain subsequent milestones. Roll back E1 by reverting this commit.
+API 0.7.0 is additive; existing API 0.6.0 history above is retained. Candidate qualification is pending.
 
-## RE-9E2A — Reviewed alternate-provider preservation
 
-Owner continuation “green” after E1 `8cb21b52768483713533d55f629922ce398cd0f8` passed Fast Checks 46604374791 (18/18, 299 tests in 45 files, 106 seconds), Native Preview 46604375179 (83 seconds) and Draft CI 46604383550. Qualified artifact 15464918253.
+## Rotation API 0.8.0 candidate
 
-E2A adds the existing bounded alternate-provider scan after direct and same-provider refusal. Exact rotation roots and staged geometry are unchanged. Existing provider is preferred when eligible. The established access kernel chooses a shortest authorized alternate with stable road-ID ties. The original meter covers every route and strategy. Private review reservations retain exact connection, road, side and station rows. Independent Review verification and cold Apply use reviewed rows without provider discovery. Original binding, source provider, destination provider, connection and route authority are checked. Changed connections are included in exact consent and independent effects. Forged, duplicate, missing and unused rows refuse.
+Feature-detect `edit.rotate` and `edit.rotationClearance`. Rotation shares existing reviewed Apply, history, world snapshots and structured errors.
 
-Focused tests cover an actual quarter-turn road with preserved building service through an alternate road, exact replay, malformed reviewed rows, forged target, protected provider, denied connection and atomic history. Qualification pending through Fast Checks Scout, Native Preview and Draft CI. This batch retains the existing supported entrance-departure kernel. E2B remains responsible for broader rotated entrance directions and projection limitations, with independently verified geometry. RE-9F clearance and RE-9G UI/API follow preservation qualification. Revert E2A to roll back.
+```js
+const review = Mappo.edit.preview({
+  operation: 'rotate', targetIds: [parcelId], angleDegrees: 90,
+  allowClearance: false
+});
+Mappo.edit.apply(review.reviewId, review.effects.map(effect => effect.id));
+```
 
-## RE-9E2B — Rotated entrance construction and exact quarter projection
+`targetIds` contains one or more distinct supported parcel, building, road or junction IDs. A single junction requires a future custom pivot. Angles are finite degrees within ±360, normalized to [−180, 180). Zero/full-turn requests refuse. Positive angles turn counterclockwise in world coordinates. Pivot is the centre of selected accepted geometry bounds. Custom pivots are scheduled for RE-11. Optional `allowClearance` is strictly boolean and defaults false. Opt-in can retire eligible generated/reconstructed obstructions after preservation attempts fail, and exact retirement effects require explicit consent. Existing origin, authority, lock, dependency and computational limits apply.
 
-Owner continuation “greeeen” after E2A `802284cd92b3497b81e5cc84cb5e8ded14216abb` qualified Fast Checks 46605110936 (18/18, 302 tests, 118 seconds), Native Preview 46605110929 (93 seconds) and Draft CI 46605119010. Artifact 15464549644.
+Mounted numeric rotation uses the same host. The inspector has an angle input, separate clearance opt-in and Preview rotation button. The reviewed geometry appears on the map. Apply or E commits once. Editing the angle or clearance option, changing selection, canceling or history traversal invalidates the review. Quarter-turn building entrances are qualified in focused host tests. Oblique projected entrances can still refuse strict full-width corridor validation. Numeric and API rotation are introduced here. Pointer rotation handles follow RE-11.
 
-Shared building pose projection now uses exact basis vectors at represented quarter-turn orientations. Footprints and named ports use the same projection expression. Other orientations retain existing trigonometric projection. The access kernel has an explicit direction-aware mode used by rotation, while existing translation callers retain their established admission. Repaired rotated-building entrances use the actual named port projected from the final building pose. Same-provider and alternate-provider construction/replay share this mode and keep all existing authority, world validation and fixed reviewed-provider gates.
 
-Focused tests cover a real quarter-turn functional building whose entrance changes direction and reconnects to a side road, exact port/path coincidence, cold Apply, undo/redo, save/reopen, noncardinal detached route construction, and unchanged legacy departure admission. Arbitrary-angle route construction alone does not establish full arbitrary-angle world acceptance. Exact represented full-width face and corridor validation remains authoritative and can refuse an oblique projected result. Further work must qualify such geometry before claiming general oblique entrance support. Qualification pending Fast Checks Scout, Native Preview and Draft CI. No tolerance or geometric-contact rule is relaxed. RE-9F follows the bounded preservation milestone, with this limitation carried into RE-9H qualification. Revert E2B to roll back.
+## RE-9G — Mounted numeric rotation and public API 0.8.0
 
-## RE-9F — Explicit rotation clearance
+Owner continued “yesssss finally i can interact with ROTATION!. All green!” after F `7ff9b4b451f9a9b8d6c40b2532f854141554a5fa` qualified Fast Checks 46606769764 (18/18, 308 tests, 114 seconds), Native Preview 46606769734 (91 seconds) and Draft CI 46606779076. Artifact 15467030649.
 
-Owner continuation “green” after E2B `0d618d1afcd1d10e9b3a0f6d2328df1bd040c116` qualified Fast Checks 46605953518 (18/18, 305 tests, 114 seconds), Native Preview 46605953532 (89 seconds) and Draft CI 46605960009. Artifact 15464879494.
+The inspector adds an angle input, explicit rotation-clearance checkbox and Preview rotation button. Single and group selections use the same native rotation host, render the reviewed result, and commit via existing Apply/E with one history action. Input and selection changes invalidate reviews. Rotation commit keeps group selection and reports its own status. The clearance checkbox resets on selection changes. Capability eligibility is separate from the narrower straight-road group translation UI.
 
-The private host rotation entry accepts a separate explicit boolean clearance permission, default false. Direct and both access-preservation strategies run first. If they refuse and permission is true, exact rotated destination road corridors and selected-building footprints discover obstructing building roots. The existing clearance engine enforces its eight-root cap, procedural-origin eligibility, exclusive access companion closure, incident relationship retirement, original authority and policy-row constraints. Selected roots, endpoint closure and selected-building required companions are protected. Discovery does not infer demolition from error prose or remove buildings speculatively to fix route-only failures.
-
-A clearance plan is privately retained with the selected movement strategy and reviewed reassignment rows. Apply rederives the exact retirement plan from the original base, checks parity, strips only those records and cold-replays the reviewed movement. Independent admission reconstructs the same retirement set, verifies every surviving record and actual movement delta, and requires exact combined effects. One shared Review allowance, unchanged Apply allowance and one atomic history entry cover the whole operation. No reconstruction is included. UI/API opt-in remains RE-9G.
-
-Focused tests cover a generated obstruction that blocks rotation until clearance is opted in, exact retirement consent, authored and locked obstruction refusal, policy-row preservation, forged retirement plan, omitted effects, work exhaustion, allocation preservation and undo/redo. Qualification pending through isolated Fast Checks Scout, Native Preview and Draft CI. Carry the oblique entrance validation limitation into RE-9H. Revert F to roll back.
+API 0.8.0 adds edit.rotate and edit.rotationClearance. Strict rotate requests normalize target IDs/angle before dispatch and preserve existing pending-review semantics for malformed input. Existing Apply, exact consent, diagnostics, events and history cover rotation. No pointer rotation gesture is introduced. Numeric input and public requests are the interaction entry points in G. Tests cover actual offline mounted single rotation, independently expected coordinates, E/undo/redo, API group rotation, stale angle-edited reviews and capability/error contracts. Tournament harness version expectation is maintained without launching a tournament. Qualify isolated Fast Checks Scout, Native Preview in both browsers and Draft CI. RE-9H follows with focused rotational qualification. Oblique entrance limitations remain explicit. Revert G to roll back.

@@ -561,7 +561,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.7.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.8.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -883,8 +883,37 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),parity.base);
   await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),parity.r);
   assert(!(await get('nw-diagnostic').isVisible()));
+  // RE-9G: real numeric controls and public group rotation share host history.
+  await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Rotation Controls',replace:true}));
+  const rotationBase=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  const rotateParcel=rotationBase.project.world.entities.find(e=>e.kind==='parcel');
+  await get('nw-entity').selectOption(rotateParcel.id);
+  assert(await get('nw-rotate').isEnabled());assert(!(await get('nw-rotation-clearance').isChecked()));
+  await get('nw-angle').fill('90');await get('nw-rotate').click();
+  assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/rotation.*90°/);
+  assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),rotationBase);
+  await get('nw-map').focus();await page.keyboard.press('e');
+  assert.equal(await get('nw-status').textContent(),'Rotation applied');
+  const rotationAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),rotationExpected=structuredClone(rotationBase.project);
+  const expectedParcel=rotationExpected.world.entities.find(e=>e.id===rotateParcel.id),ring=rotateParcel.geometry.polygons[0].outer;
+  const cx=(Math.min(...ring.map(p=>p.x))+Math.max(...ring.map(p=>p.x)))/2,cy=(Math.min(...ring.map(p=>p.y))+Math.max(...ring.map(p=>p.y)))/2;
+  for(const polygon of expectedParcel.geometry.polygons)for(const r of [polygon.outer,...polygon.holes])for(const point of r){const x=point.x;point.x=cx-(point.y-cy);point.y=cy+(x-cx);}
+  assert.deepEqual(rotationAfter.project,rotationExpected);assert.equal(rotationAfter.revision,rotationBase.revision+1);
+  await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,rotationBase.project);
+  await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,rotationExpected);
+  await get('nw-undo').click();
+  const rotationIds=rotationBase.project.world.entities.filter(e=>e.kind==='parcel').slice(0,2).map(e=>e.id);
+  const groupRotation=await page.evaluate(ids=>window.Mappo.edit.preview({operation:'rotate',targetIds:ids,angleDegrees:180,allowClearance:false}),rotationIds);
+  assert.equal(await get('nw-selection-count').textContent(),'2 selected');assert.equal(await get('nw-angle').inputValue(),'-180');
+  await get('nw-angle').fill('45');assert(await get('nw-apply').isDisabled());
+  await assert.rejects(page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),groupRotation),/stale or unknown/);
+  const committedRotation=await page.evaluate(ids=>{const a=window.Mappo,r=a.edit.preview({operation:'rotate',targetIds:ids,angleDegrees:180});return {review:r,receipt:a.edit.apply(r.reviewId,r.effects.map(e=>e.id)),after:a.world.getSnapshot()};},rotationIds);
+  assert.equal(committedRotation.review.intent.angleDegrees,-180);assert.equal(committedRotation.receipt.history.undo,1);
+  assert.equal(await get('nw-status').textContent(),'Rotation applied');assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+  await page.evaluate(()=>window.Mappo.edit.undo());assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,rotationBase.project);
+  await page.screenshot({path:new URL(engine.name()+'-rotation-controls.png',dir).pathname});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}
 }
 assert.equal(lcPerfResults.length,16);

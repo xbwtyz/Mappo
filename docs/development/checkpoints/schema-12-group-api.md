@@ -1,4 +1,4 @@
-# Open Kingdom — Native group translation and commitment API 0.7.0
+# Open Kingdom — Native group translation and commitment API 0.8.0
 
 Development capability for Mappo 0.4.0-dev, Schema 12. API version is separate from application and save schema versions. This is a local integration surface for trusted same-page callers, not an executable mod loader or permission escalation mechanism. Owner explicitly authorized programmatic commitment before the Royal Procession tournament.
 
@@ -79,3 +79,20 @@ A terminal candidate failure can additionally carry a frozen `diagnosticCauses` 
 Mounted API reporting and editor host failures share one read-only diagnostic presentation. Before-dispatch errors do not invalidate an otherwise valid pending review or consume consent. Map highlights show accepted locations only, never inferred failed-destination geometry; the aggregate ID cap is enforced. Relationship records without drawable geometry are counted but not guessed. A reviewed retirement is distinct from an error and never implies automatic approval. Focus changes camera only. No executable mod loader or new mutation authority.
 
 API 0.7.0 is additive; existing API 0.6.0 history above is retained. Candidate qualification is pending.
+
+
+## Rotation API 0.8.0 candidate
+
+Feature-detect `edit.rotate` and `edit.rotationClearance`. Rotation shares existing reviewed Apply, history, world snapshots and structured errors.
+
+```js
+const review = Mappo.edit.preview({
+  operation: 'rotate', targetIds: [parcelId], angleDegrees: 90,
+  allowClearance: false
+});
+Mappo.edit.apply(review.reviewId, review.effects.map(effect => effect.id));
+```
+
+`targetIds` contains one or more distinct supported parcel, building, road or junction IDs. A single junction requires a future custom pivot. Angles are finite degrees within ±360, normalized to [−180, 180). Zero/full-turn requests refuse. Positive angles turn counterclockwise in world coordinates. Pivot is the centre of selected accepted geometry bounds. Custom pivots are scheduled for RE-11. Optional `allowClearance` is strictly boolean and defaults false. Opt-in can retire eligible generated/reconstructed obstructions after preservation attempts fail, and exact retirement effects require explicit consent. Existing origin, authority, lock, dependency and computational limits apply.
+
+Mounted numeric rotation uses the same host. The inspector has an angle input, separate clearance opt-in and Preview rotation button. The reviewed geometry appears on the map. Apply or E commits once. Editing the angle or clearance option, changing selection, canceling or history traversal invalidates the review. Quarter-turn building entrances are qualified in focused host tests. Oblique projected entrances can still refuse strict full-width corridor validation. Numeric and API rotation are introduced here. Pointer rotation handles follow RE-11.

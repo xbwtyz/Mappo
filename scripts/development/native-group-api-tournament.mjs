@@ -87,7 +87,7 @@ try{
  const page=await browser.newPage({viewport:{width:1280,height:800},offline:true});
  const errors=[],network=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
  await page.goto(new URL('../../artifacts/native-preview/mappo-new-world.html',import.meta.url).href);
- assert.equal(await page.evaluate(()=>window.Mappo.apiVersion),'0.7.0');
+ assert.equal(await page.evaluate(()=>window.Mappo.apiVersion),'0.8.0');
  assert(await page.evaluate(()=>window.Mappo.diagnosticVersion===1&&window.Mappo.capabilities.includes('edit.structuredDiagnostics')));
  for(const id of ids){
   const c=byId.get(id);

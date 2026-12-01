@@ -1,10 +1,12 @@
+import { nwCreateStructureMeter } from './world-structure.js';
+import { nwNormalizeRotationIntent } from './world-rotation.js';
 import { NwDiagnosticError, nwGetDiagnostic, nwGetDiagnosticCauses, NW_DIAGNOSTIC_VERSION, NW_DIAGNOSTIC_CODES } from './world-diagnostic.js';
 // Open Kingdom: versioned local integration facade. Explicit reviewed
 // commitment only; no host handle, mutable accepted records or code loader.
 import { nwNormalizeRoadEdit } from './world-road-edit.js';
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwSecureNamespace } from './preview-host.js';
-const NW_PUBLIC_API_VERSION='0.7.0';
+const NW_PUBLIC_API_VERSION='0.8.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -91,7 +93,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:12,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -101,6 +103,16 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   }),
   edit:guard({
    preview(q){
+    if(q?.operation==='rotate'){
+     if(![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid rotation request');
+     for(const key of Reflect.ownKeys(q)){
+      const d=Object.getOwnPropertyDescriptor(q,key);
+      if(!['operation','targetIds','angleDegrees','allowClearance'].includes(key)||!d.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('unsupported rotation field');
+     }
+     if(Object.hasOwn(q,'allowClearance')&&typeof q.allowClearance!=='boolean')nwPublicFail('invalid rotation clearance permission');
+     const intent=nwNormalizeRotationIntent({operation:q.operation,targetIds:q.targetIds,angleDegrees:q.angleDegrees},nwCreateStructureMeter());
+     return startReview({...intent,allowClearance:q.allowClearance===true});
+    }
     if(q?.operation==='group-translate'){
      if(![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid group request');
      const fields=['operation','targetIds','dx','dy','allowClearance','directOnly'];

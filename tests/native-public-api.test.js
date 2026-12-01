@@ -7,7 +7,7 @@ function fixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
@@ -18,7 +18,7 @@ function fixture(){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.7.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.8.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -202,7 +202,7 @@ test('typed API and host boundary diagnostics preserve intent, consent and accep
  const {host,api,review}=fixture(),base=host.view(),q=apiGroup(api);
  const expect=(fn,code,pattern)=>assert.throws(fn,error=>error instanceof NwDiagnosticError&&nwGetDiagnostic(error).code===code&&pattern.test(error.message));
  expect(()=>api.edit.preview({...q,dx:101}),'INVALID_INPUT',/invalid or zero displacement/);
- expect(()=>api.edit.preview({operation:'rotate'}),'UNSUPPORTED_CAPABILITY',/invalid translation/);
+ expect(()=>api.edit.preview({operation:'mirror'}),'UNSUPPORTED_CAPABILITY',/invalid translation/);
  expect(()=>api.world.generate({preset:'small',seed:42,name:'Test',replace:false}),'CONSENT_REQUIRED',/replacement required/);
  expect(()=>api.edit.preview({operation:'road-split',targetId:q.targetIds[0],distance:0}),'INVALID_INPUT',/positive split distance/);
  expect(()=>api.edit.apply('absent',[]),'STALE_REVIEW',/stale or unknown/);
@@ -236,7 +236,7 @@ test('API pre-dispatch reporting is observational and does not overwrite attempt
  const {host,api:original}=fixture(),base=host.view(),seen=[];
  const {api}=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>host.previewCoordinated(q),isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:(r,ids)=>host.applyMove(r,ids),requestCancel:()=>host.cancelMove(),getHistory:()=>host.history(),getWork:()=>host.attemptWork(),onError:e=>seen.push(e)});
  const id=original.world.getEntities('parcel')[0].id,r=api.edit.preview({operation:'translate',targetId:id,dx:1,dy:0}),prior=api.edit.lastAttempt();
- for(const [fn,code] of [[()=>api.edit.preview({operation:'rotate'}),'UNSUPPORTED_CAPABILITY'],[()=>api.edit.apply(r.reviewId,[]),'CONSENT_REQUIRED'],[()=>api.edit.apply('stale',[]),'STALE_REVIEW']]){
+ for(const [fn,code] of [[()=>api.edit.preview({operation:'mirror'}),'UNSUPPORTED_CAPABILITY'],[()=>api.edit.apply(r.reviewId,[]),'CONSENT_REQUIRED'],[()=>api.edit.apply('stale',[]),'STALE_REVIEW']]){
   assert.throws(fn,e=>seen.at(-1)===e&&nwGetDiagnostic(e).code===code);assert.equal(api.edit.lastAttempt(),prior);assert.equal(host.view(),base);
  }
  assert.equal(api.edit.apply(r.reviewId,apiApprove(r)).revision,base.revision+1);
@@ -245,4 +245,19 @@ test('diagnostic reporter cannot replace unexpected thrown error',()=>{
  const original=Error('unexpected'),v={revision:1};
  const {api}=nwCreatePublicApi({view:()=>v,requestReview:()=>{throw original;},getWork:()=>({review:null,apply:null}),onError:()=>{throw Error('reporter failed');}});
  assert.throws(()=>api.edit.preview({operation:'translate',targetId:'x',dx:1,dy:0}),e=>e===original);
+});
+
+test('public rotation uses exact reviewed commitment and preserves pending reviews on invalid input',async()=>{
+ const {api}=fixture(),base=api.world.getSnapshot(),ids=api.world.getEntities('parcel').slice(0,2).map(e=>e.id);
+ assert(api.capabilities.includes('edit.rotate'));assert(api.capabilities.includes('edit.rotationClearance'));
+ const r=api.edit.preview({operation:'rotate',targetIds:[...ids].reverse(),angleDegrees:180});
+ assert.equal(r.intent.angleDegrees,-180);assert.deepEqual(r.intent.targetIds,[...ids].sort());assert.equal(r.allowClearance,false);
+ assert.deepEqual(api.world.getSnapshot(),base);
+ for(const bad of [{operation:'rotate',targetIds:ids,angleDegrees:0},{operation:'rotate',targetIds:ids,angleDegrees:90,allowClearance:'yes'},{operation:'rotate',targetIds:ids,angleDegrees:90,pivot:{x:0,y:0}}])assert.throws(()=>api.edit.preview(bad),e=>e.diagnostic?.code==='INVALID_INPUT');
+ assert.throws(()=>api.edit.apply(r.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
+ const notices=[],off=api.events.on('worldChanged',e=>notices.push(e.reason));
+ const receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id));assert.equal(receipt.revision,base.revision+1);assert.equal(receipt.history.undo,1);
+ const after=api.world.getSnapshot();api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,after.project);
+ await Promise.resolve();assert.deepEqual(notices,['apply','undo','redo']);off();
+ assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),e=>e.diagnostic?.code==='STALE_REVIEW');
 });
