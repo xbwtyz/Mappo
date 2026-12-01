@@ -199,6 +199,29 @@ for(const engine of [chromium,firefox]){
   assert.match(await get('nw-selection-summary').textContent(),/24 building/);
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),beforeGroup);
   await page.screenshot({path:new URL(engine.name()+'-multi-selection.png',dir).pathname});
+  // RE-16/17 presentation-only controls; preserve accepted snapshot and
+  // existing click/keyboard behavior after restoring initial editor state.
+  {
+   const baseline=await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()}));
+   await get('nw-administration').evaluate(e=>e.open=true);
+   await get('nw-group-name').fill('City houses');await get('nw-group-save').click();assert.equal(await get('nw-saved-groups').inputValue(),'City houses');
+   await get('nw-clear').click();await get('nw-group-recall').click();assert.equal(await get('nw-selection-count').textContent(),'24 selected');
+   await get('nw-layer-building').uncheck();assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+   await get('nw-select-all').click();assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+   await get('nw-layer-building').check();await get('nw-origin-filter').selectOption('authored');await get('nw-select-all').click();assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+   await get('nw-origin-filter').selectOption('generated');await get('nw-select-all').click();assert.equal(await get('nw-selection-count').textContent(),'24 selected');
+   await get('nw-select-invert').click();assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+   await get('nw-group-recall').click();assert.equal(await get('nw-selection-count').textContent(),'24 selected');
+   await get('nw-group-delete').click();assert(await get('nw-group-recall').isDisabled());
+   await get('nw-entity').selectOption(building.id);await get('nw-focus-selection').click();assert.notEqual(await get('nw-zoom').textContent(),c.zoom.toFixed(2));
+   await get('nw-fit').click();await get('nw-entity').selectOption(building.id);
+   await page.mouse.click(p.x,p.y,{button:'right'});assert(await get('nw-context-menu').isVisible());await get('nw-context-related').click();
+   assert(Number((await get('nw-selection-count').textContent()).split(' ')[0])>1);assert(!(await get('nw-context-menu').isVisible()));
+   assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),baseline);
+   await get('nw-layers-all').click();await get('nw-origin-filter').selectOption('all');await get('nw-administration').evaluate(e=>e.open=false);
+   await get('nw-map').focus();
+   console.log('ROYAL_ADMINISTRATION '+JSON.stringify({browser:engine.name(),groups:true,filters:true,layers:true,focus:true,context:true,immutable:true}));
+  }
   await page.keyboard.press('Escape');assert.equal(await get('nw-selection-count').textContent(),'0 selected');
   await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(building.id);
   await get('nw-fit').click();

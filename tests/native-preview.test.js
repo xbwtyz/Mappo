@@ -244,3 +244,28 @@ test('junction picking is forgiving in CSS pixels, nearest first, without wideni
  const camera={x:0,y:0,zoom:.5};
  assert.deepEqual(nwPickNativeCandidates(plan,{x:12,y:0},camera,'junction').map(h=>h.id),['b','a']);
 });
+
+
+import {nwAdminLayerPlan,nwAdminFilter,nwAdminBulk,nwAdminRelated,nwAdminFocus,nwCreateSavedGroups,NW_ADMIN_GROUP_LIMIT} from '../src/native/preview-administration.js';
+test('Royal Administration visible layers and origin filters do not mutate authoritative scene',()=>{
+ const a=host().generate(opts),p=a.document.project,hidden=new Set(['building','road']),visible=nwAdminLayerPlan(a.plan,hidden);
+ assert.equal(visible.roads.length,0);assert(visible.areas.every(x=>x.kind!=='building'));assert.equal(visible.paths.length,a.plan.paths.length);
+ assert.equal(a.plan.roads.length,7);assert.equal(nwAdminLayerPlan(a.plan,new Set()),a.plan);
+ assert.equal(nwAdminFilter(p,hidden,'building','all').size,0);assert.equal(nwAdminFilter(p,new Set(),'building','authored').size,0);
+ const all=nwAdminBulk(p,new Set(),'building','generated',[]);assert.equal(all.length,24);assert.deepEqual(nwAdminBulk(p,new Set(),'building','generated',all.slice(0,2),true),all.slice(2));
+ const automatic=nwAdminBulk(p,hidden,'auto','all',[]);assert(automatic.every(id=>['parcel','junction'].includes(p.world.entities.find(e=>e.id===id).kind)));
+ const b=p.world.entities.find(e=>e.kind==='building'),related=nwAdminRelated(p,[b.id]),binding=p.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id);
+ assert(related.includes(b.id)&&related.includes(binding.targetId));assert(!related.includes(binding.id));
+ const cam=nwAdminFocus(a.plan,[b.id],800,600),poly=a.plan.areas.find(e=>e.id===b.id).polygons[0].outer;
+ for(const v of poly){const s=nwWorldToScreen(v,cam,800,600);assert(s.x>=32&&s.x<=768&&s.y>=32&&s.y<=568);}
+ assert.equal(nwAdminFocus(a.plan,['missing'],800,600),null);
+});
+test('saved groups are bounded, deterministic, revision-safe and scoped to session',()=>{
+ const g=nwCreateSavedGroups(),ids=new Set(['a','b','c']);g.adopt('s1');assert.equal(g.save(' Test ',['b','a','b'],ids),'Test');
+ assert.deepEqual(g.recall('Test',ids),['a','b']);assert.deepEqual(g.recall('Test',new Set(['b'])),['b']);
+ assert.deepEqual(g.list(new Set(['b'])),[{name:'Test',count:2,available:1}]);g.adopt('s1');assert.deepEqual(g.recall('Test',ids),['a','b']);
+ assert.throws(()=>g.save('Test',['c'],ids),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ for(let i=1;i<NW_ADMIN_GROUP_LIMIT;i++)g.save('g'+i,['a'],ids);
+ assert.throws(()=>g.save('extra',['a'],ids),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert(g.remove('Test'));assert.deepEqual(g.recall('Test',ids),[]);g.adopt('s2');assert.deepEqual(g.list(ids),[]);
+});
