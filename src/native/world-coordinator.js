@@ -250,3 +250,23 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
  }
  nwCoordFail('no group candidate: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600));
 }
+
+// RE-7E3: cold replay from the accepted base with a fixed reviewed plan.
+// No coordinator search at Apply; independently verify the result before
+// publication, including actual retirement, original authority and bytes.
+export function nwBuildReviewedGroup(base,intent,plan,m=nwCreateStructureMeter(),allowClearance=false){
+ if(typeof allowClearance!=='boolean'||typeof plan?.strategy!=='string')nwCoordFail('invalid reviewed group plan');
+ const cleared=plan.strategy.startsWith('clearance-'),strategy=cleared?plan.strategy.slice('clearance-'.length):plan.strategy;
+ if(!['direct','same-provider','alternate-provider'].includes(strategy)||cleared&&!allowClearance)nwCoordFail('reviewed group strategy not authorized');
+ if(cleared){
+  const expected=nwPlanGroupClearance(base,intent,true,m);
+  if(!nwCoordEq(expected,plan.clearance,m))nwCoordFail('reviewed group clearance differs');
+ }
+ const stripped=cleared?nwClearStrip(base,plan.clearance,m):base;
+ const reviewed=strategy==='alternate-provider'?plan.reassignments:null;
+ if(strategy==='alternate-provider'&&(!Array.isArray(reviewed)||!reviewed.length))nwCoordFail('missing reviewed alternate plan');
+ const moved=nwBuildGroupTranslation(stripped,intent,m,strategy,base,reviewed);
+ if(strategy==='alternate-provider'&&!nwCoordEq(moved.reassignments,reviewed,m))nwCoordFail('reviewed group reassignment differs');
+ const effects=cleared?nwCoordSort([...plan.clearance.effects,...moved.effects]):moved.effects;
+ return {...moved,effects};
+}

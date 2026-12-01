@@ -119,6 +119,23 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
  if(!best)nwRepairFail('no authorized alternate provider station');
  return {roadId:best.roadId,points:nwRepairPoints(c,best),station:best.station};
 }
+// Cold replay of an exact reviewed alternate. No discovery, ranking or
+// retry. The independent group delta verifier still checks the entire world.
+export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m){
+ const ctx=nwGroupAccessContext(path,binding,connection,es,dx,dy,m);
+ if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider');
+ if(!row){
+  const plan=nwRepairStation(ctx,road,m);
+  if(!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('missing reviewed alternate');
+  return {roadId:road.id,points:nwRepairPoints(ctx,plan),station:plan.station};
+ }
+ if(row.connectionId!==connection.id||row.roadId===road.id)nwRepairFail('invalid reviewed alternate');
+ const original=nwRepairStation(ctx,road,m);
+ if(original&&original.station.side===connection.payload.targetPort.side)nwRepairFail('reviewed alternate replaces eligible original');
+ const plan=nwRepairStation(ctx,es.get(row.roadId),m);
+ if(!plan||plan.station.side!==row.side||plan.station.distance!==row.distance)nwRepairFail('reviewed alternate station differs');
+ return {roadId:plan.roadId,points:nwRepairPoints(ctx,plan),station:plan.station};
+}
 function nwRepairCandidate(base,intent,plan,m){
  const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);
  if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station');

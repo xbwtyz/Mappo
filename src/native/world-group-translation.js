@@ -3,7 +3,7 @@ import { nwCreateStructureMeter } from './world-structure.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
 import { nwMovePoint,nwMoveRoadEnds,nwMoveStation } from './world-transformation.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
-import { nwAccessGroupSameProvider,nwAccessGroupReassign } from './world-access.js';
+import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
 import { nwValidateRelationships } from './world-relationships.js';
 function nwGroupDirectFail(s){throw Error('Native group direct: '+s);}
 export function nwStageGroupRoots(base,request,m){
@@ -33,10 +33,14 @@ export function nwStageGroupRoots(base,request,m){
  }
  return {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace};
 }
-export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct',authorityBase=base){
+export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct',authorityBase=base,reviewed=null){
  if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy');
  const {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace}=nwStageGroupRoots(base,request,m),{dx,dy}=intent,w=base.world;
- const repairGuards=new Set(),reassignments=[];let repairs=0;
+ const repairGuards=new Set(),reassignments=[],reviewedRows=new Map();let repairs=0;
+ if(reviewed!==null){
+  if(strategy!=='alternate-provider'||!Array.isArray(reviewed)||!reviewed.length)nwGroupDirectFail('invalid reviewed alternate plan');
+  for(const row of reviewed){m.spend();if(!row||typeof row.connectionId!=='string'||reviewedRows.has(row.connectionId))nwGroupDirectFail('duplicate or invalid reviewed alternate');reviewedRows.set(row.connectionId,row);}
+ }
  const authority=nwCreateAuthority(authorityBase.world,m);
  // Solve each affected access path only once, using both original terminal
  // constraints and the complete staged road geometry. Do not run a solver.
@@ -51,7 +55,9 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
    if(bs.length!==1||ts.length!==1)nwGroupDirectFail('repair requires an exclusive complete route: '+path.id);
    const binding=edges.get(b.id),r=edges.get(t.id),road=old.get(t.roadId);
    const mx=b.moves?dx:0,my=b.moves?dy:0;
-   const repair=strategy==='alternate-provider'?nwAccessGroupReassign(path,binding,r,road,after,mx,my,authority,m):nwAccessGroupSameProvider(path,binding,r,road,after,mx,my,m);
+   const row=reviewedRows.get(r.id);
+   const repair=strategy==='alternate-provider'?(reviewed===null?nwAccessGroupReassign(path,binding,r,road,after,mx,my,authority,m):nwAccessGroupReviewed(path,binding,r,road,after,mx,my,row,m)):nwAccessGroupSameProvider(path,binding,r,road,after,mx,my,m);
+   if(row)reviewedRows.delete(r.id);
    const roadId=repair.roadId||road.id;
    for(const id of new Set([binding.id,road.id,roadId])){m.spend();repairGuards.add(id);}
    // Preserve original records and effect list for unchanged route/station.
@@ -86,6 +92,7 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
  // Only actual effects require write permissions. Preserve original-world
  // incident relationship guards, including unchanged associations.
  const list=[...effects.values()].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+ if(reviewedRows.size)nwGroupDirectFail('unused reviewed alternate');
  if(strategy==='same-provider'&&!repairs)nwGroupDirectFail('no access repair changed');
  if(strategy==='alternate-provider'&&!reassignments.length)nwGroupDirectFail('no alternate provider required');
  for(const id of repairGuards){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
