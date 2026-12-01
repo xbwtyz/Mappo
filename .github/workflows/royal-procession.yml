@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tournament:
-    if: contains(github.event.head_commit.message, '[royal-procession-calibration]') || contains(github.event.head_commit.message, '[royal-procession-scout]') || contains(github.event.head_commit.message, '[royal-procession-vanguard]')
+    if: contains(github.event.head_commit.message, '[royal-procession-calibration]') || contains(github.event.head_commit.message, '[royal-procession-scout]') || contains(github.event.head_commit.message, '[royal-procession-vanguard]') || contains(github.event.head_commit.message, '[royal-procession-grand]')
     strategy:
       fail-fast: false
       matrix:
@@ -24,16 +24,17 @@ jobs:
       options: --ipc=host
     timeout-minutes: 10
     env:
-      MAPPO_GROUP_TIER: ${{ contains(github.event.head_commit.message, '[royal-procession-vanguard]') && 'vanguard' || contains(github.event.head_commit.message, '[royal-procession-scout]') && 'scout' || 'calibration' }}
+      MAPPO_GROUP_TIER: ${{ contains(github.event.head_commit.message, '[royal-procession-grand]') && 'grand' || contains(github.event.head_commit.message, '[royal-procession-vanguard]') && 'vanguard' || contains(github.event.head_commit.message, '[royal-procession-scout]') && 'scout' || 'calibration' }}
     steps:
       - name: Reject ambiguous tier selection
         env:
           CALIBRATION: ${{ contains(github.event.head_commit.message, '[royal-procession-calibration]') }}
           SCOUT: ${{ contains(github.event.head_commit.message, '[royal-procession-scout]') }}
           VANGUARD: ${{ contains(github.event.head_commit.message, '[royal-procession-vanguard]') }}
+          GRAND: ${{ contains(github.event.head_commit.message, '[royal-procession-grand]') }}
         run: |
           count=0
-          for enabled in "$CALIBRATION" "$SCOUT" "$VANGUARD"; do
+          for enabled in "$CALIBRATION" "$SCOUT" "$VANGUARD" "$GRAND"; do
             case "$enabled" in
               true) count=$((count + 1));;
               false) ;;
