@@ -1248,7 +1248,30 @@ for(const engine of [chromium,firefox]){
    {
     const original=await page.evaluate(()=>window.Mappo.world.getSnapshot()),parcel=original.project.world.entities.find(e=>e.kind==='parcel'),ring=parcel.geometry.polygons[0].outer;
     await get('nw-entity').selectOption(parcel.id);await get('nw-vertex-mode').selectOption('insert');
-    await get('nw-vertex-index').selectOption('e:0:0:0');await get('nw-vertex-insert').click();
+    // Owner regression: insertion is a click; even an edge-start drag pans.
+    {
+     const captureCamera=async()=>{const dl=page.waitForEvent('download');await get('nw-save').click();return JSON.parse((await readFile(await (await dl).path())).toString()).workspace.view.camera;};
+     const bounds=await get('nw-map').boundingBox(),edgeMid={x:(ring[0].x+ring[1].x)/2,y:(ring[0].y+ring[1].y)/2};
+     const screen=(pt,c)=>({x:bounds.x+bounds.width/2+(pt.x-c.x)*c.zoom,y:bounds.y+bounds.height/2-(pt.y-c.y)*c.zoom});
+     const drag=async(pt,button='left')=>{await page.mouse.move(pt.x,pt.y);await page.mouse.down({button});await page.mouse.move(pt.x+24,pt.y+18,{steps:3});await page.mouse.up({button});};
+     const panMatches=(before,after)=>{assert.equal(after.zoom,before.zoom);assert(Math.abs(after.x-(before.x-24/before.zoom))<1e-6);assert(Math.abs(after.y-(before.y+18/before.zoom))<1e-6);};
+     const blank={x:bounds.x+8,y:bounds.y+8};
+     await get('nw-fit').click();let beforePan=await captureCamera();await drag(screen(edgeMid,beforePan));let afterPan=await captureCamera();panMatches(beforePan,afterPan);
+     assert(await get('nw-apply').isDisabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),original);
+     for(const mode of ['points','edges','insert']){
+      await get('nw-vertex-mode').selectOption(mode);await get('nw-fit').click();beforePan=await captureCamera();await drag(blank);afterPan=await captureCamera();panMatches(beforePan,afterPan);
+      assert.equal(await get('nw-entity').inputValue(),parcel.id);assert(await get('nw-apply').isDisabled());
+     }
+     await get('nw-fit').click();beforePan=await captureCamera();const pt=screen(edgeMid,beforePan);
+     await page.mouse.move(pt.x,pt.y);await page.mouse.down();assert(await get('nw-apply').isDisabled());await page.mouse.up();
+     assert(await get('nw-apply').isEnabled());const effects=await get('nw-effects').textContent();
+     await drag(pt);afterPan=await captureCamera();panMatches(beforePan,afterPan);
+     assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects);
+     beforePan=afterPan;await drag(blank,'middle');afterPan=await captureCamera();panMatches(beforePan,afterPan);
+     assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects);
+     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),original);
+     console.log('ROYAL_SCULPTOR_PAN '+JSON.stringify({browser:engine.name(),insertClick:true,edgeDrag:true,blankModes:3,middle:true,reviewPreserved:true}));
+    }
     assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),original);
     await get('nw-map').focus();await page.keyboard.press('e');
     assert.equal(await get('nw-status').textContent(),'Native vertex edit applied');

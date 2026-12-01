@@ -391,14 +391,16 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(clearHover())paint();
   const start=local(e),{width,height}=dimensions();
   if(e.button===0&&vertexMode()!=='off'&&vertexGuide){
-   if(review){status('Apply (E) or cancel (Esc) the reviewed edit first');return;}
    if(vertexBase!==host.view()||e.ctrlKey||e.metaKey||e.altKey)return;
-   const mode=vertexMode(),hit=nwVertexPick(vertexGuide,mode,start,camera,width,height);
-   if(!hit){chooseVertex(null);paint();return;}
+   const mode=vertexMode(),hit=review?null:nwVertexPick(vertexGuide,mode,start,camera,width,height);
+   // Resolve insertion on pointer-up only; dragging an edge or empty map
+   // pans instead. Preserve existing reviews and vertex selection.
+   if(review||mode==='insert'||!hit||mode==='edges'&&!vertexGuide.area){
+    gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertexPan:true,mode,hitKey:hit?.key??null,camera:{...camera},moved:false};
+    canvas.setPointerCapture(e.pointerId);paint();return;
+   }
    if(mode==='points'&&e.shiftKey){chooseVertex(hit.key,true);paint();return;}
    if(!vertexKeys.includes(hit.key)||mode!=='points')chooseVertex(hit.key);
-   if(mode==='insert'){previewVertexControl('insert');return;}
-   if(mode==='edges'&&!vertexGuide.area){status('Use point mode to reshape paths');paint();return;}
    gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertex:true,keys:[...vertexKeys],camera:{...camera},moved:false,dx:0,dy:0};
    canvas.setPointerCapture(e.pointerId);paint();return;
   }
@@ -471,6 +473,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   sampleGesture(e);
   if(!gesture)return;
   const g=dropGesture(false);
+  if(g.vertexPan){
+   if(!g.moved&&!review&&g.base===host.view()&&g.target===selectedIds&&g.mode===vertexMode()){
+    if(g.mode==='insert'&&g.hitKey){chooseVertex(g.hitKey);previewVertexControl('insert');return;}
+    if(g.hitKey&&g.mode==='edges'&&!vertexGuide.area){chooseVertex(g.hitKey);status('Use point mode to reshape paths');}
+    else if(!g.hitKey)chooseVertex(null);
+   }
+   paint();return;
+  }
   if(g.vertex){if(g.moved&&g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy))previewVertexControl('move',g.dx,g.dy);else paint();return;}
   if(g.transform){
     if(!g.moved||!g.sample||g.base!==host.view()||g.target!==selectedIds||
