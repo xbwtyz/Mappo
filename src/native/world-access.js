@@ -159,7 +159,7 @@ function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=fal
  const building=es.get(binding.sourceId),expanded=!directional&&building?.kind==='building'&&(nwAccessNeedsExpandedRoute(path,binding)||building.geometry.transform.rotation!==0);
  const options=expanded?{bounds:nwAccessConsumerBounds(building,m)}:directional;
  const entrance=nwRepairEntrance(path,binding,connection,dx,dy,options);
- if(expanded){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
+ if(expanded||directional?.stagedEntry===true){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
  return {path,binding,connection,es,...entrance};
 }
 export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false){

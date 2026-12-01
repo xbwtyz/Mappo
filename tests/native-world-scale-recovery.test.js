@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { nwGenerateTown } from '../src/native/town-generator.js';
+import { nwCreateStructureMeter } from '../src/native/world-structure.js';
+import { nwBuildScale,nwChooseScale } from '../src/native/world-scale-edit.js';
+import { nwChooseRotation } from '../src/native/world-rotation-edit.js';
+import { nwValidateRelationships } from '../src/native/world-relationships.js';
+import { nwPosePoint } from '../src/native/world-pose.js';
+const city=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Reconnection',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
+const code=name=>error=>error.diagnostic?.code===name;
+const request=(ids,mode='resize',factor=0.5)=>({operation:'scale',mode,targetIds:ids,factor});
+function records(project){
+ const w=project.world,building=w.entities.find(e=>e.kind==='building'),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id),connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===binding.targetId),path=w.entities.find(e=>e.id===binding.targetId);
+ return {building,binding,connection,path};
+}
+function verify(base,proposal){
+ nwValidateRelationships(proposal.project,nwCreateStructureMeter());
+ assert.deepEqual(proposal.project.world.entities.map(e=>e.id),base.world.entities.map(e=>e.id));
+ assert.deepEqual(proposal.project.world.relations.map(r=>r.id),base.world.relations.map(r=>r.id));
+ assert.deepEqual(proposal.project.world.allocation,base.world.allocation);
+ const {building,binding,path}=records(proposal.project),port=building.payload.ports.find(p=>p.key===binding.payload.entrance.key);
+ assert.deepEqual(path.geometry.points[binding.payload.providerPort.end==='start'?0:path.geometry.points.length-1],{...nwPosePoint(port.point,building.geometry.transform),z:0});
+}
+test('resizing a functional building preserves its provider and straight access, without publishing',()=>{
+ const base=city(),before=structuredClone(base),{building,connection,path}=records(base);
+ const chosen=nwChooseScale(base,request([building.id]),nwCreateStructureMeter());
+ assert.equal(chosen.strategy,'direct');verify(base,chosen.proposal);
+ const next=records(chosen.proposal.project);
+ assert.equal(next.connection.targetId,connection.targetId);assert.equal(next.path.geometry.points.length,2);
+ assert.equal(next.path.payload.width,path.payload.width);assert.deepEqual(base,before);
+ assert(chosen.proposal.effects.some(e=>e.id===path.id&&e.action==='reshape'));
+});
+test('rotated entrance is repaired against the staged resized footprint',()=>{
+ const initial=city(),{building}=records(initial);
+ const base=nwChooseRotation(initial,{operation:'rotate',targetIds:[building.id],angleDegrees:90},nwCreateStructureMeter()).proposal.project;
+ const before=structuredClone(base),q=request([building.id]),p=nwBuildScale(base,q,nwCreateStructureMeter(),'same-provider');
+ verify(base,p);assert.equal(records(p.project).connection.targetId,records(base).connection.targetId);
+ assert.equal(records(p.project).building.geometry.transform.rotation,Math.PI/2);
+ assert.deepEqual(base,before);
+});
+function alternateFixture(){
+ const base=city(),w=base.world,{building,path,connection}=records(base);
+ // Keep one consumer, two contiguous generated roads and their junctions.
+ const kept=new Set([building.id,path.id]);
+ w.entities=w.entities.filter(e=>!['building','accessPath'].includes(e.kind)||kept.has(e.id));
+ const ids=new Set(w.entities.map(e=>e.id));
+ w.relations=w.relations.filter(r=>ids.has(r.sourceId)&&ids.has(r.targetId));
+ const parcel=w.entities.find(e=>e.kind==='parcel'),p=building.geometry.polygons[0].outer,t=building.geometry.transform;
+ const x=t.x+p[2].x/2-96,y=t.y+p[2].y/2;
+ parcel.geometry.polygons=[{outer:[{x:x-2,y:y-2},{x:x+2,y:y-2},{x:x+2,y:y+2},{x:x-2,y:y+2}],holes:[]}];
+ nwValidateRelationships(base,nwCreateStructureMeter());
+ return {base,building,parcel,connection};
+}
+test('spacing can reassign to a neighbouring road, with stable identity and fixed reviewed replay',()=>{
+ const {base,building,parcel,connection}=alternateFixture(),before=structuredClone(base);
+ // Make the anchor bounds symmetrical with the building's footprint so
+ // the common pivot is exactly 48 metres left of the building centre.
+ const p=building.geometry.polygons[0].outer,t=building.geometry.transform;
+ const x=t.x+p[2].x/2-96,y=t.y+p[2].y/2,hw=p[2].x/2,hh=p[2].y/2;
+ parcel.geometry.polygons=[{outer:[{x:x-hw,y:y-hh},{x:x+hw,y:y-hh},{x:x+hw,y:y+hh},{x:x-hw,y:y+hh}],holes:[]}];
+ const accepted=structuredClone(base),q=request([parcel.id,building.id],'spacing',2);
+ const chosen=nwChooseScale(base,q,nwCreateStructureMeter());
+ assert.equal(chosen.strategy,'alternate-provider');assert.equal(chosen.plan.reassignments.length,1);
+ verify(base,chosen.proposal);
+ assert.notEqual(records(chosen.proposal.project).connection.targetId,connection.targetId);
+ assert.deepEqual(records(chosen.proposal.project).building.geometry.polygons,building.geometry.polygons);
+ const replay=nwBuildScale(base,q,nwCreateStructureMeter(),chosen.strategy,chosen.plan.reassignments);
+ assert.deepEqual(replay.project,chosen.proposal.project);assert.deepEqual(replay.effects,chosen.proposal.effects);
+ assert.deepEqual(base,accepted);
+});
+test('pose, geometry, functional and route protections fail closed; exhaustion is not a refusal',()=>{
+ for(const [target,aspect] of [['building','pose'],['building','geometry'],['building','function'],['path','geometry']]){
+  const base=city(),r=records(base);base.world.policies.locks.push({targetId:r[target].id,aspect});
+  const before=structuredClone(base);
+  assert.throws(()=>nwChooseScale(base,request([r.building.id]),nwCreateStructureMeter()),code('AUTHORITY_RESTRICTION'));
+  assert.deepEqual(base,before);
+ }
+ const base=city();assert.throws(()=>nwChooseScale(base,request([records(base).building.id]),nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+});
