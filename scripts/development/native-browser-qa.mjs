@@ -1016,6 +1016,32 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaleAfter.project);
    await page.evaluate(()=>window.Mappo.edit.undo());
    assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaleBase.project);
+   // RE-10F: group scale and spacing through mounted controls, API and shared history.
+   const scaleIds=scaleBase.project.world.entities.filter(e=>e.kind==='parcel').slice(0,2).map(e=>e.id);
+   const groupScale=await page.evaluate(ids=>window.Mappo.edit.preview({operation:'scale',mode:'group',targetIds:[...ids].reverse(),factor:0.5}),scaleIds);
+   assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+   assert(await get('nw-resize').isDisabled());assert(await get('nw-group-scale').isEnabled());assert(await get('nw-spacing-scale').isEnabled());
+   await get('nw-scale-factor').fill('0.75');assert(await get('nw-apply').isDisabled());
+   await assert.rejects(page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),groupScale),/stale or unknown/);
+   await get('nw-scale-factor').fill('0.5');await get('nw-group-scale').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
+   const groupAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const groupRoots=scaleIds.map(id=>groupAfter.project.world.entities.find(e=>e.id===id));
+   await get('nw-scale-factor').fill('1.05');await get('nw-spacing-scale').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
+   const spacingAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+   for(const root of groupRoots){
+    const a=root.geometry.polygons[0].outer,b=spacingAfter.project.world.entities.find(e=>e.id===root.id).geometry.polygons[0].outer;
+    for(let i=0;i<a.length;i++){
+     assert(Math.abs((b[i].x-b[0].x)-(a[i].x-a[0].x))<1e-9);
+     assert(Math.abs((b[i].y-b[0].y)-(a[i].y-a[0].y))<1e-9);
+    }
+   }
+   await page.evaluate(()=>window.Mappo.edit.undo());assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,groupAfter.project);
+   await page.evaluate(()=>window.Mappo.edit.undo());assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaleBase.project);
+   await page.evaluate(()=>window.Mappo.edit.redo());await page.evaluate(()=>window.Mappo.edit.redo());
+   assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,spacingAfter.project);
+   await page.screenshot({path:new URL(engine.name()+'-scale-controls.png',dir).pathname});
    // Owner regression: 90 degrees on a building in a fresh default city.
   await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Fresh Building Rotation',replace:true}));
   const freshRotationBase=await page.evaluate(()=>window.Mappo.world.getSnapshot()),freshBuilding=freshRotationBase.project.world.entities.find(e=>e.kind==='building');

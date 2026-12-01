@@ -280,3 +280,34 @@ test('public scaling exposes capabilities and uses exact review, consent and his
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);
  api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,after.project);
 });
+
+test('group scaling and spacing compose with translation and rotation through one API history',()=>{
+ const {api,host}=fixture(),base=api.world.getSnapshot().project,ids=api.world.getEntities('parcel').slice(0,2).map(e=>e.id),states=[base];
+ const commit=q=>{
+  const before=api.world.getSnapshot(),r=api.edit.preview(q);
+  assert.deepEqual(api.world.getSnapshot(),before);
+  assert(r.effects.every(e=>ids.includes(e.id)));
+  const receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+  assert.equal(receipt.revision,before.revision+1);
+  states.push(api.world.getSnapshot().project);
+ };
+ commit({operation:'group-translate',targetIds:ids,dx:1,dy:0});
+ commit({operation:'rotate',targetIds:ids,angleDegrees:180});
+ commit({operation:'scale',mode:'group',targetIds:[...ids].reverse(),factor:0.5});
+ const scaled=ids.map(id=>api.world.getEntity(id));
+ commit({operation:'scale',mode:'spacing',targetIds:ids,factor:1.05});
+ for(const old of scaled){
+  const next=api.world.getEntity(old.id),a=old.geometry.polygons[0].outer,b=next.geometry.polygons[0].outer;
+  for(let i=0;i<a.length;i++){
+   assert(Math.abs((b[i].x-b[0].x)-(a[i].x-a[0].x))<1e-9);
+   assert(Math.abs((b[i].y-b[0].y)-(a[i].y-a[0].y))<1e-9);
+  }
+ }
+ commit({operation:'group-translate',targetIds:ids,dx:-0.5,dy:0});
+ assert.equal(api.edit.history().undo,5);
+ const before=host.view(),history=host.history(),road=api.world.getEntities('road')[0];
+ assert.throws(()=>api.edit.preview({operation:'scale',mode:'resize',targetIds:[road.id],factor:0.5}),e=>e.diagnostic?.code==='UNSUPPORTED_CAPABILITY');
+ assert.equal(host.view(),before);assert.deepEqual(host.history(),history);
+ for(let i=states.length-2;i>=0;i--){api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,states[i]);}
+ for(let i=1;i<states.length;i++){api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,states[i]);}
+});

@@ -128,3 +128,23 @@ test('scale uses atomic host consent, stale review and shared history',()=>{
  assert.deepEqual(host.redo().document.project,accepted.document.project);
  assert.equal(host.history().undo,1);
 });
+
+test('rotation, resize and subsequent building movement preserve named access and one reversible history',()=>{
+ let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0')});
+ const first=host.generate({preset:'small',seed:42,name:'Royal composition'}),id=records(first.document.project).building.id,states=[first.document.project];
+ function commit(review){
+  const before=host.view().document.project,after=host.applyMove(review,review.effects.map(e=>e.id)).document.project;
+  verify(before,{project:after});states.push(after);
+ }
+ commit(host.previewRotation({operation:'rotate',targetIds:[id],angleDegrees:90}));
+ commit(host.previewScale(request([id])));
+ commit(host.previewCoordinated({targetId:id,dx:0.5,dy:0,allowClearance:false}));
+ assert.equal(records(host.view().document.project).building.geometry.transform.rotation,Math.PI/2);
+ for(let i=states.length-2;i>=0;i--)assert.deepEqual(host.undo().document.project,states[i]);
+ for(let i=1;i<states.length;i++)assert.deepEqual(host.redo().document.project,states[i]);
+ const lock=host.previewPolicy({kind:'lock',targetId:id,aspect:'geometry',enabled:true});
+ host.applyMove(lock,lock.effects.map(e=>e.id));
+ const base=host.view(),history=host.history();
+ assert.throws(()=>host.previewScale(request([id])),code('AUTHORITY_RESTRICTION'));
+ assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+});
