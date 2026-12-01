@@ -656,7 +656,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.11.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.12.0'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -1231,6 +1231,19 @@ for(const engine of [chromium,firefox]){
     assert.equal(await page.evaluate(()=>window.Mappo.edit.history().undo),0);
     await get('nw-entity').selectOption(id);assert.match(await get('nw-frontage-current').textContent(),/edge 2/);
     await page.screenshot({path:new URL(engine.name()+'-integrated-instruments.png',dir).pathname});
+   // RE-12G1 mounted public API: exact split, undo, redo and cancel.
+   {
+    const vb=await page.evaluate(()=>window.Mappo.world.getSnapshot()),parcel=vb.project.world.entities.find(e=>e.kind==='parcel'),edge={targetId:parcel.id,polygonIndex:0,ringIndex:0,vertexIndex:0};
+    const split=await page.evaluate(edge=>window.Mappo.edit.preview({operation:'vertex-insert',edge,fraction:.5}),edge);
+    assert.equal(split.vertexPlan.family,'polygon');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),vb);
+    await get('nw-apply').click();assert.equal(await get('nw-status').textContent(),'Native vertex edit applied');
+    assert.equal(await page.evaluate(id=>window.Mappo.world.getEntity(id).geometry.polygons[0].outer.length,parcel.id),parcel.geometry.polygons[0].outer.length+1);
+    await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),vb.project);
+    await get('nw-redo').click();
+    const removal=await page.evaluate(edge=>window.Mappo.edit.preview({operation:'vertex-delete',vertices:[{...edge,vertexIndex:1}]}),edge);
+    await page.evaluate(id=>window.Mappo.edit.cancel(id),removal.reviewId);assert(await get('nw-apply').isDisabled());
+    await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),vb.project);
+   }
     console.log('ROYAL_INSTRUMENTS_INTEGRATION '+JSON.stringify({browser:engine.name(),outcomes,archive:true,history:true,camera:true,stale:true}));
     await get('nw-transform-guides').uncheck();
    }

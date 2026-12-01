@@ -7,7 +7,7 @@ function fixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
@@ -18,7 +18,7 @@ function fixture(){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.11.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.12.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -338,4 +338,38 @@ test('functional frontage uses exact reviewed API transactions and retains the n
  assert.throws(()=>api.edit.apply(review.reviewId,review.effects.map(e=>e.id)),/stale or unknown/);
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,before.document.project);api.edit.redo();assert.deepEqual(api.world.getEntity(b.id),after);
  assert.throws(()=>api.edit.preview({...q,edgeIndex:-1}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+
+test('public vertex edits use the same immutable reviewed transaction, exact consent and history',()=>{
+ const {api,host}=fixture(),base=host.view(),parcel=api.world.getEntities('parcel')[0],edge={targetId:parcel.id,polygonIndex:0,ringIndex:0,vertexIndex:0};
+ for(const capability of ['edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints'])assert(api.capabilities.includes(capability));
+ const q={operation:'vertex-insert',edge,fraction:.5},r=api.edit.preview(q);
+ assert.equal(host.view(),base);assert.equal(r.vertexPlan.family,'polygon');assert(Object.isFrozen(r.vertexPlan.lineage));
+ assert.throws(()=>api.edit.apply(r.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
+ assert.equal(host.view(),base);
+ api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const after=host.view();
+ assert.equal(api.world.getEntity(parcel.id).geometry.polygons[0].outer.length,parcel.geometry.polygons[0].outer.length+1);
+ api.edit.undo();assert.deepEqual(host.view().document.project,base.document.project);
+ api.edit.redo();assert.deepEqual(host.view().document.project,after.document.project);
+ const stale=api.edit.preview({operation:'vertex-delete',vertices:[{...edge,vertexIndex:1}]});
+ api.edit.cancel(stale.reviewId);assert.throws(()=>api.edit.apply(stale.reviewId,stale.effects.map(e=>e.id)),e=>e.diagnostic?.code==='STALE_REVIEW');
+ assert.equal(host.view().document.project,after.document.project);
+ assert.throws(()=>api.edit.preview({...q,extra:true}),e=>e.diagnostic?.code==='INVALID_INPUT');
+});
+test('public recovered frontage is reviewed and cold-replayed with exact route plan',()=>{
+ const {api,host}=fixture(),base=host.view(),b=api.world.getEntities('building')[0],ring=b.geometry.polygons[0].outer,p=b.payload.ports[0].point;
+ const i=ring.findIndex((a,k)=>{const d=ring[(k+1)%ring.length];return a.y===d.y&&p.y===a.y&&p.x>Math.min(a.x,d.x)&&p.x<Math.max(a.x,d.x);});
+ const a=ring[i],d=ring[(i+1)%ring.length],dy=Math.sign(d.x-a.x)*.25;
+ const q={operation:'vertex-frontage',edit:{operation:'edge-move',edge:{targetId:b.id,polygonIndex:0,ringIndex:0,vertexIndex:i},dx:0,dy}};
+ const r=api.edit.preview(q);assert.equal(host.view(),base);assert.equal(r.vertexPlan.family,'frontage');assert(Object.isFrozen(r.vertexPlan.station));
+ assert(r.effects.length>=2);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));assert.equal(api.world.getEntity(b.id).payload.ports[0].point.y,p.y+dy);
+ api.edit.undo();assert.deepEqual(host.view().document.project,base.document.project);
+});
+test('public path insert and remove are atomic and reject endpoint movement',()=>{
+ const {api,host}=fixture(),path=api.world.getEntities('accessPath')[0],base=host.view(),q={operation:'path-point-insert',targetId:path.id,segmentIndex:0,fraction:.5};
+ const r=api.edit.preview(q);assert.equal(r.vertexPlan.family,'path');api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ assert.equal(api.world.getEntity(path.id).geometry.points.length,3);
+ const before=host.view();assert.throws(()=>api.edit.preview({operation:'path-point-move',targetId:path.id,pointIndices:[0],dx:1,dy:0}),e=>e.diagnostic?.code==='INVALID_INPUT');assert.equal(host.view(),before);
+ const del=api.edit.preview({operation:'path-point-delete',targetId:path.id,pointIndices:[1]});api.edit.apply(del.reviewId,del.effects.map(e=>e.id));assert.deepEqual(host.view().document.project,base.document.project);
 });

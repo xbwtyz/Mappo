@@ -1,3 +1,4 @@
+import { NW_VERTEX_OPERATIONS,nwVertexOperation } from './world-vertex-edit.js';
 import { nwNormalizeFrontage } from './world-frontage.js';
 import { nwNormalizeScaleIntent } from './world-scale.js';
 import { nwCreateStructureMeter } from './world-structure.js';
@@ -8,7 +9,7 @@ import { NwDiagnosticError, nwGetDiagnostic, nwGetDiagnosticCauses, NW_DIAGNOSTI
 import { nwNormalizeRoadEdit } from './world-road-edit.js';
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwSecureNamespace } from './preview-host.js';
-const NW_PUBLIC_API_VERSION='0.11.0';
+const NW_PUBLIC_API_VERSION='0.12.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -53,7 +54,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   try{review=requestReview(intent);if(!isReviewCurrent(review)||current()!==base)nwPublicFail('review no longer current','STALE_REVIEW');}
   catch(error){attemptRecord('review',base.revision,before,false,error);throw error;}
   attemptRecord('review',base.revision,before,true);
-  const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance,directOnly:review.directOnly}:{}),...(review.attempts?{attempts:review.attempts}:{}),work:review.work,requiresConsent:true});
+  const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance,directOnly:review.directOnly}:{}),...(review.attempts?{attempts:review.attempts}:{}),...(review.vertexPlan?{vertexPlan:review.vertexPlan}:{}),work:review.work,requiresConsent:true});
   active={reviewId,base,review};
   return result;
  }
@@ -95,7 +96,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:12,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -105,6 +106,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   }),
   edit:guard({
    preview(q){
+    if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(q)))return startReview(q);
     if(q?.operation==='frontage')return startReview(nwNormalizeFrontage(q,nwCreateStructureMeter()));
     if(q?.operation==='scale')return startReview(nwNormalizeScaleIntent(q,nwCreateStructureMeter()));
     if(q?.operation==='rotate'){

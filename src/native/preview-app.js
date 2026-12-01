@@ -1,3 +1,4 @@
+import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
 import { nwCreatePreviewHost } from './preview-host.js';
@@ -427,6 +428,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(selectedIds.length>1)inspect(null);
   clearReview();
   try{
+   if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(request))){
+    const target=nwVertexTarget(request);if(typeof target==='string')inspect(target);
+    review=host.previewVertex(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — API vertex edit';return review;
+   }
    if(request.operation==='frontage'){inspect(request.targetId);return previewFrontage(request,true);}
    if(request.operation==='scale'){
     inspectSelection(request.targetIds);
@@ -622,10 +627,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
   const id=selectedId;
   try{
-   const frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
    const result=host.applyMove(review,approvedIds);openRequest++;
    clearReview();
-   if(frontage){show(result,true);status('Functional frontage applied');}
+   if(vertex){show(result,true);status('Native vertex edit applied');}
+   else if(frontage){show(result,true);status('Functional frontage applied');}
    else if(scale){show(result,true);status('Scaling applied');}
     else if(rotation){show(result,true);status('Rotation applied');}
    else if(clearance){show(result,true);status('Native clearance applied');}
