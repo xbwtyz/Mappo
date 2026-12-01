@@ -3,6 +3,7 @@ import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.j
 import { nwGeometryWorldPolygons,nwGeometryPolygonsContact,nwGeometryPathHitsPolygons } from './world-geometry.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwBuildTranslation } from './world-transformation.js';
+import { nwStageGroupRoots } from './world-group-translation.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
 const NW_CLEARANCE_LIMIT=8;
@@ -85,10 +86,44 @@ export function nwPlanRoadClearance(base,i,m=nwCreateStructureMeter()){
  if(!roots.length)nwClearFail('no road footprint obstruction to retire');
  return nwClearRetirement(w,index,roots.sort(),true,m,true);
 }
-function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false){
+// RE-7D3: exact simultaneous destination footprints only. Do not infer
+// demolition from stale pre-move routes, or try speculative removal subsets.
+// Explicit opt-in; group-required records cannot be retirement candidates.
+export function nwPlanGroupClearance(base,intent,allowClearance,m=nwCreateStructureMeter()){
+ if(allowClearance!==true)nwClearFail('group clearance not authorized');
+ const w=base.world,index=nwClearIndex(w,m),{inventory,after}=nwStageGroupRoots(base,intent,m);
+ const protectedIds=new Set(inventory.protectedIds),selected=new Set(inventory.intent.targetIds),movedBuildings=[],corridors=[],roots=[];
+ for(const e of inventory.mandatoryEffects){
+  m.spend();protectedIds.add(e.id);
+  if(e.kind==='building')movedBuildings.push({id:e.id,polygons:nwGeometryWorldPolygons(after.get(e.id),m)});
+ }
+ for(const row of inventory.affectedRoads){
+  m.spend();const road=after.get(row.id);
+  if(road.geometry.interior.length)nwClearFail('curved incident road clearance not yet supported');
+  corridors.push({points:[after.get(row.startId).geometry.position,after.get(row.endId).geometry.position],radius:road.payload.width/2});
+ }
+ for(const e of w.entities){
+  m.spend();if(e.kind!=='building')continue;
+  const polys=nwGeometryWorldPolygons(after.get(e.id),m);
+  const roadContact=corridors.some(c=>{m.spend();return nwGeometryPathHitsPolygons(c.points,c.radius,polys,m);});
+  if(selected.has(e.id)){
+   if(roadContact)nwClearFail('protected group root intersects destination road: '+e.id);
+   continue;
+  }
+  const buildingContact=movedBuildings.some(b=>{m.spend();return nwGeometryPolygonsContact(b.polygons,polys,m);});
+  if(roadContact||buildingContact){
+   if(protectedIds.has(e.id))nwClearFail('protected group obstruction: '+e.id);
+   roots.push(e.id);if(roots.length>NW_CLEARANCE_LIMIT)nwClearFail('bounded obstruction count exceeded');
+  }
+ }
+ if(!roots.length)nwClearFail('no group destination footprint obstruction to retire');
+ return nwClearRetirement(w,index,roots.sort(),true,m,true,protectedIds);
+}
+function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false,protectedIds=null){
  const {es,bindings,consumers}=index,remove=new Map();
  for(const id of roots){
   m.spend();const e=es.get(id);
+  if(protectedIds?.has(id))nwClearFail('protected group root: '+id);
   if(!e||adaptive&&(e.kind!=='building'||!nwIsProceduralOrigin(e.origin)))nwClearFail('authored or ineligible obstruction: '+id);
   remove.set(id,{id,kind:e.kind,action:'retire',actor:adaptive?'automated':'manual'});
   const b=bindings.get(id);
@@ -105,6 +140,7 @@ function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false){
   if(!['admin-owner','member-of','access-binding','connection'].includes(r.kind)||!source)nwClearFail('unsupported retirement dependency');
   remove.set(r.id,{id:r.id,kind:r.kind,action:'retire',actor:'automated'});
  }
+ if(protectedIds)for(const id of remove.keys()){m.spend();if(protectedIds.has(id))nwClearFail('protected group companion: '+id);}
  const authority=nwCreateAuthority(w,m);
  for(const e of remove.values()){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
  if(roadClearance)for(const r of w.relations){

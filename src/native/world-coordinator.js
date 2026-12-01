@@ -4,7 +4,7 @@ import { nwBuildTranslation } from './world-transformation.js';
 import { nwBuildGroupTranslation } from './world-group-translation.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
-import { nwPlanClearance,nwPlanRoadClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
+import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwInheritFacts } from './world-facts.js';
 import { nwBuildReconstruction,nwVerifyReconstructionDelta } from './world-reconstruction.js';
@@ -193,22 +193,55 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600));
 }
 
-// RE-7D1/D2: detached group candidate agenda. Uses the identical search lease
-// and reserve as the existing coordinator. This is not the verified host
-// admission path; RE-7E will supply the independent group delta verifier.
-export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000)){
- const m=nwCoordSearchMeter(root),attempts=[];
- for(const strategy of ['direct','same-provider','alternate-provider']){
+// RE-7D: detached group candidate agenda, same search lease and reserve.
+// RE-7E supplies the independent group delta verifier and host admission.
+export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000),allowClearance=false){
+ if(typeof allowClearance!=='boolean')nwCoordFail('invalid group clearance permission');
+ const m=nwCoordSearchMeter(root),attempts=[],strategies=['direct','same-provider','alternate-provider'];
+ function attempt(label,build){
   const before=m.snapshot().spent;
   try{
-   m.spend();const proposal=nwBuildGroupTranslation(base,intent,m,strategy);
-   attempts.push({strategy,result:'candidate',work:m.snapshot().spent-before});
-   return {plan:{strategy,...(strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})},proposal,attempts};
+   m.spend();const {plan,proposal}=build();
+   attempts.push({strategy:label,result:'candidate',work:m.snapshot().spent-before});
+   return {plan,proposal,attempts};
   }catch(e){
    // Do not swallow permission, structural, programming, or budget faults.
-   if(/work exhausted/.test(e.message)||!/^Native (move|group direct|world geometry|world relationships|access repair):/.test(e.message))throw e;
-   attempts.push({strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+   if(/work exhausted/.test(e.message)||!/^Native (move|group direct|world geometry|world relationships|access repair|clearance):/.test(e.message))throw e;
+   attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+   return null;
   }
  }
- nwCoordFail('no group candidate: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600));
+ for(const strategy of strategies){
+  const winner=attempt(strategy,()=>{
+   const proposal=nwBuildGroupTranslation(base,intent,m,strategy);
+   return {plan:{strategy,...(strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})},proposal};
+  });
+  if(winner)return winner;
+ }
+ if(allowClearance){
+  const before=m.snapshot().spent;
+  let clearance;
+  try{m.spend();clearance=nwPlanGroupClearance(base,intent,true,m);}
+  catch(e){
+   if(/work exhausted/.test(e.message)||!/^Native clearance:/.test(e.message))throw e;
+   attempts.push({strategy:'clearance-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+  }
+  if(clearance){
+   const stripped=nwClearStrip(base,clearance,m);
+   attempts.push({strategy:'clearance-discovery',result:'planned',work:m.snapshot().spent-before});
+   for(const strategy of strategies){
+    const winner=attempt('clearance-'+strategy,()=>{
+     // Use original-world authority even after stripping; retirement itself
+     // was checked against the same original policies and dependencies.
+     const moved=nwBuildGroupTranslation(stripped,intent,m,strategy,base);
+     const effects=nwCoordSort([...clearance.effects,...moved.effects]);
+     const seen=new Set();
+     for(const e of effects){m.spend();if(seen.has(e.id))nwCoordFail('group retirement/movement effect conflict');seen.add(e.id);}
+     return {plan:{strategy:'clearance-'+strategy,clearance,...(strategy==='alternate-provider'?{reassignments:moved.reassignments}:{})},proposal:{...moved,effects}};
+    });
+    if(winner)return winner;
+   }
+  }
+ }
+ nwCoordFail('no group candidate: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600));
 }

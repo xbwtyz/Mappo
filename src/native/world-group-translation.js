@@ -6,15 +6,12 @@ import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReassign } from './world-access.js';
 import { nwValidateRelationships } from './world-relationships.js';
 function nwGroupDirectFail(s){throw Error('Native group direct: '+s);}
-export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct'){
- if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy');
+export function nwStageGroupRoots(base,request,m){
  const inventory=nwInventoryGroupTranslation(base,request,m),{intent}=inventory,{dx,dy}=intent,w=base.world;
  const old=new Map(),after=new Map(),edges=new Map(),changedEdges=new Map(),effects=new Map();
  for(const e of w.entities){m.spend();old.set(e.id,e);after.set(e.id,e);}
  for(const r of w.relations){m.spend();edges.set(r.id,r);}
  const mark=e=>{m.spend();effects.set(e.id,e);};
- const repairGuards=new Set(),reassignments=[];let repairs=0;
- const authority=nwCreateAuthority(w,m);
  const movedPoint=p=>{
   m.spend();const q=nwMovePoint(p,dx,dy);
   if(dx&&q.x===p.x||dy&&q.y===p.y)nwGroupDirectFail('displacement below representable precision');
@@ -34,6 +31,13 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
    replace(original,{...original.geometry,polygons:original.geometry.polygons.map(p=>{m.spend();return {outer:ring(p.outer),holes:p.holes.map(ring)};})});
   }
  }
+ return {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace};
+}
+export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct',authorityBase=base){
+ if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy');
+ const {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace}=nwStageGroupRoots(base,request,m),{dx,dy}=intent,w=base.world;
+ const repairGuards=new Set(),reassignments=[];let repairs=0;
+ const authority=nwCreateAuthority(authorityBase.world,m);
  // Solve each affected access path only once, using both original terminal
  // constraints and the complete staged road geometry. Do not run a solver.
  // If both anchors move rigidly, preserve every point and station by translation.
