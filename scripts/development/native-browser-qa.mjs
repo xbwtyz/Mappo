@@ -1028,6 +1028,10 @@ for(const engine of [chromium,firefox]){
    await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
    const groupAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot());
    const groupRoots=scaleIds.map(id=>groupAfter.project.world.entities.find(e=>e.id===id));
+   await get('nw-transform-guides').check();
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),groupAfter);
+   await page.screenshot({path:new URL(engine.name()+'-transform-guides.png',dir).pathname});
+   await get('nw-transform-guides').uncheck();
    await get('nw-scale-factor').fill('1.05');await get('nw-spacing-scale').click();assert(await get('nw-apply').isEnabled());
    await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
    const spacingAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot());

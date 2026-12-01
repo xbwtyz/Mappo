@@ -5,6 +5,7 @@ import { nwFitCamera,nwDrawNative,nwScreenToWorld } from './preview-renderer.js'
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from './preview-inspection.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
+import { nwAreaHandleLayout,nwDrawAreaHandles } from './preview-handles.js';
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
@@ -56,6 +57,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // reviewed pose is drawn underneath its live replacement.
   nwDrawNative(ctx,live?gesture.background:review?.plan||view.plan,camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);
+  if(!gesture&&!review&&el('nw-transform-guides').checked)nwDrawAreaHandles(ctx,nwAreaHandleLayout(view.plan,selectedIds,camera,width,height));
   el('nw-apply').disabled=!review||!!gesture;
   if(!live)showFacts();
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
@@ -416,6 +418,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   });
  }
  el('nw-scale-factor').addEventListener('input',()=>{clearReview();paint();});
+ el('nw-transform-guides').addEventListener('change',()=>paint());
  function previewRotation(intent,allowClearance,fromApi=false){
   clearReview();
   try{
