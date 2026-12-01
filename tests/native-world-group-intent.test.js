@@ -77,3 +77,24 @@ test('one supplied meter bounds the whole operation and refusal cannot mutate in
  assert.throws(()=>nwInventoryGroupTranslation(p,q,shared),/work exhausted/);
  assert.deepEqual(p,before);assert.deepEqual(q,qb);
 });
+
+test('canonical sort meters equal work for all selection orders and exact-budget boundaries',()=>{
+ const p=gen(),ids=entities(p,'parcel').slice(0,13).map(e=>e.id),orders=[ids,[...ids].reverse(),[...ids].sort(),ids.slice(5).concat(ids.slice(0,5))];
+ const m=nwCreateStructureMeter(),first=nwNormalizeGroupIntent(req(ids),m),cost=m.snapshot().spent;
+ for(const order of orders){
+  const budget=nwCreateStructureMeter(cost);
+  assert.deepEqual(nwNormalizeGroupIntent(req(order),budget),first);
+  assert.equal(budget.snapshot().remaining,0);
+  assert.throws(()=>nwNormalizeGroupIntent(req(order),nwCreateStructureMeter(cost-1)),/work exhausted/);
+ }
+ const baseMeter=nwCreateStructureMeter(),inventory=nwInventoryGroupTranslation(p,req(ids),baseMeter),fullCost=baseMeter.snapshot().spent;
+ for(const order of orders){
+  const budget=nwCreateStructureMeter(fullCost);
+  assert.deepEqual(nwInventoryGroupTranslation(p,req(order),budget),inventory);
+  assert.equal(budget.snapshot().remaining,0);
+ }
+ const reordered=structuredClone(p);reordered.world.entities.reverse();reordered.world.relations.reverse();
+ const budget=nwCreateStructureMeter(fullCost);
+ assert.deepEqual(nwInventoryGroupTranslation(reordered,req(ids),budget),inventory);
+ assert.equal(budget.snapshot().remaining,0);
+});

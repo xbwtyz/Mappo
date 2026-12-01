@@ -3,9 +3,28 @@
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 const NW_GROUP_KINDS=['parcel','building','road','junction'];
 function nwGroupFail(s){throw Error('Native group: '+s);}
-function nwGroupOrder(a,b,m){m.spend();return a<b?-1:a>b?1:0;}
-function nwGroupIds(xs,m){return Object.freeze([...xs].sort((a,b)=>nwGroupOrder(a,b,m)));}
-function nwGroupRows(xs,m){return Object.freeze([...xs].sort((a,b)=>nwGroupOrder(a.id,b.id,m)).map(x=>{m.spend();return Object.freeze(x);}));}
+// Bottom-up merge passes have a fixed, bounded charge for a given count:
+// one copied item per pass, at most one comparison per item. Precharge
+// both before doing the pass, so input permutations cannot buy extra work.
+function nwGroupCanonicalSort(xs,key,m){
+ let a=[];
+ for(const x of xs){m.spend();a.push(x);}
+ const n=a.length;
+ if(n<2)return a;
+ m.spend(n);let b=new Array(n);
+ for(let width=1;width<n;width*=2){
+  m.spend(2*n);
+  for(let start=0;start<n;start+=2*width){
+   const mid=Math.min(start+width,n),end=Math.min(start+2*width,n);
+   let i=start,j=mid;
+   for(let k=start;k<end;k++)b[k]=i<mid&&(j>=end||key(a[i])<=key(a[j]))?a[i++]:a[j++];
+  }
+  [a,b]=[b,a];
+ }
+ return a;
+}
+function nwGroupIds(xs,m){return Object.freeze(nwGroupCanonicalSort(xs,x=>x,m));}
+function nwGroupRows(xs,m){return Object.freeze(nwGroupCanonicalSort(xs,x=>x.id,m).map(x=>{m.spend();return Object.freeze(x);}));}
 export function nwNormalizeGroupIntent(q,m=nwCreateStructureMeter()){
  m.spend();
  if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwGroupFail('invalid intent');

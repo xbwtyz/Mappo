@@ -98,3 +98,14 @@ test('inventory entrance descriptor is detached from base and immutable',async()
  const loc=r.affectedAccessPaths[0].entrances[0].entrance;
  assert.notEqual(loc,binding.payload.entrance);assert(Object.isFrozen(loc));assert(!Object.isFrozen(binding.payload.entrance));
 });
+
+test('equivalent group orders have identical direct candidate admission at the exact work limit',()=>{
+ const p=gen(),ids=p.world.entities.filter(e=>['road','junction','building','parcel'].includes(e.kind)).map(e=>e.id),m=nwCreateStructureMeter();
+ const r=nwBuildGroupTranslation(p,req(ids,22,2),m),cost=m.snapshot().spent;
+ for(const order of [[...ids].reverse(),[...ids].sort(),ids.slice(7).concat(ids.slice(0,7))]){
+  const budget=nwCreateStructureMeter(cost),next=nwBuildGroupTranslation(p,req(order,22,2),budget);
+  assert.deepEqual(next.project,r.project);assert.deepEqual(next.effects,r.effects);
+  assert.equal(budget.snapshot().remaining,0);
+  assert.throws(()=>nwBuildGroupTranslation(p,req(order,22,2),nwCreateStructureMeter(cost-1)),/work exhausted/);
+ }
+});
