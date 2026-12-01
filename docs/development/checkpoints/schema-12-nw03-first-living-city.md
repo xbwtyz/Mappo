@@ -66,3 +66,6 @@ Exact cf8335b4c121b71d1cb47c010e67b7bb92f13512; [Fast Checks 46556140081](https:
 
 ## NW-10 A — Grand Qualification admission
 See [native cohort and explicit release readiness gaps](schema-12-nw10-grand-qualification.md). Added frozen 72-trial cache-mode native cohort, exact archive/history/authority safety assertions and non-authoritative host attempt-work telemetry including failed searches/Apply. No historical tournament or production switch. Pending exact-head checks; full constitutional qualification remains outstanding.
+
+## NW-10 A qualification — native foundation closeout
+Exact e088f2ef7fe15e32f1c0efc8f900895b033bfbcf; Fast Checks 46557227285, 18/18 jobs and 175/175 tests across 23 files; Native Preview 46557227161, Chromium and Firefox, artifact 15444131934. All 72 cohort cases executed, 36 commits, 24 required safety refusals, 12 road capability refusals. See [qualification record and release blockers](schema-12-nw10-grand-qualification.md) and [case evidence](schema-12-nw10-cohort-v1.json). Foundation 14/14 bounded milestones, full release blocked. Recommended next scoped operation is native road/junction access repair, pending separate scope approval. No main, release, Pages or legacy save work.
