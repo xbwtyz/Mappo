@@ -110,7 +110,7 @@
       "large|42|road-junction|perpendicular|48",
       "large|42|road-junction|diagonal|0.1",
       "large|42|road-junction|diagonal|12",
-      "large|42|road-served-buildings|longitudinal|12",
+      "large|42|road-served-buildings|longitudinal|1",
       "large|42|road-served-buildings|perpendicular|1",
       "large|42|road-served-buildings|perpendicular|48",
       "large|42|road-served-buildings|diagonal|0.1",
