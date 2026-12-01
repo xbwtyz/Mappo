@@ -1274,6 +1274,25 @@ for(const engine of [chromium,firefox]){
     await get('nw-vertex-mode').selectOption('off');
     await get('nw-undo').click();await get('nw-undo').click();
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    // RE-12H numeric edge edits and access point controls on the mounted API.
+    await get('nw-entity').selectOption(parcel.id);await get('nw-vertex-mode').selectOption('edges');await get('nw-vertex-index').selectOption('e:0:0:0');
+    const ea=ring[0],eb=ring[1],ex=Math.sign(center.x-(ea.x+eb.x)/2)*.25,ey=Math.sign(center.y-(ea.y+eb.y)/2)*.25;
+    await get('nw-vertex-dx').fill(String(ex));await get('nw-vertex-dy').fill(String(ey));await get('nw-vertex-move').click();
+    assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    await get('nw-map').focus();await page.keyboard.press('e');const shaped=await page.evaluate(id=>window.Mappo.world.getEntity(id),parcel.id);
+    assert.deepEqual(shaped.geometry.polygons[0].outer,ring.map((v,i)=>i<2?{x:v.x+ex||0,y:v.y+ey||0}:v));
+    assert.match(await get('nw-vertex-count').textContent(),/^0 control/);
+    await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    const access=original.project.world.entities.find(e=>e.kind==='accessPath'&&e.geometry.points.length===2);assert(access);
+    await get('nw-entity').selectOption(access.id);await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-index').selectOption('e:0:0:0');await get('nw-vertex-insert').click();
+    assert(await get('nw-apply').isEnabled());await get('nw-map').focus();await page.keyboard.press('e');
+    await get('nw-vertex-mode').selectOption('points');
+    assert.deepEqual(await get('nw-vertex-index').locator('option').evaluateAll(options=>options.map(o=>o.value)),['','p:0:0:1']);
+    await get('nw-vertex-index').selectOption('p:0:0:1');await get('nw-map').focus();await page.keyboard.press('Delete');
+    assert(await get('nw-apply').isEnabled());await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    await get('nw-vertex-mode').selectOption('off');await get('nw-undo').click();await get('nw-undo').click();
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),original.project);
+    console.log('ROYAL_SCULPTOR_MOUNTED '+JSON.stringify({browser:engine.name(),edge:true,path:true,endpoints:true,selectionReset:true,history:true}));
     console.log('ROYAL_VERTEX_UI '+JSON.stringify({browser:engine.name(),insert:true,delete:true,live:true,cancel:true,history:true}));
    }
     console.log('ROYAL_INSTRUMENTS_INTEGRATION '+JSON.stringify({browser:engine.name(),outcomes,archive:true,history:true,camera:true,stale:true}));

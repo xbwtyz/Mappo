@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePublicApi } from '../src/native/public-api.js';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
-function fixture(){
- let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
+function fixture(factMode='warm'){
+ let n=0;const host=nwCreatePreviewHost({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
  const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
@@ -373,4 +373,65 @@ test('public path insert and remove are atomic and reject endpoint movement',()=
  assert.equal(api.world.getEntity(path.id).geometry.points.length,3);
  const before=host.view();assert.throws(()=>api.edit.preview({operation:'path-point-move',targetId:path.id,pointIndices:[0],dx:1,dy:0}),e=>e.diagnostic?.code==='INVALID_INPUT');assert.equal(host.view(),before);
  const del=api.edit.preview({operation:'path-point-delete',targetId:path.id,pointIndices:[1]});api.edit.apply(del.reviewId,del.effects.map(e=>e.id));assert.deepEqual(host.view().document.project,base.document.project);
+});
+
+
+import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
+import {nwValidateRelationships} from '../src/native/world-relationships.js';
+test('RE-12H composed vertex transactions are identical in off, demand and warm fact modes',()=>{
+ const results=[];
+ for(const mode of ['off','demand','warm']){
+  const {api,host}=fixture(mode),base=api.world.getSnapshot(),states=[base.project],outcomes=[],work=[];
+  const parcel=api.world.getEntities('parcel')[0],building=api.world.getEntities('building')[0],path=api.world.getEntities('accessPath')[0];
+  const addr=(entity,vertexIndex=0)=>({targetId:entity.id,polygonIndex:0,ringIndex:0,vertexIndex});
+  const run=q=>{
+   const before=host.view(),history=host.history(),r=api.edit.preview(q);
+   assert.equal(host.view(),before);assert.deepEqual(host.history(),history);assert(r.requiresConsent);
+   const receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),after=api.world.getSnapshot();
+   assert.equal(after.revision,before.revision+1);assert.equal(receipt.history.undo,history.undo+1);
+   assert.deepEqual(receipt.effects,r.effects);assert.deepEqual(after.project.world.allocation,base.project.world.allocation);
+   assert.deepEqual(after.project.world.entities.map(e=>e.id),base.project.world.entities.map(e=>e.id));
+   assert.deepEqual(after.project.world.relations.map(e=>e.id),base.project.world.relations.map(e=>e.id));
+   assert.deepEqual(after.project.world.policies,base.project.world.policies);
+   nwValidateRelationships(after.project);states.push(after.project);
+   outcomes.push({operation:q.operation,intent:r.intent,plan:r.vertexPlan,effects:r.effects});
+   assert(r.work<=2000000);assert(receipt.work.apply.success&&receipt.work.apply.spent<=4000000);
+   work.push({operation:q.operation,review:r.work,apply:receipt.work.apply.spent});
+  };
+  const ring=parcel.geometry.polygons[0].outer,a=ring[0],b=ring[1],center={x:ring.reduce((n,p)=>n+p.x,0)/ring.length,y:ring.reduce((n,p)=>n+p.y,0)/ring.length};
+  const dx=Math.sign(center.x-(a.x+b.x)/2)*.25,dy=Math.sign(center.y-(a.y+b.y)/2)*.25;
+  run({operation:'vertex-insert',edge:addr(parcel),fraction:.5});
+  run({operation:'vertex-move',vertices:[addr(parcel,1)],dx,dy});
+  run({operation:'vertex-delete',vertices:[addr(parcel,1)]});
+  assert.deepEqual(api.world.getEntity(parcel.id),parcel);
+  run({operation:'edge-move',edge:addr(parcel),dx,dy});
+  const br=building.geometry.polygons[0].outer,port=building.payload.ports[0].point;
+  const i=br.findIndex((a,k)=>{const b=br[(k+1)%br.length];return a.y===b.y&&a.y===port.y&&port.x>Math.min(a.x,b.x)&&port.x<Math.max(a.x,b.x);});
+  assert(i>=0);
+  run({operation:'vertex-frontage',edit:{operation:'edge-move',edge:addr(building,i),dx:0,dy:Math.sign(br[(i+1)%br.length].x-br[i].x)*.25}});
+  // The next path is a different consumer from the reshaped building.
+  const other=api.world.getEntities('accessPath').find(e=>e.id!==path.id&&e.geometry.points.length===2);
+  assert(other);const endpoints=other.geometry.points;
+  run({operation:'path-point-insert',targetId:other.id,segmentIndex:0,fraction:.5});
+  run({operation:'path-point-insert',targetId:other.id,segmentIndex:0,fraction:.5});
+  run({operation:'path-point-insert',targetId:other.id,segmentIndex:2,fraction:.5});
+  run({operation:'path-point-move',targetId:other.id,pointIndices:[2],dx:.25,dy:0});
+  const bent=api.world.getEntity(other.id).geometry.points;assert.deepEqual([bent[0],bent.at(-1)],endpoints);
+  run({operation:'path-point-delete',targetId:other.id,pointIndices:[3,1,2]});
+  assert.deepEqual(api.world.getEntity(other.id),other);
+  // Refusal with redo history: no unintended state or history mutation.
+  api.edit.undo();const preserved=host.view(),history=host.history();
+  assert.throws(()=>api.edit.preview({operation:'path-point-move',targetId:other.id,pointIndices:[0],dx:1,dy:0}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+  assert.equal(host.view(),preserved);assert.deepEqual(host.history(),history);
+  api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,states.at(-1));
+  for(let k=states.length-2;k>=0;k--){api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,states[k]);}
+  for(let k=1;k<states.length;k++){api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,states[k]);}
+  const final=api.world.getSnapshot().project,save=host.save(),r=api.edit.preview({operation:'vertex-insert',edge:addr(parcel),fraction:.5});
+  host.open(save);assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(final));
+  assert.deepEqual(host.save(),save);assert.equal(host.history().undo,0);
+  assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+  results.push({states,outcomes});
+  console.log('ROYAL_SCULPTOR_COMPOSITION '+JSON.stringify({mode,operations:work.length,work,archive:true,history:true,stale:true}));
+ }
+ assert.deepEqual(results[1],results[0]);assert.deepEqual(results[2],results[0]);
 });
