@@ -145,3 +145,34 @@ test('road clearance retires exact occupied obstruction and its exclusive route,
  const extra=structuredClone(p);extra.world.entities=extra.world.entities.filter(e=>e.id!==base.world.entities.find(e=>e.kind==='parcel').id);
  assert.throws(()=>nwVerifyCoordinatedDelta(base,extra,i,chosen.plan,r.effects),/retirement inventory/);
 });
+
+test('road reconstruction creates fresh replacement identities, optional open space, and monotone undo',()=>{
+ const {host:h,first,a}=unionFixture(),doc=structuredClone(h.view().document),w=doc.project.world;
+ const building=w.entities.find(e=>e.id===first.id),path=w.entities.find(e=>e.id===a.path.id);
+ building.geometry.transform.y=4.5;path.geometry.points[0].y=4.5;
+ const base=h.open(nwEncodeNativeDocument(doc)).document.project;
+ const i=nwNormalizeCoordinated({targetId:a.connection.targetId,dx:0,dy:2,allowClearance:true,allowReconstruction:true});
+ const plain=nwChooseCoordinated(base,{...i,allowReconstruction:false});
+ assert.equal(plain.plan.strategy,'road-clearance');
+ const chosen=nwChooseCoordinated(base,i);assert.equal(chosen.plan.strategy,'road-reconstruction');
+ const r=h.previewCoordinated(i);assert.equal(r.strategy,'road-reconstruction');assert.equal(h.view().document.project,base);
+ const adds=r.effects.filter(e=>e.action==='create');assert.equal(adds.length,5);assert(adds.every(e=>e.actor==='automated'));
+ assert.throws(()=>nwBuildCoordinated(base,{...i,allowReconstruction:false},chosen.plan),/not authorized/);
+ const p=apply(h,r),newBuilding=p.world.entities.find(e=>e.origin==='reconstructed');
+ assert(newBuilding&&newBuilding.id!==building.id);
+ assert(!p.world.entities.some(e=>e.id===building.id||e.id===path.id));
+ assert.deepEqual(p.world.entities.filter(e=>e.kind==='parcel'),base.world.entities.filter(e=>e.kind==='parcel'));
+ assert.equal(p.world.allocation.namespaces[0].highWater,base.world.allocation.namespaces[0].highWater+5);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(p));
+ const undo=h.undo().document.project;
+ assert.deepEqual(undo.world.entities,base.world.entities);assert.deepEqual(undo.world.relations,base.world.relations);
+ assert.deepEqual(undo.world.allocation,p.world.allocation);
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(p));
+ const bad=structuredClone(p);bad.world.entities.find(e=>e.id===newBuilding.id).geometry.transform.y+=1;
+ assert.throws(()=>nwVerifyCoordinatedDelta(base,bad,i,chosen.plan,r.effects),/inventory differs/);
+ const owner=w.relations.find(e=>e.kind==='admin-owner'&&e.sourceId===building.id);
+ const denied=structuredClone(base);denied.world.policies.rules.push({targetId:owner.targetId,actor:'automated',action:'create',decision:'deny'});
+ const fallback=nwChooseCoordinated(denied,i);assert.equal(fallback.plan.strategy,'road-clearance');
+ assert(!fallback.proposal.effects.some(e=>e.action==='create'));
+ assert(fallback.attempts.some(e=>e.strategy==='road-reconstruction'&&e.result==='refused'));
+});

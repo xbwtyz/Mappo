@@ -22,6 +22,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function syncClearanceOption(kind=el('nw-selected-kind').textContent){
   el('nw-adaptive').disabled=kind!=='building'&&(!['road','junction'].includes(kind)||!el('nw-unified').checked);
   if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;
+  el('nw-reconstruct').disabled=!['road','junction'].includes(kind)||!el('nw-unified').checked||!el('nw-adaptive').checked;
+  if(el('nw-reconstruct').disabled)el('nw-reconstruct').checked=false;
  }
  function inspect(id){
   clearReview();
@@ -115,7 +117,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const dx=el('nw-dx').value,dy=el('nw-dy').value;
    if(!dx.trim()||!dy.trim())throw Error('Enter both displacement values');
    const request={targetId:selectedId,dx:Number(dx),dy:Number(dy)};
-   review=el('nw-unified').checked?host.previewCoordinated({...request,allowClearance:el('nw-adaptive').checked}):el('nw-access-repair').checked?host.previewAccess(request):el('nw-adaptive').checked?host.previewClearance({...request,operation:'adaptive-move'}):host.previewMove(request);
+   review=el('nw-unified').checked?host.previewCoordinated({...request,allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}):el('nw-access-repair').checked?host.previewAccess(request):el('nw-adaptive').checked?host.previewClearance({...request,operation:'adaptive-move'}):host.previewMove(request);
    el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
    el('nw-preview-label').textContent='REVIEW — not applied'+(review.strategy?' · '+review.strategy+' · '+review.work+' work':'');status('Review exact affected records');paint();
   }catch(e){status(e.message,true);paint();}
@@ -138,8 +140,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-policy-rule').addEventListener('click',()=>previewPolicy('rule'));
  el('nw-policy-lock').addEventListener('click',()=>previewPolicy('lock'));
  el('nw-preview').addEventListener('click',preview);
- el('nw-adaptive').addEventListener('change',()=>{if(el('nw-adaptive').checked)el('nw-access-repair').checked=false;clearReview();paint();});
- el('nw-access-repair').addEventListener('change',()=>{if(el('nw-access-repair').checked){el('nw-adaptive').checked=false;el('nw-unified').checked=false;}clearReview();paint();});
+ el('nw-adaptive').addEventListener('change',()=>{if(el('nw-adaptive').checked)el('nw-access-repair').checked=false;syncClearanceOption();clearReview();paint();});
+ el('nw-reconstruct').addEventListener('change',()=>{clearReview();paint();});
+ el('nw-access-repair').addEventListener('change',()=>{if(el('nw-access-repair').checked){el('nw-adaptive').checked=false;el('nw-unified').checked=false;}syncClearanceOption();clearReview();paint();});
  el('nw-unified').addEventListener('change',()=>{if(el('nw-unified').checked)el('nw-access-repair').checked=false;syncClearanceOption();clearReview();paint();});
  el('nw-retire').addEventListener('click',()=>{
   clearReview();

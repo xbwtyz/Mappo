@@ -6,6 +6,7 @@ import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVer
 import { nwPlanClearance,nwPlanRoadClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwInheritFacts } from './world-facts.js';
+import { nwBuildReconstruction,nwVerifyReconstructionDelta } from './world-reconstruction.js';
 const NW_COORD_SEARCH=1400000;
 function nwCoordFail(s){throw Error('Native coordination: '+s);}
 function nwCoordEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
@@ -14,7 +15,8 @@ function nwCoordAccessIntent(i){return nwNormalizeAccess(i);}
 function nwCoordClearIntent(i){return {operation:'adaptive-move',targetId:i.targetId,dx:i.dx,dy:i.dy};}
 export function nwNormalizeCoordinated(q){
  if(!q||typeof q.targetId!=='string'||typeof q.allowClearance!=='boolean'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwCoordFail('invalid intent');
- return Object.freeze({operation:'coordinated-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0,allowClearance:q.allowClearance});
+ if(q.allowReconstruction!==undefined&&typeof q.allowReconstruction!=='boolean'||q.allowReconstruction&&!q.allowClearance)nwCoordFail('invalid reconstruction permission');
+ return Object.freeze({operation:'coordinated-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0,allowClearance:q.allowClearance,...(q.allowReconstruction?{allowReconstruction:true}:{})});
 }
 function nwCoordSearchMeter(root){
  // Search cannot consume the final 600k of the existing 2M Review share.
@@ -56,12 +58,18 @@ function nwCoordRoadClearVerify(base,after,i,plan,reported,m){
  if(!nwCoordEq(nwCoordSort([...expected.effects,...actual]),reported,m))nwCoordFail('road clearance effect inventory differs');
  return reported;
 }
+function nwCoordReconstructionBuild(base,i,plan,m){
+ if(i.allowReconstruction!==true||!i.allowClearance||plan.movement?.strategy!=='road-clearance'||!plan.movement.clearance.roots.includes(plan.rootId))nwCoordFail('reconstruction not authorized');
+ const cleared=nwCoordRoadClearBuild(base,i,plan.movement,m),r=nwBuildReconstruction(base,cleared.project,plan.rootId,m);
+ return {...r,intent:i,effects:nwCoordSort([...cleared.effects,...r.effects])};
+}
 export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  let r;
  if(plan.strategy==='direct')r=nwBuildTranslation(base,i,m);
  else if(plan.strategy==='road-access')r=nwBuildTranslation(base,i,m,true);
  else if(plan.strategy==='road-reassign')r=nwBuildTranslation(base,i,m,true,{reassignments:plan.reassignments});
  else if(plan.strategy==='road-clearance')return nwCoordRoadClearBuild(base,i,plan,m);
+ else if(plan.strategy==='road-reconstruction')return nwCoordReconstructionBuild(base,i,plan,m);
  else if(plan.strategy==='access')r=nwBuildAccess(base,nwCoordAccessIntent(i),plan.route,m);
  else if(plan.strategy==='clearance'&&i.allowClearance)r=nwBuildClearance(base,nwCoordClearIntent(i),plan.clearance,m);
  else if(plan.strategy==='combined'&&i.allowClearance)return nwCoordBuildCombined(base,i,plan,m);
@@ -73,6 +81,14 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  if(plan.strategy==='road-access')return nwVerifyRoadRepairDelta(base,after,i,reported,m);
  if(plan.strategy==='road-reassign')return nwVerifyRoadRepairDelta(base,after,i,reported,m,plan.reassignments);
  if(plan.strategy==='road-clearance')return nwCoordRoadClearVerify(base,after,i,plan,reported,m);
+ if(plan.strategy==='road-reconstruction'){
+  if(i.allowReconstruction!==true||!i.allowClearance||plan.movement?.strategy!=='road-clearance'||!plan.movement.clearance.roots.includes(plan.rootId))nwCoordFail('reconstruction not authorized');
+  const created=reported.filter(e=>e.action==='create'),movement=reported.filter(e=>e.action!=='create');
+  const cleared=nwVerifyReconstructionDelta(base,after,plan.rootId,created,m);
+  nwCoordRoadClearVerify(base,cleared,i,plan.movement,movement,m);
+  if(!nwCoordEq(nwCoordSort([...movement,...created]),reported,m))nwCoordFail('reconstruction effect inventory differs');
+  return reported;
+ }
  if(plan.strategy==='access')return nwVerifyAccessDelta(base,after,nwCoordAccessIntent(i),plan.route,reported,m);
  if(!i.allowClearance)nwCoordFail('clearance not authorized');
  if(plan.strategy==='clearance')return nwVerifyClearanceDelta(base,after,nwCoordClearIntent(i),plan.clearance,reported,m);
@@ -109,6 +125,33 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    return null;
   }
  }
+ // Keep the verified open-space result. Optional reconstruction has a
+ // non-renewable sub-cap of the same search treasury, not a fresh allowance.
+ function finishRoadClear(winner){
+  if(!i.allowReconstruction)return winner;
+  const before=m.snapshot().spent,cap=Math.min(200000,m.snapshot().remaining);
+  let spent=0;
+  const optional=nwInheritFacts(m,Object.freeze({spend(n=1){if(n>cap-spent)nwCoordFail('optional reconstruction cap exhausted');m.spend(n);spent+=n;},snapshot(){return {spent,remaining:cap-spent};}}));
+  const plan={strategy:'road-reconstruction',movement:winner.plan,rootId:winner.plan.clearance.roots[0]};
+  let proposal;
+  try{
+   const r=nwBuildReconstruction(base,winner.proposal.project,plan.rootId,optional);
+   proposal={...r,intent:i,effects:nwCoordSort([...winner.proposal.effects,...r.effects])};
+  }catch(e){
+   if(!/^Native (reconstruction|world geometry|world relationships|world structure|authority|coordination):/.test(e.message))throw e;
+   attempts.push({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180)});
+   return winner;
+  }
+  try{nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,optional);}
+  catch(e){
+   if(e.message==='Native coordination: optional reconstruction cap exhausted'){
+    attempts.push({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message});return winner;
+   }
+   nwCoordFail('independent verification failed: '+e.message);
+  }
+  attempts.push({strategy:plan.strategy,result:'verified',work:m.snapshot().spent-before});
+  return {plan,proposal,attempts};
+ }
  const run=plan=>({plan,proposal:nwBuildCoordinated(base,i,plan,m)});
  let winner=attempt('direct',()=>run({strategy:'direct'}));
  if(winner)return winner;
@@ -122,12 +165,12 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    winner=attempt('road-clearance',()=>{
     const clearance=nwPlanRoadClearance(base,i,m);
     return run({strategy:'road-clearance',clearance,reassignments:null});
-   });if(winner)return winner;
+   });if(winner)return finishRoadClear(winner);
    winner=attempt('road-clearance-reassign',()=>{
     const clearance=nwPlanRoadClearance(base,i,m),stripped=nwClearStrip(base,clearance,m);
     const r=nwBuildTranslation(stripped,i,m,true,{discover:true},true);
     return {plan:{strategy:'road-clearance',clearance,reassignments:r.reassignments},proposal:{...r,intent:i,effects:nwCoordSort([...clearance.effects,...r.effects])}};
-   });if(winner)return winner;
+   });if(winner)return finishRoadClear(winner);
   }
   nwCoordFail('no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600));
  }
