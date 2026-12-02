@@ -177,10 +177,17 @@ for(const engine of [chromium,firefox]){
   await page.waitForFunction(v=>document.getElementById('nw-map').toDataURL()!==v,hoverBefore.pixels);
   assert.equal(await get('nw-selected-id').textContent(),'');
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hoverBefore.world);
+  assert(await get('nw-transform-guides').isChecked(),'automatic handles must default on');
+  await page.evaluate(()=>{const ctx=document.getElementById('nw-map').getContext('2d'),stroke=ctx.strokeRect;window.__firstGizmo=0;ctx.strokeRect=function(...args){if(this.strokeStyle==='#087b83'&&this.getLineDash().length)window.__firstGizmo++;return stroke.apply(this,args);};window.__restoreFirstGizmo=()=>{ctx.strokeRect=stroke;delete window.__firstGizmo;delete window.__restoreFirstGizmo;};});
   await page.mouse.click(p.x,p.y);
+  assert(await page.evaluate(()=>window.__firstGizmo>0),'first object click must actually draw gizmo');
+  await page.evaluate(()=>window.__restoreFirstGizmo());
   assert.equal(await get('nw-selected-id').textContent(),building.id);
   assert.equal(await get('nw-selected-kind').textContent(),'building');
   assert.match(await get('nw-details').textContent(),/access-binding/);
+  // Historical picking and pan fixtures exercise the optional hidden-guide mode;
+  // the automatic-on startup is independently exercised above and below.
+  await get('nw-transform-guides').uncheck();
   await page.keyboard.press('c');
   assert.notEqual(await get('nw-selected-id').textContent(),building.id);
   assert.notEqual(await get('nw-selected-id').textContent(),'');
@@ -2780,6 +2787,42 @@ for(const engine of [chromium,firefox]){
    }
    console.log('ROYAL_INSTRUMENTS_II_AXIS_SCALE '+JSON.stringify({browser:engine.name(),edgeGrips:4,exactApiEffects:true,immutable:true,cancel:true}));
    await get('nw-transform-guides').uncheck();
+  }
+  // Transformer I3a: actual automatic selection bounds and transient pivot.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot()),history=()=>page.evaluate(()=>window.Mappo.edit.history());
+   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Royal Pivot Instruments',replace:true}));
+   await get('nw-tool-select').click();await get('nw-transform-guides').check();await get('nw-pivot-mode').selectOption('center');
+   await chooseKind('parcel');await get('nw-fit').click();
+   const base=await snap(),hist=await history(),parcels=base.project.world.entities.filter(e=>e.kind==='parcel').slice(0,2),render=nwRenderPlan(base.project);
+   const midpoint=e=>{const v=e.geometry.polygons[0].outer;return {x:v.reduce((n,p)=>n+p.x,0)/v.length,y:v.reduce((n,p)=>n+p.y,0)/v.length};};
+   await page.evaluate(()=>{const ctx=document.getElementById('nw-map').getContext('2d'),stroke=ctx.strokeRect;window.__i3Bounds=[];ctx.strokeRect=function(x,y,w,h){if(this.strokeStyle==='#087b83'&&this.getLineDash().length)window.__i3Bounds.push({x,y,w,h});return stroke.call(this,x,y,w,h);};window.__restoreI3=()=>{ctx.strokeRect=stroke;delete window.__i3Bounds;delete window.__restoreI3;};});
+   let frame=await captureCameraFrame(),at=nwFramePoint(frame,midpoint(parcels[0]));
+   await page.mouse.click(at.x,at.y);assert.equal(await get('nw-selected-id').textContent(),parcels[0].id);
+   assert(await page.evaluate(()=>window.__i3Bounds.length>0));
+   frame=await captureCameraFrame();at=nwFramePoint(frame,midpoint(parcels[1]));
+   await page.keyboard.down('Shift');await page.mouse.click(at.x,at.y);await page.keyboard.up('Shift');
+   assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+   frame=await captureCameraFrame();const group=nwAreaHandleLayout(render,parcels.map(e=>e.id),frame.camera,frame.rect.width,frame.rect.height),bounds=await page.evaluate(()=>window.__i3Bounds.at(-1));
+   assert(Math.abs(bounds.w-(group.bounds.right-group.bounds.left))<.1);assert(Math.abs(bounds.h-(group.bounds.bottom-group.bounds.top))<.1);
+   await page.evaluate(()=>{window.__i3Bounds=[];});
+   await page.mouse.click(frame.rect.x+4,frame.rect.y+4);assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+   assert.equal(await page.evaluate(()=>window.__i3Bounds.length),0);
+   await chooseEntity(parcels[0].id);frame=await captureCameraFrame();
+   const layout=nwAreaHandleLayout(render,[parcels[0].id],frame.camera,frame.rect.width,frame.rect.height),pivot=nwFramePoint(frame,layout.pivot);
+   const getPivot=async()=>({x:Number(await get('nw-pivot-x').inputValue()),y:Number(await get('nw-pivot-y').inputValue())});
+   await page.mouse.move(pivot.x,pivot.y);await page.mouse.down();await page.mouse.move(pivot.x+20,pivot.y-15,{steps:4});await page.mouse.up();
+   assert.equal(await get('nw-pivot-mode').inputValue(),'custom');const custom=await getPivot();
+   assert(Math.abs(custom.x-layout.pivot.x-20/frame.camera.zoom)<.01);assert(Math.abs(custom.y-layout.pivot.y-15/frame.camera.zoom)<.01);
+   assert.deepEqual(await snap(),base);assert.deepEqual(await history(),hist);assert(!(await get('nw-apply').isEnabled()));
+   frame=await captureCameraFrame();at=nwFramePoint(frame,custom);
+   await page.mouse.move(at.x,at.y);await page.mouse.down();await page.mouse.move(at.x-12,at.y+9,{steps:4});await get('nw-map').focus();await page.keyboard.press('Escape');await page.mouse.up();
+   assert.deepEqual(await getPivot(),custom);assert.deepEqual(await snap(),base);assert.deepEqual(await history(),hist);
+   frame=await captureCameraFrame();at=nwFramePoint(frame,custom);await page.mouse.dblclick(at.x,at.y);
+   assert.equal(await get('nw-pivot-mode').inputValue(),'center');assert.deepEqual(await snap(),base);assert.deepEqual(await history(),hist);
+   await page.evaluate(()=>window.__restoreI3());
+   await get('nw-transform-guides').uncheck();
+   console.log('ROYAL_INSTRUMENTS_II_PIVOT '+JSON.stringify({browser:engine.name(),firstClick:true,groupBounds:true,emptyDeselection:true,drag:true,escape:true,doubleClickReset:true,worldAndHistoryUnchanged:true}));
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});

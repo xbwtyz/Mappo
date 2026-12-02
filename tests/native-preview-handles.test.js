@@ -175,3 +175,15 @@ test('four edge grips and free corner resize freeze opposing world anchors and p
   if(h.edge==='e')assert.deepEqual(grip.pivot,{x:0,y:5});
  }
 });
+
+import {nwSamplePivotDrag} from '../src/native/preview-handles.js';
+test('Transformer pivot drag keeps pointer offset, frozen camera scale and coordinate limits',()=>{
+ const p={x:10,y:5},start={x:103,y:96};
+ for(const zoom of [.1,1,10,100]){
+  const q=nwSamplePivotDrag(p,start,{x:start.x+2*zoom,y:start.y-3*zoom},zoom,1000);assert(Math.hypot(q.x-12,q.y-8)<1e-10);
+  assert.deepEqual(nwSamplePivotDrag(p,start,start,zoom,1000),p);
+ }
+ assert.deepEqual(p,{x:10,y:5});
+ assert.equal(nwSamplePivotDrag(p,start,{x:10000,y:0},1,100),null);
+ for(const zoom of [0,-1,Infinity,NaN])assert.equal(nwSamplePivotDrag(p,start,start,zoom,1000),null);
+});

@@ -150,3 +150,14 @@ export function nwSampleAxisScale(grip,start,point){
  const factor=(a,b,c)=>Math.max(.01,Math.min(100,Math.round((b-c)/(a-c)*10000)/10000));
  return {factorX:grip.axisX?factor(start.x,point.x,grip.center.x):1,factorY:grip.axisY?factor(start.y,point.y,grip.center.y):1};
 }
+
+// A pivot grip is presentation-only. Sample displacement in the frozen
+// camera, retaining the initial pointer offset instead of snapping the
+// pivot to the pointer on the first movement. No world record is changed.
+export function nwSamplePivotDrag(pivot,start,point,zoom,limit){
+ if(![pivot,start,point].every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y))||
+    !Number.isFinite(zoom)||zoom<=0||!Number.isFinite(limit)||limit<=0)return null;
+ const x=pivot.x+(point.x-start.x)/zoom,y=pivot.y-(point.y-start.y)/zoom;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>limit||Math.abs(y)>limit)return null;
+ return {x:x||0,y:y||0};
+}

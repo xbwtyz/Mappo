@@ -19,7 +19,7 @@ import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativ
 import { NW_LIMITS } from './world-structure.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
-import { nwAreaHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale } from './preview-handles.js';
+import { nwAreaHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
 import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
@@ -138,6 +138,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  // Instruments follow the visible geometry, not an invisible accepted pose.
  // A live/reviewed rotation or scale retains its original transaction pivot.
+ function guidesVisible(){return !weldPick&&surveyMode==='off'&&vertexMode()==='off'&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive());}
  function visibleAreaHandles(view,width,height,live=null){
   const fixedPivot=gesture?.transform?gesture.descriptor.pivot:
    ['rotate','scale'].includes(review?.intent.operation)?review.intent.pivot??areaHandles(view,width,height)?.pivot:undefined;
@@ -319,7 +320,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   else if(gesture?.geometryInventory?.overflow)el('nw-live-feedback').textContent+=' · geometry snap unavailable (dense viewport)';
   else if(gesture?.geometryMode&&!gesture.geometryInventory)el('nw-live-feedback').textContent+=' · invalid geometry snapping settings';
   if(surveyMode==='off'&&vertexMode()!=='off'&&vertexGuide){nwDrawVertexGuide(ctx,vertexLive||review?nwVertexGuide(vertexLive||review.plan,selectedId):vertexGuide,vertexMode(),review?[]:vertexKeys,camera,width,height,!!review);}
-  if(surveyMode==='off'&&vertexMode()==='off'&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive()))
+  if(guidesVisible())
    nwDrawAreaHandles(ctx,visibleAreaHandles(view,width,height,live),!!review||!!gesture?.edit,workbench.handleMode());
   if(surveyMode==='off'&&vertexMode()==='off'&&!gesture&&frontageGuide&&(!review||review.intent.operation==='frontage'))nwDrawFrontageGuide(ctx,frontageGuide,review?.intent.operation==='frontage'||el('nw-frontage-pick').checked?selectedFrontageEdge():null,camera,width,height,el('nw-frontage-pick').checked);
   vertexControls();el('nw-apply').disabled=!review||!!gesture;
@@ -380,7 +381,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const g=gesture;gesture=null;el('nw-live-feedback').textContent='';
   if(frame!==null){win.cancelAnimationFrame(frame);frame=null;}
   if(g&&canvas.hasPointerCapture(g.id))canvas.releasePointerCapture(g.id);
-  if(g?.transform&&restore){el(g.field).value=g.previousValue;el('nw-preview-label').textContent='Accepted city';}
+  if(g?.pivotDrag&&restore)syncPivot(g.priorPivot?.pivot);
+  else if(g?.transform&&restore){el(g.field).value=g.previousValue;el('nw-preview-label').textContent='Accepted city';}
   else if(g?.edit&&restore){el('nw-dx').value=g.previous.dx;el('nw-dy').value=g.previous.dy;el('nw-preview-label').textContent='Accepted city';}
   return g;
  }
@@ -561,14 +563,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   // Pending handles are visible but cannot start an unrelated transaction.
   // Do not let a click on a visible guide fall through and cancel the review.
-  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&review&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive())&&
+  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&review&&guidesVisible()&&
      nwPickAreaHandle(visibleAreaHandles(host.view(),width,height),start,9,workbench.handleMode())){
    status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit before another transform');return;
   }
   let axisHandle=null;
-  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!review&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive())){
+  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!review&&guidesVisible()){
     const base=host.view(),layout=areaHandles(base,width,height),hit=nwPickAreaHandle(layout,start,9,workbench.handleMode());
     if(e.altKey&&!(hit?.kind==='scale'&&(hit.corner||hit.edge)))return;
+    if(hit?.kind==='pivot'&&['select','rotate','scale'].includes(workbench.active())&&layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale')){
+     gesture={id:e.pointerId,start,base,target:selectedIds,pivotDrag:true,pivot:layout.pivot,priorPivot:pivotFields(),camera:{...camera},moved:false,sample:null};
+     canvas.setPointerCapture(e.pointerId);return;
+    }
     if(hit?.kind==='move')axisHandle=hit;
     else if(hit&&hit.kind!=='pivot'){
      const source=selectedIds.length===1?nwLiveTranslation(base.plan,base.document.project,selectedId):nwLiveGroupTranslation(base.plan,base.document.project,selectedIds);
@@ -624,9 +630,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function sampleGesture(e){
   if(!gesture||gesture.id!==e.pointerId)return;
-  if(gesture.base!==host.view()||gesture.edit&&gesture.target!==selectedIds){cancelGesture();return;}
+  if(gesture.base!==host.view()||(gesture.edit||gesture.pivotDrag)&&gesture.target!==selectedIds){cancelGesture();return;}
   const p=local(e),dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
   if(!gesture.moved&&Math.hypot(dx,dy)<4)return;
+  if(gesture.pivotDrag){
+   gesture.moved=true;gesture.sample=nwSamplePivotDrag(gesture.pivot,gesture.start,p,gesture.camera.zoom,NW_LIMITS.coordinate);
+   if(gesture.sample)syncPivot(gesture.sample);
+   else syncPivot(gesture.priorPivot?.pivot);
+   queuePaint();return;
+  }
   if(gesture.vertex){
    gesture.moved=true;const raw=nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),delta=sampleSnap(gesture,raw,raw);gesture.dx=delta.dx;gesture.dy=delta.dy;
    el('nw-preview-label').textContent='LIVE — unvalidated · release to review';queuePaint();return;
@@ -660,6 +672,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   sampleGesture(e);
   if(!gesture)return;
   const g=dropGesture(false);
+  if(g.pivotDrag){
+   if(g.moved&&g.sample&&g.base===host.view()&&g.target===selectedIds){syncPivot(g.sample);status('Custom pivot set · double-click pivot to reset');}
+   else syncPivot(g.priorPivot?.pivot);
+   paint();return;
+  }
   if(g.weld){if(!g.moved&&!g.panOnly&&g.base===host.view())pickWeldDestination(local(e));paint();return;}
   if(g.survey){if(!g.moved&&!g.panOnly&&g.base===host.view())surveyClick(local(e));paint();return;}
   if(g.vertexPan){
@@ -709,7 +726,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    try{selectAt(local(e));}catch(err){reportError(err);}
   }
  });
- function cancelGesture(){if(!gesture)return;const g=dropGesture();if(g.edit||g.vertex){clearReview();status('Live gesture canceled');}paint();}
+ canvas.addEventListener('dblclick',e=>{
+  if(gesture||review||!camera||!guidesVisible()||!['select','rotate','scale'].includes(workbench.active())||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
+  const {width,height}=dimensions(),layout=areaHandles(host.view(),width,height);
+  if(nwPickAreaHandle(layout,local(e),9,workbench.handleMode())?.kind!=='pivot'||!layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale'))return;
+  e.preventDefault();syncPivot(null);status('Pivot reset to selection center');paint();
+ });
+ function cancelGesture(){if(!gesture)return;const g=dropGesture();if(g.edit||g.vertex){clearReview();status('Live gesture canceled');}else if(g.pivotDrag)status('Pivot drag canceled');paint();}
  function cancelPointer(e){if(gesture?.id===e.pointerId)cancelGesture();}
  canvas.addEventListener('pointercancel',cancelPointer);
  canvas.addEventListener('lostpointercapture',cancelPointer);
