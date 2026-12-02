@@ -57,7 +57,9 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
    const binding=edges.get(b.id),r=edges.get(t.id),road=old.get(t.roadId);
    const mx=b.moves?dx:0,my=b.moves?dy:0;
    const row=reviewedRows.get(r.id);
-   const repair=strategy==='alternate-provider'?(reviewed===null?nwAccessGroupReassign(path,binding,r,road,after,mx,my,authority,m):nwAccessGroupReviewed(path,binding,r,road,after,mx,my,row,m)):nwAccessGroupSameProvider(path,binding,r,road,after,mx,my,m);
+   // C1c: admit bent providers only when the entire road network stays stationary.
+   const allowBent=inventory.movedJunctionIds.length===0;
+   const repair=strategy==='alternate-provider'?(reviewed===null?nwAccessGroupReassign(path,binding,r,road,after,mx,my,authority,m,false,allowBent):nwAccessGroupReviewed(path,binding,r,road,after,mx,my,row,m,false,allowBent)):nwAccessGroupSameProvider(path,binding,r,road,after,mx,my,m,false,allowBent);
    if(row)reviewedRows.delete(r.id);
    const roadId=repair.roadId||road.id;
    for(const id of new Set([binding.id,road.id,roadId])){m.spend();repairGuards.add(id);}

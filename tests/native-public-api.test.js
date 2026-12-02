@@ -2,6 +2,7 @@ import { NwDiagnosticError, nwGetDiagnostic } from '../src/native/world-diagnost
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePublicApi } from '../src/native/public-api.js';
+import { nwVerifyGroupMovementDelta } from '../src/native/world-group-delta.js';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 function fixture(factMode='warm'){
  let n=0;const host=nwCreatePreviewHost({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
@@ -866,7 +867,7 @@ test('Open Kingdom: road reshape through the public API, exact preview and conse
 // generated consumer and its original accepted first-segment station. The
 // road bends east of the footprint; its second segment faces the east door.
 // All changes to the adopted world then use the actual public API.
-function nwApiBentFrontageFixture(){
+function nwApiBentFrontageFixture(withSecondConsumer=false){
  const {api,host}=fixture(),archive=JSON.parse(api.world.exportArchive()),w=archive.project.world;
  const firstGeneratedId=api.world.getEntities('building')[0].id;
  const building=w.entities.find(e=>e.id===firstGeneratedId),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id);
@@ -875,6 +876,12 @@ function nwApiBentFrontageFixture(){
  assert.equal(start.geometry.position.x,0);assert.equal(start.geometry.position.y,0);
  assert(connection.payload.targetPort.distance<24);
  const keep=new Set([building.id,path.id,road.id,start.id,end.id,...w.entities.filter(e=>e.kind==='settlement'||e.kind==='region').map(e=>e.id)]);
+ if(withSecondConsumer){
+  const secondId=api.world.getEntities('building')[2].id;
+  const secondBinding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===secondId),secondEdge=w.relations.find(r=>r.kind==='connection'&&r.sourceId===secondBinding.targetId);
+  assert.equal(secondEdge.targetId,road.id);assert(secondEdge.payload.targetPort.distance<24);
+  keep.add(secondId);keep.add(secondBinding.targetId);
+ }
  w.entities=w.entities.filter(e=>keep.has(e.id));w.relations=w.relations.filter(r=>keep.has(r.sourceId)&&keep.has(r.targetId));
  road.geometry.interior=[{x:24,y:0,z:0}];end.geometry.position={x:24,y:35,z:0};
  nwValidateRelationships(archive.project,nwCreateStructureMeter());
@@ -1003,4 +1010,48 @@ test('Royal Curvature C1b: building rotation and resize retain bent-road access 
  for(let i=1;i<states.length;i++){api.edit.redo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(states[i]));}
  const saved=api.world.exportArchive();api.world.importArchive({text:saved,replace:true});
  assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(resized));
+});
+
+
+test('Royal Curvature C1c: simultaneous building movement repairs two exclusive routes on a stationary bent provider',()=>{
+ const {api,buildingId,pathId,connectionId,roadId}=nwApiBentFrontageFixture(true);
+ const targetIds=api.world.getEntities('building').map(e=>e.id).sort(),base=api.world.getSnapshot(),states=[base.project];
+ const paths=api.world.getEntities('accessPath').map(e=>e.id),connections=base.project.world.relations.filter(r=>r.kind==='connection').map(r=>r.id);
+ assert.equal(targetIds.length,2);assert.equal(paths.length,2);assert.equal(connections.length,2);
+ const commit=r=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const edge=(p,id)=>p.world.relations.find(r=>r.id===id);
+ const q={operation:'group-translate',targetIds,dx:1,dy:0};
+ assert.throws(()=>api.edit.preview({...q,directOnly:true}));assert.deepEqual(api.world.getSnapshot(),base);
+ let canceled=api.edit.preview(q);api.edit.cancel(canceled.reviewId);assert.deepEqual(api.world.getSnapshot(),base);
+ for(const dx of [1,-1,1]){
+  const request={...q,dx},before=api.world.getSnapshot(),r=api.edit.preview(request);
+  assert.equal(r.strategy,'same-provider');assert.deepEqual(api.world.getSnapshot(),before);
+  assert.deepEqual(r.effects.map(e=>e.id).sort(),[...targetIds,...paths,...connections].sort());
+  commit(r);const after=api.world.getSnapshot().project;states.push(after);
+  for(const id of connections){
+   assert.equal(edge(after,id).targetId,roadId);
+   assert.equal(edge(after,id).payload.targetPort.distance,edge(before.project,id).payload.targetPort.distance+dx);
+   assert.equal(edge(after,id).payload.targetPort.side,edge(before.project,id).payload.targetPort.side);
+  }
+  const plan={strategy:'same-provider'};
+  assert.deepEqual(nwVerifyGroupMovementDelta(before.project,after,request,plan,r.effects,nwCreateStructureMeter()),r.effects);
+  const forged=structuredClone(after);forged.world.relations.find(e=>e.id===connectionId).payload.targetPort.distance+=1;
+  assert.throws(()=>nwVerifyGroupMovementDelta(before.project,forged,request,plan,r.effects,nwCreateStructureMeter()));
+  assert.throws(()=>nwVerifyGroupMovementDelta(before.project,after,request,plan,r.effects.slice(1),nwCreateStructureMeter()));
+  assert.deepEqual(after.world.allocation,before.project.world.allocation);
+  assert.deepEqual(after.world.entities.filter(e=>![...targetIds,...paths].includes(e.id)),before.project.world.entities.filter(e=>![...targetIds,...paths].includes(e.id)));
+  nwValidateRelationships(after,nwCreateStructureMeter());
+ }
+ // Relocate one entrance to the later segment, then move both consumers.
+ commit(indexed(api,{operation:'frontage',targetId:buildingId,polygonIndex:0,edgeIndex:1}));states.push(api.world.getSnapshot().project);
+ const before=api.world.getSnapshot(),review=api.edit.preview({...q,dx:0,dy:1});commit(review);
+ const after=api.world.getSnapshot().project;states.push(after);
+ assert.equal(edge(after,connectionId).payload.targetPort.distance,edge(before.project,connectionId).payload.targetPort.distance+1);
+ assert(edge(after,connectionId).payload.targetPort.distance>24);
+ nwValidateRelationships(after,nwCreateStructureMeter());
+ for(let i=states.length-2;i>=0;i--){api.edit.undo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(states[i]));}
+ for(let i=1;i<states.length;i++){api.edit.redo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(states[i]));}
+ const saved=api.world.exportArchive();api.world.importArchive({text:saved,replace:true});assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(after));
+ commit(api.edit.preview({operation:'policy',targetId:pathId,kind:'lock',aspect:'geometry',enabled:true}));
+ const locked=api.world.getSnapshot();assert.throws(()=>api.edit.preview(q));assert.deepEqual(api.world.getSnapshot(),locked);
 });
