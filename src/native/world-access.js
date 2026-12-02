@@ -170,7 +170,7 @@ export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,
  return {points:nwRepairPoints(c,plan),station:plan.station};
 }
 // One bounded linear scan per affected route, same-provider preferred.
-// Select only the shortest authorized alternate (stable ID tie-break).
+// Rank authorized alternate routes by shared physical proximity and route score.
 // No Cartesian product, retries on blocked geometry, or per-route budget.
 export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m,directional=false,allowBent=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
@@ -183,15 +183,16 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
  for(const effect of [{id:path.id,action:'reshape'},{id:connection.id,action:'rebind'}]){
   m.spend();nwRequireAuthority(authority,{...effect,actor:'automated'},{defaultAllowed:true});
  }
- let best=null;
- for(const candidate of es.values()){
-  m.spend();if(candidate.kind!=='road'||candidate.id===road.id)continue;
+ let best=null,bestScore=null;
+ for(const {road:candidate,proximity} of nwAccessProviderRows(es,c.entry,m)){
+  m.spend();if(candidate.id===road.id||!allowBent&&candidate.geometry.interior.length)continue;
   const plan=allowBent?nwRepairMovementStation(c,candidate,m):nwRepairStation(c,candidate,m);if(!plan)continue;
   if(!authority.resolve({targetId:candidate.id,actor:'automated',action:'rebind',defaultAllowed:true,guard:true}).allowed)continue;
   const override={...connection,targetId:candidate.id,payload:{...connection.payload,targetPort:plan.station}};
   if(!authority.resolve({targetId:connection.id,actor:'automated',action:'rebind',defaultAllowed:true,recordOverride:override}).allowed)continue;
+  const score=nwAccessRouteScore(nwRepairPoints(c,plan),candidate.id,road.id,m,proximity);
   m.spend();
-  if(!best||plan.length<best.length||plan.length===best.length&&plan.roadId<best.roadId)best=plan;
+  if(!best||nwCompareAccessScores(score,bestScore)<0){best=plan;bestScore=score;}
  }
  if(!best)nwRepairFail('no authorized alternate provider station','RELATIONSHIP_CONFLICT');
  return {roadId:best.roadId,points:nwRepairPoints(c,best),station:best.station};
@@ -302,6 +303,25 @@ export function nwAccessPlans(base,intent,m=nwCreateStructureMeter()){
  }
  candidates.sort((a,b)=>{m.spend();return nwCompareAccessScores(a.score,b.score);});
  return candidates.slice(0,NW_ACCESS_CANDIDATES).map(r=>{m.spend();return r.plan;});
+}
+// Compare an already verified direct movement against generated repair plans.
+// Score represented route points; independent candidate validation still
+// precedes replacing direct. No new search at Apply.
+export function nwAccessBetterThanDirect(base,intent,directProject,plans,m){
+ const c=nwRepairContext(base,intent,m);
+ let directPath=null,directEdge=null;
+ for(const e of directProject.world.entities){m.spend();if(e.id===c.path.id){directPath=e;break;}}
+ for(const r of directProject.world.relations){m.spend();if(r.id===c.connection.id){directEdge=r;break;}}
+ if(!directPath||!directEdge||directEdge.targetId!==c.connection.targetId)nwRepairFail('direct route comparison records differ','INTERNAL_VERIFICATION_DEFECT');
+ const proximity=nwAccessRoadDistance(c.entry,c.es.get(directEdge.targetId),c.es,m);
+ const incumbent=nwAccessRouteScore(directPath.geometry.points,directEdge.targetId,c.connection.targetId,m,proximity);
+ const better=[];
+ for(const plan of plans){
+  m.spend();const distance=nwAccessRoadDistance(c.entry,c.es.get(plan.roadId),c.es,m);
+  const score=nwAccessRouteScore(nwRepairPoints(c,plan),plan.roadId,c.connection.targetId,m,distance);
+  if(nwCompareAccessScores(score,incumbent)<0)better.push(plan);
+ }
+ return better;
 }
 export function nwAccessRoutePoints(base,intent,plan,m=nwCreateStructureMeter()){
  const c=nwRepairContext(base,intent,m),station=nwRepairMovementStation(c,c.es.get(plan.roadId),m);

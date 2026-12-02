@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwCanonicalWorldBytes,nwEncodeNativeDocument,nwDecodeNativeDocument } from '../src/native/world-archive.js';
-import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta,nwAccessPlans,nwAccessProviderDistances,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows } from '../src/native/world-access.js';
+import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta,nwAccessPlans,nwAccessProviderDistances,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows,nwAccessBetterThanDirect } from '../src/native/world-access.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 function accessFixture(remote=false){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
@@ -120,4 +120,18 @@ test('Royal Access A: public provider discovery is order independent and exclude
  const entry={x:130,y:10},m=nwCreateStructureMeter(),rows=nwAccessProviderRows(es,entry,m);
  assert(rows.length>0);assert(!rows.some(r=>r.road.id===original.id));assert(rows.every(r=>Number.isFinite(r.proximity)));
  assert.deepEqual(nwAccessProviderRows(new Map([...es].reverse()),entry,nwCreateStructureMeter()),rows);
+});
+
+test('Royal Access B1: direct comparison uses physical path geometry rather than the plan length field',()=>{
+ const {base,intent,path,connection}=accessFixture(),i=nwNormalizeAccess(intent),m=nwCreateStructureMeter();
+ const plans=nwAccessPlans(base,i,m),original=plans.find(p=>p.roadId===connection.targetId);assert(original);
+ const proposal=nwBuildAccess(base,i,original,m).project;
+ assert(!nwAccessBetterThanDirect(base,i,proposal,[original],m).length,'an identical route must not replace direct');
+ const longer=structuredClone(proposal),record=longer.world.entities.find(e=>e.id===path.id),points=record.geometry.points;
+ const a=points[0],b=points.at(-1);
+ // Synthetic incumbent is a scoring-only fixture; real coordinator inputs
+ // must already be verified. Detour has same endpoints, larger length.
+ record.geometry.points=[a,{...a,x:a.x+10},b];
+ assert(nwAccessBetterThanDirect(base,i,longer,[{...original,length:1e9}],m).length===1);
+ assert.throws(()=>nwAccessBetterThanDirect(base,i,proposal,[original],nwCreateStructureMeter(1)),/work exhausted/);
 });

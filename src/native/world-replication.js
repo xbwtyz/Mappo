@@ -6,7 +6,7 @@ import {nwGroupCanonicalSort} from './world-group-intent.js';
 import {nwGeometryWorldPolygons,nwEntranceFacePosition} from './world-geometry.js';
 import {nwPoseBasis} from './world-pose.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
-import {nwAccessFrontageProvider} from './world-access.js';
+import {nwAccessFrontageProvider,nwAccessRouteScore,nwCompareAccessScores} from './world-access.js';
 import {nwValidateRelationships} from './world-relationships.js';
 export const NW_REPLICATION_LIMIT=8;
 function nwRepFail(s,code='INVALID_INPUT',ids=[]){throw new NwDiagnosticError(code,'Native replication: '+s,{affectedRecordIds:ids},'replication');}
@@ -95,8 +95,8 @@ function nwRepRoute(c,row,building,path,binding,connection,es,m,provider){
    c.require(road.id,'rebind','automated',{guard:true});
    c.require(row.connection.id,c.copy?'create':'rebind','automated',{recordOverride:{...row.connection,targetId:road.id}});
    const route=nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m);
-   let length=0;for(let j=1;j<route.points.length;j++){m.spend();length+=Math.hypot(route.points[j].x-route.points[j-1].x,route.points[j].y-route.points[j-1].y);}
-   if(!best||length<best.length||length===best.length&&road.id<best.route.roadId)best={route,length};
+   const score=nwAccessRouteScore(route.points,road.id,row.connection.targetId,m);
+   if(!best||nwCompareAccessScores(score,best.score)<0)best={route,score};
   }catch(e){if(!nwIsEngineRefusal(e,'access','geometry','relationships','authority'))throw e;if(causes.length<16)causes.push(nwGetDiagnostic(e));}
  }
  if(!best)throw nwCreateCandidateFailure('Native replication: no verified access route',causes);

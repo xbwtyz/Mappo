@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.29.0 — Royal Access B1
+
+Shared route ranking now used by group/rotation/resize alternate-provider selection, single-road alternate recovery, and replication (length-first). Coordinated building movement compares represented route geometry against its independently verified direct candidate, allowing strictly better equal-proximity routes rather than only nearer providers. Full candidate verification and reviewed cold replay remain mandatory. Existing same-provider-first strategy admission and bent-road alternate restrictions remain for the next bounded integration slice. No new request or response fields. Qualification pending.
+
 ## 0.28.0 — Royal Access A
 
 Shared metered physical route scoring and deterministic public-road discovery. Movement candidates rank by physical corridor proximity, actual route length, actual bends, original-provider continuity and stable ID; frontage retains length-first priority using the common score. Exact route replay and candidate validation remain unchanged; other recovery engines migrate in Access B. No new operation or method. Qualification pending.

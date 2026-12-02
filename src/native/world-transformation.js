@@ -1,5 +1,5 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
-import { nwAccessGroupSameProvider } from './world-access.js';
+import { nwAccessGroupSameProvider,nwAccessProviderRows,nwAccessRouteScore,nwCompareAccessScores } from './world-access.js';
 import { nwRoadCentreline,nwRoadLocateStation,nwRoadSegmentMetrics } from './world-geometry.js';
 import { NwDiagnosticError, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-04 A: bounded explicit translations, no solver-selected writes.
@@ -118,18 +118,19 @@ function nwMoveAlternate(w,es,after,path,r,m,reviewed){
  }
  // Bounded geometric discovery only. Final joint world validation remains
  // authoritative; no combinatorial retry or obstruction bypass.
- for(const road of w.entities){
-  m.spend();if(road.kind!=='road'||road.id===r.targetId||road.payload.rights!=='public'||road.geometry.interior.length)continue;
+ const entry=path.geometry.points[r.payload.sourcePort.end==='end'?0:path.geometry.points.length-1];
+ for(const {road,proximity} of nwAccessProviderRows(after,entry,m)){
+  m.spend();if(road.id===r.targetId||road.geometry.interior.length)continue;
   for(const side of ['left','right']){
    m.spend();
    try{
     const p=nwMoveRepairRoute(w,es,after,road,path,r,m,side);
-    let length=0;for(let j=1;j<p.points.length;j++){m.spend();length+=Math.hypot(p.points[j].x-p.points[j-1].x,p.points[j].y-p.points[j-1].y);}
-    candidates.push({...p,roadId:road.id,side,length});
+    const score=nwAccessRouteScore(p.points,road.id,r.targetId,m,proximity);
+    candidates.push({...p,roadId:road.id,side,score});
    }catch(e){if(!nwMoveAlternateGeometry(e)&&!nwIsEngineRefusal(e,'authority'))throw e;}
   }
  }
- candidates.sort((a,b)=>{m.spend();return a.length-b.length||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:a.side<b.side?-1:a.side>b.side?1:0);});
+ candidates.sort((a,b)=>{m.spend();return nwCompareAccessScores(a.score,b.score)||(a.side<b.side?-1:a.side>b.side?1:0);});
  if(!candidates.length)nwMoveFail('no eligible alternate road station');
  return candidates[0];
 }
