@@ -21,7 +21,7 @@ import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacemen
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
- let diagnosticError=null,diagnosticCache=null,replicationClipboard=null;
+ let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,weldPick=null;
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
@@ -310,6 +310,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    nwDrawAreaHandles(ctx,visibleAreaHandles(view,width,height,live),!!review||!!gesture?.edit);
   if(surveyMode==='off'&&vertexMode()==='off'&&!gesture&&frontageGuide&&(!review||review.intent.operation==='frontage'))nwDrawFrontageGuide(ctx,frontageGuide,review?.intent.operation==='frontage'||el('nw-frontage-pick').checked?selectedFrontageEdge():null,camera,width,height,el('nw-frontage-pick').checked);
   vertexControls();el('nw-apply').disabled=!review||!!gesture;
+  const weldButton=el('nw-junction-weld');weldButton.disabled=!!review||!!gesture||!selectedId||!view.plan.junctions.some(j=>j.id===selectedId);
+  weldButton.textContent=weldPick?'Cancel weld':'Weld to junction';weldButton.setAttribute('aria-pressed',String(!!weldPick));
+  el('nw-weld-hint').textContent=weldPick?'Choose destination junction on map · Esc cancels':review?.intent.operation==='junction-weld'?'Review weld · E applies · Esc cancels':'';
   const busy=!!review||!!gesture,groupChosen=!!el('nw-saved-groups').value;
   el('nw-group-save').disabled=busy||!selectedIds.length;el('nw-group-recall').disabled=busy||!groupChosen;el('nw-group-delete').disabled=busy||!groupChosen;el('nw-select-related').disabled=busy||!selectedIds.length;el('nw-focus-selection').disabled=!!gesture||!selectedIds.length;
   if(!live)showFacts();
@@ -367,7 +370,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   return g;
  }
  function showFacts(){const s=host.factStats();el('nw-facts').textContent='Runtime facts: '+s.entries+' · hits '+s.hits+' · avoided '+s.avoidedWork+' work · cache overhead '+s.overheadWork+' work';}
- function clearReview(){adminCloseMenu();if(surveyMode!=='off')surveyReset(true);clearDiagnostic();clearHover();dropGesture();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
+ function clearReview(){weldPick=null;adminCloseMenu();if(surveyMode!=='off')surveyReset(true);clearDiagnostic();clearHover();dropGesture();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
  function syncHistory(){const h=host.history();el('nw-undo').disabled=!h.undo;el('nw-redo').disabled=!h.redo;el('nw-history').textContent=h.undo+' undo · '+h.redo+' redo (max '+h.limit+')';}
  function syncClearanceOption(kind=el('nw-selected-kind').textContent){
   if(groupMode){el('nw-adaptive').disabled=!groupClearance||!el('nw-unified').checked;if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;el('nw-reconstruct').disabled=true;el('nw-reconstruct').checked=false;return;}
@@ -512,6 +515,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   e.preventDefault();canvas.focus({preventScroll:true});
   if(clearHover())paint();
   const start=local(e),{width,height}=dimensions();
+  if(weldPick){
+   gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},moved:e.button===1,panOnly:e.button===1,weld:true};canvas.setPointerCapture(e.pointerId);return;
+  }
   if(surveyMode!=='off'){
    gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},moved:e.button===1,panOnly:e.button===1,survey:true};canvas.setPointerCapture(e.pointerId);return;
   }
@@ -630,6 +636,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   sampleGesture(e);
   if(!gesture)return;
   const g=dropGesture(false);
+  if(g.weld){if(!g.moved&&!g.panOnly&&g.base===host.view())pickWeldDestination(local(e));paint();return;}
   if(g.survey){if(!g.moved&&!g.panOnly&&g.base===host.view())surveyClick(local(e));paint();return;}
   if(g.vertexPan){
    if(!g.moved&&!review&&g.base===host.view()&&g.target===selectedIds&&g.mode===vertexMode()){
@@ -694,7 +701,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-zoom-out').addEventListener('click',()=>centerZoom(.8));
  el('nw-survey-mode').addEventListener('change',()=>{
   const mode=el('nw-survey-mode').value;if(!adminIdle()){el('nw-survey-mode').value=surveyMode;return;}
-  moveKey=false;clearHover();surveyMode=mode;surveyReset();paint();
+  weldPick=null;moveKey=false;clearHover();surveyMode=mode;surveyReset();paint();
  });
  el('nw-survey-clear').addEventListener('click',()=>{if(!gesture){surveyReset();paint();}});
  el('nw-survey-back').addEventListener('click',()=>{if(!gesture&&surveyPoints.length){surveyPoints.pop();surveyDone=false;surveyHit=null;surveyReport();paint();}});
@@ -727,7 +734,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  });
  el('nw-group-delete').addEventListener('click',()=>{if(adminIdle()&&savedGroups.remove(el('nw-saved-groups').value)){adminSync();status('Selection group deleted');}});
  canvas.addEventListener('contextmenu',e=>{
-  e.preventDefault();if(gesture||surveyMode!=='off')return;
+  e.preventDefault();if(gesture||surveyMode!=='off'||weldPick)return;
   try{
    if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
     const hit=selectionHits(local(e))[0];if(hit&&!selectedIds.includes(hit.id))inspect(hit.id);
@@ -949,6 +956,24 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-junction-create').addEventListener('click',()=>previewJunction(true));
  el('nw-junction-retire').addEventListener('click',()=>previewJunction(false));
  el('nw-road-merge').addEventListener('click',()=>{try{integration.api.edit.preview({operation:'road-merge',targetId:selectedId});}catch(e){reportError(e);}});
+ // A3: explicit map-based endpoint selection. No translation/snap fallback
+ // and no mutation outside the existing reviewed public API operation.
+ el('nw-junction-weld').addEventListener('click',()=>{
+  if(weldPick){clearReview();paint();status('Junction weld canceled');return;}
+  if(!adminIdle()||!selectedId||!host.view()?.plan.junctions.some(j=>j.id===selectedId))return;
+  clearReview();moveKey=false;weldPick={base:host.view(),sourceId:selectedId};
+  canvas.focus({preventScroll:true});status('Choose the destination junction on the map; source will retire only after Apply');paint();
+ });
+ function pickWeldDestination(point){
+  const pending=weldPick,view=host.view();
+  if(!pending||pending.base!==view||pending.sourceId!==selectedId){clearReview();return;}
+  try{
+   const {width,height}=dimensions(),world=nwScreenToWorld(point,camera,width,height),allowed=adminAllowed(view,'junction');
+   const hits=nwPickNativeCandidates(layerPlan(view.plan),world,camera,'junction').filter(h=>allowed.has(h.id));
+   if(hits.length!==1||hits[0].id===pending.sourceId){status('Choose one distinct visible destination junction; zoom in if ambiguous',true);return;}
+   integration.api.edit.preview({operation:'junction-weld',sourceId:pending.sourceId,targetId:hits[0].id});
+  }catch(e){reportError(e);}
+ }
  for(const id of ['nw-junction-x','nw-junction-y'])el(id).addEventListener('input',()=>{clearReview();paint();});
  function previewRoad(create){
   clearReview();
@@ -1070,6 +1095,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-redo').addEventListener('click',()=>replayFromUI('redo'));
  win.addEventListener('keydown',e=>{
   if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
+  if(weldPick){
+   if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Junction weld canceled');}
+   return;
+  }
   if(e.key==='Escape'&&(gesture||review||nudge||diagnosticError)){e.preventDefault();if(gesture)cancelGesture();else cancelReviewedFromUI();return;}
   if(editable(e.target))return;
   if(surveyMode!=='off'){if(e.key==='Escape'){e.preventDefault();surveyReset(true);paint();}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();el('nw-survey-back').click();}return;}
