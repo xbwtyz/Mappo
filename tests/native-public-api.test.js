@@ -12,13 +12,13 @@ function fixture(factMode='warm'){
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
   requestHistory:direction=>{const result=host[direction]();integration.publish(direction);return result;},
-  getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestSave:()=>host.save(),requestOpen:bytes=>{const result=host.open(bytes);integration.publish('open');return result;},requestGenerate:spec=>{const result=host.generate(spec);integration.publish('generate');return result;}
+  getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestSave:workspace=>host.save(workspace),requestOpen:bytes=>{const result=host.open(bytes);integration.publish('open');return result;},requestGenerate:spec=>{const result=host.generate(spec);integration.publish('generate');return result;}
  });
  return {host,...integration,review:()=>review};
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.17.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.18.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -726,4 +726,21 @@ test('Open Kingdom: private mounted token lookup cannot authorize a stale or sup
  const third=api.edit.preview(q),pending=review();host.cancelMove();assert.equal(reviewIdFor(pending),null);
  assert.throws(()=>api.edit.apply(third.reviewId,third.effects.map(e=>e.id)),/stale/i);
  const fourth=api.edit.preview(q),committed=review();api.edit.apply(fourth.reviewId,fourth.effects.map(e=>e.id));assert.equal(reviewIdFor(committed),null);assert.equal(api.edit.lastAttempt().stage,'apply');
+});
+
+test('Open Kingdom: initial generation through the public API has revision zero baseline',()=>{
+ let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
+ const {api}=nwCreatePublicApi({view:()=>host.view(),requestGenerate:spec=>host.generate(spec),getHistory:()=>host.history(),getWork:()=>host.attemptWork()});
+ assert.equal(host.view(),null);assert.throws(()=>api.world.getSnapshot(),/no accepted world/);
+ const q={preset:'small',seed:42,name:'First world',replace:true};assert.throws(()=>api.world.generate({...q,replace:false}),/replacement required/);assert.equal(host.view(),null);
+ const first=api.world.generate(q);assert.equal(first.baseRevision,0);assert.equal(first.revision,1);assert.equal(api.world.getSnapshot().project.world.name,q.name);
+ const reset=api.world.reset({replace:true});assert.equal(reset.baseRevision,1);assert.equal(reset.revision,2);assert.notEqual(reset.worldId,first.worldId);
+});
+test('Open Kingdom: workspace archive export validates camera without accepted-state mutation',()=>{
+ const {api,host}=fixture(),base=host.view(),workspace={schemaVersion:2,view:{camera:{x:12,y:24,zoom:2},fitOnLoad:false}};
+ assert(api.capabilities.includes('world.archiveWorkspace'));assert.deepEqual(JSON.parse(api.world.exportArchive(workspace)).workspace,workspace);assert.equal(host.view(),base);
+ assert.throws(()=>api.world.exportArchive({...workspace,view:{...workspace.view,camera:{x:0,y:0,zoom:0}}}),/camera range/);assert.equal(host.view(),base);
+ const malformed=String.fromCharCode(0xd800);assert.throws(()=>api.world.importArchive({text:malformed,replace:true}),/unpaired surrogate/);assert.equal(host.view(),base);
+ const receipt=api.world.importArchive({text:api.world.exportArchive(workspace),replace:true});assert.equal(receipt.reason,'open');assert.deepEqual(host.view().document.workspace,workspace);
+ assert.throws(()=>api.world.reset({replace:true}),/no API generation/);
 });

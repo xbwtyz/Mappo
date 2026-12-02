@@ -24,7 +24,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:()=>host.save(),onError:reportError,onFault:showRuntimeFault});
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;}
@@ -60,7 +60,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function flushRecovery(){
   if(recoveryTimer!==null){win.clearTimeout(recoveryTimer);recoveryTimer=null;}
   if(!recoveryEnabled||!host.view())return;
-  try{recovery.write(host.save());recoveryStatus('Local checkpoint saved · revision '+host.view().revision);syncRecovery();}
+  try{recovery.write(new TextEncoder().encode(integration.api.world.exportArchive()));recoveryStatus('Local checkpoint saved · revision '+host.view().revision);syncRecovery();}
   catch(error){recoveryStatus('Checkpoint not saved; previous slot retained if available');integration.recordObservation('checkpoint',error);}
  }
  function scheduleRecovery(){if(!recoveryEnabled)return;if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=win.setTimeout(flushRecovery,750);}
@@ -469,6 +469,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   inspectSelection(keep?priorIds:[]);
  }
+ function archiveText(bytes){
+  if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('INVALID_INPUT','Native archive: file byte limit',{},'archive');
+  try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}catch{throw new NwDiagnosticError('INVALID_INPUT','Native archive: invalid UTF-8',{},'archive');}
+ }
  function requestPublicOpen(bytes){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   const result=host.open(bytes);
@@ -486,8 +490,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const seedText=el('nw-seed').value.trim();
    if(!/^\d{1,10}$/.test(seedText))throw new NwDiagnosticError('INVALID_INPUT','Seed must be an unsigned 32-bit integer',{},'editor');
-   const view=host.generate({preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value});
-   finishAccepted(view,'generate',()=>{show(view);status('Native city generated');});
+   integration.api.world.generate({preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value,replace:true});
   }catch(e){reportError(e);}
  }
  function reviewedTranslation(){
@@ -1086,21 +1089,21 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  });
  el('nw-journal-preview').addEventListener('click',()=>{try{el('nw-report-preview').textContent=JSON.stringify(integration.bugReport(),null,2);}catch(error){reportError(error);}});
  el('nw-journal-clear').addEventListener('click',()=>{integration.api.edit.clearDiagnosticJournal();el('nw-report-preview').textContent='Journal cleared';});
- el('nw-report-download').addEventListener('click',()=>{try{const include=el('nw-report-world').checked,archive=include?JSON.parse(new TextDecoder().decode(host.save())):undefined;const report=integration.bugReport(archive);downloadBytes(JSON.stringify(report,null,2),'mappo-bug-report.json','application/json');}catch(error){reportError(error);}});
+ el('nw-report-download').addEventListener('click',()=>{try{const include=el('nw-report-world').checked,archive=include?JSON.parse(integration.api.world.exportArchive()):undefined;const report=integration.bugReport(archive);downloadBytes(JSON.stringify(report,null,2),'mappo-bug-report.json','application/json');}catch(error){reportError(error);}});
  el('nw-recovery-enable').addEventListener('change',()=>{
   recoveryEnabled=el('nw-recovery-enable').checked;if(!recoveryEnabled){if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;recoveryStatus('Automatic checkpoints off');return;}
   if(syncRecovery())recoveryStatus('Existing checkpoint retained until next accepted edit; restore or clear first if needed');else scheduleRecovery();
  });
  el('nw-recovery-restore').addEventListener('click',()=>{
   if(!el('nw-recovery-consent').checked){recoveryStatus('Confirm replacing the current world first');return;}
-  try{const bytes=recovery.read();if(!bytes)throw Error('No recovery checkpoint');const result=host.open(bytes);el('nw-recovery-consent').checked=false;finishAccepted(result,'open',()=>{show(result);status('Local recovery checkpoint restored');});}catch(error){recoveryStatus('Recovery refused; current city retained');reportError(error);}
+  try{const bytes=recovery.read();if(!bytes)throw Error('No recovery checkpoint');cancelGesture();integration.api.world.importArchive({text:archiveText(bytes),replace:true});el('nw-recovery-consent').checked=false;if(el('nw-status').textContent==='Native archive opened')status('Local recovery checkpoint restored');}catch(error){recoveryStatus('Recovery refused; current city retained');reportError(error);}
  });
  el('nw-recovery-clear').addEventListener('click',()=>{try{if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;recovery.clear();recoveryEnabled=false;el('nw-recovery-enable').checked=false;syncRecovery();recoveryStatus('Local checkpoint cleared');}catch(error){reportError(error);}});
  win.addEventListener('pagehide',()=>{if(recoveryTimer!==null)flushRecovery();});
  syncRecovery();
  el('nw-save').addEventListener('click',()=>{
   try{
-   const bytes=host.save({schemaVersion:2,view:{camera:{...camera},fitOnLoad:false}});
+   const bytes=integration.api.world.exportArchive({schemaVersion:2,view:{camera:{...camera},fitOnLoad:false}});
    const url=URL.createObjectURL(new Blob([bytes],{type:'application/json'})),a=doc.createElement('a');
    a.href=url;a.download='new-world.mappo.json';a.click();win.setTimeout(()=>URL.revokeObjectURL(url),1000);status('Native download prepared');
   }catch(e){reportError(e);}
@@ -1112,7 +1115,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(file.size>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Native archive exceeds byte limit',{},'editor');
    const bytes=new Uint8Array(await file.arrayBuffer());
    if(request!==openRequest)return;
-   cancelGesture();const view=host.open(bytes);finishAccepted(view,'open',()=>{show(view);status('Native archive opened');});
+   cancelGesture();integration.api.world.importArchive({text:archiveText(bytes),replace:true});
   }catch(e){if(request===openRequest)reportError(e);}
  });
  win.addEventListener('error',event=>{integration.reportFault(event.error||new Error(event.message||'Unhandled runtime error'),{stage:'runtime'});});

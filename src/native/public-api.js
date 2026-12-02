@@ -17,7 +17,7 @@ import {nwNormalizeLandIntent} from './world-land.js';
 import {nwNormalizePolicy} from './world-authority.js';
 import {nwNormalizeClearance} from './world-clearance.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
-const NW_PUBLIC_API_VERSION='0.17.0';
+const NW_PUBLIC_API_VERSION='0.18.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -75,9 +75,9 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   return {preset:q.preset,seed:q.seed,name:q.name};
  }
  function generatePublic(q,reset=false){
-  const spec=generationInput(q,reset),base=current(),result=requestGenerate(spec);
+  const spec=generationInput(q,reset),base=view(),result=requestGenerate(spec);
   active=null;lastAttempt=null;generation=Object.freeze({...spec});
-  return receipt(result,base.revision,'generate');
+  return receipt(result,base?.revision??0,'generate');
  }
  // Capture only the new host meter record; never attribute a stale meter
  // to a refusal that occurred before the host received the request.
@@ -142,16 +142,17 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:12,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','edit.land','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
-   exportArchive(){current();return new TextDecoder('utf-8',{fatal:true}).decode(requestSave());},
+   exportArchive(workspace){current();return new TextDecoder('utf-8',{fatal:true}).decode(requestSave(workspace));},
    importArchive(q){
     const input=nwPublicExactFields(q,['text','replace']);
     if(input.replace!==true)nwPublicFail('explicit world replacement required','CONSENT_REQUIRED');
     if(typeof input.text!=='string'||!input.text.length)nwPublicFail('native archive text required');
     if(input.text.length>NW_ARCHIVE_LIMITS.bytes)nwPublicFail('native archive exceeds byte limit','RESOURCE_EXHAUSTED');
+    if(/[\uD800-\uDFFF]/u.test(input.text))nwPublicFail('native archive contains unpaired surrogate');
     const bytes=new TextEncoder().encode(input.text);
     if(bytes.length>NW_ARCHIVE_LIMITS.bytes)nwPublicFail('native archive exceeds byte limit','RESOURCE_EXHAUSTED');
     const base=current(),result=requestOpen(bytes);
