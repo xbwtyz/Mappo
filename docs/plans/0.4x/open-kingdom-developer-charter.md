@@ -24,3 +24,7 @@ Provide an offline, discoverable playground using an isolated disposable test wo
 Publish browsable API reference, quickstart, integration guide and machine-readable manifest alongside the application on GitHub Pages at the 0.4.0 release, subject to separate explicit publishing/deployment authorization and guarded qualification. Keep offline single-HTML app independent of network documentation. Preserve versioned documentation for published API releases.
 
 No schema migration, new engine, elevated API authority, executable mod runtime, merge, release, deployment or CI-policy expansion is authorized by this planning amendment.
+
+## Owner-approved Renaissance scheduling amendment
+
+Royal Renaissance now follows Crossroads Revisited A2/A3 junction welding, before remaining advanced topology and Royal Road Crusade. Open Kingdom expansion follows the road crusade, subject to separate contract approval. The editor redesign is a usability blocker, not cosmetic polish; preserve the existing transaction/API/authority boundary. Retain the isolated API playground and Royal Context commitments. See the active Native Foundation checkpoint for the superseding sequence. No release or executable mod authorization.
