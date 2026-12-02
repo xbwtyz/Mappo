@@ -2615,20 +2615,22 @@ for(const engine of [chromium,firefox]){
     const targetIds=selected.map(e=>w.relations.find(b=>b.kind==='access-binding'&&b.targetId===e.sourceId).sourceId),keep=new Set([...targetIds,...selected.map(e=>e.sourceId)]);
     w.entities=w.entities.filter(e=>!['building','accessPath'].includes(e.kind)||keep.has(e.id));const ids=new Set(w.entities.map(e=>e.id));w.relations=w.relations.filter(e=>ids.has(e.sourceId)&&ids.has(e.targetId));
     a.world.importArchive({text:JSON.stringify(archive),replace:true});
-    return {q:{operation:'group-translate',targetIds,dx:0,dy:22},edges:selected.map(e=>({id:e.id,pathId:e.sourceId,oldRoad:e.targetId})),first:first.map(e=>e.id)};});
+    return {q:{operation:'group-translate',targetIds,dx:5,dy:22},edges:selected.map(e=>({id:e.id,pathId:e.sourceId,oldRoad:e.targetId})),first:first.map(e=>e.id)};});
    const before=await snap(),review=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},fixture.q);
    assert.equal(await get('nw-selection-count').textContent(),'3 selected');assert.deepEqual(await snap(),before);
-   await get('nw-tool-move').click();await get('nw-dx').fill('0');await get('nw-dy').fill('22');await get('nw-preview').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-tool-move').click();await get('nw-dx').fill('5');await get('nw-dy').fill('22');await get('nw-preview').click();assert(await get('nw-apply').isEnabled());
    assert.equal(await get('nw-effects').textContent(),review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));assert.deepEqual(await snap(),before);
    await get('nw-map').focus();await page.keyboard.press('e');const after=await snap(),w=after.project.world;
    const lengths=[];
    for(const edge of fixture.edges){const next=w.relations.find(e=>e.id===edge.id),road=w.entities.find(e=>e.id===next.targetId),points=w.entities.find(e=>e.id===edge.pathId).geometry.points;
     assert.notEqual(next.targetId,edge.oldRoad);
     const length=points.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-points[i].x,p.y-points[i].y),0);lengths.push(length);
+    console.log('GROUP_FIRST_ALTERNATE_BROWSER_ROUTE '+JSON.stringify({browser:engine.name(),connectionId:edge.id,roadId:next.targetId,providerStart:w.entities.find(e=>e.id===road.payload.startId).geometry.position,providerEnd:w.entities.find(e=>e.id===road.payload.endId).geometry.position,points,length}));
     if(fixture.first.includes(edge.id)){assert.equal(w.entities.find(e=>e.id===road.payload.startId).geometry.position.y,44);const originalDistance=points[0].y-3;assert(length<originalDistance);}
    }
    assert.deepEqual(w.entities.filter(e=>['road','junction'].includes(e.kind)),before.project.world.entities.filter(e=>['road','junction'].includes(e.kind)));
    nwValidateRelationships(after.project,nwCreateStructureMeter());await get('nw-undo').click();assert.deepEqual((await snap()).project,before.project);await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
+   for(const id of fixture.q.targetIds){const from=before.project.world.entities.find(e=>e.id===id).geometry.transform,to=w.entities.find(e=>e.id===id).geometry.transform;assert.equal(to.x,from.x+5);assert.equal(to.y,from.y+22);}
    console.log('GROUP_FIRST_ALTERNATE_BROWSER '+JSON.stringify({browser:engine.name(),buildings:3,reassignments:3,shorterRoutes:2,exactEffects:true,history:true,lengths}));
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);

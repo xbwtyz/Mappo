@@ -247,7 +247,10 @@ test('first alternate-provider group also improves still-valid distant providers
  w.entities=w.entities.filter(e=>!['building','accessPath'].includes(e.kind)||keep.has(e.id));
  const surviving=new Set(w.entities.map(e=>e.id));w.relations=w.relations.filter(e=>surviving.has(e.sourceId)&&surviving.has(e.targetId));
  nwValidateRelationships(p,nwCreateStructureMeter());
- const before=structuredClone(p),q=req(ids,0,22);
+ // A 5 m eastward shift makes the parallel street closer than the spine
+ // for both north-facing consumers (the original x=13 doorway was closer
+ // to the perpendicular spine than to the other parallel street).
+ const before=structuredClone(p),q=req(ids,5,22);
  assert.throws(()=>nwBuildGroupTranslation(p,q));
  assert.throws(()=>nwBuildGroupTranslation(p,q,nwCreateStructureMeter(),'same-provider'));
  // Reconstruct the old first-success selection with the same current
@@ -261,6 +264,7 @@ test('first alternate-provider group also improves still-valid distant providers
  const metrics=[];
  for(const edge of selected){
   const a=oldScores.get(edge.sourceId).score,b=newScores.get(edge.sourceId).score;
+  console.log('GROUP_FIRST_ALTERNATE_ROUTE '+JSON.stringify({connectionId:edge.id,old:a,next:b,providerStart:get(after,get(after,b.roadId).payload.startId).geometry.position,providerEnd:get(after,get(after,b.roadId).payload.endId).geometry.position}));
   assert(nwCompareAccessScores(b,a)<=0);
   if(first.includes(edge)){
    const provider=after.world.entities.find(e=>e.id===b.roadId);
@@ -276,7 +280,7 @@ test('first alternate-provider group also improves still-valid distant providers
  assert.deepEqual(p,before);assert.deepEqual(after.world.allocation,p.world.allocation);assert.deepEqual(after.world.policies,p.world.policies);
  assert.deepEqual(after.world.entities.filter(e=>['road','junction'].includes(e.kind)),p.world.entities.filter(e=>['road','junction'].includes(e.kind)));
  assert(chosen.proposal.effects.every(e=>!['create','retire'].includes(e.action)));
- for(const id of ids)assert.equal(get(after,id).geometry.transform.y,get(p,id).geometry.transform.y+22);
+ for(const id of ids){assert.equal(get(after,id).geometry.transform.x,get(p,id).geometry.transform.x+5);assert.equal(get(after,id).geometry.transform.y,get(p,id).geometry.transform.y+22);}
  const locked=structuredClone(p),upper=es(locked,'road').find(e=>get(locked,e.payload.startId).geometry.position.x===0&&get(locked,e.payload.startId).geometry.position.y===44&&get(locked,e.payload.endId).geometry.position.x===48);
  locked.world.policies.rules.push({targetId:upper.id,actor:'automated',action:'rebind',decision:'deny'});
  const limited=nwChooseGroupCandidate(locked,q);
