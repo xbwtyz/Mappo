@@ -2839,8 +2839,16 @@ for(const engine of [chromium,firefox]){
    assert.equal(await get('nw-effects').textContent(),nwExpectedEffectText(expected.effects));assert.deepEqual(await snap(),base);
    await get('nw-map').focus();await page.keyboard.press('e');const after=await snap();assert.equal(after.revision,base.revision+1);
    await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
-   await chooseKind('parcel');await chooseEntity(base.project.world.entities.find(e=>e.kind==='parcel').id);
-   assert.equal(await get('nw-scale-space').inputValue(),'world');assert(await get('nw-scale-space').locator('option[value=local]').isDisabled());
+   const parcel=base.project.world.entities.find(e=>e.kind==='parcel');await chooseKind('parcel');await chooseEntity(parcel.id);
+   assert.equal(await get('nw-selected-id').textContent(),parcel.id);
+   assert.equal(await get('nw-selected-kind').textContent(),'parcel');
+   assert.equal(await get('nw-scale-space').inputValue(),'world');
+   // HTML option disabledness is distinct from the owning select's enabled
+   // state. Read the actual native option property, attribute and CSS state;
+   // locator.isDisabled() is not a reliable probe for an individual option.
+   assert(await get('nw-scale-space').isEnabled());
+   const localOption=await get('nw-scale-space').locator('option[value=local]').evaluate(o=>({disabled:o.disabled,attribute:o.hasAttribute('disabled'),css:o.matches(':disabled'),selected:o.selected}));
+   assert.deepEqual(localOption,{disabled:true,attribute:true,css:true,selected:false});
    console.log('ROYAL_INSTRUMENTS_II_PRECISION '+JSON.stringify({browser:engine.name(),numericLocal:true,exactApiEffects:true,history:true,unsupportedLocalGuard:true}));
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
