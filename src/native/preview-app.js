@@ -461,7 +461,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const policyTarget=el('nw-policy-target'),options=[];
   if(info){for(const [id,label] of [[info.id,info.kind],...info.relations.map(r=>[r.id,r.kind])]){const o=doc.createElement('option');o.value=id;o.textContent=label+' · '+id.slice(id.lastIndexOf(':')+1);options.push(o);}}
   policyTarget.replaceChildren(...options);el('nw-policy-rule').disabled=!info;el('nw-policy-lock').disabled=!info;refreshAuthority();
-  if(workbench.active()==='road-shape'&&info?.kind!=='road')el('nw-vertex-mode').value='off';
+  if(workbench.active()==='road-shape'&&info?.kind!=='road'||workbench.active()==='vertices'&&!['parcel','building','accessPath'].includes(info?.kind))el('nw-vertex-mode').value='off';
   syncFrontage(view);syncVertex(view);syncHistory();adminSync(view);paint();
  }
  function show(view,keep=false){
@@ -1214,6 +1214,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'road-shape',label:'Road shape',visible:()=>inspectorInfo?.kind==='road',reviewSafe:sameTool('road-shape'),reason:()=>inspectorInfo?.kind!=='road'?'Select one road':permissionReason('reshape'),run:()=>workbench.activate('road-shape')},
    {id:'road-topology',label:'Topology',visible:()=>['road','junction'].includes(inspectorInfo?.kind),reviewSafe:sameTool('road-topology'),reason:()=>!['road','junction'].includes(inspectorInfo?.kind)?'Select one road or junction':'',run:()=>workbench.activate('road-topology')},
    {id:'groups',label:'Groups',reviewSafe:sameTool('groups'),run:()=>workbench.activate('groups')},
+   {id:'vertices',label:'Vertices',visible:()=>['parcel','building','accessPath'].includes(inspectorInfo?.kind),reviewSafe:sameTool('vertices'),reason:()=>!['parcel','building','accessPath'].includes(inspectorInfo?.kind)?'Select one parcel, building or access path':permissionReason('reshape'),run:()=>workbench.activate('vertices')},
+   {id:'frontage',label:'Frontage',visible:()=>inspectorInfo?.kind==='building',reviewSafe:sameTool('frontage'),reason:()=>structural('nw-frontage-pick','Select an eligible functional building'),run:()=>workbench.activate('frontage')},
+   {id:'land',label:'Land',reviewSafe:sameTool('land'),reason:c=>c.ids.length>1?'Clear the group selection to edit land':'',run:()=>workbench.activate('land')},
+   {id:'measure',label:'Measure',reviewSafe:sameTool('measure'),run:()=>workbench.activate('measure')},
+   {id:'protections',label:'Protections',visible:selected,reviewSafe:sameTool('protections'),reason:c=>c.ids.length!==1?'Select one object or its relationship':'',run:()=>workbench.activate('protections')},
+   {id:'workspace',label:'Workspace',reviewSafe:sameTool('workspace'),run:()=>workbench.activate('workspace')},
    {id:'focus',label:'Focus selection',visible:selected,reviewSafe:true,reason:()=>structural('nw-focus-selection','Nothing to focus'),run:adminFocus},
    {id:'copy',label:'Copy selection',visible:area,reason:()=>structural('nw-copy','Select up to 8 parcels/buildings'),run:copySelection},
    {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 parcels/buildings'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},

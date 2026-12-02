@@ -3,8 +3,8 @@
 export function nwCreateRoadControls(doc,aside,advancedPanel){
  const get=id=>doc.getElementById(id),homes=new Map();
  const make=(tag,id,text)=>{const e=doc.createElement(tag);if(id)e.id=id;if(text)e.textContent=text;return e;};
- const create=make('fieldset','nw-road-create-panel'),shape=make('fieldset','nw-road-shape-panel'),topology=make('fieldset','nw-road-topology-panel');
- for(const [panel,label] of [[create,'Create road network'],[shape,'Shape selected road'],[topology,'Road and junction topology']]){
+ const create=make('fieldset','nw-road-create-panel'),shape=make('fieldset','nw-road-shape-panel'),topology=make('fieldset','nw-road-topology-panel'),vertices=make('fieldset','nw-vertices-panel');
+ for(const [panel,label] of [[create,'Create road network'],[shape,'Shape selected road'],[topology,'Road and junction topology'],[vertices,'Area and access-path vertices']]){
   panel.className='nw-road-panel';panel.hidden=true;panel.append(make('legend',null,label));aside.insertBefore(panel,advancedPanel);
  }
  const section=(panel,label,help)=>{const e=make('section');e.append(make('h3',null,label),make('p',null,help));panel.append(e);return e;};
@@ -19,11 +19,15 @@ export function nwCreateRoadControls(doc,aside,advancedPanel){
  const merge=section(topology,'Merge through selected junction','Requires exactly two compatible incident roads; geometry, permissions and access are checked by the engine. Review which junction and road retire.');
  const weld=section(topology,'Weld selected junction','The selected junction is the source. Arm Weld, then click a distinct visible destination on the map. The source retires only on Apply; served-road and other unsupported cases may refuse.');
  const shared=['nw-road-start','nw-road-end','nw-road-width'];
+ const vertexIds=['nw-vertex-mode','nw-vertex-count','nw-vertex-index','nw-vertex-dx','nw-vertex-dy','nw-vertex-fraction','nw-vertex-move','nw-vertex-insert','nw-vertex-delete'];
+ vertices.append(make('p',null,'Areas support point and edge movement; paths support interior points and insertion on segments. Path endpoints stay fixed. Shift toggles points while in point mode. Use the replacement frontage field only for eligible building edits.'));
+ const areaFields=make('div','nw-area-vertex-fields');vertices.append(areaFields);
  const groups=[
   [junction,['nw-junction-x','nw-junction-y','nw-junction-create']],
   [connection,['nw-road-start','nw-road-end','nw-road-width','nw-road-create']],
   [width,['nw-road-edit-width','nw-road-width-preview']],
-  [points,['nw-vertex-mode','nw-vertex-count','nw-vertex-index','nw-vertex-dx','nw-vertex-dy','nw-vertex-fraction','nw-vertex-move','nw-vertex-insert','nw-vertex-delete']],
+  [points,vertexIds],
+  [vertices,['nw-vertex-replacement']],
   [numeric,['nw-road-interior','nw-road-reshape']],
   [split,['nw-road-split-distance','nw-road-split']],
   [crossing,['nw-road-crossroads']],
@@ -37,16 +41,17 @@ export function nwCreateRoadControls(doc,aside,advancedPanel){
  .nw-road-panel label{display:grid;gap:4px;margin:6px 0}.nw-road-panel input,.nw-road-panel select,.nw-road-panel textarea{width:100%;box-sizing:border-box;min-width:0}
  .nw-road-panel button{margin:3px 3px 3px 0}.nw-road-panel:disabled{opacity:.8}
  `;doc.head.append(style);
- let compact=null,sharedAt=null;
+ let compact=null,sharedAt=null,vertexAt=null;
  function borrow(){
   for(const [parent,ids] of groups)for(const id of ids){
    let entry=homes.get(id);if(!entry){const e=get(id),node=e.closest('label')||e,mark=doc.createComment('Road control home: '+id);node.before(mark);entry={node,mark};homes.set(id,entry);}
    parent.append(entry.node);
   }
  }
- function restore(){for(const {node,mark} of homes.values())mark.after(node);sharedAt=null;}
+ function restore(){for(const {node,mark} of homes.values())mark.after(node);sharedAt=null;vertexAt=null;}
+ function routeVertices(parent){if(vertexAt===parent)return;for(const id of vertexIds)parent.append(homes.get(id).node);vertexAt=parent;}
  function routeShared(parent){if(sharedAt===parent)return;for(const id of shared){const node=homes.get(id).node;if(parent===connection)parent.insertBefore(node,get('nw-road-create'));else parent.append(node);}sharedAt=parent;}
- function allowed(tool,kind,count){return tool==='road-shape'?kind==='road':tool==='road-create'?count<=1:tool==='road-topology'?['road','junction'].includes(kind):true;}
+ function allowed(tool,kind,count){return tool==='road-shape'?kind==='road':tool==='road-create'?count<=1:tool==='road-topology'?['road','junction'].includes(kind):tool==='vertices'?['parcel','building','accessPath'].includes(kind):true;}
  return Object.freeze({allowed,
   render(tool,{advanced=false,busy=false,kind,count}){
    if(compact!==!advanced){if(advanced)restore();else borrow();compact=!advanced;}
@@ -55,8 +60,10 @@ export function nwCreateRoadControls(doc,aside,advancedPanel){
    topology.hidden=advanced||tool!=='road-topology';topology.disabled=busy||!['road','junction'].includes(kind);
    split.hidden=crossing.hidden=kind!=='road';merge.hidden=weld.hidden=kind!=='junction';
    if(!advanced)routeShared(tool==='road-topology'&&kind==='road'?crossFields:connection);
+   vertices.hidden=advanced||tool!=='vertices';vertices.disabled=busy||!['parcel','building','accessPath'].includes(kind);
+   if(!advanced)routeVertices(tool==='vertices'?areaFields:points);
    const edges=get('nw-vertex-mode').querySelector('option[value="edges"]');
-   edges.disabled=!advanced&&tool==='road-shape';
+   edges.disabled=!advanced&&(tool==='road-shape'||tool==='vertices'&&kind==='accessPath');
   }
  });
 }

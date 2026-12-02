@@ -2450,6 +2450,43 @@ for(const engine of [chromium,firefox]){
    await page.screenshot({path:new URL(engine.name()+'-renaissance-r7.png',dir).pathname});
    console.log('RENAISSANCE_R7 '+JSON.stringify({browser:engine.name(),compactGroups:true,shiftToggle:true,marquee:true,bulkFilter:true,savedGroups:true,sessionImmutable:true,groupMoveParity:true,formationParity:true,reviewGuard:true,cancel:true,history:true,clipboard:true,mixedGuidance:true,restoredControls:true,uniqueIds:true}));
   }
+  // R8a: remaining compact capabilities and their existing canonical contracts.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot()),history=()=>page.evaluate(()=>window.Mappo.edit.history());
+   const effects=r=>r.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+   const probe=(q,vertex=false)=>page.evaluate(({q,vertex})=>{const a=window.Mappo,r=vertex?a.edit.preview(q,a.edit.vertexReference()):a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},{q,vertex});
+   const reviewed=async(base,r)=>{assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects(r));assert.deepEqual(await snap(),base);};
+   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'R8a compact tools',replace:true}));
+   const base=await snap(),h=await history(),parcel=base.project.world.entities.find(e=>e.kind==='parcel'),building=base.project.world.entities.find(e=>e.kind==='building');
+   await get('nw-tool-workspace').click();assert(await get('nw-workspace-panel').isVisible());
+   await get('nw-workspace-section').selectOption('layers');await get('nw-layer-building').uncheck();assert(!(await get('nw-layer-building').isChecked()));await get('nw-layers-all').click();
+   assert(await get('nw-layer-building').isChecked());assert.deepEqual(await snap(),base);
+   await get('nw-workspace-section').selectOption('preferences');assert(await get('nw-pref-apply').isVisible());await get('nw-pref-apply').fill('q');await get('nw-pref-save').click();assert.match(await get('nw-pref-status').textContent(),/conflict/i);await get('nw-pref-reset').click();assert.match(await get('nw-apply').textContent(),/\(E\)/);
+   await get('nw-workspace-section').selectOption('diagnostics');assert(await get('nw-journal-preview').isVisible());await get('nw-journal-preview').click();const meta=JSON.parse(await get('nw-report-preview').textContent());assert.equal(meta.format,'mappo-bug-report');assert(!Object.hasOwn(meta,'archive'));assert(!(await get('nw-recovery-consent').isChecked()));assert.deepEqual(await snap(),base);assert.deepEqual(await history(),h);
+   await get('nw-tool-measure').click();assert(await get('nw-measure-panel').isVisible());await get('nw-survey-snap').uncheck();await get('nw-survey-mode').selectOption('distance');await get('nw-fit').click();
+   const camera=(await readCameraArchive()).workspace.view.camera,rect=await get('nw-map').boundingBox(),a={x:rect.x+40,y:rect.y+40};
+   await page.mouse.click(a.x,a.y);await page.mouse.click(a.x+100,a.y);const result=await get('nw-survey-result').textContent();assert.match(result,/Length:/);assert(Math.abs(Number(result.match(/Length: ([0-9.]+)/)[1])-100/camera.zoom)<.002);
+   await get('nw-map').focus();await page.keyboard.press('e');assert.deepEqual(await snap(),base);await page.keyboard.press('Escape');assert.equal(await get('nw-survey-mode').inputValue(),'off');assert.deepEqual(await history(),h);
+   await chooseKind('parcel');await chooseEntity(parcel.id);await get('nw-inspector-vertices').click();assert(await get('nw-vertices-panel').isVisible());assert(await get('nw-vertex-mode').evaluate(e=>!!e.closest('#nw-vertices-panel')));
+   const insert=await probe({operation:'vertex-insert',edge:{targetId:parcel.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5},true);
+   await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-index').selectOption('e:0:0:0');await get('nw-vertex-fraction').fill('0.5');await get('nw-vertex-insert').click();await reviewed(base,insert);
+   assert(await get('nw-tool-land').isDisabled());await get('nw-cancel').click();assert.deepEqual(await snap(),base);
+   await chooseKind('building');await chooseEntity(building.id);await get('nw-inspector-frontage').click();assert(await get('nw-frontage-panel').isVisible());
+   const frontage=await probe({operation:'frontage',targetId:building.id,polygonIndex:0,edgeIndex:1},true);
+   await get('nw-frontage-edge').selectOption('0:1');await get('nw-frontage-preview').click();await reviewed(base,frontage);await get('nw-cancel').click();
+   await get('nw-tool-protections').click();assert(await get('nw-protection-panel').isVisible());
+   const lock=await probe({operation:'policy',targetId:building.id,kind:'lock',aspect:'pose',enabled:true});await get('nw-policy-target').selectOption(building.id);await get('nw-policy-aspect').selectOption('pose');await get('nw-policy-enabled').check();await get('nw-policy-lock').click();await reviewed(base,lock);
+   assert(await get('nw-policy-enabled').isDisabled());await get('nw-cancel').click();assert.deepEqual(await snap(),base);
+   await get('nw-tool-move').click();await get('nw-move-recovery').locator('summary').click();assert(await get('nw-adaptive').isVisible());assert(!(await get('nw-adaptive').isChecked()));assert(!(await get('nw-reconstruct').isChecked()));
+   await get('nw-tool-land').click();assert(await get('nw-land-panel').isVisible());await get('nw-land-operation').selectOption('create');for(const [id,v] of [['nw-land-minx','200'],['nw-land-miny','200'],['nw-land-maxx','220'],['nw-land-maxy','220']])await get(id).fill(v);
+   await get('nw-land-preview').click();assert(await get('nw-apply').isEnabled());assert.match(await get('nw-effects').textContent(),/create parcel/);assert.deepEqual(await snap(),base);await get('nw-map').focus();await page.keyboard.press('e');const after=await snap();assert.equal(after.revision,base.revision+1);assert.equal(after.project.world.entities.filter(e=>e.kind==='parcel').length,base.project.world.entities.filter(e=>e.kind==='parcel').length+1);
+   await get('nw-undo').click();const undone=await snap();assert.deepEqual(undone.project.world.entities,base.project.world.entities);await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
+   await get('nw-all-controls').click();for(const id of ['nw-vertex-mode','nw-frontage-pick','nw-land-preview','nw-survey-mode','nw-policy-lock','nw-pref-apply','nw-layer-road','nw-journal-preview','nw-recovery-consent','nw-adaptive'])assert(await get(id).evaluate(e=>!!e.closest('#nw-advanced-content')));
+   await get('nw-all-controls').click();assert(await get('nw-land-panel').isVisible());assert(await get('nw-land-preview').evaluate(e=>!!e.closest('#nw-land-panel')));
+   const ids=await page.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id));assert.equal(new Set(ids).size,ids.length);assert.deepEqual((await snap()).project,after.project);
+   nwValidateRelationships(after.project,nwCreateStructureMeter());await page.screenshot({path:new URL(engine.name()+'-renaissance-r8a.png',dir).pathname});
+   console.log('RENAISSANCE_R8A '+JSON.stringify({browser:engine.name(),layers:true,preferences:true,diagnostics:true,recoveryConsent:true,measure:true,measureImmutable:true,areaVertices:true,frontage:true,protections:true,clearanceControls:true,land:true,reviewGuard:true,history:true,restoredControls:true,uniqueIds:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

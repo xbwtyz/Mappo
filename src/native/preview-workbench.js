@@ -3,6 +3,7 @@ import {nwCreateCommandMenu} from './preview-editor-commands.js';
 import {nwCreateTransformControls} from './preview-transform-controls.js';
 import {nwCreateRoadControls} from './preview-road-controls.js';
 import {nwCreateGroupControls} from './preview-group-controls.js';
+import {nwCreateWorkspaceControls} from './preview-workspace-controls.js';
 import {NW_LIMITS} from './world-structure.js';
 import {nwCreateWorkbenchTools} from './preview-tools.js';
 // First Renaissance shell. Relocate existing nodes instead of duplicating
@@ -56,8 +57,8 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  const advancedButton=make('button','nw-all-controls','Advanced tools');advancedButton.setAttribute('aria-expanded','false');documentRow.append(advancedButton);
  const toolbar=make('div');toolbar.className='nw-tools';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Editing tools');
  const hint=make('span','nw-tool-hint');
- const toolIds=['select','move','rotate','scale','road-create','road-shape','road-topology','groups'];
- for(const [id,label] of [['select','Select'],['move','Move'],['rotate','Rotate'],['scale','Scale'],['road-create','Create road'],['road-shape','Road shape'],['road-topology','Topology'],['groups','Groups']]){
+ const toolIds=['select','move','rotate','scale','road-create','road-shape','road-topology','groups','vertices','frontage','land','measure','protections','workspace'];
+ for(const [id,label] of [['select','Select'],['move','Move'],['rotate','Rotate'],['scale','Scale'],['road-create','Create road'],['road-shape','Road shape'],['road-topology','Topology'],['groups','Groups'],['vertices','Vertices'],['frontage','Frontage'],['land','Land'],['measure','Measure'],['protections','Protections'],['workspace','Workspace']]){
   const button=make('button','nw-tool-'+id,label);button.setAttribute('aria-pressed',String(id==='select'));
   button.addEventListener('click',()=>commandSet?commandSet.run(id):activate(id));toolbar.append(button);
  }
@@ -92,18 +93,20 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  const controls=nwCreateTransformControls(doc,{header,toolbar,moveOptions:options,onLayout});
  const roadControls=nwCreateRoadControls(doc,aside,advanced);
  const groupControls=nwCreateGroupControls(doc,aside,advanced);
+ const workspaceControls=nwCreateWorkspaceControls(doc,aside,advanced);
+ let workspaceContext={count:0,frontage:false};
  let groupContext={count:0,areaCount:0,movable:false};
  const roadContext=()=>({kind:get('nw-selected-kind').textContent,count:Number.parseInt(get('nw-selection-count').textContent,10)||0});
- function activate(id){const previous=tools.current();if(!tools.choose(id,busy())){onBlocked();return false;}if((id.startsWith('road-')||id==='groups')&&doc.body.classList.contains('nw-inspector-hidden')){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');onLayout();}if(previous!==id){controls.close();onToolChange(id);}syncTools();return true;}
+ function activate(id){const previous=tools.current();if(!tools.choose(id,busy())){onBlocked();return false;}if((id.startsWith('road-')||['groups','vertices','frontage','land','measure','protections','workspace'].includes(id))&&doc.body.classList.contains('nw-inspector-hidden')){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');onLayout();}if(previous!==id){controls.close();onToolChange(id);}syncTools();return true;}
  function syncTools(){
   for(const id of toolIds)get('nw-tool-'+id).setAttribute('aria-pressed',String(tools.current()===id));
-  const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag selection · arrows / WASD nudge':tools.current()==='rotate'?'Enter degrees or drag the rotation circle':tools.current()==='scale'?'Enter factor or drag the scale square':tools.current()==='road-create'?'Use the inspector to create junctions and connect them':tools.current()==='road-shape'?'Use the inspector for width, bends and fixed-endpoint control points':tools.current()==='road-topology'?'Split or cross a road · merge or weld a junction':tools.current()==='groups'?'Shift + click toggles · Shift + drag selects · use inspector for group tools':key+' + drag moves · click selects · drag pans';
+  const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag selection · arrows / WASD nudge':tools.current()==='rotate'?'Enter degrees or drag the rotation circle':tools.current()==='scale'?'Enter factor or drag the scale square':tools.current()==='road-create'?'Use the inspector to create junctions and connect them':tools.current()==='road-shape'?'Use the inspector for width, bends and fixed-endpoint control points':tools.current()==='road-topology'?'Split or cross a road · merge or weld a junction':tools.current()==='groups'?'Shift + click toggles · Shift + drag selects · use inspector for group tools':tools.current()==='vertices'?'Choose point, edge or insert mode in inspector':tools.current()==='frontage'?'Choose entrance face on map or by index':tools.current()==='land'?'Create, reshape or split land using exact metres':tools.current()==='measure'?'Choose survey mode; measurement does not edit city':tools.current()==='protections'?'Review entity or relationship rules and locks':tools.current()==='workspace'?'Choose layers, preferences or diagnostics':key+' + drag moves · click selects · drag pans';
  }
  function panel(open){
   advanced.open=open;doc.body.classList.toggle('nw-show-all',open);generation.open=open;advancedButton.setAttribute('aria-expanded',String(open));
   if(open){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');}
   // Relocate controls in the action itself, before queued canvas rendering.
-  controls.close();controls.render(tools.current(),{advanced:open,busy:busy()});roadControls.render(tools.current(),{advanced:open,busy:busy(),...roadContext()});groupControls.render(tools.current(),{advanced:open,busy:busy(),...groupContext});onLayout();
+  controls.close();controls.render(tools.current(),{advanced:open,busy:busy()});roadControls.render(tools.current(),{advanced:open,busy:busy(),...roadContext()});groupControls.render(tools.current(),{advanced:open,busy:busy(),...groupContext});workspaceControls.render(tools.current(),{advanced:open,busy:busy(),...workspaceContext});onLayout();
  }
  advancedButton.addEventListener('click',()=>panel(!advanced.open));
  advanced.addEventListener('toggle',()=>{if(doc.body.classList.contains('nw-show-all')!==advanced.open)panel(advanced.open);else advancedButton.setAttribute('aria-expanded',String(advanced.open));});
@@ -119,11 +122,13 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
   handleMode:()=>['rotate','scale'].includes(tools.current())?tools.current():'all',
   handlesActive:()=>['rotate','scale'].includes(tools.current()),
   render({review,gesture,error,inspection=null,roots=[],world=null}){
-   if(!review&&!gesture&&(!controls.allowed(tools.current())||!roadControls.allowed(tools.current(),inspection?.kind,roots.length)))tools.choose('select');
+   workspaceContext={count:roots.length,frontage:!get('nw-frontage-pick').disabled};
+   if(!review&&!gesture&&(!controls.allowed(tools.current())||!roadControls.allowed(tools.current(),inspection?.kind,roots.length)||!workspaceControls.allowed(tools.current(),workspaceContext)))tools.choose('select');
    controls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture});
    roadControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture,kind:inspection?.kind,count:roots.length});
    groupContext={count:roots.length,areaCount:roots.filter(e=>['parcel','building'].includes(e.kind)).length,movable:roots.length>0&&roots.every(e=>['parcel','building','road','junction'].includes(e.kind))};
    groupControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture,...groupContext});
+   workspaceControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture,...workspaceContext});
    const live=!!(gesture?.edit||gesture?.vertex),kind=live?'live':review?'review':error?'refused':'accepted';strip.dataset.state=kind;
    const label=live?'Unvalidated preview':review?'Ready to apply · '+review.effects.length+' affected record(s)':error?'Edit refused · accepted city preserved':'Accepted city';
    if(state.textContent!==label)state.textContent=label;
