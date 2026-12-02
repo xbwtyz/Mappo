@@ -239,7 +239,50 @@ for(const engine of [chromium,firefox]){
    await get('nw-map').focus();await page.keyboard.press('Escape');assert.equal(await get('nw-survey-mode').inputValue(),'off');
    await get('nw-entity').selectOption(building.id);await get('nw-survey-selection').click();assert.match(await get('nw-survey-selection-result').textContent(),/1 area\(s\).*Area:/);
    assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),base);
+   // RE-20A: actual offset pointer clicks must resolve to geometry points, not pixels.
+   await get('nw-fit').click();
+   const cameraNow=async()=>{const dl=page.waitForEvent('download');await get('nw-save').click();return JSON.parse((await readFile(await (await dl).path())).toString()).workspace.view.camera;};
+   const snapPlan=nwRenderPlan(base.world.project),snapBounds=await get('nw-map').boundingBox(),snapCamera=await cameraNow();
+   const screen=(pt,cam)=>({x:Math.round(snapBounds.x+snapBounds.width/2+(pt.x-cam.x)*cam.zoom),y:Math.round(snapBounds.y+snapBounds.height/2-(pt.y-cam.y)*cam.zoom)});
+   const raw=(pt,cam)=>({x:cam.x+(pt.x-snapBounds.x-snapBounds.width/2)/cam.zoom,y:cam.y-(pt.y-snapBounds.y-snapBounds.height/2)/cam.zoom});
+   const inv=nwSnapInventory(snapPlan,[],snapCamera,snapBounds.width,snapBounds.height,2,0);
+   assert(inv&&!inv.overflow);
+   const candidates=[];
+   for(const row of inv.rows){
+    if(row.b)continue;
+    const at=screen(row.a,snapCamera);
+    for(const [dx,dy] of [[3,0],[-3,0],[0,3],[0,-3]]){
+     const click={x:at.x+dx,y:at.y+dy};
+     if(click.x<snapBounds.x+30||click.x>snapBounds.x+snapBounds.width-30||click.y<snapBounds.y+30||click.y>snapBounds.y+snapBounds.height-30)continue;
+     const point=raw(click,snapCamera),hit=nwSnapDisplacement(inv,point,{dx:0,dy:0},'points');
+     if(hit&&hit.target.x===row.a.x&&hit.target.y===row.a.y&&hit.distance>.01)candidates.push({target:row.a,click,point});
+    }
+   }
+   let pair=null;
+   for(const a of candidates.slice(0,100)){
+    for(const b of candidates){
+     const expected=Math.hypot(a.target.x-b.target.x,a.target.y-b.target.y),unsnapped=Math.hypot(a.point.x-b.point.x,a.point.y-b.point.y);
+     if(expected>5&&Math.abs(expected-unsnapped)>.03){pair={a,b,expected,unsnapped};break;}
+    }
+    if(pair)break;
+   }
+   assert(pair,'survey fixture needs distinguishable snapped and raw distances');
+   const previousSnap=await get('nw-geometry-snap').inputValue(),previousRadius=await get('nw-snap-radius').inputValue(),previousCap=await get('nw-snap-pixel-cap').inputValue();
+   await get('nw-geometry-snap').selectOption('points');await get('nw-snap-radius').fill('2');await get('nw-snap-pixel-cap').fill('0');
+   const measure=async enabled=>{
+    if(enabled)await get('nw-survey-snap').check();else await get('nw-survey-snap').uncheck();
+    await get('nw-survey-mode').selectOption('distance');await get('nw-survey-clear').click();
+    for(const v of [pair.a,pair.b])await page.mouse.click(v.click.x,v.click.y);
+    const text=await get('nw-survey-result').textContent();assert.match(text,/Length:/);return Number(text.match(/Length: ([0-9.]+)/)[1]);
+   };
+   assert(Math.abs(await measure(false)-pair.unsnapped)<.002,'survey raw distance');
+   assert(Math.abs(await measure(true)-pair.expected)<.002,'survey snapped world distance');
+   const snappedText=await get('nw-survey-result').textContent();await get('nw-zoom-in').click();assert.equal(await get('nw-survey-result').textContent(),snappedText);
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.equal(await get('nw-survey-mode').inputValue(),'off');
+   assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),base);
+   await get('nw-geometry-snap').selectOption(previousSnap);await get('nw-snap-radius').fill(previousRadius);await get('nw-snap-pixel-cap').fill(previousCap);
    await get('nw-survey-snap').check();await get('nw-surveyor').evaluate(e=>e.open=false);await get('nw-fit').click();
+   console.log('ROYAL_CORONATION_SURVEY_SNAP '+JSON.stringify({browser:engine.name(),raw:pair.unsnapped,snapped:pair.expected,metres:2,zoomPreserved:true,immutable:true}));
    console.log('ROYAL_SURVEYOR '+JSON.stringify({browser:engine.name(),distance:true,angle:true,area:true,zoom:true,pan:true,selection:true,immutable:true}));
   }
   await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(building.id);
@@ -1175,6 +1218,34 @@ for(const engine of [chromium,firefox]){
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hb);
     await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Rotation applied');
     await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
+    // RE-20A: deliberately off-axis pointer rotation, snapped to exactly 90 degrees.
+    const angularBase=await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()}));
+    const angleMode=await get('nw-angle-snap').inputValue(),angleStep=await get('nw-angle-step').inputValue(),angleTolerance=await get('nw-angle-tolerance').inputValue();
+    await get('nw-angle-step').fill('15');await get('nw-angle-tolerance').fill('5');
+    const rawAngle=87*Math.PI/180,offAxis={x:c.x-dist*Math.sin(rawAngle),y:c.y-dist*Math.cos(rawAngle)};
+    for(const mode of ['increment','geometry']){
+     await get('nw-angle-snap').selectOption(mode);
+     await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(offAxis.x,offAxis.y,{steps:4});
+     await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('angle snap:'));
+     assert.equal(Number(await get('nw-angle').inputValue()),90);
+     const feedback=await get('nw-live-feedback').textContent();
+     assert.match(feedback,mode==='increment'?/angle snap: increment/:/angle snap: (parallel|perpendicular)/);
+     assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),angularBase);
+     await page.mouse.up();assert(await get('nw-apply').isEnabled());assert.equal(Number(await get('nw-angle').inputValue()),90);
+     assert.equal(await page.evaluate(()=>window.Mappo.edit.lastAttempt().stage),'review');
+     await get('nw-map').focus();
+     if(mode==='increment'){
+      await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
+      assert.deepEqual(await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()})),angularBase);
+     }else{
+      await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Rotation applied');
+      const actual=await page.evaluate(id=>window.Mappo.world.getEntity(id).geometry.polygons[0].outer,parcel.id),px=(minX+maxX)/2,py=(minY+maxY)/2;
+      assert.deepEqual(actual,points.map(v=>({x:px-(v.y-py)||0,y:py+(v.x-px)||0})));
+      await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),hb.project);
+     }
+    }
+    await get('nw-angle-snap').selectOption(angleMode);await get('nw-angle-step').fill(angleStep);await get('nw-angle-tolerance').fill(angleTolerance);
+    console.log('ROYAL_CORONATION_ANGULAR_SNAP '+JSON.stringify({browser:engine.name(),rawDegrees:87,snappedDegrees:90,increment:true,geometry:true,live:true,cancel:true,commit:true,undo:true}));
     const dx=(maxX-minX)*cam.zoom/2,dy=(maxY-minY)*cam.zoom/2,k=Math.max(Math.hypot(dx,dy)+12,32)/Math.hypot(dx,dy),handle={x:c.x+dx*k,y:c.y+dy*k};
     await page.evaluate(()=>{window.__guideRects=[];});
     await page.mouse.move(handle.x,handle.y);await page.mouse.down();await page.mouse.move(c.x+dx*k/2,c.y+dy*k/2,{steps:4});
