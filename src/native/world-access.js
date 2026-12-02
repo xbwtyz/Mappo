@@ -4,7 +4,8 @@ import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { NwDiagnosticError, nwIsEngineRefusal,nwRequireIndependentVerification } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
 // No deletion, creation, change to road geometry or rights, or search at Apply.
-import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
+import { nwCreateStructureMeter } from './world-structure.js';
+import { nwIsAutomaticPublicAccess } from './world-access-policy.js';
 import { nwValidateRelationships,nwValidateExclusiveAccessRoute,nwRetainRoadStation } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwInheritFacts } from './world-facts.js';
@@ -45,7 +46,7 @@ function nwRepairContext(base,intent,m){
  for(const r of w.relations){m.spend();if(r.kind==='access-binding'&&r.sourceId===building.id)bindings.push(r);}
  if(bindings.length!==1)nwRepairFail('exactly one required binding supported','CANDIDATE_UNSUPPORTED');
  const binding=bindings[0],path=es.get(binding.targetId);
- if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin))nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
+ if(!nwIsAutomaticPublicAccess(path))nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
  for(const r of w.relations){
   m.spend();if(r.kind==='access-binding'&&r.targetId===path.id&&r.id!==binding.id)nwRepairFail('shared path unsupported','CANDIDATE_UNSUPPORTED');
   if(r.kind==='connection'&&r.sourceId===path.id)connections.push(r);
@@ -158,7 +159,7 @@ function nwRepairPoints(c,plan){
 // changes here; authority is resolved against the original world by caller.
 function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=false){
  m.spend();
- if(path?.kind!=='accessPath'||path.payload.rights!=='public'||!nwIsProceduralOrigin(path.origin)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
+ if(!nwIsAutomaticPublicAccess(path)||binding?.kind!=='access-binding'||binding.targetId!==path.id||connection?.kind!=='connection'||connection.sourceId!==path.id)nwRepairFail('only exclusive generated or reconstructed public access paths supported','CANDIDATE_UNSUPPORTED');
  const building=es.get(binding.sourceId),expanded=!directional&&building?.kind==='building'&&(nwAccessNeedsExpandedRoute(path,binding)||building.geometry.transform.rotation!==0);
  const options=expanded?{bounds:nwAccessConsumerBounds(building,m)}:directional;
  const entrance=nwRepairEntrance(path,binding,connection,dx,dy,options);
@@ -649,7 +650,7 @@ export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateSt
   if(path?.kind!=='accessPath')nwRepairFail('unsupported dependent road route','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[edge.id]});
   const binding=bs[0],exclusive=cs.length===1&&bs.length===1&&binding.payload.providerPort.end!==edge.payload.sourcePort.end,oldStation=edge.payload.targetPort;
   let station,points=path.geometry.points;
-  const eligible=exclusive&&nwIsProceduralOrigin(path.origin)&&path.payload.rights==='public'&&points.length<=4;
+  const eligible=exclusive&&nwIsAutomaticPublicAccess(path)&&points.length<=4;
   if(widthEdit&&!eligible)nwRepairFail('width repair requires an exclusive procedural public access path of at most four points','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[path.id,edge.id]});
   try{
    if(widthEdit){
@@ -750,7 +751,7 @@ export function nwTransformAccessPaths(base,affected,m){
   m.spend();const cs=connections.get(id)||[];
   if(!affected(bs,cs,es,m))continue;
   const path=es.get(id),b=bs[0],c=cs[0];
-  if(bs.length!==1||cs.length!==1||path?.kind!=='accessPath'||!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||es.get(c.targetId)?.payload.rights!=='public')return null;
+  if(bs.length!==1||cs.length!==1||!nwIsAutomaticPublicAccess(path)||es.get(c.targetId)?.payload.rights!=='public')return null;
   paths.set(id,{connectionId:c.id,originalId:c.targetId,entranceEnd:b.payload.providerPort.end});
  }
  return paths.size?paths:null;

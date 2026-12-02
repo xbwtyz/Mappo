@@ -1,6 +1,6 @@
 # Royal Access Emancipation — make access serve the city
 
-Status: owner approved direction December 2, 2026. Contract design next after Transformer automated qualification and owner inspection; implementation decisions below are proposals, not an already adopted schema law. Prioritize before connected-road width access reconciliation. No schema-11 migration, no implicit merge/release/deploy, no blanket new compute authority.
+Status: owner approved all eight edicts and condensed three-batch schedule December 2, 2026 ("all green, get it"). Royal Decree AE-0/1 candidate submitted; implementation of disconnected-state semantics deferred to Liberation. Transformer automated qualification passed; owner retest remains outstanding. Prioritize before connected-road width access reconciliation. No schema-11 migration, no implicit merge/release/deploy, no blanket new compute authority.
 
 ## Problem and governing intent
 
@@ -37,3 +37,30 @@ Prefer cohesive gates; do not assume all six need separate CI runs. Establish ba
 ## Sequencing
 
 Finish I4 and owner retest. Then AE-0, obtain precise contract decisions, implement approved gates. Coordinate CW-1 geometry independently if useful, but do not lock in another access preservation strategy for CW-2/3 before the common contract is settled. Dynamic intersections remain later work. Keep the city editable, honest and recoverable.
+
+## Royal Decree — adopted contract (AE-D01–08)
+
+Owner approved the complete eight-edict ballot and three-gate schedule. The adopted design supersedes the first-slice unconditional required-binding rule when AE-2 qualifies, not before. The authoritative access requirement remains building.functionalClass=access-required and the named entrance port; a binding count of zero will represent a valid disconnected editor state, one a fully verified connected state, more than one remains invalid. Do not accept partial/dangling binding chains. No redundant status field or schema-11 migration. Same Schema 12 record vocabulary, semantic validation amendment only; document that pre-amendment builds reject disconnected saves. Optional strict connectivity is an editing/admission policy, not a second saved connectivity truth; choose its exact public request/persistence surface at Liberation. Preserve mandatory access for functional/simulation admission, rather than pretending an unmet requirement is satisfied. A disconnected building retains its requirement, geometry, frontage and identity.
+
+Generated/reconstructed origins supply the automatic default; authored/imported/duplicated supply manual default. Origin is provenance, not authorization. Effective hard locks and resolved deny rules override defaults, action by action, using the existing authority resolver (direct rules, nearest administrative scope, deny ties, hard-lock precedence). Manual paths are preservation-preferred and require affirmative applicable automated permissions for changes; no implicit retirement from reshape permission. The exact explicit adoption UI/contract can be implemented with existing reviewed permissions; avoid changing provenance to disguise authorship. Protected is an effective summary, not a new persisted class or an unconditional ban on unrelated permitted actions. Generated path identity is retained for modification, new permanent identity for actual rebuild. No automatic lifecycle for incomplete, shared, closed, or externally referenced path closure in the initial slice; resolve that later explicitly. Existing permitted route preservation remains operational until common coordinator integration.
+
+### AE-0 source crosswalk
+
+- world-structure.js: exact Schema 12 payloads, existing origins, policy rules/locks, no saved access status.
+- world-relationships.js: unconditional required-binding cardinality plus complete route, unique slot, actual road station, physical corridor laws. Amend only zero-binding admission in Liberation, retain all positive witnesses.
+- world-authority.js: existing action/aspect permissions and scope resolver. Reuse, never fork a permission model.
+- world-access.js: procedural public exclusive access eligibility, bounded station search, existing direct/same/alternate routes and exact reviewed replay. Centralize origin/rights predicate now; route selection unchanged.
+- world-coordinator.js, world-rotation-edit.js, world-scale-edit.js, world-road-edit.js, world-frontage.js and lifecycle/reconstruction modules: operation-specific dependent effects. Integrate one common coordinator in Unification after lifecycle/reconnect primitives qualify.
+- First-slice reference: docs/development/checkpoints/schema-12-nw01ab-calibration-contract.md, access-binding exactly one, mandatory loss reconciled/refused. The owner-approved amendment changes that particular editing invariant, not geometry, honesty, graph integrity or protected authorship.
+
+### Condensed qualification gates
+
+| Batch | Scope | Gate |
+| --- | --- | --- |
+| I — Royal Decree | AE-0 + AE-1 | Shared read-only classification and permission closure matrix; current strict validator and old routes intact |
+| II — Liberation | AE-2 + AE-3 | Atomic reviewed regeneration/disconnection and reconnect, explicit strict option, public API/manifest, inspector status, archive/history, negative cases |
+| III — Unification | AE-4 + AE-5 | Common access policy across supported editing operations; comparable connected/disconnected/refused results, resource evidence and owner inspection |
+
+### AE-1 candidate
+
+world-access-policy.js centralizes automatic/public eligibility (used by the four current route repair eligibility sites) and implements read-only advisory inspection of original accepted path dependency closure. Independent decisions for reshape, rebind, disconnect and reconstruction; existing resolver consumes actual per-action and guard requests. No grant of transaction or creation authority: actual proposed replacement endpoints, creation scopes, all changed records, exact reviewed effects and independent validation are required at later gates. Unsupported/shared/external/closed topology is ineligible for automatic lifecycle. Tests cover all five origins, manual permission separation, effective denial and locks on path/binding/connection/provider/consumer/inherited scope, action-specific results, incomplete/shared closure, no mutation and resource exhaustion. Existing strict relationship cardinality remains unchanged; no disconnected saves or user-facing controls yet. No new workflows, increased compute budgets or runtime changes outside the policy seam and equivalent origin/rights check. Qualification pending.
