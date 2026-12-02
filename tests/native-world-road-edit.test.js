@@ -324,7 +324,7 @@ test('Royal Curvature A2b: cumulative segments, both station sides, bend and cap
  const left=nwRoadLocateStation(points,9,'left',6,.001,nwCreateStructureMeter(2));
  assert.deepEqual(left,{point:{x:0,y:8},normal:{x:-1,y:0},segment:1,points});
  const right=nwRoadLocateStation(points,9,'right',6,.001,nwCreateStructureMeter(2));
- assert.equal(right.point.x,6);assert.equal(right.point.y,8);assert.equal(right.normal.x,1);assert.equal(right.normal.y,0);
+ assert.equal(right.point.x,6);assert.equal(right.point.y,8);assert.equal(right.normal.x,1);assert.equal(right.normal.y,-0); // Preserve existing IEEE-754 signed-zero arithmetic.
  const tail=nwRoadLocateStation(points,19,'left',6,.001,nwCreateStructureMeter(3));
  assert.equal(tail.segment,2);assert.deepEqual(tail.point,{x:7,y:17});
  for(const d of [0,.0005,5,5.0005,14.9995,15,23])assert.equal(nwRoadLocateStation(points,d,'left',6,.001,nwCreateStructureMeter()),'ambiguous');
