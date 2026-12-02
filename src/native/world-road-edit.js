@@ -5,6 +5,7 @@ import { nwInspectCrossroads } from './world-crossroads.js';
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
+import { nwRepairReshapedRoadDependents } from './world-access.js';
 import { nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation,nwRoadCentreline } from './world-geometry.js';
 function nwRoadEditCreating(i){return i.operation==='road-create'||i.operation==='junction-create';}
 function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction':'road';}
@@ -270,9 +271,9 @@ function nwVerifyRoadMerge(base,after,plan,reported,m){
 }
 
 
-// Royal Curvature A1: replace only the ordered interior points of a road.
-// Endpoints and all accepted relations stay unchanged. Existing validators
-// refuse non-simple paths, collisions and disconnected/obstructed access.
+// Royal Curvature C2b: exact interior replacement plus bounded dependent
+// access repair. Endpoints, width, identity and allocation stay fixed.
+// The detached helper preserves/rebuilds eligible stations and paths only.
 function nwRoadReshapePlan(base,i,m){
  const w=base.world;let target=null;
  for(const e of w.entities){m.spend();if(e.id===i.targetId)target=e;}
@@ -282,7 +283,7 @@ function nwRoadReshapePlan(base,i,m){
  const interior=i.interior.map(p=>{m.spend();return {x:p.x,y:p.y,z:0};});
  if(nwRoadEditEq(target.geometry.interior,interior,m))nwRoadEditFail('no actual road geometry change');
  // Only known station connections and administrative associations are
- // admitted; no new provider semantics or relation rewrites in this slice.
+ // admitted; repair is confined to dependent station/path records.
  for(const r of w.relations){
   m.spend();
   if(r.sourceId!==target.id&&r.targetId!==target.id)continue;
@@ -292,20 +293,33 @@ function nwRoadReshapePlan(base,i,m){
  }
  return {target,record:{...target,geometry:{...target.geometry,interior}},effects:[{id:target.id,kind:'road',action:'reshape',actor:'manual'}],reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
 }
+function nwRoadReshapeEffects(plan,repair,m){
+ return [...plan.effects,...repair.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+}
 function nwBuildRoadReshape(base,i,res,plan,m){
- const w=base.world,entities=w.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:e;});
- const project={...base,world:{...w,entities,allocation:res.allocation}};
- return {project,intent:i,effects:plan.effects,evidence:nwValidateRelationships(project,m)};
+ const w=base.world,repair=nwRepairReshapedRoadDependents(base,plan.target,plan.record,m);
+ const entities=w.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:repair.entityChanges.get(e.id)||e;});
+ const relations=w.relations.map(r=>{m.spend();return repair.relationChanges.get(r.id)||r;});
+ const project={...base,world:{...w,entities,relations,allocation:res.allocation}};
+ return {project,intent:i,effects:nwRoadReshapeEffects(plan,repair,m),evidence:nwValidateRelationships(project,m)};
 }
 function nwVerifyRoadReshape(base,after,plan,reported,m){
  const a=base.world,b=after.world,eq=(x,y)=>nwRoadEditEq(x,y,m);
- if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,allocation:null},{...b,entities:null,allocation:null})||a.entities.length!==b.entities.length)nwRoadEditFail('road reshape unrelated metadata changed','INTERNAL_VERIFICATION_DEFECT');
+ if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null})||a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)nwRoadEditFail('road reshape unrelated metadata changed','INTERNAL_VERIFICATION_DEFECT');
+ // Derive the bounded repair from original records and exact root intent,
+ // not candidate-supplied records, stations or effect inventory.
+ const repair=nwRepairReshapedRoadDependents(base,plan.target,plan.record,m);
  for(let k=0;k<a.entities.length;k++){
   m.spend();const e=a.entities[k];
-  if(!eq(e.id===plan.target.id?plan.record:e,b.entities[k]))nwRoadEditFail('road reshape entity delta differs','INTERNAL_VERIFICATION_DEFECT');
+  if(!eq(e.id===plan.target.id?plan.record:repair.entityChanges.get(e.id)||e,b.entities[k]))nwRoadEditFail('road reshape entity delta differs','INTERNAL_VERIFICATION_DEFECT');
  }
- if(!eq(plan.effects,reported))nwRoadEditFail('road reshape effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
- nwValidateRelationships(after,m);return plan.effects;
+ for(let k=0;k<a.relations.length;k++){
+  m.spend();const r=a.relations[k];
+  if(!eq(repair.relationChanges.get(r.id)||r,b.relations[k]))nwRoadEditFail('road reshape relation delta differs','INTERNAL_VERIFICATION_DEFECT');
+ }
+ const expected=nwRoadReshapeEffects(plan,repair,m);
+ if(!eq(expected,reported))nwRoadEditFail('road reshape effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ nwValidateRelationships(after,m);return expected;
 }
 
 export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){

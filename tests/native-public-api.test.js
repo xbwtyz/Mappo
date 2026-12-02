@@ -19,7 +19,7 @@ function fixture(factMode='warm'){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.22.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.23.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -381,6 +381,8 @@ test('public path insert and remove are atomic and reject endpoint movement',()=
 import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 import {nwRepairReshapedRoadDependents} from '../src/native/world-access.js';
+import {nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta} from '../src/native/world-road-edit.js';
+import {nwBuildPathPointEdit,nwVerifyPathPointDelta} from '../src/native/world-path-vertices.js';
 test('RE-12H composed vertex transactions are identical in off, demand and warm fact modes',()=>{
  const results=[];
  for(const mode of ['off','demand','warm']){
@@ -749,19 +751,19 @@ test('Open Kingdom: workspace archive export validates camera without accepted-s
 
 import {readFileSync as nwReadApiManifestFile} from 'node:fs';
 test('Royal Library: versioned manifest matches actual public namespace, capability and diagnostic vocabulary',()=>{
- const {api}=fixture();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.22.0/manifest.json',import.meta.url),'utf8'));
+ const {api}=fixture();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.23.0/manifest.json',import.meta.url),'utf8'));
  assert.equal(manifest.apiVersion,api.apiVersion);assert.equal(manifest.schemaVersion,api.schemaVersion);assert.equal(manifest.diagnosticVersion,api.diagnosticVersion);
  assert.deepEqual(manifest.capabilities,api.capabilities);assert.deepEqual(manifest.diagnostics.map(d=>d.code),api.diagnosticCodes);
  const names=Object.keys(api).filter(k=>['world','edit','events'].includes(k)).flatMap(k=>Object.keys(api[k]).map(n=>k+'.'+n)).sort();
  assert.deepEqual(Object.keys(manifest.methods).sort(),names);
  for(const operation of manifest.operations){assert.equal(operation.requestSchema.properties.operation.const,operation.operation);assert(operation.requestSchema.required.includes('operation'));}
- const reference=nwReadApiManifestFile(new URL('../docs/api/0.22.0/reference.md',import.meta.url),'utf8');for(const name of names)assert(reference.includes('`'+name+'`')||reference.includes(name));
+ const reference=nwReadApiManifestFile(new URL('../docs/api/0.23.0/reference.md',import.meta.url),'utf8');for(const name of names)assert(reference.includes('`'+name+'`')||reference.includes(name));
 });
 
 // Execute the actual documented tutorial blocks, not duplicated test snippets.
 test('Royal Handbook: every registered executable tutorial uses the real public API',async t=>{
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.22.0/manifest.json',import.meta.url),'utf8'));
- const guide=nwReadApiManifestFile(new URL('../docs/api/0.22.0/quickstart.md',import.meta.url),'utf8');
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.23.0/manifest.json',import.meta.url),'utf8'));
+ const guide=nwReadApiManifestFile(new URL('../docs/api/0.23.0/quickstart.md',import.meta.url),'utf8');
  const blocks=[...guide.matchAll(/<!-- example:([a-z-]+) -->\n\x60\x60\x60js\n([\s\S]*?)\n\x60\x60\x60/g)];
  assert.deepEqual(blocks.map(b=>b[1]),manifest.examples.map(e=>e.id));
  for(const [,id,source] of blocks)await t.test(id,async()=>{
@@ -794,7 +796,7 @@ function nwManifestAccepts(schema,value){
  return true;
 }
 test('Royal Archives: all 32 canonical edit variants match manifest and public admission',()=>{
- const {host}=fixture(),base=host.view();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.22.0/manifest.json',import.meta.url),'utf8'));
+ const {host}=fixture(),base=host.view();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.23.0/manifest.json',import.meta.url),'utf8'));
  let admitted=null;const sentinel=new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Royal Library admission probe');
  const {api}=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{admitted=q;throw sentinel;},getWork:()=>host.attemptWork(),getHistory:()=>host.history()});
  const [p,p2]=api.world.getEntities('parcel'),b=api.world.getEntities('building')[0],road=api.world.getEntities('road')[0],path=api.world.getEntities('accessPath')[0],[j,j2]=api.world.getEntities('junction');
@@ -823,7 +825,7 @@ test('Royal Archives: all 32 canonical edit variants match manifest and public a
  assert.equal(seen.size,manifest.operations.length);
 });
 test('Royal Archives: representative actual response shapes match the manifest',()=>{
- const {api}=fixture(),m=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.22.0/manifest.json',import.meta.url),'utf8'));
+ const {api}=fixture(),m=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.23.0/manifest.json',import.meta.url),'utf8'));
  const shape=(name,v)=>{const expected=m.responses[name];assert(v&&typeof v==='object',name);for(const field of Object.keys(expected.fields))assert(Object.hasOwn(v,field),name+'.'+field);for(const field of Object.keys(v))assert(Object.hasOwn(expected.fields,field)||Object.hasOwn(expected.optional||{},field),name+' undocumented '+field);};
  const before=api.world.getSnapshot(),p=api.world.getEntities('parcel')[0],v=api.world.getVertexSnapshot();shape('Snapshot',before);shape('Entity',p);shape('VertexSnapshot',v);shape('Reference',v.reference);shape('History',api.edit.history());shape('Journal',api.edit.diagnosticJournal());
  const q={operation:'translate',targetId:p.id,dx:1,dy:0};const canceled=api.edit.preview(q);shape('Review',canceled);for(const effect of canceled.effects)shape('Effect',effect);shape('CancelReceipt',api.edit.cancel(canceled.reviewId));
@@ -1094,7 +1096,7 @@ test('Royal Freedom of Movement: 250 m public translation and access recovery',(
   nwValidateRelationships(api.world.getSnapshot().project,nwCreateStructureMeter());const after=bytes();
   api.edit.undo();assert.deepEqual(bytes(),before);api.edit.redo();assert.deepEqual(bytes(),after);api.edit.undo();
  }
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.22.0/manifest.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.23.0/manifest.json',import.meta.url),'utf8'));
  for(const operation of ['translate','translate-direct','translate-access','translate-adaptive'])assert(nwManifestAccepts(manifest.operations.find(o=>o.operation===operation).requestSchema,{...request,operation}));
  commit({operation:'policy',targetId:building.id,kind:'lock',aspect:'pose',enabled:true});const locked=bytes();
  assert.throws(()=>api.edit.preview(request));assert.deepEqual(bytes(),locked);
@@ -1137,4 +1139,47 @@ test('Royal Curvature C2a: detached road-dependent repair preserves a continuing
  assert(Math.abs(newEdge.payload.targetPort.distance-oldEdge.payload.targetPort.distance-(2*Math.hypot(12,4)-24))<1e-9);
  assert.equal(newEdge.targetId,roadId);assert.equal(newEdge.payload.targetPort.side,oldEdge.payload.targetPort.side);
  assert.deepEqual(retained.project.world.entities.find(e=>e.id===pathId),base.world.entities.find(e=>e.id===pathId));
+});
+
+
+test('Royal Curvature C2b: whole road reshape and interior control point edit repair identical dependent access',()=>{
+ const {api,buildingId,pathId,connectionId,roadId}=nwApiBentFrontageFixture();
+ const initial=api.world.getSnapshot(),base=initial.project,bytes=p=>nwCanonicalWorldBytes(p);
+ const whole={operation:'road-reshape',targetId:roadId,interior:[{x:24,y:-2}]};
+ const point={operation:'path-point-move',targetId:roadId,pointIndices:[1],dx:0,dy:-2};
+ const reservation=nwReserveRoadEdit(base,whole),a=nwBuildRoadEdit(base,whole,reservation),b=nwBuildPathPointEdit(base,point);
+ assert.deepEqual(bytes(a.project),bytes(b.project));assert.deepEqual(a.effects,b.effects);
+ assert.deepEqual(a.effects.map(e=>e.id).sort(),[roadId,pathId,connectionId].sort());
+ assert.deepEqual(nwVerifyRoadEditDelta(base,a.project,whole,reservation,a.effects),a.effects);
+ assert.deepEqual(nwVerifyPathPointDelta(base,b.project,point,b.effects),b.effects);
+ for(const [verify,proposal] of [[(p,e)=>nwVerifyRoadEditDelta(base,p,whole,reservation,e),a],[(p,e)=>nwVerifyPathPointDelta(base,p,point,e),b]]){
+  const forged=structuredClone(proposal.project);forged.world.relations.find(e=>e.id===connectionId).payload.targetPort.distance+=1;
+  assert.throws(()=>verify(forged,proposal.effects),e=>nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');
+  assert.throws(()=>verify(proposal.project,proposal.effects.filter(e=>e.id!==pathId)),e=>nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');
+ }
+ const commit=r=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ let review=api.edit.preview(whole);assert.deepEqual(api.world.getSnapshot(),initial);
+ api.edit.cancel(review.reviewId);assert.deepEqual(api.world.getSnapshot(),initial);
+ review=api.edit.preview(whole);assert.throws(()=>api.edit.apply(review.reviewId,[roadId]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');
+ assert.deepEqual(api.world.getSnapshot(),initial);
+ commit(api.edit.preview(whole));const reshaped=api.world.getSnapshot().project;
+ assert.deepEqual(bytes(reshaped),bytes(a.project));
+ api.edit.undo();assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(base));
+ review=indexed(api,point);assert.deepEqual(review.effects,a.effects);commit(review);
+ assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(reshaped));
+ assert.deepEqual(api.world.getEntity(buildingId),base.world.entities.find(e=>e.id===buildingId));
+ const insert={operation:'path-point-insert',targetId:roadId,segmentIndex:1,fraction:.5};
+ // The added collinear point is on the unserved later segment.
+ commit(indexed(api,insert));assert.equal(api.world.getEntity(roadId).geometry.interior.length,2);
+ assert.deepEqual(api.world.getEntity(pathId),reshaped.world.entities.find(e=>e.id===pathId));
+ commit(indexed(api,{operation:'path-point-delete',targetId:roadId,pointIndices:[2]}));
+ const restored=api.world.getSnapshot().project;assert.deepEqual(bytes(restored),bytes(reshaped));
+ api.edit.undo();api.edit.redo();assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(restored));
+ const save=api.world.exportArchive();api.world.importArchive({text:save,replace:true});
+ assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(restored));
+ commit(api.edit.preview({operation:'policy',targetId:pathId,kind:'lock',aspect:'geometry',enabled:true}));
+ const locked=api.world.getSnapshot(),reverse={...whole,interior:[{x:24,y:0}]};
+ assert.throws(()=>api.edit.preview(reverse),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');
+ assert.throws(()=>indexed(api,{...point,dy:2}),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');
+ assert.deepEqual(api.world.getSnapshot(),locked);
 });

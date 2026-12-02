@@ -242,6 +242,7 @@ test('road control-point movement updates distance along the road without moving
  assert.deepEqual(nwVerifyPathPointDelta(base,result.project,q,result.effects),result.effects);
  const forged=structuredClone(result.project);forged.world.relations[1].payload.targetPort.distance+=.25;
  assert.throws(()=>nwVerifyPathPointDelta(base,forged,q,result.effects),code('INTERNAL_VERIFICATION_DEFECT'));
+ // Authored five-point access is outside automated reconstruction eligibility.
  assert.throws(()=>nwBuildPathPointEdit(base,{...q,pointIndices:[2]}),code('RELATIONSHIP_CONFLICT'));
 });
 test('access path control points admit exact bends and preserve both fixed endpoints',()=>{

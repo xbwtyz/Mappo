@@ -494,16 +494,17 @@ export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateSt
  for(const edge of affected){
   m.spend();
   const path=es.get(edge.sourceId),bs=bindings.get(edge.sourceId)||[],cs=connections.get(edge.sourceId)||[];
-  if(path?.kind!=='accessPath'||cs.length!==1||bs.length>1)
-   nwRepairFail('unsupported dependent road route','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[edge.id]});
-  const binding=bs[0],oldStation=edge.payload.targetPort;
+  if(path?.kind!=='accessPath')nwRepairFail('unsupported dependent road route','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[edge.id]});
+  const binding=bs[0],exclusive=cs.length===1&&bs.length===1&&binding.payload.providerPort.end!==edge.payload.sourcePort.end,oldStation=edge.payload.targetPort;
   let station,points=path.geometry.points;
   try{
    station=nwRetainRoadStation(oldRoad,newRoad,oldStation,es,m,split);
-   if(binding)nwValidateExclusiveAccessRoute(path,binding,{...edge,payload:{...edge.payload,targetPort:station}},es,m);
+   if(exclusive)nwValidateExclusiveAccessRoute(path,binding,{...edge,payload:{...edge.payload,targetPort:station}},es,m);
   }catch(error){
    if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;
-   if(!binding)throw error; // no invented doorway for an unbound path
+   // Preserve prior refusal for unsupported reconstruction. Continuing
+   // stations on shared or authored routes can still be retained.
+   if(!exclusive||!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||points.length>4)throw error;
    const building=es.get(binding.sourceId),start=binding.payload.providerPort.end==='start',p=points[start?0:points.length-1],q=points[start?1:points.length-2];
    const len=Math.hypot(q.x-p.x,q.y-p.y);
    if(!len)nwRepairFail('invalid dependent departure','INTERNAL_VERIFICATION_DEFECT');
@@ -516,7 +517,7 @@ export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateSt
   const stationChanged=station.distance!==oldStation.distance||station.side!==oldStation.side;
   if(!pathChanged&&!stationChanged)continue;
   check(oldRoad.id,'rebind',{guard:true});check(edge.id,'rebind',{guard:true});
-  if(binding)check(binding.id,'rebind',{guard:true});
+  if(binding&&exclusive)check(binding.id,'rebind',{guard:true});
   if(pathChanged){check(path.id,'reshape');const replacement={...path,geometry:{...path.geometry,points}};entityChanges.set(path.id,replacement);effects.push({id:path.id,kind:path.kind,action:'reshape',actor:'automated'});}
   if(stationChanged){
    const replacement={...edge,payload:{...edge.payload,targetPort:station}};

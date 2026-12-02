@@ -286,13 +286,14 @@ test('Royal Curvature A1 edits detached road interior, preserving exact endpoint
  assert.throws(()=>h.previewRoad(q),/no actual road geometry change/);
  const straight=apply(h,h.previewRoad({...q,interior:[]}));assert.deepEqual(straight,base);
 });
-test('Royal Curvature A1 refuses invalid bends, malformed input and disconnected served stations',()=>{
+test('Royal Curvature refuses invalid bends and malformed input even on served roads',()=>{
  const {h,targetId}=crossroadsFixture(),before=h.view(),q={operation:'road-reshape',targetId,interior:[{x:220,y:215}]};
  for(const interior of [[{x:200,y:200}],[{x:240,y:200},{x:220,y:215}],[{x:220,y:215,z:0}],Array(1),Array.from({length:127},()=>({x:1,y:1})),[{x:Infinity,y:0}]]){
   assert.throws(()=>h.previewRoad({...q,interior}));assert.equal(h.view(),before);
  }
  const {host:s,served}=fixture(),original=s.view();
- assert.throws(()=>s.previewRoad({operation:'road-reshape',targetId:served.id,interior:[{x:24,y:10}]}));
+ const start=original.document.project.world.entities.find(e=>e.id===served.payload.startId).geometry.position;
+ assert.throws(()=>s.previewRoad({operation:'road-reshape',targetId:served.id,interior:[{x:start.x,y:start.y}]}));
  assert.equal(s.view(),original);
 });
 

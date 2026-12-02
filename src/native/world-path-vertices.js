@@ -6,7 +6,8 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 import { NW_LIMITS,nwCreateStructureMeter,nwParseAddress } from './world-structure.js';
 import { nwInteriorSplitPoint,nwRoadCentreline } from './world-geometry.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
-import { nwRetainRoadStation,nwValidateRelationships } from './world-relationships.js';
+import { nwValidateRelationships } from './world-relationships.js';
+import { nwRepairReshapedRoadDependents } from './world-access.js';
 function fail(message,code='INVALID_INPUT',id,geometryRefs){
  throw new NwDiagnosticError(code,'Native path points: '+message,id?{affectedRecordIds:[id],...(geometryRefs?{geometryRefs}:{})}:{},'path-vertices');
 }
@@ -69,22 +70,11 @@ function moved(p,c,m){
 function nextRoot(c,points){
  return {...c.root,geometry:c.road?{...c.root.geometry,interior:points.slice(1,-1)}:{...c.root.geometry,points}};
 }
-function stationChanges(c,next,m){
- const changes=new Map();
- if(!c.road)return changes;
- for(const r of c.base.world.relations){
-  m.spend();if(r.kind!=='connection'||r.targetId!==c.root.id)continue;
-  const station=nwRetainRoadStation(c.root,next,r.payload.targetPort,c.es,m,c.intent.operation==='path-point-insert');
-  if(eq(station,r.payload.targetPort,m))continue;
-  const replacement={...r,payload:{...r.payload,targetPort:station}};
-  c.check(r.sourceId,'rebind','automated',{guard:true});
-  c.check(r.id,'rebind');c.check(r.id,'rebind','automated',{recordOverride:replacement});
-  changes.set(r.id,replacement);
- }
- return changes;
+function nwPathDependentChanges(c,next,m){
+ return c.road?nwRepairReshapedRoadDependents(c.base,c.root,next,m,c.intent.operation==='path-point-insert'):{entityChanges:new Map(),relationChanges:new Map(),effects:[]};
 }
 function effects(c,changes,m){
- return [{id:c.root.id,kind:c.root.kind,action:'reshape',actor:'manual'},...[...changes.keys()].map(id=>{m.spend();return {id,kind:'connection',action:'rebind',actor:'automated'};})].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+ return [{id:c.root.id,kind:c.root.kind,action:'reshape',actor:'manual'},...changes.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
 }
 export function nwBuildPathPointEdit(base,request,m=nwCreateStructureMeter()){
  const c=context(base,request,m),points=[],op=c.intent.operation;
@@ -93,8 +83,8 @@ export function nwBuildPathPointEdit(base,request,m=nwCreateStructureMeter()){
   points.push(op==='path-point-move'&&c.indices.has(i)?moved(c.points[i],c,m):c.points[i]);
   if(op==='path-point-insert'&&i===c.intent.segmentIndex)points.push(c.point);
  }
- const next=nextRoot(c,points),changes=stationChanges(c,next,m),w=base.world;
- const project={...base,world:{...w,entities:w.entities.map(e=>{m.spend();return e.id===c.root.id?next:e;}),relations:w.relations.map(r=>{m.spend();return changes.get(r.id)||r;})}};
+ const next=nextRoot(c,points),changes=nwPathDependentChanges(c,next,m),w=base.world;
+ const project={...base,world:{...w,entities:w.entities.map(e=>{m.spend();return e.id===c.root.id?next:changes.entityChanges.get(e.id)||e;}),relations:w.relations.map(r=>{m.spend();return changes.relationChanges.get(r.id)||r;})}};
  const evidence=nwValidateRelationships(project,m);
  return {project,intent:c.intent,effects:effects(c,changes,m),evidence};
 }
@@ -110,10 +100,10 @@ export function nwVerifyPathPointDelta(base,after,request,reported,m=nwCreateStr
   if(op==='path-point-delete'){m.spend(points.length);points.splice(i,1);}
   else{const p=c.points[i],x=p.x+c.intent.dx||0,y=p.y+c.intent.dy||0;if(x===p.x&&y===p.y)bad();points[i]={x,y,z:p.z};}
  }
- const next=nextRoot(c,points),changes=stationChanges(c,next,m);
+ const next=nextRoot(c,points),changes=nwPathDependentChanges(c,next,m);
  if(!eq({...base,world:null},{...after,world:null},m)||!eq({...a,entities:null,relations:null},{...b,entities:null,relations:null},m)||a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)bad();
- for(let i=0;i<a.entities.length;i++){m.spend();const old=a.entities[i];if(!eq(old.id===c.root.id?next:old,b.entities[i],m))bad();}
- for(let i=0;i<a.relations.length;i++){m.spend();const old=a.relations[i];if(!eq(changes.get(old.id)||old,b.relations[i],m))bad();}
+ for(let i=0;i<a.entities.length;i++){m.spend();const old=a.entities[i];if(!eq(old.id===c.root.id?next:changes.entityChanges.get(old.id)||old,b.entities[i],m))bad();}
+ for(let i=0;i<a.relations.length;i++){m.spend();const old=a.relations[i];if(!eq(changes.relationChanges.get(old.id)||old,b.relations[i],m))bad();}
  const expected=effects(c,changes,m);if(!eq(expected,reported,m))bad();
  nwValidateRelationships(after,m);return expected;
 }
