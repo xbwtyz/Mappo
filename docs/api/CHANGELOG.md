@@ -8,9 +8,9 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
-## 0.20.0 — Explicit road merge (candidate)
+## 0.20.0 — Explicit road merge
 
-Adds `edit.roadMerge` and `road-merge` at a selected degree-two junction. Compatible collinear straight roads only, explicit reviewed retirements, no allocation; station remapping and exact consent. No change to persistent schema or existing operations. Qualification pending.
+Adds `edit.roadMerge` and `road-merge` at a selected degree-two junction. Compatible collinear straight roads only, explicit reviewed retirements, no allocation; station remapping and exact consent. No change to persistent schema or existing operations. Qualified source cf95e58bf67adc95b1e0408111d46f1a20b45a26: Scout 46789540265, Native Preview 46789540289, Draft 46789547956. Additional mounted/reversed-station qualification pending.
 
 ## 0.19.0 — Explicit crossroads creation
 

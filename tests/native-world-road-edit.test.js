@@ -235,3 +235,34 @@ test('Royal Unification accepts reverse-oriented compatible straight chains',()=
  if(old.payload.startId===b)assert.equal(next.payload.endId,old.payload.endId);else assert.equal(next.payload.startId,old.payload.startId);
  assert.equal(next.payload.width,6);
 });
+
+test('Royal Unification B preserves served-road terminals for reversed segment orientations',()=>{
+ const {host:h,served}=fixture(),split=h.previewRoad({operation:'road-split',targetId:served.id,distance:24}),divided=apply(h,split),j=split.effects.find(e=>e.kind==='junction').id,tail=split.effects.find(e=>e.kind==='road'&&e.action==='create').id;
+ for(const reverseKeep of [false,true]){
+  const base=structuredClone(divided),w=base.world,flip=reverseKeep?tail:served.id,road=w.entities.find(e=>e.id===flip);
+  [road.payload.startId,road.payload.endId]=[road.payload.endId,road.payload.startId];
+  for(const r of w.relations)if(r.kind==='connection'&&r.targetId===flip){
+   const loc=r.payload.targetPort;loc.distance=24-loc.distance;loc.side=loc.side==='left'?'right':'left';
+  }
+  // Complete canonical validation establishes that both input orientations
+  // represent the same accepted physical access before attempting merge.
+  nwCanonicalWorldBytes(base);
+  const q={operation:'road-merge',targetId:j},res=nwReserveRoadEdit(base,q),out=nwBuildRoadEdit(base,q,res);
+  assert.deepEqual(nwVerifyRoadEditDelta(base,out.project,q,res,out.effects),out.effects);
+  const original=h.undo().document.project;h.redo();
+  assert.deepEqual(out.project.world.entities.filter(e=>!['road','junction'].includes(e.kind)),w.entities.filter(e=>!['road','junction'].includes(e.kind)));
+  const retained=out.project.world.entities.find(e=>e.id===tail);
+  assert.equal(retained.payload.startId,reverseKeep?served.payload.endId:served.payload.startId);
+  assert.equal(retained.payload.endId,reverseKeep?served.payload.startId:served.payload.endId);
+  for(const r of original.world.relations){
+   const actual=out.project.world.relations.find(e=>e.id===r.id);
+   if(r.kind==='connection'&&r.targetId===served.id){
+    const loc=r.payload.targetPort;
+    assert.deepEqual(actual,{...r,targetId:tail,payload:{...r.payload,targetPort:{...loc,distance:reverseKeep?48-loc.distance:loc.distance,side:reverseKeep?(loc.side==='left'?'right':'left'):loc.side}}});
+   }else assert.deepEqual(actual,r);
+  }
+  const changed=out.effects.find(e=>e.kind==='connection'&&e.action==='rebind');assert(changed);
+  const bad=structuredClone(out.project);bad.world.relations.find(r=>r.id===changed.id).payload.targetPort.side=bad.world.relations.find(r=>r.id===changed.id).payload.targetPort.side==='left'?'right':'left';
+  assert.throws(()=>nwVerifyRoadEditDelta(base,bad,q,res,out.effects),/merge station delta/);
+ }
+});

@@ -811,6 +811,42 @@ for(const engine of [chromium,firefox]){
   await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/7 roads/);
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/8 roads/);
   await page.screenshot({path:new URL(engine.name()+'-road-split.png',dir).pathname});
+  // Royal Unification B: reuse the existing split served-street fixture.
+  {
+   const targetId=splitReview.effects.find(e=>e.kind==='junction'&&e.action==='create').id,tail=splitReview.effects.find(e=>e.kind==='road'&&e.action==='create').id;
+   const base=await page.evaluate(()=>window.Mappo.world.getSnapshot()),history=await page.evaluate(()=>window.Mappo.edit.history());
+   const q={operation:'road-merge',targetId};
+   const apiReview=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   assert.equal(apiReview.effects.filter(e=>e.action==='retire').length,2);
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
+   await get('nw-entity').selectOption(targetId);await get('nw-road-merge').click();
+   assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),apiReview.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));
+   await get('nw-cancel').click();assert(await get('nw-apply').isDisabled());
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),history);
+   await get('nw-road-merge').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Native road edit applied');
+   const after=await page.evaluate(()=>window.Mappo.world.getSnapshot()),w=after.project.world,old=base.project.world;
+   assert.equal(after.revision,base.revision+1);assert.equal((await page.evaluate(()=>window.Mappo.edit.history())).undo,history.undo+1);
+   assert(!w.entities.some(e=>e.id===targetId||e.id===served));assert(w.entities.some(e=>e.id===tail));
+   assert.deepEqual(w.allocation,old.allocation);
+   assert.deepEqual(w.entities.filter(e=>!['road','junction'].includes(e.kind)),old.entities.filter(e=>!['road','junction'].includes(e.kind)));
+   let rebound=0;
+   for(const rel of old.relations){
+    const actual=w.relations.find(r=>r.id===rel.id);
+    if(rel.kind==='connection'&&[served,tail].includes(rel.targetId)){
+     rebound++;assert.deepEqual(actual,{...rel,targetId:tail,payload:{...rel.payload,targetPort:{...rel.payload.targetPort,distance:rel.payload.targetPort.distance+(rel.targetId===tail?24:0)}}});
+    }else assert.deepEqual(actual,rel);
+   }
+   assert(rebound>0);nwValidateRelationships(after.project,nwCreateStructureMeter());
+   await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),base.project);
+   await get('nw-redo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),after.project);
+   const download=page.waitForEvent('download');await get('nw-save').click();
+   const archive=await readFile(await (await download).path());await get('nw-open').setInputFiles({name:'unification-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
+   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   const reopened=await page.evaluate(()=>window.Mappo.world.getSnapshot().project);
+   assert.deepEqual(nwCanonicalWorldBytes(reopened),nwCanonicalWorldBytes(after.project));
+   console.log('ROYAL_UNIFICATION '+JSON.stringify({browser:engine.name(),apiUiParity:true,atomic:true,cancel:true,undo:true,redo:true,archive:true,rebound,retiredRoads:1,retiredJunctions:1,buildingsPreserved:true,accessGeometryPreserved:true,noAllocation:true}));
+  }
   // RD-4B2: real mounted crossroads on a served road. Regenerate a
   // disposable small city; preserve every building and physical access path.
   {
@@ -850,6 +886,10 @@ for(const engine of [chromium,firefox]){
     }else assert.deepEqual(actual,r);
    }
    assert(rebound>0);nwValidateRelationships(after.project,nwCreateStructureMeter());
+   await get('nw-entity').selectOption(junctionId);await get('nw-road-merge').click();
+   assert(await get('nw-apply').isDisabled());assert.match(await get('nw-status').textContent(),/exactly two incident roads/);
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),after);
+   console.log('ROYAL_UNIFICATION_BRANCH_REFUSAL '+JSON.stringify({browser:engine.name(),degree:4,immutable:true}));
    assert.equal((await page.evaluate(()=>window.Mappo.edit.history())).undo,history.undo+1);
    await get('nw-fit').click();await page.screenshot({path:new URL(engine.name()+'-royal-crossroads.png',dir).pathname});
    await get('nw-undo').click();const undone=await page.evaluate(()=>window.Mappo.world.getSnapshot());
