@@ -1,0 +1,42 @@
+# Connected-road width reconciliation — Royal Highways continuation
+
+**Status:** Planned, owner-directed documentation update (2026-12-02 Pacific). Early priority in post-Renaissance road development, subject to owner usability acceptance and existing development approval/qualification gates. No runtime changes or implementation authorization in this record. No new schema or legacy migration.
+
+## Observed limitation
+
+During the R9.1 hands-on inspection the owner reported a bent road attached to another road and an attempted width edit yielding:
+
+> UNSUPPORTED_CAPABILITY — Native road edit: connected junction width reconciliation not yet supported
+
+Verified at qualified source [29914353, world-road-edit.js, lines 335–365](https://github.com/xbwtyz/Mappo/blob/29914353954075dad31e562d75db0fd94c7bc55b/src/native/world-road-edit.js#L335-L365). `nwRoadWidthPlan` currently refuses if any other road shares the target's start or end junction, before its widening-specific corridor proximity checks. This blocks even reductions that would otherwise be valid. Existing road-width support is bounded to isolated endpoints and eligible dependent access reconstruction; [API 0.33.0 reference](../../api/0.33.0/reference.md) correctly documents this limit. Exact input archive, road IDs and requested width were not provided; the screenshot is a qualitative reproduction, not a measured fixture. No claim that the specific geometry must pass all future checks.
+
+## Required behavior
+
+- Independent absolute widths in metres on connected roads, both narrowing and widening, without forcing adjacent roads to adopt the edited width. Preserve centreline, road ID, junction IDs, topology and unaffected widths.
+- Handle straight continuations, bends (including the reported bent-road fixture), degree-three T/Y junctions, and degree-four crossroads. Determine a bounded legitimate shared-junction contact region from intrinsic endpoint identities, local geometry and widths. Legitimate corridor contact at that junction is not a collision. Do not exempt entire incident roads: reject overlap outside the permitted local region, recontact, unconnected crossings, or other physical obstruction as applicable. Acute angles, short segments, unequal widths and near contacts require explicit verification. Define the junction/corridor rule before modifying the existing refusal.
+- Reconcile impacted building access paths and road-station terminals on the edited road or affected junction vicinity. Prefer preserving valid stations/provider/side, then bounded valid reconstruction under existing access rules and authority. Preserve unrelated access; never silently delete or rebind protected records. Wider recovery or demolition remains a separate explicit reviewed capability, not implied by resizing.
+- Keep the public `edit.preview({operation:'road-width',targetId,width})` request shape where sufficient; use actual verified host review and exact ordered effects, independent delta/relationship/geometry validation, atomic apply, cancel, undo/redo, archive round-trip. No implicit widening of neighbors, geometry repair by renderer, invented junction identity, speculative infrastructure or additional compute treasury. Preserve manual versus automated permissions and hard locks. Refusal retains accepted world/history and reports specific reason/record IDs.
+
+## Bounded implementation sequence (proposed)
+
+1. **CW-1 — Contact contract and fixtures:** establish junction-local occupancy rules and conservative limits; reproduce connected bend, unequal widths, acute angles, short segments and actual non-junction collisions. Confirm existing geometry/authority and access assumptions. Use shared predicates and existing metered validation; do not merely remove the guard.
+2. **CW-2 — Connected width transaction:** admit valid narrowing/widening for degree-two, T/Y and cross configurations under the contract, preserve identities and graph, independently verify exact delta, test collision and protection refusals.
+3. **CW-3 — Dependent access reconciliation:** repair only eligible impacted access terminals using existing reconstruction machinery, verify unaffected records, exact effects and protected/unsupported refusals. Combine with CW-2 if a bounded verified implementation warrants it; no partial acceptance leaving invalid access.
+4. **CW-4 — Mounted/API qualification:** same request through the Road shape width field and public facade, exact effects parity, review/Apply/Cancel, undo/redo, accepted archive round-trip and explicit refusals. Refresh API version/reference/manifest and compatibility record together if public capability semantics expand. Run isolated Scout and mounted offline Chromium/Firefox; no Grand tournament absent owner approval.
+
+## Acceptance matrix (prospective, no results claimed)
+
+| Fixture | Required result |
+| --- | --- |
+| Isolated road, valid width change | Existing behavior retained |
+| Shared degree-two straight / bent road, unequal widths | Valid narrowing and widening accepted, other widths and IDs unchanged |
+| T/Y and four-way cross, unequal widths | Legitimate junction overlap accepted within bounded contract |
+| Acute angle / short segment / adjacent branch recontact | Accept only verified legal local contact; refuse actual overlap beyond permitted region |
+| Unconnected road / building physical obstruction | Specific geometric refusal; no silent topology edits |
+| Served road and affected access terminal | Preserve valid access or reconstruct eligible terminal; exact companion effects |
+| Protected road, junction, access or relationship | Authority respected; no partial commit or implicit demolition |
+| Invalid width, no-op, stale review, wrong consent | Specific refusal; accepted world/history unchanged |
+| Cancel, apply, undo/redo, save/open | Exact accepted state and stable IDs; canonical archive checks |
+| Mounted width control and API | Same intent and effects, no false claim of support for unqualified cases |
+
+Record actual outcomes, work spent, refusals by reason, and browser evidence. The owner-reported shape must be included as a deterministic approximation and, if supplied later, exact archive regression. Existing standalone distribution and Schema 12 stay intact. This plan does not change the presently documented isolated-endpoint limitation.

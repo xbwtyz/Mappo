@@ -32,3 +32,7 @@ Royal Renaissance now follows Crossroads Revisited A2/A3 junction welding, befor
 ## Renaissance usable-workflow amendment
 
 Owner approved the revised [Renaissance sequence](royal-renaissance.md) on 2026-12-01 Pacific. R2 delivers the complete first editing workflow with review/effects/refusal feedback; subsequent batches expand it. Shared action availability unifies toolbar, inspector and the existing context menu. Preserve every existing capability through the [R0 parity census](../../development/checkpoints/royal-renaissance-r0-census.md). The API playground remains a new, separately bounded R8b task after R8a workspace/parity; do not imply it already exists or replace it with examples that mutate the user's world. Contract/documentation discipline and separate publishing authority are unchanged.
+
+### Post-Renaissance road priority — owner inspection finding
+
+Prioritize [connected-road width reconciliation](connected-road-width-reconciliation.md) early in the remaining road development after owner usability acceptance. The owner encountered the explicit unsupported-capability gate for roads sharing a junction and requested documentation of the needed expansion. Preserve the public preview/apply contract and independently verified effects; update versioned API reference/manifest/compatibility and executable evidence together when the capability is actually expanded, not before. No new version, implementation, publication or executable mod authorization from this documentation change.
