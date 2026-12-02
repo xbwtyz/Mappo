@@ -80,7 +80,9 @@ const nativeTest=path=>/^tests\/(?:native-[a-z0-9-]+|schema-12-nw[a-z0-9-]+|ci-f
 const nativePreviewTool=path=>['scripts/development/native-standalone.mjs','scripts/development/native-browser-qa.mjs','.github/workflows/native-preview.yml'].includes(path);
 // Frozen Royal Procession browser-only diagnostics, not a general tooling exemption.
 const nativeTournamentTool=path=>['scripts/development/native-group-api-tournament.mjs','.github/workflows/royal-procession.yml','docs/development/checkpoints/schema-12-royal-procession-cohort-v1.json'].includes(path);
-const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||nativePreviewTool(path)||nativeTournamentTool(path)||
+// Owner-approved exact non-runtime Renaissance documentation admission.
+const nativeDesignDocs=new Set(['AGENTS.md','docs/designs/royal-renaissance/desktop.svg','docs/designs/royal-renaissance/ultrawide.svg']);
+const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||nativePreviewTool(path)||nativeTournamentTool(path)||nativeDesignDocs.has(path)||
   path==='scripts/ci-focused.mjs'||/^docs\/.+\.md$/.test(path)||
   /^docs\/development\/checkpoints\/schema-12-nw10-cohort-v[12]\.json$/.test(path)||
   /^docs\/api\/(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\/manifest\.json$/.test(path);

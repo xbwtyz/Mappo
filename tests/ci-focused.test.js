@@ -310,3 +310,35 @@ test('versioned Royal Library manifest retains isolated Scout qualification',()=
  }
  assert.equal(nativeFoundationRoute({...args,mainTip:head}),'fallback');
 });
+
+test('exact Renaissance design documents preserve native Scout isolation and all guards',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
+ const native=['tests/native-preview.test.js','tests/native-workbench.test.js','tests/native-public-api.test.js'];
+ const inventory=[...inv,...native];
+ const docs=['AGENTS.md','docs/designs/royal-renaissance/desktop.svg','docs/designs/royal-renaissance/ultrawide.svg'];
+ const correction=['scripts/ci-focused.mjs','tests/ci-focused.test.js'];
+ const cumulative=['src/native/preview-workbench.js',...native,...docs,...correction];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative,push:correction,inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ const selected=selectTests(correction,inventory,false,false,'isolated');
+ assert.deepEqual(selected.profiles,['infrastructure','native-foundation']);
+ assert(native.every(path=>selected.tests.includes(path)));
+ for(const path of docs){
+  assert.equal(nativeFoundationRoute({...args,push:[path]}),'isolated');
+  const result=selectTests([path],inventory,false,false,'isolated');
+  assert.deepEqual(result.profiles,['native-foundation']);
+  assert(native.every(test=>result.tests.includes(test)));
+ }
+ for(const path of ['docs/designs/royal-renaissance/other.svg','docs/designs/royal-renaissance/desktop.svg.js',
+  'docs/designs/other/desktop.svg','docs/designs/royal-renaissance/desktop.json','AGENTS.js',
+  'src/app.js','src/core/geometry.js','scripts/build.mjs','.github/workflows/unknown.yml']){
+  assert.equal(nativeFoundationRoute({...args,cumulative:[...cumulative,path]}),'fallback',path);
+  assert.equal(nativeFoundationRoute({...args,push:[path]}),'fallback',path);
+ }
+ assert.equal(nativeFoundationRoute({...args,mainTip:head}),'fallback');
+ assert.equal(nativeFoundationRoute({...args,baseline:head}),'fallback');
+ assert.equal(nativeFoundationRoute({...args,inventory:inventory.filter(p=>p!==native[0])}),'fallback');
+ assert.deepEqual(selectTests(correction,inventory,true,false,'isolated').tests,[...inventory].sort());
+ assert.deepEqual(selectTests(correction,inventory,false,false,'fallback').tests,[...inventory].sort());
+ assert.deepEqual(selectTests([...correction,'tests/native-deleted.test.js'],inventory,false,false,'isolated').tests,[...inventory].sort());
+});
