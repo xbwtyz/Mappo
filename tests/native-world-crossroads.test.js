@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {nwEmptyProject,nwCreateStructureMeter} from '../src/native/world-structure.js';
+import {nwValidateGeometry} from '../src/native/world-geometry.js';
+import {nwInspectCrossroads} from '../src/native/world-crossroads.js';
+const ns='0123456789abcdef0123456789abcdef',wn='fedcba9876543210fedcba9876543210';
+const p=(x,y)=>({x,y,z:0});
+function fixture(){return nwEmptyProject(wn,ns,'Crossroads');}
+function add(f,kind,geometry,payload){
+ const w=f.world,id='e:'+ns+':'+(++w.allocation.namespaces[0].highWater);
+ const e={id,kind,origin:'authored',geometry,payload};w.entities.push(e);return e;
+}
+function junction(f,pt){return add(f,'junction',{kind:'point',position:pt},{});}
+function road(f,a,b,interior=[]){return add(f,'road',{kind:'path',interior},{startId:a.id,endId:b.id,width:6,class:'ordinary',rights:'public'});}
+function pair(a,b,c,d,{shared=false,bends=[]}={}){
+ const f=fixture(),j1=junction(f,a),j2=junction(f,b),r1=road(f,j1,j2);
+ const j3=shared?j2:junction(f,c),j4=junction(f,d),r2=road(f,j3,j4,bends);
+ return {f,r1,r2,j1,j2,j3,j4};
+}
+const inspect=({f,r1,r2},nearMetres=0,m)=>nwInspectCrossroads(f,{roadIds:[r1.id,r2.id],nearMetres},m);
+test('Crossroads identifies X, T, endpoint identity, overlap and near-miss without weakening admission',()=>{
+ const cases=[
+  [pair(p(0,0),p(20,0),p(10,-10),p(10,10)),'x-crossing','exact-witness',{x:10,y:0}],
+  [pair(p(0,0),p(20,0),p(10,0),p(10,10)),'t-junction','exact-witness',{x:10,y:0}],
+  [pair(p(0,0),p(20,0),p(20,0),p(20,10)),'endpoint-touch','distinct-junction-identities',{x:20,y:0}],
+  [pair(p(0,0),p(20,0),p(20,0),p(20,10),{shared:true}),'shared-junction','already-connected',{x:20,y:0}],
+  [pair(p(0,0),p(20,0),p(10,0),p(30,0)),'overlap','ambiguous-overlap',undefined],
+  [pair(p(0,0),p(20,0),p(10,.5),p(10,10)),'near-miss','no-automatic-connection',undefined]
+ ];
+ for(const [world,kind,disposition,point] of cases){
+  const before=structuredClone(world.f),result=inspect(world,1),[row]=result.contacts;
+  assert.equal(result.contacts.length,1);assert.equal(row.kind,kind);assert.equal(row.disposition,disposition);assert.deepEqual(row.point,point);
+  assert.deepEqual(world.f,before);assert(Object.isFrozen(result)&&Object.isFrozen(row)&&Object.isFrozen(row.roadIds));
+  if(kind==='shared-junction'||kind==='near-miss')nwValidateGeometry(world.f);
+  else assert.throws(()=>nwValidateGeometry(world.f),/road intersection lacks compatible shared junction/);
+ }
+});
+test('Crossroads refuses to invent a representable junction for a non-dyadic crossing',()=>{
+ const world=pair(p(0,0),p(3,1),p(0,1),p(1,0));
+ const [row]=inspect(world).contacts;
+ assert.equal(row.kind,'x-crossing');assert.equal(row.disposition,'exact-witness');assert.deepEqual(row.point,{x:.75,y:.25});
+ const other=pair(p(0,0),p(2,1),p(0,1),p(1,0));
+ const [bad]=inspect(other).contacts;
+ assert.equal(bad.kind,'x-crossing');assert.equal(bad.disposition,'unrepresentable-witness');assert.equal(bad.point,null);
+});
+test('Crossroads detects ambiguous interior bend touches and retains segment evidence',()=>{
+ const world=pair(p(0,0),p(20,0),p(5,5),p(15,5),{bends:[p(10,0)]});
+ const rows=inspect(world).contacts;
+ assert.equal(rows.length,2);assert(rows.every(r=>r.kind==='interior-touch'&&r.disposition==='ambiguous-interior-touch'));
+ assert.deepEqual(rows.map(r=>r.segmentIndices),[[0,0],[0,1]]);
+});
+test('Crossroads canonical order, selected-road scan, explicit protection and bounded meter',()=>{
+ const world=pair(p(0,0),p(20,0),p(10,-10),p(10,10));
+ const {f,r1,r2}=world;
+ f.world.policies.locks.push({targetId:r2.id,aspect:'function'});
+ f.world.policies.rules.push({targetId:r1.id,actor:'manual',action:'reshape',decision:'deny'});
+ const extra=road(f,junction(f,p(100,100)),junction(f,p(120,100)));
+ const original=inspect(world);
+ assert.deepEqual(original.explicitRuleTargets,[r1.id]);assert.deepEqual(original.explicitLockTargets,[r2.id]);
+ assert.deepEqual(nwInspectCrossroads(f,{roadIds:[r1.id],nearMetres:0}).contacts,original.contacts);
+ f.world.entities.reverse();
+ assert.deepEqual(nwInspectCrossroads(f,{roadIds:[r2.id,r1.id],nearMetres:0}),original);
+ assert.deepEqual(nwInspectCrossroads(f,{roadIds:[extra.id],nearMetres:0}).contacts,[]);
+ const before=structuredClone(f);
+ assert.throws(()=>inspect(world,0,nwCreateStructureMeter(1)),e=>e.diagnostic?.code==='RESOURCE_EXHAUSTED');
+ assert.deepEqual(f,before);
+ for(const q of [{roadIds:[],nearMetres:0},{roadIds:[r1.id,r1.id],nearMetres:0},{roadIds:[r1.id],nearMetres:-1},{roadIds:[r1.id],nearMetres:101},{roadIds:[r1.id],nearMetres:0,extra:true}])assert.throws(()=>nwInspectCrossroads(f,q));
+});
+test('Crossroads does not connect near misses outside chosen radius or admit unsupported elevation',()=>{
+ const world=pair(p(0,0),p(20,0),p(10,.5),p(10,10));
+ assert.deepEqual(inspect(world,.49).contacts,[]);assert.equal(inspect(world,.5).contacts[0].kind,'near-miss');
+ world.j3.geometry.position.z=1;assert.throws(()=>inspect(world,1),/first-slice z/);
+});
