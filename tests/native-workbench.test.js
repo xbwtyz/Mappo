@@ -30,3 +30,12 @@ test('workbench camera offset remains within archive coordinate limits',()=>{
  const camera=nwWorkbenchFit({}, {x:0,y:0,width:100,height:100},{width:10000,height:10000},()=>({x:100000,y:-100000,zoom:.001}));
  assert.equal(camera.x,100000);assert.equal(camera.y,-100000);
 });
+
+test('rotation and scale activation preserve current tool across a pending review',()=>{
+ const tools=nwCreateWorkbenchTools();
+ for(const tool of ['rotate','scale']){
+  assert(tools.choose(tool));assert.equal(tools.current(),tool);
+  assert.equal(tools.choose('move',true),false);assert.equal(tools.current(),tool);
+  assert(tools.choose(tool,true));assert.equal(tools.current(),tool);
+ }
+});

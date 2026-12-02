@@ -83,3 +83,10 @@ Owner explicitly authorized pushes without repeated permission on 2026-12-01 Pac
 ## Status
 
 R0 source census complete. Owner accepted the [R1 blueprint](royal-renaissance-r1-blueprint.md) as usable for now, with later upgrades expected. R2 first workbench passed exact-source Scout (46826779603, 18/18 jobs, 133 s); its unchanged app bundle passed Chromium/Firefox Native Preview (46825501721). Owner hands-on acceptance remains pending; R3 consistent transform/numeric/snap controls is next. Its modular shell retains all existing advanced controls while exposing the first generation/movement/review/history workflow. Broader contextual tools and shared command coverage remain later bounded batches.
+
+
+## R3 implementation scope
+
+Owner directed R3 after the qualified R2 workbench. Add main-workbench Rotate/Scale tools and their existing numeric, snapping and custom-pivot controls. Reuse the canonical DOM controls/listeners and restore their original locations in the advanced workspace. Active tools draw and pick only their own eligible area handles; legacy combined guides remain available. Roads expose numeric rotation with explicit unsupported-scaling feedback; no road scaling or new geometry capability. Arrow/WASD translation applies in Select/Move; Rotate/Scale use exact numeric fields and eligible handles, without silently submitting a translation. Keep field-focus isolation, current-review Apply/Cancel and saved preferences. Scripted API calls retain their existing contract.
+
+The R3 candidate includes targeted mode/handle/camera tests and mounted numeric/API effect parity, custom pivot, rotation and move snapping, exact keyboard step, same/other-tool review guards, field focus, undo/redo, invalid input and canonical control restoration checks in Firefox and Chromium. Qualification is tracked by the exact candidate checks on draft PR #165: isolated Scout plus Native Preview, with a playable artifact. No full tournaments, API/schema/engine/CI policy change or publication. R4 follows qualification; owner hands-on acceptance remains distinct from automated checks.

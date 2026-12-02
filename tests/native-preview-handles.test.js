@@ -113,3 +113,15 @@ test('Royal Compass angular increments and parallel/perpendicular directions are
  assert.equal(nwAngularSnap(43,'geometry',15,5,0,{...inv,overflow:true}),null);
  assert.equal(nwAngularSnap(43,'both',15,5,0,inv).kind,'parallel');
 });
+
+test('active transform only picks its visible handle; legacy combined mode remains available',()=>{
+ const layout=nwAreaHandleLayout(plan,['a'],{x:10,y:5,zoom:2},200,100);
+ const rotate=layout.handles.find(h=>h.kind==='rotate'),scale=layout.handles.find(h=>h.kind==='scale');
+ assert.equal(nwPickAreaHandle(layout,rotate,9,'rotate'),rotate);
+ assert.equal(nwPickAreaHandle(layout,scale,9,'rotate'),null);
+ assert.equal(nwPickAreaHandle(layout,scale,9,'scale'),scale);
+ assert.equal(nwPickAreaHandle(layout,rotate,9,'scale'),null);
+ assert.equal(nwPickAreaHandle(layout,rotate,9,'unsupported'),null);
+ assert.equal(nwPickAreaHandle(layout,rotate),rotate);
+ assert.equal(nwPickAreaHandle(layout,scale),scale);
+});

@@ -1,8 +1,9 @@
+import {nwCreateTransformControls} from './preview-transform-controls.js';
 import {NW_LIMITS} from './world-structure.js';
 import {nwCreateWorkbenchTools} from './preview-tools.js';
 // First Renaissance shell. Relocate existing nodes instead of duplicating
 // IDs, event handlers, geometry, state, or transaction authority.
-export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout}){
+export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=()=>{}}){
  const get=id=>doc.getElementById(id),tools=nwCreateWorkbenchTools();
  const make=(tag,id,text)=>{const node=doc.createElement(tag);if(id)node.id=id;if(text)node.textContent=text;return node;};
  const take=(id,to)=>{const node=get(id);to.append(node.closest('label')||node);};
@@ -51,9 +52,9 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout}){
  const advancedButton=make('button','nw-all-controls','Advanced tools');advancedButton.setAttribute('aria-expanded','false');documentRow.append(advancedButton);
  const toolbar=make('div');toolbar.className='nw-tools';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Editing tools');
  const hint=make('span','nw-tool-hint');
- for(const [id,label] of [['select','Select'],['move','Move']]){
+ for(const [id,label] of [['select','Select'],['move','Move'],['rotate','Rotate'],['scale','Scale']]){
   const button=make('button','nw-tool-'+id,label);button.setAttribute('aria-pressed',String(id==='select'));
-  button.addEventListener('click',()=>{if(!tools.choose(id,busy())){onBlocked();return;}syncTools();});toolbar.append(button);
+  button.addEventListener('click',()=>{const previous=tools.current();if(!tools.choose(id,busy())){onBlocked();return;}if(previous!==id){controls.close();onToolChange(id);}syncTools();});toolbar.append(button);
  }
  for(const id of ['nw-fit','nw-zoom-out','nw-zoom-in','nw-zoom'])take(id,toolbar);toolbar.append(hint);
  const options=make('div','nw-move-options');options.className='nw-options';
@@ -82,19 +83,25 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout}){
  const effects=make('details','nw-review-details');effects.append(make('summary',null,'Affected records and exact effects'));take('nw-effects',effects);strip.append(effects);take('nw-diagnostic',strip);map.append(strip);take('nw-hover',map);
  const technical=make('details');technical.append(make('summary',null,'Runtime diagnostics'));for(const id of ['nw-facts','nw-pref-help','nw-pref-nudge-help','nw-pref-axis-help'])take(id,technical);legacy.prepend(technical);
  legacy.append(...weldNodes);
+ const controls=nwCreateTransformControls(doc,{header,toolbar,moveOptions:options,onLayout});
  function syncTools(){
-  for(const id of ['select','move'])get('nw-tool-'+id).setAttribute('aria-pressed',String(tools.current()===id));
-  const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag the selected object · empty drag pans':key+' + drag moves · click selects · drag pans';
+  for(const id of ['select','move','rotate','scale'])get('nw-tool-'+id).setAttribute('aria-pressed',String(tools.current()===id));
+  const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag selection · arrows / WASD nudge':tools.current()==='rotate'?'Enter degrees or drag the rotation circle':tools.current()==='scale'?'Enter factor or drag the scale square':key+' + drag moves · click selects · drag pans';
  }
  function panel(open){advanced.open=open;doc.body.classList.toggle('nw-show-all',open);generation.open=open;advancedButton.setAttribute('aria-expanded',String(open));if(open){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');}onLayout();}
  advancedButton.addEventListener('click',()=>panel(!advanced.open));
  advanced.addEventListener('toggle',()=>{advancedButton.setAttribute('aria-expanded',String(advanced.open));});
  inspectorToggle.addEventListener('click',()=>{const hidden=doc.body.classList.toggle('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded',String(!hidden));onLayout();});
- const ro=typeof win.ResizeObserver==='function'?new win.ResizeObserver(()=>onLayout()):null;ro?.observe(aside);
+ const ro=typeof win.ResizeObserver==='function'?new win.ResizeObserver(()=>onLayout()):null;ro?.observe(aside,{box:'border-box'});
  syncTools();
  return Object.freeze({
   moving:()=>tools.current()==='move',
+  canTranslate:()=>['select','move'].includes(tools.current()),
+  handleMode:()=>['rotate','scale'].includes(tools.current())?tools.current():'all',
+  handlesActive:()=>['rotate','scale'].includes(tools.current()),
   render({review,gesture,error}){
+   if(!review&&!gesture&&!controls.allowed(tools.current()))tools.choose('select');
+   controls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture});
    const live=!!(gesture?.edit||gesture?.vertex),kind=live?'live':review?'review':error?'refused':'accepted';strip.dataset.state=kind;
    const label=live?'Unvalidated preview':review?'Ready to apply · '+review.effects.length+' affected record(s)':error?'Edit refused · accepted city preserved':'Accepted city';
    if(state.textContent!==label)state.textContent=label;

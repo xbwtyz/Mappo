@@ -39,23 +39,29 @@ export function nwAreaHandleLayout(plan,ids,camera,width,height,customPivot=null
  ].map(Object.freeze);
  return Object.freeze({pivot,targetIds:Object.freeze([...selected].sort()),bounds:Object.freeze({left:topLeft.x,top:topLeft.y,right:bottomRight.x,bottom:bottomRight.y}),handles:Object.freeze(handles)});
 }
-export function nwPickAreaHandle(layout,point,radius=9){
- if(!layout||!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||!Number.isFinite(radius)||radius<=0)return null;
+export function nwPickAreaHandle(layout,point,radius=9,mode='all'){
+ if(!['all','rotate','scale'].includes(mode)||!layout||!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||!Number.isFinite(radius)||radius<=0)return null;
  let best=null,distance=radius;
  for(const h of layout.handles){
+  if(mode!=='all'&&h.kind!=='pivot'&&h.kind!==mode)continue;
   const d=Math.hypot(point.x-h.x,point.y-h.y);
   if(d<distance||d===distance&&!best){best=h;distance=d;}
  }
  return best;
 }
-export function nwDrawAreaHandles(ctx,layout,pending=false){
- if(!layout)return;
+export function nwDrawAreaHandles(ctx,layout,pending=false,mode='all'){
+ if(!layout||!['all','rotate','scale'].includes(mode))return;
  const {bounds:b,handles}=layout,[pivot,rotate,scale]=handles;
  ctx.save();if(pending)ctx.globalAlpha=.75;ctx.strokeStyle='#087b83';ctx.fillStyle='#faf9f3';ctx.lineWidth=1.5;
  ctx.setLineDash([4,3]);ctx.strokeRect(b.left,b.top,b.right-b.left,b.bottom-b.top);ctx.setLineDash([]);
- ctx.beginPath();ctx.moveTo(pivot.x,pivot.y);ctx.lineTo(rotate.x,rotate.y);ctx.moveTo(b.right,b.bottom);ctx.lineTo(scale.x,scale.y);ctx.stroke();
- ctx.beginPath();ctx.arc(rotate.x,rotate.y,6,0,2*Math.PI);ctx.fill();ctx.stroke();
- ctx.fillRect(scale.x-5,scale.y-5,10,10);ctx.strokeRect(scale.x-5,scale.y-5,10,10);
+ if(mode!=='scale'){
+  ctx.beginPath();ctx.moveTo(pivot.x,pivot.y);ctx.lineTo(rotate.x,rotate.y);ctx.stroke();
+  ctx.beginPath();ctx.arc(rotate.x,rotate.y,6,0,2*Math.PI);ctx.fill();ctx.stroke();
+ }
+ if(mode!=='rotate'){
+  ctx.beginPath();ctx.moveTo(b.right,b.bottom);ctx.lineTo(scale.x,scale.y);ctx.stroke();
+  ctx.fillRect(scale.x-5,scale.y-5,10,10);ctx.strokeRect(scale.x-5,scale.y-5,10,10);
+ }
  ctx.beginPath();ctx.moveTo(pivot.x-5,pivot.y);ctx.lineTo(pivot.x+5,pivot.y);ctx.moveTo(pivot.x,pivot.y-5);ctx.lineTo(pivot.x,pivot.y+5);ctx.stroke();
  ctx.restore();
 }

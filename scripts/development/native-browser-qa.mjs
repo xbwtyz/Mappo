@@ -1,3 +1,4 @@
+import {nwAreaHandleLayout} from '../../src/native/preview-handles.js';
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
@@ -2093,6 +2094,83 @@ for(const engine of [chromium,firefox]){
    }
    await page.screenshot({path:new URL(engine.name()+'-renaissance-r2.png',dir).pathname});
    console.log('RENAISSANCE_R2 '+JSON.stringify({browser:engine.name(),compact:true,moveTool:true,repeatedDrag:true,immutablePreview:true,reviewGuard:true,cancel:true,fieldFocus:true,history:true,panels:true,uniqueIds:true,desktopAndUltrawide:true}));
+  }
+  // Renaissance R3: canonical numeric controls, tool-specific handles,
+  // snap settings and pivots through the mounted compact editor.
+  {
+   assert(await get('nw-tool-scale').isDisabled());assert.match(await get('nw-tool-availability').textContent(),/scaling unavailable/);
+   await get('nw-tool-rotate').click();assert(await get('nw-angle').isVisible());
+   await get('nw-tool-select').click();await get('nw-playground').uncheck();await get('nw-generate').click();
+   const base=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const parcel=base.project.world.entities.find(e=>e.kind==='parcel'),pivot={...parcel.geometry.polygons[0].outer[0]};delete pivot.z;
+   await get('nw-kind').selectOption('parcel');await chooseEntity(parcel.id);await get('nw-tool-rotate').click();
+   assert(await get('nw-angle').isVisible());assert(!(await get('nw-dx').isVisible()));
+   await get('nw-tool-pivot').locator('summary').click();await get('nw-pivot-mode').selectOption('custom');
+   await get('nw-pivot-x').fill(String(pivot.x));await get('nw-pivot-y').fill(String(pivot.y));await get('nw-tool-pivot').locator('summary').click();
+   const expectedEffects=async request=>page.evaluate(q=>{const api=window.Mappo,r=api.edit.preview(q);api.edit.cancel(r.reviewId);return r.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');},request);
+   const rotationEffects=await expectedEffects({operation:'rotate',targetIds:[parcel.id],angleDegrees:30,pivot,allowClearance:false});
+   await get('nw-angle').fill('30');await get('nw-rotate').click();assert.equal(await get('nw-effects').textContent(),rotationEffects);
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
+   // Same active tool must not cancel a pending edit, and another tool must be refused.
+   await get('nw-tool-rotate').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-tool-scale').click();assert.equal(await get('nw-tool-rotate').getAttribute('aria-pressed'),'true');
+   assert.equal(await get('nw-effects').textContent(),rotationEffects);
+   await get('nw-map').focus();await page.keyboard.press('d');assert.equal(await get('nw-effects').textContent(),rotationEffects);
+   await page.keyboard.press('e');const rotated=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const rotatedParcel=rotated.project.world.entities.find(e=>e.id===parcel.id),cos=Math.cos(Math.PI/6),sin=Math.sin(Math.PI/6);
+   for(let i=0;i<parcel.geometry.polygons[0].outer.length;i++){
+    const p=parcel.geometry.polygons[0].outer[i],q=rotatedParcel.geometry.polygons[0].outer[i];
+    assert(Math.abs(q.x-(pivot.x+cos*(p.x-pivot.x)-sin*(p.y-pivot.y)))<1e-8);
+    assert(Math.abs(q.y-(pivot.y+sin*(p.x-pivot.x)+cos*(p.y-pivot.y)))<1e-8);
+   }
+   await get('nw-tool-scale').click();assert(await get('nw-scale-factor').isVisible());assert(!(await get('nw-angle').isVisible()));
+   const scaleEffects=await expectedEffects({operation:'scale',mode:'resize',targetIds:[parcel.id],factor:.5,pivot});
+   await get('nw-scale-factor').fill('0.5');await get('nw-resize').click();assert.equal(await get('nw-effects').textContent(),scaleEffects);
+   await get('nw-scale-factor').focus();await page.keyboard.press('e');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),rotated);
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),rotated);
+   await get('nw-scale-factor').fill('0.5');await get('nw-resize').click();await get('nw-map').focus();await page.keyboard.press('e');
+   const scaled=await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaledParcel=scaled.project.world.entities.find(e=>e.id===parcel.id);
+   for(let i=0;i<rotatedParcel.geometry.polygons[0].outer.length;i++){
+    const p=rotatedParcel.geometry.polygons[0].outer[i],q=scaledParcel.geometry.polygons[0].outer[i];
+    assert(Math.abs(q.x-(pivot.x+.5*(p.x-pivot.x)))<1e-8);assert(Math.abs(q.y-(pivot.y+.5*(p.y-pivot.y)))<1e-8);
+   }
+   await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,rotated.project);
+   await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaled.project);
+   // A snapped rotation drag submits the same request/effects as the numeric API.
+   await get('nw-tool-rotate').click();await get('nw-tool-snapping').locator('summary').click();
+   await get('nw-angle-snap').selectOption('increment');await get('nw-angle-step').fill('15');await get('nw-angle-tolerance').fill('5');
+   await get('nw-tool-snapping').locator('summary').click();
+   const snappedEffects=await expectedEffects({operation:'rotate',targetIds:[parcel.id],angleDegrees:45,pivot,allowClearance:false});
+   const camera=(await readCameraArchive()).workspace.view.camera,rect=await get('nw-map').boundingBox();
+   const layout=nwAreaHandleLayout(nwRenderPlan(scaled.project),[parcel.id],camera,rect.width,rect.height,pivot),center=layout.handles[0],handle=layout.handles.find(h=>h.kind==='rotate');
+   const theta=43*Math.PI/180,v={x:handle.x-center.x,y:handle.y-center.y};
+   await page.mouse.move(rect.x+handle.x,rect.y+handle.y);await page.mouse.down();
+   await page.mouse.move(rect.x+center.x+Math.cos(theta)*v.x+Math.sin(theta)*v.y,rect.y+center.y-Math.sin(theta)*v.x+Math.cos(theta)*v.y,{steps:5});
+   await page.waitForFunction(()=>document.getElementById('nw-review-strip').dataset.state==='live');
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaled);await page.mouse.up();
+   assert.equal(Number(await get('nw-angle').inputValue()),45);assert.equal(await get('nw-effects').textContent(),snappedEffects);
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaled);
+   // Movement snapping is visible in the workbench and does not quantize numeric nudges.
+   await get('nw-tool-move').click();await get('nw-tool-snapping').locator('summary').click();
+   await get('nw-live-snap').check();await get('nw-grid-step').fill('1');await get('nw-geometry-snap').selectOption('off');
+   await get('nw-tool-snapping').locator('summary').click();await get('nw-drag-axis').selectOption('x');await get('nw-nudge-step').fill('0.25');
+   await get('nw-map').focus();await page.keyboard.press('d');assert.equal(Number(await get('nw-dx').inputValue()),.25);await page.keyboard.press('Escape');
+   const moveCamera=(await readCameraArchive()).workspace.view.camera,moveRect=await get('nw-map').boundingBox(),points=scaledParcel.geometry.polygons[0].outer;
+   const mid={x:points.reduce((n,p)=>n+p.x,0)/points.length,y:points.reduce((n,p)=>n+p.y,0)/points.length};
+   const at={x:moveRect.x+moveRect.width/2+(mid.x-moveCamera.x)*moveCamera.zoom,y:moveRect.y+moveRect.height/2-(mid.y-moveCamera.y)*moveCamera.zoom};
+   await page.mouse.move(at.x,at.y);await page.mouse.down();await page.mouse.move(at.x+1.2*moveCamera.zoom,at.y,{steps:4});await page.mouse.up();
+   assert.equal(Number(await get('nw-dx').inputValue()),1);assert.equal(Number(await get('nw-dy').inputValue()),0);
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaled);
+   // Canonical controls return to their old homes without value/listener duplication.
+   await get('nw-all-controls').click();assert(await get('nw-angle').evaluate(e=>!!e.closest('#nw-advanced-content')));
+   await get('nw-all-controls').click();await get('nw-tool-rotate').click();assert(await get('nw-angle').isVisible());
+   assert.equal(await get('nw-pivot-mode').inputValue(),'custom');
+   const ids=await page.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id));assert.equal(new Set(ids).size,ids.length);
+   await get('nw-angle').fill('');await get('nw-rotate').click();assert(await get('nw-apply').isDisabled());
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaled);
+   await get('nw-angle').fill('30');await get('nw-map').focus();await page.keyboard.press('Escape');
+   await page.screenshot({path:new URL(engine.name()+'-renaissance-r3.png',dir).pathname});
+   console.log('RENAISSANCE_R3 '+JSON.stringify({browser:engine.name(),numericRotation:true,numericScale:true,customPivot:true,apiEffectParity:true,handleSnap:true,moveSnap:true,exactKeyboardStep:true,toolReviewGuard:true,fieldFocus:true,history:true,restoredControls:true,unsupportedRoadScale:true,invalidPreserved:true}));
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
