@@ -2072,10 +2072,14 @@ for(const engine of [chromium,firefox]){
    await page.mouse.click(rect.x+rect.width/2+(mid.x-camera.x)*camera.zoom,rect.y+rect.height/2-(mid.y-camera.y)*camera.zoom);
    assert.equal(await get('nw-selected-id').textContent(),road.id);await get('nw-tool-move').click();
    assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');
-   const pixels=Math.max(4,Math.round(camera.zoom)),delta=pixels/camera.zoom;
-   let total=0,afterFirst=null;
+   let total=0,expectedTotal=0,afterFirst=null;
    for(let step=0;step<2;step++){
-    const p={x:rect.x+rect.width/2+(mid.x+total-camera.x)*camera.zoom,y:rect.y+rect.height/2-(mid.y-camera.y)*camera.zoom};
+    // Compact toolbar/inspector layout can refit the camera on tool
+    // activation or after applying. Sample the actual current frame.
+    const dragCamera=(await readCameraArchive()).workspace.view.camera,dragRect=await get('nw-map').boundingBox();
+    const pixels=Math.max(4,Math.round(dragCamera.zoom)),delta=pixels/dragCamera.zoom;
+    expectedTotal+=delta;
+    const p={x:dragRect.x+dragRect.width/2+(mid.x+total-dragCamera.x)*dragCamera.zoom,y:dragRect.y+dragRect.height/2-(mid.y-dragCamera.y)*dragCamera.zoom};
     await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+pixels,p.y,{steps:3});
     await page.waitForFunction(()=>document.getElementById('nw-review-strip').dataset.state==='live');
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),step?afterFirst:base);
@@ -2099,7 +2103,7 @@ for(const engine of [chromium,firefox]){
     const accepted=await page.evaluate(()=>window.Mappo.world.getSnapshot());
     assert.equal(accepted.revision,base.revision+step+1);
     const current=accepted.project.world.entities.find(e=>e.id===road.payload.startId);
-    total=current.geometry.position.x-a.x;assert(Math.abs(total-(step+1)*delta)<.01);
+    total=current.geometry.position.x-a.x;assert(Math.abs(total-expectedTotal)<.01,`repeated road drag ${step}: actual ${total}, expected ${expectedTotal}, zoom ${dragCamera.zoom}`);
     if(!step)afterFirst=accepted;
    }
    await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,afterFirst.project);
@@ -2735,9 +2739,9 @@ for(const engine of [chromium,firefox]){
    const base=await snap(),road=base.project.world.entities.find(e=>e.kind==='road');
    const junction=base.project.world.entities.find(e=>e.id===road.payload.endId);
    await chooseKind('junction');await chooseEntity(junction.id);await get('nw-fit').click();
-   const camera=(await readCameraArchive()).workspace.view.camera,rect=await get('nw-map').boundingBox(),layout=nwAreaHandleLayout(nwRenderPlan(base.project),[junction.id],camera,rect.width,rect.height),arrow=layout.handles.find(h=>h.kind==='move'&&h.axis==='x');
    const q={operation:'translate',targetId:junction.id,dx:1,dy:0};
    const expected=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   const camera=(await readCameraArchive()).workspace.view.camera,rect=await get('nw-map').boundingBox(),layout=nwAreaHandleLayout(nwRenderPlan(base.project),[junction.id],camera,rect.width,rect.height),arrow=layout.handles.find(h=>h.kind==='move'&&h.axis==='x');
    const from={x:rect.x+arrow.x,y:rect.y+arrow.y};
    // Drag farther than the four-pixel threshold in the ignored direction,
    // while moving exactly one metre along the explicit X arrow.
