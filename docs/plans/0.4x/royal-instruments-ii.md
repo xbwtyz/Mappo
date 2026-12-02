@@ -1,0 +1,23 @@
+# Royal Instruments II — Universal Transform Gizmo
+
+Status: owner authorized, immediate Royal Inspection priority; I1a candidate submitted, qualification pending.
+
+## Intent and constraints
+
+Reference: owner screenshot of a selected irregular object surrounded by corner resize, edge resize and outer rotation controls. Single roots and groups use a common selection gizmo. Preserve Q-drag, Shift multiselection, E exact-effect apply, Escape cancel, configurable snapping, keyboard/numeric controls, accepted-only archive, independent delta validation, deterministic replay, undo/redo and public API routing. Live geometry is unvalidated and must never become accepted until reviewed. No schema migration, no compute-budget increases, no merge/release/deploy. Prefer focused Scout + mounted Native Preview; no Grand tournament without explicit authorization. Do not wait for CI after pushing. Owner may retest each qualified playable.
+
+## Immediate sequence
+
+| Step | Scope | Admission / evidence |
+| --- | --- | --- |
+| I1a | Four proportional area resize corners and four outer rotation corners; retain legacy upper rotation, true bounds, existing visibility/modes | Deterministic CSS-pixel layout/hits, tiny selections, custom pivots, existing single/group rotate/scale path; actual corner gestures, review/cancel and primary scale commit/history. |
+| I1b | Road and network-aware gizmo bounds and eligible rotation handles; junction movement controls; no unsupported resize claims | World pivot matches engine for road centreline and mixed roots, degenerate bounds, stationary and connected-road dependencies. |
+| I1c | Translation arrows (X/Y) and configurable combined gizmo visibility; preserve tool-specific modes | Existing translation transaction, axis snap, Q and Shift unchanged; mixed groups, repeated grabs, pending review guard. |
+| I2a | Nonuniform scale engine contract and independently verified planar geometry | Explicit axis factors, anchor/pivot semantics, no zero/negative scales, building footprint/port/frontage and parcel holes preserved, reject unsupported cases. Separate local/world axes decision; no pretend UI-only scaling. |
+| I2b | Access recovery, authority, deterministic review/replay and public API/manifest for independent scaling | Retain IDs and relationships; verified nearest eligible routes, exact effects, locks and undo/redo/archive; bounded search, no new compute budget. |
+| I2c | Four side handles and corner free-resize with proportional modifier | Live sample and reviewed request agree, independent edge width/height, opposite anchor and custom pivot semantics, no flips or invalid previews accepted. |
+| I3a | Draggable pivot and double-click reset; transient presentation state | No persistent-world mutation from pivot changes; selected roots and pivot frozen during gestures. |
+| I3b | Local/world axes, snapping, numeric feedback, modifier policy, group/spacing choices and dense-selection visibility | Deterministic input, no conflicts with Shift multiselection or Q translation; screen-pixel handle size, predictable cancellation. |
+| I4 | Integrated owner inspection and cross-browser regression | Singles/groups, road/junction context, repeated movement/scale/rotation, exact effects, history, accepted archive, 32:9 and desktop; owner usability acceptance. |
+
+After I4: resume connected-road width reconciliation CW-1–4, then movement-induced intersection contract/recovery. Existing Royal Renaissance automated milestones remain qualified; this is an authorized immediate expansion, not a blanket release approval.

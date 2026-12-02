@@ -1,8 +1,8 @@
 import { nwWorldToScreen } from './preview-renderer.js';
 
-// RE-11A: display-only instruments on the accepted area selection.
-// Screen-space hit radii are CSS pixels; neither this inventory nor a hit
-// grants transaction authority. Future gestures must use the reviewed host.
+// Royal Instruments II / I1a: screen-space selection gizmo. The same
+// accepted world pivot and existing reviewed rotation/scale gestures are
+// used by every corner. Screen layout never grants transaction authority.
 export function nwAreaHandleLayout(plan,ids,camera,width,height,customPivot=null){
  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||
    !Number.isFinite(camera?.zoom)||camera.zoom<=0||
@@ -25,18 +25,32 @@ export function nwAreaHandleLayout(plan,ids,camera,width,height,customPivot=null
  const topLeft=nwWorldToScreen({x:minX,y:maxY},camera,width,height),bottomRight=nwWorldToScreen({x:maxX,y:minY},camera,width,height);
  const center=nwWorldToScreen(pivot,camera,width,height);
  if(![topLeft,bottomRight,center].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)))return null;
- // Minimum visual separation, independent of world zoom; the true bounds
- // remain unchanged. Uniform resize follows the outward diagonal.
- let dx=bottomRight.x-center.x,dy=bottomRight.y-center.y;
- if(dx===0&&dy===0){dx=1;dy=1;}
- const length=Math.hypot(dx,dy);
- if(!(length>0)||!Number.isFinite(length))return null;
- const extension=Math.max(length+12,32)/length;
- const handles=[
-  {kind:'pivot',x:center.x,y:center.y},
-  {kind:'rotate',x:center.x,y:Math.min(topLeft.y-24,center.y-32)},
-  {kind:'scale',x:center.x+dx*extension,y:center.y+dy*extension}
- ].map(Object.freeze);
+ // Preserve the true world bounds. A minimum screen-space corner frame
+ // avoids colliding handles when the selection is tiny or extremely thin.
+ // The center of this visual frame is independent of a custom pivot.
+ const cx=(topLeft.x+bottomRight.x)/2,cy=(topLeft.y+bottomRight.y)/2;
+ const hx=Math.max(24,(bottomRight.x-topLeft.x)/2),hy=Math.max(24,(bottomRight.y-topLeft.y)/2);
+ const corners=[['se',1,1],['nw',-1,-1],['ne',1,-1],['sw',-1,1]];
+ const handles=[{kind:'pivot',x:center.x,y:center.y},
+  // Retain the familiar upper rotation handle during the transition.
+  {kind:'rotate',x:center.x,y:Math.min(topLeft.y-24,center.y-32)}];
+ const cornerHandles=(kind,extra)=>corners.map(([corner,sx,sy])=>{
+  let x=cx+sx*(hx+extra),y=cy+sy*(hy+extra);
+  // Avoid a custom pivot occluding a corner. Shift only the screen
+  // affordance, never the authoritative bounds or transformation origin.
+  if(Math.hypot(x-center.x,y-center.y)<18){x+=sx*32;y+=sy*32;}
+  return {kind,corner,x,y};
+ });
+ // Order is deterministic and legacy kind-based callers still find the
+ // upper rotation and bottom-right proportional scale handles first.
+ handles.push(...cornerHandles('scale',0),...cornerHandles('rotate',24));
+ for(let i=2;i<handles.length;i++){
+  const h=handles[i],sx=h.corner.endsWith('e')?1:-1,sy=h.corner.startsWith('s')?1:-1;
+  // Bounded screen-only separation from earlier handles, including a
+  // displaced custom pivot. No change to drag origin or world geometry.
+  for(let j=0;j<handles.length&&handles.slice(0,i).some(p=>Math.hypot(h.x-p.x,h.y-p.y)<19);j++){h.x+=sx*24;h.y+=sy*24;}
+ }
+ for(const handle of handles)Object.freeze(handle);
  return Object.freeze({pivot,targetIds:Object.freeze([...selected].sort()),bounds:Object.freeze({left:topLeft.x,top:topLeft.y,right:bottomRight.x,bottom:bottomRight.y}),handles:Object.freeze(handles)});
 }
 export function nwPickAreaHandle(layout,point,radius=9,mode='all'){
@@ -51,16 +65,24 @@ export function nwPickAreaHandle(layout,point,radius=9,mode='all'){
 }
 export function nwDrawAreaHandles(ctx,layout,pending=false,mode='all'){
  if(!layout||!['all','rotate','scale'].includes(mode))return;
- const {bounds:b,handles}=layout,[pivot,rotate,scale]=handles;
+ const {bounds:b,handles}=layout,pivot=handles[0];
  ctx.save();if(pending)ctx.globalAlpha=.75;ctx.strokeStyle='#087b83';ctx.fillStyle='#faf9f3';ctx.lineWidth=1.5;
  ctx.setLineDash([4,3]);ctx.strokeRect(b.left,b.top,b.right-b.left,b.bottom-b.top);ctx.setLineDash([]);
- if(mode!=='scale'){
-  ctx.beginPath();ctx.moveTo(pivot.x,pivot.y);ctx.lineTo(rotate.x,rotate.y);ctx.stroke();
-  ctx.beginPath();ctx.arc(rotate.x,rotate.y,6,0,2*Math.PI);ctx.fill();ctx.stroke();
- }
- if(mode!=='rotate'){
-  ctx.beginPath();ctx.moveTo(b.right,b.bottom);ctx.lineTo(scale.x,scale.y);ctx.stroke();
-  ctx.fillRect(scale.x-5,scale.y-5,10,10);ctx.strokeRect(scale.x-5,scale.y-5,10,10);
+ for(const h of handles.slice(1)){
+  if(mode!=='all'&&h.kind!==mode)continue;
+  if(h.kind==='scale'){
+   ctx.fillRect(h.x-5,h.y-5,10,10);ctx.strokeRect(h.x-5,h.y-5,10,10);
+  }else if(h.kind==='rotate'&&h.corner){
+   // Directional circular-arrow affordance outside each resize corner.
+   const angle={nw:Math.PI,ne:-Math.PI/2,se:0,sw:Math.PI/2}[h.corner];
+   ctx.save();ctx.translate(h.x,h.y);ctx.rotate(angle);
+   ctx.beginPath();ctx.arc(0,0,7,-Math.PI*.85,Math.PI*.55);ctx.stroke();
+   const ex=7*Math.cos(Math.PI*.55),ey=7*Math.sin(Math.PI*.55);
+   ctx.beginPath();ctx.moveTo(ex+6,ey-1);ctx.lineTo(ex,ey);ctx.lineTo(ex+1,ey-6);ctx.stroke();ctx.restore();
+  }else if(h.kind==='rotate'){
+   ctx.beginPath();ctx.moveTo(pivot.x,pivot.y);ctx.lineTo(h.x,h.y);ctx.stroke();
+   ctx.beginPath();ctx.arc(h.x,h.y,6,0,2*Math.PI);ctx.fill();ctx.stroke();
+  }
  }
  ctx.beginPath();ctx.moveTo(pivot.x-5,pivot.y);ctx.lineTo(pivot.x+5,pivot.y);ctx.moveTo(pivot.x,pivot.y-5);ctx.lineTo(pivot.x,pivot.y+5);ctx.stroke();
  ctx.restore();

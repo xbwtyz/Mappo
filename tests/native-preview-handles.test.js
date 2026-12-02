@@ -125,3 +125,22 @@ test('active transform only picks its visible handle; legacy combined mode remai
  assert.equal(nwPickAreaHandle(layout,rotate),rotate);
  assert.equal(nwPickAreaHandle(layout,scale),scale);
 });
+
+test('Royal Instruments II: four proportional resize corners and four rotation corners share one pivot',()=>{
+ const camera={x:10,y:5,zoom:2};
+ for(const zoom of [.01,2,100])for(const pivot of [null,{x:20,y:0},{x:-10,y:30}]){
+  const layout=nwAreaHandleLayout(plan,['a'],{...camera,zoom},1000,600,pivot),center=layout.handles[0];
+  for(const kind of ['rotate','scale']){
+   const corners=layout.handles.filter(h=>h.kind===kind&&h.corner);
+   assert.deepEqual(corners.map(h=>h.corner).sort(),['ne','nw','se','sw']);
+   for(const h of corners){
+    assert.equal(nwPickAreaHandle(layout,h,9,kind),h);
+    assert.equal(nwPickAreaHandle(layout,h,9,kind==='rotate'?'scale':'rotate'),null);
+    const dx=h.x-center.x,dy=h.y-center.y;
+    const sample=kind==='rotate'?{x:center.x+dy,y:center.y-dx}:{x:center.x+dx*.5,y:center.y+dy*.5};
+    assert.deepEqual(nwSampleAreaHandle(kind,center,h,sample),kind==='rotate'?{angleDegrees:90}:{factor:.5});
+    for(const other of layout.handles)if(other!==h)assert(Math.hypot(h.x-other.x,h.y-other.y)>=19);
+   }
+  }
+ }
+});

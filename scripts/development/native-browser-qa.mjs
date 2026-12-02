@@ -1547,9 +1547,9 @@ for(const engine of [chromium,firefox]){
     }
     await get('nw-angle-snap').selectOption(angleMode);await get('nw-angle-step').fill(angleStep);await get('nw-angle-tolerance').fill(angleTolerance);
     console.log('ROYAL_CORONATION_ANGULAR_SNAP '+JSON.stringify({browser:engine.name(),rawDegrees:87,snappedDegrees:90,increment:true,geometry:true,live:true,cancel:true,commit:true,undo:true}));
-    const dx=(maxX-minX)*cam.zoom/2,dy=(maxY-minY)*cam.zoom/2,k=Math.max(Math.hypot(dx,dy)+12,32)/Math.hypot(dx,dy),handle={x:c.x+dx*k,y:c.y+dy*k};
+    const cornerLayout=nwAreaHandleLayout(nwRenderPlan(hb.project),[parcel.id],cam,box.width,box.height),primary=cornerLayout.handles.find(h=>h.kind==='scale'&&h.corner==='se'),handle={x:box.x+primary.x,y:box.y+primary.y};
     await page.evaluate(()=>{window.__guideRects=[];});
-    await page.mouse.move(handle.x,handle.y);await page.mouse.down();await page.mouse.move(c.x+dx*k/2,c.y+dy*k/2,{steps:4});
+    await page.mouse.move(handle.x,handle.y);await page.mouse.down();await page.mouse.move((c.x+handle.x)/2,(c.y+handle.y)/2,{steps:4});
     await page.waitForFunction(w=>window.__guideRects.some(r=>r.alpha<1&&r.w<w*.8),(maxX-minX)*cam.zoom);
     await page.mouse.up();
     assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/resize/);
@@ -1559,6 +1559,18 @@ for(const engine of [chromium,firefox]){
     await page.evaluate(()=>window.__guideRestore());
     await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
     await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
+    // Every new corner is a real reviewed gesture, not a decorative mark.
+    for(const h of cornerLayout.handles.filter(h=>h.corner&&!(h.kind==='scale'&&h.corner==='se'))){
+     const from={x:box.x+h.x,y:box.y+h.y},dx=from.x-c.x,dy=from.y-c.y;
+     const to=h.kind==='rotate'?{x:c.x+dy,y:c.y-dx}:{x:c.x+dx*.75,y:c.y+dy*.75};
+     await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:4});await page.mouse.up();
+     assert(await get('nw-apply').isEnabled(),h.kind+' '+h.corner+' must produce a review');
+     assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
+     if(h.kind==='rotate')assert(Math.abs(Number(await get('nw-angle').inputValue())-90)<2);
+     else assert(Math.abs(Number(await get('nw-scale-factor').inputValue())-.75)<.02);
+     await get('nw-map').focus();await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
+    }
+    console.log('ROYAL_INSTRUMENTS_II_CORNERS '+JSON.stringify({browser:engine.name(),rotationCorners:4,scaleCorners:4,live:true,review:true,cancel:true,primaryScaleHistory:true}));
     await get('nw-transform-guides').uncheck();
     // RE-11C custom numeric pivot and public API share exact reviewed intent.
     await get('nw-pivot-mode').selectOption('custom');await get('nw-pivot-x').fill('0');await get('nw-pivot-y').fill('0');
