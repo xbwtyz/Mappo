@@ -2319,6 +2319,76 @@ for(const engine of [chromium,firefox]){
    await page.screenshot({path:new URL(engine.name()+'-renaissance-r5.png',dir).pathname});
    console.log('RENAISSANCE_R5 '+JSON.stringify({browser:engine.name(),compactCreation:true,sharedShapeTool:true,apiEffectParity:true,width:true,reviewGuard:true,segmentInsertion:true,fixedEndpoints:true,livePointDrag:true,cancel:true,numericPointMove:true,pointDelete:true,exactReshape:true,history:true,restoredControls:true,uniqueIds:true}));
   }
+  // R6 compact topology tools, with the same served-road and bounded weld contracts.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot()),effects=r=>r.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+   const probe=q=>page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   const reviewed=async(base,r)=>{assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects(r));assert.deepEqual(await snap(),base);};
+   const apply=async()=>{await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isDisabled());};
+   const served=await page.evaluate(()=>{const a=window.Mappo;a.world.generate({preset:'small',seed:42,name:'R6 split and merge',replace:true});return a.world.getSnapshot().project.world.relations.find(r=>r.kind==='connection').targetId;});
+   assert(await get('nw-tool-road-topology').isDisabled());
+   await chooseKind('road');await chooseEntity(served);await get('nw-inspector-road-topology').click();
+   assert(await get('nw-road-topology-panel').isVisible());assert(await get('nw-road-split').isVisible());assert(!(await get('nw-road-merge').isVisible()));
+   const splitBase=await snap(),split=await probe({operation:'road-split',targetId:served,distance:24});
+   await get('nw-road-split-distance').fill('24');await get('nw-road-split').click();await reviewed(splitBase,split);
+   assert(await get('nw-tool-road-create').isDisabled());assert(await get('nw-road-split-distance').isDisabled());
+   await get('nw-cancel').click();assert.deepEqual(await snap(),splitBase);
+   await get('nw-road-split').click();await reviewed(splitBase,split);await apply();
+   const junctionId=split.effects.find(e=>e.kind==='junction'&&e.action==='create').id,splitAfter=await snap();
+   assert.deepEqual(splitAfter.project.world.entities.filter(e=>e.kind==='building'),splitBase.project.world.entities.filter(e=>e.kind==='building'));
+   await chooseKind('junction');await chooseEntity(junctionId);await get('nw-tool-road-topology').click();
+   assert(await get('nw-road-merge').isVisible());assert(await get('nw-junction-weld').isVisible());assert(!(await get('nw-road-split').isVisible()));
+   const merge=await probe({operation:'road-merge',targetId:junctionId});await get('nw-road-merge').click();await reviewed(splitAfter,merge);
+   assert.equal(merge.effects.filter(e=>e.action==='retire').length,2);await apply();
+   const merged=await snap();assert(!merged.project.world.entities.some(e=>e.id===junctionId));
+   nwValidateRelationships(merged.project,nwCreateStructureMeter());
+   await get('nw-undo').click();assert.deepEqual((await snap()).project,splitAfter.project);
+   await get('nw-redo').click();assert.deepEqual((await snap()).project,merged.project);
+   // A served crossing retains the strict ordinary-creation boundary.
+   const cross=await page.evaluate(()=>{const a=window.Mappo,commit=q=>{const r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;};
+    a.world.generate({preset:'small',seed:42,name:'R6 crossing',replace:true});
+    const targetId=a.world.getSnapshot().project.world.relations.find(r=>r.kind==='connection').targetId;
+    return {targetId,startId:commit({operation:'junction-create',x:24,y:-24}),endId:commit({operation:'junction-create',x:24,y:24})};});
+   const crossBase=await snap(),crossRequest={operation:'road-create-crossroads',...cross,width:2},crossReview=await probe(crossRequest);
+   await chooseKind('road');await chooseEntity(cross.targetId);await get('nw-tool-road-topology').click();
+   assert(await get('nw-road-start').evaluate(e=>!!e.closest('#nw-topology-crossing-fields')));
+   await get('nw-road-start').selectOption(cross.startId);await get('nw-road-end').selectOption(cross.endId);await get('nw-road-width').fill('2');
+   await get('nw-tool-road-create').click();assert(await get('nw-road-start').evaluate(e=>!!e.closest('#nw-road-create-panel')));
+   await get('nw-road-create').click();assert(await get('nw-apply').isDisabled());assert.deepEqual(await snap(),crossBase);
+   await get('nw-tool-road-topology').click();assert.equal(await get('nw-road-start').inputValue(),cross.startId);assert.equal(await get('nw-road-end').inputValue(),cross.endId);
+   await get('nw-road-crossroads').click();await reviewed(crossBase,crossReview);await apply();
+   const crossed=await snap(),crossId=crossReview.effects.find(e=>e.kind==='junction'&&e.action==='create').id;
+   assert.equal(crossed.project.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(crossId)).length,4);
+   assert.deepEqual(crossed.project.world.entities.filter(e=>!['road','junction'].includes(e.kind)),crossBase.project.world.entities.filter(e=>!['road','junction'].includes(e.kind)));
+   await chooseKind('junction');await chooseEntity(crossId);await get('nw-tool-road-topology').click();await get('nw-road-merge').click();
+   assert(await get('nw-apply').isDisabled());assert.match(await get('nw-status').textContent(),/exactly two incident roads/);assert.deepEqual(await snap(),crossed);
+   // Restore the already-proven unserved weld geometry in a fresh disposable world.
+   const w=await page.evaluate(()=>{const a=window.Mappo,commit=q=>{const r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects.find(e=>e.action==='create').id;};
+    a.world.generate({preset:'small',seed:42,name:'R6 weld',mode:'roads-only',replace:true});
+    const j=(x,y)=>commit({operation:'junction-create',x,y}),startId=j(200,200),targetId=j(220,200),sourceId=j(230,210),endId=j(250,210);
+    commit({operation:'road-create',startId,endId:targetId,width:6});const roadId=commit({operation:'road-create',startId:sourceId,endId,width:6});return {sourceId,targetId,roadId};});
+   const weldBase=await snap(),weldReview=await probe({operation:'junction-weld',sourceId:w.sourceId,targetId:w.targetId});
+   await chooseKind('junction');await chooseEntity(w.sourceId);await get('nw-tool-road-topology').click();await get('nw-fit').click();
+   const cam=(await readCameraArchive()).workspace.view.camera,rect=await get('nw-map').boundingBox();
+   const point=id=>{const p=weldBase.project.world.entities.find(e=>e.id===id).geometry.position;return {x:rect.x+rect.width/2+(p.x-cam.x)*cam.zoom,y:rect.y+rect.height/2-(p.y-cam.y)*cam.zoom};};
+   const src=point(w.sourceId),dst=point(w.targetId);
+   await get('nw-junction-weld').click();assert.match(await get('nw-weld-hint').textContent(),/Source junction .*distinct destination/);
+   await page.mouse.click(src.x,src.y);assert(await get('nw-apply').isDisabled());assert.equal(await get('nw-junction-weld').getAttribute('aria-pressed'),'true');
+   await page.keyboard.press('Escape');assert.equal(await get('nw-junction-weld').getAttribute('aria-pressed'),'false');assert.deepEqual(await snap(),weldBase);
+   await get('nw-junction-weld').click();await page.mouse.click(dst.x,dst.y);await reviewed(weldBase,weldReview);
+   await page.keyboard.press('Escape');assert.deepEqual(await snap(),weldBase);
+   await get('nw-junction-weld').click();await page.mouse.click(dst.x,dst.y);await reviewed(weldBase,weldReview);await apply();
+   const welded=await snap();assert(!welded.project.world.entities.some(e=>e.id===w.sourceId));assert.equal(welded.project.world.entities.find(e=>e.id===w.roadId).payload.startId,w.targetId);
+   assert.equal(await get('nw-selected-id').textContent(),w.targetId);nwValidateRelationships(welded.project,nwCreateStructureMeter());
+   await get('nw-undo').click();assert.deepEqual((await snap()).project,weldBase.project);
+   await get('nw-redo').click();assert.deepEqual((await snap()).project,welded.project);
+   await chooseEntity(w.targetId);await get('nw-tool-road-topology').click();await get('nw-all-controls').click();
+   for(const id of ['nw-road-split','nw-road-crossroads','nw-road-start','nw-road-merge','nw-junction-weld'])assert(await get(id).evaluate(e=>!!e.closest('#nw-advanced-content')));
+   await get('nw-all-controls').click();assert(await get('nw-junction-weld').evaluate(e=>!!e.closest('#nw-road-topology-panel')));
+   const ids=await page.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id));assert.equal(new Set(ids).size,ids.length);
+   await page.screenshot({path:new URL(engine.name()+'-renaissance-r6.png',dir).pathname});
+   console.log('RENAISSANCE_R6 '+JSON.stringify({browser:engine.name(),compactTopology:true,kindSpecific:true,split:true,merge:true,strictCreation:true,crossing:true,branchRefusal:true,weld:true,selfRefusal:true,cancel:true,apiEffects:true,immutable:true,reviewGuard:true,history:true,restoredControls:true,uniqueIds:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

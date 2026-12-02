@@ -2,7 +2,7 @@
 export function nwCreateWorkbenchTools(){
  let active='select';
  return Object.freeze({current:()=>active,choose(tool,busy=false){
-  if(!['select','move','rotate','scale','road-create','road-shape'].includes(tool))throw Error('Unsupported workbench tool');
+  if(!['select','move','rotate','scale','road-create','road-shape','road-topology'].includes(tool))throw Error('Unsupported workbench tool');
   if(busy&&tool!==active)return false;
   active=tool;return true;
  }});

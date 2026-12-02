@@ -45,7 +45,7 @@ export function nwCreateTransformControls(doc,{header,toolbar,moveOptions,onLayo
    const numeric=tool==='rotate'||tool==='scale';
    moveOptions.hidden=!advanced&&(numeric||tool.startsWith('road-'));moveOptions.dataset.nwToolUi='';
    rotate.hidden=advanced||tool!=='rotate';scale.hidden=advanced||tool!=='scale';
-   snap.element.hidden=advanced||tool==='scale'||tool==='road-create';pivot.element.hidden=advanced||!numeric;
+   snap.element.hidden=advanced||tool==='scale'||tool==='road-create'||tool==='road-topology';pivot.element.hidden=advanced||!numeric;
    moveSnap.hidden=tool==='rotate';angleSnap.hidden=tool!=='rotate';
    for(const id of scaling.slice(1))get(id).hidden=!advanced&&get(id).disabled;
    for(const kind of ['rotate','scale']){
