@@ -23,6 +23,7 @@ Use the [DEV-OPT bounded work-cycle policy](docs/contributing/dev-opt-work-cycle
 - **Analysis, planning, audits, and document drafts are read-only by default.** Do not create branches, commits, PRs, issues or releases unless the request authorizes that work.
 - **Before new feature implementation:** discuss the scope, benefits, technical path, meaningful trade-offs and acceptance criteria; obtain approval to proceed.
 - **Implementation:** use a focused branch from current `main`; preserve modular source, compile the standalone and present a reviewable PR.
+- **Current New World branch pushes:** owner explicitly authorized pushing in-scope approved work to `feature/new-world-native-foundation` without per-push confirmation (2026-12-01 Pacific). Independently verify the correct branch/head before writing. This does not authorize merge, release, tag or deployment. See [Renaissance plan](docs/plans/0.4x/royal-renaissance.md).
 - **Merge:** wait for separate, explicit approval of that PR, even if CI is green. An explicit “merge PR #...” or equivalent is approval for that identified merge only.
 - **Release and Pages:** merging is not permission to tag, publish a GitHub Release, or deploy Pages. Each publishing action needs its own explicit owner authorization and must follow verified, guarded workflows. Never invent a completed action or bypass connection/tool limits.
 - **Completion reporting:** link the PR/CI when available; accurately report merge/release status and explain user-experience changes, test evidence, limitations and next action.

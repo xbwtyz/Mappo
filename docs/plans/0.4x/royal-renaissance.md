@@ -76,6 +76,10 @@ GitHub-first qualification; Scout and relevant Native Preview checks for impleme
 
 Each batch records scope, checks, effects, rollback and next action. Revert a bounded UI batch if needed while preserving source inventory/evidence. Stop for out-of-scope authority/schema/engine/CI changes or mandatory acceptance decisions. Approval covers in-scope corrections and continuation; merge/publishing remain separate.
 
+## Standing branch-push authority
+
+Owner explicitly authorized pushes without repeated permission on 2026-12-01 Pacific and directed confirmation of `feature/new-world-native-foundation`. Live PR #165 and its head ref independently confirm that branch. This authorization covers in-scope development commits to that branch, including R0 and R1; retain separate explicit approval for merge, release, tags and deployment. Use the GitHub connection when shell Git has no write credentials. A local commit may be recreated through the connection with identical tree contents and different commit metadata; record the actual remote SHA rather than claiming the local SHA was published.
+
 ## Status
 
-R0 source census complete; runtime/owner usability measurements pending. R1 is next: concrete layout and final interaction specification. No Renaissance runtime change has shipped in this admission pass.
+R0 source census complete. [R1 blueprint](royal-renaissance-r1-blueprint.md) and desktop/32:9 drawings prepared for owner review; implemented behavior and usability measurements remain pending. R2 is the next runtime milestone after design review. No Renaissance runtime change has shipped in these documentation passes.
