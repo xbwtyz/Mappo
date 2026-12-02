@@ -3,11 +3,11 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
 import { nwCreateStructureMeter } from './world-structure.js';
-import { nwValidateGeometry,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline } from './world-geometry.js';
+import { nwValidateGeometry,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
 
 const NW_ACCESS_TOL=0.001;
 function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
-function nwLawDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function nwLawDistance(a,b){return nwRoadSegmentLength(a,b);}
 function nwLawClose(a,b){return nwLawDistance(a,b)<=NW_ACCESS_TOL;}
 function nwLawSame(a,b){return a.x===b.x&&a.y===b.y;}
 function nwLawOn(a,b,p,m){
@@ -19,18 +19,11 @@ function nwLawPathEnd(path,loc){
 }
 function nwLawStation(road,loc,es,m){
  if(loc.kind!=='roadStation')nwLawFail('road station locator required');
- const points=nwRoadCentreline(road,es);let remaining=loc.distance;
- for(let i=0;i<points.length-1;i++){
-  m.spend();const a=points[i],b=points[i+1],len=nwLawDistance(a,b);
-  if(remaining<=len){
-   // Initial service ports are strictly inside a segment, not at bends or caps.
-   if(remaining<=NW_ACCESS_TOL||len-remaining<=NW_ACCESS_TOL)nwLawFail('ambiguous road station at endpoint or bend');
-   const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,side=loc.side==='left'?1:-1,r=road.payload.width/2;
-   return {point:{x:a.x+ux*remaining-uy*r*side,y:a.y+uy*remaining+ux*r*side},normal:{x:-uy*side,y:ux*side},segment:i,points};
-  }
-  remaining-=len;
- }
- nwLawFail('road station outside path');
+ const result=nwRoadLocateStation(nwRoadCentreline(road,es),loc.distance,loc.side,road.payload.width,NW_ACCESS_TOL,m);
+ // Initial service ports remain strictly inside a segment, not at bends or caps.
+ if(result==='ambiguous')nwLawFail('ambiguous road station at endpoint or bend');
+ if(result==='outside')nwLawFail('road station outside path');
+ return result;
 }
 function nwLawEntrance(building,locator,m){
  if(locator.kind!=='port')nwLawFail('building entrance locator required');
@@ -281,7 +274,7 @@ export function nwRetainRoadStation(oldRoad,newRoad,locator,entities,m,split=fal
  const center={x:old.point.x-old.normal.x*radius,y:old.point.y-old.normal.y*radius};
  let prefix=0;const matches=[];
  for(let i=0;i<points.length-1;i++){
-  m.spend();const c=points[i],d=points[i+1],len=nwLawDistance(c,d);
+  m.spend();const {a:c,b:d,length:len,end}=nwRoadSegmentMetrics(points,i,prefix);
   if(len>0&&(split?nwEntranceFacePosition(a,b,c,m)&&nwEntranceFacePosition(a,b,d,m):nwOrientation(a,b,c,m)===0&&nwOrientation(a,b,d,m)===0)&&(b.x-a.x)*(d.x-c.x)+(b.y-a.y)*(d.y-c.y)>0){
    const along=(center.x-c.x)*(d.x-c.x)/len+(center.y-c.y)*(d.y-c.y)/len;
    if(along>NW_ACCESS_TOL&&len-along>NW_ACCESS_TOL){
@@ -290,7 +283,7 @@ export function nwRetainRoadStation(oldRoad,newRoad,locator,entities,m,split=fal
     if(witness.segment===i&&nwLawClose(witness.point,old.point))matches.push(next);
    }
   }
-  prefix+=len;
+  prefix=end;
  }
  if(matches.length!==1)nwLawFail('road reshape requires a unique continuing access station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[oldRoad.id]});
  return matches[0];

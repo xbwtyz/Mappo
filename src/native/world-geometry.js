@@ -219,6 +219,31 @@ function nwGeoRoadsMeet(a,b,m){
 export function nwRoadCentreline(road,entities){
  return [entities.get(road.payload.startId).geometry.position,...road.geometry.interior,entities.get(road.payload.endId).geometry.position];
 }
+// Segment distances use the same represented binary64 hypot arithmetic as
+// the relationship validator. These helpers are for validated road geometry,
+// not admission or a replacement for exact orientation/clearance predicates.
+export function nwRoadSegmentLength(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+export function nwRoadSegmentMetrics(points,index,prefix=0){
+ const a=points[index],b=points[index+1],length=nwRoadSegmentLength(a,b);
+ return {a,b,index,length,prefix,end:prefix+length};
+}
+// Resolve distance along an ordered centreline, then offset to the requested
+// side. Keep sequential subtraction (rather than distance-prefix) to retain
+// existing binary64 behavior near bends. Charge once per visited segment;
+// stop at the first matching segment, including ambiguous boundaries.
+export function nwRoadLocateStation(points,distance,side,width,tolerance,m){
+ let remaining=distance;
+ for(let i=0;i<points.length-1;i++){
+  m.spend();const a=points[i],b=points[i+1],len=nwRoadSegmentLength(a,b);
+  if(remaining<=len){
+   if(remaining<=tolerance||len-remaining<=tolerance)return 'ambiguous';
+   const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,s=side==='left'?1:-1,r=width/2;
+   return {point:{x:a.x+ux*remaining-uy*r*s,y:a.y+uy*remaining+ux*r*s},normal:{x:-uy*s,y:ux*s},segment:i,points};
+  }
+  remaining-=len;
+ }
+ return 'outside';
+}
 // Checks structure + geometry. Relationship meaning, route continuity,
 // permissions and host transition authorization remain distinct stages.
 export function nwValidateGeometry(project,m=nwCreateStructureMeter()){

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nwRoadCentreline } from '../src/native/world-geometry.js';
+import { nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation } from '../src/native/world-geometry.js';
+import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta } from '../src/native/world-road-edit.js';
 import { nwCanonicalWorldBytes,nwDecodeNativeDocument } from '../src/native/world-archive.js';
@@ -308,4 +309,49 @@ test('Royal Curvature A2: shared centreline preserves authoritative terminals an
  assert.equal(points.at(-1),map.get(root.payload.endId).geometry.position);
  points.pop();assert.equal(nwRoadCentreline(root,map).length,4);
  assert.equal(root.geometry.interior.length,2);
+});
+
+
+test('Royal Curvature A2b: cumulative segments, both station sides, bend and cap refusal, bounded scan',()=>{
+ const points=[{x:0,y:0,z:0},{x:3,y:4,z:0},{x:3,y:14,z:0},{x:11,y:14,z:0}];
+ let prefix=0;
+ for(const [index,length] of [5,10,8].entries()){
+  const s=nwRoadSegmentMetrics(points,index,prefix);
+  assert.deepEqual(s,{a:points[index],b:points[index+1],index,length,prefix,end:prefix+length});
+  assert.equal(nwRoadSegmentLength(s.a,s.b),length);prefix=s.end;
+ }
+ assert.equal(prefix,23);
+ const left=nwRoadLocateStation(points,9,'left',6,.001,nwCreateStructureMeter(2));
+ assert.deepEqual(left,{point:{x:0,y:8},normal:{x:-1,y:0},segment:1,points});
+ const right=nwRoadLocateStation(points,9,'right',6,.001,nwCreateStructureMeter(2));
+ assert.equal(right.point.x,6);assert.equal(right.point.y,8);assert.equal(right.normal.x,1);assert.equal(right.normal.y,0);
+ const tail=nwRoadLocateStation(points,19,'left',6,.001,nwCreateStructureMeter(3));
+ assert.equal(tail.segment,2);assert.deepEqual(tail.point,{x:7,y:17});
+ for(const d of [0,.0005,5,5.0005,14.9995,15,23])assert.equal(nwRoadLocateStation(points,d,'left',6,.001,nwCreateStructureMeter()),'ambiguous');
+ assert.equal(nwRoadLocateStation(points,24,'left',6,.001,nwCreateStructureMeter()),'outside');
+ assert.throws(()=>nwRoadLocateStation(points,19,'left',6,.001,nwCreateStructureMeter(2)));
+ const early=nwCreateStructureMeter(1);assert.equal(nwRoadLocateStation(points,2,'left',6,.001,early).segment,0);assert.equal(early.snapshot().spent,1);
+ const reversed=[...points].reverse(),rev=nwRoadLocateStation(reversed,14,'right',6,.001,nwCreateStructureMeter());
+ assert.deepEqual(rev.point,left.point);
+});
+
+test('Royal Curvature A2b: station arithmetic matches the pre-extraction implementation exactly',()=>{
+ const points=[{x:.1,y:.2},{x:3.4,y:5.6},{x:7.2,y:9.3},{x:18.1,y:-2.4}];
+ const legacy=(distance,side,width)=>{
+  let remaining=distance;
+  for(let i=0;i<points.length-1;i++){
+   const a=points[i],b=points[i+1],len=Math.hypot(a.x-b.x,a.y-b.y);
+   if(remaining<=len){
+    if(remaining<=.001||len-remaining<=.001)return 'ambiguous';
+    const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,s=side==='left'?1:-1,r=width/2;
+    return {point:{x:a.x+ux*remaining-uy*r*s,y:a.y+uy*remaining+ux*r*s},normal:{x:-uy*s,y:ux*s},segment:i,points};
+   }
+   remaining-=len;
+  }
+  return 'outside';
+ };
+ for(const side of ['left','right'])for(let i=0;i<=100;i++){
+  const distance=i*.317;
+  assert.deepEqual(nwRoadLocateStation(points,distance,side,5.7,.001,nwCreateStructureMeter()),legacy(distance,side,5.7));
+ }
 });
