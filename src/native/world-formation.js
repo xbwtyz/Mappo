@@ -1,3 +1,4 @@
+import { NW_TRANSLATION_MAX } from './world-primitives.js';
 // RE-15: one bounded, detached formation. Existing coordinated movement
 // stages are independently verified; no intermediate state is published.
 import {NwDiagnosticError} from './world-diagnostic.js';
@@ -28,7 +29,7 @@ export function nwFormationMoves(base,request,m=nwCreateStructureMeter()){
   rows.push({id:e.id,lo,hi,center:(lo+hi)/2});
  }
  if(rows.length!==ids.size)nwFormationFail('unknown selected area');
- const moves=[],shift=(r,delta)=>{m.spend();if(!Number.isFinite(delta)||Math.abs(delta)>100)nwFormationFail('displacement exceeds 100 m per axis','INVALID_INPUT',[r.id]);if(Math.abs(delta)>1e-9)moves.push({operation:'coordinated-move',targetId:r.id,dx:axis==='x'?delta:0,dy:axis==='y'?delta:0,allowClearance:false});};
+ const moves=[],shift=(r,delta)=>{m.spend();if(!Number.isFinite(delta)||Math.abs(delta)>NW_TRANSLATION_MAX)nwFormationFail('displacement outside native translation envelope','INVALID_INPUT',[r.id]);if(Math.abs(delta)>1e-9)moves.push({operation:'coordinated-move',targetId:r.id,dx:axis==='x'?delta:0,dy:axis==='y'?delta:0,allowClearance:false});};
  const compare=(a,b)=>a.center-b.center||(a.id<b.id?-1:a.id>b.id?1:0);
  rows.sort((a,b)=>{m.spend();return compare(a,b);});
  if(i.mode.startsWith('centers-')){

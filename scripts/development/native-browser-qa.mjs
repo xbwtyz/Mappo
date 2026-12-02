@@ -750,7 +750,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.21.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.translationModes','edit.roadCrossroads','edit.roadMerge','edit.roadReshape'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.22.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.translationModes','edit.roadCrossroads','edit.roadMerge','edit.roadReshape'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -1817,6 +1817,26 @@ for(const engine of [chromium,firefox]){
   },roadTurn);
   assert.deepEqual(moveAfterTurn.after.project,moveAfterTurn.redone.project);nwValidateRelationships(moveAfterTurn.after.project,nwCreateStructureMeter());
   await page.screenshot({path:new URL(engine.name()+'-move-after-rotation.png',dir).pathname});
+  // Royal Freedom: mounted numeric translation and Apply across 250 m.
+  await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Royal Freedom',replace:true}));
+  const freedom=await page.evaluate(()=>{
+   const a=window.Mappo,commit=q=>{const r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r;};
+   const building=a.world.getEntities('building')[0],w=a.world.getSnapshot().project.world,binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id),connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===binding.targetId),road=a.world.getEntity(connection.targetId);
+   const start=a.world.getEntity(road.payload.startId).geometry.position,end=a.world.getEntity(road.payload.endId).geometry.position;
+   const startId=commit({operation:'junction-create',x:start.x+250,y:start.y}).effects[0].id,endId=commit({operation:'junction-create',x:end.x+250,y:end.y}).effects[0].id;
+   const remote=commit({operation:'road-create',startId,endId,width:road.payload.width}).effects[0].id;
+   return {building,connectionId:connection.id,remote,before:a.world.getSnapshot()};
+  });
+  await get('nw-entity').selectOption(freedom.building.id);await get('nw-unified').check();await get('nw-dx').fill('250');await get('nw-dy').fill('0');await get('nw-preview').click();
+  assert(await get('nw-apply').isEnabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),freedom.before);
+  await get('nw-map').focus();await page.keyboard.press('e');
+  const freedomAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+  assert.equal(freedomAfter.project.world.entities.find(e=>e.id===freedom.building.id).geometry.transform.x,freedom.building.geometry.transform.x+250);
+  assert.equal(freedomAfter.project.world.relations.find(r=>r.id===freedom.connectionId).targetId,freedom.remote);
+  nwValidateRelationships(freedomAfter.project,nwCreateStructureMeter());
+  await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,freedom.before.project);
+  await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,freedomAfter.project);
+  console.log('ROYAL_FREEDOM '+JSON.stringify({browser:engine.name(),meters:250,accessRebind:true,undo:true,redo:true}));
   await qualifyRotationApi(page,engine.name());
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});

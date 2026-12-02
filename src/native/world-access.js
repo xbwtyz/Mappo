@@ -1,3 +1,4 @@
+import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { nwGeometryWorldPolygons,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics } from './world-geometry.js';
 import { nwPosePoint } from './world-pose.js';
 import { NwDiagnosticError, nwIsEngineRefusal } from './world-diagnostic.js';
@@ -11,7 +12,7 @@ function nwRepairFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDi
 function nwRepairEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 function nwRepairSort(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
 export function nwNormalizeAccess(q){
- if(!q||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwRepairFail('invalid or zero displacement','INVALID_INPUT');
+ if(!q||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwRepairFail('invalid or zero displacement','INVALID_INPUT');
  return Object.freeze({operation:'access-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
 // Shared original route terminal and departure contract for single and group repair.

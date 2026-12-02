@@ -1,3 +1,4 @@
+import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-05 B: bounded explicit retirement and exact obstruction-driven clearance.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
@@ -20,7 +21,7 @@ function nwClearIndex(w,m){
 export function nwNormalizeClearance(q){
  if(!q||typeof q.targetId!=='string'||!['retire','adaptive-move'].includes(q.operation))nwClearFail('unsupported intent','INVALID_INPUT');
  if(q.operation==='retire')return Object.freeze({operation:q.operation,targetId:q.targetId});
- if(!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwClearFail('invalid or zero displacement','INVALID_INPUT');
+ if(!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwClearFail('invalid or zero displacement','INVALID_INPUT');
  return Object.freeze({operation:q.operation,targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
 function nwClearShift(p,i){return {...p,x:p.x+i.dx||0,y:p.y+i.dy||0};}

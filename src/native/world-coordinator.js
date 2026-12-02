@@ -1,3 +1,4 @@
+import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { NwDiagnosticError, nwGetDiagnostic, nwCreateCandidateFailure, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter } from './world-structure.js';
@@ -17,7 +18,7 @@ function nwCoordSort(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
 function nwCoordAccessIntent(i){return nwNormalizeAccess(i);}
 function nwCoordClearIntent(i){return {operation:'adaptive-move',targetId:i.targetId,dx:i.dx,dy:i.dy};}
 export function nwNormalizeCoordinated(q){
- if(!q||typeof q.targetId!=='string'||typeof q.allowClearance!=='boolean'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwCoordFail('invalid intent','INVALID_INPUT');
+ if(!q||typeof q.targetId!=='string'||typeof q.allowClearance!=='boolean'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwCoordFail('invalid intent','INVALID_INPUT');
  if(q.allowReconstruction!==undefined&&typeof q.allowReconstruction!=='boolean'||q.allowReconstruction&&!q.allowClearance)nwCoordFail('invalid reconstruction permission','INVALID_INPUT');
  return Object.freeze({operation:'coordinated-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0,allowClearance:q.allowClearance,...(q.allowReconstruction?{allowReconstruction:true}:{})});
 }

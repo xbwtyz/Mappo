@@ -1,3 +1,4 @@
+import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import {nwNormalizeReplication} from './world-replication.js';
 import {nwNormalizeFormation} from './world-formation.js';
 import { nwCreateDiagnosticJournal } from './preview-intelligence.js';
@@ -17,7 +18,7 @@ import {nwNormalizeLandIntent} from './world-land.js';
 import {nwNormalizePolicy} from './world-authority.js';
 import {nwNormalizeClearance} from './world-clearance.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
-const NW_PUBLIC_API_VERSION='0.21.0';
+const NW_PUBLIC_API_VERSION='0.22.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -172,7 +173,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    preview(q,reference){
     if(q&&['translate-direct','translate-access','translate-adaptive'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value)){
      const i=nwPublicExactFields(q,['operation','targetId','dx','dy']);
-     if(typeof i.targetId!=='string'||!Number.isFinite(i.dx)||!Number.isFinite(i.dy)||Math.abs(i.dx)>100||Math.abs(i.dy)>100||(!i.dx&&!i.dy))nwPublicFail('invalid translation intent');
+     if(typeof i.targetId!=='string'||!Number.isFinite(i.dx)||!Number.isFinite(i.dy)||Math.abs(i.dx)>NW_TRANSLATION_MAX||Math.abs(i.dy)>NW_TRANSLATION_MAX||(!i.dx&&!i.dy))nwPublicFail('invalid translation intent');
      return startReview(i);
     }
     if(q&&['land-create','land-reshape','land-split','retire','policy'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value))return startReview(nwPublicLandPolicyIntent(q));
@@ -206,7 +207,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
     if(q&&['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape'].includes(q.operation)){
      return startReview(nwNormalizeRoadEdit(q));
     }
-    if(!q||typeof q!=='object'||q.operation!=='translate'||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwPublicFail('unsupported or invalid translation intent',q&&typeof q==='object'&&typeof q.operation==='string'&&q.operation!=='translate'?'UNSUPPORTED_CAPABILITY':'INVALID_INPUT');
+    if(!q||typeof q!=='object'||q.operation!=='translate'||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwPublicFail('unsupported or invalid translation intent',q&&typeof q==='object'&&typeof q.operation==='string'&&q.operation!=='translate'?'UNSUPPORTED_CAPABILITY':'INVALID_INPUT');
     for(const k of ['allowClearance','allowReconstruction'])if(q[k]!==undefined&&typeof q[k]!=='boolean')nwPublicFail('invalid '+k);
     if(q.allowReconstruction&&!q.allowClearance)nwPublicFail('reconstruction requires clearance');
     return startReview({targetId:q.targetId,dx:q.dx,dy:q.dy,allowClearance:q.allowClearance===true,allowReconstruction:q.allowReconstruction===true});

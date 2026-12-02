@@ -1,3 +1,4 @@
+import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import {NW_SURVEY_LIMIT,nwSurveyMeasure,nwSurveySelection,nwSurveyText,nwDrawSurvey} from './preview-survey.js';
 import {NW_ADMIN_LAYERS,nwAdminLayerPlan,nwAdminFilter,nwAdminBulk,nwAdminRelated,nwAdminFocus,nwCreateSavedGroups} from './preview-administration.js';
 import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap,nwAngularReference,nwAngularSnap } from './preview-snap.js';
@@ -585,7 +586,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function sampleSnap(g,raw,grid){
   g.geometryHit=nwSnapDisplacement(g.geometryInventory,g.geometryAnchor,raw,g.geometryMode,g.axis||'free');
-  if(g.geometryHit&&Math.abs((g.offset?.dx||0)+g.geometryHit.dx)<=100&&Math.abs((g.offset?.dy||0)+g.geometryHit.dy)<=100)return g.geometryHit;
+  if(g.geometryHit&&Math.abs((g.offset?.dx||0)+g.geometryHit.dx)<=NW_TRANSLATION_MAX&&Math.abs((g.offset?.dy||0)+g.geometryHit.dy)<=NW_TRANSLATION_MAX)return g.geometryHit;
   g.geometryHit=null;return grid;
  }
  function sampleGesture(e){
@@ -1095,7 +1096,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!Number.isFinite(step)||step<.001||step>100){reportError(new NwDiagnosticError('INVALID_INPUT','Keyboard step must be between 0.001 and 100 m',{},'editor'));return;}
   const prior=reviewedTranslation()||(nudge&&nudge.target===selectedIds&&nudge.base===host.view()?nudge:{dx:0,dy:0});
   const dx=Math.round((prior.dx+direction[0]*step)*1000)/1000,dy=Math.round((prior.dy+direction[1]*step)*1000)/1000;
-  if(Math.abs(dx)>100||Math.abs(dy)>100){reportError(new NwDiagnosticError('INVALID_INPUT','Keyboard preview is limited to 100 m per axis; apply or cancel first',{},'editor'));return;}
+  if(Math.abs(dx)>NW_TRANSLATION_MAX||Math.abs(dy)>NW_TRANSLATION_MAX){reportError(new NwDiagnosticError('INVALID_INPUT','Keyboard displacement outside native translation envelope',{},'editor'));return;}
   el('nw-dx').value=String(dx);el('nw-dy').value=String(dy);
   if(!dx&&!dy){clearReview();paint();status('Keyboard displacement returned to zero');return;}
   preview();

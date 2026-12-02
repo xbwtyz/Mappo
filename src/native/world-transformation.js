@@ -1,3 +1,4 @@
+import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { nwAccessGroupSameProvider } from './world-access.js';
 import { NwDiagnosticError, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-04 A: bounded explicit translations, no solver-selected writes.
@@ -5,11 +6,10 @@ import { NwDiagnosticError, nwIsEngineRefusal, nwDiagnosticCodeIs } from './worl
 import { nwCreateStructureMeter,NW_LIMITS,nwIsProceduralOrigin } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
-const NW_MOVE_MAX=100;
 function nwMoveFail(message,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native move: '+message).slice(0,1000),evidence,'move');}
 export function nwMovePoint(p,dx,dy){return {...p,x:p.x+dx||0,y:p.y+dy||0};}
 function nwMoveIntent(q){
- if(!q||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_MOVE_MAX||Math.abs(q.dy)>NW_MOVE_MAX||(!q.dx&&!q.dy))nwMoveFail('invalid or zero displacement (maximum 100 m per axis)','INVALID_INPUT');
+ if(!q||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwMoveFail('invalid or zero displacement (outside native translation envelope)','INVALID_INPUT');
  return Object.freeze({targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
 function nwMoveSorted(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}

@@ -1,3 +1,4 @@
+import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7B: detached group intent and dependency inventory, not a candidate or receipt.
 // Input base is an already validated native project. Never mutate or authorize it here.
@@ -31,7 +32,7 @@ export function nwNormalizeGroupIntent(q,m=nwCreateStructureMeter()){
  if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwGroupFail('invalid intent');
  const keys=['operation','targetIds','dx','dy'];
  if(Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d||!Object.hasOwn(d,'value')||!d.enumerable;}))nwGroupFail('invalid intent fields');
- if(q.operation!=='group-translate'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>100||Math.abs(q.dy)>100||(!q.dx&&!q.dy))nwGroupFail('invalid or zero displacement (maximum 100 m per axis)');
+ if(q.operation!=='group-translate'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwGroupFail('invalid or zero displacement (outside native translation envelope)');
  const ids=q.targetIds;
  if(!Array.isArray(ids)||Object.getPrototypeOf(ids)!==Array.prototype||ids.length<2||ids.length>NW_LIMITS.entities)nwGroupFail('require at least two distinct selected roots within entity limit');
  m.spend(ids.length);

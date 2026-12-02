@@ -14,7 +14,7 @@ test('canonical immutable group intent refuses malformed roots and displacement'
  const i=nwNormalizeGroupIntent(q);
  assert.deepEqual(i.targetIds,[a.id,b.id].sort());assert.equal(i.dx,0);assert.equal(i.dy,100);
  assert(Object.isFrozen(i)&&Object.isFrozen(i.targetIds));assert.deepEqual(q,before);
- for(const bad of [req([a.id]),req([a.id,a.id]),req([a.id,b.id],0,0),req([a.id,b.id],101,0),req([a.id,b.id],0,Infinity),req([a.id,b.id],NaN,1),req([a.id,,b.id]),req([a.id,42]),{...req([a.id,b.id]),extra:1}])assert.throws(()=>nwNormalizeGroupIntent(bad),/Native group/);
+ for(const bad of [req([a.id]),req([a.id,a.id]),req([a.id,b.id],0,0),req([a.id,b.id],Infinity,0),req([a.id,b.id],0,Infinity),req([a.id,b.id],NaN,1),req([a.id,,b.id]),req([a.id,42]),{...req([a.id,b.id]),extra:1}])assert.throws(()=>nwNormalizeGroupIntent(bad),/Native group/);
  assert.throws(()=>nwInventoryGroupTranslation(p,req([a.id,'unknown'])),/unknown selected root/);
  assert.throws(()=>nwInventoryGroupTranslation(p,req([a.id,entities(p,'region')[0].id])),/unsupported selected root/);
  const road=entities(p,'road')[0];road.geometry.interior.push({x:1,y:2,z:0});
