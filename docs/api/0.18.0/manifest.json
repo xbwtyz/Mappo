@@ -6,7 +6,7 @@
   "diagnosticVersion": 1,
   "sourceRevision": "5279b053726f19b08e81f228aa4eff937325dabd",
   "transport": "trusted same-page synchronous JavaScript; asynchronous worldChanged notices",
-  "schemaNote": "Request schemas describe canonical supported inputs, not a replacement for native validation. Runtime also checks cross-field geometry, limits, authority, JS descriptors, staleness and candidate verification. Some legacy operation normalizers ignore unknown keys; never depend on that.",
+  "schemaNote": "Request schemas describe canonical supported inputs, not a replacement for native validation. Runtime also checks cross-field geometry, limits, authority, JS descriptors, staleness and candidate verification. Some legacy operation normalizers ignore unknown keys; never depend on that. JSON Schema describes serializable canonical fields; JavaScript callbacks use the x-javascriptType annotation.",
   "capabilities": [
     "world.read",
     "world.generate",
@@ -1701,7 +1701,8 @@
         {
           "name": "callback",
           "schema": {
-            "type": "javascript-function"
+            "description": "Trusted JavaScript callback (not JSON serializable).",
+            "x-javascriptType": "function"
           },
           "optional": false
         }
@@ -3263,5 +3264,12 @@
       "marker": "example:archive-and-refusal",
       "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
     }
-  ]
+  ],
+  "compatibility": {
+    "status": "pre-1.0 development",
+    "versionPolicy": "Pin and test the exact API version; do not infer compatibility from app or schema version. Breaking changes may occur in 0.x.",
+    "documentationIndex": "../README.md",
+    "changelog": "../CHANGELOG.md",
+    "standingRule": "Every public contract change updates reference, manifest, changelog and executable verification in the same bounded batch."
+  }
 }

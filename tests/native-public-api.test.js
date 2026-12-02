@@ -772,3 +772,60 @@ test('Royal Handbook: every registered executable tutorial uses the real public 
   if(id!=='archive-and-refusal')assert(approvals>0);
  });
 });
+
+// The manifest describes canonical JSON inputs, not native geometric or authority validation.
+function nwManifestAccepts(schema,value){
+ if(schema.oneOf)return schema.oneOf.filter(s=>nwManifestAccepts(s,value)).length===1;
+ if(Object.hasOwn(schema,'const')&&value!==schema.const)return false;
+ if(schema.enum&&!schema.enum.includes(value))return false;
+ if(schema.not&&nwManifestAccepts(schema.not,value))return false;
+ if(schema.type==='object'){
+  if(!value||typeof value!=='object'||Array.isArray(value))return false;
+  if((schema.required||[]).some(k=>!Object.hasOwn(value,k)))return false;
+  if(schema.additionalProperties===false&&Object.keys(value).some(k=>!Object.hasOwn(schema.properties,k)))return false;
+  return Object.entries(schema.properties||{}).every(([k,s])=>!Object.hasOwn(value,k)||nwManifestAccepts(s,value[k]));
+ }
+ if(schema.type==='array')return Array.isArray(value)&&value.length>=(schema.minItems??0)&&value.length<=(schema.maxItems??Infinity)&&(!schema.uniqueItems||new Set(value.map(v=>JSON.stringify(v))).size===value.length)&&value.every(v=>nwManifestAccepts(schema.items,v));
+ if(schema.type==='string')return typeof value==='string'&&value.length>=(schema.minLength??0)&&value.length<=(schema.maxLength??Infinity);
+ if(schema.type==='boolean')return typeof value==='boolean';
+ if(schema.type==='number'||schema.type==='integer')return Number.isFinite(value)&&(schema.type!=='integer'||Number.isInteger(value))&&value>=(schema.minimum??-Infinity)&&value<=(schema.maximum??Infinity)&&value>(schema.exclusiveMinimum??-Infinity)&&value<(schema.exclusiveMaximum??Infinity);
+ return true;
+}
+test('Royal Archives: all 29 canonical edit variants match manifest and public admission',()=>{
+ const {host}=fixture(),base=host.view();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.18.0/manifest.json',import.meta.url),'utf8'));
+ let admitted=null;const sentinel=new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Royal Library admission probe');
+ const {api}=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{admitted=q;throw sentinel;},getWork:()=>host.attemptWork(),getHistory:()=>host.history()});
+ const [p,p2]=api.world.getEntities('parcel'),b=api.world.getEntities('building')[0],road=api.world.getEntities('road')[0],path=api.world.getEntities('accessPath')[0],[j,j2]=api.world.getEntities('junction');
+ const edge={targetId:p.id,polygonIndex:0,ringIndex:0,vertexIndex:0},delta={dx:1,dy:0},bounds={minX:160,minY:0,maxX:180,maxY:20};
+ const requests=[
+  {operation:'translate',targetId:p.id,...delta},{operation:'translate-direct',targetId:p.id,...delta},{operation:'translate-access',targetId:b.id,...delta},{operation:'translate-adaptive',targetId:b.id,...delta},
+  {operation:'group-translate',targetIds:[p.id,p2.id],...delta},{operation:'rotate',targetIds:[p.id],angleDegrees:45},{operation:'scale',mode:'resize',targetIds:[b.id],factor:.5},{operation:'formation',targetIds:[p.id,p2.id],mode:'left'},{operation:'replicate',targetIds:[p.id],mode:'copy',...delta},
+  {operation:'frontage',targetId:b.id,polygonIndex:0,edgeIndex:1},{operation:'land-create',...bounds},{operation:'land-reshape',targetId:p.id,...bounds},{operation:'land-split',targetId:p.id,axis:'x',cut:170},{operation:'retire',targetId:p.id},
+  {operation:'junction-create',x:170,y:44},{operation:'junction-retire',targetId:j.id},{operation:'road-create',startId:j.id,endId:j2.id,width:6},{operation:'road-retire',targetId:road.id},{operation:'road-split',targetId:road.id,distance:24},
+  {operation:'policy',targetId:p.id,kind:'rule',actor:'manual',action:'translate',decision:'deny'},{operation:'policy',targetId:p.id,kind:'lock',aspect:'existence',enabled:true},
+  {operation:'vertex-move',vertices:[edge],...delta},{operation:'vertex-delete',vertices:[edge]},{operation:'vertex-insert',edge,fraction:.5},{operation:'edge-move',edge,...delta},{operation:'vertex-frontage',edit:{operation:'edge-move',edge:{...edge,targetId:b.id},...delta}},
+  {operation:'path-point-move',targetId:path.id,pointIndices:[1],...delta},{operation:'path-point-delete',targetId:path.id,pointIndices:[1]},{operation:'path-point-insert',targetId:path.id,segmentIndex:0,fraction:.5}
+ ];
+ const seen=new Set(),reference=api.edit.vertexReference();
+ assert.equal(requests.length,manifest.operations.length);
+ for(const request of requests){
+  const matches=manifest.operations.map((op,i)=>({op,i})).filter(({op})=>nwManifestAccepts(op.requestSchema,request));
+  assert.equal(matches.length,1,request.operation);const {op,i}=matches[0];assert(!seen.has(i));seen.add(i);
+  assert(nwManifestAccepts(manifest.methods['edit.preview'].parameters[0].schema,request));
+  const invalid={...request};delete invalid.operation;assert(!nwManifestAccepts(op.requestSchema,invalid));
+  admitted=null;
+  if(op.referenceRequired){assert.throws(()=>api.edit.preview(request),e=>e.diagnostic?.code==='INVALID_INPUT');assert.equal(admitted,null);assert.throws(()=>api.edit.preview(request,{...reference,revision:reference.revision+1}),e=>e.diagnostic?.code==='STALE_REVIEW');assert.equal(admitted,null);}
+  assert.throws(()=>api.edit.preview(request,op.referenceRequired?reference:undefined),e=>e===sentinel,request.operation);
+  assert(admitted,request.operation+' reached public adapter');assert.equal(host.view(),base);assert.equal(host.history().undo,0);
+ }
+ assert.equal(seen.size,manifest.operations.length);
+});
+test('Royal Archives: representative actual response shapes match the manifest',()=>{
+ const {api}=fixture(),m=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.18.0/manifest.json',import.meta.url),'utf8'));
+ const shape=(name,v)=>{const expected=m.responses[name];assert(v&&typeof v==='object',name);for(const field of Object.keys(expected.fields))assert(Object.hasOwn(v,field),name+'.'+field);for(const field of Object.keys(v))assert(Object.hasOwn(expected.fields,field)||Object.hasOwn(expected.optional||{},field),name+' undocumented '+field);};
+ const before=api.world.getSnapshot(),p=api.world.getEntities('parcel')[0],v=api.world.getVertexSnapshot();shape('Snapshot',before);shape('Entity',p);shape('VertexSnapshot',v);shape('Reference',v.reference);shape('History',api.edit.history());shape('Journal',api.edit.diagnosticJournal());
+ const q={operation:'translate',targetId:p.id,dx:1,dy:0};const canceled=api.edit.preview(q);shape('Review',canceled);for(const effect of canceled.effects)shape('Effect',effect);shape('CancelReceipt',api.edit.cancel(canceled.reviewId));
+ const r=api.edit.preview(q);shape('Attempt',api.edit.lastAttempt());const receipt=api.edit.apply(r.reviewId,r.effects.map(e=>e.id));shape('Receipt',receipt);shape('History',receipt.history);shape('Attempt',api.edit.lastAttempt());
+ assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),error=>{shape('Diagnostic',error.diagnostic);return error.diagnostic.code==='STALE_REVIEW';});
+ shape('Receipt',api.edit.undo());shape('Receipt',api.edit.redo());
+});

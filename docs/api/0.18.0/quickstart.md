@@ -6,7 +6,7 @@
 
 Open the qualified offline native Mappo HTML in Firefox or Chromium, wait for the city to render, then open the browser developer console. Use a **disposable separate instance** of Mappo, not your working city. All tutorials intentionally replace its current world. Export important work first. API access is same-page JavaScript, not a remote HTTP endpoint. The examples are async functions only because human approval and event delivery may be asynchronous.
 
-To run any numbered example, copy its complete function expression (including parentheses) into the console and invoke it with the following arguments. Confirm the world replacement separately before calling it. The approval callback displays the actual effects; inspect them rather than approving automatically. Closing/canceling the prompt refuses the review. The check callback throws if an expected result differs.
+To run any numbered example, paste its complete function expression (including parentheses) after `const run = ` in the console, then invoke it with the following arguments. Use a fresh console scope or a different variable name for another tutorial. Confirm the world replacement separately before calling it. The approval callback displays the actual effects; inspect them rather than approving automatically. Closing/canceling the prompt refuses the review. The check callback throws if an expected result differs.
 
 ```js
 const api = window.Mappo;

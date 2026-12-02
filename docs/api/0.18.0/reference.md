@@ -1,6 +1,6 @@
 # Mappo public JavaScript API — 0.18.0
 
-Development reference for Schema 12, application 0.4.0-dev. [Machine-readable manifest](manifest.json). Source baseline: `5279b053726f19b08e81f228aa4eff937325dabd`.
+Development reference for Schema 12, application 0.4.0-dev. [Machine-readable manifest](manifest.json). [Compatibility and changelog](../CHANGELOG.md). Source baseline: `5279b053726f19b08e81f228aa4eff937325dabd`.
 
 ## Contract and safety
 
@@ -29,7 +29,7 @@ Use `window.Mappo` after the offline editor has loaded. The facade, accepted sna
 | `edit.lastAttempt` | None | Attempt\|null | Last host review/apply attempt evidence; early admission errors may retain prior attempt. |
 | `edit.undo` | None | Receipt | Undo last retained edit. |
 | `edit.redo` | None | Receipt | Redo last retained undo. |
-| `events.on` | type: "worldChanged"; callback: javascript-function | unsubscribe function | Subscribe to asynchronous accepted-world notices; 64 distinct listeners maximum. |
+| `events.on` | type: "worldChanged"; callback: JavaScript function | unsubscribe function | Subscribe to asynchronous accepted-world notices; 64 distinct listeners maximum. |
 
 ## Preview operations
 

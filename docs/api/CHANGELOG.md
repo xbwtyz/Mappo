@@ -1,0 +1,25 @@
+# Royal Archives — public API compatibility and changelog
+
+## Policy
+
+- API version, application version and native schema version are distinct contracts.
+- Before 1.0, pin the exact tested API version and check required capability names. An increase in a 0.x version is not a compatibility guarantee.
+- Canonical requests and response fields are versioned. Native geometry, relationship, authority, consent and resource validation always applies. Integrations must handle typed refusals, stale references and presentation faults without automatic destructive retries.
+- For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
+- Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
+
+## 0.18.0 — World lifecycle parity
+
+Qualified native source 5279b053726f19b08e81f228aa4eff937325dabd. Scout 46779012605; Native Preview 46779012621; Draft CI 46779018792. Adds first-world public generation with base revision zero, optional validated workspace camera on archive export, unpaired surrogate refusal before import encoding, and mounted generation/archive/recovery parity. Existing schema and native archive formats unchanged. Imported worlds have no API-generation reset baseline. Existing public generation and archive replacement still require replace:true. First complete versioned reference baseline; older entries below summarize historical development changes, not retroactively complete API reference versions.
+
+## 0.17.0 — Movement and commitment parity
+
+Qualified source 4bcec8a3d24ec9335258723fd9ec3c8bb5db6b59 (Scout 46777307903, Native Preview 46777307637, Draft 46777315530). Adds explicit translate-direct, translate-access and translate-adaptive operations and edit.translationModes. Existing coordinated translate retained. Mounted preview paths use the public facade. B1 8dfab9f164870c461c3dcde710dae3fd802188b3 qualified public Apply/cancel/history without API version change (Scout 46778086181, Native Preview 46778086232, Draft 46778093958).
+
+## 0.16.0 — Public land, authority and archive coverage
+
+Qualified correction ec6819e82088aa2b4218e27ec7219763f82a60f1 (Scout 46775343490, Native Preview 46775343599, Draft 46775351476). Adds land-create, land-reshape, land-split, retire, policy rule/lock; native archive export/import with explicit replacement and validation. Adds capabilities for those operations. Mounted parity was completed in later batches.
+
+## 0.15.0 — Replication and editor workbench
+
+Qualified Royal Decree source f1a4dd78f2bde3264eda91876070931e7d28ebf4 (Scout 46774159720, Native Preview 46774160086, Draft 46774166770). Public replication supports bounded parcel/building copying, reflected copies and in-place mirroring; road network copying not supported. Related Royal Etiquette batches qualified formation, selection, measurements and preferences. Session-only presentation controls are not independent public world mutations. Earlier API development history remains in the Native Foundation checkpoints; no unsupported historical stability claim.
