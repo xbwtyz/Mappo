@@ -2069,8 +2069,19 @@ for(const engine of [chromium,firefox]){
     await page.mouse.up();assert(await get('nw-apply').isEnabled());
     assert.equal(await get('nw-review-strip').getAttribute('data-state'),'review');
     const held=await get('nw-effects').textContent();assert(held.includes(road.id));
-    assert(await get('nw-tool-select').isDisabled());assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');
-    assert.equal(await get('nw-effects').textContent(),held);assert.match(await get('nw-status').textContent(),/Apply or cancel/);
+    // A disabled tool does not dispatch a click or replace the review status.
+    const selectTool=get('nw-tool-select'),selectCommand=get('nw-inspector-select');
+    assert(await selectTool.isDisabled());assert(await selectCommand.isDisabled());
+    assert.equal(await selectTool.getAttribute('title'),'Apply or cancel this edit first');
+    assert.equal(await selectCommand.getAttribute('title'),await selectTool.getAttribute('title'));
+    assert.equal(await selectCommand.getAttribute('aria-describedby'),'nw-inspector-reasons');
+    assert(await get('nw-inspector-reasons').isVisible());
+    assert.match(await get('nw-inspector-reasons').textContent(),/Select: Apply or cancel this edit first/);
+    assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');
+    assert.equal(await get('nw-review-strip').getAttribute('data-state'),'review');
+    assert(await get('nw-apply').isEnabled());
+    assert.equal(await get('nw-effects').textContent(),held);
+    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),step?afterFirst:base);
     await get('nw-map').focus();await page.keyboard.press('e');
     const accepted=await page.evaluate(()=>window.Mappo.world.getSnapshot());
     assert.equal(accepted.revision,base.revision+step+1);
