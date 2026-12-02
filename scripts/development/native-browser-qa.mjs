@@ -858,7 +858,10 @@ for(const engine of [chromium,firefox]){
    const download=page.waitForEvent('download');await get('nw-save').click();
    const archive=await readFile(await (await download).path());await get('nw-open').setInputFiles({name:'crossroads-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
-   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),after.project);
+   // Archive encoding canonicalizes entity/relation inventories; compare
+   // complete validated canonical bytes, not insertion-order arrays.
+   const reopened=await page.evaluate(()=>window.Mappo.world.getSnapshot().project);
+   assert.deepEqual(nwCanonicalWorldBytes(reopened),nwCanonicalWorldBytes(after.project));
    console.log('ROYAL_CROSSROADS '+JSON.stringify({browser:engine.name(),apiUiParity:true,strictCreate:true,atomic:true,cancel:true,undo:true,redo:true,archive:true,incidentRoads:4,rebound,buildingsPreserved:true,accessGeometryPreserved:true}));
   }
   // LC-7: bounded medium/large mounted interaction trials. Real pointerdown
