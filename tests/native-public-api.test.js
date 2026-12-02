@@ -795,7 +795,7 @@ function nwManifestAccepts(schema,value){
  if(schema.type==='number'||schema.type==='integer')return Number.isFinite(value)&&(schema.type!=='integer'||Number.isInteger(value))&&value>=(schema.minimum??-Infinity)&&value<=(schema.maximum??Infinity)&&value>(schema.exclusiveMinimum??-Infinity)&&value<(schema.exclusiveMaximum??Infinity);
  return true;
 }
-test('Royal Archives: all 35 canonical edit variants match manifest and public admission',()=>{
+test('Royal Archives: all 36 canonical edit variants match manifest and public admission',()=>{
  const {host}=fixture(),base=host.view();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
  let admitted=null;const sentinel=new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Royal Library admission probe');
  const {api}=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{admitted=q;throw sentinel;},getWork:()=>host.attemptWork(),getHistory:()=>host.history()});
@@ -803,7 +803,7 @@ test('Royal Archives: all 35 canonical edit variants match manifest and public a
  const edge={targetId:p.id,polygonIndex:0,ringIndex:0,vertexIndex:0},delta={dx:1,dy:0},bounds={minX:160,minY:0,maxX:180,maxY:20};
  const requests=[
   {operation:'translate',targetId:p.id,...delta},{operation:'translate-direct',targetId:p.id,...delta},{operation:'translate-access',targetId:b.id,...delta},{operation:'translate-adaptive',targetId:b.id,...delta},
-  {operation:'group-translate',targetIds:[p.id,p2.id],...delta},{operation:'rotate',targetIds:[p.id],angleDegrees:45},{operation:'scale',mode:'resize',targetIds:[b.id],factor:.5},{operation:'formation',targetIds:[p.id,p2.id],mode:'left'},{operation:'replicate',targetIds:[p.id],mode:'copy',...delta},
+  {operation:'group-translate',targetIds:[p.id,p2.id],...delta},{operation:'rotate',targetIds:[p.id],angleDegrees:45},{operation:'scale',mode:'resize',targetIds:[b.id],factor:.5},{operation:'scale',mode:'resize',targetIds:[b.id],factorX:.5,factorY:.75},{operation:'formation',targetIds:[p.id,p2.id],mode:'left'},{operation:'replicate',targetIds:[p.id],mode:'copy',...delta},
   {operation:'frontage',targetId:b.id,polygonIndex:0,edgeIndex:1},{operation:'land-create',...bounds},{operation:'land-reshape',targetId:p.id,...bounds},{operation:'land-split',targetId:p.id,axis:'x',cut:170},{operation:'retire',targetId:p.id},{operation:'group-retire',targetIds:[p.id,p2.id]},
   {operation:'junction-create',x:170,y:44},{operation:'junction-retire',targetId:j.id},{operation:'road-create',startId:j.id,endId:j2.id,width:6},{operation:'road-retire',targetId:road.id},{operation:'road-split',targetId:road.id,distance:24},{operation:'road-create-crossroads',targetId:road.id,startId:j.id,endId:j2.id,width:6},{operation:'road-merge',targetId:j.id},{operation:'junction-weld',sourceId:j.id,targetId:j2.id},{operation:'road-reshape',targetId:road.id,interior:[{x:24,y:5}]},{operation:'road-width',targetId:road.id,width:8},
   {operation:'policy',targetId:p.id,kind:'rule',actor:'manual',action:'translate',decision:'deny'},{operation:'policy',targetId:p.id,kind:'lock',aspect:'existence',enabled:true},
@@ -1412,4 +1412,12 @@ test('group retirement refuses protected or surviving dependencies and admits ex
  const roadBase=api.world.getSnapshot(),network=roadBase.project.world.entities.filter(e=>['road','junction'].includes(e.kind)),all={operation:'group-retire',targetIds:network.map(e=>e.id)},review=api.edit.preview(all);
  api.edit.apply(review.reviewId,review.effects.map(e=>e.id));assert.equal(api.world.getEntities('road').length,0);assert.equal(api.world.getEntities('junction').length,0);
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,roadBase.project);
+});
+
+test('public independent scaling commits through canonical API',()=>{
+ const {api,host}=fixture(),base=api.world.getSnapshot(),p=api.world.getEntities('parcel')[0],q={operation:'scale',mode:'resize',targetIds:[p.id],factorX:.5,factorY:.75,pivot:{x:0,y:0}};
+ const r=api.edit.preview(q);assert.deepEqual(api.world.getSnapshot(),base);
+ api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const after=api.world.getSnapshot();
+ assert.deepEqual(api.world.getEntity(p.id).geometry.polygons[0].outer,p.geometry.polygons[0].outer.map(v=>({x:v.x*.5,y:v.y*.75})));
+ api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,after.project);assert.equal(host.history().undo,1);
 });

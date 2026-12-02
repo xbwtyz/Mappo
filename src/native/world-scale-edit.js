@@ -23,7 +23,7 @@ function bounds(building,m){
 }
 export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,preferBetter=false){
  if(!['direct','same-provider','alternate-provider'].includes(strategy))fail('unknown strategy','INTERNAL_VERIFICATION_DEFECT');
- const stage=nwStageScaleRoots(base,request,m),w=base.world,changed=new Set(stage.changedIds);
+ const stage=nwStageScaleRoots(base,request,m),w=base.world,changed=new Set(stage.changedIds),axisScale=Object.hasOwn(stage.intent,'factorX');
  const old=new Map(),after=new Map(),bindings=new Map(),connections=new Map(),effects=new Map(),edges=new Map(),rows=new Map(),reassignments=[];
  for(const e of w.entities){m.spend();old.set(e.id,e);}
  for(const e of stage.project.world.entities){m.spend();after.set(e.id,e);}
@@ -66,14 +66,14 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
   else{
    guard(binding.id);guard(road.id);
    const directional={bounds:bounds(consumer,m),stagedEntry:true},row=rows.get(edge.id);
-   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,after,0,0,m,directional,true):
-    reviewed===null?nwAccessGroupReassign(path,binding,edge,road,after,0,0,authority,m,directional,true,preferBetter):
-    nwAccessGroupReviewed(path,binding,edge,road,after,0,0,row,m,directional,true,true);
+   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,after,0,0,m,directional,true,axisScale):
+    reviewed===null?nwAccessGroupReassign(path,binding,edge,road,after,0,0,authority,m,directional,true,preferBetter,axisScale):
+    nwAccessGroupReviewed(path,binding,edge,road,after,0,0,row,m,directional,true,true,axisScale);
    if(row)rows.delete(edge.id);
    const roadId=repair.roadId||road.id;
    guard(roadId);points=repair.points;
    replacement={...edge,targetId:roadId,payload:{...edge.payload,targetPort:repair.station}};
-   if(roadId!==road.id)reassignments.push({connectionId:edge.id,roadId,side:repair.station.side,distance:repair.station.distance});
+   if(roadId!==road.id||axisScale&&repair.station.side!==edge.payload.targetPort.side)reassignments.push({connectionId:edge.id,roadId,side:repair.station.side,distance:repair.station.distance});
   }
   if(!equal(points,path.geometry.points,m)){
    check(path.id,'reshape');after.set(pathId,{...path,geometry:{...path.geometry,points}});
@@ -133,7 +133,7 @@ export function nwBuildReviewedScale(base,request,plan,m){
 // independently inventory exact permitted record differences. Share only
 // detached geometry arithmetic and the fixed-station access primitives.
 export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
- const rows=scalePlan(plan,m),stage=nwStageScaleRoots(base,request,m),a=base.world,b=after.world;
+ const rows=scalePlan(plan,m),stage=nwStageScaleRoots(base,request,m),a=base.world,b=after.world,axisScale=Object.hasOwn(stage.intent,'factorX');
  const eq=(x,y)=>equal(x,y,m),bad=(msg,id)=>fail(msg,'INTERNAL_VERIFICATION_DEFECT',id);
  if(!eq({...base,world:null},{...after,world:null})||
     !eq({...a,entities:null,relations:null},{...b,entities:null,relations:null})||
@@ -175,12 +175,12 @@ export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
   }else{
    guard(binding.id);guard(road.id);
    const directional={bounds:bounds(consumer,m),stagedEntry:true},row=rows.get(edge.id);
-   const repair=plan.strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,expected,0,0,m,directional,true):
-    nwAccessGroupReviewed(path,binding,edge,road,expected,0,0,row,m,directional,true,true);
+   const repair=plan.strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,expected,0,0,m,directional,true,axisScale):
+    nwAccessGroupReviewed(path,binding,edge,road,expected,0,0,row,m,directional,true,true,axisScale);
    const roadId=repair.roadId||road.id;
    guard(roadId);
    points=repair.points;nextEdge={...edge,targetId:roadId,payload:{...edge.payload,targetPort:repair.station}};
-   if(roadId!==road.id){
+   if(roadId!==road.id||axisScale&&repair.station.side!==edge.payload.targetPort.side){
     actualRows.push({connectionId:edge.id,roadId,side:repair.station.side,distance:repair.station.distance});
     rows.delete(edge.id);
    }

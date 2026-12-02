@@ -1,4 +1,4 @@
-import {nwAreaHandleLayout} from '../../src/native/preview-handles.js';
+import {nwAreaHandleLayout,nwAxisScaleGrip} from '../../src/native/preview-handles.js';
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
@@ -2755,6 +2755,28 @@ for(const engine of [chromium,firefox]){
    await chooseKind('road');await chooseEntity(road.id);await get('nw-tool-rotate').click();assert(!(await get('nw-rotate').isDisabled()));assert(await get('nw-tool-scale').isDisabled());
    await get('nw-transform-guides').uncheck();
    console.log('ROYAL_INSTRUMENTS_II_NETWORK '+JSON.stringify({browser:engine.name(),junctionAxis:true,exactEffects:true,history:true,roadRotationAvailability:true}));
+  }
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Royal Independent Scale',replace:true}));
+   await get('nw-tool-select').click();await get('nw-transform-guides').check();await get('nw-pivot-mode').selectOption('center');
+   const base=await snap(),parcel=base.project.world.entities.find(e=>e.kind==='parcel');await chooseKind('parcel');await chooseEntity(parcel.id);await get('nw-fit').click();
+   for(const edge of ['e','w','n','s']){
+    const camera=(await readCameraArchive()).workspace.view.camera,rect=await get('nw-map').boundingBox(),layout=nwAreaHandleLayout(nwRenderPlan(base.project),[parcel.id],camera,rect.width,rect.height),h=layout.handles.find(h=>h.edge===edge),grip=nwAxisScaleGrip(layout,h,camera,rect.width,rect.height);
+    const from={x:rect.x+h.x,y:rect.y+h.y},to={x:rect.x+grip.center.x+(h.x-grip.center.x)*.5,y:rect.y+grip.center.y+(h.y-grip.center.y)*.5};
+    await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:4});await page.mouse.up();
+    assert(await get('nw-apply').isEnabled(),'axis grip '+edge+' should review');assert.deepEqual(await snap(),base);
+    const label=await get('nw-preview-label').textContent();assert.match(label,/× X · .*× Y/);
+    const factors=label.match(/([0-9.]+)× X · ([0-9.]+)× Y/),fx=Number(factors[1]),fy=Number(factors[2]);
+    assert(Math.abs(fx-(grip.axisX ? .5:1))<.025);assert(Math.abs(fy-(grip.axisY ? .5:1))<.025);
+    const effects=await get('nw-effects').textContent();await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snap(),base);
+    const q={operation:'scale',mode:'resize',targetIds:[parcel.id],factorX:fx,factorY:fy,pivot:grip.pivot};
+    const expected=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+    assert.equal(effects,expected.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n'));
+    await get('nw-pivot-mode').selectOption('center');
+   }
+   console.log('ROYAL_INSTRUMENTS_II_AXIS_SCALE '+JSON.stringify({browser:engine.name(),edgeGrips:4,exactApiEffects:true,immutable:true,cancel:true}));
+   await get('nw-transform-guides').uncheck();
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});

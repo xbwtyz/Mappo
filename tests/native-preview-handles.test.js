@@ -160,3 +160,18 @@ test('Royal Instruments II: mixed, road and junction gizmos use the native rotat
   assert.deepEqual(layout,nwAreaHandleLayout(render,[...ids].reverse(),camera,1000,600));
  }
 });
+
+import {nwAxisScaleGrip,nwSampleAxisScale} from '../src/native/preview-handles.js';
+test('four edge grips and free corner resize freeze opposing world anchors and prevent inversion',()=>{
+ const camera={x:10,y:5,zoom:8},layout=nwAreaHandleLayout(plan,['a'],camera,400,300);
+ assert.equal(layout.handles.filter(h=>h.edge).length,4);
+ for(const h of layout.handles.filter(h=>h.edge||h.kind==='scale'&&h.corner)){
+  const grip=nwAxisScaleGrip(layout,h,camera,400,300);assert(grip);
+  assert.equal(nwPickAreaHandle(layout,h,9,'scale'),h);
+  const point={x:grip.center.x+(h.x-grip.center.x)*.5,y:grip.center.y+(h.y-grip.center.y)*.75};
+  assert.deepEqual(nwSampleAxisScale(grip,h,point),{factorX:grip.axisX ? .5:1,factorY:grip.axisY ? .75:1});
+  const cross={x:grip.center.x-(h.x-grip.center.x),y:grip.center.y-(h.y-grip.center.y)};
+  assert.deepEqual(nwSampleAxisScale(grip,h,cross),{factorX:grip.axisX ? .01:1,factorY:grip.axisY ? .01:1});
+  if(h.edge==='e')assert.deepEqual(grip.pivot,{x:0,y:5});
+ }
+});

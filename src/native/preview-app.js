@@ -19,7 +19,7 @@ import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativ
 import { NW_LIMITS } from './world-structure.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
-import { nwAreaHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle } from './preview-handles.js';
+import { nwAreaHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale } from './preview-handles.js';
 import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
@@ -140,7 +140,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  // A live/reviewed rotation or scale retains its original transaction pivot.
  function visibleAreaHandles(view,width,height,live=null){
   const fixedPivot=gesture?.transform?gesture.descriptor.pivot:
-   ['rotate','scale'].includes(review?.intent.operation)?areaHandles(view,width,height)?.pivot:undefined;
+   ['rotate','scale'].includes(review?.intent.operation)?review.intent.pivot??areaHandles(view,width,height)?.pivot:undefined;
   return areaHandles(view,width,height,live||review?.plan||view.plan,fixedPivot);
  }
  let frontageGuide=null,vertexGuide=null,vertexBase=null,vertexKeys=[];
@@ -300,9 +300,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!camera||layoutFitPending){camera=workbench.fit(view.plan.bounds,nwFitCamera);layoutFitPending=false;}
   const transform=gesture?.transform;
   const vertexLive=gesture?.vertex&&gesture.moved&&gesture.base===view?nwVertexVisual(view.plan,vertexGuide,gesture.keys,gesture.dx,gesture.dy):null;
-  const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,transform?(gesture.sample?transform==='rotate'?{angle:gesture.sample.angleDegrees*Math.PI/180}:{scaleX:gesture.sample.factor,scaleY:gesture.sample.factor}:null):{dx:gesture.dx-gesture.offset.dx,dy:gesture.dy-gesture.offset.dy}):null;
+  const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,transform?(gesture.sample?transform==='rotate'?{angle:gesture.sample.angleDegrees*Math.PI/180}:{scaleX:gesture.sample.factorX??gesture.sample.factor,scaleY:gesture.sample.factorY??gesture.sample.factor}:null):{dx:gesture.dx-gesture.offset.dx,dy:gesture.dy-gesture.offset.dy}):null;
   if(live&&transform){
-   el('nw-live-feedback').textContent=(transform==='rotate'?gesture.sample.angleDegrees+'°':gesture.sample.factor+'×')+' · unvalidated'+(gesture.angularHit?' · angle snap: '+gesture.angularHit.kind:'');
+   el('nw-live-feedback').textContent=(transform==='rotate'?gesture.sample.angleDegrees+'°':gesture.grip?gesture.sample.factorX+'× X · '+gesture.sample.factorY+'× Y':gesture.sample.factor+'×')+' · unvalidated'+(gesture.angularHit?' · angle snap: '+gesture.angularHit.kind:'');
   }else if(live){
    live.feedback=nwLiveFeedback(gesture.inventory,live,gesture,gesture.snap,gesture.step,gesture.axis);
    live.motionGuide={start:gesture.start,dx:(gesture.dx-gesture.offset.dx)*gesture.camera.zoom,dy:-(gesture.dy-gesture.offset.dy)*gesture.camera.zoom,axis:gesture.axis};
@@ -561,19 +561,23 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   // Pending handles are visible but cannot start an unrelated transaction.
   // Do not let a click on a visible guide fall through and cancel the review.
-  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&review&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive())&&
+  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&review&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive())&&
      nwPickAreaHandle(visibleAreaHandles(host.view(),width,height),start,9,workbench.handleMode())){
    status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit before another transform');return;
   }
   let axisHandle=null;
-  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!review&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive())){
+  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!review&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive())){
     const base=host.view(),layout=areaHandles(base,width,height),hit=nwPickAreaHandle(layout,start,9,workbench.handleMode());
+    if(e.altKey&&!(hit?.kind==='scale'&&(hit.corner||hit.edge)))return;
     if(hit?.kind==='move')axisHandle=hit;
     else if(hit&&hit.kind!=='pivot'){
      const source=selectedIds.length===1?nwLiveTranslation(base.plan,base.document.project,selectedId):nwLiveGroupTranslation(base.plan,base.document.project,selectedIds);
      if(!source)return;
-     const transform=hit.kind,descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:layout.pivot},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
-     gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(base.plan,descriptor),center:layout.handles[0],pivotFields:pivotFields(),sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
+     const transform=hit.kind,independent=transform==='scale'&&(hit.edge||e.altKey&&hit.corner);
+     const priorPivot=pivotFields(),grip=independent?nwAxisScaleGrip(layout,hit,camera,width,height,!!priorPivot?.pivot):null;
+     if(independent&&!grip){status('Axis resize requires a pivot separated from the grip',true);return;}
+     const descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:grip?.pivot??layout.pivot},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
+     gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(base.plan,descriptor),center:layout.handles[0],pivotFields:grip?{pivot:grip.pivot}:priorPivot,priorPivot,grip,sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
      if(transform==='rotate'){
       gesture.angularMode=el('nw-angle-snap').value;gesture.angularStep=Number(el('nw-angle-step').value);gesture.angularTolerance=Number(el('nw-angle-tolerance').value);
       if(['geometry','both'].includes(gesture.angularMode)){
@@ -632,12 +636,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   gesture.moved=true;
   if(gesture.transform){
-    gesture.sample=nwSampleAreaHandle(gesture.transform,gesture.center,gesture.start,p);
+    gesture.sample=gesture.grip?nwSampleAxisScale(gesture.grip,gesture.start,p):nwSampleAreaHandle(gesture.transform,gesture.center,gesture.start,p);
     if(gesture.transform==='rotate'&&gesture.sample){
      gesture.angularHit=nwAngularSnap(gesture.sample.angleDegrees,gesture.angularMode,gesture.angularStep,gesture.angularTolerance,gesture.angularReference,gesture.angularInventory);
      if(gesture.angularHit)gesture.sample={angleDegrees:gesture.angularHit.angleDegrees};
     }
-    if(gesture.sample)el(gesture.field).value=String(gesture.transform==='rotate'?gesture.sample.angleDegrees:gesture.sample.factor);
+    if(gesture.sample&&!gesture.grip)el(gesture.field).value=String(gesture.transform==='rotate'?gesture.sample.angleDegrees:gesture.sample.factor);
     el('nw-preview-label').textContent='LIVE — unvalidated · release to review';
    }else if(gesture.edit){
     const raw=nwLiveSnapDisplacement(nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),false,gesture.step,gesture.axis),grid=nwLiveSnapDisplacement(raw,gesture.snap,gesture.step,gesture.axis),delta=sampleSnap(gesture,raw,grid);
@@ -669,11 +673,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(g.vertex){if(g.moved&&g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy))previewVertexControl('move',g.dx,g.dy);else paint();return;}
   if(g.transform){
     if(!g.moved||!g.sample||g.base!==host.view()||g.target!==selectedIds||
-      (g.transform==='rotate'?g.sample.angleDegrees===0:g.sample.factor===1)){
+      (g.transform==='rotate'?g.sample.angleDegrees===0:g.grip?g.sample.factorX===1&&g.sample.factorY===1:g.sample.factor===1)){
      el(g.field).value=g.previousValue;clearReview();paint();return;
     }
     if(g.transform==='rotate')previewRotation({operation:'rotate',targetIds:[...g.target],angleDegrees:g.sample.angleDegrees,...g.pivotFields},g.allowClearance);
-    else previewScale({operation:'scale',mode:g.target.length===1?'resize':'group',targetIds:[...g.target],factor:g.sample.factor,...g.pivotFields});
+    else{
+     previewScale({operation:'scale',mode:g.target.length===1?'resize':'group',targetIds:[...g.target],...g.sample,...g.pivotFields});
+     if(g.grip){syncPivot(g.priorPivot?.pivot);paint();}
+    }
     return;
    }
    if(g.box){try{if(g.moved)selectBox(g);else selectAt(local(e),false,true);}catch(err){reportError(err);}paint();return;}
@@ -795,7 +802,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    }
    if(request.operation==='scale'){
     inspectSelection(request.targetIds);
-    el('nw-scale-factor').value=String(request.factor);syncPivot(request.pivot);
+    if(Object.hasOwn(request,'factor'))el('nw-scale-factor').value=String(request.factor);syncPivot(request.pivot);
     return previewScale(request,true);
    }
    if(request.operation==='rotate'){
@@ -873,7 +880,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    review=host.previewScale(intent);
    el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
-   el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API ':'')+review.intent.mode+' · '+review.intent.factor+'× · '+review.strategy;
+   el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API ':'')+review.intent.mode+' · '+(Object.hasOwn(review.intent,'factorX')?review.intent.factorX+'× X · '+review.intent.factorY+'× Y':review.intent.factor+'×')+' · '+review.strategy;
    status('Review exact scaling effects');paint();return review;
   }catch(error){reportError(error);if(fromApi)throw error;return null;}
  }

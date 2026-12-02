@@ -1,4 +1,4 @@
-import { nwWorldToScreen } from './preview-renderer.js';
+import { nwWorldToScreen,nwScreenToWorld } from './preview-renderer.js';
 
 // Royal Instruments II / I1a: screen-space selection gizmo. The same
 // accepted world pivot and existing reviewed rotation/scale gestures are
@@ -65,6 +65,12 @@ export function nwAreaHandleLayout(plan,ids,camera,width,height,customPivot=null
   // displaced custom pivot. No change to drag origin or world geometry.
   for(let j=0;j<handles.length&&handles.slice(0,i).some(p=>Math.hypot(h.x-p.x,h.y-p.y)<19);j++){h.x+=sx*24;h.y+=sy*24;}
  }
+ // Edge grips use the scale family, with explicit axis metadata.
+ if(areaOnly)for(const [edge,sx,sy] of [['e',1,0],['w',-1,0],['n',0,-1],['s',0,1]]){
+  const h={kind:'scale',edge,x:cx+sx*Math.max(32,hx),y:cy+sy*Math.max(32,hy)};
+  for(let j=0;j<handles.length&&handles.some(p=>Math.hypot(h.x-p.x,h.y-p.y)<19);j++){h.x+=sx*24;h.y+=sy*24;}
+  handles.push(h);
+ }
  // Translation handles are outside the selection and independent of the
  // custom rotation/scale pivot. Avoid all prior hit circles.
  for(const [axis,sx,sy] of [['x',1,0],['y',0,1]]){
@@ -93,7 +99,9 @@ export function nwDrawAreaHandles(ctx,layout,pending=false,mode='all'){
  for(const h of handles.slice(1)){
   if(mode!=='all'&&h.kind!==mode)continue;
   if(h.kind==='scale'){
-   ctx.fillRect(h.x-5,h.y-5,10,10);ctx.strokeRect(h.x-5,h.y-5,10,10);
+   const w=h.edge&&['n','s'].includes(h.edge)?14:h.edge?7:10;
+   const height=h.edge&&['e','w'].includes(h.edge)?14:h.edge?7:10;
+   ctx.fillRect(h.x-w/2,h.y-height/2,w,height);ctx.strokeRect(h.x-w/2,h.y-height/2,w,height);
   }else if(h.kind==='move'){
    ctx.save();ctx.translate(h.x,h.y);if(h.axis==='y')ctx.rotate(-Math.PI/2);
    ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(8,0);ctx.lineTo(3,-5);ctx.moveTo(8,0);ctx.lineTo(3,5);ctx.moveTo(-8,0);ctx.lineTo(-3,-5);ctx.moveTo(-8,0);ctx.lineTo(-3,5);ctx.stroke();ctx.restore();
@@ -126,4 +134,19 @@ export function nwSampleAreaHandle(kind,center,start,point){
   return {angleDegrees:Math.round(angle*1000)/1000||0};
  }
  return {factor:Math.max(.01,Math.min(100,Math.round(b/a*10000)/10000))};
+}
+
+export function nwAxisScaleGrip(layout,handle,camera,width,height,customPivot=false){
+ if(!layout||handle?.kind!=='scale'||(!handle.edge&&!handle.corner))return null;
+ const side=handle.edge||handle.corner,b=layout.bounds;
+ const axisX=side.includes('e')||side.includes('w'),axisY=side.includes('n')||side.includes('s');
+ const anchor={x:side.includes('e')?b.left:side.includes('w')?b.right:(b.left+b.right)/2,y:side.includes('n')?b.bottom:side.includes('s')?b.top:(b.top+b.bottom)/2};
+ const pivot=customPivot?layout.pivot:nwScreenToWorld(anchor,camera,width,height),center=nwWorldToScreen(pivot,camera,width,height);
+ if(axisX&&Math.abs(handle.x-center.x)<1||axisY&&Math.abs(handle.y-center.y)<1)return null;
+ return {pivot:{x:pivot.x||0,y:pivot.y||0},center,axisX,axisY};
+}
+export function nwSampleAxisScale(grip,start,point){
+ if(!grip||![grip.center,start,point].every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)))return null;
+ const factor=(a,b,c)=>Math.max(.01,Math.min(100,Math.round((b-c)/(a-c)*10000)/10000));
+ return {factorX:grip.axisX?factor(start.x,point.x,grip.center.x):1,factorY:grip.axisY?factor(start.y,point.y,grip.center.y):1};
 }

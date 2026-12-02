@@ -3,6 +3,7 @@ import { nwGroupCanonicalSort } from './world-group-intent.js';
 import { nwResolveRotationPivot,nwNormalizeTransformPivot } from './world-rotation.js';
 import { nwGeometryWorldPolygons,nwValidateAreaShape,nwGeometryPointLocation } from './world-geometry.js';
 import { NW_LIMITS,nwParseAddress } from './world-structure.js';
+import { nwPoseBasis } from './world-pose.js';
 
 // RE-10A detached uniform planar scaling. Not a transaction or API entry.
 const NW_SCALE_MIN=0.01,NW_SCALE_MAX=100;
@@ -11,15 +12,20 @@ function fail(message,code='INVALID_INPUT',id){
 }
 export function nwNormalizeScaleIntent(request,m){
  m.spend();
- const keys=['operation','mode','targetIds','factor'];
+ const independent=!!request&&(Object.hasOwn(request,'factorX')||Object.hasOwn(request,'factorY'));
+ const keys=['operation','mode','targetIds',...(independent?['factorX','factorY']:['factor'])];
  if(request&&Object.hasOwn(request,'pivot'))keys.push('pivot');
  if(!request||typeof request!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(request))||
    Reflect.ownKeys(request).length!==keys.length||keys.some(k=>{
     const d=Object.getOwnPropertyDescriptor(request,k);return !d?.enumerable||!Object.hasOwn(d,'value');
    }))throw fail('invalid intent fields');
- const {operation,mode,targetIds,factor}=request;
+ const {operation,mode,targetIds,factor,factorX,factorY}=request;
  if(operation!=='scale'||!['resize','group','spacing'].includes(mode))throw fail('unsupported scale mode','UNSUPPORTED_CAPABILITY');
- if(!Number.isFinite(factor)||factor<NW_SCALE_MIN||factor>NW_SCALE_MAX||factor===1)throw fail('factor must be between 0.01 and 100, excluding 1');
+ const valid=f=>Number.isFinite(f)&&f>=NW_SCALE_MIN&&f<=NW_SCALE_MAX;
+ if(independent){
+  if(mode==='spacing')throw fail('independent footprint scaling requires resize or group mode','UNSUPPORTED_CAPABILITY');
+  if(!valid(factorX)||!valid(factorY)||factorX===1&&factorY===1)throw fail('axis factors must be between 0.01 and 100, with at least one change');
+ }else if(!valid(factor)||factor===1)throw fail('factor must be between 0.01 and 100, excluding 1');
  if(!Array.isArray(targetIds)||Object.getPrototypeOf(targetIds)!==Array.prototype||targetIds.length>NW_LIMITS.entities||
    (mode==='resize'?targetIds.length!==1:targetIds.length<2))throw fail('invalid target count');
  m.spend(targetIds.length);
@@ -32,7 +38,7 @@ export function nwNormalizeScaleIntent(request,m){
   if(unique.has(d.value))throw fail('duplicate selected root','INVALID_INPUT',d.value);
   unique.add(d.value);
  }
- return Object.freeze({operation,mode,targetIds:Object.freeze(nwGroupCanonicalSort(unique,id=>id,m)),factor,...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,m)}:{})});
+ return Object.freeze({operation,mode,targetIds:Object.freeze(nwGroupCanonicalSort(unique,id=>id,m)),...(independent?{factorX,factorY}:{factor}),...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,m)}:{})});
 }
 // Initial root family: parcels and buildings only. Other geometry families
 // need explicit width, endpoint closure and dependency semantics before admission.
@@ -46,9 +52,9 @@ export function nwResolveScalePivot(project,intent,m){
  for(const id of selected){m.spend();if(!found.has(id))throw fail('unknown selected root','INVALID_INPUT',id);}
  return nwResolveRotationPivot(project,intent,m);
 }
-export function nwScalePoint(point,pivot,factor,m){
+export function nwScalePoint(point,pivot,factor,m,factorY=factor){
  m.spend();
- const x=pivot.x+(point.x-pivot.x)*factor,y=pivot.y+(point.y-pivot.y)*factor;
+ const x=pivot.x+(point.x-pivot.x)*factor,y=pivot.y+(point.y-pivot.y)*factorY;
  if(!Number.isFinite(x)||!Number.isFinite(y))throw fail('non-finite transformed point','INTERNAL_VERIFICATION_DEFECT');
  if(Math.abs(x)>NW_LIMITS.coordinate||Math.abs(y)>NW_LIMITS.coordinate)throw fail('coordinate outside world envelope','GEOMETRIC_CONFLICT');
  return {...point,x:x||0,y:y||0};
@@ -80,8 +86,16 @@ function stageRoot(entity,intent,pivot,m){
   const translate=p=>nwScalePoint({...p,x:p.x+dx||0,y:p.y+dy||0},{x:0,y:0},1,m);
   geometry=building?{...g,transform:translate(g.transform)}:{...g,polygons:mapPolygons(g.polygons,translate,m)};
  }else{
-  const local=p=>nwScalePoint(p,{x:0,y:0},intent.factor,m);
-  const world=p=>nwScalePoint(p,pivot,intent.factor,m);
+  const fx=intent.factorX??intent.factor,fy=intent.factorY??intent.factor;
+  const world=p=>nwScalePoint(p,pivot,fx,m,fy);
+  let local=p=>nwScalePoint(p,{x:0,y:0},fx,m,fy);
+  if(building&&fx!==fy){
+   // World-axis affine scale represented in original building pose:
+   // R^-1 diag(fx,fy) R. Rings and ports use identical coefficients.
+   const {cos:c,sin:s}=nwPoseBasis(g.transform.rotation);
+   const xx=fx*c*c+fy*s*s,yy=fx*s*s+fy*c*c,xy=(fy-fx)*c*s;
+   local=p=>nwScalePoint({...p,x:xx*p.x+xy*p.y,y:xy*p.x+yy*p.y},{x:0,y:0},1,m);
+  }
   geometry=building?{...g,transform:world(g.transform),polygons:mapPolygons(g.polygons,local,m)}:{...g,polygons:mapPolygons(g.polygons,world,m)};
   if(building)payload={...payload,ports:payload.ports.map(port=>{m.spend();return {...port,point:local(port.point)};})};
  }

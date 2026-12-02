@@ -115,3 +115,20 @@ test('custom scale pivot moves an independent footprint around an explicit world
  assert.deepEqual(stage.pivot,q.pivot);assert.deepEqual(stage.intent,q);
  assert.deepEqual(next.geometry.polygons[0].outer,a.geometry.polygons[0].outer.map(p=>({x:p.x*.5,y:p.y*.5})));
 });
+
+test('independent world-axis scale preserves quarter-turned building pose and named ports',()=>{
+ const base=city(),p=base.world.entities.find(e=>e.kind==='parcel'),b=base.world.entities.find(e=>e.kind==='building');
+ const q={operation:'scale',mode:'resize',targetIds:[p.id],factorX:.5,factorY:.75,pivot:{x:0,y:0}};
+ assert.deepEqual(nwNormalizeScaleIntent(q,nwCreateStructureMeter()),q);
+ for(const bad of [{...q,factor:2},{...q,factorX:1,factorY:1},{...q,factorX:0},{...q,factorY:-1},{...q,factorY:Infinity}])assert.throws(()=>nwNormalizeScaleIntent(bad,nwCreateStructureMeter()),diagnostic('INVALID_INPUT'));
+ const staged=nwStageScaleRoots(base,q,nwCreateStructureMeter());
+ assert.deepEqual(staged.project.world.entities.find(e=>e.id===p.id).geometry.polygons[0].outer,p.geometry.polygons[0].outer.map(v=>({x:v.x*.5,y:v.y*.75})));
+ const rotated=structuredClone(base),root=rotated.world.entities.find(e=>e.id===b.id);root.geometry.transform.rotation=Math.PI/2;
+ const next=nwStageScaleRoots(rotated,{...q,targetIds:[root.id]},nwCreateStructureMeter()).project.world.entities.find(e=>e.id===root.id);
+ assert.equal(next.geometry.transform.rotation,root.geometry.transform.rotation);assert.equal(next.payload.height,root.payload.height);
+ for(const [before,after] of [[root.geometry.polygons[0].outer,next.geometry.polygons[0].outer],[root.payload.ports.map(p=>p.point),next.payload.ports.map(p=>p.point)]]){
+  for(let i=0;i<before.length;i++){const old=nwPosePoint(before[i],root.geometry.transform),actual=nwPosePoint(after[i],next.geometry.transform);assert.deepEqual(actual,{x:old.x*.5,y:old.y*.75});}
+ }
+ const p2=base.world.entities.filter(e=>e.kind==='parcel')[1],g={...q,mode:'group',targetIds:[p.id,p2.id]};
+ assert.deepEqual(nwStageScaleRoots(base,g,nwCreateStructureMeter()).project,nwStageScaleRoots(base,{...g,targetIds:[p2.id,p.id]},nwCreateStructureMeter()).project);
+});

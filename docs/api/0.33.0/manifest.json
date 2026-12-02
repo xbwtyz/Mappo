@@ -37,6 +37,7 @@
     "edit.rotate",
     "edit.rotationClearance",
     "edit.scale",
+    "edit.nonuniformScale",
     "edit.resize",
     "edit.groupScale",
     "edit.spacingScale",
@@ -668,6 +669,83 @@
                   "factor"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "scale"
+                  },
+                  "mode": {
+                    "enum": [
+                      "resize",
+                      "group"
+                    ]
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "maxItems": 4096,
+                    "uniqueItems": true
+                  },
+                  "pivot": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "factorX": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "factorY": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "operation",
+                  "mode",
+                  "targetIds",
+                  "factorX",
+                  "factorY"
+                ],
+                "additionalProperties": false,
+                "not": {
+                  "type": "object",
+                  "properties": {
+                    "factorX": {
+                      "const": 1
+                    },
+                    "factorY": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "factorX",
+                    "factorY"
+                  ]
+                }
               },
               {
                 "type": "object",
@@ -2201,6 +2279,89 @@
         "additionalProperties": false
       },
       "note": "Resize requires one parcel/building; group and spacing require at least two.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Optional nondestructive candidates are compared by shared route score; strict improvement on at least one affected route, none worse. Fixed replay and existing treasury."
+    },
+    {
+      "operation": "scale",
+      "description": "Independent positive world-axis resize/group scaling.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "scale"
+          },
+          "mode": {
+            "enum": [
+              "resize",
+              "group"
+            ]
+          },
+          "targetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 4096,
+            "uniqueItems": true
+          },
+          "pivot": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "factorX": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          },
+          "factorY": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "operation",
+          "mode",
+          "targetIds",
+          "factorX",
+          "factorY"
+        ],
+        "additionalProperties": false,
+        "not": {
+          "type": "object",
+          "properties": {
+            "factorX": {
+              "const": 1
+            },
+            "factorY": {
+              "const": 1
+            }
+          },
+          "required": [
+            "factorX",
+            "factorY"
+          ]
+        }
+      },
+      "note": "Both factorX and factorY instead of factor; at least one differs from 1. No spacing mode; optional world pivot. Rotation and height retained, ports transform with footprint. Exact validation, recovery and consent."
     },
     {
       "operation": "formation",

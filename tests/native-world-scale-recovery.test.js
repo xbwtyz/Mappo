@@ -148,3 +148,19 @@ test('rotation, resize and subsequent building movement preserve named access an
  assert.throws(()=>host.previewScale(request([id])),code('AUTHORITY_RESTRICTION'));
  assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
 });
+
+test('independent building resize repairs access, verifies replay and history and respects protection',()=>{
+ let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0')});
+ const initial=host.generate({preset:'small',seed:42,name:'Royal axis scale'}),base=initial.document.project,{building}=records(base);
+ const q={operation:'scale',mode:'resize',targetIds:[building.id],factorX:.5,factorY:.75};
+ const chosen=nwChooseScale(base,q,nwCreateStructureMeter());verify(base,chosen.proposal);
+ assert.deepEqual(nwVerifyReviewedScaleDelta(base,chosen.proposal.project,q,chosen.plan,chosen.proposal.effects,nwCreateStructureMeter()),chosen.proposal.effects);
+ assert.deepEqual(nwBuildReviewedScale(base,q,chosen.plan,nwCreateStructureMeter()).project,chosen.proposal.project);
+ const forged=structuredClone(chosen.proposal.project);records(forged).building.geometry.polygons[0].outer[1].x+=.125;
+ assert.throws(()=>nwVerifyReviewedScaleDelta(base,forged,q,chosen.plan,chosen.proposal.effects,nwCreateStructureMeter()),code('INTERNAL_VERIFICATION_DEFECT'));
+ const r=host.previewScale(q);assert.equal(host.view(),initial);assert.throws(()=>host.applyMove(r,[]),code('CONSENT_REQUIRED'));assert.equal(host.view(),initial);
+ const fresh=host.previewScale(q),after=host.applyMove(fresh,fresh.effects.map(e=>e.id));verify(base,{project:after.document.project});
+ assert.deepEqual(host.undo().document.project,base);assert.deepEqual(host.redo().document.project,after.document.project);
+ const lock=host.previewPolicy({kind:'lock',targetId:building.id,aspect:'geometry',enabled:true});host.applyMove(lock,lock.effects.map(e=>e.id));const locked=host.view();
+ assert.throws(()=>host.previewScale(q),code('AUTHORITY_RESTRICTION'));assert.equal(host.view(),locked);
+});
