@@ -1,4 +1,5 @@
 import { NwDiagnosticError } from './world-diagnostic.js';
+import { nwInspectCrossroads } from './world-crossroads.js';
 // RD-1: explicit creation between existing junctions and unserved road retirement.
 // No implied land deletion, new junctions, or provider retirement cascade.
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
@@ -10,7 +11,13 @@ function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction'
 function nwRoadEditFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,'Native road edit: '+s,evidence);}
 function nwRoadEditEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 export function nwNormalizeRoadEdit(q){
- if(!q||!['road-create','road-retire','junction-create','junction-retire','road-split'].includes(q.operation))nwRoadEditFail('unsupported intent','UNSUPPORTED_CAPABILITY');
+ if(!q||!['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads'].includes(q.operation))nwRoadEditFail('unsupported intent','UNSUPPORTED_CAPABILITY');
+ if(q.operation==='road-create-crossroads'){
+  const keys=['operation','targetId','startId','endId','width'];
+  if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||!keys.every(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return d?.enumerable&&Object.hasOwn(d,'value');})||typeof q.targetId!=='string')nwRoadEditFail('exact crossroads intent fields required');
+  const {startId,endId,width}=nwNormalizeRoadEdit({operation:'road-create',startId:q.startId,endId:q.endId,width:q.width});
+  return Object.freeze({operation:q.operation,targetId:q.targetId,startId,endId,width});
+ }
  if(q.operation==='road-split'){
   if(typeof q.targetId!=='string'||!Number.isFinite(q.distance)||q.distance<=0)nwRoadEditFail('selected road and positive split distance required');
   return Object.freeze({operation:q.operation,targetId:q.targetId,distance:q.distance});
@@ -97,7 +104,88 @@ function nwRoadSplitPlan(base,i,m){
 function nwRoadSplitEffects(plan,junctionId,roadId){
  return [{id:plan.road.id,kind:'road',action:'reshape',actor:'manual'},{id:junctionId,kind:'junction',action:'create',actor:'manual'},{id:roadId,kind:'road',action:'create',actor:'manual'},...[...plan.changed.keys()].sort().map(id=>({id,kind:'connection',action:'rebind',actor:'manual'}))];
 }
+
+// RD-4B1: explicit single exact T/X intersection. Never infer permission
+// from geometric contact; no near-miss joining, demolition or other splits.
+function nwCrossroadsPlan(base,i,m){
+ const w=base.world,es=new Map();for(const e of w.entities){m.spend();es.set(e.id,e);}
+ const target=es.get(i.targetId);
+ if(target?.kind!=='road'||target.geometry.interior.length)nwRoadEditFail('crossroads requires selected straight road','UNSUPPORTED_CAPABILITY');
+ const create={operation:'road-create',startId:i.startId,endId:i.endId,width:i.width};
+ nwRoadEditScope(base,create,m);
+ const seed=nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,['road'],m),probe=nwRoadEditNew(create,seed);
+ const detached={...base,world:{...w,allocation:seed.allocation,entities:[...w.entities,probe]}};
+ const contacts=nwInspectCrossroads(detached,{roadIds:[target.id,probe.id],nearMetres:0},m).contacts;
+ if(contacts.length!==1||!['x-crossing','t-junction'].includes(contacts[0].kind)||contacts[0].disposition!=='exact-witness')nwRoadEditFail('requires one exact T or X crossing','GEOMETRIC_CONFLICT',{affectedRecordIds:[target.id]});
+ const p={...contacts[0].point,z:0},same=q=>q.x===p.x&&q.y===p.y;
+ const a=es.get(target.payload.startId).geometry.position,b=es.get(target.payload.endId).geometry.position,c=es.get(i.startId).geometry.position,d=es.get(i.endId).geometry.position;
+ const splitOld=!same(a)&&!same(b),splitNew=!same(c)&&!same(d),cut=Math.hypot(p.x-a.x,p.y-a.y),len=Math.hypot(b.x-a.x,b.y-a.y);
+ if(splitOld&&(cut<=.01||len-cut<=.01)||splitNew&&(Math.hypot(p.x-c.x,p.y-c.y)<=.01||Math.hypot(p.x-d.x,p.y-d.y)<=.01))nwRoadEditFail('crossroads segment below split floor','GEOMETRIC_CONFLICT');
+ const junctions=[];for(const e of w.entities){m.spend();if(e.kind==='junction'&&same(e.geometry.position))junctions.push(e.id);}
+ if(junctions.length>1)nwRoadEditFail('ambiguous coincident junctions','GEOMETRIC_CONFLICT',{affectedRecordIds:[target.id]});
+ const reuse=junctions[0]||null;
+ if(!reuse&&(!splitOld||!splitNew))nwRoadEditFail('missing endpoint witness','INTERNAL_VERIFICATION_DEFECT');
+ const authority=nwCreateAuthority(w,m);
+ if(reuse)nwRequireAuthority(authority,{id:reuse,actor:'manual',action:'connect'},{guard:true});
+ const changed=new Map();
+ if(splitOld){
+  for(const action of ['reshape','detach','connect'])nwRequireAuthority(authority,{id:target.id,actor:'manual',action},{guard:true});
+  for(const id of [target.payload.startId,target.payload.endId])for(const action of ['detach','connect'])nwRequireAuthority(authority,{id,actor:'manual',action},{guard:true});
+  for(const rule of w.policies.rules){m.spend();if(rule.targetId===target.id)nwRoadEditFail('policy-bearing road requires separate split policy','AUTHORITY_RESTRICTION',{affectedRecordIds:[target.id]});}
+  for(const rel of w.relations){
+   m.spend();if(rel.sourceId!==target.id&&rel.targetId!==target.id)continue;
+   if(rel.kind!=='connection'||rel.targetId!==target.id||rel.payload.targetPort.kind!=='roadStation')nwRoadEditFail('unsupported crossroads relationship','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id,rel.id]});
+   const station=rel.payload.targetPort.distance,path=es.get(rel.sourceId);
+   if(path?.kind!=='accessPath'||Math.abs(station-cut)<=path.payload.width/2+.001)nwRoadEditFail('crossroads too close to access station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[target.id,rel.id]});
+   if(station>cut){
+    nwRequireAuthority(authority,{id:rel.id,actor:'manual',action:'rebind'},{guard:true});
+    nwRequireAuthority(authority,{id:path.id,actor:'manual',action:'rebind'},{guard:true});
+    changed.set(rel.id,station-cut);
+   }
+  }
+ }
+ const keys=['new-road-a',...(splitNew?['new-road-b']:[]),...(splitOld?['old-road-tail']:[]),...(!reuse?['junction']:[])];
+ return {target,p,reuse,splitOld,splitNew,changed,reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,keys,m)};
+}
+function nwCrossroadsDelta(i,plan,res,m){
+ const ids=Object.fromEntries(res.addresses.map(a=>[a.key,a.id])),j=plan.reuse||ids.junction,old=plan.target,entities=new Map(),relations=new Map(),effects=[];
+ const create=record=>{entities.set(record.id,record);effects.push({id:record.id,kind:record.kind,action:'create',actor:'manual'});};
+ if(!plan.reuse)create({id:j,kind:'junction',origin:'authored',geometry:{kind:'point',position:plan.p},payload:{}});
+ if(plan.splitOld){
+  entities.set(old.id,{...old,payload:{...old.payload,endId:j}});effects.push({id:old.id,kind:'road',action:'reshape',actor:'manual'});
+  create({...old,id:ids['old-road-tail'],origin:'authored',payload:{...old.payload,startId:j}});
+ }
+ const make=(id,startId,endId)=>({id,kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId,endId,width:i.width,class:'ordinary',rights:'public'}});
+ create(make(ids['new-road-a'],i.startId,plan.splitNew?j:i.endId));
+ if(plan.splitNew)create(make(ids['new-road-b'],j,i.endId));
+ for(const [id,distance] of [...plan.changed].sort(([a],[b])=>{m.spend();return a<b?-1:a>b?1:0;})){
+  m.spend();relations.set(id,{targetId:ids['old-road-tail'],distance});effects.push({id,kind:'connection',action:'rebind',actor:'manual'});
+ }
+ return {entities,relations,effects};
+}
+function nwCrossroadsRelation(r,d){return d?{...r,targetId:d.targetId,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:d.distance}}}:r;}
+function nwBuildCrossroads(base,i,res,plan,m){
+ const w=base.world,delta=nwCrossroadsDelta(i,plan,res,m),entities=w.entities.map(e=>{m.spend();const next=delta.entities.get(e.id)||e;delta.entities.delete(e.id);return next;});
+ for(const e of delta.entities.values()){m.spend();entities.push(e);}
+ const relations=w.relations.map(r=>{m.spend();return nwCrossroadsRelation(r,delta.relations.get(r.id));});
+ const project={...base,world:{...w,entities,relations,allocation:res.allocation}},evidence=nwValidateRelationships(project,m);
+ return {project,intent:i,effects:delta.effects,evidence};
+}
+function nwVerifyCrossroads(base,after,i,res,plan,reported,m){
+ const a=base.world,b=after.world,eq=(x,y)=>nwRoadEditEq(x,y,m),delta=nwCrossroadsDelta(i,plan,res,m);
+ if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null}))nwRoadEditFail('crossroads unrelated metadata changed','INTERNAL_VERIFICATION_DEFECT');
+ const remaining=new Map();for(const e of b.entities){m.spend();if(remaining.has(e.id))nwRoadEditFail('duplicate crossroads entity','INTERNAL_VERIFICATION_DEFECT');remaining.set(e.id,e);}
+ const take=record=>{m.spend();const actual=remaining.get(record.id);if(!actual||!eq(actual,record))nwRoadEditFail('crossroads entity delta differs','INTERNAL_VERIFICATION_DEFECT');remaining.delete(record.id);};
+ for(const e of a.entities){take(delta.entities.get(e.id)||e);delta.entities.delete(e.id);}
+ for(const e of delta.entities.values())take(e);
+ if(remaining.size||a.relations.length!==b.relations.length)nwRoadEditFail('crossroads unexpected records','INTERNAL_VERIFICATION_DEFECT');
+ for(let k=0;k<a.relations.length;k++){m.spend();const r=a.relations[k];if(!eq(nwCrossroadsRelation(r,delta.relations.get(r.id)),b.relations[k]))nwRoadEditFail('crossroads relationship delta differs','INTERNAL_VERIFICATION_DEFECT');}
+ if(!eq(delta.effects,reported))nwRoadEditFail('crossroads effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ nwValidateRelationships(after,m);return delta.effects;
+}
+
 export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
+ if(i.operation==='road-create-crossroads')return nwCrossroadsPlan(base,i,m).reservation;
  if(i.operation==='road-split'){
   nwRoadSplitPlan(base,i,m);
   const a=base.world.allocation;
@@ -112,8 +200,9 @@ function nwRoadEditNew(i,res){
  return {id:res.addresses[0].id,kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId:i.startId,endId:i.endId,width:i.width,class:'ordinary',rights:'public'}};
 }
 export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
- const w=base.world,expected=nwReserveRoadEdit(base,i,m);
+ const w=base.world,plan=i.operation==='road-create-crossroads'?nwCrossroadsPlan(base,i,m):null,expected=plan?plan.reservation:nwReserveRoadEdit(base,i,m);
  if(!nwRoadEditEq(expected,res,m))nwRoadEditFail('reservation differs','INTERNAL_VERIFICATION_DEFECT');
+ if(plan)return nwBuildCrossroads(base,i,res,plan,m);
  if(i.operation==='road-split'){
   const plan=nwRoadSplitPlan(base,i,m),{road,p,changed}=plan,[j,r]=res.addresses;
   const entities=w.entities.map(e=>{m.spend();return e.id===road.id?{...e,payload:{...e.payload,endId:j.id}}:e;});
@@ -131,8 +220,9 @@ export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
  return {project,intent:i,effects,evidence};
 }
 export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStructureMeter()){
- const a=base.world,b=after.world,expected=nwReserveRoadEdit(base,i,m),eq=(x,y)=>nwRoadEditEq(x,y,m);
+ const a=base.world,b=after.world,plan=i.operation==='road-create-crossroads'?nwCrossroadsPlan(base,i,m):null,expected=plan?plan.reservation:nwReserveRoadEdit(base,i,m),eq=(x,y)=>nwRoadEditEq(x,y,m);
  if(!eq(expected,res)||!eq(b.allocation,expected.allocation))nwRoadEditFail('allocation differs','INTERNAL_VERIFICATION_DEFECT');
+ if(plan)return nwVerifyCrossroads(base,after,i,res,plan,reported,m);
  if(i.operation==='road-split'){
   const plan=nwRoadSplitPlan(base,i,m),[j,r]=expected.addresses,old=plan.road;
   if(!eq({...base,world:null},{...after,world:null})||!eq({...a,allocation:null,entities:null,relations:null},{...b,allocation:null,entities:null,relations:null}))nwRoadEditFail('unrelated metadata changed','INTERNAL_VERIFICATION_DEFECT');

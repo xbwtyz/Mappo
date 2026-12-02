@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.19.0 — Explicit crossroads creation (candidate)
+
+Adds `edit.roadCrossroads` and `road-create-crossroads` with selected existing road ID and new-road endpoints/width. Supports a single exact T/X meeting of straight roads, bounded replay, station remapping and exact consent; normal road-create stays strict. No schema or archive format changes. Existing 0.18.0 documentation remains available. Qualification pending.
+
 ## 0.18.0 — World lifecycle parity
 
 Qualified native source 5279b053726f19b08e81f228aa4eff937325dabd. Scout 46779012605; Native Preview 46779012621; Draft CI 46779018792. Adds first-world public generation with base revision zero, optional validated workspace camera on archive export, unpaired surrogate refusal before import encoding, and mounted generation/archive/recovery parity. Existing schema and native archive formats unchanged. Imported worlds have no API-generation reset baseline. Existing public generation and archive replacement still require replace:true. First complete versioned reference baseline; older entries below summarize historical development changes, not retroactively complete API reference versions.

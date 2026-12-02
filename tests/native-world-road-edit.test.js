@@ -118,3 +118,39 @@ test('RD-3 refuses ambiguous stations and protections; verifier rejects forged e
  assert.throws(()=>nwVerifyRoadEditDelta(base,changed,i,res,candidate.effects),/entity delta/);
  assert.equal(h.view().document.project,base);
 });
+
+function crossroadsFixture(){
+ let n=0;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
+ h.generate({preset:'small',seed:42,name:'Crossroads'});
+ const add=(x,y)=>{const r=h.previewRoad({operation:'junction-create',x,y});apply(h,r);return r.effects[0].id;};
+ const a=add(200,200),b=add(240,200),c=add(220,180),d=add(220,220);
+ const r=h.previewRoad({operation:'road-create',startId:a,endId:b,width:6});apply(h,r);
+ return {h,a,b,c,d,add,targetId:r.effects[0].id,intent:{operation:'road-create-crossroads',targetId:r.effects[0].id,startId:c,endId:d,width:4}};
+}
+test('RD-4B1 creates an exact X junction atomically, retains old road and verifies unrelated delta',()=>{
+ const {h,a,targetId,intent}=crossroadsFixture(),before=h.view(),base=before.document.project,history=h.history();
+ const r=h.previewRoad(intent);assert.equal(h.view(),before);assert.equal(r.effects.length,5);
+ assert.throws(()=>h.applyMove(r,r.effects.slice(1).map(e=>e.id)),/consent/);
+ const res=nwReserveRoadEdit(base,intent),proposal=nwBuildRoadEdit(base,intent,res);
+ assert.deepEqual(nwVerifyRoadEditDelta(base,proposal.project,intent,res,proposal.effects),proposal.effects);
+ const bad=structuredClone(proposal.project);bad.world.entities.find(e=>e.id===targetId).payload.width++;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,bad,intent,res,proposal.effects),/delta/);
+ const result=apply(h,r),junction=r.effects.find(e=>e.kind==='junction').id;
+ assert.deepEqual(result.world.entities.find(e=>e.id===junction).geometry.position,{x:220,y:200,z:0});
+ const incident=result.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(junction));
+ assert.equal(incident.length,4);assert.equal(incident.filter(e=>e.payload.width===6).length,2);assert.equal(incident.filter(e=>e.payload.width===4).length,2);
+ assert.equal(result.world.entities.find(e=>e.id===targetId).payload.startId,a);
+ assert.equal(h.history().undo,history.undo+1);assert.equal(result.world.allocation.namespaces[0].highWater,base.world.allocation.namespaces[0].highWater+4);
+ const restored=h.undo().document.project;assert.deepEqual(restored.world.entities,base.world.entities);assert.deepEqual(restored.world.relations,base.world.relations);
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(result));
+});
+test('RD-4B1 reuses existing T junction; refuses protected old road and noncrossing input',()=>{
+ const {h,a,b,add,targetId,intent}=crossroadsFixture(),base=h.view().document.project;
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId,aspect:'geometry'});
+ assert.throws(()=>nwReserveRoadEdit(locked,intent),/hard-protected/);
+ assert.throws(()=>h.previewRoad({...intent,startId:a,endId:b}),/exact T or X crossing/);
+ const low=add(240,180),high=add(240,220),before=h.view().document.project;
+ const r=h.previewRoad({...intent,startId:low,endId:high});assert.equal(r.effects.length,2);assert(r.effects.every(e=>e.kind==='road'&&e.action==='create'));
+ const after=apply(h,r);assert.deepEqual(after.world.entities.find(e=>e.id===targetId),before.world.entities.find(e=>e.id===targetId));
+ assert.equal(after.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(b)).length,3);
+});

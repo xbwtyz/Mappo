@@ -1,13 +1,13 @@
 # Royal Library — Mappo developer documentation
 
-Current development contract: **API 0.18.0**, native **Schema 12**, application **0.4.0-dev**. This is the versioned development documentation, not a public release or deployment.
+Current development contract: **API 0.19.0**, native **Schema 12**, application **0.4.0-dev**. This is the versioned development documentation, not a public release or deployment.
 
 | Resource | Purpose |
 |---|---|
-| [Royal Reference](0.18.0/reference.md) | All 20 public methods, 29 edit request variants, 41 capabilities and 15 diagnostic codes. |
-| [Royal Lexicon](0.18.0/manifest.json) | Machine-readable canonical request schemas and response inventory. |
-| [Royal Handbook](0.18.0/quickstart.md) | Five runnable tutorials with explicit replacement and edit consent. |
-| [Royal Workshop](0.18.0/integration.md) | Trusted same-page integration, error handling and extension limitations. |
+| [Royal Reference](0.19.0/reference.md) | All 20 public methods, 30 edit request variants, 42 capabilities and 15 diagnostic codes. |
+| [Royal Lexicon](0.19.0/manifest.json) | Machine-readable canonical request schemas and response inventory. |
+| [Royal Handbook](0.19.0/quickstart.md) | Five runnable tutorials with explicit replacement and edit consent. |
+| [Royal Workshop](0.19.0/integration.md) | Trusted same-page integration, error handling and extension limitations. |
 | [Royal Archives](CHANGELOG.md) | API version history, compatibility policy and maintenance requirements. |
 
 ## Compatibility and qualification
