@@ -2857,6 +2857,17 @@ for(const engine of [chromium,firefox]){
    const applyApi=async q=>page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return a.world.getSnapshot();},q);
    const inspectApi=async q=>page.evaluate(q=>{const a=window.Mappo;try{const r=a.edit.preview(q);a.edit.cancel(r.reviewId);return {review:r};}catch(e){return {diagnostic:e.diagnostic};}},q);
    const actualReview=async()=>({label:await get('nw-preview-label').textContent(),effects:await get('nw-effects').textContent()});
+   // The advanced control is inside a collapsed native details element,
+   // not directly exposed by entering advanced mode. Preserve its prior
+   // presentation state, then give the camera handles room at both sizes.
+   const focusForGrip=async()=>{
+    const admin=get('nw-administration'),wasOpen=await admin.evaluate(e=>e.open);
+    if(!wasOpen)await admin.locator(':scope > summary').click();
+    assert(await get('nw-focus-selection').isVisible());
+    await get('nw-focus-selection').click();
+    if(!wasOpen)await admin.locator(':scope > summary').click();
+    await get('nw-zoom-out').click();await get('nw-zoom-out').click();
+   };
    // Reuse the qualified fresh medium first-building quarter turn.
    await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Grand Transformer Inspection',replace:true}));
    const initial=await snap(),id=initial.project.world.entities.find(e=>e.kind==='building').id;
@@ -2882,7 +2893,7 @@ for(const engine of [chromium,firefox]){
     assert(candidate,'No admissible rotated local shrink: '+JSON.stringify(refusals));
     await get('nw-scale-space').selectOption('local');await get('nw-pivot-mode').selectOption('custom');
     await get('nw-pivot-x').fill(String(pivot.x));await get('nw-pivot-y').fill(String(pivot.y));
-    await get('nw-focus-selection').click();
+    await focusForGrip();
     const frame=await captureCameraFrame(),{camera,rect}=frame,layout=nwLocalScaleLayout(render,[id],camera,rect.width,rect.height,angle,pivot);
     const h=layout.handles.find(h=>h.edge===candidate.edge),grip=nwAxisScaleGrip(layout,h,camera,rect.width,rect.height,true);
     assert(grip&&grip.localFrame);
@@ -2931,7 +2942,7 @@ for(const engine of [chromium,firefox]){
    await chooseKind('road');await chooseEntity(road.id);await get('nw-tool-rotate').click();
    await get('nw-pivot-mode').selectOption('center');await get('nw-rotation-clearance').uncheck();
    await get('nw-angle-snap').selectOption('increment');await get('nw-angle-step').fill('1');await get('nw-angle-tolerance').fill('0.5');
-   await get('nw-focus-selection').click();
+   await focusForGrip();
    const {camera,rect}=await captureCameraFrame(),layout=nwAreaHandleLayout(nwRenderPlan(roadBase.project),[road.id],camera,rect.width,rect.height),center=layout.handles[0];
    // Choose the largest reachable lever arm; sample a larger initial
    // movement to cross the pointer threshold, then settle at one degree.

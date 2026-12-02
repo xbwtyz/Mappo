@@ -1,0 +1,39 @@
+# Royal Access Emancipation — make access serve the city
+
+Status: owner approved direction December 2, 2026. Contract design next after Transformer automated qualification and owner inspection; implementation decisions below are proposals, not an already adopted schema law. Prioritize before connected-road width access reconciliation. No schema-11 migration, no implicit merge/release/deploy, no blanket new compute authority.
+
+## Problem and governing intent
+
+Repeated transforms fail solely because an automatically generated physical access corridor cannot be preserved or rerouted within the current bounded search. The owner explicitly wants to avoid another ARES preservation trap. Preserve the valuable physical access network, named frontage, connectivity queries and future simulation, while treating generated convenience paths as replaceable services rather than immutable infrastructure. Geometry validity, honest connectivity, permissions, transaction atomicity and deterministic history remain hard invariants.
+
+## Proposed policy distinctions
+
+- Automatic: generated access is regenerable with reviewed reshape/rebind/retire/rebuild authority; prefer keeping IDs where useful but never require their preservation merely for convenience. Prefer valid shorter routes and nearby eligible providers, fewer bends as a secondary measure. Stable ID when modifying; new ID for actual retirement/reconstruction with provenance. Do not silently demolish unrelated buildings, roads or manually authored paths.
+- Manual: user-authored or explicitly adopted access is preservation-preferred; expose explicit permissions for automated changes. Do not infer permission solely from a display flag or change of origin.
+- Protected: effective locks and deny rules remain binding; may block the edit. No automatic bypass, hidden retirement, or disconnection to evade a protection.
+- Disconnected: proposed explicit valid editor state for an otherwise geometrically valid building with an unmet access requirement. Never report it connected or convert it into a nonfunctional building. A valid connected state requires the full existing geometric and relationship witnesses. Retire or detach only eligible automatic dependent records atomically; no dangling relations, invalid physical geometry or orphaned infrastructure. Preserve entrance/frontage and the requirement itself. Show status, cause, and repair action; permit strict mode for users/mods/exporters requiring complete connectivity. Decide whether status is derived from requirements and relations or persisted only if necessary; avoid duplicate truth.
+
+## Admission and safety contract to settle before coding
+
+1. Distinguish a demonstrable bounded no-route result from permission refusal, invalid root geometry, resource exhaustion, stale review, or internal verification failure. Never convert those latter failures into accepted disconnected edits. Explicit review of connectivity loss, authority and dependent effects is required. Bounded search does not prove global impossibility.
+2. Preserve exact transaction intent and reviewed effects; cold replay may not discover a different route or add unreviewed retirement. Independent validation checks connected/disconnected states, requirements, identities, graph integrity, geometry, protections and absence of unrelated changes. Undo/redo restores both geometry and connectivity.
+3. Determine current Schema 12 constitution implications, required-versus-optional relationship vocabulary and persistence representation. Do not silently relax existing mandatory cardinality. No speculative migration infrastructure. If schema change is justified, obtain a precise owner decision; old Schema 11 saves remain excluded.
+4. Prefer one centralized policy/coordination seam across translate, rotate, scale, frontage, road reshape/width, topology and group operations. Avoid one-off per-tool disconnected fallbacks. Keep route search bounded and independent of presentation.
+5. Protect shared and manual paths and shared providers: ownership/authority and every affected consumer must be resolved before replacement or disconnection. No broad deletion authority. No inaccessible building presented as valid for connectivity-dependent simulation.
+
+## Campaign gates
+
+| Gate | Deliverable | Evidence |
+| --- | --- | --- |
+| AE-0 | Audit current access and required relationship contracts; owner decision on policy defaults, status representation and exact permission precedence | Source inventory and explicit contract amendment, no runtime changes |
+| AE-1 | Central automatic/manual/protected classification and bounded repair policy | Positive/negative authority matrix, stable provenance and exact replay |
+| AE-2 | Reviewed automatic path retirement/reconstruction and explicit disconnected state, if contract approved | Valid root edit can survive eligible bounded route refusal; no dangling records; independent validator, resource/fault/protection negative cases |
+| AE-3 | Reconnect/repair operation and automatic nearest-provider selection; API/manifest and visible disconnected status | Explicit diagnostics, manual/protected guard, reconnect history and archive |
+| AE-4 | Integrate common policy across supported transforms and road dependencies | Single/group, repeated moves, rotate, scale, road width/reshape/topology, independent validation, exact effects and persistence |
+| AE-5 | Bounded acceptance comparison and owner inspection | Same fixture cohort and compute budget; distinguish connected successes, disconnected successes, refusals, route lengths, work spent and protected conflicts |
+
+Prefer cohesive gates; do not assume all six need separate CI runs. Establish baseline from existing qualified cases, including owner oblique scale archive and full-city group route regressions. Report connected and disconnected outcomes separately; never improve a headline acceptance rate by concealing loss of access. No Grand tournament without express authorization. Continue Scout and mounted Native Preview; any qualification policy revision requires explicit agreement.
+
+## Sequencing
+
+Finish I4 and owner retest. Then AE-0, obtain precise contract decisions, implement approved gates. Coordinate CW-1 geometry independently if useful, but do not lock in another access preservation strategy for CW-2/3 before the common contract is settled. Dynamic intersections remain later work. Keep the city editable, honest and recoverable.

@@ -54,3 +54,6 @@ I3b corrected exact head `afb0a861945ba1a0a684aeb7515632a182ef25c9` qualified: S
 
 
 Owner oblique-resize defect during I4 inspection: actual functional defect, not a test-harness fire. Correction touches existing access context, scale candidate + verifier and Node recovery test only; new face direction explicitly scoped to unequal world-axis scale. Current archive matched seed 42 on 23 unedited buildings; exact edited geometry/path/station recorded in regression. Both discovery and replay audited; no new paths or jobs. Exact failed gesture factor unavailable; test representative opposing anchors. No claim of qualification yet.
+
+
+I4 mounted failure on `b61ce1b079b6b6604db849ebaf443ec6063c4ab4`, Native Preview 46992650686: focus-selection hidden inside closed native details. Scout 18/18, isolated 60; lateral owner regression passed. Fixture correction opens actual administration summary, verifies visible control, restores state, zooms out and captures fresh camera for both new grips. Classification: fixture control visibility/setup, another preventable error; do not claim improved first-pass reliability. No runtime or CI change. Royal Access Emancipation is documentation only; does not change validation. Corrected qualification pending.
