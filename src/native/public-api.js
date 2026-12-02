@@ -18,7 +18,7 @@ import {nwNormalizeLandIntent} from './world-land.js';
 import {nwNormalizePolicy} from './world-authority.js';
 import {nwNormalizeClearance} from './world-clearance.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
-const NW_PUBLIC_API_VERSION='0.25.0';
+const NW_PUBLIC_API_VERSION='0.26.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}

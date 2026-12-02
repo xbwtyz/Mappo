@@ -1,5 +1,6 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { nwAccessGroupSameProvider } from './world-access.js';
+import { nwRoadCentreline,nwRoadLocateStation,nwRoadSegmentMetrics } from './world-geometry.js';
 import { NwDiagnosticError, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-04 A: bounded explicit translations, no solver-selected writes.
 // The host independently derives the exact reviewed result again at Apply.
@@ -34,6 +35,29 @@ export function nwMoveStation(a,b,p,width,side){
  if(Math.hypot(x-p.x,y-p.y)>0.001||distance<=0.001||distance>=len-0.001)nwMoveFail('road move would disconnect an existing access station','MOVE_STATION_CONFLICT');
  return distance;
 }
+// Locate a fixed access terminal against the complete staged bent centreline.
+// Require a unique interior station, preserving the original exact locator
+// when its represented distance still resolves to the same physical point.
+export function nwMoveBentStation(road,es,p,old,m){
+ const points=nwRoadCentreline(road,es),matches=[];
+ const same=w=>typeof w!=='string'&&Math.hypot(w.point.x-p.x,w.point.y-p.y)<=.001;
+ const previous=nwRoadLocateStation(points,old.distance,old.side,road.payload.width,.001,m);
+ let prefix=0;
+ for(let k=0;k<points.length-1;k++){
+  m.spend();const {a,b,length,end}=nwRoadSegmentMetrics(points,k,prefix);
+  if(length>0){
+   const along=((p.x-a.x)*(b.x-a.x)+(p.y-a.y)*(b.y-a.y))/length;
+   if(along>.001&&length-along>.001){
+    const distance=same(previous)&&previous.segment===k?old.distance:prefix+along;
+    const witness=nwRoadLocateStation(points,distance,old.side,road.payload.width,.001,m);
+    if(same(witness)&&witness.segment===k)matches.push(distance);
+   }
+  }
+  prefix=end;
+ }
+ if(matches.length!==1)nwMoveFail('bent road move requires unique continuing access station','MOVE_STATION_CONFLICT');
+ return matches[0];
+}
 // Repair existing exclusive generated routes. Keep the entrance and its
 // departure direction. A reviewed alternate can change the terminal side
 // according to its directed road geometry, without changing the binding.
@@ -49,9 +73,9 @@ function nwMoveRepairRoute(w,es,after,road,path,r,m,side=r.payload.targetPort.si
   nwMoveFail('only exclusive generated or reconstructed public entrance routes supported for road repair','CANDIDATE_UNSUPPORTED');
  const entry=end==='end'?points[0]:points.at(-1),departure=end==='end'?points[1]:points.at(-2);
  const vx=departure.x-entry.x,vy=departure.y-entry.y;
- if(points.length===4||vx!==0&&vy!==0){
+ if(road.geometry.interior.length||points.length===4||vx!==0&&vy!==0){
   let repair;
-  try{repair=nwAccessGroupSameProvider(path,binding,{...r,targetId:road.id,payload:{...r.payload,targetPort:{...r.payload.targetPort,side}}},road,after,0,0,m);}
+  try{repair=nwAccessGroupSameProvider(path,binding,{...r,targetId:road.id,payload:{...r.payload,targetPort:{...r.payload.targetPort,side}}},after.get(road.id),after,0,0,m,false,road.geometry.interior.length>0);}
   catch(error){if(!nwIsEngineRefusal(error,'access'))throw error;nwMoveFail(error.message,'MOVE_ALTERNATE_CONFLICT',{affectedRecordIds:[path.id]});}
   const authority=nwCreateAuthority(w,m);
   for(const id of new Set([binding.id,r.targetId,road.id]))nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
@@ -86,6 +110,7 @@ function nwMoveRepairRoute(w,es,after,road,path,r,m,side=r.payload.targetPort.si
 function nwMoveAlternateGeometry(e){return nwDiagnosticCodeIs(e,'MOVE_ALTERNATE_CONFLICT');}
 function nwMoveAlternate(w,es,after,path,r,m,reviewed){
  const candidates=[];
+ if(es.get(r.targetId)?.geometry.interior.length)nwMoveFail('bent road alternate provider recovery deferred','CANDIDATE_UNSUPPORTED');
  if(reviewed){
   const road=es.get(reviewed.roadId);
   if(road?.kind!=='road'||road.id===r.targetId||road.geometry.interior.length||!['left','right'].includes(reviewed.side))nwMoveFail('invalid reviewed alternate road','INTERNAL_VERIFICATION_DEFECT');
@@ -140,8 +165,11 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
  }else{
   if(target.kind==='junction')translatePoint(target);
   else{
-   if(g.interior.length)nwMoveFail('curved road translation not yet supported','CANDIDATE_UNSUPPORTED');
-   effect(target.id,'road','translate');
+   if(g.interior.length){
+    const authority=nwCreateAuthority(w,m);
+    nwRequireAuthority(authority,{id:target.id,actor:'manual',action:'reshape'},{defaultAllowed:true});
+    replace(target,{...g,interior:g.interior.map(p=>{m.spend();return nwMovePoint(p,dx,dy);})},'translate');
+   }else effect(target.id,'road','translate');
    for(const id of [target.payload.startId,target.payload.endId])translatePoint(es.get(id));
   }
   const movedJunctions=new Set(changed.keys());
@@ -154,11 +182,10 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
   for(const r of w.relations){
    m.spend();if(r.kind!=='connection'||!affectedRoads.has(r.targetId))continue;
    const road=es.get(r.targetId),path=es.get(r.sourceId);
-   if(road.geometry.interior.length)nwMoveFail('curved provider remapping not yet supported','CANDIDATE_UNSUPPORTED');
    const p=path.geometry.points[r.payload.sourcePort.end==='start'?0:path.geometry.points.length-1];
    const [a,b]=nwMoveRoadEnds(road,after),old=r.payload.targetPort;
    let distance,roadId=road.id,side=old.side;
-   try{distance=nwMoveStation(a,b,p,road.payload.width,old.side);}
+   try{distance=road.geometry.interior.length?nwMoveBentStation(after.get(road.id),after,p,old,m):nwMoveStation(a,b,p,road.payload.width,old.side);}
    catch(e){
     if(!repairRoadAccess||!nwDiagnosticCodeIs(e,'MOVE_STATION_CONFLICT'))throw e;
     let repair;

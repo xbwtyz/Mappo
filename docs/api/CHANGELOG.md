@@ -8,9 +8,13 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.26.0 — Royal Highways B1
+
+Single-road translation now moves ordered interior controls and authoritative endpoints once; single-junction translation retains incident road interior controls. Direct bent-road station remapping requires a unique continuing physical terminal; coordinated movement can repair eligible same-provider access. Rotation extends same-provider repair to moving bent roads. Exact root delta, relationship validation and permissions remain mandatory. Bent-road alternate-provider translation, clearance and group network translation remain deferred. Same request schemas and capability inventory. Qualification pending.
+
 ## 0.25.0 — Royal Highways A2
 
-`road-width` now admits eligible served straight and bent roads with isolated endpoints. Preserve exact cumulative station and side while adjusting the physical terminal; if invalid, reuse the existing bounded same-road same-side frontage reconstruction. Exact automated path and station effects require consent. Shared, authored, unbound and longer unsupported routes refuse; connected junction reconciliation remains deferred. No new variants or methods, allocation, demolition, provider reassignment, schema or budget change. Qualified 4009ff51bf79fca896dcee8845e06ef4fbadad7e (Scout 46806307675, Native Preview 46806307642, Draft 46806314191). A3 adds mounted numeric width editing using the same public API; browser qualification pending.
+`road-width` now admits eligible served straight and bent roads with isolated endpoints. Preserve exact cumulative station and side while adjusting the physical terminal; if invalid, reuse the existing bounded same-road same-side frontage reconstruction. Exact automated path and station effects require consent. Shared, authored, unbound and longer unsupported routes refuse; connected junction reconciliation remains deferred. No new variants or methods, allocation, demolition, provider reassignment, schema or budget change. Qualified 4009ff51bf79fca896dcee8845e06ef4fbadad7e (Scout 46806307675, Native Preview 46806307642, Draft 46806314191). A3-E1 mounted width editing qualified abfcd13bf7ae5ff27bb5154cc059f7905ed381ff (Scout 46807930946, Native Preview 46807931036, Draft 46807937435; both browsers all 14 assertions).
 
 ## 0.24.0 — Royal Highways A1
 

@@ -5,6 +5,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwCreateStructureMeter,nwAssertMonotoneAllocation,nwIsProceduralOrigin } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
+import { nwAccessGroupSameProvider } from './world-access.js';
 function nwDeltaFail(message,code='INTERNAL_VERIFICATION_DEFECT',evidence={}){throw new NwDiagnosticError(code,('Native transaction delta: '+message).slice(0,1000),evidence,'verification');}
 function nwDeltaEqual(a,b,m){
  if(a===b)return true;
@@ -22,9 +23,13 @@ export function nwVerifyTranslationDelta(before,after,intent,reported,m=nwCreate
  for(const e of b.entities){m.spend();if(next.has(e.id)||!old.has(e.id))nwDeltaFail('entity identity changed');next.set(e.id,e);}
  const target=old.get(intent.targetId);
  if(!target||!['parcel','building','road','junction'].includes(target.kind))nwDeltaFail('invalid intent target');
+ const roadRoots=target.kind==='road'?new Set([target.payload.startId,target.payload.endId]):target.kind==='junction'?new Set([target.id]):new Set();
+ const displaced=p=>({...p,x:p.x+intent.dx||0,y:p.y+intent.dy||0});
  for(const e of a.entities){
   m.spend();const n=next.get(e.id);
   if(e.kind!==n.kind||e.origin!==n.origin||!nwDeltaEqual(e.payload,n.payload,m))nwDeltaFail('unexpected entity payload change');
+  if(roadRoots.has(e.id)&&!nwDeltaEqual({...e.geometry,position:displaced(e.geometry.position)},n.geometry,m))nwDeltaFail('exact junction displacement differs');
+  if(target.kind==='road'&&e.id===target.id&&!nwDeltaEqual({...e.geometry,interior:e.geometry.interior.map(p=>{m.spend();return displaced(p);})},n.geometry,m))nwDeltaFail('exact road interior displacement differs');
   if(!nwDeltaEqual(e.geometry,n.geometry,m)){
    if(e.kind==='junction')junctions.add(e.id);
    if(e.id!==target.id&&!['junction','accessPath'].includes(e.kind))nwDeltaFail('unexpected companion geometry');
@@ -49,6 +54,7 @@ export function nwVerifyTranslationDelta(before,after,intent,reported,m=nwCreate
   }
  }
  if(!effects.has(intent.targetId))nwDeltaFail('no actual target movement');
+ if(target.kind==='road'&&target.geometry.interior.length)nwRequireAuthority(nwCreateAuthority(a,m),{id:target.id,actor:'manual',action:'reshape'},{defaultAllowed:true});
  const actual=[...effects.values()].sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);
  if(!nwDeltaEqual(actual,reported,m))nwDeltaFail('reported effect inventory differs');
  return actual;
@@ -91,9 +97,21 @@ export function nwVerifyRoadRepairDelta(before,after,i,reported,m=nwCreateStruct
    if(!eq(expected,n))nwDeltaFail('road repair exact junction displacement differs');
    mark(e,'translate');continue;
   }
+  if(e.id===target.id&&e.kind==='road'){
+   const interior=e.geometry.interior.map(p=>{m.spend();return {...p,x:p.x+i.dx||0,y:p.y+i.dy||0};});
+   if(!eq({...e,geometry:{...e.geometry,interior}},n))nwDeltaFail('road repair exact interior displacement differs');
+   if(interior.length)nwRequireAuthority(authority,{id:e.id,actor:'manual',action:'reshape'},{defaultAllowed:true});
+   continue;
+  }
   if(eq(e,n))continue;
   const r=routes.get(e.id),bs=bindings.get(e.id)||[],road=r&&old.get(r.targetId);
-  if(e.kind!=='accessPath'||!nwIsProceduralOrigin(e.origin)||e.payload.rights!=='public'||!r||road?.payload.rights!=='public'||road.geometry.interior.length||bs.length!==1||connectionCounts.get(e.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||!eq({...e,geometry:null},{...n,geometry:null}))nwDeltaFail('road repair unrelated or ineligible route changed');
+  if(e.kind!=='accessPath'||!nwIsProceduralOrigin(e.origin)||e.payload.rights!=='public'||!r||road?.payload.rights!=='public'||bs.length!==1||connectionCounts.get(e.id)!==1||bs[0].payload.providerPort.end===r.payload.sourcePort.end||!eq({...e,geometry:null},{...n,geometry:null}))nwDeltaFail('road repair unrelated or ineligible route changed');
+  if(road.geometry.interior.length){
+   const nr=edges.get(r.id),stagedRoad=next.get(road.id);
+   if(nr?.targetId!==road.id)nwDeltaFail('bent road alternate unsupported');
+   const repair=nwAccessGroupSameProvider(e,bs[0],r,stagedRoad,next,0,0,m,false,true);
+   if(!eq(repair.points,n.geometry.points)||repair.station.distance!==nr.payload.targetPort.distance||repair.station.side!==nr.payload.targetPort.side)nwDeltaFail('bent road reviewed route differs');
+  }
   const order=ps=>r.payload.sourcePort.end==='end'?ps:[...ps].reverse(),p=order(e.geometry.points),q=order(n.geometry.points);
   if(p.length<2||p.length>4||q.length<2||q.length>4||!eq({...e.geometry,points:null},{...n.geometry,points:null})||!eq(p[0],q[0]))nwDeltaFail('road repair entrance changed');
   const x=p[1].x-p[0].x,y=p[1].y-p[0].y,u=q[1].x-q[0].x,v=q[1].y-q[0].y;
