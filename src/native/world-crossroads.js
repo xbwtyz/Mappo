@@ -2,6 +2,8 @@
 // no creation, connection, allocation, demolition or accepted-world authority.
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwCreateStructureMeter,nwValidateStructure } from './world-structure.js';
+import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
+import { nwValidateRelationships } from './world-relationships.js';
 import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline } from './world-geometry.js';
 const NW_CROSSROADS_CONTACT_LIMIT=256;
 const nwCrossroadsFail=(message,code='INVALID_INPUT')=>{throw new NwDiagnosticError(code,'Native crossroads: '+message,{},'crossroads');};
@@ -92,4 +94,70 @@ export function nwInspectCrossroads(project,request,m=nwCreateStructureMeter()){
  for(const l of w.policies.locks){m.spend();if(involved.has(l.targetId))lockTargets.add(l.targetId);}
  const sorted=values=>[...values].sort((a,b)=>{m.spend();return nwCrossroadsCompare(a,b);});
  return nwCrossroadsFreeze({roadIds:sorted(selected),nearMetres,contacts:rows,dependencyIds:sorted(dependencyIds),explicitRuleTargets:sorted(ruleTargets),explicitLockTargets:sorted(lockTargets)});
+}
+
+
+// Crossroads Revisited A1: detached endpoint weld. A valid accepted
+// world need not already contain an illegal coincident junction.
+// Explicit source/target identity determines the survivor. No inference
+// from proximity, no implicit destruction and no served-road repair.
+export function nwPlanJunctionWeld(base,request,m=nwCreateStructureMeter()){
+ const fields=['sourceId','targetId'];
+ if(!request||![Object.prototype,null].includes(Object.getPrototypeOf(request))||Reflect.ownKeys(request).length!==2||!fields.every(k=>{const d=Object.getOwnPropertyDescriptor(request,k);return d?.enumerable&&Object.hasOwn(d,'value')&&typeof d.value==='string';})||request.sourceId===request.targetId)nwCrossroadsFail('distinct source and destination junction IDs required');
+ const w=base.world,es=new Map(),incident=[];
+ nwValidateStructure(base,m);
+ for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='road'&&(e.payload.startId===request.sourceId||e.payload.endId===request.sourceId))incident.push(e);}
+ const source=es.get(request.sourceId),target=es.get(request.targetId);
+ if(source?.kind!=='junction'||target?.kind!=='junction')nwCrossroadsFail('source and target must be existing junctions');
+ if(!incident.length)nwCrossroadsFail('weld requires at least one source incident road','CANDIDATE_UNSUPPORTED');
+ const affected=new Set([source.id,...incident.map(e=>e.id)]);
+ // Retiring an identity with scoped policies or dependencies is a
+ // separate design problem; never silently discard a rule or relation.
+ for(const r of w.policies.rules){m.spend();if(r.targetId===source.id)nwCrossroadsFail('source junction has explicit policy','AUTHORITY_RESTRICTION');}
+ for(const r of w.policies.locks){m.spend();if(r.targetId===source.id)nwCrossroadsFail('source junction is protected','AUTHORITY_RESTRICTION');}
+ for(const r of w.relations){m.spend();if(affected.has(r.sourceId)||affected.has(r.targetId))nwCrossroadsFail('dependent source or incident road requires separate weld admission','CANDIDATE_UNSUPPORTED');}
+ const authority=nwCreateAuthority(w,m),guard=(id,action)=>nwRequireAuthority(authority,{id,actor:'manual',action},{guard:true});
+ guard(source.id,'retire');guard(source.id,'detach');guard(target.id,'connect');
+ const replacements=new Map(),effects=[];
+ for(const road of incident){
+  m.spend();
+  const atStart=road.payload.startId===source.id,other=atStart?road.payload.endId:road.payload.startId;
+  if(other===target.id)nwCrossroadsFail('weld would produce a self-loop','GEOMETRIC_CONFLICT');
+  // Other endpoint and all interior points keep exact identity/geometry.
+  // Full geometry validation later rejects duplicate edges, overlap,
+  // degenerate segments, building conflicts and unresolved crossings.
+  for(const action of ['reshape','detach','connect'])guard(road.id,action);
+  guard(other,'connect');guard(other,'detach');
+  const payload={...road.payload,[atStart?'startId':'endId']:target.id};
+  replacements.set(road.id,{...road,payload});
+  effects.push({id:road.id,kind:'road',action:'reshape',actor:'manual'});
+ }
+ effects.push({id:source.id,kind:'junction',action:'retire',actor:'manual'});
+ effects.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
+ return {sourceId:source.id,targetId:target.id,replacements,effects};
+}
+export function nwBuildJunctionWeld(base,request,m=nwCreateStructureMeter()){
+ const plan=nwPlanJunctionWeld(base,request,m),entities=[];
+ for(const e of base.world.entities){m.spend();if(e.id!==plan.sourceId)entities.push(plan.replacements.get(e.id)||e);}
+ const project={...base,world:{...base.world,entities}};
+ const evidence=nwValidateRelationships(project,m);
+ return {project,effects:plan.effects,evidence};
+}
+function nwCrossroadsEqual(a,b,m){
+ if(a===b)return true;
+ const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;
+}
+// Independent record admission reconstructs the exact permitted delta
+// from the accepted input and named intent, not from candidate records.
+export function nwVerifyJunctionWeld(base,after,request,reported,m=nwCreateStructureMeter()){
+ const plan=nwPlanJunctionWeld(base,request,m),a=base.world,b=after.world,eq=(x,y)=>nwCrossroadsEqual(x,y,m);
+ if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null},{...b,entities:null})||b.entities.length!==a.entities.length-1)nwCrossroadsFail('weld changed unrelated records or metadata','INTERNAL_VERIFICATION_DEFECT');
+ let index=0;
+ for(const e of a.entities){
+  m.spend();if(e.id===plan.sourceId)continue;
+  if(!eq(plan.replacements.get(e.id)||e,b.entities[index++]))nwCrossroadsFail('weld entity delta differs','INTERNAL_VERIFICATION_DEFECT');
+ }
+ if(!eq(plan.effects,reported))nwCrossroadsFail('weld effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ nwValidateRelationships(after,m);
+ return plan.effects;
 }

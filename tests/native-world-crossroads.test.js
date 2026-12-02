@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nwEmptyProject,nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwValidateGeometry} from '../src/native/world-geometry.js';
-import {nwInspectCrossroads} from '../src/native/world-crossroads.js';
+import {nwInspectCrossroads,nwBuildJunctionWeld,nwVerifyJunctionWeld} from '../src/native/world-crossroads.js';
+import {nwValidateRelationships} from '../src/native/world-relationships.js';
 const ns='0123456789abcdef0123456789abcdef',wn='fedcba9876543210fedcba9876543210';
 const p=(x,y)=>({x,y,z:0});
 function fixture(){return nwEmptyProject(wn,ns,'Crossroads');}
@@ -70,4 +71,43 @@ test('Crossroads does not connect near misses outside chosen radius or admit uns
  const world=pair(p(0,0),p(20,0),p(10,.5),p(10,10));
  assert.deepEqual(inspect(world,.49).contacts,[]);assert.equal(inspect(world,.5).contacts[0].kind,'near-miss');
  world.j3.geometry.position.z=1;assert.throws(()=>inspect(world,1),/first-slice z/);
+});
+
+function weldFixture(){
+ const f=fixture(),a=junction(f,p(0,0)),b=junction(f,p(20,0)),r1=road(f,a,b),c=junction(f,p(30,10)),d=junction(f,p(50,10)),r2=road(f,c,d,[p(40,14)]),e=junction(f,p(30,30)),r3=road(f,e,c);
+ nwValidateRelationships(f);
+ return {f,a,b,c,d,e,r1,r2,r3,q:{sourceId:c.id,targetId:b.id}};
+}
+test('Crossroads Revisited A1 weld retains explicit target, rewires both incident roads, preserves bend and allocation',()=>{
+ const {f,b,c,r1,r2,r3,q}=weldFixture(),before=structuredClone(f),r=nwBuildJunctionWeld(f,q),after=r.project;
+ const get=id=>after.world.entities.find(e=>e.id===id);
+ assert.equal(get(c.id),undefined);assert.deepEqual(get(b.id),b);assert.deepEqual(get(r1.id),r1);
+ assert.deepEqual(get(r2.id),{...r2,payload:{...r2.payload,startId:b.id}});
+ assert.deepEqual(get(r3.id),{...r3,payload:{...r3.payload,endId:b.id}});
+ assert.deepEqual(after.world.allocation,f.world.allocation);assert.deepEqual(after.world.relations,f.world.relations);assert.deepEqual(after.world.policies,f.world.policies);
+ assert.deepEqual(r.effects.map(e=>[e.id,e.action]).sort(),[[c.id,'retire'],[r2.id,'reshape'],[r3.id,'reshape']].sort());
+ assert.deepEqual(nwVerifyJunctionWeld(f,after,q,r.effects),r.effects);
+ assert.deepEqual(nwBuildJunctionWeld(f,q),r);assert.deepEqual(f,before);
+ const forged=structuredClone(after);forged.world.entities.find(e=>e.id===r2.id).geometry.interior[0].y++;
+ assert.throws(()=>nwVerifyJunctionWeld(f,forged,q,r.effects),/entity delta differs/);
+ assert.throws(()=>nwVerifyJunctionWeld(f,after,q,r.effects.slice(1)),/effect inventory differs/);
+});
+test('Crossroads Revisited A1 refuses self-loops, protected topology, unsupported dependencies and exhaustion',()=>{
+ const {f,b,c,d,r2,q}=weldFixture();
+ assert.throws(()=>nwBuildJunctionWeld(f,{sourceId:c.id,targetId:d.id}),/self-loop/);
+ for(const id of [b.id,c.id,r2.id]){
+  f.world.policies.locks.push({targetId:id,aspect:'function'});const before=structuredClone(f);
+  assert.throws(()=>nwBuildJunctionWeld(f,q),e=>e.diagnostic?.code==='AUTHORITY_RESTRICTION');assert.deepEqual(f,before);f.world.policies.locks.pop();
+ }
+ f.world.policies.rules.push({targetId:c.id,actor:'manual',action:'retire',decision:'allow'});
+ assert.throws(()=>nwBuildJunctionWeld(f,q),/explicit policy/);f.world.policies.rules.pop();
+ const before=structuredClone(f);assert.throws(()=>nwBuildJunctionWeld(f,q,nwCreateStructureMeter(1)),e=>e.diagnostic?.code==='RESOURCE_EXHAUSTED');assert.deepEqual(f,before);
+ assert.throws(()=>nwBuildJunctionWeld(f,{sourceId:c.id,targetId:c.id}),/distinct/);
+});
+test('Crossroads Revisited A1 rejects unresolved overlap after rewiring without mutating original',()=>{
+ const f=fixture(),a=junction(f,p(0,0)),b=junction(f,p(20,0)),c=junction(f,p(0,10));
+ // Two roads share b; welding c into a would duplicate their edge.
+ road(f,a,b);road(f,c,b);nwValidateRelationships(f);const before=structuredClone(f);
+ assert.throws(()=>nwBuildJunctionWeld(f,{sourceId:c.id,targetId:a.id}),/intersection|overlap|duplicate/);
+ assert.deepEqual(f,before);
 });
