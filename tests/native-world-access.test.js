@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwCanonicalWorldBytes,nwEncodeNativeDocument,nwDecodeNativeDocument } from '../src/native/world-archive.js';
-import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta,nwAccessPlans,nwAccessProviderDistances,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows,nwAccessBetterThanDirect,nwAccessGroupReassign,nwAccessGroupReviewed } from '../src/native/world-access.js';
+import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta,nwAccessPlans,nwAccessProviderDistances,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows,nwAccessBetterThanDirect,nwAccessGroupReassign,nwAccessGroupReviewed,nwImproveTransformAccess } from '../src/native/world-access.js';
 import { nwCreateAuthority } from '../src/native/world-authority.js';
 import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
@@ -178,4 +178,20 @@ test('Royal Access B2a: denied optional provider retains original; worse and equ
  f.w.policies.rules=[];f.w.policies.locks.push({targetId:f.path.id,aspect:'geometry'});
  assert.equal(f.choose().roadId,f.old.id);
  assert.throws(()=>f.choose(true,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+});
+
+test('Royal Access B2c: shared transform comparison admits only verified improvement and respects reserve',()=>{
+ const f=groupRankingFixture(),base={world:f.w},paths=new Map([[f.path.id,{connectionId:f.edge.id,originalId:f.old.id,entranceEnd:'start'}]]);
+ const candidate=(strategy,route)=>{
+  const entities=f.w.entities.map(e=>e.id===f.path.id?{...e,geometry:{...e.geometry,points:route.points}}:e);
+  const relations=f.w.relations.map(e=>e.id===f.edge.id?{...e,targetId:route.roadId,payload:{...e.payload,targetPort:route.station}}:e);
+  return {strategy,proposal:{project:{world:{...f.w,entities,relations}}}};
+ };
+ const original=candidate('same-provider',f.choose(false)),better=candidate('alternate-provider',f.choose());
+ const root=nwCreateStructureMeter(2000000),verified=[];
+ const winner=nwImproveTransformAccess(base,original,root,100,()=>paths,()=>better,c=>verified.push(c.strategy),()=>false);
+ assert.equal(winner,better);assert.deepEqual(verified,['same-provider','alternate-provider']);assert(root.snapshot().remaining>=600000);
+ const low=nwCreateStructureMeter(600100);
+ assert.equal(nwImproveTransformAccess(base,original,low,100,()=>{throw Error('unexpected inventory');},()=>better,()=>{},()=>false),original);
+ assert.throws(()=>nwImproveTransformAccess(base,original,nwCreateStructureMeter(2000000),100,()=>paths,()=>better,c=>{if(c===better)throw Error('verification witness');},()=>false),e=>nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');
 });

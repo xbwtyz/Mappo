@@ -768,7 +768,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.30.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.translationModes','edit.roadCrossroads','edit.roadMerge','edit.roadReshape','edit.roadWidth'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.31.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.translationModes','edit.roadCrossroads','edit.roadMerge','edit.roadReshape','edit.roadWidth'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');

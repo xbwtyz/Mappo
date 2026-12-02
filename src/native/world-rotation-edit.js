@@ -1,7 +1,7 @@
 import { nwGeometryWorldPolygons } from './world-geometry.js';
 import { nwPlanRotationClearance,nwClearStrip } from './world-clearance.js';
 import { nwPosePoint } from './world-pose.js';
-import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
+import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed,nwTransformAccessPaths,nwImproveTransformAccess } from './world-access.js';
 import { NwDiagnosticError,nwIsEngineRefusal,nwGetDiagnostic,nwCreateCandidateFailure } from './world-diagnostic.js';
 import { nwNormalizeRotationIntent,nwResolveRotationPivot,nwCreateRotation,nwRotatePoint,nwRotateOrientation } from './world-rotation.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
@@ -81,7 +81,7 @@ function nwRotationEffect(old,next,context,m){
 // Same-provider repair reuses the established entrance/station kernel.
 // Both candidate construction and independent admission derive these rows
 // from original relationships and the complete simultaneous root geometry.
-function nwRotationStage(base,context,m,strategy,reviewed=null){
+function nwRotationStage(base,context,m,strategy,reviewed=null,preferBetter=false){
  if(!['direct','same-provider','alternate-provider'].includes(strategy))nwRotationEditFail('unknown reviewed strategy');
  const entities=base.world.entities.map(old=>{
   m.spend();const geometry=nwRotationGeometry(old,context,m);return geometry===old.geometry?old:{...old,geometry};
@@ -116,7 +116,7 @@ function nwRotationStage(base,context,m,strategy,reviewed=null){
    for(const id of [bs[0].id,cs[0].targetId]){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
    const connection=cs[0],road=after.get(connection.targetId),row=rows.get(connection.id);
    const allowBent=movingBuilding&&!movingRoad||strategy==='same-provider'&&road.geometry.interior.length>0;
-   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,{bounds},allowBent):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,{bounds},allowBent):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,{bounds},allowBent);
+   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,{bounds},allowBent):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,{bounds},allowBent,preferBetter):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,{bounds},allowBent,true);
    if(row)rows.delete(connection.id);
    const roadId=repair.roadId||connection.targetId;
    if(roadId!==connection.targetId){
@@ -133,26 +133,33 @@ function nwRotationStage(base,context,m,strategy,reviewed=null){
  if(strategy==='alternate-provider'&&!reassignments.length)nwRotationEditFail('no alternate provider required','CANDIDATE_UNAVAILABLE');
  return {reassignments,entities:entities.map(e=>{m.spend();return after.get(e.id);}),relations:base.world.relations.map(r=>{m.spend();return replacements.get(r.id)||r;})};
 }
-export function nwChooseRotation(base,request,m,allowClearance=false){
+export function nwChooseRotation(base,request,m,allowClearance=false,optimize=true){
  if(typeof allowClearance!=='boolean')nwRotationEditFail('invalid clearance permission','INVALID_INPUT');
- const causes=[];
+ const causes=[],refusal=error=>nwIsEngineRefusal(error,'geometry','relationships','access','rotation');
+ const build=(strategy,meter,better=false)=>{const proposal=nwBuildRotation(base,request,meter,strategy,null,better);return {strategy,proposal,reassignments:proposal.reassignments,plan:{strategy,reassignments:proposal.reassignments}};};
  for(const strategy of ['direct','same-provider','alternate-provider']){
-  try{const proposal=nwBuildRotation(base,request,m,strategy);return {strategy,proposal,reassignments:proposal.reassignments,plan:{strategy,reassignments:proposal.reassignments}};}
-  catch(error){
-   if(!nwIsEngineRefusal(error,'geometry')&&!nwIsEngineRefusal(error,'relationships')&&!nwIsEngineRefusal(error,'access')&&!nwIsEngineRefusal(error,'rotation'))throw error;
-   causes.push(nwGetDiagnostic(error));
-  }
+  const before=m.snapshot().spent;let chosen;
+  try{chosen=build(strategy,m);}catch(error){if(!refusal(error))throw error;causes.push(nwGetDiagnostic(error));continue;}
+  if(!optimize)return chosen;
+  return nwImproveTransformAccess(base,chosen,m,m.snapshot().spent-before,meter=>{
+   const c=nwRotationEditContext(base,request,meter);
+   return nwTransformAccessPaths(base,(bs,cs,es,mm)=>{
+    const building=bs.some(r=>{mm.spend();return c.selected.has(r.sourceId);});
+    const road=cs.some(r=>{mm.spend();const e=es.get(r.targetId);return c.endpoints.has(e.payload.startId)||c.endpoints.has(e.payload.endId);});
+    return (building||road)&&!(building&&cs.length===1&&c.rigidRoads.has(cs[0].targetId));
+   },meter);
+  },(strategy,meter)=>build(strategy,meter,true),(candidate,meter)=>nwVerifyRotationDelta(base,candidate.proposal.project,request,candidate.proposal.effects,meter,candidate.strategy,candidate.strategy==='alternate-provider'?candidate.reassignments:null),refusal);
  }
  if(allowClearance){
   const clearance=nwRotationClearancePlan(base,request,m),stripped=nwClearStrip(base,clearance,m);
-  const chosen=nwChooseRotation(stripped,request,m,false),plan={...chosen.plan,strategy:'clearance-'+chosen.strategy,clearance};
+  const chosen=nwChooseRotation(stripped,request,m,false,false),plan={...chosen.plan,strategy:'clearance-'+chosen.strategy,clearance};
   const effects=[...clearance.effects,...chosen.proposal.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
   return {...chosen,strategy:plan.strategy,plan,proposal:{...chosen.proposal,effects}};
  }
  throw nwCreateCandidateFailure('Native rotation: no verified preservation candidate',causes);
 }
-export function nwBuildRotation(base,request,m,strategy='direct',reviewed=null){
- const context=nwRotationEditContext(base,request,m),staged=nwRotationStage(base,context,m,strategy,reviewed),effects=[];
+export function nwBuildRotation(base,request,m,strategy='direct',reviewed=null,preferBetter=false){
+ const context=nwRotationEditContext(base,request,m),staged=nwRotationStage(base,context,m,strategy,reviewed,preferBetter),effects=[];
  for(let i=0;i<base.world.entities.length;i++){
   m.spend();const effect=nwRotationEffect(base.world.entities[i],staged.entities[i],context,m);if(effect)effects.push(effect);
  }

@@ -5,9 +5,10 @@ import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.j
 import { nwBuildTranslation } from './world-transformation.js';
 import { nwBuildGroupTranslation } from './world-group-translation.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
+export { nwGroupRouteImproves } from './world-access.js';
 import { nwVerifyGroupDelta } from './world-group-delta.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
-import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwAccessRoadDistance,nwAccessRouteScore,nwCompareAccessScores } from './world-access.js';
+import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwInheritFacts } from './world-facts.js';
@@ -223,47 +224,6 @@ function nwGroupRouteComparison(base,intent,m){
  }
  if(!paths.size)return null;
  return paths;
-}
-function nwGroupRouteScores(paths,project,m){
- const es=new Map(),edges=new Map(),scores=new Map();
- for(const e of project.world.entities){m.spend();es.set(e.id,e);}
- for(const r of project.world.relations){m.spend();edges.set(r.id,r);}
- for(const [id,info] of paths){
-  m.spend();const path=es.get(id),edge=edges.get(info.connectionId),road=es.get(edge?.targetId);
-  if(!path||!road)nwCoordFail('verified group route records missing');
-  const points=path.geometry.points,entry=info.entranceEnd==='start'?points[0]:points.at(-1);
-  const score=nwAccessRouteScore(points,road.id,info.originalId,m,nwAccessRoadDistance(entry,road,es,m));
-  scores.set(id,{score,entry});
- }
- return {es,scores};
-}
-export function nwGroupRouteImproves(before,after,m){
- let better=false;
- if(before.size!==after.size)nwCoordFail('group score inventory differs');
- for(const [id,{score}] of before){
-  m.spend();const next=after.get(id);
-  if(!next)nwCoordFail('group score record missing');
-  const c=nwCompareAccessScores(next.score,score);
-  if(c>0)return false;
-  if(c<0)better=true;
- }
- return better;
-}
-function nwGroupMayImprove(incumbent,strategy,m){
- for(const {score,entry} of incumbent.scores.values()){
-  m.spend();
-  // Corridor distance is a lower bound on route length. A straight
-  // shortest route cannot improve on the same provider.
-  const detour=score.length>score.proximity||score.bends>0;
-  if(strategy==='same-provider'&&detour)return true;
-  if(strategy!=='alternate-provider')continue;
-  for(const road of incumbent.es.values()){
-   m.spend();if(road.kind!=='road'||road.payload.rights!=='public'||road.id===score.roadId)continue;
-   const distance=nwAccessRoadDistance(entry,road,incumbent.es,m);
-   if(distance<score.proximity||distance===score.proximity&&(detour||score.continuity!==0))return true;
-  }
- }
- return false;
 }
 // RE-7D: detached group candidate agenda, same search lease and reserve.
 // RE-7E2 admits only independently verified candidates; host remains detached.

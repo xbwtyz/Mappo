@@ -2,7 +2,7 @@ import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFa
 import { nwStageScaleRoots } from './world-scale.js';
 import { nwGeometryWorldPolygons } from './world-geometry.js';
 import { nwPosePoint } from './world-pose.js';
-import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
+import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed,nwTransformAccessPaths,nwImproveTransformAccess } from './world-access.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 
@@ -21,7 +21,7 @@ function bounds(building,m){
  }
  return b;
 }
-export function nwBuildScale(base,request,m,strategy='direct',reviewed=null){
+export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,preferBetter=false){
  if(!['direct','same-provider','alternate-provider'].includes(strategy))fail('unknown strategy','INTERNAL_VERIFICATION_DEFECT');
  const stage=nwStageScaleRoots(base,request,m),w=base.world,changed=new Set(stage.changedIds);
  const old=new Map(),after=new Map(),bindings=new Map(),connections=new Map(),effects=new Map(),edges=new Map(),rows=new Map(),reassignments=[];
@@ -67,8 +67,8 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null){
    guard(binding.id);guard(road.id);
    const directional={bounds:bounds(consumer,m),stagedEntry:true},row=rows.get(edge.id);
    const repair=strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,after,0,0,m,directional,true):
-    reviewed===null?nwAccessGroupReassign(path,binding,edge,road,after,0,0,authority,m,directional,true):
-    nwAccessGroupReviewed(path,binding,edge,road,after,0,0,row,m,directional,true);
+    reviewed===null?nwAccessGroupReassign(path,binding,edge,road,after,0,0,authority,m,directional,true,preferBetter):
+    nwAccessGroupReviewed(path,binding,edge,road,after,0,0,row,m,directional,true,true);
    if(row)rows.delete(edge.id);
    const roadId=repair.roadId||road.id;
    guard(roadId);points=repair.points;
@@ -95,15 +95,15 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null){
  return {project,intent:stage.intent,effects:list,evidence,reassignments};
 }
 export function nwChooseScale(base,request,m){
- const causes=[];
+ const causes=[],refusal=error=>nwIsEngineRefusal(error,'geometry','relationships','access','scale-edit');
+ const build=(strategy,meter,better=false)=>{const proposal=nwBuildScale(base,request,meter,strategy,null,better);return {strategy,proposal,plan:{strategy,reassignments:proposal.reassignments}};};
  for(const strategy of ['direct','same-provider','alternate-provider']){
-  try{
-   const proposal=nwBuildScale(base,request,m,strategy);
-   return {strategy,proposal,plan:{strategy,reassignments:proposal.reassignments}};
-  }catch(error){
-   if(!nwIsEngineRefusal(error,'geometry','relationships','access','scale-edit'))throw error;
-   causes.push(nwGetDiagnostic(error));
-  }
+  const before=m.snapshot().spent;let chosen;
+  try{chosen=build(strategy,m);}catch(error){if(!refusal(error))throw error;causes.push(nwGetDiagnostic(error));continue;}
+  return nwImproveTransformAccess(base,chosen,m,m.snapshot().spent-before,meter=>{
+   const changed=new Set();for(const e of chosen.proposal.effects){meter.spend();if(e.actor==='manual'&&e.kind==='building')changed.add(e.id);}
+   return nwTransformAccessPaths(base,(bs,cs,es,mm)=>bs.some(r=>{mm.spend();return changed.has(r.sourceId);}),meter);
+  },(strategy,meter)=>build(strategy,meter,true),(candidate,meter)=>nwVerifyReviewedScaleDelta(base,candidate.proposal.project,request,candidate.plan,candidate.proposal.effects,meter),refusal);
  }
  throw nwCreateCandidateFailure('Native scaling: no verified preservation candidate',causes);
 }
@@ -176,7 +176,7 @@ export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
    guard(binding.id);guard(road.id);
    const directional={bounds:bounds(consumer,m),stagedEntry:true},row=rows.get(edge.id);
    const repair=plan.strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,expected,0,0,m,directional,true):
-    nwAccessGroupReviewed(path,binding,edge,road,expected,0,0,row,m,directional,true);
+    nwAccessGroupReviewed(path,binding,edge,road,expected,0,0,row,m,directional,true,true);
    const roadId=repair.roadId||road.id;
    guard(roadId);
    points=repair.points;nextEdge={...edge,targetId:roadId,payload:{...edge.payload,targetPort:repair.station}};

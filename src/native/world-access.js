@@ -1,12 +1,13 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { nwGeometryWorldPolygons,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
 import { nwPosePoint } from './world-pose.js';
-import { NwDiagnosticError, nwIsEngineRefusal } from './world-diagnostic.js';
+import { NwDiagnosticError, nwIsEngineRefusal,nwRequireIndependentVerification } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
 // No deletion, creation, change to road geometry or rights, or search at Apply.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
 import { nwValidateRelationships,nwValidateExclusiveAccessRoute,nwRetainRoadStation } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
+import { nwInheritFacts } from './world-facts.js';
 const NW_ACCESS_CANDIDATES=8;
 function nwRepairFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native access repair: '+s).slice(0,1000),evidence,'access');}
 function nwRepairEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
@@ -611,4 +612,93 @@ export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateSt
   }
  }
  return {entityChanges,relationChanges,effects:nwRepairSort(effects)};
+}
+
+// Shared B2b/B2c represented-route comparison; no candidate authority here.
+export function nwGroupRouteScores(paths,project,m){
+ const es=new Map(),edges=new Map(),scores=new Map();
+ for(const e of project.world.entities){m.spend();es.set(e.id,e);}
+ for(const r of project.world.relations){m.spend();edges.set(r.id,r);}
+ for(const [id,info] of paths){
+  m.spend();const path=es.get(id),edge=edges.get(info.connectionId),road=es.get(edge?.targetId);
+  if(!path||!road)nwRepairFail('verified group route records missing','INTERNAL_VERIFICATION_DEFECT');
+  const points=path.geometry.points,entry=info.entranceEnd==='start'?points[0]:points.at(-1);
+  const score=nwAccessRouteScore(points,road.id,info.originalId,m,nwAccessRoadDistance(entry,road,es,m));
+  scores.set(id,{score,entry});
+ }
+ return {es,scores};
+}
+export function nwGroupRouteImproves(before,after,m){
+ let better=false;
+ if(before.size!==after.size)nwRepairFail('group score inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ for(const [id,{score}] of before){
+  m.spend();const next=after.get(id);
+  if(!next)nwRepairFail('group score record missing','INTERNAL_VERIFICATION_DEFECT');
+  const c=nwCompareAccessScores(next.score,score);
+  if(c>0)return false;
+  if(c<0)better=true;
+ }
+ return better;
+}
+export function nwGroupMayImprove(incumbent,strategy,m){
+ for(const {score,entry} of incumbent.scores.values()){
+  m.spend();
+  // Corridor distance is a lower bound on route length. A straight
+  // shortest route cannot improve on the same provider.
+  const detour=score.length>score.proximity||score.bends>0;
+  if(strategy==='same-provider'&&detour)return true;
+  if(strategy!=='alternate-provider')continue;
+  for(const road of incumbent.es.values()){
+   m.spend();if(road.kind!=='road'||road.payload.rights!=='public'||road.id===score.roadId)continue;
+   const distance=nwAccessRoadDistance(entry,road,incumbent.es,m);
+   if(distance<score.proximity||distance===score.proximity&&(detour||score.continuity!==0))return true;
+  }
+ }
+ return false;
+}
+
+ // Transform inventories use original bindings and an engine-specific
+ // affected-root predicate. Shared/ineligible paths cannot be optimized.
+export function nwTransformAccessPaths(base,affected,m){
+ const es=new Map(),bindings=new Map(),connections=new Map(),paths=new Map();
+ for(const e of base.world.entities){m.spend();es.set(e.id,e);}
+ for(const r of base.world.relations){
+  m.spend();const map=r.kind==='access-binding'?bindings:r.kind==='connection'?connections:null;
+  if(map){const key=r.kind==='access-binding'?r.targetId:r.sourceId,list=map.get(key)||[];list.push(r);map.set(key,list);}
+ }
+ for(const [id,bs] of bindings){
+  m.spend();const cs=connections.get(id)||[];
+  if(!affected(bs,cs,es,m))continue;
+  const path=es.get(id),b=bs[0],c=cs[0];
+  if(bs.length!==1||cs.length!==1||path?.kind!=='accessPath'||!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||es.get(c.targetId)?.payload.rights!=='public')return null;
+  paths.set(id,{connectionId:c.id,originalId:c.targetId,entranceEnd:b.payload.providerPort.end});
+ }
+ return paths.size?paths:null;
+}
+// Optional optimization has the same 600k Review reserve as coordinated
+// group search. No refill or new budget. Required candidate search remains
+// unchanged. Explicit resource exhaustion and verifier faults propagate.
+export function nwImproveTransformAccess(base,incumbent,root,initialWork,inventory,build,verify,refusal){
+ if(incumbent.strategy==='alternate-provider'||root.snapshot().remaining<=600000+2*initialWork)return incumbent;
+ const limit=Math.min(1400000,root.snapshot().remaining-600000);let spent=0;
+ const m=nwInheritFacts(root,Object.freeze({
+  spend(n=1){if(!Number.isSafeInteger(n)||n<1)nwRepairFail('invalid comparison charge','INTERNAL_VERIFICATION_DEFECT');if(n>limit-spent)nwRepairFail('transform comparison work exhausted','RESOURCE_EXHAUSTED',{work:{spent,budget:limit}});root.spend(n);spent+=n;},
+  snapshot(){return {spent,remaining:limit-spent};}
+ }));
+ const paths=inventory(m);if(!paths)return incumbent;
+ let scores=nwGroupRouteScores(paths,incumbent.proposal.project,m),verified=false;
+ const strategies=incumbent.strategy==='direct'?['same-provider','alternate-provider']:['alternate-provider'];
+ for(const strategy of strategies){
+  // A previous build is a conservative admission heuristic, not a
+  // guarantee of cost. Actual charges and the lease remain authoritative.
+  if(m.snapshot().remaining<=2*initialWork||!nwGroupMayImprove(scores,strategy,m))continue;
+  if(!verified){nwRequireIndependentVerification(()=>verify(incumbent,m));verified=true;}
+  let candidate;
+  try{candidate=build(strategy,m);}catch(error){if(!refusal(error)&&!nwIsEngineRefusal(error,'authority'))throw error;continue;}
+  const next=nwGroupRouteScores(paths,candidate.proposal.project,m);
+  if(!nwGroupRouteImproves(scores.scores,next.scores,m))continue;
+  nwRequireIndependentVerification(()=>verify(candidate,m));
+  incumbent=candidate;scores=next;
+ }
+ return incumbent;
 }
