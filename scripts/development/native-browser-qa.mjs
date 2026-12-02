@@ -1037,7 +1037,10 @@ for(const engine of [chromium,firefox]){
    await get('nw-open').setInputFiles({name:'c2c-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
    await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
    canonical((await snapshot()).project,dragged.project);
-   await get('nw-vertex-mode').selectOption('off');
+   // Reopening clears selection and disables the vertex editor. Verify
+   // that reset rather than interacting with the disabled control.
+   assert(await get('nw-vertex-mode').isDisabled());
+   assert.equal(await get('nw-vertex-mode').inputValue(),'off');
    await page.evaluate(id=>{const a=window.Mappo,r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},pathId);
    const locked=await snapshot();await get('nw-entity').selectOption(targetId);await get('nw-road-interior').fill('24, 0');await get('nw-road-reshape').click();
    assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),locked);
