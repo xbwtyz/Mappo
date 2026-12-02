@@ -21,3 +21,8 @@ Reference: owner screenshot of a selected irregular object surrounded by corner 
 | I4 | Integrated owner inspection and cross-browser regression | Singles/groups, road/junction context, repeated movement/scale/rotation, exact effects, history, accepted archive, 32:9 and desktop; owner usability acceptance. |
 
 After I4: resume connected-road width reconciliation CW-1–4, then movement-induced intersection contract/recovery. Existing Royal Renaissance automated milestones remain qualified; this is an authorized immediate expansion, not a blanket release approval.
+
+
+## Consolidated qualification gates (owner approved)
+
+I1a qualified at `40ddf0dc9e51fc6edf54a3606865f77877ad85e1` ([Scout](https://github.com/xbwtyz/Mappo/actions/runs/46976981935), [Native Preview](https://github.com/xbwtyz/Mappo/actions/runs/46976981924), [draft routing](https://github.com/xbwtyz/Mappo/actions/runs/46976994226)). I1b+c now submitted as one batch; I2a+b+c will qualify together, I3a+b together, then I4. Internal milestones remain acceptance criteria, not separate CI gates. Five total gates including I1a. I1b+c extends centreline/junction selection bounds and engine-matching pivots, suppresses ineligible road/junction scale handles, adds axis arrows using existing movement gestures and exact public reviews, preserves the current guide toggle and exposes it in compact controls. Root authority suppresses ineligible handles; dependency authority stays with the transaction. Unit network/mixed pivot and capability tests, mounted junction X-axis exact review and history; road rotation gesture uses existing live rotation path (full mounted road gesture evidence remains for I4). Qualification pending. No schema/API/budget change.

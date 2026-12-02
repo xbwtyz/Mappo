@@ -203,3 +203,6 @@ Group retirement first qualification: [isolated Scout 46975392366](https://githu
 ### Immediate schedule override — Royal Instruments II
 
 Owner approved the universal transform gizmo on 2026-12-02 after atomic group retirement qualification at `5beeeb36168b54629cbd40774f517c6b0e7c7b60` ([Scout](https://github.com/xbwtyz/Mappo/actions/runs/46975864986), [Native Preview](https://github.com/xbwtyz/Mappo/actions/runs/46975864755), [Draft routing](https://github.com/xbwtyz/Mappo/actions/runs/46975873298)). [Royal Instruments II](royal-instruments-ii.md) now precedes connected-road width reconciliation and intersection recovery. First focused implementation I1a: four area resize corners and four outer rotation corners, legacy upper rotation retained; uses existing uniform scale/rotate review pipeline and unchanged schema/API. Qualification pending. Continue approved instruments batches after each exact-head green; final manual usability acceptance still required.
+
+
+Royal Instruments II consolidated by owner: I1a exact head `40ddf0dc9e51fc6edf54a3606865f77877ad85e1` all workflows passed; I1b+c combined candidate, then I2a+b+c, I3a+b, I4. See [active schedule](royal-instruments-ii.md). Connected-road width work remains queued until Instruments II inspection.

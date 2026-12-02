@@ -2725,6 +2725,33 @@ for(const engine of [chromium,firefox]){
    await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
    console.log('ROYAL_GROUP_RETIRE '+JSON.stringify({browser:engine.name(),roots:ids.length,effects:expected.effects.length,exactConsent:true,history:true}));
   }
+  // Network gizmos and axis arrows use canonical reviewed edits. Exercise
+  // an actual junction gesture, independent of the current axis dropdown.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Royal Network Instruments',mode:'roads-only',replace:true}));
+   await get('nw-tool-select').click();if(!(await get('nw-pivot-mode').isVisible())&&!(await get('nw-all-controls').getAttribute('aria-expanded')==='true'))await get('nw-all-controls').click();await get('nw-transform-guides').check();
+   await get('nw-pivot-mode').selectOption('center');await get('nw-geometry-snap').selectOption('off');await get('nw-live-snap').check();await get('nw-grid-step').fill('1');await get('nw-drag-axis').selectOption('y');
+   const base=await snap(),road=base.project.world.entities.find(e=>e.kind==='road');
+   const junction=base.project.world.entities.find(e=>e.id===road.payload.endId);
+   await chooseKind('junction');await chooseEntity(junction.id);await get('nw-fit').click();
+   const camera=(await readCameraArchive()).workspace.view.camera,rect=await get('nw-map').boundingBox(),layout=nwAreaHandleLayout(nwRenderPlan(base.project),[junction.id],camera,rect.width,rect.height),arrow=layout.handles.find(h=>h.kind==='move'&&h.axis==='x');
+   const q={operation:'translate',targetId:junction.id,dx:1,dy:0};
+   const expected=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   const from={x:rect.x+arrow.x,y:rect.y+arrow.y};
+   // Drag farther than the four-pixel threshold in the ignored direction,
+   // while moving exactly one metre along the explicit X arrow.
+   await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x+camera.zoom,from.y-12,{steps:4});await page.mouse.up();
+   assert(await get('nw-apply').isEnabled());assert.equal(Number(await get('nw-dx').inputValue()),1);assert.equal(Number(await get('nw-dy').inputValue()),0);
+   assert.equal(await get('nw-effects').textContent(),expected.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));assert.deepEqual(await snap(),base);
+   await get('nw-map').focus();await page.keyboard.press('e');const after=await snap();
+   const moved=after.project.world.entities.find(e=>e.id===junction.id);assert.equal(moved.geometry.position.x,junction.geometry.position.x+1);assert.equal(moved.geometry.position.y,junction.geometry.position.y);
+   await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);
+   await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
+   await chooseKind('road');await chooseEntity(road.id);await get('nw-tool-rotate').click();assert(!(await get('nw-rotate').isDisabled()));assert(await get('nw-tool-scale').isDisabled());
+   await get('nw-transform-guides').uncheck();
+   console.log('ROYAL_INSTRUMENTS_II_NETWORK '+JSON.stringify({browser:engine.name(),junctionAxis:true,exactEffects:true,history:true,roadRotationAvailability:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

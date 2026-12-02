@@ -129,7 +129,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-pivot-x').disabled=!enabled;el('nw-pivot-y').disabled=!enabled;
  }
  function areaHandles(view,width,height,plan=view.plan,pivotOverride){
-  const fields=pivotFields();return fields===null?null:nwAreaHandleLayout(plan,selectedIds,camera,width,height,pivotOverride??fields.pivot??null);
+  const fields=pivotFields(),layout=fields===null?null:nwAreaHandleLayout(plan,selectedIds,camera,width,height,pivotOverride??fields.pivot??null);
+  if(!layout)return null;
+  // Respect root permissions in the affordances; the transaction still
+  // independently checks all dependent records and exact effects.
+  const denied={move:!!permissionReason('translate'),rotate:!!permissionReason('rotate'),scale:!!permissionReason('reshape')};
+  return {...layout,handles:layout.handles.filter(h=>!denied[h.kind])};
  }
  // Instruments follow the visible geometry, not an invisible accepted pose.
  // A live/reviewed rotation or scale retains its original transaction pivot.
@@ -560,9 +565,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
      nwPickAreaHandle(visibleAreaHandles(host.view(),width,height),start,9,workbench.handleMode())){
    status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit before another transform');return;
   }
+  let axisHandle=null;
   if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!review&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive())){
     const base=host.view(),layout=areaHandles(base,width,height),hit=nwPickAreaHandle(layout,start,9,workbench.handleMode());
-    if(hit&&hit.kind!=='pivot'){
+    if(hit?.kind==='move')axisHandle=hit;
+    else if(hit&&hit.kind!=='pivot'){
      const source=selectedIds.length===1?nwLiveTranslation(base.plan,base.document.project,selectedId):nwLiveGroupTranslation(base.plan,base.document.project,selectedIds);
      if(!source)return;
      const transform=hit.kind,descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:layout.pivot},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
@@ -580,8 +587,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    }
    const box=e.button===0&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
   if(e.button===0&&(moveKey||workbench.moving())&&!box&&selectedIds.length>1&&!groupMovable){reportError(new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Group contains an unsupported movement root',{},'editor'));return;}
-  let edit=false,offset={dx:0,dy:0};
-  if(e.button===0&&(moveKey||workbench.moving())&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(selectedId||groupMovable)&&!el('nw-preview').disabled){
+  let edit=!!axisHandle,offset={dx:0,dy:0};
+  if(!axisHandle&&e.button===0&&(moveKey||workbench.moving())&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(selectedId||groupMovable)&&!el('nw-preview').disabled){
    const kind=groupMovable?'auto':el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height),prior=reviewedTranslation(),ids=new Set(selectedIds);
    // Hit-test the visible selected geometry, not the accepted location
    // behind it. Restrict picking to this ID, including overlapping parcels.
@@ -590,7 +597,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(edit&&prior)offset=prior;
   }
   const base=host.view(),prior=edit?reviewedTranslation():null,scene=prior?review.plan:base.plan;
-  const snap=el('nw-live-snap').checked,step=Number(el('nw-grid-step').value),axis=el('nw-drag-axis').value;
+  const snap=el('nw-live-snap').checked,step=Number(el('nw-grid-step').value),axis=axisHandle?.axis||el('nw-drag-axis').value;
   if(edit&&snap&&!nwLiveGridStepValid(step)){reportError(new NwDiagnosticError('INVALID_INPUT','Drag snap increment must be 0.001–100 m in millimetre steps',{},'editor'));return;}
   const descriptor=edit?(groupMovable?nwLiveGroupTranslation(scene,base.document.project,selectedIds,prior?review.groupReassignments:[]):nwLiveTranslation(scene,base.document.project,selectedId)):null;
   gesture={id:e.pointerId,start,end:start,box,kind:el('nw-kind').value,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedIds,base,descriptor,background:descriptor?nwLiveBackground(scene,descriptor):null,inventory:descriptor?nwLiveFeedbackInventory(scene,descriptor):null,prior,snap,step,axis,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};

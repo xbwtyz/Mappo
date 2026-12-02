@@ -144,3 +144,19 @@ test('Royal Instruments II: four proportional resize corners and four rotation c
   }
  }
 });
+
+import {nwResolveRotationPivot} from '../src/native/world-rotation.js';
+test('Royal Instruments II: mixed, road and junction gizmos use the native rotation pivot and never offer road scaling',()=>{
+ const project=nwGenerateTown({preset:'small',seed:42,name:'Network instruments',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
+ const render=nwRenderPlan(project),road=project.world.entities.find(e=>e.kind==='road'),j=project.world.entities.find(e=>e.kind==='junction'),parcel=project.world.entities.find(e=>e.kind==='parcel');
+ const camera={x:0,y:0,zoom:2};
+ for(const ids of [[road.id],[road.id,parcel.id],[road.id,j.id],[j.id]]){
+  const layout=nwAreaHandleLayout(render,ids,camera,1000,600);
+  assert(layout);assert(!layout.handles.some(h=>h.kind==='scale'));
+  if(ids.length===1&&ids[0]===j.id){assert.deepEqual(layout.pivot,{x:j.geometry.position.x,y:j.geometry.position.y});assert(!layout.handles.some(h=>h.kind==='rotate'));}
+  else{assert.deepEqual(layout.pivot,nwResolveRotationPivot(project,{targetIds:ids},nwCreateStructureMeter()));assert.equal(layout.handles.filter(h=>h.kind==='rotate'&&h.corner).length,4);}
+  const arrows=layout.handles.filter(h=>h.kind==='move');assert.deepEqual(arrows.map(h=>h.axis),['x','y']);
+  for(const h of arrows){assert.equal(nwPickAreaHandle(layout,h),h);assert.equal(nwPickAreaHandle(layout,h,9,'rotate'),null);}
+  assert.deepEqual(layout,nwAreaHandleLayout(render,[...ids].reverse(),camera,1000,600));
+ }
+});
