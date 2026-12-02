@@ -288,3 +288,25 @@ test('Royal Procession exact tournament paths retain isolated native checks acro
  assert.equal(nativeFoundationRoute({...args,mainTip:head}),'fallback');
  assert.deepEqual(selectTests(args.push,inventory,false,false,'fallback').tests,[...inventory].sort());
 });
+
+// Royal Library: only the versioned public API manifest is an admitted JSON doc.
+test('versioned Royal Library manifest retains isolated Scout qualification',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
+ const native=['tests/native-world-structure.test.js','tests/native-public-api.test.js','tests/native-world-qualification-tiers.test.js'];
+ const inventory=[...inv,...native];
+ const manifests=['docs/api/0.18.0/manifest.json','docs/api/0.19.0/manifest.json'];
+ const correction=['scripts/ci-focused.mjs','tests/ci-focused.test.js'];
+ const cumulative=['src/native/public-api.js',...native,...manifests,...correction];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative,push:correction,inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ const p=selectTests(correction,inventory,false,false,'isolated');
+ assert.deepEqual(p.profiles,['infrastructure','native-foundation']);
+ assert(native.every(f=>p.tests.includes(f)));assert(!p.tests.includes('tests/spatial-recovery-quality.test.js'));
+ for(const path of manifests){assert.equal(nativeFoundationRoute({...args,push:[path]}),'isolated');assert.deepEqual(selectTests([path],inventory,false,false,'isolated').profiles,['native-foundation']);}
+ for(const path of ['docs/api/manifest.json','docs/api/latest/manifest.json','docs/api/0.18.0/other.json','docs/api/00.18.0/manifest.json','docs/api/0.18.0/schema.json','docs/unknown.json','src/core/geometry.js','scripts/build.mjs']){
+  assert.equal(nativeFoundationRoute({...args,cumulative:[...cumulative,path]}),'fallback');
+  assert.equal(nativeFoundationRoute({...args,push:[path]}),'fallback');
+  assert.deepEqual(selectTests([path],inventory,false,false,'isolated').tests,[...inventory].sort());
+ }
+ assert.equal(nativeFoundationRoute({...args,mainTip:head}),'fallback');
+});
