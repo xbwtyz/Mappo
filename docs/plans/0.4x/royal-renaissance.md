@@ -82,7 +82,7 @@ Owner explicitly authorized pushes without repeated permission on 2026-12-01 Pac
 
 ## Status
 
-R0 source census complete. Owner accepted the [R1 blueprint](royal-renaissance-r1-blueprint.md) as usable for now, with later upgrades expected. R2 first workbench passed exact-source Scout (46826779603, 18/18 jobs, 133 s); its unchanged app bundle passed Chromium/Firefox Native Preview (46825501721). Owner hands-on acceptance remains pending; R3 consistent transform/numeric/snap controls is next. Its modular shell retains all existing advanced controls while exposing the first generation/movement/review/history workflow. Broader contextual tools and shared command coverage remain later bounded batches.
+R0/R1 design and R2 workbench are complete under the recorded focused qualification. R3 is qualified at `8912e96d` (Scout 46829462542, Native Preview 46829462452, artifact 15579353903). Owner hands-on acceptance remains distinct. R4 is implemented at `f25c7785` but its browser qualification is red: Native Preview 46832010452 fails an outdated status-message assertion after the new disabled-tool guard; Scout 46832010955 passed. Fix and requalify R4 before R5. See the [consolidated continuation handoff](../../development/handoffs/royal-renaissance-r4-handoff.md) for exact evidence, architecture, decisions, traps and remaining ideas.
 
 
 ## R3 implementation scope
