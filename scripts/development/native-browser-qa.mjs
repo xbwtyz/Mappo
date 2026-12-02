@@ -2135,7 +2135,8 @@ for(const engine of [chromium,firefox]){
     assert(Math.abs(q.x-(pivot.x+.5*(p.x-pivot.x)))<1e-8);assert(Math.abs(q.y-(pivot.y+.5*(p.y-pivot.y)))<1e-8);
    }
    await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,rotated.project);
-   await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,scaled.project);
+   await get('nw-redo').click();const afterHistory=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+   assert.deepEqual(afterHistory.project,scaled.project);assert.equal(afterHistory.revision,scaled.revision+2);
    // A snapped rotation drag submits the same request/effects as the numeric API.
    await get('nw-tool-rotate').click();await get('nw-tool-snapping').locator('summary').click();
    await get('nw-angle-snap').selectOption('increment');await get('nw-angle-step').fill('15');await get('nw-angle-tolerance').fill('5');
@@ -2147,9 +2148,9 @@ for(const engine of [chromium,firefox]){
    await page.mouse.move(rect.x+handle.x,rect.y+handle.y);await page.mouse.down();
    await page.mouse.move(rect.x+center.x+Math.cos(theta)*v.x+Math.sin(theta)*v.y,rect.y+center.y-Math.sin(theta)*v.x+Math.cos(theta)*v.y,{steps:5});
    await page.waitForFunction(()=>document.getElementById('nw-review-strip').dataset.state==='live');
-   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaled);await page.mouse.up();
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),afterHistory);await page.mouse.up();
    assert.equal(Number(await get('nw-angle').inputValue()),45);assert.equal(await get('nw-effects').textContent(),snappedEffects);
-   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaled);
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),afterHistory);
    // Movement snapping is visible in the workbench and does not quantize numeric nudges.
    await get('nw-tool-move').click();await get('nw-tool-snapping').locator('summary').click();
    await get('nw-live-snap').check();await get('nw-grid-step').fill('1');await get('nw-geometry-snap').selectOption('off');
@@ -2160,14 +2161,14 @@ for(const engine of [chromium,firefox]){
    const at={x:moveRect.x+moveRect.width/2+(mid.x-moveCamera.x)*moveCamera.zoom,y:moveRect.y+moveRect.height/2-(mid.y-moveCamera.y)*moveCamera.zoom};
    await page.mouse.move(at.x,at.y);await page.mouse.down();await page.mouse.move(at.x+1.2*moveCamera.zoom,at.y,{steps:4});await page.mouse.up();
    assert.equal(Number(await get('nw-dx').inputValue()),1);assert.equal(Number(await get('nw-dy').inputValue()),0);
-   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaled);
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),afterHistory);
    // Canonical controls return to their old homes without value/listener duplication.
    await get('nw-all-controls').click();assert(await get('nw-angle').evaluate(e=>!!e.closest('#nw-advanced-content')));
    await get('nw-all-controls').click();await get('nw-tool-rotate').click();assert(await get('nw-angle').isVisible());
    assert.equal(await get('nw-pivot-mode').inputValue(),'custom');
    const ids=await page.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id));assert.equal(new Set(ids).size,ids.length);
    await get('nw-angle').fill('');await get('nw-rotate').click();assert(await get('nw-apply').isDisabled());
-   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),scaled);
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),afterHistory);
    await get('nw-angle').fill('30');await get('nw-map').focus();await page.keyboard.press('Escape');
    await page.screenshot({path:new URL(engine.name()+'-renaissance-r3.png',dir).pathname});
    console.log('RENAISSANCE_R3 '+JSON.stringify({browser:engine.name(),numericRotation:true,numericScale:true,customPivot:true,apiEffectParity:true,handleSnap:true,moveSnap:true,exactKeyboardStep:true,toolReviewGuard:true,fieldFocus:true,history:true,restoredControls:true,unsupportedRoadScale:true,invalidPreserved:true}));
