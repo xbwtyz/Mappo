@@ -1,0 +1,30 @@
+# Royal Renaissance R9 — final inspection
+
+Candidate audit, not owner acceptance. Branch feature/new-world-native-foundation, draft PR #165. R8b exact-head qualification recorded in the [campaign plan](../../plans/0.4x/royal-renaissance.md). The R0 census enumerates 153 original control IDs, 20 facade methods, 34 operation variants and 46 capabilities. All 153 IDs remain in the standalone source; all 46 capability strings match the facade source. R9 embeds the original inventory in the existing mounted harness and checks it in both modes and each browser. Original methods and operation contracts unchanged; no engine/API/schema or CI policy change. Retire, related and focus legacy buttons are retained in Advanced; compact commands are the equivalent shared registry actions. Not every API method requires a dedicated playground button; executable requests remain available to trusted integrations via the documented facade. No arbitrary execution.
+
+## Scenario evidence and owner checklist
+
+The mappings below refer to mounted assertions in native-browser-qa.mjs on qualified R8b and earlier cumulative runs. R9 reruns them on the exact candidate; results pending. The prior tests are evidence of scenario components, not a claim of unaided human completion or full compact end-to-end parity in every variant.
+
+| Scenario | Automated evidence | Owner check | Owner result / time / dead ends |
+| --- | --- | --- | --- |
+| U01 | R2 roads-only selection and R4 inspector facts | Generate roads-only, select and identify a road | Pending |
+| U02 | R2 repeated Move drag + prior Q-drag regression; undo/redo | Q-drag road, E, repeat from accepted pose, undo/redo | Pending |
+| U03 | R3 exact step and field focus, existing keyboard tests | Set step, type in field, nudge on map | Pending |
+| U04 | R3 rotation tool and existing road rotation tests | Rotate road, cancel; retry, apply | Pending |
+| U05 | R5 width, insertion, fixed endpoints, drag, removal, history | Shape road; move/remove interior point; width | Pending |
+| U06 | R6 split/merge/crossing/weld, refusal and history | Create junctions/road, split/merge, weld | Pending |
+| U07 | R4 lock reason, existing diagnostic focus and refusal tests | Refuse protected edit, focus implicated records, cancel | Pending |
+| U08 | R2/R4 review guard, R9 document/history guard | Attempt tool/selection/history/generation switch during review; Escape | Pending |
+| U09 | R7 Shift/marquee, formation, mixed-kind explanation | Select group, apply one formation; try mixed scale | Pending |
+| U10 | Existing archive roundtrips, R8a workspace, R8b isolated playground, R9 save guard | Save/reopen, change workspace, experiment in sandbox | Pending |
+
+Test at normal desktop and 32:9 ultrawide; record which controls required Advanced, any misleading disabled explanation, timing only if measured, and problems affecting ordinary edits. Owner can accept the provisional layout or require bounded corrections. Automated green alone does not satisfy this gate.
+
+## Destination reconciliation
+
+Original controls remain intact with canonical listeners and advanced homes. Compact routes: document and navigation bar (generate, archive, history, fit/zoom); Select/Move and recovery, Rotate/Scale and snapping/pivot; road creation/shape/topology; Groups; Vertices/Frontage/Land/Protections/Measure; Workspace layers/preferences/diagnostics and recovery; persistent effects and refusal focus; contextual selection/filter/related/focus/delete; API playground. R9 checks inventory identity and API availability, not simultaneous visibility/enabled state. Detailed assignments remain in [R0](royal-renaissance-r0-census.md).
+
+## Gate
+
+Exact candidate isolated Scout plus both-browser Native Preview with R9 flag, prior regression evidence and downloadable standalone. Final owner hands-on acceptance remains required before deferred topology resumes. No review-ready CI, merge, release, publishing or deployment authorization. Rollback restricted to R9 layout/document guard and inspection additions.

@@ -35,7 +35,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  aside h2{margin-bottom:8px}aside p{margin:7px 0}aside button{padding:5px 7px}aside summary{cursor:pointer;font-weight:600;padding:7px 0}
  #nw-details{font-size:12px}#nw-selected-id{max-height:30px;overflow:auto}#nw-advanced{margin-top:10px;border-top:1px solid #b8c0ac}
  #nw-advanced>div>section{border-top:1px solid #d5dccd;padding-top:8px}#nw-advanced h3{font-size:14px;margin:8px 0}
- #nw-review-strip{position:absolute;z-index:6;bottom:14px;left:max(16px,calc((100vw - 1888px)/2));right:calc(max(16px,calc((100vw - 1888px)/2)) + 352px);background:#fafdf8;border:1px solid #91ad91;border-radius:8px;padding:9px 12px;box-shadow:0 2px 10px #303b3215}
+ #nw-review-strip{position:absolute;z-index:6;bottom:14px;left:max(16px,calc((100vw - 1888px)/2));right:calc(max(16px,calc((100vw - 1888px)/2)) + var(--nw-inspector-reserve,352px));background:#fafdf8;border:1px solid #91ad91;border-radius:8px;padding:9px 12px;box-shadow:0 2px 10px #303b3215}
  #nw-review-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#nw-review-state{font-weight:700;margin-right:auto;font-size:13px}
  #nw-review-strip p{margin:5px 0;font-size:12px}#nw-review-strip details{max-height:30vh;overflow:auto}#nw-effects{font-size:11px;margin:6px 0}
  #nw-preview-label,#nw-live-feedback{font-size:12px}#nw-preview-label{margin:4px 0}#nw-diagnostic{max-height:24vh;overflow:auto;margin:6px 0!important;padding:6px!important}
@@ -45,7 +45,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  #nw-inspector-collapse{float:right}body.nw-inspector-hidden aside{display:none}body.nw-inspector-hidden #nw-review-strip{right:max(16px,calc((100vw - 1888px)/2))}
  #nw-tool-hint{font-size:12px;color:#566255}.nw-document label{font-size:12px}#nw-history{font-size:11px}
  @media(max-height:760px){header{padding-top:5px;padding-bottom:5px}.nw-tools{margin-top:4px}.nw-options{margin-top:4px}aside{top:8px;bottom:8px}#nw-review-strip{bottom:8px}}
- @media(max-width:1100px){aside{width:280px;right:8px}#nw-review-strip{left:8px;right:304px}.nw-document h1{font-size:14px}.nw-options label{font-size:11px}#nw-tool-hint{flex-basis:100%}}
+ @media(max-width:1100px){aside{width:280px;right:8px}#nw-review-strip{left:8px;right:var(--nw-inspector-reserve,304px)}.nw-document h1{font-size:14px}.nw-options label{font-size:11px}#nw-tool-hint{flex-basis:100%}}
  `;doc.head.append(style);
  const documentRow=make('div');documentRow.className='nw-document';
  documentRow.append(header.querySelector('h1'));
@@ -112,7 +112,8 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  advancedButton.addEventListener('click',()=>panel(!advanced.open));
  advanced.addEventListener('toggle',()=>{if(doc.body.classList.contains('nw-show-all')!==advanced.open)panel(advanced.open);else advancedButton.setAttribute('aria-expanded',String(advanced.open));});
  inspectorToggle.addEventListener('click',()=>{const hidden=doc.body.classList.toggle('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded',String(!hidden));onLayout();});
- const ro=typeof win.ResizeObserver==='function'?new win.ResizeObserver(()=>onLayout()):null;ro?.observe(aside,{box:'border-box'});
+ function syncInspectorReserve(){const width=aside.getBoundingClientRect().width;if(width>0){const reserve=Math.ceil(width)+32+'px';if(doc.body.style.getPropertyValue('--nw-inspector-reserve')!==reserve)doc.body.style.setProperty('--nw-inspector-reserve',reserve);}}
+ const ro=typeof win.ResizeObserver==='function'?new win.ResizeObserver(()=>{syncInspectorReserve();onLayout();}):null;ro?.observe(aside,{box:'border-box'});
  syncTools();
  return Object.freeze({
   activate,active:()=>tools.current(),
@@ -137,7 +138,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
    contextual.render(inspection,roots,world,doc.body.classList.contains('nw-show-all'));
    if(commandSet)for(const id of toolIds){const b=get('nw-tool-'+id),a=commandSet.describe(id);b.disabled=!a.enabled;b.title=a.reason||a.label;}
    if(commandSet){const a=commandSet.describe('api-playground');apiButton.disabled=!a.enabled;apiButton.title=a.reason||a.label;}
-   syncTools();
+   syncInspectorReserve();syncTools();
   },
   // Reserve unobscured screen space only. This cannot alter world geometry.
   safeRect(){
