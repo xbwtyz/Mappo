@@ -705,7 +705,7 @@ test('Open Kingdom: native archive import is explicit, bounded, atomic and inval
  assert.throws(()=>api.world.importArchive({text:'x'.repeat(20*1024*1024+1),replace:true}),/byte limit/);assert.equal(host.view(),base);
  const id=api.world.getEntities('parcel')[0].id,r=api.edit.preview({operation:'translate',targetId:id,dx:1,dy:0});
  const notices=[];const off=api.events.on('worldChanged',e=>notices.push(e));
- const receipt=api.world.importArchive({text,replace:true});assert.equal(receipt.reason,'open');assert.deepEqual(api.world.getSnapshot().project,snapshot.project);
+ const receipt=api.world.importArchive({text,replace:true});assert.equal(receipt.reason,'open');assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(snapshot.project));
  assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),/stale/i);
  await Promise.resolve();assert.equal(notices.length,1);assert.equal(notices[0].reason,'open');off();
 });
