@@ -860,3 +860,66 @@ test('Open Kingdom: road reshape through the public API, exact preview and conse
  api.edit.apply(r.reviewId,r.effects.map(e=>e.id));assert.deepEqual(api.world.getEntity(targetId).geometry.interior,[{x:220,y:215,z:0}]);
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,before.project);
 });
+
+
+// B3: construct an independently admissible native archive, retaining one
+// generated consumer and its original accepted first-segment station. The
+// road bends east of the footprint; its second segment faces the east door.
+// All changes to the adopted world then use the actual public API.
+function nwApiBentFrontageFixture(){
+ const {api,host}=fixture(),archive=JSON.parse(api.world.exportArchive()),w=archive.project.world;
+ const building=w.entities.find(e=>e.kind==='building'),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id);
+ const path=w.entities.find(e=>e.id===binding.targetId),connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id),road=w.entities.find(e=>e.id===connection.targetId);
+ const start=w.entities.find(e=>e.id===road.payload.startId),end=w.entities.find(e=>e.id===road.payload.endId);
+ assert.equal(start.geometry.position.x,0);assert.equal(start.geometry.position.y,0);
+ assert(connection.payload.targetPort.distance<24);
+ const keep=new Set([building.id,path.id,road.id,start.id,end.id,...w.entities.filter(e=>e.kind==='settlement'||e.kind==='region').map(e=>e.id)]);
+ w.entities=w.entities.filter(e=>keep.has(e.id));w.relations=w.relations.filter(r=>keep.has(r.sourceId)&&keep.has(r.targetId));
+ road.geometry.interior=[{x:24,y:0,z:0}];end.geometry.position={x:24,y:35,z:0};
+ nwValidateRelationships(archive.project,nwCreateStructureMeter());
+ const imported=api.world.importArchive({text:JSON.stringify(archive),replace:true});
+ assert.equal(imported.reason,'open');
+ return {api,host,buildingId:building.id,pathId:path.id,connectionId:connection.id,roadId:road.id};
+}
+test('Royal Curvature B3: native bent-road frontage uses public preview, consent, protection, history and archive replay',async()=>{
+ const {api,host,buildingId,pathId,connectionId,roadId}=nwApiBentFrontageFixture();
+ const q={operation:'frontage',targetId:buildingId,polygonIndex:0,edgeIndex:1};
+ const initial=api.world.getSnapshot(),bytes=p=>nwCanonicalWorldBytes(p),original=initial.project.world;
+ const relation=p=>p.world.relations.find(r=>r.id===connectionId);
+ const commit=r=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const lock=api.edit.preview({operation:'policy',targetId:buildingId,kind:'lock',aspect:'function',enabled:true});commit(lock);
+ const locked=api.world.getSnapshot();assert.throws(()=>indexed(api,q),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');assert.deepEqual(api.world.getSnapshot(),locked);
+ api.edit.undo();assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(initial.project));
+ const before=api.world.getSnapshot(),history=api.edit.history(),notices=[],off=api.events.on('worldChanged',e=>notices.push(e));
+ let r=indexed(api,q);assert(Object.isFrozen(r)&&Object.isFrozen(r.effects));assert.deepEqual(api.world.getSnapshot(),before);
+ api.edit.cancel(r.reviewId);assert.deepEqual(api.world.getSnapshot(),before);assert.deepEqual(api.edit.history(),history);
+ r=indexed(api,q);assert.throws(()=>api.edit.apply(r.reviewId,[]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');
+ assert.deepEqual(api.world.getSnapshot(),before);
+ r=indexed(api,q);assert.deepEqual(r.effects.map(e=>e.id).sort(),[buildingId,pathId,connectionId].sort());
+ const receipt=commit(r),after=api.world.getSnapshot(),world=after.project.world,building=api.world.getEntity(buildingId),path=api.world.getEntity(pathId),edge=relation(after.project);
+ assert.equal(receipt.revision,before.revision+1);assert.equal(edge.targetId,roadId);assert.equal(edge.payload.targetPort.side,'left');
+ const entryY=building.geometry.transform.y+building.payload.ports[0].point.y;
+ assert.equal(edge.payload.targetPort.distance,24+entryY);
+ assert.deepEqual(path.geometry.points,[{x:building.geometry.transform.x+building.payload.ports[0].point.x,y:entryY,z:0},{x:21,y:entryY,z:0}]);
+ assert.deepEqual(world.allocation,original.allocation);
+ assert.deepEqual(world.entities.filter(e=>e.id!==buildingId&&e.id!==pathId),original.entities.filter(e=>e.id!==buildingId&&e.id!==pathId));
+ assert.deepEqual(world.relations.filter(e=>e.id!==connectionId),original.relations.filter(e=>e.id!==connectionId));
+ nwValidateRelationships(after.project,nwCreateStructureMeter());
+ assert.throws(()=>commit(r),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+ await Promise.resolve();assert.equal(notices.length,1);assert.equal(notices[0].reason,'apply');
+ api.edit.undo();assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(before.project));
+ api.edit.redo();assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(after.project));
+ // Choose the north face next. Its departure is parallel to the second
+ // segment; a valid route must turn before it can reach that segment.
+ const next=indexed(api,{...q,edgeIndex:2});commit(next);
+ const turned=api.world.getSnapshot(),turnedPath=api.world.getEntity(pathId),turnedEdge=relation(turned.project);
+ assert(turnedPath.geometry.points.length>=3&&turnedPath.geometry.points.length<=4);
+ assert.equal(turnedEdge.targetId,roadId);assert(turnedEdge.payload.targetPort.distance>24);
+ nwValidateRelationships(turned.project,nwCreateStructureMeter());
+ api.edit.undo();assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(after.project));
+ api.edit.redo();assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(turned.project));
+ const saved=api.world.exportArchive(),open=api.world.importArchive({text:saved,replace:true});
+ assert.equal(open.reason,'open');assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(turned.project));
+ assert.equal(api.edit.history().undo,0);assert.equal(api.edit.history().redo,0);
+ off();assert.equal(host.view().revision,open.revision);
+});
