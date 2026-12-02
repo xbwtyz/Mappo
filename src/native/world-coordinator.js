@@ -5,7 +5,6 @@ import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.j
 import { nwBuildTranslation } from './world-transformation.js';
 import { nwBuildGroupTranslation } from './world-group-translation.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
-export { nwGroupRouteImproves } from './world-access.js';
 import { nwVerifyGroupDelta } from './world-group-delta.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
