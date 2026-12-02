@@ -201,3 +201,15 @@ test('local frame rotates edge grips and samples projected displacement without 
  assert.deepEqual(nwSampleAxisScale(grip,east,{x:east.x,y:(anchor.y+east.y)/2}),{factorX:.5,factorY:1});
  assert.equal(nwPickAreaHandle(layout,east,9,'scale'),east);
 });
+
+test('dense area selection retains a single bounded deterministic handle inventory at desktop and ultrawide sizes',()=>{
+ const project=nwGenerateTown({preset:'medium',seed:42,name:'Dense Transformer',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
+ const render=nwRenderPlan(project),ids=render.areas.filter(a=>a.kind==='parcel'||a.kind==='building').map(a=>a.id);
+ assert(ids.length>=40);
+ for(const [width,height] of [[1920,1080],[2560,720]])for(const zoom of [.01,1,10]){
+  const camera={x:0,y:0,zoom},layout=nwAreaHandleLayout(render,ids,camera,width,height);
+  assert(layout);assert.equal(layout.handles.length,16);
+  assert.deepEqual(layout,nwAreaHandleLayout(render,[...ids].reverse(),camera,width,height));
+  for(const handle of layout.handles)assert.equal(nwPickAreaHandle(layout,handle),handle);
+ }
+});

@@ -1,4 +1,4 @@
-import {nwAreaHandleLayout,nwAxisScaleGrip} from '../../src/native/preview-handles.js';
+import {nwAreaHandleLayout,nwAxisScaleGrip,nwLocalScaleLayout} from '../../src/native/preview-handles.js';
 import assert from 'node:assert/strict';
 import {nwExpectedApiInventory,nwExpectedEffectText,nwCaptureCameraFrame,nwFramePoint} from './native-browser-helpers.mjs';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -2850,6 +2850,106 @@ for(const engine of [chromium,firefox]){
    const localOption=await get('nw-scale-space').locator('option[value=local]').evaluate(o=>({disabled:o.disabled,attribute:o.hasAttribute('disabled'),css:o.matches(':disabled'),selected:o.selected}));
    assert.deepEqual(localOption,{disabled:true,attribute:true,css:true,selected:false});
    console.log('ROYAL_INSTRUMENTS_II_PRECISION '+JSON.stringify({browser:engine.name(),numericLocal:true,exactApiEffects:true,history:true,unsupportedLocalGuard:true}));
+  }
+  // I4: integrated real pointer gestures on already qualified seed-42 worlds.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const applyApi=async q=>page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return a.world.getSnapshot();},q);
+   const inspectApi=async q=>page.evaluate(q=>{const a=window.Mappo;try{const r=a.edit.preview(q);a.edit.cancel(r.reviewId);return {review:r};}catch(e){return {diagnostic:e.diagnostic};}},q);
+   const actualReview=async()=>({label:await get('nw-preview-label').textContent(),effects:await get('nw-effects').textContent()});
+   // Reuse the qualified fresh medium first-building quarter turn.
+   await page.evaluate(()=>window.Mappo.world.generate({preset:'medium',seed:42,name:'Grand Transformer Inspection',replace:true}));
+   const initial=await snap(),id=initial.project.world.entities.find(e=>e.kind==='building').id;
+   await applyApi({operation:'rotate',targetIds:[id],angleDegrees:90});
+   if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
+   await chooseKind('building');await chooseEntity(id);await get('nw-tool-scale').click();
+   const states=[(await snap()).project],trials=[];
+   assert.equal(states[0].world.entities.find(e=>e.id===id).geometry.transform.rotation,Math.PI/2);
+   for(const viewport of [{width:1920,height:1080},{width:2560,height:720}]){
+    await page.setViewportSize(viewport);
+    const base=await snap(),building=base.project.world.entities.find(e=>e.id===id),angle=building.geometry.transform.rotation;
+    const render=nwRenderPlan(base.project),pivot=nwAreaHandleLayout(render,[id],{x:0,y:0,zoom:1},1000,600).pivot;
+    // Choose a bounded admitted shrink from real public reviews. A valid
+    // route is not assumed for every axis; report refusal causes honestly.
+    let candidate=null;const refusals=[];
+    for(const [edge,fx,fy] of [['e',.75,1],['n',1,.75],['e',.5,1],['n',1,.5],['e',.9,1],['n',1,.9]]){
+     const q={operation:'scale',mode:'resize',targetIds:[id],factorX:fx,factorY:fy,axisSpace:'local',pivot};
+     const probe=await inspectApi(q);
+     assert.deepEqual(await snap(),base);
+     if(probe.review){candidate={edge,fx,fy};break;}
+     refusals.push({edge,fx,fy,code:probe.diagnostic?.code});
+    }
+    assert(candidate,'No admissible rotated local shrink: '+JSON.stringify(refusals));
+    await get('nw-scale-space').selectOption('local');await get('nw-pivot-mode').selectOption('custom');
+    await get('nw-pivot-x').fill(String(pivot.x));await get('nw-pivot-y').fill(String(pivot.y));
+    await get('nw-focus-selection').click();
+    const frame=await captureCameraFrame(),{camera,rect}=frame,layout=nwLocalScaleLayout(render,[id],camera,rect.width,rect.height,angle,pivot);
+    const h=layout.handles.find(h=>h.edge===candidate.edge),grip=nwAxisScaleGrip(layout,h,camera,rect.width,rect.height,true);
+    assert(grip&&grip.localFrame);
+    const p=nwFramePoint(frame,pivot),from={x:rect.x+h.x,y:rect.y+h.y},factor=candidate.edge==='e'?candidate.fx:candidate.fy,to={x:p.x+(from.x-p.x)*factor,y:p.y+(from.y-p.y)*factor};
+    assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',from),'local grip is obscured');
+    await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:5});
+    await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('local axes'));
+    assert.deepEqual(await snap(),base);await page.mouse.up();
+    assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+    const displayed=await actualReview();assert.match(displayed.label,/local axes/);
+    const fx=Number(await get('nw-scale-x').inputValue()),fy=Number(await get('nw-scale-y').inputValue());
+    assert(Math.abs(fx-candidate.fx)<.025&&Math.abs(fy-candidate.fy)<.025);
+    const exact={operation:'scale',mode:'resize',targetIds:[id],factorX:fx,factorY:fy,axisSpace:'local',pivot};
+    // Commit the actual gesture, then independently replay the same exact
+    // request from undo-restored geometry and compare full accepted state.
+    await get('nw-map').focus();await page.keyboard.press('e');const after=await snap();
+    assert.equal(after.revision,base.revision+1);nwValidateRelationships(after.project,nwCreateStructureMeter());
+    const next=after.project.world.entities.find(e=>e.id===id);
+    assert.equal(next.geometry.transform.rotation,angle);
+    for(let i=0;i<building.geometry.polygons[0].outer.length;i++){
+     const v=building.geometry.polygons[0].outer[i],z=next.geometry.polygons[0].outer[i];assert(Math.hypot(z.x-v.x*fx,z.y-v.y*fy)<1e-8);
+    }
+    await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);
+    const replay=await inspectApi(exact);assert(replay.review,JSON.stringify(replay.diagnostic));assert.equal(displayed.effects,nwExpectedEffectText(replay.review.effects));
+    assert.deepEqual((await applyApi(exact)).project,after.project);
+    states.push(after.project);trials.push({viewport,edge:candidate.edge,factorX:fx,factorY:fy,refusals});
+    await page.screenshot({path:new URL(engine.name()+'-transformer-local-'+viewport.width+'.png',dir).pathname});
+   }
+   for(let i=states.length-2;i>=0;i--){await get('nw-undo').click();assert.deepEqual((await snap()).project,states[i]);}
+   for(let i=1;i<states.length;i++){await get('nw-redo').click();assert.deepEqual((await snap()).project,states[i]);}
+   const accepted=await snap(),archive=await readCameraArchive();assert.deepEqual(nwCanonicalWorldBytes(archive.project),nwCanonicalWorldBytes(accepted.project));
+   await get('nw-open').setInputFiles({name:'transformer-inspection.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(archive))});
+   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   assert.deepEqual(nwCanonicalWorldBytes((await snap()).project),nwCanonicalWorldBytes(accepted.project));
+   await applyApi({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});
+   await chooseKind('building');await chooseEntity(id);
+   assert(await get('nw-tool-scale').isDisabled(),'protected geometry must disable Scale');
+   const locked=await snap(),refused=await inspectApi({operation:'scale',mode:'resize',targetIds:[id],factorX:.9,factorY:1,axisSpace:'local'});
+   assert.equal(refused.diagnostic?.code,'AUTHORITY_RESTRICTION');assert.deepEqual(await snap(),locked);
+   console.log('TRANSFORMER_I4_LOCAL '+JSON.stringify({browser:engine.name(),trials,repeat:true,apiParity:true,history:true,archive:true,protected:true}));
+   // Connected road rotation: same accepted 1-degree fixture as the
+   // earlier Road Rotation Then Move regression, now through a real grip.
+   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Transformer road grip',replace:true}));
+   const roadBase=await snap(),road=roadBase.project.world.entities.find(e=>e.kind==='road'),q={operation:'rotate',targetIds:[road.id],angleDegrees:1,allowClearance:false};
+   const expected=await inspectApi(q);assert(expected.review,JSON.stringify(expected.diagnostic));
+   await chooseKind('road');await chooseEntity(road.id);await get('nw-tool-rotate').click();
+   await get('nw-pivot-mode').selectOption('center');await get('nw-rotation-clearance').uncheck();
+   await get('nw-angle-snap').selectOption('increment');await get('nw-angle-step').fill('1');await get('nw-angle-tolerance').fill('0.5');
+   await get('nw-focus-selection').click();
+   const {camera,rect}=await captureCameraFrame(),layout=nwAreaHandleLayout(nwRenderPlan(roadBase.project),[road.id],camera,rect.width,rect.height),center=layout.handles[0];
+   // Choose the largest reachable lever arm; sample a larger initial
+   // movement to cross the pointer threshold, then settle at one degree.
+   const handles=layout.handles.filter(h=>h.kind==='rotate'&&h.x>5&&h.y>5&&h.x<rect.width-5&&h.y<rect.height-5).sort((a,b)=>Math.hypot(b.x-center.x,b.y-center.y)-Math.hypot(a.x-center.x,a.y-center.y));
+   let h=null;for(const v of handles)if(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',{x:rect.x+v.x,y:rect.y+v.y})){h=v;break;}
+   assert(h,'No reachable road rotation handle');
+   const v={x:h.x-center.x,y:h.y-center.y},radius=Math.hypot(v.x,v.y);
+   assert(radius>120,'Insufficient pointer lever arm for one-degree road rotation: '+radius);
+   const point=degrees=>{const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return {x:rect.x+center.x+c*v.x+s*v.y,y:rect.y+center.y-s*v.x+c*v.y};};
+   const start={x:rect.x+h.x,y:rect.y+h.y},overshoot=point(5),end=point(1);
+   await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(overshoot.x,overshoot.y,{steps:3});await page.mouse.move(end.x,end.y,{steps:3});await page.mouse.up();
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+   assert.equal(Number(await get('nw-angle').inputValue()),1);
+   assert.equal(await get('nw-effects').textContent(),nwExpectedEffectText(expected.review.effects));assert.deepEqual(await snap(),roadBase);
+   await get('nw-map').focus();await page.keyboard.press('e');const roadAfter=await snap();nwValidateRelationships(roadAfter.project,nwCreateStructureMeter());assert.equal(roadAfter.revision,roadBase.revision+1);
+   await get('nw-undo').click();assert.deepEqual((await snap()).project,roadBase.project);await get('nw-redo').click();assert.deepEqual((await snap()).project,roadAfter.project);
+   await page.screenshot({path:new URL(engine.name()+'-transformer-road.png',dir).pathname});
+   console.log('TRANSFORMER_I4_ROAD '+JSON.stringify({browser:engine.name(),angle:1,exactApiEffects:true,relationships:true,history:true}));
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
