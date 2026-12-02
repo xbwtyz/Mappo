@@ -440,6 +440,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
   el('nw-road-split').disabled=info?.kind!=='road';el('nw-road-crossroads').disabled=info?.kind!=='road';
+  el('nw-road-edit-width').disabled=info?.kind!=='road';el('nw-road-width-preview').disabled=info?.kind!=='road';
+  el('nw-road-edit-width').value=info?.kind==='road'?String(info.payload.width):'';
   el('nw-road-interior').disabled=info?.kind!=='road';el('nw-road-reshape').disabled=info?.kind!=='road';
   el('nw-road-interior').value=info?.kind==='road'?info.geometry.interior.map(p=>p.x+', '+p.y).join('\n'):'';
   el('nw-junction-retire').disabled=info?.kind!=='junction';el('nw-road-merge').disabled=info?.kind!=='junction';
@@ -960,6 +962,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const distance=el('nw-road-split-distance').value;
    if(!distance.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter split distance from start',{},'editor');
    integration.api.edit.preview({operation:'road-split',targetId:selectedId,distance:Number(distance)});
+  }catch(e){reportError(e);}
+ });
+ el('nw-road-edit-width').addEventListener('input',()=>{clearReview();paint();});
+ el('nw-road-width-preview').addEventListener('click',()=>{
+  clearReview();
+  try{
+   const width=el('nw-road-edit-width').value;
+   if(!width.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter selected road width in metres',{},'editor');
+   integration.api.edit.preview({operation:'road-width',targetId:selectedId,width:Number(width)});
   }catch(e){reportError(e);}
  });
  el('nw-road-split-distance').addEventListener('input',()=>{clearReview();paint();});

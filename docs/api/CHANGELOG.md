@@ -10,7 +10,7 @@
 
 ## 0.25.0 — Royal Highways A2
 
-`road-width` now admits eligible served straight and bent roads with isolated endpoints. Preserve exact cumulative station and side while adjusting the physical terminal; if invalid, reuse the existing bounded same-road same-side frontage reconstruction. Exact automated path and station effects require consent. Shared, authored, unbound and longer unsupported routes refuse; connected junction reconciliation remains deferred. No new variants or methods, allocation, demolition, provider reassignment, schema or budget change. Qualification pending.
+`road-width` now admits eligible served straight and bent roads with isolated endpoints. Preserve exact cumulative station and side while adjusting the physical terminal; if invalid, reuse the existing bounded same-road same-side frontage reconstruction. Exact automated path and station effects require consent. Shared, authored, unbound and longer unsupported routes refuse; connected junction reconciliation remains deferred. No new variants or methods, allocation, demolition, provider reassignment, schema or budget change. Qualified 4009ff51bf79fca896dcee8845e06ef4fbadad7e (Scout 46806307675, Native Preview 46806307642, Draft 46806314191). A3 adds mounted numeric width editing using the same public API; browser qualification pending.
 
 ## 0.24.0 — Royal Highways A1
 

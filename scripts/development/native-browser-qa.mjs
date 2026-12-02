@@ -1046,6 +1046,45 @@ for(const engine of [chromium,firefox]){
    assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),locked);
    await get('nw-undo').click();canonical((await snapshot()).project,dragged.project);
    console.log('ROYAL_CURVATURE_C2C '+JSON.stringify({browser:engine.name(),numericApiParity:true,dragRepair:true,insertDeletePreserve:true,cancel:true,undo:true,redo:true,archive:true,protection:true,immutable:true,allocation:true}));
+   // A3: reuse the small served-road fixture, not a separate generated corpus.
+   await page.evaluate(project=>{const a=window.Mappo,archive=JSON.parse(a.world.exportArchive());archive.project=project;a.world.importArchive({text:JSON.stringify(archive),replace:true});},base.project);
+   assert(await get('nw-road-edit-width').isDisabled());assert(await get('nw-road-width-preview').isDisabled());
+   await get('nw-entity').selectOption(targetId);
+   const original=await snapshot(),oldWidth=lookup(original,targetId).payload.width;
+   assert.equal(Number(await get('nw-road-edit-width').inputValue()),oldWidth);
+   const width=oldWidth+.2,request={operation:'road-width',targetId,width},apiReview=await probe(request);
+   assert.deepEqual(apiReview.effects.map(e=>e.id).sort(),[targetId,pathId].sort());
+   const previewWidth=async n=>{await get('nw-road-edit-width').fill(String(n));await get('nw-road-width-preview').click();};
+   await previewWidth(width);
+   assert.equal(await get('nw-effects').textContent(),effectsText(apiReview));
+   assert.deepEqual(await snapshot(),original);
+   await get('nw-cancel').click();assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),original);
+   await previewWidth(width);await applyKey();
+   const widened=await snapshot();
+   assert.equal(lookup(widened,targetId).payload.width,width);
+   assert.deepEqual(lookup(widened,targetId).geometry,lookup(original,targetId).geometry);
+   assert.deepEqual(lookup(widened,buildingId),lookup(original,buildingId));
+   assert.notDeepEqual(lookup(widened,pathId),lookup(original,pathId));
+   assert.deepEqual(station(widened),station(original));
+   assert.deepEqual(widened.project.world.allocation,original.project.world.allocation);
+   nwValidateRelationships(widened.project,nwCreateStructureMeter());
+   assert.equal(Number(await get('nw-road-edit-width').inputValue()),width);
+   await get('nw-undo').click();canonical((await snapshot()).project,original.project);
+   await get('nw-redo').click();canonical((await snapshot()).project,widened.project);
+   await get('nw-entity').selectOption(targetId);
+   const narrow=oldWidth-.2;await previewWidth(narrow);await get('nw-apply').click();
+   const narrowed=await snapshot();assert.equal(lookup(narrowed,targetId).payload.width,narrow);
+   nwValidateRelationships(narrowed.project,nwCreateStructureMeter());
+   const saveWidth=page.waitForEvent('download');await get('nw-save').click();const widthArchive=await readFile(await (await saveWidth).path());
+   await get('nw-open').setInputFiles({name:'a3-width-roundtrip.mappo.json',mimeType:'application/json',buffer:widthArchive});
+   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   canonical((await snapshot()).project,narrowed.project);
+   assert(await get('nw-road-edit-width').isDisabled());assert(await get('nw-road-width-preview').isDisabled());
+   await page.evaluate(id=>{const a=window.Mappo,r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},pathId);
+   await get('nw-entity').selectOption(targetId);const protectedWidth=await snapshot();
+   await previewWidth(width);assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),protectedWidth);
+   await get('nw-undo').click();canonical((await snapshot()).project,narrowed.project);
+   console.log('ROYAL_HIGHWAYS_A3 '+JSON.stringify({browser:engine.name(),numericApiParity:true,widen:true,narrow:true,dependentRepair:true,stationPreserved:true,cancel:true,keyboardApply:true,undo:true,redo:true,archive:true,protection:true,selectionReset:true,immutable:true,allocation:true}));
   }
   // LC-7: bounded medium/large mounted interaction trials. Real pointerdown
   // and initial move establish capture; scripted bursts stress the same
