@@ -2747,7 +2747,7 @@ for(const engine of [chromium,firefox]){
    // while moving exactly one metre along the explicit X arrow.
    await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x+camera.zoom,from.y-12,{steps:4});await page.mouse.up();
    assert(await get('nw-apply').isEnabled());assert.equal(Number(await get('nw-dx').inputValue()),1);assert.equal(Number(await get('nw-dy').inputValue()),0);
-   assert.equal(await get('nw-effects').textContent(),expected.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));assert.deepEqual(await snap(),base);
+   assert.equal(await get('nw-effects').textContent(),expected.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n'));assert.deepEqual(await snap(),base);
    await get('nw-map').focus();await page.keyboard.press('e');const after=await snap();
    const moved=after.project.world.entities.find(e=>e.id===junction.id);assert.equal(moved.geometry.position.x,junction.geometry.position.x+1);assert.equal(moved.geometry.position.y,junction.geometry.position.y);
    await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);
