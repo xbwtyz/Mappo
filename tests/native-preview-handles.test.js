@@ -187,3 +187,17 @@ test('Transformer pivot drag keeps pointer offset, frozen camera scale and coord
  assert.equal(nwSamplePivotDrag(p,start,{x:10000,y:0},1,100),null);
  for(const zoom of [0,-1,Infinity,NaN])assert.equal(nwSamplePivotDrag(p,start,start,zoom,1000),null);
 });
+
+import {nwLocalScaleLayout} from '../src/native/preview-handles.js';
+test('local frame rotates edge grips and samples projected displacement without changing world pivot',()=>{
+ const p={areas:[{...plan.areas[0],kind:'building'}],roads:[],junctions:[]},camera={x:10,y:5,zoom:8},w=400,h=300;
+ const layout=nwLocalScaleLayout(p,['a'],camera,w,h,Math.PI/2);
+ assert.deepEqual(layout.pivot,nwAreaHandleLayout(p,['a'],camera,w,h).pivot);
+ assert(layout.handles.every(v=>v.kind==='scale'||v.kind==='pivot'));
+ const east=layout.handles.find(v=>v.edge==='e'),grip=nwAxisScaleGrip(layout,east,camera,w,h);
+ assert(grip);assert.equal(grip.axisX,true);assert.equal(grip.axisY,false);
+ // In screen coordinates local X points upward for +90 degrees.
+ const anchor={x:w/2+(grip.pivot.x-camera.x)*camera.zoom,y:h/2-(grip.pivot.y-camera.y)*camera.zoom};
+ assert.deepEqual(nwSampleAxisScale(grip,east,{x:east.x,y:(anchor.y+east.y)/2}),{factorX:.5,factorY:1});
+ assert.equal(nwPickAreaHandle(layout,east,9,'scale'),east);
+});

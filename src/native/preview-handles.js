@@ -1,4 +1,5 @@
 import { nwWorldToScreen,nwScreenToWorld } from './preview-renderer.js';
+import {nwPoseBasis} from './world-pose.js';
 
 // Royal Instruments II / I1a: screen-space selection gizmo. The same
 // accepted world pivot and existing reviewed rotation/scale gestures are
@@ -81,6 +82,26 @@ export function nwAreaHandleLayout(plan,ids,camera,width,height,customPivot=null
  for(const handle of handles)Object.freeze(handle);
  return Object.freeze({pivot,targetIds:Object.freeze([...selected].sort()),bounds:Object.freeze({left:topLeft.x,top:topLeft.y,right:bottomRight.x,bottom:bottomRight.y}),handles:Object.freeze(handles)});
 }
+// Local scale frame is available only for a single building. The selected
+// pose defines the axes; pivot remains the same authoritative world point.
+function nwLocalFramePoint(p,angle,inverse=false){
+ const {cos:c,sin:s}=nwPoseBasis(angle);
+ return inverse?{x:c*p.x+s*p.y,y:-s*p.x+c*p.y}:{x:c*p.x-s*p.y,y:s*p.x+c*p.y};
+}
+function nwLocalScreenPoint(p,frame,inverse=false){
+ const {cos:c,sin:s}=nwPoseBasis(frame.angle),x=p.x-frame.width/2,y=p.y-frame.height/2;
+ return {x:frame.width/2+c*x+(inverse?-s:s)*y,y:frame.height/2+(inverse?s:-s)*x+c*y};
+}
+export function nwLocalScaleLayout(plan,ids,camera,width,height,angle,customPivot=null){
+ if(ids.length!==1||!Number.isFinite(angle))return null;
+ const area=plan.areas.find(a=>a.id===ids[0]&&a.kind==='building');if(!area)return null;
+ const world=nwAreaHandleLayout(plan,ids,camera,width,height,customPivot);if(!world)return null;
+ const local=p=>nwLocalFramePoint(p,angle,true);
+ const frame={angle,width,height,camera:{...camera,...local(camera)}};
+ const transformed={areas:[{...area,polygons:area.polygons.map(p=>({outer:p.outer.map(local),holes:p.holes.map(r=>r.map(local))}))}],roads:[],junctions:[]};
+ const base=nwAreaHandleLayout(transformed,ids,frame.camera,width,height,local(world.pivot));if(!base)return null;
+ return {...world,localFrame:{...frame,bounds:base.bounds},handles:base.handles.filter(h=>h.kind==='pivot'||h.kind==='scale').map(h=>Object.freeze({...h,...nwLocalScreenPoint(h,frame)}))};
+}
 export function nwPickAreaHandle(layout,point,radius=9,mode='all'){
  if(!['all','rotate','scale'].includes(mode)||!layout||!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||!Number.isFinite(radius)||radius<=0)return null;
  let best=null,distance=radius;
@@ -93,8 +114,8 @@ export function nwPickAreaHandle(layout,point,radius=9,mode='all'){
 }
 export function nwDrawAreaHandles(ctx,layout,pending=false,mode='all'){
  if(!layout||!['all','rotate','scale'].includes(mode))return;
- const {bounds:b,handles}=layout,pivot=handles[0];
- ctx.save();if(pending)ctx.globalAlpha=.75;ctx.strokeStyle='#087b83';ctx.fillStyle='#faf9f3';ctx.lineWidth=1.5;
+ const f=layout.localFrame,b=f?.bounds??layout.bounds,handles=f?layout.handles.map(h=>({...h,...nwLocalScreenPoint(h,f,true)})):layout.handles,pivot=handles[0];
+ ctx.save();if(f){ctx.translate(f.width/2,f.height/2);ctx.rotate(-f.angle);ctx.translate(-f.width/2,-f.height/2);}if(pending)ctx.globalAlpha=.75;ctx.strokeStyle='#087b83';ctx.fillStyle='#faf9f3';ctx.lineWidth=1.5;
  ctx.setLineDash([4,3]);ctx.strokeRect(b.left,b.top,b.right-b.left,b.bottom-b.top);ctx.setLineDash([]);
  for(const h of handles.slice(1)){
   if(mode!=='all'&&h.kind!==mode)continue;
@@ -138,6 +159,12 @@ export function nwSampleAreaHandle(kind,center,start,point){
 
 export function nwAxisScaleGrip(layout,handle,camera,width,height,customPivot=false){
  if(!layout||handle?.kind!=='scale'||(!handle.edge&&!handle.corner))return null;
+ if(layout.localFrame){
+  const f=layout.localFrame,localPivot=nwLocalFramePoint(layout.pivot,f.angle,true),localHandle={...handle,...nwLocalScreenPoint(handle,f,true)};
+  const grip=nwAxisScaleGrip({pivot:localPivot,bounds:f.bounds},localHandle,f.camera,width,height,customPivot);
+  if(!grip)return null;
+  return {...grip,pivot:nwLocalFramePoint(grip.pivot,f.angle),localFrame:f};
+ }
  const side=handle.edge||handle.corner,b=layout.bounds;
  const axisX=side.includes('e')||side.includes('w'),axisY=side.includes('n')||side.includes('s');
  const anchor={x:side.includes('e')?b.left:side.includes('w')?b.right:(b.left+b.right)/2,y:side.includes('n')?b.bottom:side.includes('s')?b.top:(b.top+b.bottom)/2};
@@ -147,6 +174,7 @@ export function nwAxisScaleGrip(layout,handle,camera,width,height,customPivot=fa
 }
 export function nwSampleAxisScale(grip,start,point){
  if(!grip||![grip.center,start,point].every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)))return null;
+ if(grip.localFrame){start=nwLocalScreenPoint(start,grip.localFrame,true);point=nwLocalScreenPoint(point,grip.localFrame,true);}
  const factor=(a,b,c)=>Math.max(.01,Math.min(100,Math.round((b-c)/(a-c)*10000)/10000));
  return {factorX:grip.axisX?factor(start.x,point.x,grip.center.x):1,factorY:grip.axisY?factor(start.y,point.y,grip.center.y):1};
 }

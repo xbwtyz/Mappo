@@ -1,3 +1,4 @@
+import {nwPoseBasis} from './world-pose.js';
 // LC-1–4: ephemeral gesture descriptors; never pass these to a world host.
 // All coordinates use native world units. Build topology inventory once per gesture.
 export function nwLiveTranslation(plan,project,targetId){
@@ -113,7 +114,10 @@ export function nwLiveVisual(d,s){
    map=p=>({...p,x:pivot.x+(p.x-pivot.x)*c-(p.y-pivot.y)*n,y:pivot.y+(p.x-pivot.x)*n+(p.y-pivot.y)*c});
   }else{
    if(!Number.isFinite(s.scaleX)||!Number.isFinite(s.scaleY)||s.scaleX<=0||s.scaleY<=0)return null;
-   map=p=>({...p,x:pivot.x+(p.x-pivot.x)*s.scaleX,y:pivot.y+(p.y-pivot.y)*s.scaleY});
+   if(Number.isFinite(d.axisAngle)){
+    const {cos:c,sin:n}=nwPoseBasis(d.axisAngle);
+    map=p=>{const x=p.x-pivot.x,y=p.y-pivot.y,dx=(c*x+n*y)*s.scaleX,dy=(-n*x+c*y)*s.scaleY;return {...p,x:pivot.x+c*dx-n*dy,y:pivot.y+n*dx+c*dy};};
+   }else map=p=>({...p,x:pivot.x+(p.x-pivot.x)*s.scaleX,y:pivot.y+(p.y-pivot.y)*s.scaleY});
   }
   const g=nwLiveMapGeometry(d,map);
   return {...g,handles:[pivot]};

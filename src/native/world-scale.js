@@ -15,6 +15,7 @@ export function nwNormalizeScaleIntent(request,m){
  const independent=!!request&&(Object.hasOwn(request,'factorX')||Object.hasOwn(request,'factorY'));
  const keys=['operation','mode','targetIds',...(independent?['factorX','factorY']:['factor'])];
  if(request&&Object.hasOwn(request,'pivot'))keys.push('pivot');
+ if(independent&&Object.hasOwn(request,'axisSpace'))keys.push('axisSpace');
  if(!request||typeof request!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(request))||
    Reflect.ownKeys(request).length!==keys.length||keys.some(k=>{
     const d=Object.getOwnPropertyDescriptor(request,k);return !d?.enumerable||!Object.hasOwn(d,'value');
@@ -24,6 +25,7 @@ export function nwNormalizeScaleIntent(request,m){
  const valid=f=>Number.isFinite(f)&&f>=NW_SCALE_MIN&&f<=NW_SCALE_MAX;
  if(independent){
   if(mode==='spacing')throw fail('independent footprint scaling requires resize or group mode','UNSUPPORTED_CAPABILITY');
+  if(Object.hasOwn(request,'axisSpace')&&(request.axisSpace!=='local'||mode!=='resize'))throw fail('local axes require independent single-building resize');
   if(!valid(factorX)||!valid(factorY)||factorX===1&&factorY===1)throw fail('axis factors must be between 0.01 and 100, with at least one change');
  }else if(!valid(factor)||factor===1)throw fail('factor must be between 0.01 and 100, excluding 1');
  if(!Array.isArray(targetIds)||Object.getPrototypeOf(targetIds)!==Array.prototype||targetIds.length>NW_LIMITS.entities||
@@ -38,7 +40,7 @@ export function nwNormalizeScaleIntent(request,m){
   if(unique.has(d.value))throw fail('duplicate selected root','INVALID_INPUT',d.value);
   unique.add(d.value);
  }
- return Object.freeze({operation,mode,targetIds:Object.freeze(nwGroupCanonicalSort(unique,id=>id,m)),...(independent?{factorX,factorY}:{factor}),...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,m)}:{})});
+ return Object.freeze({operation,mode,targetIds:Object.freeze(nwGroupCanonicalSort(unique,id=>id,m)),...(independent?{factorX,factorY,...(Object.hasOwn(request,'axisSpace')?{axisSpace:request.axisSpace}:{})}:{factor}),...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,m)}:{})});
 }
 // Initial root family: parcels and buildings only. Other geometry families
 // need explicit width, endpoint closure and dependency semantics before admission.
@@ -47,6 +49,7 @@ export function nwResolveScalePivot(project,intent,m){
  for(const e of project.world.entities){
   m.spend();if(!selected.has(e.id))continue;
   if(!['parcel','building'].includes(e.kind))throw fail('unsupported selected root','UNSUPPORTED_CAPABILITY',e.id);
+  if(intent.axisSpace==='local'&&e.kind!=='building')throw fail('local axes require a building pose','UNSUPPORTED_CAPABILITY',e.id);
   found.add(e.id);
  }
  for(const id of selected){m.spend();if(!found.has(id))throw fail('unknown selected root','INVALID_INPUT',id);}
@@ -87,9 +90,15 @@ function stageRoot(entity,intent,pivot,m){
   geometry=building?{...g,transform:translate(g.transform)}:{...g,polygons:mapPolygons(g.polygons,translate,m)};
  }else{
   const fx=intent.factorX??intent.factor,fy=intent.factorY??intent.factor;
-  const world=p=>nwScalePoint(p,pivot,fx,m,fy);
+  const localAxes=intent.axisSpace==='local';
+  const basis=localAxes?nwPoseBasis(g.transform.rotation):null;
+  const world=p=>{
+   if(!basis)return nwScalePoint(p,pivot,fx,m,fy);
+   const {cos:c,sin:s}=basis,x=p.x-pivot.x,y=p.y-pivot.y,dx=(c*x+s*y)*fx,dy=(-s*x+c*y)*fy;
+   return nwScalePoint({...p,x:pivot.x+c*dx-s*dy,y:pivot.y+s*dx+c*dy},{x:0,y:0},1,m);
+  };
   let local=p=>nwScalePoint(p,{x:0,y:0},fx,m,fy);
-  if(building&&fx!==fy){
+  if(building&&fx!==fy&&!localAxes){
    // World-axis affine scale represented in original building pose:
    // R^-1 diag(fx,fy) R. Rings and ports use identical coefficients.
    const {cos:c,sin:s}=nwPoseBasis(g.transform.rotation);

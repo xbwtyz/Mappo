@@ -164,3 +164,14 @@ test('independent building resize repairs access, verifies replay and history an
  const lock=host.previewPolicy({kind:'lock',targetId:building.id,aspect:'geometry',enabled:true});host.applyMove(lock,lock.effects.map(e=>e.id));const locked=host.view();
  assert.throws(()=>host.previewScale(q),code('AUTHORITY_RESTRICTION'));assert.equal(host.view(),locked);
 });
+
+test('local-axis building resize uses existing reviewed recovery and atomic history',()=>{
+ let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0')});
+ const initial=host.generate({preset:'small',seed:42,name:'Royal local scale'}),base=initial.document.project,{building}=records(base);
+ const q={operation:'scale',mode:'resize',targetIds:[building.id],factorX:.5,factorY:.75,axisSpace:'local'};
+ const chosen=nwChooseScale(base,q,nwCreateStructureMeter());verify(base,chosen.proposal);
+ assert.deepEqual(nwVerifyReviewedScaleDelta(base,chosen.proposal.project,q,chosen.plan,chosen.proposal.effects,nwCreateStructureMeter()),chosen.proposal.effects);
+ const r=host.previewScale(q);assert.equal(host.view(),initial);
+ const after=host.applyMove(r,r.effects.map(e=>e.id));verify(base,{project:after.document.project});
+ assert.deepEqual(host.undo().document.project,base);assert.deepEqual(host.redo().document.project,after.document.project);
+});

@@ -19,7 +19,7 @@ import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativ
 import { NW_LIMITS } from './world-structure.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
-import { nwAreaHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
+import { nwAreaHandleLayout,nwLocalScaleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
 import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
@@ -129,7 +129,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-pivot-x').disabled=!enabled;el('nw-pivot-y').disabled=!enabled;
  }
  function areaHandles(view,width,height,plan=view.plan,pivotOverride){
-  const fields=pivotFields(),layout=fields===null?null:nwAreaHandleLayout(plan,selectedIds,camera,width,height,pivotOverride??fields.pivot??null);
+  const fields=pivotFields(),pivot=pivotOverride??fields?.pivot??null,local=workbench.active()==='scale'&&el('nw-scale-space').value==='local'&&selectedIds.length===1&&inspectorRoots[0]?.kind==='building';
+  const layout=fields===null?null:local?nwLocalScaleLayout(plan,selectedIds,camera,width,height,inspectorRoots[0].geometry.transform.rotation,pivot):nwAreaHandleLayout(plan,selectedIds,camera,width,height,pivot);
   if(!layout)return null;
   // Respect root permissions in the affordances; the transaction still
   // independently checks all dependent records and exact effects.
@@ -303,7 +304,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const vertexLive=gesture?.vertex&&gesture.moved&&gesture.base===view?nwVertexVisual(view.plan,vertexGuide,gesture.keys,gesture.dx,gesture.dy):null;
   const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,transform?(gesture.sample?transform==='rotate'?{angle:gesture.sample.angleDegrees*Math.PI/180}:{scaleX:gesture.sample.factorX??gesture.sample.factor,scaleY:gesture.sample.factorY??gesture.sample.factor}:null):{dx:gesture.dx-gesture.offset.dx,dy:gesture.dy-gesture.offset.dy}):null;
   if(live&&transform){
-   el('nw-live-feedback').textContent=(transform==='rotate'?gesture.sample.angleDegrees+'°':gesture.grip?gesture.sample.factorX+'× X · '+gesture.sample.factorY+'× Y':gesture.sample.factor+'×')+' · unvalidated'+(gesture.angularHit?' · angle snap: '+gesture.angularHit.kind:'');
+   el('nw-live-feedback').textContent=(transform==='rotate'?gesture.sample.angleDegrees+'°':gesture.grip?gesture.sample.factorX+'× X · '+gesture.sample.factorY+'× Y'+(gesture.grip.localFrame?' · local axes':''):gesture.sample.factor+'×')+' · unvalidated'+(gesture.angularHit?' · angle snap: '+gesture.angularHit.kind:'');
   }else if(live){
    live.feedback=nwLiveFeedback(gesture.inventory,live,gesture,gesture.snap,gesture.step,gesture.axis);
    live.motionGuide={start:gesture.start,dx:(gesture.dx-gesture.offset.dx)*gesture.camera.zoom,dy:-(gesture.dy-gesture.offset.dy)*gesture.camera.zoom,axis:gesture.axis};
@@ -457,6 +458,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    el('nw-group-scale').disabled=!areaOnly||!group;
    el('nw-spacing-scale').disabled=!areaOnly||!group;
    el('nw-scale-factor').disabled=!areaOnly;
+   for(const id of ['nw-scale-space','nw-scale-x','nw-scale-y','nw-axis-scale'])el(id).disabled=!areaOnly;
+   const localOption=el('nw-scale-space').querySelector('option[value=local]');localOption.disabled=info?.kind!=='building';if(localOption.disabled)el('nw-scale-space').value='world';
   el('nw-retire').disabled=group?!groupMovable:!info||!['parcel','building'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
   el('nw-road-split').disabled=info?.kind!=='road';el('nw-road-crossroads').disabled=info?.kind!=='road';
@@ -582,7 +585,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
      const transform=hit.kind,independent=transform==='scale'&&(hit.edge||e.altKey&&hit.corner);
      const priorPivot=pivotFields(),grip=independent?nwAxisScaleGrip(layout,hit,camera,width,height,!!priorPivot?.pivot):null;
      if(independent&&!grip){status('Axis resize requires a pivot separated from the grip',true);return;}
-     const descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:grip?.pivot??layout.pivot},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
+     const descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:grip?.pivot??layout.pivot,...(grip?.localFrame?{axisAngle:grip.localFrame.angle}:{})},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
      gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(base.plan,descriptor),center:layout.handles[0],pivotFields:grip?{pivot:grip.pivot}:priorPivot,priorPivot,grip,sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
      if(transform==='rotate'){
       gesture.angularMode=el('nw-angle-snap').value;gesture.angularStep=Number(el('nw-angle-step').value);gesture.angularTolerance=Number(el('nw-angle-tolerance').value);
@@ -695,7 +698,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     }
     if(g.transform==='rotate')previewRotation({operation:'rotate',targetIds:[...g.target],angleDegrees:g.sample.angleDegrees,...g.pivotFields},g.allowClearance);
     else{
-     previewScale({operation:'scale',mode:g.target.length===1?'resize':'group',targetIds:[...g.target],...g.sample,...g.pivotFields});
+     previewScale({operation:'scale',mode:g.target.length===1?'resize':'group',targetIds:[...g.target],...g.sample,...(g.grip?.localFrame?{axisSpace:'local'}:{}),...g.pivotFields});
      if(g.grip){syncPivot(g.priorPivot?.pivot);paint();}
     }
     return;
@@ -825,7 +828,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    }
    if(request.operation==='scale'){
     inspectSelection(request.targetIds);
-    if(Object.hasOwn(request,'factor'))el('nw-scale-factor').value=String(request.factor);syncPivot(request.pivot);
+    if(Object.hasOwn(request,'factor'))el('nw-scale-factor').value=String(request.factor);else{el('nw-scale-x').value=String(request.factorX);el('nw-scale-y').value=String(request.factorY);el('nw-scale-space').value=request.axisSpace==='local'&&inspectorRoots[0]?.kind==='building'?'local':'world';}syncPivot(request.pivot);
     return previewScale(request,true);
    }
    if(request.operation==='rotate'){
@@ -903,7 +906,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    review=host.previewScale(intent);
    el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
-   el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API ':'')+review.intent.mode+' · '+(Object.hasOwn(review.intent,'factorX')?review.intent.factorX+'× X · '+review.intent.factorY+'× Y':review.intent.factor+'×')+' · '+review.strategy;
+   el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API ':'')+review.intent.mode+' · '+(Object.hasOwn(review.intent,'factorX')?review.intent.factorX+'× X · '+review.intent.factorY+'× Y'+(review.intent.axisSpace==='local'?' · local axes':''):review.intent.factor+'×')+' · '+review.strategy;
    status('Review exact scaling effects');paint();return review;
   }catch(error){reportError(error);if(fromApi)throw error;return null;}
  }
@@ -936,6 +939,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-frontage-edge').addEventListener('change',()=>{clearReview();paint();});
  el('nw-frontage-preview').addEventListener('click',()=>reviewSelectedFrontage(selectedFrontageEdge()));
  el('nw-scale-factor').addEventListener('input',()=>{clearReview();paint();});
+ for(const id of ['nw-scale-space','nw-scale-x','nw-scale-y'])el(id).addEventListener('input',()=>{clearReview();paint();});
+ el('nw-axis-scale').addEventListener('click',()=>{
+  const x=el('nw-scale-x').value,y=el('nw-scale-y').value,fields=pivotFields();
+  if(!x.trim()||!y.trim()||fields===null){clearReview();reportError(new NwDiagnosticError('INVALID_INPUT','Enter both scale factors and a valid pivot',{},'editor'));return;}
+  previewScale({operation:'scale',mode:selectedIds.length===1?'resize':'group',targetIds:[...selectedIds],factorX:Number(x),factorY:Number(y),...(el('nw-scale-space').value==='local'?{axisSpace:'local'}:{}),...fields});
+ });
  el('nw-transform-guides').addEventListener('change',()=>{cancelGesture();paint();});
  for(const id of ['nw-pivot-mode','nw-pivot-x','nw-pivot-y'])el(id).addEventListener('input',()=>{clearReview();syncPivotInputs();paint();});
  function previewRotation(intent,allowClearance,fromApi=false){

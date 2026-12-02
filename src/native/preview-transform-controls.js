@@ -14,7 +14,7 @@ export function nwCreateTransformControls(doc,{header,toolbar,moveOptions,onLayo
  const availability=make('span','nw-tool-availability');availability.setAttribute('role','status');availability.className='nw-tool-availability';toolbar.append(extras,availability);
  const info=make('p',null,'Snap settings guide dragging; numeric values remain exact.');snap.body.append(info);
  const rotation=['nw-angle','nw-rotate','nw-rotation-clearance'];
- const scaling=['nw-scale-factor','nw-resize','nw-group-scale','nw-spacing-scale'];
+ const scaling=['nw-scale-factor','nw-resize','nw-group-scale','nw-spacing-scale','nw-scale-space','nw-scale-x','nw-scale-y','nw-axis-scale'];
  const pivotFields=['nw-pivot-mode','nw-pivot-x','nw-pivot-y'];
  const movementSnap=['nw-live-snap','nw-grid-step','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'];
  const angularSnap=['nw-angle-snap','nw-angle-step','nw-angle-tolerance'];
@@ -48,7 +48,7 @@ export function nwCreateTransformControls(doc,{header,toolbar,moveOptions,onLayo
    snap.element.hidden=advanced||tool==='scale'||tool==='road-create'||tool==='road-topology'||['groups','frontage','land','protections','workspace'].includes(tool);pivot.element.hidden=advanced||!numeric;
    moveSnap.hidden=tool==='rotate';angleSnap.hidden=tool!=='rotate';
    get('nw-transform-guides').disabled=busy;
-   for(const id of scaling.slice(1))get(id).hidden=!advanced&&get(id).disabled;
+   for(const id of ['nw-resize','nw-group-scale','nw-spacing-scale','nw-axis-scale'])get(id).hidden=!advanced&&get(id).disabled;
    for(const kind of ['rotate','scale']){
     const b=get('nw-tool-'+kind);b.disabled=!allowed(kind);b.title=b.disabled?(kind==='scale'?'Scaling requires eligible parcels/buildings':'Select a supported rotation target'):kind==='scale'?'Scale eligible footprints or group spacing':'Rotate using degrees or eligible area handles';
     b.setAttribute('aria-describedby','nw-tool-availability');

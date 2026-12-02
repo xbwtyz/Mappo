@@ -1421,3 +1421,11 @@ test('public independent scaling commits through canonical API',()=>{
  assert.deepEqual(api.world.getEntity(p.id).geometry.polygons[0].outer,p.geometry.polygons[0].outer.map(v=>({x:v.x*.5,y:v.y*.75})));
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base.project);api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,after.project);assert.equal(host.history().undo,1);
 });
+
+test('local-axis capability and optional manifest field agree with public review admission',()=>{
+ const {api}=fixture(),base=api.world.getSnapshot(),building=api.world.getEntities('building')[0];
+ const q={operation:'scale',mode:'resize',targetIds:[building.id],factorX:.5,factorY:.75,axisSpace:'local'};
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
+ assert(api.capabilities.includes('edit.localAxisScale'));assert(nwManifestAccepts(manifest.methods['edit.preview'].parameters[0].schema,q));
+ const r=api.edit.preview(q);assert.equal(r.intent.axisSpace,'local');assert.deepEqual(api.world.getSnapshot(),base);api.edit.cancel(r.reviewId);
+});

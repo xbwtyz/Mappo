@@ -38,6 +38,7 @@
     "edit.rotationClearance",
     "edit.scale",
     "edit.nonuniformScale",
+    "edit.localAxisScale",
     "edit.resize",
     "edit.groupScale",
     "edit.spacingScale",
@@ -721,6 +722,9 @@
                     "type": "number",
                     "minimum": 0.01,
                     "maximum": 100
+                  },
+                  "axisSpace": {
+                    "const": "local"
                   }
                 },
                 "required": [
@@ -2282,7 +2286,7 @@
     },
     {
       "operation": "scale",
-      "description": "Independent positive world-axis resize/group scaling.",
+      "description": "Independent positive world-axis resize/group scaling or single-building local-axis resize.",
       "referenceRequired": false,
       "requestSchema": {
         "type": "object",
@@ -2335,6 +2339,9 @@
             "type": "number",
             "minimum": 0.01,
             "maximum": 100
+          },
+          "axisSpace": {
+            "const": "local"
           }
         },
         "required": [
@@ -2361,7 +2368,7 @@
           ]
         }
       },
-      "note": "Both factorX and factorY instead of factor; at least one differs from 1. No spacing mode; optional world pivot. Rotation and height retained, ports transform with footprint. Exact validation, recovery and consent."
+      "note": "Both factorX and factorY instead of factor; at least one differs from 1. No spacing mode; optional world pivot. Rotation and height retained, ports transform with footprint. Exact validation, recovery and consent. Optional axisSpace:'local' requires resize of one building and derives axes from accepted pose; absent means world. Runtime enforces root kind and mode."
     },
     {
       "operation": "formation",

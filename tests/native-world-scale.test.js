@@ -132,3 +132,16 @@ test('independent world-axis scale preserves quarter-turned building pose and na
  const p2=base.world.entities.filter(e=>e.kind==='parcel')[1],g={...q,mode:'group',targetIds:[p.id,p2.id]};
  assert.deepEqual(nwStageScaleRoots(base,g,nwCreateStructureMeter()).project,nwStageScaleRoots(base,{...g,targetIds:[p2.id,p.id]},nwCreateStructureMeter()).project);
 });
+
+test('local-axis independent scale uses the accepted building pose, preserves ports and rejects unsupported roots',()=>{
+ const project=structuredClone(city()),b=project.world.entities.find(e=>e.kind==='building'),p=project.world.entities.find(e=>e.kind==='parcel');
+ b.geometry.transform.rotation=Math.PI/2;
+ const q={operation:'scale',mode:'resize',targetIds:[b.id],factorX:.5,factorY:.75,axisSpace:'local',pivot:{x:0,y:0}};
+ const stage=nwStageScaleRoots(project,q,nwCreateStructureMeter()),next=stage.project.world.entities.find(e=>e.id===b.id);
+ assert.deepEqual(stage.intent,q);assert.equal(next.geometry.transform.rotation,Math.PI/2);
+ assert.deepEqual(next.geometry.transform,{...b.geometry.transform,x:b.geometry.transform.x*.75||0,y:b.geometry.transform.y*.5||0});
+ assert.deepEqual(next.geometry.polygons[0].outer,b.geometry.polygons[0].outer.map(v=>({x:v.x*.5||0,y:v.y*.75||0})));
+ assert.deepEqual(next.payload.ports.map(v=>v.point),b.payload.ports.map(v=>({x:v.point.x*.5||0,y:v.point.y*.75||0})));
+ assert.throws(()=>nwStageScaleRoots(project,{...q,targetIds:[p.id]},nwCreateStructureMeter()),diagnostic('UNSUPPORTED_CAPABILITY'));
+ for(const bad of [{...q,axisSpace:'world'},{...q,mode:'group',targetIds:[p.id,b.id]}])assert.throws(()=>nwNormalizeScaleIntent(bad,nwCreateStructureMeter()),diagnostic('INVALID_INPUT'));
+});
