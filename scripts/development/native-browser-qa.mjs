@@ -2603,6 +2603,34 @@ for(const engine of [chromium,firefox]){
    await get('nw-undo').click();assert.deepEqual((await snap()).project,before.project);await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
    console.log('GROUP_JUNCTION_ACCESS '+JSON.stringify({browser:engine.name(),group:true,validRoute:true,exactEffects:true,immutable:true,cancel:true,history:true,roadPreservation:true}));
   }
+  // Three consumers: one forced reassignment and two quality improvements.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const fixture=await page.evaluate(()=>{const a=window.Mappo;a.world.generate({preset:'medium',seed:42,name:'First alternate quality',replace:true});
+    const archive=JSON.parse(a.world.exportArchive()),w=archive.project.world,pos=id=>w.entities.find(e=>e.id===id).geometry.position;
+    const road=w.entities.find(e=>e.kind==='road'&&pos(e.payload.startId).x===0&&pos(e.payload.startId).y===0&&pos(e.payload.endId).x===48);
+    const adjacent=w.entities.find(e=>e.kind==='road'&&e.payload.startId===road.payload.endId);
+    const edges=w.relations.filter(e=>e.kind==='connection'),first=edges.filter(e=>e.targetId===road.id&&e.payload.targetPort.side==='left').sort((a,b)=>a.payload.targetPort.distance-b.payload.targetPort.distance);
+    const third=edges.filter(e=>e.targetId===adjacent.id&&e.payload.targetPort.side==='right').sort((a,b)=>a.payload.targetPort.distance-b.payload.targetPort.distance)[0],selected=[...first,third];
+    const targetIds=selected.map(e=>w.relations.find(b=>b.kind==='access-binding'&&b.targetId===e.sourceId).sourceId),keep=new Set([...targetIds,...selected.map(e=>e.sourceId)]);
+    w.entities=w.entities.filter(e=>!['building','accessPath'].includes(e.kind)||keep.has(e.id));const ids=new Set(w.entities.map(e=>e.id));w.relations=w.relations.filter(e=>ids.has(e.sourceId)&&ids.has(e.targetId));
+    a.world.importArchive({text:JSON.stringify(archive),replace:true});
+    return {q:{operation:'group-translate',targetIds,dx:0,dy:22},edges:selected.map(e=>({id:e.id,pathId:e.sourceId,oldRoad:e.targetId})),first:first.map(e=>e.id)};});
+   const before=await snap(),review=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},fixture.q);
+   assert.equal(await get('nw-selection-count').textContent(),'3 selected');assert.deepEqual(await snap(),before);
+   await get('nw-tool-move').click();await get('nw-dx').fill('0');await get('nw-dy').fill('22');await get('nw-preview').click();assert(await get('nw-apply').isEnabled());
+   assert.equal(await get('nw-effects').textContent(),review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));assert.deepEqual(await snap(),before);
+   await get('nw-map').focus();await page.keyboard.press('e');const after=await snap(),w=after.project.world;
+   const lengths=[];
+   for(const edge of fixture.edges){const next=w.relations.find(e=>e.id===edge.id),road=w.entities.find(e=>e.id===next.targetId),points=w.entities.find(e=>e.id===edge.pathId).geometry.points;
+    assert.notEqual(next.targetId,edge.oldRoad);
+    const length=points.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-points[i].x,p.y-points[i].y),0);lengths.push(length);
+    if(fixture.first.includes(edge.id)){assert.equal(w.entities.find(e=>e.id===road.payload.startId).geometry.position.y,44);const originalDistance=points[0].y-3;assert(length<originalDistance);}
+   }
+   assert.deepEqual(w.entities.filter(e=>['road','junction'].includes(e.kind)),before.project.world.entities.filter(e=>['road','junction'].includes(e.kind)));
+   nwValidateRelationships(after.project,nwCreateStructureMeter());await get('nw-undo').click();assert.deepEqual((await snap()).project,before.project);await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
+   console.log('GROUP_FIRST_ALTERNATE_BROWSER '+JSON.stringify({browser:engine.name(),buildings:3,reassignments:3,shorterRoutes:2,exactEffects:true,history:true,lengths}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

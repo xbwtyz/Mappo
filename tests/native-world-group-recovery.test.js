@@ -9,6 +9,7 @@ import { nwGroupRouteImproves,nwGroupRouteScores,nwCompareAccessScores } from '.
 import { nwChooseRotation,nwBuildReviewedRotation,nwVerifyReviewedRotationDelta } from '../src/native/world-rotation-edit.js';
 import { nwChooseScale,nwBuildScale,nwBuildReviewedScale,nwVerifyReviewedScaleDelta } from '../src/native/world-scale-edit.js';
 import { nwVerifyGroupDelta } from '../src/native/world-group-delta.js';
+import { nwValidateRelationships } from '../src/native/world-relationships.js';
 const gen=()=>nwGenerateTown({preset:'small',seed:42,name:'Group recovery',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const es=(p,k)=>p.world.entities.filter(e=>e.kind===k),get=(p,id)=>p.world.entities.find(e=>e.id===id);
 const req=(ids,dx,dy)=>({operation:'group-translate',targetIds:ids,dx,dy});
@@ -225,4 +226,60 @@ test('building group recovers junction-adjacent entrances without accepting an o
   const locked=structuredClone(p);locked.world.policies.locks.push({targetId:stations[1].sourceId,aspect:'geometry'});
   assert.throws(()=>nwChooseGroupCandidate(locked,q),/hard-protected/);
  }
+});
+
+test('first alternate-provider group also improves still-valid distant providers across parallel streets',()=>{
+ const p=nwGenerateTown({preset:'medium',seed:42,name:'Three building provider quality',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project,w=p.world;
+ const road=es(p,'road').find(e=>get(p,e.payload.startId).geometry.position.x===0&&get(p,e.payload.startId).geometry.position.y===0&&get(p,e.payload.endId).geometry.position.x===48);
+ const adjacent=es(p,'road').find(e=>e.payload.startId===road.payload.endId);
+ const connections=w.relations.filter(e=>e.kind==='connection'),first=connections.filter(e=>e.targetId===road.id&&e.payload.targetPort.side==='left').sort((a,b)=>a.payload.targetPort.distance-b.payload.targetPort.distance);
+ const third=connections.filter(e=>e.targetId===adjacent.id&&e.payload.targetPort.side==='right').sort((a,b)=>a.payload.targetPort.distance-b.payload.targetPort.distance)[0];
+ assert.equal(first.length,2);assert(third);
+ const selected=[...first,third],paths=new Map(),ids=[];
+ for(const edge of selected){
+  const binding=w.relations.find(e=>e.kind==='access-binding'&&e.targetId===edge.sourceId);ids.push(binding.sourceId);
+  paths.set(edge.sourceId,{connectionId:edge.id,originalId:edge.targetId,entranceEnd:binding.payload.providerPort.end});
+ }
+ // Isolate the three consumers, retaining the original streets, land,
+ // IDs and allocation. Remove other consumers and their exclusive paths
+ // so destination obstructions cannot confound the provider-quality test.
+ const keep=new Set([...ids,...paths.keys()]);
+ w.entities=w.entities.filter(e=>!['building','accessPath'].includes(e.kind)||keep.has(e.id));
+ const surviving=new Set(w.entities.map(e=>e.id));w.relations=w.relations.filter(e=>surviving.has(e.sourceId)&&surviving.has(e.targetId));
+ nwValidateRelationships(p,nwCreateStructureMeter());
+ const before=structuredClone(p),q=req(ids,0,22);
+ assert.throws(()=>nwBuildGroupTranslation(p,q));
+ assert.throws(()=>nwBuildGroupTranslation(p,q,nwCreateStructureMeter(),'same-provider'));
+ // Reconstruct the old first-success selection with the same current
+ // geometry and clearance kernels, but preservation-first comparison.
+ const baseline=nwBuildGroupTranslation(p,q,nwCreateStructureMeter(),'alternate-provider',p,null,false);
+ assert.equal(baseline.reassignments.length,1);
+ const chosen=nwChooseGroupCandidate(p,q),after=chosen.proposal.project;
+ assert.equal(chosen.plan.strategy,'alternate-provider');assert.equal(chosen.plan.reassignments.length,3);
+ assert.equal(chosen.attempts.filter(a=>a.result==='candidate').length,1);
+ const oldScores=nwGroupRouteScores(paths,baseline.project,nwCreateStructureMeter()).scores,newScores=nwGroupRouteScores(paths,after,nwCreateStructureMeter()).scores;
+ const metrics=[];
+ for(const edge of selected){
+  const a=oldScores.get(edge.sourceId).score,b=newScores.get(edge.sourceId).score;
+  assert(nwCompareAccessScores(b,a)<=0);
+  if(first.includes(edge)){
+   const provider=after.world.entities.find(e=>e.id===b.roadId);
+   assert.equal(get(after,provider.payload.startId).geometry.position.y,44);
+   assert(b.proximity<a.proximity);assert(b.length<a.length);
+  }
+  metrics.push({beforeMetres:a.length,afterMetres:b.length,beforeProximity:a.proximity,afterProximity:b.proximity,beforeBends:a.bends,afterBends:b.bends});
+ }
+ console.log('GROUP_FIRST_ALTERNATE_QUALITY '+JSON.stringify({buildings:3,previousReassignments:baseline.reassignments.length,reassignments:chosen.plan.reassignments.length,routes:metrics}));
+ const replay=nwBuildReviewedGroup(p,q,chosen.plan);
+ assert.deepEqual(replay.project,after);assert.deepEqual(replay.effects,chosen.proposal.effects);
+ assert.deepEqual(nwVerifyGroupDelta(p,after,q,chosen.plan,chosen.proposal.effects),chosen.proposal.effects);
+ assert.deepEqual(p,before);assert.deepEqual(after.world.allocation,p.world.allocation);assert.deepEqual(after.world.policies,p.world.policies);
+ assert.deepEqual(after.world.entities.filter(e=>['road','junction'].includes(e.kind)),p.world.entities.filter(e=>['road','junction'].includes(e.kind)));
+ assert(chosen.proposal.effects.every(e=>!['create','retire'].includes(e.action)));
+ for(const id of ids)assert.equal(get(after,id).geometry.transform.y,get(p,id).geometry.transform.y+22);
+ const locked=structuredClone(p),upper=es(locked,'road').find(e=>get(locked,e.payload.startId).geometry.position.x===0&&get(locked,e.payload.startId).geometry.position.y===44&&get(locked,e.payload.endId).geometry.position.x===48);
+ locked.world.policies.rules.push({targetId:upper.id,actor:'automated',action:'rebind',decision:'deny'});
+ const limited=nwChooseGroupCandidate(locked,q);
+ assert(!limited.plan.reassignments.some(e=>e.roadId===upper.id));
+ assert.deepEqual(nwBuildReviewedGroup(locked,q,limited.plan).project,limited.proposal.project);
 });

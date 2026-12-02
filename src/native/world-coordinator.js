@@ -260,7 +260,12 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
  for(const strategy of strategies){
   if(incumbent&&!comparison(()=>nwGroupMayImprove(scores,strategy,m)))continue;
   const winner=attempt(strategy,()=>{
-   const proposal=nwBuildGroupTranslation(base,intent,m,strategy,base,null,!!incumbent);
+   // A first successful alternate-provider group can contain both forced
+   // repairs and still-valid but distant original providers. Optimize
+   // every eligible route on stationary roads in that same bounded pass.
+   // Keep moving-network recovery and explicit direct-only behavior intact.
+   const preferBetter=!!incumbent||strategy==='alternate-provider'&&nwInventoryGroupTranslation(base,intent,m).movedJunctionIds.length===0;
+   const proposal=nwBuildGroupTranslation(base,intent,m,strategy,base,null,preferBetter);
    return {plan:{strategy,...(strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})},proposal};
   },!!incumbent);
   if(!winner)continue;
