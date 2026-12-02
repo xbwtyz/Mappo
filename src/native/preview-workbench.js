@@ -1,10 +1,12 @@
+import {nwCreateContextualInspector} from './preview-contextual-inspector.js';
+import {nwCreateCommandMenu} from './preview-editor-commands.js';
 import {nwCreateTransformControls} from './preview-transform-controls.js';
 import {NW_LIMITS} from './world-structure.js';
 import {nwCreateWorkbenchTools} from './preview-tools.js';
 // First Renaissance shell. Relocate existing nodes instead of duplicating
 // IDs, event handlers, geometry, state, or transaction authority.
 export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=()=>{}}){
- const get=id=>doc.getElementById(id),tools=nwCreateWorkbenchTools();
+ const get=id=>doc.getElementById(id),tools=nwCreateWorkbenchTools();let commandSet=null;
  const make=(tag,id,text)=>{const node=doc.createElement(tag);if(id)node.id=id;if(text)node.textContent=text;return node;};
  const take=(id,to)=>{const node=get(id);to.append(node.closest('label')||node);};
  const header=doc.querySelector('header'),aside=doc.querySelector('aside'),map=get('nw-map').parentElement;
@@ -54,7 +56,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  const hint=make('span','nw-tool-hint');
  for(const [id,label] of [['select','Select'],['move','Move'],['rotate','Rotate'],['scale','Scale']]){
   const button=make('button','nw-tool-'+id,label);button.setAttribute('aria-pressed',String(id==='select'));
-  button.addEventListener('click',()=>{const previous=tools.current();if(!tools.choose(id,busy())){onBlocked();return;}if(previous!==id){controls.close();onToolChange(id);}syncTools();});toolbar.append(button);
+  button.addEventListener('click',()=>commandSet?commandSet.run(id):activate(id));toolbar.append(button);
  }
  for(const id of ['nw-fit','nw-zoom-out','nw-zoom-in','nw-zoom'])take(id,toolbar);toolbar.append(hint);
  const options=make('div','nw-move-options');options.className='nw-options';
@@ -83,7 +85,9 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  const effects=make('details','nw-review-details');effects.append(make('summary',null,'Affected records and exact effects'));take('nw-effects',effects);strip.append(effects);take('nw-diagnostic',strip);map.append(strip);take('nw-hover',map);
  const technical=make('details');technical.append(make('summary',null,'Runtime diagnostics'));for(const id of ['nw-facts','nw-pref-help','nw-pref-nudge-help','nw-pref-axis-help'])take(id,technical);legacy.prepend(technical);
  legacy.append(...weldNodes);
+ const contextual=nwCreateContextualInspector(doc,{aside,details:entityDetails}),commandMenu=nwCreateCommandMenu(doc,win);
  const controls=nwCreateTransformControls(doc,{header,toolbar,moveOptions:options,onLayout});
+ function activate(id){const previous=tools.current();if(!tools.choose(id,busy())){onBlocked();return false;}if(previous!==id){controls.close();onToolChange(id);}syncTools();return true;}
  function syncTools(){
   for(const id of ['select','move','rotate','scale'])get('nw-tool-'+id).setAttribute('aria-pressed',String(tools.current()===id));
   const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag selection · arrows / WASD nudge':tools.current()==='rotate'?'Enter degrees or drag the rotation circle':tools.current()==='scale'?'Enter factor or drag the scale square':key+' + drag moves · click selects · drag pans';
@@ -100,18 +104,23 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  const ro=typeof win.ResizeObserver==='function'?new win.ResizeObserver(()=>onLayout()):null;ro?.observe(aside,{box:'border-box'});
  syncTools();
  return Object.freeze({
+  activate,active:()=>tools.current(),
+  setCommands(registry){commandSet=registry;commandMenu.connect(registry);contextual.connect(registry);},
+  openContext:(x,y)=>commandMenu.open(x,y),closeContext:()=>commandMenu.close(),
   moving:()=>tools.current()==='move',
   canTranslate:()=>['select','move'].includes(tools.current()),
   handleMode:()=>['rotate','scale'].includes(tools.current())?tools.current():'all',
   handlesActive:()=>['rotate','scale'].includes(tools.current()),
-  render({review,gesture,error}){
+  render({review,gesture,error,inspection=null,roots=[],world=null}){
    if(!review&&!gesture&&!controls.allowed(tools.current()))tools.choose('select');
    controls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture});
    const live=!!(gesture?.edit||gesture?.vertex),kind=live?'live':review?'review':error?'refused':'accepted';strip.dataset.state=kind;
    const label=live?'Unvalidated preview':review?'Ready to apply · '+review.effects.length+' affected record(s)':error?'Edit refused · accepted city preserved':'Accepted city';
    if(state.textContent!==label)state.textContent=label;
    // Keep relevant facts visible; IDs and the API remain the authority.
-   entityDetails.open=true;syncTools();
+   contextual.render(inspection,roots,world,doc.body.classList.contains('nw-show-all'));
+   if(commandSet)for(const id of ['select','move','rotate','scale']){const b=get('nw-tool-'+id),a=commandSet.describe(id);b.disabled=!a.enabled;b.title=a.reason||a.label;}
+   syncTools();
   },
   // Reserve unobscured screen space only. This cannot alter world geometry.
   safeRect(){

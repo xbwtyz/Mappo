@@ -1,3 +1,5 @@
+import {nwCreateEditorCommands} from './preview-editor-commands.js';
+import {nwCreateAuthority} from './world-authority.js';
 import {nwCreateWorkbench} from './preview-workbench.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import {NW_SURVEY_LIMIT,nwSurveyMeasure,nwSurveySelection,nwSurveyText,nwDrawSurvey} from './preview-survey.js';
@@ -25,6 +27,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,weldPick=null;
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
+ let inspectorInfo=null,inspectorRoots=[];
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
  const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
@@ -252,7 +255,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   for(const e of view.document.project.world.entities)if(selected.has(e.id)&&hiddenLayers.delete(e.kind)){el('nw-layer-'+e.kind).checked=true;changed=true;}
   if(changed){layerCache=null;filterCache=null;}
  }
- function adminCloseMenu(){el('nw-context-menu').hidden=true;}
+ function adminCloseMenu(){workbench.closeContext();}
  function surveyReset(off=false){
   surveyPoints=[];surveyDone=false;surveyHit=null;surveyView=host.view();
   if(off){surveyMode='off';el('nw-survey-mode').value='off';}
@@ -283,7 +286,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function paintScene(){
   const view=host.view();if(!view)return;
-  workbench.render({review,gesture,error:diagnosticError});
+  workbench.render({review,gesture,error:diagnosticError,inspection:inspectorInfo,roots:inspectorRoots,world:view.document.project.world});
   const {width,height}=dimensions(),dpr=win.devicePixelRatio||1;
   const cw=Math.max(1,Math.round(width*dpr)),ch=Math.max(1,Math.round(height*dpr));
   if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
@@ -419,7 +422,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // layers. Picking and bulk operations never select hidden geometry.
   adminReveal(selectedIds,view);
   const group=selectedIds.length>1,id=selectedIds.length===1?selectedIds[0]:null,info=id?nwInspectEntity(view.document.project,id):null;
-  const roots=selectedIds.map(id=>byId.get(id));
+  const roots=selectedIds.map(id=>byId.get(id));inspectorInfo=info;inspectorRoots=roots;
   groupMovable=group&&roots.every(e=>['parcel','building','road','junction'].includes(e.kind));
   groupClearance=groupMovable&&roots.some(e=>['building','road','junction'].includes(e.kind));
   if(group&&!groupMode)previousUnified=el('nw-unified').checked;
@@ -728,8 +731,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  for(const [id,invert] of [['nw-select-all',false],['nw-select-invert',true]])el(id).addEventListener('click',()=>{
   if(!adminIdle())return;const v=host.view();inspectSelection(nwAdminBulk(v.document.project,hiddenLayers,el('nw-kind').value,el('nw-origin-filter').value,selectedIds,invert));
  });
- el('nw-select-related').addEventListener('click',()=>{if(adminIdle()&&selectedIds.length)inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));});
- el('nw-focus-selection').addEventListener('click',adminFocus);
+ el('nw-select-related').addEventListener('click',()=>editorCommands.run('related'));
+ el('nw-focus-selection').addEventListener('click',()=>editorCommands.run('focus'));
  el('nw-saved-groups').addEventListener('change',()=>adminSync());
  el('nw-group-save').addEventListener('click',()=>{
   if(!adminIdle())return;try{const name=savedGroups.save(el('nw-group-name').value,selectedIds,adminExisting());adminSync();el('nw-saved-groups').value=name;adminSync();status('Selection group saved');}catch(e){reportError(e);}
@@ -742,22 +745,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   e.preventDefault();if(gesture||surveyMode!=='off'||weldPick)return;
   try{
    if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
-    const hit=selectionHits(local(e))[0];if(hit&&!selectedIds.includes(hit.id))inspect(hit.id);
+    const hit=selectionHits(local(e))[0];if(hit?!selectedIds.includes(hit.id):selectedIds.length)inspect(hit?.id||null);
    }
-   const menu=el('nw-context-menu');menu.hidden=false;
-   const commands=[['focus','nw-focus-selection'],['copy','nw-copy'],['duplicate','nw-duplicate'],['related','nw-select-related'],['clear','nw-clear'],['fit','nw-fit']];
-   for(const [key,id] of commands)el('nw-context-'+key).disabled=el(id).disabled||!!review&&!['focus','fit'].includes(key);
-   const rect=menu.getBoundingClientRect();menu.style.left=Math.max(0,Math.min(e.clientX,win.innerWidth-rect.width-4))+'px';menu.style.top=Math.max(0,Math.min(e.clientY,win.innerHeight-rect.height-4))+'px';
-   menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
-  }catch(err){adminCloseMenu();reportError(err);}
- });
- for(const [key,id] of [['focus','nw-focus-selection'],['copy','nw-copy'],['duplicate','nw-duplicate'],['related','nw-select-related'],['clear','nw-clear'],['fit','nw-fit']])el('nw-context-'+key).addEventListener('click',()=>{
-  adminCloseMenu();if(gesture||review&&!['focus','fit'].includes(key))return;canvas.focus({preventScroll:true});el(id).click();
+   workbench.openContext(e.clientX,e.clientY);
+  }catch(error){adminCloseMenu();reportError(error);}
  });
  doc.addEventListener('pointerdown',e=>{if(!el('nw-context-menu').contains(e.target))adminCloseMenu();});
  doc.addEventListener('focusin',e=>{if(!el('nw-context-menu').hidden&&!el('nw-context-menu').contains(e.target))adminCloseMenu();});
  el('nw-entity').addEventListener('change',()=>{if(review){el('nw-entity').value=selectedId||'';blocked();return;}inspect(el('nw-entity').value);});
- el('nw-clear').addEventListener('click',()=>{if(review){blocked();return;}inspect(null);});
+ el('nw-clear').addEventListener('click',()=>editorCommands.run('clear'));
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
@@ -876,9 +872,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function previewReplication(mode,ids){
   try{const mirror=mode.startsWith('mirror-'),x=el('nw-copy-dx').value,y=el('nw-copy-dy').value;if(!mirror&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter both copy offsets');integration.api.edit.preview({operation:'replicate',targetIds:[...ids],mode,dx:mirror?0:Number(x),dy:mirror?0:Number(y)});}catch(e){reportError(e);}
  }
- el('nw-copy').addEventListener('click',()=>{if(!gesture&&selectedIds.length){replicationClipboard={base:host.view(),ids:[...selectedIds]};el('nw-paste').disabled=false;el('nw-clipboard-status').textContent=selectedIds.length+' copied area(s)';}});
+ function copySelection(){replicationClipboard={base:host.view(),ids:[...selectedIds]};el('nw-paste').disabled=false;el('nw-clipboard-status').textContent=selectedIds.length+' copied area(s)';}
+ el('nw-copy').addEventListener('click',()=>editorCommands.run('copy'));
  el('nw-paste').addEventListener('click',()=>{if(replicationClipboard?.base===host.view())previewReplication(el('nw-copy-mode').value,replicationClipboard.ids);});
- el('nw-duplicate').addEventListener('click',()=>previewReplication(el('nw-copy-mode').value,selectedIds));
+ el('nw-duplicate').addEventListener('click',()=>editorCommands.run('duplicate'));
  el('nw-mirror-x').addEventListener('click',()=>previewReplication('mirror-x',selectedIds));
  el('nw-mirror-y').addEventListener('click',()=>previewReplication('mirror-y',selectedIds));
  el('nw-formation-preview').addEventListener('click',()=>{try{integration.api.edit.preview({operation:'formation',targetIds:[...selectedIds],mode:el('nw-formation-mode').value});}catch(e){reportError(e);}});
@@ -918,12 +915,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-reconstruct').addEventListener('change',()=>{clearReview();paint();});
  el('nw-access-repair').addEventListener('change',()=>{if(el('nw-access-repair').checked){el('nw-adaptive').checked=false;el('nw-unified').checked=false;}syncClearanceOption();clearReview();paint();});
  el('nw-unified').addEventListener('change',()=>{if(el('nw-unified').checked)el('nw-access-repair').checked=false;syncClearanceOption();clearReview();paint();});
- el('nw-retire').addEventListener('click',()=>{
-  clearReview();
-  try{
-   integration.api.edit.preview({operation:'retire',targetId:selectedId});
-  }catch(e){reportError(e);}
- });
+ el('nw-retire').addEventListener('click',()=>editorCommands.run('retire'));
  el('nw-land-load').addEventListener('click',()=>{
   clearReview();
   try{
@@ -959,7 +951,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }catch(e){reportError(e);}
  }
  el('nw-junction-create').addEventListener('click',()=>previewJunction(true));
- el('nw-junction-retire').addEventListener('click',()=>previewJunction(false));
+ el('nw-junction-retire').addEventListener('click',()=>editorCommands.run('retire'));
  el('nw-road-merge').addEventListener('click',()=>{try{integration.api.edit.preview({operation:'road-merge',targetId:selectedId});}catch(e){reportError(e);}});
  // A3: explicit map-based endpoint selection. No translation/snap fallback
  // and no mutation outside the existing reviewed public API operation.
@@ -1026,7 +1018,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    integration.api.edit.preview({operation:'road-create-crossroads',targetId:selectedId,startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)});
   }catch(e){reportError(e);}
  });
- el('nw-road-retire').addEventListener('click',()=>previewRoad(false));
+ el('nw-road-retire').addEventListener('click',()=>editorCommands.run('retire'));
  for(const id of ['nw-road-start','nw-road-end','nw-road-width'])el(id).addEventListener('input',()=>{clearReview();paint();});
  for(const id of ['nw-land-operation','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut'])el(id).addEventListener('input',()=>{clearReview();paint();});
  for(const id of ['nw-dx','nw-dy'])el(id).addEventListener('input',()=>{clearReview();paint();});
@@ -1154,7 +1146,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  doc.addEventListener('click',e=>{if(review&&['nw-generate','nw-undo','nw-redo'].includes(e.target.closest('button')?.id)){e.preventDefault();e.stopImmediatePropagation();blocked();}},true);
  el('nw-generate').addEventListener('click',generate);
  el('nw-playground').addEventListener('change',syncGenerationMode);
- el('nw-fit').addEventListener('click',()=>{clearHover();cancelGesture();camera=null;paint();});
+ function fitCity(){clearHover();cancelGesture();camera=null;paint();}
+ el('nw-fit').addEventListener('click',()=>editorCommands.run('fit'));
  el('nw-diagnostic-focus').addEventListener('click',()=>{
   if(gesture)return;const bounds=diagnosticOverlay(host.view())?.bounds;if(!bounds)return;
   clearHover();const {width,height}=dimensions(),cx=(bounds.minX+bounds.maxX)/2,cy=(bounds.minY+bounds.maxY)/2;
@@ -1195,5 +1188,36 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  win.addEventListener('error',event=>{integration.reportFault(event.error||new Error(event.message||'Unhandled runtime error'),{stage:'runtime'});});
  win.addEventListener('unhandledrejection',event=>{integration.reportFault(event.reason,{stage:'unhandled-rejection'});});
  win.addEventListener('resize',()=>{clearHover();cancelGesture();paint();});
+ let permissionView=null,permissionSelection=null,commandAuthority=null,permissionReasons=new Map();
+ function permissionReason(action){
+  const view=host.view();if(!view)return 'No accepted world';
+  if(permissionView!==view||permissionSelection!==selectedIds){permissionView=view;permissionSelection=selectedIds;permissionReasons=new Map();commandAuthority=nwCreateAuthority(view.document.project.world);}
+  if(!permissionReasons.has(action)){
+   let reason='';try{for(const id of selectedIds){const d=commandAuthority.resolve({targetId:id,actor:'manual',action});if(!d.allowed){reason='Permission denied: '+d.reason;break;}}}catch{reason='Permission check unavailable';}
+   permissionReasons.set(action,reason);
+  }
+  return permissionReasons.get(action);
+ }
+ const selected=c=>c.ids.length>0,area=c=>selected(c)&&inspectorRoots.every(e=>['parcel','building'].includes(e.kind));
+ const structural=(id,reason)=>el(id).disabled?reason:'';
+ const sameTool=id=>()=>workbench.active()===id;
+ const editorCommands=nwCreateEditorCommands({
+  context:()=>({ids:[...selectedIds],session:host.view()?.session,revision:host.view()?.revision,gesture:!!gesture,review:!!review}),
+  onRefused:message=>status(message,true),
+  definitions:[
+   {id:'select',label:'Select',reviewSafe:sameTool('select'),run:()=>workbench.activate('select')},
+   {id:'move',label:'Move',visible:selected,reviewSafe:sameTool('move'),reason:()=>structural('nw-preview','Selection cannot move')||permissionReason('translate'),run:()=>workbench.activate('move')},
+   {id:'rotate',label:'Rotate',visible:selected,reviewSafe:sameTool('rotate'),reason:()=>structural('nw-rotate','Selection cannot rotate')||permissionReason('rotate'),run:()=>workbench.activate('rotate')},
+   {id:'scale',label:'Scale',visible:selected,reviewSafe:sameTool('scale'),reason:()=>['nw-resize','nw-group-scale','nw-spacing-scale'].every(id=>el(id).disabled)?'Scaling requires eligible parcels/buildings':permissionReason('reshape'),run:()=>workbench.activate('scale')},
+   {id:'focus',label:'Focus selection',visible:selected,reviewSafe:true,reason:()=>structural('nw-focus-selection','Nothing to focus'),run:adminFocus},
+   {id:'copy',label:'Copy selection',visible:area,reason:()=>structural('nw-copy','Select up to 8 parcels/buildings'),run:copySelection},
+   {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 parcels/buildings'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
+   {id:'related',label:'Select related',visible:selected,reason:()=>structural('nw-select-related','No related selection available'),run:()=>{if(adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
+   {id:'clear',label:'Clear selection',visible:selected,run:()=>inspect(null)},
+   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedId?'Select one object':!['parcel','building','road','junction'].includes(el('nw-selected-kind').textContent)?'No supported deletion operation':permissionReason('retire'),run:()=>{try{const kind=el('nw-selected-kind').textContent;integration.api.edit.preview({operation:kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId});}catch(error){reportError(error);}}},
+   {id:'fit',label:'Fit city',reviewSafe:true,run:fitCity}
+  ]
+ });
+ workbench.setCommands(editorCommands);
  generate();
 }
