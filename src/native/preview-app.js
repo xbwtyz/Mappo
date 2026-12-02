@@ -1213,6 +1213,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'road-create',label:'Create road',reviewSafe:sameTool('road-create'),reason:c=>c.ids.length>1?'Clear the group selection to create roads':'',run:()=>workbench.activate('road-create')},
    {id:'road-shape',label:'Road shape',visible:()=>inspectorInfo?.kind==='road',reviewSafe:sameTool('road-shape'),reason:()=>inspectorInfo?.kind!=='road'?'Select one road':permissionReason('reshape'),run:()=>workbench.activate('road-shape')},
    {id:'road-topology',label:'Topology',visible:()=>['road','junction'].includes(inspectorInfo?.kind),reviewSafe:sameTool('road-topology'),reason:()=>!['road','junction'].includes(inspectorInfo?.kind)?'Select one road or junction':'',run:()=>workbench.activate('road-topology')},
+   {id:'groups',label:'Groups',reviewSafe:sameTool('groups'),run:()=>workbench.activate('groups')},
    {id:'focus',label:'Focus selection',visible:selected,reviewSafe:true,reason:()=>structural('nw-focus-selection','Nothing to focus'),run:adminFocus},
    {id:'copy',label:'Copy selection',visible:area,reason:()=>structural('nw-copy','Select up to 8 parcels/buildings'),run:copySelection},
    {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 parcels/buildings'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},

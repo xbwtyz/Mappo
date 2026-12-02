@@ -2389,6 +2389,67 @@ for(const engine of [chromium,firefox]){
    await page.screenshot({path:new URL(engine.name()+'-renaissance-r6.png',dir).pathname});
    console.log('RENAISSANCE_R6 '+JSON.stringify({browser:engine.name(),compactTopology:true,kindSpecific:true,split:true,merge:true,strictCreation:true,crossing:true,branchRefusal:true,weld:true,selfRefusal:true,cancel:true,apiEffects:true,immutable:true,reviewGuard:true,history:true,restoredControls:true,uniqueIds:true}));
   }
+  // R7: real compact selection/group controls; reuse existing atomic API contracts.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot()),history=()=>page.evaluate(()=>window.Mappo.edit.history());
+   const effects=r=>r.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+   const probe=q=>page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   const reviewed=async(base,r)=>{assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects(r));assert.deepEqual(await snap(),base);};
+   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'R7 groups',replace:true}));
+   await get('nw-tool-groups').click();assert(await get('nw-group-panel').isVisible());
+   const base=await snap(),h=await history(),parcels=base.project.world.entities.filter(e=>e.kind==='parcel'),pair=parcels.slice(0,2);
+   await chooseKind('parcel');await get('nw-fit').click();await chooseEntity(pair[0].id);
+   const cam=(await readCameraArchive()).workspace.view.camera,rect=await get('nw-map').boundingBox();
+   const point=e=>{const a=e.geometry.polygons[0].outer,p={x:a.reduce((n,v)=>n+v.x,0)/a.length,y:a.reduce((n,v)=>n+v.y,0)/a.length};return {x:rect.x+rect.width/2+(p.x-cam.x)*cam.zoom,y:rect.y+rect.height/2-(p.y-cam.y)*cam.zoom};};
+   const second=point(pair[1]);await get('nw-map').focus();await page.keyboard.down('Shift');await page.mouse.click(second.x,second.y);await page.keyboard.up('Shift');
+   assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+   assert.match(await get('nw-group-availability').textContent(),/distribution requires a third/);
+   await get('nw-group-name').fill('Royal pair');await get('nw-group-save').click();
+   assert.equal(await get('nw-saved-groups').inputValue(),'Royal pair');
+   await get('nw-inspector-clear').click();assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+   await get('nw-group-recall').click();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+   await get('nw-origin-filter').selectOption('authored');await get('nw-select-all').click();assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+   await get('nw-origin-filter').selectOption('generated');await get('nw-select-all').click();assert.equal(await get('nw-selection-count').textContent(),parcels.length+' selected');
+   await get('nw-select-invert').click();assert.equal(await get('nw-selection-count').textContent(),'0 selected');
+   await get('nw-origin-filter').selectOption('all');
+   // Marquee entirely within the safe map viewport, around all generated parcels.
+   const xy=v=>({x:rect.x+rect.width/2+(v.x-cam.x)*cam.zoom,y:rect.y+rect.height/2-(v.y-cam.y)*cam.zoom});
+   const all=parcels.flatMap(e=>e.geometry.polygons.flatMap(p=>p.outer.map(xy)));
+   const left=Math.min(...all.map(p=>p.x))-3,right=Math.max(...all.map(p=>p.x))+3,top=Math.min(...all.map(p=>p.y))-3,bottom=Math.max(...all.map(p=>p.y))+3;
+   await get('nw-map').focus();await page.keyboard.down('Shift');await page.mouse.move(left,top);await page.mouse.down();await page.mouse.move(right,bottom,{steps:5});await page.mouse.up();await page.keyboard.up('Shift');
+   assert.equal(await get('nw-selection-count').textContent(),parcels.length+' selected');await get('nw-group-recall').click();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+   assert.deepEqual(await snap(),base);assert.deepEqual(await history(),h);
+   // Existing group translation review, exact effects and retained selection.
+   const move=await probe({operation:'group-translate',targetIds:pair.map(e=>e.id),dx:1,dy:0});
+   await get('nw-tool-move').click();await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();await reviewed(base,move);
+   assert(await get('nw-tool-groups').isDisabled());await get('nw-cancel').click();assert.deepEqual(await snap(),base);
+   await get('nw-tool-groups').click();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+   // Find a qualified alignment pair in the same bounded small fixture.
+   const choice=await page.evaluate(ids=>{const a=window.Mappo;for(const x of ids)for(const y of ids){if(x===y)continue;try{const q={operation:'formation',targetIds:[x,y],mode:'left'},r=a.edit.preview(q);a.edit.cancel(r.reviewId);return {q,effects:r.effects};}catch(e){if(e.diagnostic?.code!=='INVALID_INPUT')throw e;}}return null;},parcels.slice(0,8).map(e=>e.id));
+   assert(choice);await get('nw-formation-mode').selectOption('left');await get('nw-formation-preview').click();await reviewed(base,choice);
+   assert(await get('nw-group-name').isDisabled());assert(await get('nw-copy-mode').isDisabled());await get('nw-cancel').click();assert.deepEqual(await snap(),base);
+   await get('nw-formation-preview').click();await reviewed(base,choice);await get('nw-map').focus();await page.keyboard.press('e');
+   const formed=await snap();assert.equal(formed.revision,base.revision+1);assert.equal((await history()).undo,h.undo+1);
+   const selected=formed.project.world.entities.filter(e=>choice.q.targetIds.includes(e.id)),min=e=>Math.min(...e.geometry.polygons.flatMap(p=>p.outer.map(v=>v.x)));assert(Math.abs(min(selected[0])-min(selected[1]))<1e-8);
+   await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);await get('nw-redo').click();assert.deepEqual((await snap()).project,formed.project);
+   await get('nw-group-recall').click();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+   await get('nw-copy-mode').selectOption('copy');await get('nw-copy-dx').fill('1');await get('nw-copy-dy').fill('2');
+   const copyBase=await snap();await get('nw-copy').click();assert(await get('nw-paste').isEnabled());assert.deepEqual(await snap(),copyBase);
+   // Mixed selection: road and parcel, using the existing kind filter + Shift.
+   const road=copyBase.project.world.entities.find(e=>e.kind==='road');await chooseKind('road');await chooseEntity(road.id);
+   await chooseKind('parcel');await get('nw-fit').click();
+   const camera=(await readCameraArchive()).workspace.view.camera,box=await get('nw-map').boundingBox(),v=copyBase.project.world.entities.find(e=>e.id===pair[0].id).geometry.polygons[0].outer,p={x:v.reduce((n,q)=>n+q.x,0)/v.length,y:v.reduce((n,q)=>n+q.y,0)/v.length};
+   await get('nw-map').focus();await page.keyboard.down('Shift');await page.mouse.click(box.x+box.width/2+(p.x-camera.x)*camera.zoom,box.y+box.height/2-(p.y-camera.y)*camera.zoom);await page.keyboard.up('Shift');
+   assert.equal(await get('nw-selection-count').textContent(),'2 selected');assert.match(await get('nw-group-availability').textContent(),/Mixed\/network selection/);
+   assert(await get('nw-tool-scale').isDisabled());assert(await get('nw-formation-preview').isDisabled());assert(await get('nw-duplicate').isDisabled());
+   assert.deepEqual(await snap(),copyBase);await get('nw-group-recall').click();await get('nw-group-delete').click();assert(await get('nw-group-recall').isDisabled());
+   await get('nw-all-controls').click();for(const id of ['nw-group-name','nw-formation-mode','nw-copy-dx','nw-origin-filter'])assert(await get(id).evaluate(e=>!!e.closest('#nw-advanced-content')));
+   await get('nw-all-controls').click();assert(await get('nw-group-panel').isVisible());assert(await get('nw-formation-mode').evaluate(e=>!!e.closest('#nw-group-panel')));
+   assert.deepEqual(await snap(),copyBase);nwValidateRelationships(copyBase.project,nwCreateStructureMeter());
+   const ids=await page.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id));assert.equal(new Set(ids).size,ids.length);
+   await page.screenshot({path:new URL(engine.name()+'-renaissance-r7.png',dir).pathname});
+   console.log('RENAISSANCE_R7 '+JSON.stringify({browser:engine.name(),compactGroups:true,shiftToggle:true,marquee:true,bulkFilter:true,savedGroups:true,sessionImmutable:true,groupMoveParity:true,formationParity:true,reviewGuard:true,cancel:true,history:true,clipboard:true,mixedGuidance:true,restoredControls:true,uniqueIds:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}
