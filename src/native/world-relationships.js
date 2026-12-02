@@ -167,7 +167,7 @@ export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,
  }
  return true;
 }
-export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
+export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false}={}){
  const geometry=nwValidateGeometry(project,m),es=new Map(),owners=new Map(),members=new Set(),bindings=new Map(),connections=new Map(),connectionKeys=new Set(),buildingPolys=new Map(),roads=[];
  for(const e of project.world.entities){m.spend();es.set(e.id,e);
   if(e.kind==='building')buildingPolys.set(e.id,nwGeometryWorldPolygons(e,m));
@@ -206,7 +206,13 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
  }
  nwLawCycle(owners,m);
  for(const e of es.values()){
-  m.spend();if(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bindings.has(e.id))nwLawFail('missing required pedestrian binding');
+  m.spend();if(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bindings.has(e.id)){
+   if(strictConnectivity)nwLawFail('missing required pedestrian binding','RELATIONSHIP_CONFLICT',{affectedRecordIds:[e.id]});
+   // AE-D04/05: unmet requirement is valid editor state, not satisfied
+   // service. Keep a genuine named entrance even without a provider.
+   if(!e.payload.ports.length)nwLawFail('missing required entrance','RELATIONSHIP_CONFLICT',{affectedRecordIds:[e.id]});
+   for(const port of e.payload.ports)nwLawEntrance(e,{kind:'port',key:port.key},m);
+  }
  }
  // Every explicit connection must describe a real terminal even without a
  // current consumer. Validate shared routes against all consumers/obstacles.

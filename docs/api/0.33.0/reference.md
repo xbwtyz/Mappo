@@ -248,3 +248,8 @@ Rotation and scaling now also compare optional nondestructive candidates when me
 ### Royal Playground
 
 `world.generate({preset:'medium',seed:42,name:'Road Playground',mode:'roads-only',replace:true})` creates a fresh connected native road network with straight and bent roads, no buildings, parcels or access paths. Administrative settlement/region records remain. `mode` defaults to `city`; `world.reset({replace:true})` retains the last API generation mode. Save/import uses ordinary native archives. No new world schema or edit permissions.
+
+
+## Access service — Royal Access Emancipation
+
+Capability `edit.accessService`. Use `edit.preview` with `{operation: "access-disconnect" | "access-reconnect" | "access-regenerate", targetId: buildingId}`, then exact `edit.apply` consent. Disconnect removes the exclusive automatic path and its two relations, retaining the building, required function and named entrance. Reconnect creates a validated route with new IDs and a default 1 m width. Regenerate replaces an eligible automatic path and retains its width, with a new permanent path and relation identity. Preview does not change the accepted city; cancel, stale review, permission and resource failures leave it unchanged. Manual/protected/shared/externally referenced paths and explicit retired-record policy rows are not automatically erased. No provider search during Apply. Derive connectivity from the presence of the building's outgoing access-binding in a validated snapshot; zero means disconnected, one means connected. Earlier Schema 12 builds reject disconnected archives. Existing editing operations do not yet automatically disconnect a building when repair fails; explicit access service is required until Unification. No new stored connectivity flag.

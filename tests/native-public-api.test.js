@@ -8,7 +8,7 @@ function fixture(factMode='warm'){
  let n=0;const host=nwCreatePreviewHost({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='replicate'){review=host.previewReplication(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else if(['create','reshape','split'].includes(q.operation)){review=host.previewLand(q);}else if(['retire','group-retire'].includes(q.operation)){review=host.previewClearance(q);}else if(q.operation==='policy'){review=host.previewPolicy(q);}else if(['translate-direct','translate-access','translate-adaptive'].includes(q.operation)){const {operation,...d}=q;review=operation==='translate-direct'?host.previewMove(d):operation==='translate-access'?host.previewAccess(d):host.previewClearance({...d,operation:'adaptive-move'});}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='replicate'){review=host.previewReplication(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(['access-disconnect','access-reconnect','access-regenerate'].includes(q.operation)){review=host.previewAccessService(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else if(['create','reshape','split'].includes(q.operation)){review=host.previewLand(q);}else if(['retire','group-retire'].includes(q.operation)){review=host.previewClearance(q);}else if(q.operation==='policy'){review=host.previewPolicy(q);}else if(['translate-direct','translate-access','translate-adaptive'].includes(q.operation)){const {operation,...d}=q;review=operation==='translate-direct'?host.previewMove(d):operation==='translate-access'?host.previewAccess(d):host.previewClearance({...d,operation:'adaptive-move'});}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
@@ -795,7 +795,7 @@ function nwManifestAccepts(schema,value){
  if(schema.type==='number'||schema.type==='integer')return Number.isFinite(value)&&(schema.type!=='integer'||Number.isInteger(value))&&value>=(schema.minimum??-Infinity)&&value<=(schema.maximum??Infinity)&&value>(schema.exclusiveMinimum??-Infinity)&&value<(schema.exclusiveMaximum??Infinity);
  return true;
 }
-test('Royal Archives: all 36 canonical edit variants match manifest and public admission',()=>{
+test('Royal Archives: all 39 canonical edit variants match manifest and public admission',()=>{
  const {host}=fixture(),base=host.view();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
  let admitted=null;const sentinel=new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Royal Library admission probe');
  const {api}=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{admitted=q;throw sentinel;},getWork:()=>host.attemptWork(),getHistory:()=>host.history()});
@@ -808,7 +808,8 @@ test('Royal Archives: all 36 canonical edit variants match manifest and public a
   {operation:'junction-create',x:170,y:44},{operation:'junction-retire',targetId:j.id},{operation:'road-create',startId:j.id,endId:j2.id,width:6},{operation:'road-retire',targetId:road.id},{operation:'road-split',targetId:road.id,distance:24},{operation:'road-create-crossroads',targetId:road.id,startId:j.id,endId:j2.id,width:6},{operation:'road-merge',targetId:j.id},{operation:'junction-weld',sourceId:j.id,targetId:j2.id},{operation:'road-reshape',targetId:road.id,interior:[{x:24,y:5}]},{operation:'road-width',targetId:road.id,width:8},
   {operation:'policy',targetId:p.id,kind:'rule',actor:'manual',action:'translate',decision:'deny'},{operation:'policy',targetId:p.id,kind:'lock',aspect:'existence',enabled:true},
   {operation:'vertex-move',vertices:[edge],...delta},{operation:'vertex-delete',vertices:[edge]},{operation:'vertex-insert',edge,fraction:.5},{operation:'edge-move',edge,...delta},{operation:'vertex-frontage',edit:{operation:'edge-move',edge:{...edge,targetId:b.id},...delta}},
-  {operation:'path-point-move',targetId:path.id,pointIndices:[1],...delta},{operation:'path-point-delete',targetId:path.id,pointIndices:[1]},{operation:'path-point-insert',targetId:path.id,segmentIndex:0,fraction:.5}
+  {operation:'path-point-move',targetId:path.id,pointIndices:[1],...delta},{operation:'path-point-delete',targetId:path.id,pointIndices:[1]},{operation:'path-point-insert',targetId:path.id,segmentIndex:0,fraction:.5},
+  ...['access-disconnect','access-reconnect','access-regenerate'].map(operation=>({operation,targetId:b.id}))
  ];
  const seen=new Set(),reference=api.edit.vertexReference();
  assert.equal(requests.length,manifest.operations.length);
@@ -1428,4 +1429,16 @@ test('local-axis capability and optional manifest field agree with public review
  const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
  assert(api.capabilities.includes('edit.localAxisScale'));assert(nwManifestAccepts(manifest.methods['edit.preview'].parameters[0].schema,q));
  const r=api.edit.preview(q);assert.equal(r.intent.axisSpace,'local');assert.deepEqual(api.world.getSnapshot(),base);api.edit.cancel(r.reviewId);
+});
+
+test('Royal Liberation public review supports explicit disconnect and reconnect with exact consent',()=>{
+ const {api}=fixture(),base=api.world.getSnapshot(),b=api.world.getEntities('building')[0],request=operation=>({operation,targetId:b.id});
+ assert(api.capabilities.includes('edit.accessService'));
+ let review=api.edit.preview(request('access-disconnect'));assert.equal(review.effects.length,4);assert.deepEqual(api.world.getSnapshot(),base);
+ api.edit.cancel(review.reviewId);assert.deepEqual(api.world.getSnapshot(),base);
+ review=api.edit.preview(request('access-disconnect'));api.edit.apply(review.reviewId,review.effects.map(e=>e.id));
+ const off=api.world.getSnapshot().project;assert(!off.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===b.id));
+ assert.deepEqual(api.world.getEntity(b.id),b);
+ const on=api.edit.preview(request('access-reconnect'));api.edit.apply(on.reviewId,on.effects.map(e=>e.id));
+ assert(api.world.getSnapshot().project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===b.id));
 });

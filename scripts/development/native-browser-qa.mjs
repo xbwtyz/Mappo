@@ -2962,6 +2962,33 @@ for(const engine of [chromium,firefox]){
    await page.screenshot({path:new URL(engine.name()+'-transformer-road.png',dir).pathname});
    console.log('TRANSFORMER_I4_ROAD '+JSON.stringify({browser:engine.name(),angle:1,exactApiEffects:true,relationships:true,history:true}));
   }
+  // Liberation: actual inspector commands, reviewed service, archive and history.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'Royal Liberation',replace:true}));
+   await get('nw-tool-select').click();const base=await snap(),building=base.project.world.entities.find(e=>e.kind==='building'),id=building.id;
+   await chooseKind('building');await chooseEntity(id);
+   const disconnect=page.locator('[data-nw-access-service="access-disconnect"]'),reconnect=page.locator('[data-nw-access-service="access-reconnect"]');
+   const detailPanel=get('nw-details').locator('..');
+   if(!await detailPanel.evaluate(e=>e.open))await detailPanel.locator(':scope > summary').click();
+   assert(await disconnect.isVisible());assert.match(await get('nw-details').textContent(),/Pedestrian accessConnected/);
+   // Programmatic API review proves the same mounted path before the
+   // inspector gesture. Use the canonical accepted-state API only.
+   const expected=await page.evaluate(id=>{const a=window.Mappo,r=a.edit.preview({operation:'access-disconnect',targetId:id});a.edit.cancel(r.reviewId);return r;},id);
+   await disconnect.click();assert(await get('nw-apply').isEnabled());assert(await disconnect.isDisabled());
+   assert.equal(await get('nw-effects').textContent(),nwExpectedEffectText(expected.effects));assert.deepEqual(await snap(),base);
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const off=await snap();assert(!off.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===id));assert.deepEqual(off.project.world.entities.find(e=>e.id===id),building);
+   assert.match(await get('nw-details').textContent(),/Disconnected/);assert(await reconnect.isVisible());assert(await reconnect.isEnabled());
+   const archive=await readCameraArchive();assert.deepEqual(nwCanonicalWorldBytes(archive.project),nwCanonicalWorldBytes(off.project));
+   await reconnect.click();assert(await get('nw-apply').isEnabled());await get('nw-map').focus();await page.keyboard.press('e');const on=await snap();
+   assert(on.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===id));assert.match(await get('nw-details').textContent(),/Pedestrian accessConnected/);
+   await get('nw-undo').click();assert(!(await snap()).project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===id));
+   await get('nw-redo').click();assert.deepEqual((await snap()).project,on.project);
+   await get('nw-open').setInputFiles({name:'disconnected.mappo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(archive))});
+   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');assert.deepEqual(nwCanonicalWorldBytes((await snap()).project),nwCanonicalWorldBytes(off.project));
+   console.log('ACCESS_LIBERATION '+JSON.stringify({browser:engine.name(),inspector:true,exactEffects:true,disconnect:true,reconnect:true,history:true,archive:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

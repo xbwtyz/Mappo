@@ -1,3 +1,4 @@
+import {nwNormalizeAccessService,nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta,nwAssertNoNewAccessLoss} from './world-access-service.js';
 import {nwNormalizeReplication,nwChooseReplication,nwBuildReviewedReplication,nwVerifyReplicationDelta} from './world-replication.js';
 import {nwNormalizeFormation,nwChooseFormation,nwBuildReviewedFormation,nwVerifyFormationDelta} from './world-formation.js';
 import { nwChooseVertexEdit,nwBuildReviewedVertexEdit,nwVerifyVertexEditDelta } from './world-vertex-edit.js';
@@ -96,14 +97,16 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
   lastReviewWork=null;lastApplyWork=null;let success=false;
   try{
-  const vertex=kind==='vertex',frontage=kind==='frontage',scale=kind==='scale',rotation=kind==='rotation',land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group',formation=kind==='formation',replication=kind==='replication';
+  const service=kind==='service',vertex=kind==='vertex',frontage=kind==='frontage',scale=kind==='scale',rotation=kind==='rotation',land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group',formation=kind==='formation',replication=kind==='replication';
   if(group&&(typeof allowGroupClearance!=='boolean'||typeof directOnly!=='boolean'||directOnly&&allowGroupClearance))throw new NwDiagnosticError('INVALID_INPUT','Invalid group recovery permission');
-  const intent=frontage?nwNormalizeFrontage(request,m):scale?nwNormalizeScaleIntent(request,m):rotation?nwNormalizeRotationIntent(request,m):formation?nwNormalizeFormation(request,m):replication?nwNormalizeReplication(request,m):group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
-  const chosen=vertex?nwChooseVertexEdit(project,request,m):frontage?nwChooseFrontage(project,intent,m):scale?nwChooseScale(project,intent,m):rotation?nwChooseRotation(project,intent,m,allowGroupClearance):group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):formation?nwChooseFormation(project,intent,m):replication?nwChooseReplication(project,intent,m):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
-  const reservation=vertex||frontage||scale||rotation||formation||replication?chosen.plan:road?nwReserveRoadEdit(project,intent,m):land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated||group?chosen.plan:null;
-  const proposal=vertex||frontage||scale||rotation||formation||replication?chosen.proposal:road?nwBuildRoadEdit(project,intent,reservation,m):land?nwBuildLand(project,intent,reservation,m):clearance?nwBuildClearance(project,intent,reservation,m):access||coordinated||group?chosen.proposal:policy?nwBuildPolicy(project,intent,m):nwBuildTranslation(project,request,m);
+  const intent=service?nwNormalizeAccessService(request):frontage?nwNormalizeFrontage(request,m):scale?nwNormalizeScaleIntent(request,m):rotation?nwNormalizeRotationIntent(request,m):formation?nwNormalizeFormation(request,m):replication?nwNormalizeReplication(request,m):group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
+  const chosen=service?nwChooseAccessService(project,intent,m):vertex?nwChooseVertexEdit(project,request,m):frontage?nwChooseFrontage(project,intent,m):scale?nwChooseScale(project,intent,m):rotation?nwChooseRotation(project,intent,m,allowGroupClearance):group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):formation?nwChooseFormation(project,intent,m):replication?nwChooseReplication(project,intent,m):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
+  const reservation=service||vertex||frontage||scale||rotation||formation||replication?chosen.plan:road?nwReserveRoadEdit(project,intent,m):land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated||group?chosen.plan:null;
+  const proposal=service||vertex||frontage||scale||rotation||formation||replication?chosen.proposal:road?nwBuildRoadEdit(project,intent,reservation,m):land?nwBuildLand(project,intent,reservation,m):clearance?nwBuildClearance(project,intent,reservation,m):access||coordinated||group?chosen.proposal:policy?nwBuildPolicy(project,intent,m):nwBuildTranslation(project,request,m);
+  if(!service)nwAssertNoNewAccessLoss(project,proposal.project,m);
   nwRequireIndependentVerification(()=>{
-  if(vertex)nwVerifyVertexEditDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
+  if(service)nwVerifyAccessServiceDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
+  else if(vertex)nwVerifyVertexEditDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else if(frontage)nwVerifyFrontageDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else if(scale)nwVerifyReviewedScaleDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m);
   else if(rotation)nwVerifyReviewedRotationDelta(project,proposal.project,proposal.intent,reservation,proposal.effects,m,allowGroupClearance);
@@ -120,7 +123,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   });
   const {plan,bytes}=nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:nwCanonicalWorldBytes(proposal.project,m)}));
   const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
-  pending={base,review,bytes,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:vertex||frontage||scale||rotation||formation||replication||access||coordinated||group?nwHostFreeze(reservation):reservation};success=true;return review;
+  pending={base,review,bytes,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group?nwHostFreeze(reservation):reservation};success=true;return review;
   }finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});}
  }
  return Object.freeze({
@@ -148,6 +151,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   previewRoad(request){return prepare(request,'road');},
   previewClearance(request){return prepare(request,'clearance');},
   previewAccess(request){return prepare(request,'access');},
+  previewAccessService(request){return prepare(request,'service');},
   previewPolicy(request){return prepare(request,'policy');},
   previewCoordinated(request){return prepare(request,'coordinated');},
   previewGroup(request,allowClearance=false,directOnly=false){return prepare(request,'group',allowClearance,directOnly);},
@@ -163,9 +167,11 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    try{
    // Reconstruct from the immutable accepted base, not from caller geometry.
    const project=p.base.document.project;
-   const next=nwRequireIndependentVerification(()=>p.vertex?nwBuildReviewedVertexEdit(project,review.intent,p.reservation,m):p.frontage?nwBuildReviewedFrontage(project,review.intent,p.reservation,m):p.scale?nwBuildReviewedScale(project,review.intent,p.reservation,m):p.rotation?nwBuildReviewedRotation(project,review.intent,p.reservation,m,p.allowGroupClearance):p.group?nwBuildReviewedGroup(project,review.intent,p.reservation,m,p.allowGroupClearance):p.formation?nwBuildReviewedFormation(project,review.intent,p.reservation,m):p.replication?nwBuildReviewedReplication(project,review.intent,p.reservation,m):p.road?nwBuildRoadEdit(project,review.intent,p.reservation,m):p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m));
+   const next=nwRequireIndependentVerification(()=>p.service?nwBuildAccessService(project,review.intent,p.reservation,m):p.vertex?nwBuildReviewedVertexEdit(project,review.intent,p.reservation,m):p.frontage?nwBuildReviewedFrontage(project,review.intent,p.reservation,m):p.scale?nwBuildReviewedScale(project,review.intent,p.reservation,m):p.rotation?nwBuildReviewedRotation(project,review.intent,p.reservation,m,p.allowGroupClearance):p.group?nwBuildReviewedGroup(project,review.intent,p.reservation,m,p.allowGroupClearance):p.formation?nwBuildReviewedFormation(project,review.intent,p.reservation,m):p.replication?nwBuildReviewedReplication(project,review.intent,p.reservation,m):p.road?nwBuildRoadEdit(project,review.intent,p.reservation,m):p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m));
    nwRequireIndependentVerification(()=>{
-   if(p.vertex)nwVerifyVertexEditDelta(project,next.project,review.intent,p.reservation,next.effects,m);
+   if(!p.service)nwAssertNoNewAccessLoss(project,next.project,m);
+   if(p.service)nwVerifyAccessServiceDelta(project,next.project,review.intent,p.reservation,next.effects,m);
+   else if(p.vertex)nwVerifyVertexEditDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else if(p.frontage)nwVerifyFrontageDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else if(p.scale)nwVerifyReviewedScaleDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else if(p.rotation)nwVerifyReviewedRotationDelta(project,next.project,review.intent,p.reservation,next.effects,m,p.allowGroupClearance);

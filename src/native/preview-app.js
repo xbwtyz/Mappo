@@ -329,6 +329,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   weldButton.textContent=weldPick?'Cancel weld':'Weld to junction';weldButton.setAttribute('aria-pressed',String(!!weldPick));
   el('nw-weld-hint').textContent=weldPick?'Source junction '+weldPick.sourceId.split(':').at(-1)+' · choose a distinct destination on map · Esc cancels':review?.intent.operation==='junction-weld'?'Review weld · E applies · Esc cancels':'';
   const busy=!!review||!!gesture,groupChosen=!!el('nw-saved-groups').value;
+  for(const button of el('nw-details').querySelectorAll('[data-nw-access-service]'))button.disabled=busy;
   el('nw-group-save').disabled=busy||!selectedIds.length;el('nw-group-recall').disabled=busy||!groupChosen;el('nw-group-delete').disabled=busy||!groupChosen;el('nw-select-related').disabled=busy||!selectedIds.length;el('nw-focus-selection').disabled=!!gesture||!selectedIds.length;
   if(!live)showFacts();
   syncHistory();el('nw-generate').disabled=busy;el('nw-open').disabled=busy;
@@ -413,6 +414,17 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(p.width!==undefined)add('Width',fmt(p.width)+' m');
   if(p.height!==undefined)add('Height',fmt(p.height)+' m');
   if(p.functionalClass)add('Function',p.functionalClass);
+  if(p.functionalClass==='access-required'){
+   const connected=info.relations.some(r=>r.kind==='access-binding'&&r.direction==='out');
+   add('Pedestrian access',connected?'Connected':'Disconnected — access required');
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd');dt.textContent='Access service';
+   for(const [operation,label] of connected?[['access-disconnect','Disconnect access'],['access-regenerate','Regenerate access']]:[['access-reconnect','Reconnect access']]){
+    const button=doc.createElement('button');button.type='button';button.dataset.nwAccessService=operation;button.textContent=label;
+    button.addEventListener('click',()=>{if(review||gesture)return;try{integration.api.edit.preview({operation,targetId:info.id});}catch(error){reportError(error);}});
+    dd.append(button,doc.createTextNode(' '));
+   }
+   root.append(dt,dd);
+  }
   if(p.class)add('Class',p.class);
   if(p.role)add('Role',p.role);
   if(p.rights)add('Rights',p.rights);
@@ -818,6 +830,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     review=request.operation==='policy'?host.previewPolicy(request):request.operation==='retire'?host.previewClearance(request):host.previewLand(request);
     displayRoadReview(true);return review;
    }
+   if(['access-disconnect','access-reconnect','access-regenerate'].includes(request.operation)){
+    if(selectedId!==request.targetId)inspect(request.targetId);
+    review=host.previewAccessService(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — '+request.operation;return review;
+   }
    if(request.operation==='frontage'){inspect(request.targetId);return previewFrontage(request,true);}
    if(request.operation==='replicate'){
     inspectSelection(request.targetIds);review=host.previewReplication(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — replication · '+request.mode;return review;
@@ -1092,14 +1108,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
   const id=selectedId;
   try{
-   const replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','group-retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const service=['access-disconnect','access-reconnect','access-regenerate'].includes(review.intent.operation),replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','group-retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication&&!service,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
    const groupRetire=review.intent.operation==='group-retire';
    const weldedTarget=review.intent.operation==='junction-weld'?review.intent.targetId:null;
    const replicationCopies=replication?review.effects.filter(e=>e.action==='create'&&['parcel','building'].includes(e.kind)).map(e=>e.id):[];
    const result=host.applyMove(review,approvedIds);
    return finishAccepted(result,'apply',()=>{
    clearReview();
-   if(replication){show(result,true);if(replicationCopies.length)inspectSelection(replicationCopies);status('Royal replication applied');}
+   if(service){show(result,true);status('Native access service applied');}
+   else if(replication){show(result,true);if(replicationCopies.length)inspectSelection(replicationCopies);status('Royal replication applied');}
    else if(formation){show(result,true);status('Royal formation applied');}
    else if(vertex){show(result,true);status('Native vertex edit applied');}
    else if(frontage){show(result,true);status('Functional frontage applied');}

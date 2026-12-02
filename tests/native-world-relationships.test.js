@@ -43,7 +43,6 @@ test('ownership cycles and duplicate logical relationships refuse but membership
 });
 test('required access cannot be satisfied with a dangling, closed, duplicate or geometrically false binding',()=>{
  const cases=[
- [w=>w.relations.shift(),/missing required/],
  [w=>w.relations.pop(),/does not terminate/],
  [w=>w.entities[2].payload.rights='closed',/closed/],
  [w=>w.entities[5].payload.rights='closed',/closed/],
@@ -84,4 +83,11 @@ test('integrated relationship validation shares one bounded meter and refuses in
  assert.equal(nwValidateRelationships(f,nwCreateStructureMeter(r.work.spent)).work.remaining,0);
  assert.throws(()=>nwValidateRelationships(f,nwCreateStructureMeter(r.work.spent-1)),/work exhausted/);
  assert.deepEqual(f,prior);
+});
+
+test('AE-D04 explicit unmet requirement is valid editor state, but strict admission refuses it',()=>{
+ const f=fixture(),w=f.world;w.entities=w.entities.filter(e=>e.id!==id(6));w.relations=[];
+ assert.equal(nwValidateRelationships(f).requiredBindings,0);
+ assert.throws(()=>nwValidateRelationships(f,nwCreateStructureMeter(),{strictConnectivity:true}),/missing required/);
+ w.entities.find(e=>e.id===id(5)).payload.ports=[];assert.throws(()=>nwValidateRelationships(f),/missing required entrance/);
 });

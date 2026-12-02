@@ -2,7 +2,8 @@
 import { nwCreateStructureMeter,NW_LIMITS } from './world-structure.js';
 import { nwGeometryWorldPolygons,nwRoadCentreline } from './world-geometry.js';
 export function nwRenderPlan(project,m=nwCreateStructureMeter()){
- const entities=new Map(),areas=[],roads=[],paths=[],junctions=[];
+ const entities=new Map(),areas=[],roads=[],paths=[],junctions=[],bound=new Set();
+ for(const r of project.world.relations){m.spend();if(r.kind==='access-binding')bound.add(r.sourceId);}
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  const add=p=>{m.spend();minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);};
@@ -11,7 +12,7 @@ export function nwRenderPlan(project,m=nwCreateStructureMeter()){
   if(g.kind==='area'||g.kind==='localArea'){
    const polygons=nwGeometryWorldPolygons(e,m);
    for(const p of polygons){for(const v of p.outer)add(v);for(const h of p.holes)for(const v of h)add(v);}
-   areas.push({id:e.id,kind:e.kind,polygons});
+   areas.push({id:e.id,kind:e.kind,polygons,...(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id)?{disconnected:true}:{})});
   }else if(g.kind==='point'){add(g.position);junctions.push({id:e.id,position:g.position});}
   else{
    const points=g.kind==='path'?nwRoadCentreline(e,entities):g.points;
@@ -45,7 +46,7 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  }
  for(const r of plan.roads)line(r,'#f8f4e9');
  for(const r of plan.paths)line(r,'#a89a80');
- for(const a of plan.areas)if(a.kind==='building')area(a,'#ad8b65','#765e45');
+ for(const a of plan.areas)if(a.kind==='building')area(a,a.disconnected?'#e5af68':'#ad8b65',a.disconnected?'#b85a21':'#765e45');
  for(const j of plan.junctions){const p=xy(j.position);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(4.5,Math.min(6,camera.zoom*.4)),0,2*Math.PI);ctx.fillStyle='#818e79';ctx.fill();ctx.strokeStyle='#46574a';ctx.lineWidth=1;ctx.stroke();}
  function outline(ids,color,inner,weight){
   for(const a of plan.areas)if(ids.has(a.id)){ctx.beginPath();for(const p of a.polygons){ring(p.outer);for(const h of p.holes)ring(h);}ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();}

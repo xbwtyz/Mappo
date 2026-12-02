@@ -6,7 +6,7 @@
   "diagnosticVersion": 1,
   "sourceRevision": "6d5479e8e6b89c479347d23a2e3e8f2ecad74693",
   "transport": "trusted same-page synchronous JavaScript; asynchronous worldChanged notices",
-  "schemaNote": "Request schemas describe canonical supported inputs, not a replacement for native validation. Runtime also checks cross-field geometry, limits, authority, JS descriptors, staleness and candidate verification. Some legacy operation normalizers ignore unknown keys; never depend on that. JSON Schema describes serializable canonical fields; JavaScript callbacks use the x-javascriptType annotation.",
+  "schemaNote": "Request schemas describe canonical supported inputs, not a replacement for native validation. Runtime also checks cross-field geometry, limits, authority, JS descriptors, staleness and candidate verification. Some legacy operation normalizers ignore unknown keys; never depend on that. JSON Schema describes serializable canonical fields; JavaScript callbacks use the x-javascriptType annotation. Access-required buildings may have zero bindings (disconnected editor state); one complete verified route remains connected. Earlier native builds reject disconnected archives.",
   "capabilities": [
     "world.read",
     "world.generate",
@@ -44,6 +44,7 @@
     "edit.spacingScale",
     "edit.customPivot",
     "edit.frontage",
+    "edit.accessService",
     "edit.vertices",
     "edit.vertexTopology",
     "edit.vertexFrontage",
@@ -1860,6 +1861,57 @@
                   "targetId"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "access-disconnect"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "access-reconnect"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "access-regenerate"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
               }
             ]
           },
@@ -3631,6 +3683,75 @@
         "additionalProperties": false
       },
       "note": "Distinct existing junctions. Source must have incident roads without dependent relationships. Destination survives; source retires by exact effect consent. Interior points, width, allocation and unrelated records preserved. Self-loops, overlap, protections and unsupported dependencies refused."
+    },
+    {
+      "operation": "access-disconnect",
+      "description": "Review retirement of exclusive automatic service while preserving the building.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "access-disconnect"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Explicitly accepts unmet access; geometry and named entrance remain."
+    },
+    {
+      "operation": "access-reconnect",
+      "description": "Review a new automatic access route for a disconnected building.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "access-reconnect"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Bounded nearest-provider search; default width 1 m; no route means refusal."
+    },
+    {
+      "operation": "access-regenerate",
+      "description": "Replace exclusive automatic route with a new reviewed route.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "access-regenerate"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Preserve width, building, entrance and unrelated infrastructure; allocate new IDs."
     }
   ],
   "responses": {
