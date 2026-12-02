@@ -51,6 +51,7 @@ Pass the operation record to `edit.preview(request, reference?)`. Flags and opti
 | `land-reshape` | targetId: string; minX: number; minY: number; maxX: number; maxY: number | No | Reshape supported rectangular parcel.  |
 | `land-split` | targetId: string; axis: "x" / "y"; cut: number | No | Split rectangular parcel at interior coordinate.  |
 | `retire` | targetId: string | No | Review demolition of parcel/building.  |
+| `group-retire` | targetIds: string[] | No | Atomic retirement of 2–4096 distinct parcel/building/road/junction roots. Exclusive procedural access companions retire automatically; surviving required dependencies, incident roads, locks or explicit policies refuse the entire request. No implied additional demolition roots. Exact consent and one-step undo/redo. |
 | `junction-create` | x: number; y: number | No | Create junction.  |
 | `junction-retire` | targetId: string | No | Review junction retirement.  |
 | `road-create` | startId: string; endId: string; width: number | No | Create road between existing distinct junctions.  |

@@ -450,7 +450,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    el('nw-group-scale').disabled=!areaOnly||!group;
    el('nw-spacing-scale').disabled=!areaOnly||!group;
    el('nw-scale-factor').disabled=!areaOnly;
-  el('nw-retire').disabled=!info||!['parcel','building'].includes(info.kind);
+  el('nw-retire').disabled=group?!groupMovable:!info||!['parcel','building'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
   el('nw-road-split').disabled=info?.kind!=='road';el('nw-road-crossroads').disabled=info?.kind!=='road';
   el('nw-road-edit-width').disabled=info?.kind!=='road';el('nw-road-width-preview').disabled=info?.kind!=='road';
@@ -762,12 +762,16 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
-  if(selectedIds.length>1&&request.operation!=='group-translate')inspect(null);
+  if(selectedIds.length>1&&!['group-translate','group-retire'].includes(request.operation))inspect(null);
   clearReview();
   try{
    if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(request))){
     const target=nwVertexTarget(request);if(typeof target==='string')inspect(target);
     review=host.previewVertex(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — API vertex edit';return review;
+   }
+   if(request.operation==='group-retire'){
+    if(request.targetIds.length!==selectedIds.length||!request.targetIds.every(id=>selectedIds.includes(id)))inspectSelection(request.targetIds);
+    review=host.previewClearance(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — group deletion';return review;
    }
    if(['create','reshape','split','retire','policy'].includes(request.operation)){
     if(request.targetId&&request.operation!=='policy'&&selectedId!==request.targetId)inspect(request.targetId);
@@ -1042,7 +1046,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
   const id=selectedId;
   try{
-   const replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','group-retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const groupRetire=review.intent.operation==='group-retire';
    const weldedTarget=review.intent.operation==='junction-weld'?review.intent.targetId:null;
    const replicationCopies=replication?review.effects.filter(e=>e.action==='create'&&['parcel','building'].includes(e.kind)).map(e=>e.id):[];
    const result=host.applyMove(review,approvedIds);
@@ -1054,7 +1059,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    else if(frontage){show(result,true);status('Functional frontage applied');}
    else if(scale){show(result,true);status('Scaling applied');}
     else if(rotation){show(result,true);status('Rotation applied');}
-   else if(clearance){show(result,true);status('Native clearance applied');}
+   else if(clearance){show(result,true);status(groupRetire?'Native group deletion applied':'Native clearance applied');}
    else if(access){show(result,true);status('Native access repair applied');}
    else if(policy){show(result,true);status('Native policy applied');}
    else if(coordinated){show(result,true);status('Native coordinated move applied');}
@@ -1121,7 +1126,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(vertexMode()!=='off'){e.preventDefault();if(!e.repeat&&vertexMode()==='points'&&vertexKeys.length)previewVertexControl('delete');else if(!e.repeat)status('Select editable control points to delete');return;}
    if(!selectedIds.length)return;
    e.preventDefault();if(e.repeat)return;
-   if(selectedIds.length!==1){status('Atomic group deletion is not yet supported; select one object',true);return;}
+   if(selectedIds.length>1){editorCommands.run('retire');return;}
    const button=['parcel','building'].includes(el('nw-selected-kind').textContent)?'nw-retire':el('nw-selected-kind').textContent==='road'?'nw-road-retire':el('nw-selected-kind').textContent==='junction'?'nw-junction-retire':null;
    if(button&&!el(button).disabled)el(button).click();
    else status('Selected object has no supported deletion operation',true);
@@ -1236,7 +1241,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 parcels/buildings'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
    {id:'related',label:'Select related',visible:selected,reason:()=>structural('nw-select-related','No related selection available'),run:()=>{if(adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
    {id:'clear',label:'Clear selection',visible:selected,run:()=>inspect(null)},
-   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedId?'Select one object':!['parcel','building','road','junction'].includes(el('nw-selected-kind').textContent)?'No supported deletion operation':permissionReason('retire'),run:()=>{try{const kind=el('nw-selected-kind').textContent;integration.api.edit.preview({operation:kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId});}catch(error){reportError(error);}}},
+   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':inspectorRoots.some(e=>!['parcel','building','road','junction'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{const kind=el('nw-selected-kind').textContent;integration.api.edit.preview(selectedIds.length>1?{operation:'group-retire',targetIds:[...selectedIds]}:{operation:kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId});}catch(error){reportError(error);}}},
    {id:'api-playground',label:'API Playground',reason:()=>weldPick||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked?'Finish or cancel current targeting first':'',run:()=>{moveKey=false;playground.open();}},
    {id:'fit',label:'Fit city',reviewSafe:true,run:fitCity}
   ]

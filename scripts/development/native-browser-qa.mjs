@@ -202,7 +202,7 @@ for(const engine of [chromium,firefox]){
   const op={x:box.x+box.width/2+(ot.x+1-c.x)*c.zoom,y:box.y+box.height/2-(ot.y+1-c.y)*c.zoom};
   await get('nw-map').focus();await page.keyboard.down('Shift');await page.mouse.click(op.x,op.y);await page.keyboard.up('Shift');
   assert.equal(await get('nw-selection-count').textContent(),'2 selected');
-  assert.equal(await get('nw-selected-id').textContent(),'');assert(await get('nw-preview').isEnabled());assert(await get('nw-retire').isDisabled());assert(await get('nw-land-preview').isDisabled());assert(await get('nw-unified').isEnabled());assert(await get('nw-unified').isChecked());assert(await get('nw-reconstruct').isDisabled());
+  assert.equal(await get('nw-selected-id').textContent(),'');assert(await get('nw-preview').isEnabled());assert(await get('nw-retire').isEnabled());assert(await get('nw-land-preview').isDisabled());assert(await get('nw-unified').isEnabled());assert(await get('nw-unified').isChecked());assert(await get('nw-reconstruct').isDisabled());
   const beforeGroup=await page.evaluate(()=>window.Mappo.world.getSnapshot());
   await page.keyboard.press('d');assert(await get('nw-apply').isEnabled());
   await page.keyboard.press('d');assert.equal(Number(await get('nw-dx').inputValue()),2);
@@ -1236,7 +1236,7 @@ for(const engine of [chromium,firefox]){
   await chooseKind('parcel');await page.mouse.click(coords[0].x,coords[0].y);
   await page.keyboard.down('Shift');await page.mouse.click(coords[1].x,coords[1].y);await page.keyboard.up('Shift');
   assert.equal(await get('nw-selection-count').textContent(),'2 selected');
-  assert(await get('nw-preview').isEnabled());assert(await get('nw-adaptive').isDisabled());assert(await get('nw-retire').isDisabled());
+  assert(await get('nw-preview').isEnabled());assert(await get('nw-adaptive').isDisabled());assert(await get('nw-retire').isEnabled());
   const groupBase=await page.evaluate(()=>window.Mappo.world.getSnapshot());
   await get('nw-dx').fill('1');await get('nw-dy').fill('2');await get('nw-preview').click();
   assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/REVIEW.*direct/);
@@ -2689,6 +2689,23 @@ for(const engine of [chromium,firefox]){
     await get('nw-undo').click();assert.deepEqual((await snap()).project,original.project);
     console.log('OWNER_SINGLE_BROWSER_ACCESS '+JSON.stringify({browser:engine.name(),building:f.id.split(':').at(-1),dy,providerY,side:edge.payload.targetPort.side,length}));
    }
+  }
+  // Group deletion through keyboard and the same public review pipeline.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const ids=await page.evaluate(()=>{const a=window.Mappo;a.world.generate({preset:'small',seed:42,name:'Group retirement',replace:true});return a.world.getEntities('building').slice(0,2).map(e=>e.id);});
+   const before=await snap(),q={operation:'group-retire',targetIds:ids};
+   const expected=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+   await get('nw-map').focus();await page.keyboard.press('Delete');assert(await get('nw-apply').isEnabled());assert.deepEqual(await snap(),before);
+   assert.equal(await get('nw-effects').textContent(),expected.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));
+   await page.keyboard.press('Escape');assert.deepEqual(await snap(),before);
+   await page.keyboard.press('Delete');await page.keyboard.press('e');const after=await snap(),removed=new Set(expected.effects.map(e=>e.id));
+   assert.deepEqual(after.project.world.entities,before.project.world.entities.filter(e=>!removed.has(e.id)));
+   assert.deepEqual(after.project.world.relations,before.project.world.relations.filter(e=>!removed.has(e.id)));
+   await get('nw-undo').click();assert.deepEqual((await snap()).project,before.project);
+   await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
+   console.log('ROYAL_GROUP_RETIRE '+JSON.stringify({browser:engine.name(),roots:ids.length,effects:expected.effects.length,exactConsent:true,history:true}));
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});

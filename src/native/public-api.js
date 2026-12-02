@@ -37,6 +37,7 @@ function nwPublicLandPolicyIntent(q){
   return nwNormalizeLandIntent({...nwPublicExactFields(q,fields),operation});
  }
  if(op==='retire')return nwNormalizeClearance(nwPublicExactFields(q,['operation','targetId']));
+ if(op==='group-retire')return nwNormalizeClearance(nwPublicExactFields(q,['operation','targetIds']));
  if(op==='policy'){
   const kind=Object.getOwnPropertyDescriptor(q,'kind')?.value;
   const fields=kind==='rule'?['operation','kind','targetId','actor','action','decision']:['operation','kind','targetId','aspect','enabled'];
@@ -177,7 +178,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
      if(typeof i.targetId!=='string'||!Number.isFinite(i.dx)||!Number.isFinite(i.dy)||Math.abs(i.dx)>NW_TRANSLATION_MAX||Math.abs(i.dy)>NW_TRANSLATION_MAX||(!i.dx&&!i.dy))nwPublicFail('invalid translation intent');
      return startReview(i);
     }
-    if(q&&['land-create','land-reshape','land-split','retire','policy'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value))return startReview(nwPublicLandPolicyIntent(q));
+    if(q&&['land-create','land-reshape','land-split','retire','group-retire','policy'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value))return startReview(nwPublicLandPolicyIntent(q));
     if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(q))){requireReference(reference);return startReview(q);}
     if(q?.operation==='frontage'){requireReference(reference);return startReview(nwNormalizeFrontage(q,nwCreateStructureMeter()));}
     if(nwVertexOperation(q)==='replicate')return startReview(nwNormalizeReplication(q,nwCreateStructureMeter()));

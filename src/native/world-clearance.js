@@ -1,7 +1,7 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-05 B: bounded explicit retirement and exact obstruction-driven clearance.
-import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
+import { nwCreateStructureMeter,nwIsProceduralOrigin,NW_LIMITS } from './world-structure.js';
 import { nwGeometryWorldPolygons,nwGeometryPolygonsContact,nwGeometryPathHitsPolygons } from './world-geometry.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwBuildTranslation } from './world-transformation.js';
@@ -19,6 +19,15 @@ function nwClearIndex(w,m){
  return {es,bindings,consumers};
 }
 export function nwNormalizeClearance(q){
+ if(q?.operation==='group-retire'){
+  const keys=['operation','targetIds'];
+  if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwClearFail('invalid group retirement fields','INVALID_INPUT');
+  const ids=q.targetIds;
+  if(!Array.isArray(ids)||Object.getPrototypeOf(ids)!==Array.prototype||ids.length<2||ids.length>NW_LIMITS.entities||Reflect.ownKeys(ids).length!==ids.length+1)nwClearFail('require at least two distinct retirement roots','INVALID_INPUT');
+  const seen=new Set();
+  for(let j=0;j<ids.length;j++){const d=Object.getOwnPropertyDescriptor(ids,String(j)),id=d?.value;if(!d?.enumerable||!Object.hasOwn(d,'value')||typeof id!=='string'||!id.length||id.length>51||seen.has(id))nwClearFail('invalid or duplicate retirement root','INVALID_INPUT');seen.add(id);}
+  return Object.freeze({operation:'group-retire',targetIds:Object.freeze([...seen].sort())});
+ }
  if(!q||typeof q.targetId!=='string'||!['retire','adaptive-move'].includes(q.operation))nwClearFail('unsupported intent','INVALID_INPUT');
  if(q.operation==='retire')return Object.freeze({operation:q.operation,targetId:q.targetId});
  if(!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwClearFail('invalid or zero displacement','INVALID_INPUT');
@@ -58,6 +67,19 @@ function nwClearBlockers(w,intent,index,m,routePoints=null){
 // all other dependencies are preserved or the entire operation refuses.
 export function nwPlanClearance(base,intent,m=nwCreateStructureMeter(),routePoints=null){
  const w=base.world,index=nwClearIndex(w,m),{es,bindings,consumers}=index,target=es.get(intent.targetId);
+ if(intent.operation==='group-retire'){
+  const roots=nwNormalizeClearance(intent).targetIds,selected=new Set(roots),authority=nwCreateAuthority(w,m);
+  for(const id of roots){
+   m.spend();const e=es.get(id);
+   if(!e||!['parcel','building','road','junction'].includes(e.kind))nwClearFail('unsupported or missing retirement root: '+id,'INVALID_INPUT',{affectedRecordIds:[id]});
+   if(e.kind==='road')for(const endpoint of [e.payload.startId,e.payload.endId]){m.spend();nwRequireAuthority(authority,{id:endpoint,actor:'manual',action:'detach'},{guard:true});}
+  }
+  for(const e of w.entities){m.spend();if(e.kind==='road'&&!selected.has(e.id)&&(selected.has(e.payload.startId)||selected.has(e.payload.endId)))nwClearFail('selected junction has a surviving incident road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[e.id]});}
+  // Existing retirement closure rejects surviving dependents, checks
+  // original-world authority for all explicit and companion records, and
+  // never selects additional demolition roots or searches for alternatives.
+  return nwClearRetirement(w,index,roots,false,m,false,null,true);
+ }
  if(!target||!['parcel','building'].includes(target.kind))nwClearFail('select a parcel or building','INVALID_INPUT');
  const adaptive=intent.operation==='adaptive-move';
  const roots=adaptive?nwClearBlockers(w,intent,index,m,routePoints):[target.id];
@@ -145,7 +167,7 @@ export function nwPlanRotationClearance(base,destination,protectedIds,m){
  if(!roots.length)nwClearFail('no rotation destination footprint obstruction to retire');
  return nwClearRetirement(base.world,index,roots.sort(),true,m,true,protectedIds);
 }
-function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false,protectedIds=null){
+function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false,protectedIds=null,groupRetire=false){
  const {es,bindings,consumers}=index,remove=new Map();
  for(const id of roots){
   m.spend();const e=es.get(id);
@@ -162,6 +184,7 @@ function nwClearRetirement(w,index,roots,adaptive,m,roadClearance=false,protecte
  for(const r of w.relations){
   m.spend();const source=remove.get(r.sourceId),dest=remove.get(r.targetId);
   if(!source&&!dest)continue;
+  if(groupRetire&&(source&&['road','junction'].includes(source.kind)||dest&&['road','junction'].includes(dest.kind))&&!(r.kind==='connection'&&source?.kind==='accessPath'&&dest?.kind==='road'))nwClearFail('road or junction has surviving or unsupported dependent relationship','RELATIONSHIP_CONFLICT',{affectedRecordIds:[r.id]});
   if(r.kind==='access-binding'&&(!source||!dest))nwClearFail('surviving required access would be detached','RELATIONSHIP_CONFLICT');
   if(!['admin-owner','member-of','access-binding','connection'].includes(r.kind)||!source)nwClearFail('unsupported retirement dependency','CANDIDATE_UNSUPPORTED');
   remove.set(r.id,{id:r.id,kind:r.kind,action:'retire',actor:'automated'});
@@ -183,7 +206,7 @@ export function nwClearStrip(base,plan,m){
 }
 export function nwBuildClearance(base,intent,plan,m=nwCreateStructureMeter()){
  const stripped=nwClearStrip(base,plan,m);
- if(intent.operation==='retire'){
+ if(['retire','group-retire'].includes(intent.operation)){
   const evidence=nwValidateRelationships(stripped,m);
   return {project:stripped,intent,effects:plan.effects,evidence};
  }
@@ -200,7 +223,7 @@ export function nwVerifyClearanceDelta(base,after,intent,plan,reported,m=nwCreat
  for(const e of [...base.world.entities,...base.world.relations]){m.spend();beforeIds.add(e.id);if(!actualIds.has(e.id))actualRemoved.push(e.id);}
  if([...actualIds].some(id=>!beforeIds.has(id))||!nwClearEqual(actualRemoved.sort(),expected.effects.map(e=>e.id).sort(),m))nwClearFail('actual retirement inventory differs','INTERNAL_VERIFICATION_DEFECT');
  const stripped=nwClearStrip(base,expected,m);
- if(intent.operation==='retire'){
+ if(['retire','group-retire'].includes(intent.operation)){
   if(!nwClearEqual(stripped,after,m)||!nwClearEqual(expected.effects,reported,m))nwClearFail('unrelated fact or effect changed','INTERNAL_VERIFICATION_DEFECT');
  }else{
   const retireIds=new Set(expected.effects.map(e=>e.id)),movement=reported.filter(e=>!retireIds.has(e.id));

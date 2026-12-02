@@ -907,6 +907,30 @@
                 "type": "object",
                 "properties": {
                   "operation": {
+                    "const": "group-retire"
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4096,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 51
+                    }
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetIds"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
                     "const": "junction-create"
                   },
                   "x": {
@@ -2446,6 +2470,35 @@
         "required": [
           "operation",
           "targetId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "group-retire",
+      "description": "Atomically review explicit parcel/building/road/junction retirement with eligible exclusive access companions; surviving dependencies refuse.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "group-retire"
+          },
+          "targetIds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4096,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 51
+            }
+          }
+        },
+        "required": [
+          "operation",
+          "targetIds"
         ],
         "additionalProperties": false
       }

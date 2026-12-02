@@ -19,7 +19,7 @@ export function nwCreatePlaygroundSession(){
   if(op==='rotate'){const {allowClearance,...intent}=q;return pending=host.previewRotation(intent,allowClearance);}
   if(op==='group-translate'){const {allowClearance,directOnly,...intent}=q;return pending=host.previewGroup(intent,allowClearance,directOnly);}
   if(['create','reshape','split'].includes(op))return pending=host.previewLand(q);
-  if(op==='retire')return pending=host.previewClearance(q);
+  if(['retire','group-retire'].includes(op))return pending=host.previewClearance(q);
   if(op==='policy')return pending=host.previewPolicy(q);
   if(['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld'].includes(op))return pending=host.previewRoad(q);
   const target=host.view().document.project.world.entities.find(e=>e.id===q.targetId);
