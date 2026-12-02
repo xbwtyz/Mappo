@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.32.0 — Royal Playground
+
+Optional `world.generate` mode `roads-only` creates a connected native road/junction test network with straight and bent roads, without parcels, buildings or access paths. The default `city` preserves the existing generator. Reset retains the last API generation mode. Mounted Playground toggle uses the same public generation method. No new methods, schema, permissions or save format. Qualification pending.
+
 ## 0.31.0 — Royal Access B2c
 
 Rotation and scaling share bounded verified route comparison with group translation. Optional candidates must improve at least one affected route and worsen none. Rigid co-moving access and clearance fallback remain unchanged. Additional comparison work remains inside Review, with a 600k reserve for optional search. Exact replay, independent verification and consent remain mandatory. No new fields or methods. Qualification pending.

@@ -73,3 +73,23 @@ test('seed extremes and several deterministic variations remain independently va
   assert.equal(r.evidence.requiredBindings,8);
  }
 });
+
+test('Royal Playground: every preset is connected, deterministic, editable native road geometry',()=>{
+ for(const [preset,shape] of Object.entries(NW_TOWN_PRESETS)){
+  const q={...input(preset),mode:'roads-only'},r=nwGenerateTown(q),w=r.project.world,c=counts(r.project);
+  assert.deepEqual(nwGenerateTown(q),r);assert.equal(r.generator.mode,'roads-only');
+  assert.equal(c.road,shape.rows*shape.columns+shape.rows-1);assert.equal(c.junction,shape.rows*(shape.columns+1));
+  assert(!c.building&&!c.parcel&&!c.accessPath);assert.equal(w.relations.length,shape.rows);
+  const roads=w.entities.filter(e=>e.kind==='road'),junctions=w.entities.filter(e=>e.kind==='junction');
+  assert(roads.some(e=>e.geometry.interior.length));assert(roads.some(e=>!e.geometry.interior.length));
+  const visited=new Set([junctions[0].id]);for(let i=0;i<junctions.length;i++)for(const r of roads){
+   if(visited.has(r.payload.startId))visited.add(r.payload.endId);if(visited.has(r.payload.endId))visited.add(r.payload.startId);
+  }
+  assert.equal(visited.size,junctions.length);assert.equal(nwValidateRelationships(r.project).requiredBindings,0);
+  assert.equal(w.allocation.namespaces[0].highWater,w.entities.length+w.relations.length);
+  assert.notDeepEqual(nwGenerateTown({...q,seed:43}).project,r.project);
+  assert.deepEqual(nwGenerateTown({...input(preset),mode:'city'}),nwGenerateTown(input(preset)));
+ }
+ assert.throws(()=>nwGenerateTown({...input(),mode:'unknown'}),/unsupported generation mode/);
+ assert.throws(()=>nwGenerateTown({...input(),mode:'roads-only'},nwCreateStructureMeter(1)),/work exhausted/);
+});

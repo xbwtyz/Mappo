@@ -18,7 +18,7 @@ import {nwNormalizeLandIntent} from './world-land.js';
 import {nwNormalizePolicy} from './world-authority.js';
 import {nwNormalizeClearance} from './world-clearance.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
-const NW_PUBLIC_API_VERSION='0.31.0';
+const NW_PUBLIC_API_VERSION='0.32.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -67,13 +67,14 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
  // permission to bypass the host. Trusted same-page callers can commit.
  function generationInput(q,reset=false){
   if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid generation request');
-  const keys=reset?['replace']:['preset','seed','name','replace'];
+  const keys=reset?['replace']:['preset','seed','name','replace'];if(!reset&&Object.hasOwn(q,'mode'))keys.push('mode');
   if(Reflect.ownKeys(q).length!==keys.length)nwPublicFail('invalid generation fields');
   for(const k of keys){const d=Object.getOwnPropertyDescriptor(q,k);if(!d||!d.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('invalid generation field '+k);}
   if(q.replace!==true)nwPublicFail('explicit world replacement required','CONSENT_REQUIRED');
   if(reset){if(!generation)nwPublicFail('no API generation to reset','INVALID_INPUT');return generation;}
   if(!['small','medium','large'].includes(q.preset)||!Number.isSafeInteger(q.seed)||q.seed<0||q.seed>0xffffffff||Object.is(q.seed,-0)||typeof q.name!=='string'||!q.name.trim()||q.name.length>256)nwPublicFail('invalid generation input');
-  return {preset:q.preset,seed:q.seed,name:q.name};
+  if(Object.hasOwn(q,'mode')&&!['city','roads-only'].includes(q.mode))nwPublicFail('unsupported generation mode','UNSUPPORTED_CAPABILITY');
+  return {preset:q.preset,seed:q.seed,name:q.name,...(Object.hasOwn(q,'mode')?{mode:q.mode}:{})};
  }
  function generatePublic(q,reset=false){
   const spec=generationInput(q,reset),base=view(),result=requestGenerate(spec);

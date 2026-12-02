@@ -487,15 +487,16 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
   try{
    const result=host.generate(spec);
-   return finishAccepted(result,'generate',()=>{clearReview();el('nw-preset').value=spec.preset;el('nw-seed').value=String(spec.seed);el('nw-name').value=spec.name;show(result);status('Native city generated');});
+   return finishAccepted(result,'generate',()=>{clearReview();el('nw-preset').value=spec.preset;el('nw-seed').value=String(spec.seed);el('nw-name').value=spec.name;el('nw-playground').checked=spec.mode==='roads-only';syncGenerationMode();show(result);status(spec.mode==='roads-only'?'Roads-only playground generated':'Native city generated');});
   }catch(e){reportError(e);throw e;}
  }
+ function syncGenerationMode(){el('nw-generate').textContent=el('nw-playground').checked?'Generate playground':'Generate';}
  function generate(){
   openRequest++;clearReview();
   try{
    const seedText=el('nw-seed').value.trim();
    if(!/^\d{1,10}$/.test(seedText))throw new NwDiagnosticError('INVALID_INPUT','Seed must be an unsigned 32-bit integer',{},'editor');
-   integration.api.world.generate({preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value,replace:true});
+   integration.api.world.generate({preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value,replace:true,...(el('nw-playground').checked?{mode:'roads-only'}:{})});
   }catch(e){reportError(e);}
  }
  function reviewedTranslation(){
@@ -1114,6 +1115,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(review)nudge={target:selectedIds,base:host.view(),dx,dy};
  });
  el('nw-generate').addEventListener('click',generate);
+ el('nw-playground').addEventListener('change',syncGenerationMode);
  el('nw-fit').addEventListener('click',()=>{clearHover();cancelGesture();camera=null;paint();});
  el('nw-diagnostic-focus').addEventListener('click',()=>{
   if(gesture)return;const bounds=diagnosticOverlay(host.view())?.bounds;if(!bounds)return;

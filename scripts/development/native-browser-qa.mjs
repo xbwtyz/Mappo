@@ -768,7 +768,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.31.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.translationModes','edit.roadCrossroads','edit.roadMerge','edit.roadReshape','edit.roadWidth'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.32.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.translationModes','edit.roadCrossroads','edit.roadMerge','edit.roadReshape','edit.roadWidth'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -1972,6 +1972,27 @@ for(const engine of [chromium,firefox]){
   await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,freedomAfter.project);
   console.log('ROYAL_FREEDOM '+JSON.stringify({browser:engine.name(),meters:250,accessRebind:true,undo:true,redo:true}));
   await qualifyRotationApi(page,engine.name());
+  // Royal Playground: mounted toggle, public parity, edits and archive.
+  await get('nw-preset').selectOption('medium');await get('nw-playground').check();
+  assert.equal(await get('nw-generate').textContent(),'Generate playground');
+  await get('nw-generate').click();
+  const playground=await page.evaluate(()=>{
+   const a=window.Mappo,base=a.world.getSnapshot(),roads=a.world.getEntities('road');
+   if(a.world.getEntities('building').length||a.world.getEntities('parcel').length||a.world.getEntities('accessPath').length||!roads.some(r=>r.geometry.interior.length)||!roads.some(r=>!r.geometry.interior.length))throw Error('invalid playground inventory');
+   const ids=base.project.world.entities.filter(e=>e.kind==='road'||e.kind==='junction').map(e=>e.id),r=a.edit.preview({operation:'group-translate',targetIds:ids,dx:250,dy:0});
+   a.edit.apply(r.reviewId,r.effects.map(e=>e.id));const moved=a.world.getSnapshot();
+   a.edit.undo();const undone=a.world.getSnapshot();a.edit.redo();const redone=a.world.getSnapshot();
+   const text=a.world.exportArchive();a.world.importArchive({text,replace:true});
+   const restored=a.world.getSnapshot();return {base,moved,undone,redone,restored};
+  });
+  assert.deepEqual(playground.undone.project,playground.base.project);assert.deepEqual(playground.redone.project,playground.moved.project);assert.deepEqual(playground.restored.project,playground.moved.project);
+  nwValidateRelationships(playground.restored.project,nwCreateStructureMeter());
+  await page.screenshot({path:new URL(engine.name()+'-royal-playground.png',dir).pathname});
+  await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'API Playground',mode:'roads-only',replace:true}));
+  assert(await get('nw-playground').isChecked());
+  await get('nw-playground').uncheck();assert.equal(await get('nw-generate').textContent(),'Generate');await get('nw-generate').click();
+  assert((await page.evaluate(()=>window.Mappo.world.getEntities('building').length))>0);
+  console.log('ROYAL_PLAYGROUND '+JSON.stringify({browser:engine.name(),toggle:true,roads:playground.base.project.world.entities.filter(e=>e.kind==='road').length,move250:true,archive:true,undoRedo:true,cityRestored:true}));
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

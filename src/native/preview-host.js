@@ -130,9 +130,9 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   history(){return Object.freeze({undo:undoStack.length,redo:redoStack.length,limit:HISTORY_ENTRIES,bytes:[...undoStack,...redoStack].reduce((n,e)=>n+e.bytes,0),byteLimit:HISTORY_BYTES});},
   undo(){return replay('undo');},
   redo(){return replay('redo');},
-  generate({preset,seed,name}){
+  generate({preset,seed,name,mode='city'}){
    const ex=new Set(),worldNamespace=fresh(ex),allocationNamespace=fresh(ex),docNamespace=fresh(ex);
-   const r=nwGenerateTown({preset,seed,name,worldNamespace,allocationNamespace});
+   const r=nwGenerateTown({preset,seed,name,worldNamespace,allocationNamespace,mode});
    const time=now(),document={format:'mappo-project',formatVersion:1,documentId:'d:'+docNamespace,appVersion:'0.4.0-dev',createdAt:time,savedAt:time,project:r.project};
    return stage(document,ex);
   },

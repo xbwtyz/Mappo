@@ -13,11 +13,12 @@ export const NW_TOWN_PRESETS=Object.freeze({
 function nwGenFail(message,code='INVALID_INPUT'){throw new NwDiagnosticError(code,'Native town generator: '+message,{},'generation');}
 function nwGenInputs(input){
  if(!input||typeof input!=='object'||Object.getPrototypeOf(input)!==Object.prototype)nwGenFail('input record');
- const keys=['seed','preset','name','worldNamespace','allocationNamespace'];
+ const keys=['seed','preset','name','worldNamespace','allocationNamespace'];if(Object.hasOwn(input,'mode'))keys.push('mode');
  if(Reflect.ownKeys(input).length!==keys.length)nwGenFail('input keys');
  for(const key of keys){const d=Object.getOwnPropertyDescriptor(input,key);if(!d||!Object.hasOwn(d,'value')||!d.enumerable)nwGenFail('input field '+key);}
  if(!Number.isSafeInteger(input.seed)||input.seed<0||input.seed>0xffffffff||Object.is(input.seed,-0))nwGenFail('seed must be uint32');
  if(typeof input.preset!=='string'||!Object.hasOwn(NW_TOWN_PRESETS,input.preset))nwGenFail('unsupported preset','UNSUPPORTED_CAPABILITY');
+ if(Object.hasOwn(input,'mode')&&!['city','roads-only'].includes(input.mode))nwGenFail('unsupported generation mode','UNSUPPORTED_CAPABILITY');
  return input;
 }
 function nwGenRandom(seed){
@@ -41,7 +42,7 @@ function nwGenKey(...parts){return parts.join(':');}
 // A generated result is checked by the independent native validation entry
 // point before it is returned; it is not a host adoption receipt.
 export function nwGenerateTown(input,m=nwCreateStructureMeter()){
- const {seed,preset,name,worldNamespace,allocationNamespace}=nwGenInputs(input);
+ const {seed,preset,name,worldNamespace,allocationNamespace,mode='city'}=nwGenInputs(input),roadsOnly=mode==='roads-only';
  const {rows,columns}=NW_TOWN_PRESETS[preset],random=nwGenRandom(seed);
  const project=nwEmptyProject(worldNamespace,allocationNamespace,name),w=project.world;
  const specs=[],links=[];
@@ -65,9 +66,13 @@ export function nwGenerateTown(input,m=nwCreateStructureMeter()){
   });
   for(let col=0;col<columns;col++){
    m.spend();const road=nwGenKey('street',row,col),x=col*streetStep;
-   entity(road,'road',{kind:'path',interior:[]},{
+   // Playground uses the same connected graph and allocator; alternate
+   // straight and bent segments, with seeded bounded interior offsets.
+   const interior=roadsOnly&&(row+col)%2===0?[nwGenXYZ(x+streetStep/2,y+random(5,9)*(row%2===0?1:-1))]:[];
+   entity(road,'road',{kind:'path',interior},{
     startKey:nwGenKey('junction',row,col),endKey:nwGenKey('junction',row,col+1),width:roadWidth,class:'ordinary',rights:'public'
    });
+   if(roadsOnly)continue;
    for(const side of ['north','south'])for(let lot=0;lot<2;lot++){
     m.spend();
     const tag=nwGenKey(row,col,side,lot),parcel='parcel:'+tag,building='building:'+tag,path='access:'+tag;
@@ -110,5 +115,5 @@ export function nwGenerateTown(input,m=nwCreateStructureMeter()){
   m.spend();w.relations.push({id:ids.get(s.key),kind:s.kind,sourceId:ids.get(s.source),targetId:ids.get(s.target),payload:s.payload});
  }
  const evidence=nwRequireIndependentVerification(()=>nwValidateRelationships(project,m));
- return {project,evidence,generator:Object.freeze({version:NW_GENERATOR_VERSION,seed,preset})};
+ return {project,evidence,generator:Object.freeze({version:NW_GENERATOR_VERSION,seed,preset,...(roadsOnly?{mode}: {})})};
 }
