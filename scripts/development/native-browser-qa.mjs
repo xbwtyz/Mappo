@@ -2010,6 +2010,7 @@ for(const engine of [chromium,firefox]){
   assert.equal(weld.effects.filter(e=>e.action==='retire').length,1);nwValidateRelationships(weld.after.project,nwCreateStructureMeter());
   console.log('ROYAL_WELD_A2 '+JSON.stringify({browser:engine.name(),publicApi:true,cancel:true,undoRedo:true,retired:1}));
   // A3 actual pointer workflow, using qualified A2 fixture restored by Undo.
+  {
   await get('nw-undo').click();await get('nw-kind').selectOption('junction');await get('nw-fit').click();
   const wb=await page.evaluate(()=>window.Mappo.world.getSnapshot()),wc=(await readCameraArchive()).workspace.view.camera,wr=await get('nw-map').boundingBox();
   const weldPoint=id=>{const p=wb.project.world.entities.find(e=>e.id===id).geometry.position;return {x:wr.x+wr.width/2+(p.x-wc.x)*wc.zoom,y:wr.y+wr.height/2-(p.y-wc.y)*wc.zoom};};
@@ -2032,6 +2033,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,wb.project);
   await get('nw-redo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,wa.project);
   console.log('ROYAL_WELD_A3 '+JSON.stringify({browser:engine.name(),mapSource:true,mapDestination:true,selfRefused:true,escapePick:true,escapeReview:true,effectParity:true,keyboardApply:true,destinationSelected:true,undoRedo:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}
