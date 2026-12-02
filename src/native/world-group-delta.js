@@ -48,13 +48,20 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
  if((allowBent&&(road.geometry.interior.length||originalRoad.geometry.interior.length))||old.length===4||vx!==0&&vy!==0||consumer.geometry.transform.rotation!==0){
   const dx=move?i.dx:0,dy=move?i.dy:0,alternate=road.id!==originalRoad.id;
   const row=alternate?{connectionId:edge.id,roadId:road.id,side:newEdge.payload.targetPort.side,distance:newEdge.payload.targetPort.distance}:null;
-  const repair=alternate?nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,dx,dy,row,m,false,allowBent):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m,false,allowBent);
+  const repair=alternate?nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,dx,dy,row,m,false,allowBent,true):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m,false,allowBent);
   const station=newEdge.payload.targetPort;
   m.spend();
   if(!nwGroupDeltaEqual(repair.points,q,m)||repair.station.kind!==station.kind||repair.station.distance!==station.distance||repair.station.side!==station.side)nwGroupDeltaFail('expanded route or station differs');
   return;
  }
 
+ // Cardinal geometry is still derived independently below. The fixed
+ // alternate kernel additionally proves that an eligible original was
+ // replaced only by a strictly better route (no provider rediscovery).
+ if(road.id!==originalRoad.id){
+  const row={connectionId:edge.id,roadId:road.id,side:newEdge.payload.targetPort.side,distance:newEdge.payload.targetPort.distance};
+  nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,move?i.dx:0,move?i.dy:0,row,m,false,allowBent,true);
+ }
  if((vx===0)===(vy===0))nwGroupDeltaFail('invalid original entrance departure');
  const ex=p[0].x+(move?i.dx:0)||0,ey=p[0].y+(move?i.dy:0)||0;
  if(r[0].x!==ex||r[0].y!==ey||r[0].z!==0)nwGroupDeltaFail('repaired entrance displacement differs');

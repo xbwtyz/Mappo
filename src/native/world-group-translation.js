@@ -35,7 +35,7 @@ export function nwStageGroupRoots(base,request,m){
  }
  return {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace};
 }
-export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct',authorityBase=base,reviewed=null){
+export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct',authorityBase=base,reviewed=null,preferBetter=false){
  if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy','INTERNAL_VERIFICATION_DEFECT');
  const {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace}=nwStageGroupRoots(base,request,m),{dx,dy}=intent,w=base.world;
  const repairGuards=new Set(),reassignments=[],reviewedRows=new Map();let repairs=0;
@@ -61,7 +61,7 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
    const row=reviewedRows.get(r.id);
    // C1c: admit bent providers only when the entire road network stays stationary.
    const allowBent=inventory.movedJunctionIds.length===0||strategy==='same-provider'&&road.geometry.interior.length>0;
-   const repair=strategy==='alternate-provider'?(reviewed===null?nwAccessGroupReassign(path,binding,r,road,after,mx,my,authority,m,false,allowBent):nwAccessGroupReviewed(path,binding,r,road,after,mx,my,row,m,false,allowBent)):nwAccessGroupSameProvider(path,binding,r,road,after,mx,my,m,false,allowBent);
+   const repair=strategy==='alternate-provider'?(reviewed===null?nwAccessGroupReassign(path,binding,r,road,after,mx,my,authority,m,false,allowBent,preferBetter):nwAccessGroupReviewed(path,binding,r,road,after,mx,my,row,m,false,allowBent,true)):nwAccessGroupSameProvider(path,binding,r,road,after,mx,my,m,false,allowBent);
    if(row)reviewedRows.delete(r.id);
    const roadId=repair.roadId||road.id;
    for(const id of new Set([binding.id,road.id,roadId])){m.spend();repairGuards.add(id);}

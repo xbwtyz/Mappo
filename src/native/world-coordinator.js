@@ -1,12 +1,13 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { NwDiagnosticError, nwGetDiagnostic, nwCreateCandidateFailure, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-08: finite serial strategy agenda, one shared Review treasury.
-import { nwCreateStructureMeter } from './world-structure.js';
+import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
 import { nwBuildTranslation } from './world-transformation.js';
 import { nwBuildGroupTranslation } from './world-group-translation.js';
+import { nwInventoryGroupTranslation } from './world-group-intent.js';
 import { nwVerifyGroupDelta } from './world-group-delta.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
-import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect } from './world-access.js';
+import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwAccessRoadDistance,nwAccessRouteScore,nwCompareAccessScores } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwInheritFacts } from './world-facts.js';
@@ -205,13 +206,72 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  throw nwCreateCandidateFailure(('Native coordination: '+'no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600)).slice(0,1000),attempts.map(a=>a.diagnostic));
 }
 
+// B2b: compare only affected, non-rigid access routes. Use represented
+// geometry, not strategy labels or approximate plan lengths. Pareto admission
+// prevents a group edit from improving one route by degrading another.
+function nwGroupRouteComparison(base,intent,m){
+ const inventory=nwInventoryGroupTranslation(base,intent,m),paths=new Map(),old=new Map();
+ for(const e of base.world.entities){m.spend();old.set(e.id,e);}
+ for(const dep of inventory.affectedAccessPaths){
+  m.spend();const b=dep.entrances[0],t=dep.terminals[0];
+  if(b?.moves&&t?.roadMotion==='rigid')continue;
+  if(!b?.moves&&(!t||t.roadMotion==='stationary'))continue;
+  const path=old.get(dep.id);
+  // The repair agenda cannot admit a partial unsupported route set.
+  if(dep.entrances.length!==1||dep.terminals.length!==1||!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||old.get(t.roadId)?.payload.rights!=='public')return null;
+  paths.set(dep.id,{connectionId:t.id,originalId:t.roadId,entranceEnd:b.end});
+ }
+ if(!paths.size)return null;
+ return paths;
+}
+function nwGroupRouteScores(paths,project,m){
+ const es=new Map(),edges=new Map(),scores=new Map();
+ for(const e of project.world.entities){m.spend();es.set(e.id,e);}
+ for(const r of project.world.relations){m.spend();edges.set(r.id,r);}
+ for(const [id,info] of paths){
+  m.spend();const path=es.get(id),edge=edges.get(info.connectionId),road=es.get(edge?.targetId);
+  if(!path||!road)nwCoordFail('verified group route records missing');
+  const points=path.geometry.points,entry=info.entranceEnd==='start'?points[0]:points.at(-1);
+  const score=nwAccessRouteScore(points,road.id,info.originalId,m,nwAccessRoadDistance(entry,road,es,m));
+  scores.set(id,{score,entry});
+ }
+ return {es,scores};
+}
+export function nwGroupRouteImproves(before,after,m){
+ let better=false;
+ if(before.size!==after.size)nwCoordFail('group score inventory differs');
+ for(const [id,{score}] of before){
+  m.spend();const next=after.get(id);
+  if(!next)nwCoordFail('group score record missing');
+  const c=nwCompareAccessScores(next.score,score);
+  if(c>0)return false;
+  if(c<0)better=true;
+ }
+ return better;
+}
+function nwGroupMayImprove(incumbent,strategy,m){
+ for(const {score,entry} of incumbent.scores.values()){
+  m.spend();
+  // Corridor distance is a lower bound on route length. A straight
+  // shortest route cannot improve on the same provider.
+  const detour=score.length>score.proximity||score.bends>0;
+  if(strategy==='same-provider'&&detour)return true;
+  if(strategy!=='alternate-provider')continue;
+  for(const road of incumbent.es.values()){
+   m.spend();if(road.kind!=='road'||road.payload.rights!=='public'||road.id===score.roadId)continue;
+   const distance=nwAccessRoadDistance(entry,road,incumbent.es,m);
+   if(distance<score.proximity||distance===score.proximity&&(detour||score.continuity!==0))return true;
+  }
+ }
+ return false;
+}
 // RE-7D: detached group candidate agenda, same search lease and reserve.
 // RE-7E2 admits only independently verified candidates; host remains detached.
 export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000),allowClearance=false,directOnly=false){
  if(typeof allowClearance!=='boolean')nwCoordFail('invalid group clearance permission','INVALID_INPUT');
  if(typeof directOnly!=='boolean'||directOnly&&allowClearance)nwCoordFail('invalid direct-only group permission','INVALID_INPUT');
  const m=nwCoordSearchMeter(root),attempts=[],strategies=directOnly?['direct']:['direct','same-provider','alternate-provider'];
- function attempt(label,build){
+ function attempt(label,build,optional=false){
   const before=m.snapshot().spent;
   try{
    m.spend();const {plan,proposal}=build();
@@ -222,19 +282,41 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
    attempts.push({strategy:label,result:'candidate',work:m.snapshot().spent-before});
    return {plan,proposal,attempts};
   }catch(e){
-   // Do not swallow permission, structural, programming, or budget faults.
-   if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','clearance'))throw e;
+   // Optional improvements cannot force a valid incumbent to fail on a
+   // denied additional write. Required strategies preserve authority errors.
+   // Never swallow structural, programming, verification or budget faults.
+   if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','clearance')&&!(optional&&nwIsEngineRefusal(e,'authority')))throw e;
    attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
    return null;
   }
  }
- for(const strategy of strategies){
-  const winner=attempt(strategy,()=>{
-   const proposal=nwBuildGroupTranslation(base,intent,m,strategy);
-   return {plan:{strategy,...(strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})},proposal};
-  });
-  if(winner)return winner;
+ // Attribute bounded comparison work to the most recent attempted
+ // strategy, preserving the public attempt schema and exact work totals.
+ function comparison(fn){
+  const before=m.snapshot().spent,result=fn();
+  attempts.at(-1).work+=m.snapshot().spent-before;
+  return result;
  }
+ let incumbent=null,paths=null,scores=null;
+ for(const strategy of strategies){
+  if(incumbent&&!comparison(()=>nwGroupMayImprove(scores,strategy,m)))continue;
+  const winner=attempt(strategy,()=>{
+   const proposal=nwBuildGroupTranslation(base,intent,m,strategy,base,null,!!incumbent);
+   return {plan:{strategy,...(strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})},proposal};
+  },!!incumbent);
+  if(!winner)continue;
+  if(!incumbent){
+   incumbent=winner;
+   if(directOnly||strategy==='alternate-provider')return winner;
+   paths=comparison(()=>nwGroupRouteComparison(base,intent,m));
+   if(!paths)return winner;
+   scores=comparison(()=>nwGroupRouteScores(paths,winner.proposal.project,m));
+  }else{
+   const next=comparison(()=>nwGroupRouteScores(paths,winner.proposal.project,m));
+   if(comparison(()=>nwGroupRouteImproves(scores.scores,next.scores,m))){incumbent=winner;scores=next;}
+  }
+ }
+ if(incumbent)return incumbent;
  if(allowClearance){
   const before=m.snapshot().spent;
   let clearance;

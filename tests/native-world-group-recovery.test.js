@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 import { nwBuildGroupTranslation } from '../src/native/world-group-translation.js';
-import { nwChooseGroupCandidate } from '../src/native/world-coordinator.js';
+import { nwChooseGroupCandidate,nwGroupRouteImproves,nwBuildReviewedGroup } from '../src/native/world-coordinator.js';
+import { nwVerifyGroupDelta } from '../src/native/world-group-delta.js';
 const gen=()=>nwGenerateTown({preset:'small',seed:42,name:'Group recovery',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const es=(p,k)=>p.world.entities.filter(e=>e.kind===k),get=(p,id)=>p.world.entities.find(e=>e.id===id);
 const req=(ids,dx,dy)=>({operation:'group-translate',targetIds:ids,dx,dy});
@@ -85,4 +86,20 @@ test('alternate provider cannot bypass original connection or new road authority
  assert.throws(()=>nwChooseGroupCandidate(p,q),/permission denied|no group candidate/);
  p.world.policies.rules=[];const root=nwCreateStructureMeter(600001);
  assert.throws(()=>nwChooseGroupCandidate(p,q,root),/search work exhausted/);assert(root.snapshot().remaining>=600000);
+});
+
+test('Royal Access B2b: group comparison is strict, Pareto-safe and metered',()=>{
+ const score=(proximity,length,bends=0,continuity=0,roadId='r')=>({score:{proximity,length,bends,continuity,roadId}});
+ const a=new Map([['a',score(3,5)],['b',score(4,6)]]),b=new Map([['a',score(2,5)],['b',score(4,6)]]),c=new Map([['a',score(2,5)],['b',score(4,7)]]);
+ const m=nwCreateStructureMeter();
+ assert(nwGroupRouteImproves(a,b,m));assert(!nwGroupRouteImproves(a,a,m));assert(!nwGroupRouteImproves(a,c,m));
+ assert.throws(()=>nwGroupRouteImproves(a,b,nwCreateStructureMeter(1)),/work exhausted/);
+});
+test('Royal Access B2b: non-rigid group candidate work includes comparison and cold replay',()=>{
+ const p=gen(),before=structuredClone(p),bs=es(p,'building').filter(e=>e.geometry.transform.y>0).slice(0,2),q=req(bs.map(e=>e.id),1,0),root=nwCreateStructureMeter(2000000);
+ const r=nwChooseGroupCandidate(p,q,root),replayed=nwBuildReviewedGroup(p,q,r.plan);
+ assert.deepEqual(replayed.project,r.proposal.project);assert.deepEqual(replayed.effects,r.proposal.effects);
+ nwVerifyGroupDelta(p,replayed.project,q,r.plan,replayed.effects);
+ assert.equal(root.snapshot().spent,r.attempts.reduce((n,a)=>n+a.work,0));assert(root.snapshot().remaining>=600000);
+ assert.deepEqual(p,before);
 });

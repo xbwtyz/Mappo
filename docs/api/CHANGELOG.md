@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.30.0 — Royal Access B2b
+
+Non-destructive group translation compares verified access candidates when a route improvement is possible. Replaces the incumbent only if at least one affected route improves and none worsens. Direct-only and rigid co-movement remain unchanged; clearance remains a fallback, not an optimization. Attempt evidence can contain additional verified candidates and work includes comparisons. Same request/response fields, exact reviewed replay, independent verification and unchanged treasury. Qualification pending.
+
 ## 0.29.0 — Royal Access B1
 
 Shared route ranking now used by group/rotation/resize alternate-provider selection, single-road alternate recovery, and replication (length-first). Coordinated building movement compares represented route geometry against its independently verified direct candidate, allowing strictly better equal-proximity routes rather than only nearer providers. Full candidate verification and reviewed cold replay remain mandatory. Existing same-provider-first strategy admission and bent-road alternate restrictions remain for the next bounded integration slice. No new request or response fields. Qualification pending.
