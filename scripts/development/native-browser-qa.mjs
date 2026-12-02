@@ -2539,7 +2539,8 @@ for(const engine of [chromium,firefox]){
    await get('nw-land-preview').click();assert(await get('nw-apply').isEnabled());const effects=await get('nw-effects').textContent();
    for(const id of ['nw-generate','nw-open','nw-undo','nw-redo','nw-open-api-playground','nw-tool-select'])assert(await get(id).isDisabled(),id+' must retain pending review');
    // Programmatic archive probe still saves accepted state, never proposal.
-   const archived=await readCameraArchive();assert.deepEqual(archived.project,base.world.project);
+   const archived=await readCameraArchive();assert.deepEqual(nwCanonicalWorldBytes(archived.project),nwCanonicalWorldBytes(base.world.project));
+   assert.deepEqual(await snap(),base);assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects);
    await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snap(),base);assert(await get('nw-generate').isEnabled());assert(await get('nw-open').isEnabled());
    assert(effects.includes('create parcel'));
    await get('nw-tool-select').click();

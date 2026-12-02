@@ -28,3 +28,7 @@ Original controls remain intact with canonical listeners and advanced homes. Com
 ## Gate
 
 Exact candidate isolated Scout plus both-browser Native Preview with R9 flag, prior regression evidence and downloadable standalone. Final owner hands-on acceptance remains required before deferred topology resumes. No review-ready CI, merge, release, publishing or deployment authorization. Rollback restricted to R9 layout/document guard and inspection additions.
+
+### R9.1 archive comparison correction
+
+Exact R9 head `5600ff6ad75c1a6fb734a965d1052bcde1d77183`: [Scout 46840254936](https://github.com/xbwtyz/Mappo/actions/runs/46840254936) and [draft routing 46840263110](https://github.com/xbwtyz/Mappo/actions/runs/46840263110) passed; [Native Preview 46840254662](https://github.com/xbwtyz/Mappo/actions/runs/46840254662) failed in Chromium at harness line 2542. The new accepted-only save assertion compared the canonical archive's sorted records with the live snapshot's internal array order. Compare complete canonical world bytes using the existing archive helper instead, and independently assert the full live world/history snapshot, enabled Apply and unchanged ordered effects immediately after Save. No runtime or authority changes, no removal of prior assertions. Final inventory/layout checks and both-browser qualification remain pending; owner acceptance separate.
