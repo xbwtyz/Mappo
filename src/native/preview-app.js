@@ -199,6 +199,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   return frontageGuide?.edges.find(e=>el('nw-frontage-edge').value===e.polygonIndex+':'+e.edgeIndex);
  }
  function previewFrontage(intent,fromApi=false){
+  if(!fromApi){try{return integration.api.edit.preview(intent,integration.api.edit.vertexReference());}catch(error){reportError(error);return null;}}
   clearReview();
   try{
    review=host.previewFrontage(intent);
@@ -747,7 +748,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     review=host.previewVertex(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — API vertex edit';return review;
    }
    if(['create','reshape','split','retire','policy'].includes(request.operation)){
-    if(request.targetId&&request.operation!=='policy')inspect(request.targetId);
+    if(request.targetId&&request.operation!=='policy'&&selectedId!==request.targetId)inspect(request.targetId);
     review=request.operation==='policy'?host.previewPolicy(request):request.operation==='retire'?host.previewClearance(request):host.previewLand(request);
     displayRoadReview(true);return review;
    }
@@ -783,7 +784,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     status('Review exact affected records');paint();return review;
    }
    if(['road-create','road-retire','junction-create','junction-retire','road-split'].includes(request.operation)){
-    if(request.targetId)inspect(request.targetId);
+    if(request.targetId&&selectedId!==request.targetId)inspect(request.targetId);
     review=host.previewRoad(request);displayRoadReview(true);return review;
    }
    const target=host.view().document.project.world.entities.find(e=>e.id===request.targetId);
@@ -825,13 +826,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   clearReview();
   try{
    const targetId=el('nw-policy-target').value,q=kind==='rule'?{targetId,kind,actor:el('nw-policy-actor').value,action:el('nw-policy-action').value,decision:el('nw-policy-decision').value}:{targetId,kind,aspect:el('nw-policy-aspect').value,enabled:el('nw-policy-enabled').checked};
-   review=host.previewPolicy(q);el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.id).join('\n');
-   el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact policy change');paint();
+   integration.api.edit.preview({...q,operation:'policy'});
   }catch(e){reportError(e);}
  }
  el('nw-policy-rule').addEventListener('click',()=>previewPolicy('rule'));
  el('nw-policy-lock').addEventListener('click',()=>previewPolicy('lock'));
  function previewScale(intent,fromApi=false){
+  if(!fromApi){try{return integration.api.edit.preview(intent);}catch(error){reportError(error);return null;}}
   clearReview();
   try{
    review=host.previewScale(intent);
@@ -871,6 +872,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-transform-guides').addEventListener('change',()=>{cancelGesture();paint();});
  for(const id of ['nw-pivot-mode','nw-pivot-x','nw-pivot-y'])el(id).addEventListener('input',()=>{clearReview();syncPivotInputs();paint();});
  function previewRotation(intent,allowClearance,fromApi=false){
+  if(!fromApi){try{return integration.api.edit.preview({...intent,allowClearance});}catch(error){reportError(error);return null;}}
   clearReview();
   try{
    review=host.previewRotation(intent,allowClearance);
@@ -895,9 +897,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-retire').addEventListener('click',()=>{
   clearReview();
   try{
-   review=host.previewClearance({operation:'retire',targetId:selectedId});
-   el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
-   el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact affected records');paint();
+   integration.api.edit.preview({operation:'retire',targetId:selectedId});
   }catch(e){reportError(e);}
  });
  el('nw-land-load').addEventListener('click',()=>{
@@ -916,10 +916,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const number=id=>{const s=el(id).value;if(!s.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter land coordinates',{},'editor');return Number(s);};
    const operation=el('nw-land-operation').value;
-   const request=operation==='split'?{operation,targetId:selectedId,axis:el('nw-land-axis').value,cut:number('nw-land-cut')}:{operation,targetId:selectedId,minX:number('nw-land-minx'),minY:number('nw-land-miny'),maxX:number('nw-land-maxx'),maxY:number('nw-land-maxy')};
-   review=host.previewLand(request);
-   el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
-   el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact affected records');paint();
+   const op='land-'+operation;
+   const request=operation==='split'?{operation:op,targetId:selectedId,axis:el('nw-land-axis').value,cut:number('nw-land-cut')}:{operation:op,...(operation==='reshape'?{targetId:selectedId}:{}),minX:number('nw-land-minx'),minY:number('nw-land-miny'),maxX:number('nw-land-maxx'),maxY:number('nw-land-maxy')};
+   integration.api.edit.preview(request);
   }catch(e){reportError(e);}
  }
  el('nw-land-preview').addEventListener('click',previewLand);
@@ -932,8 +931,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const x=el('nw-junction-x').value,y=el('nw-junction-y').value;
    if(create&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter junction coordinates',{},'editor');
-   review=host.previewRoad(create?{operation:'junction-create',x:Number(x),y:Number(y)}:{operation:'junction-retire',targetId:selectedId});
-   displayRoadReview();
+   integration.api.edit.preview(create?{operation:'junction-create',x:Number(x),y:Number(y)}:{operation:'junction-retire',targetId:selectedId});
   }catch(e){reportError(e);}
  }
  el('nw-junction-create').addEventListener('click',()=>previewJunction(true));
@@ -944,9 +942,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const width=el('nw-road-width').value;
    if(create&&!width.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter road width',{},'editor');
-   review=host.previewRoad(create?{operation:'road-create',startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)}:{operation:'road-retire',targetId:selectedId});
-   el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
-   el('nw-preview-label').textContent='REVIEW — not applied';status('Review exact affected records');paint();
+   integration.api.edit.preview(create?{operation:'road-create',startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)}:{operation:'road-retire',targetId:selectedId});
   }catch(e){reportError(e);}
  }
  el('nw-road-split').addEventListener('click',()=>{
@@ -954,8 +950,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const distance=el('nw-road-split-distance').value;
    if(!distance.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter split distance from start',{},'editor');
-   review=host.previewRoad({operation:'road-split',targetId:selectedId,distance:Number(distance)});
-   displayRoadReview();
+   integration.api.edit.preview({operation:'road-split',targetId:selectedId,distance:Number(distance)});
   }catch(e){reportError(e);}
  });
  el('nw-road-split-distance').addEventListener('input',()=>{clearReview();paint();});

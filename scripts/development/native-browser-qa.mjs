@@ -430,6 +430,7 @@ for(const engine of [chromium,firefox]){
   // Native land lifecycle, real controls and archive with monotone allocation.
   await get('nw-land-operation').selectOption('create');
   await get('nw-land-preview').click();assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
+  assert.equal(await page.evaluate(()=>window.Mappo.edit.lastAttempt()?.success),true,'mounted land preview must pass through public API');
   await get('nw-apply').click();
   assert.equal(await get('nw-status').textContent(),'Native land edit applied');assert.match(await get('nw-counts').textContent(),/25 parcels/);
   const createdId=await get('nw-selected-id').textContent();assert(createdId);
