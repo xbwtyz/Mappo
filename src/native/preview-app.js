@@ -1,4 +1,5 @@
 import {nwCreateEditorCommands} from './preview-editor-commands.js';
+import {nwCreateApiPlayground} from './preview-api-playground.js';
 import {nwCreateAuthority} from './world-authority.js';
 import {nwCreateWorkbench} from './preview-workbench.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
@@ -1093,6 +1094,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-undo').addEventListener('click',()=>replayFromUI('undo'));
  el('nw-redo').addEventListener('click',()=>replayFromUI('redo'));
  win.addEventListener('keydown',e=>{
+  if(el('nw-api-playground')?.open)return;
   if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
   if(weldPick){
    if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Junction weld canceled');}
@@ -1202,6 +1204,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   return permissionReasons.get(action);
  }
+ const playground=nwCreateApiPlayground(doc,win);
  const selected=c=>c.ids.length>0,area=c=>selected(c)&&inspectorRoots.every(e=>['parcel','building'].includes(e.kind));
  const structural=(id,reason)=>el(id).disabled?reason:'';
  const sameTool=id=>()=>workbench.active()===id;
@@ -1229,6 +1232,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'related',label:'Select related',visible:selected,reason:()=>structural('nw-select-related','No related selection available'),run:()=>{if(adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
    {id:'clear',label:'Clear selection',visible:selected,run:()=>inspect(null)},
    {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedId?'Select one object':!['parcel','building','road','junction'].includes(el('nw-selected-kind').textContent)?'No supported deletion operation':permissionReason('retire'),run:()=>{try{const kind=el('nw-selected-kind').textContent;integration.api.edit.preview({operation:kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId});}catch(error){reportError(error);}}},
+   {id:'api-playground',label:'API Playground',reason:()=>weldPick||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked?'Finish or cancel current targeting first':'',run:()=>{moveKey=false;playground.open();}},
    {id:'fit',label:'Fit city',reviewSafe:true,run:fitCity}
   ]
  });

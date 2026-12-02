@@ -55,6 +55,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  for(const id of ['nw-playground','nw-generate'])take(id,documentRow);
  const inspectorToggle=make('button','nw-inspector-toggle','Inspector');inspectorToggle.setAttribute('aria-expanded','true');documentRow.append(inspectorToggle);
  const advancedButton=make('button','nw-all-controls','Advanced tools');advancedButton.setAttribute('aria-expanded','false');documentRow.append(advancedButton);
+ const apiButton=make('button','nw-open-api-playground','API Playground');apiButton.addEventListener('click',()=>commandSet?.run('api-playground'));documentRow.append(apiButton);
  const toolbar=make('div');toolbar.className='nw-tools';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Editing tools');
  const hint=make('span','nw-tool-hint');
  const toolIds=['select','move','rotate','scale','road-create','road-shape','road-topology','groups','vertices','frontage','land','measure','protections','workspace'];
@@ -135,6 +136,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
    // Keep relevant facts visible; IDs and the API remain the authority.
    contextual.render(inspection,roots,world,doc.body.classList.contains('nw-show-all'));
    if(commandSet)for(const id of toolIds){const b=get('nw-tool-'+id),a=commandSet.describe(id);b.disabled=!a.enabled;b.title=a.reason||a.label;}
+   if(commandSet){const a=commandSet.describe('api-playground');apiButton.disabled=!a.enabled;apiButton.title=a.reason||a.label;}
    syncTools();
   },
   // Reserve unobscured screen space only. This cannot alter world geometry.

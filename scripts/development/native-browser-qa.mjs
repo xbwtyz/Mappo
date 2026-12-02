@@ -2490,6 +2490,35 @@ for(const engine of [chromium,firefox]){
    nwValidateRelationships(after.project,nwCreateStructureMeter());await page.screenshot({path:new URL(engine.name()+'-renaissance-r8a.png',dir).pathname});
    console.log('RENAISSANCE_R8A '+JSON.stringify({browser:engine.name(),immediateLayoutSave:true,layers:true,preferences:true,diagnostics:true,recoveryConsent:true,measure:true,measureImmutable:true,areaVertices:true,frontage:true,protections:true,clearanceControls:true,land:true,reviewGuard:true,history:true,restoredControls:true,uniqueIds:true}));
   }
+  // R8b: a real mounted, independent public-facade sandbox.
+  {
+   const snapshot=()=>page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history(),ref:window.Mappo.edit.vertexReference()}));
+   const before=await snapshot(),archiveBefore=await readCameraArchive(),permissions=before.world.project.world.entities.map(e=>({id:e.id,locks:e.locks,rules:e.rules}));
+   const storage=()=>page.evaluate(()=>{try{return {prefs:localStorage.getItem('mappo.native.preferences.v1'),recovery:localStorage.getItem('mappo.native.recovery.v1')};}catch{return null;}});
+   const stored=await storage(),reply=async()=>JSON.parse(await get('nw-api-response').textContent());
+   await get('nw-open-api-playground').click();assert(await get('nw-api-playground').isVisible());const generated=await reply();assert.notEqual(generated.worldId,before.world.project.world.id);
+   await get('nw-api-run').click();const roads=await reply();assert(roads.length);assert(!before.world.project.world.entities.some(e=>e.id===roads[0].id));
+   await get('nw-api-example').selectOption('junction');await get('nw-api-run').click();const reviewed=await reply();
+   assert(reviewed.requiresConsent);assert(await get('nw-api-apply').isEnabled());assert(await get('nw-api-reset').isDisabled());assert(await get('nw-api-request').isDisabled());
+   assert.equal(await get('nw-api-effects').textContent(),reviewed.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));
+   await get('nw-api-cancel').click();assert((await reply()).canceled);assert(await get('nw-api-apply').isDisabled());assert.deepEqual(await snapshot(),before);
+   await get('nw-api-run').click();const second=await reply();assert.notEqual(second.reviewId,reviewed.reviewId);await get('nw-api-apply').click();const applied=await reply();assert.equal(applied.revision,generated.revision+1);assert.equal(applied.history.undo,1);assert.deepEqual(applied.effects,second.effects);
+   await get('nw-api-undo').click();assert.equal((await reply()).history.redo,1);await get('nw-api-redo').click();assert.equal((await reply()).history.undo,1);
+   await get('nw-api-example').selectOption('vertex');assert(await get('nw-api-reference').isChecked());await get('nw-api-run').click();assert((await reply()).requiresConsent);await get('nw-api-cancel').click();
+   await get('nw-api-example').selectOption('invalid');await get('nw-api-run').click();assert.equal(await get('nw-api-status').getAttribute('data-error'),'true');assert.equal((await reply()).diagnostic.code,'UNSUPPORTED_CAPABILITY');assert(await get('nw-api-apply').isDisabled());
+   await get('nw-api-example').selectOption('junction');await get('nw-api-request').fill('alert("not code")');await get('nw-api-run').click();assert.equal(await get('nw-api-status').getAttribute('data-error'),'true');
+   await get('nw-api-example').selectOption('junction');await get('nw-api-copy').click();assert.match(await get('nw-api-copy-text').inputValue(),/Mappo\.edit\.preview/);
+   await get('nw-api-reset').click();const reset=await reply();assert.notEqual(reset.worldId,generated.worldId);assert.equal(reset.history.undo,0);assert.equal(reset.history.redo,0);
+   await get('nw-api-example').selectOption('policy');await get('nw-api-run').click();assert((await reply()).requiresConsent);await get('nw-api-apply').click();assert.equal((await reply()).history.undo,1);
+   await get('nw-api-example').selectOption('land');await get('nw-api-run').click();assert(await get('nw-api-apply').isEnabled());
+   await page.screenshot({path:new URL(engine.name()+'-renaissance-r8b.png',dir).pathname});
+   await get('nw-api-close').click();assert(!(await get('nw-api-playground').isVisible()));assert.deepEqual(await snapshot(),before);
+   const afterArchive=await readCameraArchive();assert.deepEqual(afterArchive.project,archiveBefore.project);assert.deepEqual(afterArchive.workspace,archiveBefore.workspace);assert.deepEqual(await storage(),stored);
+   assert.deepEqual((await snapshot()).world.project.world.entities.map(e=>({id:e.id,locks:e.locks,rules:e.rules})),permissions);
+   await get('nw-open-api-playground').click();const reopened=await reply();assert.notEqual(reopened.worldId,reset.worldId);assert.equal(reopened.history.undo,0);await get('nw-api-close').click();
+   assert.deepEqual(await snapshot(),before);
+   console.log('RENAISSANCE_R8B '+JSON.stringify({browser:engine.name(),isolatedWorld:true,publicReads:true,exactReview:true,cancel:true,apply:true,history:true,vertexReference:true,diagnostic:true,noCodeExecution:true,copyExample:true,reset:true,closeDiscards:true,mainSnapshot:true,mainArchive:true,mainPermissions:true,mainStorage:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}
