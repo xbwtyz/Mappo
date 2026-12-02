@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwCanonicalWorldBytes,nwEncodeNativeDocument,nwDecodeNativeDocument } from '../src/native/world-archive.js';
-import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta,nwAccessPlans,nwAccessProviderDistances } from '../src/native/world-access.js';
+import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta,nwAccessPlans,nwAccessProviderDistances,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows } from '../src/native/world-access.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 function accessFixture(remote=false){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
@@ -101,4 +101,23 @@ test('coordinated move rebinds to nearer eligible road, preserving path and bind
  assert.equal(p.world.entities.find(e=>e.id===building.id).geometry.transform.x,building.geometry.transform.x+intent.dx);
  assert.deepEqual(nwCanonicalWorldBytes(host.undo().document.project),nwCanonicalWorldBytes(base));
  assert.deepEqual(nwCanonicalWorldBytes(host.redo().document.project),nwCanonicalWorldBytes(p));
+});
+
+test('Royal Access A: metered physical route score, true bends, continuity and deterministic ties',()=>{
+ const m=nwCreateStructureMeter(),p=(x,y)=>({x,y,z:0});
+ const straight=[p(0,0),p(2,0),p(4,0)],angle=[p(0,0),p(2,0),p(2,2)],long=[p(0,0),p(5,0)];
+ const a=nwAccessRouteScore(straight,'a','old',m,1),b=nwAccessRouteScore(angle,'old','old',m,1),c=nwAccessRouteScore(long,'old','old',m,1);
+ assert.equal(a.length,4);assert.equal(a.bends,0);assert.equal(b.length,4);assert.equal(b.bends,1);
+ assert(nwCompareAccessScores(a,b)<0);assert(nwCompareAccessScores(b,c)<0);
+ const same=nwAccessRouteScore(straight,'old','old',m,1);assert(nwCompareAccessScores(same,a)<0);
+ const z=nwAccessRouteScore(straight,'z','old',m,1);assert(nwCompareAccessScores(a,z)<0);
+ const near=nwAccessRouteScore(long,'z','old',m,0);assert(nwCompareAccessScores(near,a)<0);
+ assert.throws(()=>nwAccessRouteScore(straight,'a','old',nwCreateStructureMeter(1)),/work exhausted/);
+});
+test('Royal Access A: public provider discovery is order independent and excludes private roads',()=>{
+ const {base,connection}=accessFixture(true),es=new Map(base.world.entities.map(e=>[e.id,e]));
+ const original=es.get(connection.targetId);es.set(original.id,{...original,payload:{...original.payload,rights:'private'}});
+ const entry={x:130,y:10},m=nwCreateStructureMeter(),rows=nwAccessProviderRows(es,entry,m);
+ assert(rows.length>0);assert(!rows.some(r=>r.road.id===original.id));assert(rows.every(r=>Number.isFinite(r.proximity)));
+ assert.deepEqual(nwAccessProviderRows(new Map([...es].reverse()),entry,nwCreateStructureMeter()),rows);
 });

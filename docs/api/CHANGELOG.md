@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.28.0 — Royal Access A
+
+Shared metered physical route scoring and deterministic public-road discovery. Movement candidates rank by physical corridor proximity, actual route length, actual bends, original-provider continuity and stable ID; frontage retains length-first priority using the common score. Exact route replay and candidate validation remain unchanged; other recovery engines migrate in Access B. No new operation or method. Qualification pending.
+
 ## 0.27.0 — Royal Highways B2
 
 Group translation admits selected bent roads, transforms interior controls and deduplicates endpoints, keeps unselected incident interiors fixed, and admits continuing station remapping or same-provider repair. Co-moving consumers retain rigid access. Existing group rotation shares the endpoint closure. Mounted group selection and live geometry previews accept bent roads. Bent-road clearance and moving-bent alternate-provider translation remain restricted. Exact-head qualification pending.

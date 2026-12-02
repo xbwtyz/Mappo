@@ -2,7 +2,7 @@ import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFa
 import { NW_LIMITS,nwParseAddress } from './world-structure.js';
 import { nwPoseBasis } from './world-pose.js';
 import { nwGeometryWorldPolygons } from './world-geometry.js';
-import { nwAccessFrontageProvider } from './world-access.js';
+import { nwAccessFrontageProvider,nwAccessRouteScore,nwCompareAccessScores } from './world-access.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 
@@ -96,9 +96,8 @@ function nwFrontProposal(c,chosen,m){
  return {project,intent:c.intent,effects,evidence};
 }
 function nwFrontPlan(route){return Object.freeze({roadId:route.roadId,side:route.station.side,distance:route.station.distance});}
-function nwFrontLength(points,m){let n=0;for(let i=1;i<points.length;i++){m.spend();n+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);}return n;}
 // Length dominates complexity and continuity; stable ties only.
-export function nwCompareFrontageRoutes(a,b){return a.length-b.length||a.n-b.n||a.old-b.old||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:0);}
+export function nwCompareFrontageRoutes(a,b){const score=x=>({proximity:0,length:x.length,bends:x.n,continuity:x.old,roadId:x.roadId});return nwCompareAccessScores(score(a),score(b));}
 export function nwChooseFrontage(base,request,m){return nwChooseFrontContext(nwFrontContext(base,request,m),m);}
 function nwChooseFrontContext(c,m){
  const causes=[];
@@ -111,8 +110,8 @@ function nwChooseFrontContext(c,m){
   let chosen;
   try{chosen=nwFrontRoute(c,road,m);}
   catch(error){if(!nwIsEngineRefusal(error,'access','geometry','relationships','authority','frontage'))throw error;if(causes.length<16)causes.push(nwGetDiagnostic(error));continue;}
-  const n=chosen.route.points.length,old=road.id===c.connection.targetId?0:1,length=nwFrontLength(chosen.route.points,m);
-  const candidate={chosen,n,old,length,roadId:road.id};
+  const score=nwAccessRouteScore(chosen.route.points,road.id,c.connection.targetId,m);
+  const candidate={chosen,n:score.bends,old:score.continuity,length:score.length,roadId:road.id};
   if(!best||nwCompareFrontageRoutes(candidate,best)<0)best=candidate;
  }
  if(!best)throw nwCreateCandidateFailure('Native frontage: no verified route to the selected face',causes);

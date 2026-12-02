@@ -247,7 +247,7 @@ function nwRepairCandidate(base,intent,plan,m){
  return {project,intent,effects:nwRepairSort(effects),evidence};
 }
 // Distance from the moved doorway to the physical road corridor.
-function nwAccessRoadDistance(entry,road,es,m){
+export function nwAccessRoadDistance(entry,road,es,m){
  if(road?.kind!=='road'||road.payload.rights!=='public')return Infinity;
  const points=nwRoadCentreline(road,es);
  let best=Infinity;
@@ -258,18 +258,50 @@ function nwAccessRoadDistance(entry,road,es,m){
  }
  return best;
 }
+// Royal Access A: shared route scoring is separate from route generation,
+// eligibility/authority and whole-world validation. Movement discovery uses
+// physical corridor proximity first; frontage uses length-first (proximity 0).
+// Continuity is only a tie-break. Never round coordinates or route lengths.
+export function nwAccessRouteScore(points,roadId,originalId,m,proximity=0){
+ let length=0,bends=0;
+ for(let i=1;i<points.length;i++){
+  m.spend();const a=points[i-1],b=points[i];length+=Math.hypot(b.x-a.x,b.y-a.y);
+  if(i+1<points.length){
+   const c=points[i+1],ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;
+   if(ux*vy-uy*vx!==0||ux*vx+uy*vy<=0)bends++;
+  }
+ }
+ return {proximity,length,bends,continuity:roadId===originalId?0:1,roadId};
+}
+export function nwCompareAccessScores(a,b){
+ return a.proximity-b.proximity||a.length-b.length||a.bends-b.bends||a.continuity-b.continuity||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:0);
+}
+// One bounded provider pass with deterministic order. Do not preempt the
+// caller's candidate validation: potential obstruction-clearance plans
+// must remain available even when the current world would block a route.
+export function nwAccessProviderRows(es,entry,m){
+ const rows=[];
+ for(const road of es.values()){
+  m.spend();if(road.kind!=='road'||road.payload.rights!=='public')continue;
+  const proximity=nwAccessRoadDistance(entry,road,es,m);
+  rows.push({road,proximity});
+ }
+ rows.sort((a,b)=>{m.spend();return a.proximity-b.proximity||(a.road.id<b.road.id?-1:a.road.id>b.road.id?1:0);});
+ return rows;
+}
 export function nwAccessProviderDistances(base,intent,m){
  const c=nwRepairContext(base,intent,m),distances=new Map();
- for(const road of c.w.entities){m.spend();if(road.kind==='road')distances.set(road.id,nwAccessRoadDistance(c.entry,road,c.es,m));}
+ for(const {road,proximity} of nwAccessProviderRows(c.es,c.entry,m)){m.spend();distances.set(road.id,proximity);}
  return {original:c.connection.targetId,distances};
 }
 export function nwAccessPlans(base,intent,m=nwCreateStructureMeter()){
  const c=nwRepairContext(base,intent,m),candidates=[];
- // Closest physical road first; shorter route breaks equal proximity.
- const distances=new Map();
- for(const road of c.w.entities){m.spend();if(road.kind!=='road')continue;const p=nwRepairMovementStation(c,road,m);if(p){candidates.push(p);distances.set(road.id,nwAccessRoadDistance(c.entry,road,c.es,m));}}
- candidates.sort((a,b)=>{m.spend();return distances.get(a.roadId)-distances.get(b.roadId)||a.length-b.length||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:0);});
- return candidates.slice(0,NW_ACCESS_CANDIDATES);
+ for(const {road,proximity} of nwAccessProviderRows(c.es,c.entry,m)){
+  m.spend();const plan=nwRepairMovementStation(c,road,m);
+  if(plan)candidates.push({plan,score:nwAccessRouteScore(nwRepairPoints(c,plan),road.id,c.connection.targetId,m,proximity)});
+ }
+ candidates.sort((a,b)=>{m.spend();return nwCompareAccessScores(a.score,b.score);});
+ return candidates.slice(0,NW_ACCESS_CANDIDATES).map(r=>{m.spend();return r.plan;});
 }
 export function nwAccessRoutePoints(base,intent,plan,m=nwCreateStructureMeter()){
  const c=nwRepairContext(base,intent,m),station=nwRepairMovementStation(c,c.es.get(plan.roadId),m);
