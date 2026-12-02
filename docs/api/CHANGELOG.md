@@ -10,7 +10,7 @@
 
 ## 0.22.0 — Freedom of Movement
 
-Owner-approved expansion of translation and formation displacement admission from 100 m/axis to the maximum separation between two legal native coordinates (200,000 m/axis). Actual destination geometry must remain inside ±100,000 m; no new world size, clearance authority or work ceiling. Existing vertex/path-point and replication limits remain separate at 100 m. Keyboard accumulation and geometry-snap translation use the shared bound; per-press and grid increments unchanged. Request/response fields, methods and capabilities unchanged; versioned numeric bounds changed, so consumers must pin 0.22.0 and update input validation. New 250 m cases only; qualification pending.
+Owner-approved expansion of translation and formation displacement admission from 100 m/axis to the maximum separation between two legal native coordinates (200,000 m/axis). Actual destination geometry must remain inside ±100,000 m; no new world size, clearance authority or work ceiling. Existing vertex/path-point and replication limits remain separate at 100 m. Keyboard accumulation and geometry-snap translation use the shared bound; per-press and grid increments unchanged. Request/response fields, methods and capabilities unchanged; versioned numeric bounds changed, so consumers must pin 0.22.0 and update input validation. New 250 m cases qualified 7c7d797c14969c3c04b46facee0a89bb713fef9b (Scout 46800470333, Native Preview 46800470356, Draft 46800478441). C2a introduces a detached shared dependent road repair kernel; no public road-edit behavior or contract changes yet. Qualification pending.
 
 ## 0.21.0 — Road interior geometry
 

@@ -5,7 +5,7 @@ import { NwDiagnosticError, nwIsEngineRefusal } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
 // No deletion, creation, change to road geometry or rights, or search at Apply.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
-import { nwValidateRelationships,nwValidateExclusiveAccessRoute } from './world-relationships.js';
+import { nwValidateRelationships,nwValidateExclusiveAccessRoute,nwRetainRoadStation } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 const NW_ACCESS_CANDIDATES=8;
 function nwRepairFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native access repair: '+s).slice(0,1000),evidence,'access');}
@@ -420,15 +420,16 @@ function nwAccessBentFrontage(c,road,m,requiredSide=null){
 // than the old route. No discovery or authority is granted by this helper.
 // Frontage alone uses shortest-first search. Other movement/rotation
 // callers retain their established provider/recovery policy.
-export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m){
+export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m,requiredSide=null){
  const c=nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true});
  c.direction=direction;
  if(road?.kind!=='road'||road.payload.rights!=='public')nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
- if(road.geometry.interior.length)return nwAccessBentFrontage(c,road,m);
+ if(road.geometry.interior.length)return nwAccessBentFrontage(c,road,m,requiredSide);
  const a=es.get(road.payload.startId).geometry.position,b=es.get(road.payload.endId).geometry.position;
  const len=Math.hypot(b.x-a.x,b.y-a.y),rad=path.payload.width/2,r=road.payload.width/2;
  if(!len)nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
  const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,side=(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0?'left':'right',sign=side==='left'?1:-1,nx=-uy*sign,ny=ux*sign;
+ if(requiredSide!==null&&side!==requiredSide)nwRepairFail('no eligible same-side frontage station','RELATIONSHIP_CONFLICT');
  const vx=direction.x,vy=direction.y,approach=-(vx*nx+vy*ny),height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
  const minLeg=rad+.01;
  const candidates=[],seen=new Set();
@@ -466,4 +467,62 @@ export function nwAccessFrontageProvider(path,binding,connection,road,es,directi
  }
  if(last)throw last;
  nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
+}
+
+
+// Royal Curvature C2a: detached dependent repair for an already staged
+// replacement centreline, with unchanged provider ID, endpoints and width.
+// No admission or host authority. First preserve the physical terminal and
+// route when possible; otherwise reconstruct the exclusive route on the
+// same provider and side using the qualified frontage sampler. Caller must
+// independently verify its own root edit and validate the complete result.
+export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateStructureMeter(),split=false){
+ if(oldRoad?.kind!=='road'||newRoad?.kind!=='road'||oldRoad.id!==newRoad.id||
+    !nwRepairEq({...oldRoad,geometry:null},{...newRoad,geometry:null},m))
+  nwRepairFail('road repair requires unchanged road identity and payload','INTERNAL_VERIFICATION_DEFECT');
+ const w=base.world,es=new Map(),bindings=new Map(),connections=new Map(),affected=[];
+ for(const e of w.entities){m.spend();es.set(e.id,e);}
+ if(!nwRepairEq(es.get(oldRoad.id),oldRoad,m))nwRepairFail('road repair base differs','INTERNAL_VERIFICATION_DEFECT');
+ es.set(newRoad.id,newRoad);
+ for(const r of w.relations){
+  m.spend();
+  if(r.kind==='access-binding'){const rows=bindings.get(r.targetId)||[];rows.push(r);bindings.set(r.targetId,rows);}
+  if(r.kind==='connection'){const rows=connections.get(r.sourceId)||[];rows.push(r);connections.set(r.sourceId,rows);if(r.targetId===oldRoad.id)affected.push(r);}
+ }
+ const authority=nwCreateAuthority(w,m),entityChanges=new Map(),relationChanges=new Map(),effects=[];
+ const check=(id,action,options={})=>nwRequireAuthority(authority,{id,actor:'automated',action},{defaultAllowed:true,...options});
+ for(const edge of affected){
+  m.spend();
+  const path=es.get(edge.sourceId),bs=bindings.get(edge.sourceId)||[],cs=connections.get(edge.sourceId)||[];
+  if(path?.kind!=='accessPath'||cs.length!==1||bs.length>1)
+   nwRepairFail('unsupported dependent road route','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[edge.id]});
+  const binding=bs[0],oldStation=edge.payload.targetPort;
+  let station,points=path.geometry.points;
+  try{
+   station=nwRetainRoadStation(oldRoad,newRoad,oldStation,es,m,split);
+   if(binding)nwValidateExclusiveAccessRoute(path,binding,{...edge,payload:{...edge.payload,targetPort:station}},es,m);
+  }catch(error){
+   if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;
+   if(!binding)throw error; // no invented doorway for an unbound path
+   const building=es.get(binding.sourceId),start=binding.payload.providerPort.end==='start',p=points[start?0:points.length-1],q=points[start?1:points.length-2];
+   const len=Math.hypot(q.x-p.x,q.y-p.y);
+   if(!len)nwRepairFail('invalid dependent departure','INTERNAL_VERIFICATION_DEFECT');
+   const route=nwAccessFrontageProvider(path,binding,edge,newRoad,es,{x:(q.x-p.x)/len||0,y:(q.y-p.y)/len||0},nwAccessConsumerBounds(building,m),m,oldStation.side);
+   station={...oldStation,distance:route.station.distance,side:route.station.side};points=route.points;
+  }
+  // Key order in an imported archive is not a change of station or point.
+  let pathChanged=points.length!==path.geometry.points.length;
+  if(!pathChanged)for(let k=0;k<points.length;k++){m.spend();const p=points[k],q=path.geometry.points[k];if(p.x!==q.x||p.y!==q.y||p.z!==q.z)pathChanged=true;}
+  const stationChanged=station.distance!==oldStation.distance||station.side!==oldStation.side;
+  if(!pathChanged&&!stationChanged)continue;
+  check(oldRoad.id,'rebind',{guard:true});check(edge.id,'rebind',{guard:true});
+  if(binding)check(binding.id,'rebind',{guard:true});
+  if(pathChanged){check(path.id,'reshape');const replacement={...path,geometry:{...path.geometry,points}};entityChanges.set(path.id,replacement);effects.push({id:path.id,kind:path.kind,action:'reshape',actor:'automated'});}
+  if(stationChanged){
+   const replacement={...edge,payload:{...edge.payload,targetPort:station}};
+   check(path.id,'rebind',{guard:true});check(edge.id,'rebind');check(edge.id,'rebind',{recordOverride:replacement});
+   relationChanges.set(edge.id,replacement);effects.push({id:edge.id,kind:edge.kind,action:'rebind',actor:'automated'});
+  }
+ }
+ return {entityChanges,relationChanges,effects:nwRepairSort(effects)};
 }

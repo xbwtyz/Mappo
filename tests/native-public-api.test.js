@@ -380,6 +380,7 @@ test('public path insert and remove are atomic and reject endpoint movement',()=
 
 import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
+import {nwRepairReshapedRoadDependents} from '../src/native/world-access.js';
 test('RE-12H composed vertex transactions are identical in off, demand and warm fact modes',()=>{
  const results=[];
  for(const mode of ['off','demand','warm']){
@@ -1097,4 +1098,43 @@ test('Royal Freedom of Movement: 250 m public translation and access recovery',(
  for(const operation of ['translate','translate-direct','translate-access','translate-adaptive'])assert(nwManifestAccepts(manifest.operations.find(o=>o.operation===operation).requestSchema,{...request,operation}));
  commit({operation:'policy',targetId:building.id,kind:'lock',aspect:'pose',enabled:true});const locked=bytes();
  assert.throws(()=>api.edit.preview(request));assert.deepEqual(bytes(),locked);
+});
+
+
+test('Royal Curvature C2a: detached road-dependent repair preserves a continuing terminal and rebuilds an invalid route',()=>{
+ const {api,buildingId,pathId,connectionId,roadId}=nwApiBentFrontageFixture();
+ const fixtureBase=api.world.getSnapshot().project;
+ const run=(base,interior)=>{
+  const before=structuredClone(base),old=base.world.entities.find(e=>e.id===roadId),next={...old,geometry:{...old.geometry,interior}};
+  const changes=nwRepairReshapedRoadDependents(base,old,next,nwCreateStructureMeter());
+  const project={...base,world:{...base.world,entities:base.world.entities.map(e=>e.id===roadId?next:changes.entityChanges.get(e.id)||e),relations:base.world.relations.map(r=>changes.relationChanges.get(r.id)||r)}};
+  nwValidateRelationships(project,nwCreateStructureMeter());
+  assert.deepEqual(base,before);
+  assert.deepEqual(nwRepairReshapedRoadDependents(base,old,next,nwCreateStructureMeter()),changes);
+  assert.throws(()=>nwRepairReshapedRoadDependents(base,old,next,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+  assert.deepEqual(project.world.allocation,base.world.allocation);
+  assert.deepEqual(project.world.entities.filter(e=>![roadId,pathId].includes(e.id)),base.world.entities.filter(e=>![roadId,pathId].includes(e.id)));
+  assert.deepEqual(project.world.relations.filter(e=>e.id!==connectionId),base.world.relations.filter(e=>e.id!==connectionId));
+  return {changes,project,old,next};
+ };
+ // Change the segment hosting the original south-facing access.
+ const repaired=run(fixtureBase,[{x:24,y:-2,z:0}]);
+ assert(repaired.changes.entityChanges.has(pathId));assert(repaired.changes.relationChanges.has(connectionId));
+ assert.deepEqual(repaired.changes.effects.map(e=>e.id).sort(),[pathId,connectionId].sort());
+ const edge=repaired.project.world.relations.find(r=>r.id===connectionId);
+ assert.equal(edge.targetId,roadId);assert.equal(edge.payload.targetPort.side,'left');
+ const locked=structuredClone(fixtureBase);locked.world.policies.locks.push({targetId:pathId,aspect:'geometry'});
+ assert.throws(()=>nwRepairReshapedRoadDependents(locked,repaired.old,repaired.next,nwCreateStructureMeter()),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');
+ // Keep the later vertical segment physically identical; only its prefix
+ // length changes. Preserve the path record and remap its station.
+ const review=indexed(api,{operation:'frontage',targetId:buildingId,polygonIndex:0,edgeIndex:1});
+ api.edit.apply(review.reviewId,review.effects.map(e=>e.id));
+ const base=api.world.getSnapshot().project,oldEdge=base.world.relations.find(r=>r.id===connectionId);
+ const retained=run(base,[{x:12,y:-4,z:0},{x:24,y:0,z:0}]);
+ assert.equal(retained.changes.entityChanges.size,0);
+ assert.deepEqual(retained.changes.effects,[{id:connectionId,kind:'connection',action:'rebind',actor:'automated'}]);
+ const newEdge=retained.project.world.relations.find(r=>r.id===connectionId);
+ assert(Math.abs(newEdge.payload.targetPort.distance-oldEdge.payload.targetPort.distance-(2*Math.hypot(12,4)-24))<1e-9);
+ assert.equal(newEdge.targetId,roadId);assert.equal(newEdge.payload.targetPort.side,oldEdge.payload.targetPort.side);
+ assert.deepEqual(retained.project.world.entities.find(e=>e.id===pathId),base.world.entities.find(e=>e.id===pathId));
 });
