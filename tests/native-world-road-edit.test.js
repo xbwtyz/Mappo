@@ -266,3 +266,30 @@ test('Royal Unification B preserves served-road terminals for reversed segment o
   assert.throws(()=>nwVerifyRoadEditDelta(base,bad,q,res,out.effects),/merge station delta/);
  }
 });
+
+test('Royal Curvature A1 edits detached road interior, preserving exact endpoint and relation identity',()=>{
+ const {h,targetId}=crossroadsFixture(),before=h.view(),base=before.document.project,history=h.history(),q=nwNormalizeRoadEdit({operation:'road-reshape',targetId,interior:[{x:220,y:215}]});
+ const res=nwReserveRoadEdit(base,q),proposal=nwBuildRoadEdit(base,q,res);
+ assert.deepEqual(nwVerifyRoadEditDelta(base,proposal.project,q,res,proposal.effects),proposal.effects);
+ const tampered=structuredClone(proposal.project);tampered.world.entities.find(e=>e.id===targetId).payload.width++;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,tampered,q,res,proposal.effects),/road reshape entity delta/);
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId,aspect:'geometry'});
+ assert.throws(()=>nwReserveRoadEdit(locked,q),/hard-protected/);
+ const r=h.previewRoad(q);assert.equal(h.view(),before);h.cancelMove();assert.deepEqual(h.history(),history);
+ const after=apply(h,h.previewRoad(q)),old=base.world.entities.find(e=>e.id===targetId),next=after.world.entities.find(e=>e.id===targetId);
+ assert.deepEqual(next,{...old,geometry:{...old.geometry,interior:[{x:220,y:215,z:0}]}});
+ assert.deepEqual(after.world.allocation,base.world.allocation);assert.deepEqual(after.world.relations,base.world.relations);
+ assert.deepEqual(h.undo().document.project,base);assert.deepEqual(h.redo().document.project,after);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(after));
+ assert.throws(()=>h.previewRoad(q),/no actual road geometry change/);
+ const straight=apply(h,h.previewRoad({...q,interior:[]}));assert.deepEqual(straight,base);
+});
+test('Royal Curvature A1 refuses invalid bends, malformed input and disconnected served stations',()=>{
+ const {h,targetId}=crossroadsFixture(),before=h.view(),q={operation:'road-reshape',targetId,interior:[{x:220,y:215}]};
+ for(const interior of [[{x:200,y:200}],[{x:240,y:200},{x:220,y:215}],[{x:220,y:215,z:0}],Array(1),Array.from({length:127},()=>({x:1,y:1})),[{x:Infinity,y:0}]]){
+  assert.throws(()=>h.previewRoad({...q,interior}));assert.equal(h.view(),before);
+ }
+ const {host:s,served}=fixture(),original=s.view();
+ assert.throws(()=>s.previewRoad({operation:'road-reshape',targetId:served.id,interior:[{x:24,y:10}]}));
+ assert.equal(s.view(),original);
+});

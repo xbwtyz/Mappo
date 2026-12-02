@@ -750,7 +750,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.20.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.translationModes','edit.roadCrossroads','edit.roadMerge'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.21.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.translationModes','edit.roadCrossroads','edit.roadMerge','edit.roadReshape'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');
@@ -903,6 +903,30 @@ for(const engine of [chromium,firefox]){
    const reopened=await page.evaluate(()=>window.Mappo.world.getSnapshot().project);
    assert.deepEqual(nwCanonicalWorldBytes(reopened),nwCanonicalWorldBytes(after.project));
    console.log('ROYAL_CROSSROADS '+JSON.stringify({browser:engine.name(),apiUiParity:true,strictCreate:true,atomic:true,cancel:true,undo:true,redo:true,archive:true,incidentRoads:4,rebound,buildingsPreserved:true,accessGeometryPreserved:true}));
+  }
+  // Royal Curvature A1: bounded mounted numeric interior geometry.
+  {
+   const setup=await page.evaluate(()=>{
+    const a=window.Mappo,commit=q=>{const r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;};
+    const startId=commit({operation:'junction-create',x:200,y:200}),endId=commit({operation:'junction-create',x:240,y:200});
+    const targetId=commit({operation:'road-create',startId,endId,width:6});return {targetId,base:a.world.getSnapshot(),history:a.edit.history()};
+   });
+   const {targetId,base,history}=setup,q={operation:'road-reshape',targetId,interior:[{x:220,y:215}]};
+   const r=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   await get('nw-entity').selectOption(targetId);await get('nw-road-interior').fill('220, 215');await get('nw-road-reshape').click();
+   assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),r.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
+   await get('nw-cancel').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),history);
+   await get('nw-road-interior').fill('220, 215');await get('nw-road-reshape').click();await get('nw-map').focus();await page.keyboard.press('e');
+   assert.equal(await get('nw-status').textContent(),'Native road edit applied');
+   const after=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+   assert.deepEqual(after.project.world.entities.find(e=>e.id===targetId).geometry.interior,[{x:220,y:215,z:0}]);
+   assert.deepEqual(after.project.world.allocation,base.project.world.allocation);assert.deepEqual(after.project.world.relations,base.project.world.relations);
+   await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),base.project);
+   await get('nw-redo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),after.project);
+   await get('nw-entity').selectOption(targetId);await get('nw-road-interior').fill('');await get('nw-road-reshape').click();assert(await get('nw-apply').isEnabled());await get('nw-apply').click();
+   assert.deepEqual(await page.evaluate(id=>window.Mappo.world.getEntity(id).geometry.interior,targetId),[]);
+   console.log('ROYAL_CURVATURE_A1 '+JSON.stringify({browser:engine.name(),apiUiParity:true,addBend:true,removeBend:true,cancel:true,undo:true,redo:true,immutable:true}));
   }
   // LC-7: bounded medium/large mounted interaction trials. Real pointerdown
   // and initial move establish capture; scripted bursts stress the same
