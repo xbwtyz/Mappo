@@ -2245,6 +2245,74 @@ for(const engine of [chromium,firefox]){
    await chooseKind('road');await chooseEntity(road.id);await page.screenshot({path:new URL(engine.name()+'-renaissance-r4.png',dir).pathname});
    console.log('RENAISSANCE_R4 '+JSON.stringify({browser:engine.name(),contextualFacts:true,sharedCommands:true,copyNonmutating:true,keyboardMenu:true,menuBounds:true,reviewedDeletion:true,pendingGuard:true,permissionParity:true,worldChangeDismissal:true,roadAvailability:true,groupPreserved:true,backgroundContext:true,uniqueIds:true}));
   }
+  // Renaissance R5: canonical road creation, width and point tools in the compact workbench.
+  {
+   const snapshot=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const probe=async q=>page.evaluate(q=>{const a=window.Mappo,r=q.operation.startsWith('path-point-')?a.edit.preview(q,a.edit.vertexReference()):a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   const effects=r=>r.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+   const reviewMatches=async(base,r)=>{assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects(r));assert.deepEqual(await snapshot(),base);};
+   const applyKey=async()=>{await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isDisabled());};
+   await get('nw-playground').check();await get('nw-generate').click();
+   assert.equal(await get('nw-advanced').getAttribute('open'),null);assert(await get('nw-tool-road-shape').isDisabled());
+   await get('nw-tool-road-create').click();assert(await get('nw-road-create-panel').isVisible());
+   const junction=async(x,y)=>{
+    const before=await snapshot(),expected=await probe({operation:'junction-create',x,y});
+    await get('nw-junction-x').fill(String(x));await get('nw-junction-y').fill(String(y));await get('nw-junction-create').click();
+    await reviewMatches(before,expected);assert(await get('nw-junction-create').isDisabled());await applyKey();
+    const id=expected.effects.find(e=>e.action==='create'&&e.kind==='junction').id;
+    assert.deepEqual((await snapshot()).project.world.entities.find(e=>e.id===id).geometry.position,{x,y,z:0});return id;
+   };
+   const startId=await junction(200,200),endId=await junction(240,200);
+   const beforeRoad=await snapshot(),creation=await probe({operation:'road-create',startId,endId,width:6});
+   await get('nw-road-start').selectOption(startId);await get('nw-road-end').selectOption(endId);await get('nw-road-width').fill('6');await get('nw-road-create').click();
+   await reviewMatches(beforeRoad,creation);await applyKey();
+   const targetId=creation.effects.find(e=>e.action==='create'&&e.kind==='road').id;
+   await chooseKind('road');await chooseEntity(targetId);await get('nw-inspector-road-shape').click();
+   assert.equal(await get('nw-tool-road-shape').getAttribute('aria-pressed'),'true');assert(await get('nw-road-shape-panel').isVisible());assert(!(await get('nw-road-create-panel').isVisible()));
+   const beforeWidth=await snapshot(),width=await probe({operation:'road-width',targetId,width:7});
+   await get('nw-road-edit-width').fill('7');await get('nw-road-width-preview').click();await reviewMatches(beforeWidth,width);
+   assert(await get('nw-tool-road-create').isDisabled());assert(await get('nw-vertex-mode').isDisabled());assert(await get('nw-road-edit-width').isDisabled());
+   await get('nw-cancel').click();assert.deepEqual(await snapshot(),beforeWidth);
+   await get('nw-road-edit-width').fill('7');await get('nw-road-width-preview').click();await applyKey();
+   const straight=await snapshot(),find=s=>s.project.world.entities.find(e=>e.id===targetId);
+   assert.equal(find(straight).payload.width,7);assert.deepEqual(find(straight).geometry,find(beforeWidth).geometry);
+   await get('nw-fit').click();await get('nw-tool-snapping').locator('summary').click();
+   await get('nw-live-snap').uncheck();await get('nw-geometry-snap').selectOption('off');await get('nw-tool-snapping').locator('summary').click();
+   await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-fraction').fill('0.5');
+   const camera=(await readCameraArchive()).workspace.view.camera,rect=await get('nw-map').boundingBox();
+   const at={x:rect.x+rect.width/2+(220-camera.x)*camera.zoom,y:rect.y+rect.height/2-(200-camera.y)*camera.zoom};
+   const insertedReview=await probe({operation:'path-point-insert',targetId,segmentIndex:0,fraction:.5});
+   await page.mouse.click(at.x,at.y);await reviewMatches(straight,insertedReview);await applyKey();
+   const inserted=await snapshot();assert.deepEqual(find(inserted).geometry.interior,[{x:220,y:200,z:0}]);
+   await get('nw-vertex-mode').selectOption('points');
+   assert.deepEqual(await get('nw-vertex-index').locator('option').evaluateAll(a=>a.map(o=>o.value)),['','p:0:0:1']);
+   assert(await get('nw-vertex-mode').locator('option[value="edges"]').isDisabled());
+   await page.mouse.move(at.x,at.y);await page.mouse.down();await page.mouse.move(at.x,at.y+12,{steps:3});
+   await page.waitForFunction(()=>document.getElementById('nw-review-strip').dataset.state==='live');
+   assert.deepEqual(await snapshot(),inserted);await page.mouse.up();assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),inserted);
+   await get('nw-vertex-index').selectOption('p:0:0:1');await get('nw-vertex-dx').fill('0');await get('nw-vertex-dy').fill('-2');
+   const movedReview=await probe({operation:'path-point-move',targetId,pointIndices:[1],dx:0,dy:-2});
+   await get('nw-vertex-move').click();await reviewMatches(inserted,movedReview);await applyKey();
+   const moved=await snapshot();assert.deepEqual(find(moved).geometry.interior,[{x:220,y:198,z:0}]);
+   assert.deepEqual(moved.project.world.entities.filter(e=>e.id!==targetId),inserted.project.world.entities.filter(e=>e.id!==targetId));
+   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,inserted.project);
+   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,moved.project);
+   await get('nw-vertex-mode').selectOption('points');await get('nw-vertex-index').selectOption('p:0:0:1');
+   const beforeDelete=await snapshot(),deletedReview=await probe({operation:'path-point-delete',targetId,pointIndices:[1]});
+   await get('nw-vertex-delete').click();await reviewMatches(beforeDelete,deletedReview);await applyKey();assert.deepEqual(find(await snapshot()).geometry.interior,[]);
+   await get('nw-vertex-mode').selectOption('off');await get('nw-road-numeric').locator('summary').click();await get('nw-road-interior').fill('220, 215');
+   const beforeReshape=await snapshot(),reshape=await probe({operation:'road-reshape',targetId,interior:[{x:220,y:215}]});
+   await get('nw-road-reshape').click();await reviewMatches(beforeReshape,reshape);await applyKey();
+   assert.deepEqual(find(await snapshot()).geometry.interior,[{x:220,y:215,z:0}]);
+   const stable=await snapshot();await get('nw-all-controls').click();assert(await get('nw-road-interior').evaluate(e=>!!e.closest('#nw-advanced-content')));
+   assert(await get('nw-vertex-mode').evaluate(e=>!!e.closest('#nw-advanced-content')));
+   await get('nw-all-controls').click();assert(await get('nw-road-shape-panel').isVisible());assert(await get('nw-road-interior').evaluate(e=>!!e.closest('#nw-road-shape-panel')));
+   assert.deepEqual(await snapshot(),stable);nwValidateRelationships(stable.project,nwCreateStructureMeter());
+   const ids=await page.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id));assert.equal(new Set(ids).size,ids.length);
+   await page.screenshot({path:new URL(engine.name()+'-renaissance-r5.png',dir).pathname});
+   console.log('RENAISSANCE_R5 '+JSON.stringify({browser:engine.name(),compactCreation:true,sharedShapeTool:true,apiEffectParity:true,width:true,reviewGuard:true,segmentInsertion:true,fixedEndpoints:true,livePointDrag:true,cancel:true,numericPointMove:true,pointDelete:true,exactReshape:true,history:true,restoredControls:true,uniqueIds:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

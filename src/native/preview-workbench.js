@@ -1,6 +1,7 @@
 import {nwCreateContextualInspector} from './preview-contextual-inspector.js';
 import {nwCreateCommandMenu} from './preview-editor-commands.js';
 import {nwCreateTransformControls} from './preview-transform-controls.js';
+import {nwCreateRoadControls} from './preview-road-controls.js';
 import {NW_LIMITS} from './world-structure.js';
 import {nwCreateWorkbenchTools} from './preview-tools.js';
 // First Renaissance shell. Relocate existing nodes instead of duplicating
@@ -54,7 +55,8 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  const advancedButton=make('button','nw-all-controls','Advanced tools');advancedButton.setAttribute('aria-expanded','false');documentRow.append(advancedButton);
  const toolbar=make('div');toolbar.className='nw-tools';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Editing tools');
  const hint=make('span','nw-tool-hint');
- for(const [id,label] of [['select','Select'],['move','Move'],['rotate','Rotate'],['scale','Scale']]){
+ const toolIds=['select','move','rotate','scale','road-create','road-shape'];
+ for(const [id,label] of [['select','Select'],['move','Move'],['rotate','Rotate'],['scale','Scale'],['road-create','Create road'],['road-shape','Road shape']]){
   const button=make('button','nw-tool-'+id,label);button.setAttribute('aria-pressed',String(id==='select'));
   button.addEventListener('click',()=>commandSet?commandSet.run(id):activate(id));toolbar.append(button);
  }
@@ -87,16 +89,18 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  legacy.append(...weldNodes);
  const contextual=nwCreateContextualInspector(doc,{aside,details:entityDetails}),commandMenu=nwCreateCommandMenu(doc,win);
  const controls=nwCreateTransformControls(doc,{header,toolbar,moveOptions:options,onLayout});
- function activate(id){const previous=tools.current();if(!tools.choose(id,busy())){onBlocked();return false;}if(previous!==id){controls.close();onToolChange(id);}syncTools();return true;}
+ const roadControls=nwCreateRoadControls(doc,aside,advanced);
+ const roadContext=()=>({kind:get('nw-selected-kind').textContent,count:Number.parseInt(get('nw-selection-count').textContent,10)||0});
+ function activate(id){const previous=tools.current();if(!tools.choose(id,busy())){onBlocked();return false;}if(id.startsWith('road-')&&doc.body.classList.contains('nw-inspector-hidden')){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');onLayout();}if(previous!==id){controls.close();onToolChange(id);}syncTools();return true;}
  function syncTools(){
-  for(const id of ['select','move','rotate','scale'])get('nw-tool-'+id).setAttribute('aria-pressed',String(tools.current()===id));
-  const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag selection · arrows / WASD nudge':tools.current()==='rotate'?'Enter degrees or drag the rotation circle':tools.current()==='scale'?'Enter factor or drag the scale square':key+' + drag moves · click selects · drag pans';
+  for(const id of toolIds)get('nw-tool-'+id).setAttribute('aria-pressed',String(tools.current()===id));
+  const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag selection · arrows / WASD nudge':tools.current()==='rotate'?'Enter degrees or drag the rotation circle':tools.current()==='scale'?'Enter factor or drag the scale square':tools.current()==='road-create'?'Use the inspector to create junctions and connect them':tools.current()==='road-shape'?'Use the inspector for width, bends and fixed-endpoint control points':key+' + drag moves · click selects · drag pans';
  }
  function panel(open){
   advanced.open=open;doc.body.classList.toggle('nw-show-all',open);generation.open=open;advancedButton.setAttribute('aria-expanded',String(open));
   if(open){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');}
   // Relocate controls in the action itself, before queued canvas rendering.
-  controls.close();controls.render(tools.current(),{advanced:open,busy:busy()});onLayout();
+  controls.close();controls.render(tools.current(),{advanced:open,busy:busy()});roadControls.render(tools.current(),{advanced:open,busy:busy(),...roadContext()});onLayout();
  }
  advancedButton.addEventListener('click',()=>panel(!advanced.open));
  advanced.addEventListener('toggle',()=>{if(doc.body.classList.contains('nw-show-all')!==advanced.open)panel(advanced.open);else advancedButton.setAttribute('aria-expanded',String(advanced.open));});
@@ -112,14 +116,15 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
   handleMode:()=>['rotate','scale'].includes(tools.current())?tools.current():'all',
   handlesActive:()=>['rotate','scale'].includes(tools.current()),
   render({review,gesture,error,inspection=null,roots=[],world=null}){
-   if(!review&&!gesture&&!controls.allowed(tools.current()))tools.choose('select');
+   if(!review&&!gesture&&(!controls.allowed(tools.current())||!roadControls.allowed(tools.current(),inspection?.kind,roots.length)))tools.choose('select');
    controls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture});
+   roadControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture,kind:inspection?.kind,count:roots.length});
    const live=!!(gesture?.edit||gesture?.vertex),kind=live?'live':review?'review':error?'refused':'accepted';strip.dataset.state=kind;
    const label=live?'Unvalidated preview':review?'Ready to apply · '+review.effects.length+' affected record(s)':error?'Edit refused · accepted city preserved':'Accepted city';
    if(state.textContent!==label)state.textContent=label;
    // Keep relevant facts visible; IDs and the API remain the authority.
    contextual.render(inspection,roots,world,doc.body.classList.contains('nw-show-all'));
-   if(commandSet)for(const id of ['select','move','rotate','scale']){const b=get('nw-tool-'+id),a=commandSet.describe(id);b.disabled=!a.enabled;b.title=a.reason||a.label;}
+   if(commandSet)for(const id of toolIds){const b=get('nw-tool-'+id),a=commandSet.describe(id);b.disabled=!a.enabled;b.title=a.reason||a.label;}
    syncTools();
   },
   // Reserve unobscured screen space only. This cannot alter world geometry.
