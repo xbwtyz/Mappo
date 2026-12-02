@@ -28,3 +28,7 @@ No schema migration, new engine, elevated API authority, executable mod runtime,
 ## Owner-approved Renaissance scheduling amendment
 
 Royal Renaissance now follows Crossroads Revisited A2/A3 junction welding, before remaining advanced topology and Royal Road Crusade. Open Kingdom expansion follows the road crusade, subject to separate contract approval. The editor redesign is a usability blocker, not cosmetic polish; preserve the existing transaction/API/authority boundary. Retain the isolated API playground and Royal Context commitments. See the active Native Foundation checkpoint for the superseding sequence. No release or executable mod authorization.
+
+## Renaissance usable-workflow amendment
+
+Owner approved the revised [Renaissance sequence](royal-renaissance.md) on 2026-12-01 Pacific. R2 delivers the complete first editing workflow with review/effects/refusal feedback; subsequent batches expand it. Shared action availability unifies toolbar, inspector and the existing context menu. Preserve every existing capability through the [R0 parity census](../../development/checkpoints/royal-renaissance-r0-census.md). The API playground remains a new, separately bounded R8b task after R8a workspace/parity; do not imply it already exists or replace it with examples that mutate the user's world. Contract/documentation discipline and separate publishing authority are unchanged.

@@ -1,0 +1,81 @@
+# Royal Renaissance — usable editing first
+
+## Authority and scope
+
+Owner approved the revised sequence with “great, modify the plan as you have suggest and begin” on 2026-12-01 Pacific. This supersedes the proposed R0–R9 sequence in the incoming handoff. Continue on draft PR #165, `feature/new-world-native-foundation`, inheriting qualified New World functionality. Main remains `66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9`; this campaign continues the existing native development branch rather than restarting its unmerged foundation from main.
+
+Goal: the owner can discover and test qualified engine operations without fighting the editor. Deliver a complete usable road editing workflow at R2, then expand it. Preserve existing capabilities without giving every capability a permanent button. R0 is a bounded source audit, not an open-ended research campaign. R1 turns the approved direction into concrete layout and interaction decisions before major implementation.
+
+Authorized scope includes the editor shell, input and tool presentation, contextual inspector and commands, existing road/junction and group operations, preferences/diagnostics organization, city/roads-only generation and the separately isolated public API playground. The new information architecture deliberately supersedes the older three-tab layout requirement for this campaign. Existing authority, exact-effect consent, atomicity, independent validation, history, offline distribution and browser requirements remain operative.
+
+Excluded: new geometry/topology capabilities, broader served-road welding, bent crossings, move-induced intersections, multiple contacts, compute increases, schema changes or legacy migration, executable mod runtime, CI coverage changes, full tournaments, merge, release and deployment. Deferred topology resumes only after Renaissance qualification and owner usability acceptance.
+
+## Entry evidence
+
+A3 is qualified at `2eec578c9bb9a2b8dcfa134e2f5e48b90afb5739`, tree `7de18c8b0d214f87e264ccb39cc99199de9cd455`:
+
+| Evidence | Result |
+| --- | --- |
+| [Scout / Fast Checks 46819898867](https://github.com/xbwtyz/Mappo/actions/runs/46819898867) | 18/18 jobs successful; 88 seconds |
+| [Native Preview 46819898880](https://github.com/xbwtyz/Mappo/actions/runs/46819898880) | Successful; 173 seconds; Chromium and Firefox `ROYAL_WELD_A3` records each confirm all ten interaction assertions |
+| [Draft routing 46819905956](https://github.com/xbwtyz/Mappo/actions/runs/46819905956) | Successful; 11 seconds; full regression jobs correctly skipped for draft |
+| [Playable artifact 15574652748](https://github.com/xbwtyz/Mappo/actions/runs/46819898880/artifacts/15574652748) | Exact source SHA matches; unexpired when inspected |
+
+Native log reports HTML SHA256 `8b9095ccc81773116048adbb228f00e1056cf980ac25f34095fd2fb3a9591717`, 639315 bytes. Artifact ZIP digest is separately `383181cd3ced4d0e88932f7ba168e701f2841d6d9cc1e5e281d461ca8d91d79d`. Run metadata, job/step conclusions, browser assertion logs and artifact metadata were independently retrieved. This is focused draft qualification, not full review-ready CI or owner hands-on acceptance.
+
+## Revised ten batches
+
+| Batch | Deliverable | Acceptance |
+| --- | --- | --- |
+| R0 — Capability census | Every mounted control, public method and operation variant assigned a destination; five priority workflows; evidence and known gaps. | Source inventory complete, no silent feature removals, no invented usability measurements. |
+| R1 — Interaction blueprint | Concrete desktop/ultrawide layouts, tool taxonomy, edit-state transitions, focus and command rules. | Resolve layout and behavior before major implementation; reviewable against fixed scenarios. |
+| R2 — First usable workbench | Compact shell plus roads-only generation → select road → Q-drag/nudge → live preview → reviewed effects → E/Apply or Escape → undo. | Complete mounted workflow in both browsers, repeated movement from accepted position, visible state/refusal feedback, owner playable copy. |
+| R3 — Reliable editing controls | Consistent numeric movement, configurable steps, rotation, eligible scaling, snapping and existing pivot controls. | Pointer/numeric/keyboard parity; supported object kinds explicit; no new road scaling promise. |
+| R4 — Inspector and contextual commands | Relevant object properties and shared action availability across inspector, toolbar and expanded right-click menu. | Common actions discoverable; disabled actions explain why; keyboard focus and dismissal tested. |
+| R5 — Road geometry tools | Existing creation, width and supported point/edge operations presented as coherent tools. | Discoverable creation and shape editing; supported endpoints/interior controls distinguished; review exact dependents. |
+| R6 — Junction and topology tools | Existing split, merge, straight intersection and bounded weld operations. | Clear source/destination and eligibility; qualified engine limitations retained; no inferred connection by proximity. |
+| R7 — Multiple objects | Shift selection, box selection, saved selection groups and existing atomic group operations organized together. | Mixed/unsupported selections explain availability; preview/commit/cancel/history remain atomic. |
+| R8 — Capability completion and workspace | R8a closes remaining control destinations, organizes preferences/layers/surveys/diagnostics; R8b builds approved isolated API playground. | Separate acceptance for workspace and disposable-world isolation. No new group persistence or declarative generator expansion. |
+| R9 — Renaissance acceptance | Feature parity, mounted scenarios, offline/browser/layout checks and owner hands-on acceptance. | Every inventory item accounted for; recorded scenario results; ordinary editing no longer requires hunting through unrelated controls. |
+
+R2 already includes selection, essential inspector facts, state feedback, effects and refusal explanations. Later batches deepen these; they must not postpone the feedback needed to test earlier work. Preserve reachable existing controls during staged replacement, using clearly named advanced panels where necessary. R7 reorganizes and verifies existing group behavior; it does not remove it until then. Owner testing begins at R2 and recurs after every implementation batch.
+
+## Interaction contract to finalize in R1
+
+| Event or state | Required behavior |
+| --- | --- |
+| Idle selection | Single click selects; show relevant kind, properties and actions. Preserve Q movement modifier, Shift multi-selection, WASD/arrows, configurable step, E and Escape, including saved keybindings. |
+| Tool activation | One clear active canvas tool; show its inputs and relevant shortcuts. Separate selection, movement, rotation, scale, vertices, road creation, topology targeting and measurement. Availability follows actual supported kinds. |
+| Live gesture | Unvalidated geometry is visibly distinct from accepted geometry. No accepted-world mutation. Release or explicit preview uses the existing synchronous public facade. |
+| Review | Show current proposed geometry and the complete effects, including companion changes and retirements. E/Apply approves that exact current review only; no ordinary-edit checkbox. |
+| Refusal | Explain what failed, affected records and a supported next action where diagnostics permit. Distinguish unsupported capability, geometry, permission, stale review and runtime fault; detailed diagnostics expandable. Never invent a repair guarantee. |
+| Selection/tool switch during review | Recommended R1 rule: require Apply or Cancel before changing edit target/tool; permit navigation and diagnostic focus. No silent apply or discarded proposal. Reconcile existing translation refinement explicitly. |
+| Escape | Close context menu first; otherwise cancel gesture/review/targeting before exiting a tool. Cancellation preserves accepted world and restores a documented selection/tool state. |
+| Text entry | Movement, delete and apply shortcuts must not hijack fields or contenteditable controls. Define Escape separately and test it. |
+| Revision/session change | Invalidate old geometry references, targeting and review tokens. Any deferred presentation must match current session/revision and proposal identity. Do not introduce workers or async validation merely for this guard. |
+| Focus loss/pointer cancellation | Release movement modifier and pointer capture, cancel unaccepted gesture, retain accepted state. |
+| History/archive | Use public API; present actual receipts. A committed presentation fault must not cause a duplicate Apply. Save accepted world, never an uncommitted candidate. |
+
+The API is currently synchronous. Visible pending/validating state must describe real work; no artificial async layer or fabricated progress. Expensive validation remains outside pointer-move rendering. Refining a reviewed translation must obtain a fresh review and consent; a restored earlier preview after failed refinement must be clearly identified and never silently committed.
+
+## Layout and architecture direction
+
+Compact primary tools, canvas-adjacent active-tool controls, collapsible/resizable contextual inspector, compact status and separate workspace panels. Test conventional desktop and 32:9 viewports with usable vertical space. Avoid mandatory journeys across the full ultrawide; ensure the canvas retains a visible keyboard focus indicator. Do not force a tutorial.
+
+Inspect source boundaries before extraction. Reuse `preview-renderer`, `preview-inspection`, `preview-handles`, `preview-vertices`, `preview-live`, `preview-snap`, `preview-administration`, preferences and diagnostics. Extract presentation/composition, input routing, tool state and shared command availability in bounded steps. The shared command layer describes UI availability and dispatches through the existing public facade; native validation remains authoritative. Do not implement a competing eligibility engine or promise success from a toolbar's enabled state.
+
+Accepted changes remain UI → public API → native transaction host → independently verified Schema 12 world. Preserve mod/API parity; public contract changes require the reference, manifest, compatibility record and executable evidence together. Presentation-only reorganization does not itself require an API version bump.
+
+The API playground is approved but NOT implemented at admission. R8b must mount a disposable world with its own host/facade, structured requests, curated examples, review/explicit Apply/cancel, reset and copy controls. Demonstrate that accepted user city, history, permissions and archive remain unaffected. No arbitrary code execution or plugin loader. See [Developer Charter](open-kingdom-developer-charter.md).
+
+## Qualification and completion
+
+Use the fixed scenarios in [R0 census](../../development/checkpoints/royal-renaissance-r0-census.md). Record automated results separately from owner completion, unaided completion, dead ends and hidden-control dependence. Timing measurements are prospective, not invented baselines. Add mounted assertions that exercise new UI through real pointer/keyboard controls and check accepted state through the facade. Do not substitute API-only calls for UI testing.
+
+GitHub-first qualification; Scout and relevant Native Preview checks for implementation, exact source and artifact identity, no unnecessary local CI duplication. Documentation-only passes use existing docs routing without tournament markers or synthetic production changes. Preserve full review-ready/main gates. Provide the qualified playable with implementation updates; docs-only updates retain the existing qualified artifact.
+
+Each batch records scope, checks, effects, rollback and next action. Revert a bounded UI batch if needed while preserving source inventory/evidence. Stop for out-of-scope authority/schema/engine/CI changes or mandatory acceptance decisions. Approval covers in-scope corrections and continuation; merge/publishing remain separate.
+
+## Status
+
+R0 source census complete; runtime/owner usability measurements pending. R1 is next: concrete layout and final interaction specification. No Renaissance runtime change has shipped in this admission pass.
