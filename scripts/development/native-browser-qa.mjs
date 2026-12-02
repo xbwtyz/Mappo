@@ -185,13 +185,15 @@ for(const engine of [chromium,firefox]){
   assert.equal(await get('nw-selected-id').textContent(),building.id);
   assert.equal(await get('nw-selected-kind').textContent(),'building');
   assert.match(await get('nw-details').textContent(),/access-binding/);
-  // Historical picking and pan fixtures exercise the optional hidden-guide mode;
-  // the automatic-on startup is independently exercised above and below.
-  await get('nw-transform-guides').uncheck();
+  // Keep the real canvas focus and pointer hover intact for overlap cycling,
+  // and prove the shortcut works with the automatic gizmo still enabled.
   await page.keyboard.press('c');
   assert.notEqual(await get('nw-selected-id').textContent(),building.id);
   assert.notEqual(await get('nw-selected-id').textContent(),'');
   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hoverBefore.world);
+  // Historical picking and pan fixtures exercise the optional hidden-guide mode.
+  // Change that presentation only after the keyboard/hover assertion.
+  await get('nw-transform-guides').uncheck();
   await chooseKind('parcel');
   await page.mouse.move(p.x+1,p.y);
   await page.waitForFunction(()=>document.getElementById('nw-hover').textContent.includes('Hover: parcel'));
