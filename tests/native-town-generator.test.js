@@ -87,7 +87,9 @@ test('Royal Playground: every preset is connected, deterministic, editable nativ
   }
   assert.equal(visited.size,junctions.length);assert.equal(nwValidateRelationships(r.project).requiredBindings,0);
   assert.equal(w.allocation.namespaces[0].highWater,w.entities.length+w.relations.length);
-  assert.notDeepEqual(nwGenerateTown({...q,seed:43}).project,r.project);
+  const varied=nwGenerateTown({...q,seed:43});assert.notDeepEqual(varied.project,r.project);
+  assert.deepEqual(varied.project.world.entities.map(e=>e.id),w.entities.map(e=>e.id));
+  for(const seed of [0,1,7,123456789,0xffffffff])assert.equal(nwValidateRelationships(nwGenerateTown({...q,seed}).project).requiredBindings,0);
   assert.deepEqual(nwGenerateTown({...input(preset),mode:'city'}),nwGenerateTown(input(preset)));
  }
  assert.throws(()=>nwGenerateTown({...input(),mode:'unknown'}),/unsupported generation mode/);

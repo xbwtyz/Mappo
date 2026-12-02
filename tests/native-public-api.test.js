@@ -1332,7 +1332,7 @@ test('Royal Playground public generation and reset preserve explicit mode, nativ
  api.world.reset({replace:true});assert.equal(api.edit.history().undo,0);assert.notEqual(api.world.getSnapshot().project.world.id,base.project.world.id);
  assert.deepEqual(api.world.getEntities('road').map(e=>e.geometry),roads.map(e=>e.geometry));
  const archived=api.world.getSnapshot().project,text=api.world.exportArchive();
- api.world.importArchive({text,replace:true});assert.deepEqual(api.world.getSnapshot().project,archived);
+ api.world.importArchive({text,replace:true});assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(archived));
  assert.throws(()=>api.world.reset({replace:true}),/no API generation/);
  api.world.generate({preset:'small',seed:42,name:'Ordinary City',replace:true});assert.equal(api.world.getEntities('building').length,8);
 });

@@ -68,7 +68,9 @@ export function nwGenerateTown(input,m=nwCreateStructureMeter()){
    m.spend();const road=nwGenKey('street',row,col),x=col*streetStep;
    // Playground uses the same connected graph and allocator; alternate
    // straight and bent segments, with seeded bounded interior offsets.
-   const interior=roadsOnly&&(row+col)%2===0?[nwGenXYZ(x+streetStep/2,y+random(5,9)*(row%2===0?1:-1))]:[];
+   // Use upper bits for the five offset choices: the LCG multiplier is
+   // divisible by five, so a low-bit modulo draw can alias nearby seeds.
+   const interior=roadsOnly&&(row+col)%2===0?[nwGenXYZ(x+streetStep/2,y+(5+((random(0,0xffffffff)>>>16)%5))*(row%2===0?1:-1))]:[];
    entity(road,'road',{kind:'path',interior},{
     startKey:nwGenKey('junction',row,col),endKey:nwGenKey('junction',row,col+1),width:roadWidth,class:'ordinary',rights:'public'
    });

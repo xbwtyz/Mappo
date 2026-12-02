@@ -1985,7 +1985,7 @@ for(const engine of [chromium,firefox]){
    const text=a.world.exportArchive();a.world.importArchive({text,replace:true});
    const restored=a.world.getSnapshot();return {base,moved,undone,redone,restored};
   });
-  assert.deepEqual(playground.undone.project,playground.base.project);assert.deepEqual(playground.redone.project,playground.moved.project);assert.deepEqual(playground.restored.project,playground.moved.project);
+  assert.deepEqual(playground.undone.project,playground.base.project);assert.deepEqual(playground.redone.project,playground.moved.project);assert.deepEqual(nwCanonicalWorldBytes(playground.restored.project),nwCanonicalWorldBytes(playground.moved.project));
   nwValidateRelationships(playground.restored.project,nwCreateStructureMeter());
   await page.screenshot({path:new URL(engine.name()+'-royal-playground.png',dir).pathname});
   await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'API Playground',mode:'roads-only',replace:true}));
