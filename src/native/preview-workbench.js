@@ -88,9 +88,14 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
   for(const id of ['select','move','rotate','scale'])get('nw-tool-'+id).setAttribute('aria-pressed',String(tools.current()===id));
   const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag selection · arrows / WASD nudge':tools.current()==='rotate'?'Enter degrees or drag the rotation circle':tools.current()==='scale'?'Enter factor or drag the scale square':key+' + drag moves · click selects · drag pans';
  }
- function panel(open){advanced.open=open;doc.body.classList.toggle('nw-show-all',open);generation.open=open;advancedButton.setAttribute('aria-expanded',String(open));if(open){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');}onLayout();}
+ function panel(open){
+  advanced.open=open;doc.body.classList.toggle('nw-show-all',open);generation.open=open;advancedButton.setAttribute('aria-expanded',String(open));
+  if(open){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');}
+  // Relocate controls in the action itself, before queued canvas rendering.
+  controls.close();controls.render(tools.current(),{advanced:open,busy:busy()});onLayout();
+ }
  advancedButton.addEventListener('click',()=>panel(!advanced.open));
- advanced.addEventListener('toggle',()=>{advancedButton.setAttribute('aria-expanded',String(advanced.open));});
+ advanced.addEventListener('toggle',()=>{if(doc.body.classList.contains('nw-show-all')!==advanced.open)panel(advanced.open);else advancedButton.setAttribute('aria-expanded',String(advanced.open));});
  inspectorToggle.addEventListener('click',()=>{const hidden=doc.body.classList.toggle('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded',String(!hidden));onLayout();});
  const ro=typeof win.ResizeObserver==='function'?new win.ResizeObserver(()=>onLayout()):null;ro?.observe(aside,{box:'border-box'});
  syncTools();
