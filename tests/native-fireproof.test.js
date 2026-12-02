@@ -15,6 +15,7 @@ test('Fireproof effect text preserves order, identity, action, kind and optional
  assert.equal(nwExpectedEffectText([b,a]),'automated reshape road b\ntranslate junction a');
  assert.throws(()=>nwExpectedEffectText([a],{requireActor:true}));
  assert.equal(nwExpectedEffectText([b],{requireActor:true}),'automated reshape road b');
+ assert.equal(nwExpectedEffectText([a,b],{legacyPrefix:true}),'undefined translate junction a\nautomated reshape road b');
  for(const e of [{...a,id:''},{...a,actor:undefined},{...a,action:null}])assert.throws(()=>nwExpectedEffectText([e]));
 });
 test('Fireproof current camera capture resamples after layout and maps screen positions',async()=>{

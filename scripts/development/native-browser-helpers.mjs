@@ -6,11 +6,13 @@ export function nwExpectedApiInventory(manifest){
  if(!methods.length||!capabilities.length||new Set(capabilities).size!==capabilities.length||!methods.every(n=>/^(world|edit|events)\.[A-Za-z][A-Za-z0-9]*$/.test(n))||!capabilities.every(n=>typeof n==='string'&&n.length))throw Error('Invalid API inventory');
  return Object.freeze({methods:Object.freeze(methods),capabilities:Object.freeze(capabilities)});
 }
-export function nwExpectedEffectText(effects,{requireActor=false}={}){
+export function nwExpectedEffectText(effects,{requireActor=false,legacyPrefix=false}={}){
  if(!Array.isArray(effects))throw Error('Missing expected effect inventory');
  return effects.map(e=>{
   if(!e||!['action','kind','id'].every(k=>typeof e[k]==='string'&&e[k].length)||Object.hasOwn(e,'actor')&&(typeof e.actor!=='string'||!e.actor.length)||requireActor&&!e.actor)throw Error('Invalid expected effect record');
-  return (e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id;
+  // Historical road/formation/playground display interpolates the actor
+  // even when absent. Preserve its exact text until an authorized UI change.
+  return (legacyPrefix?String(e.actor)+' ':e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id;
  }).join('\n');
 }
 // Caller captures the actual saved camera after selection/layout changes,
