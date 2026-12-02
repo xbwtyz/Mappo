@@ -4,6 +4,7 @@ import {nwCreatePreviewHost} from '../src/native/preview-host.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta,nwDisconnectedIds,nwAssertNoNewAccessLoss} from '../src/native/world-access-service.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
+import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
 function serviceFixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0')});
  const initial=host.generate({preset:'small',seed:42,name:'Access Liberation'}),base=initial.document.project,w=base.world;
@@ -26,7 +27,8 @@ test('Liberation explicit disconnect, exact consent, reconnect, new IDs and hist
  assert.notEqual(newPath.id,path.id);assert.equal(newPath.origin,'reconstructed');assert.equal(newPath.payload.width,1);nwValidateRelationships(connected,meter());
  const newEdge=connected.world.relations.find(r=>r.kind==='connection'&&r.sourceId===newPath.id);assert.equal(newEdge.targetId,edge.targetId);
  assert(nwDisconnectedIds(h.undo().document.project,meter()).has(b.id));assert.deepEqual(h.redo().document.project,connected);
- const reopened=h.open(saved);assert.deepEqual(reopened.document.project,disconnected);
+ const reopened=h.open(saved);assert.deepEqual(nwCanonicalWorldBytes(reopened.document.project),nwCanonicalWorldBytes(disconnected));
+ assert(nwDisconnectedIds(reopened.document.project,meter()).has(b.id));
 });
 test('Liberation exact regeneration and independent verifier reject unreviewed mutation',()=>{
  const {base,b,path}=serviceFixture(),request=q('access-regenerate',b),{plan,proposal}=nwChooseAccessService(base,request,meter());

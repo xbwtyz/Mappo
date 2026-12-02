@@ -516,10 +516,10 @@ async function calamityHostFactory(){
  source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,url).href));
  function inject(anchor,replacement){assert.equal(source.split(anchor).length,2,'fault anchor changed: '+anchor);source=source.replace(anchor,replacement);}
  inject("factMode='warm'}={})","factMode='warm',calamity=()=>{}}={})");
- inject('const reservation=vertex||frontage','calamity("review-after-choice",m);\n  const reservation=vertex||frontage');
- inject('if(vertex)nwVerifyVertexEditDelta(project,proposal.project','calamity("review-verifier",m);\n  if(vertex)nwVerifyVertexEditDelta(project,proposal.project');
+ inject('const reservation=service||vertex||frontage','calamity("review-after-choice",m);\n  const reservation=service||vertex||frontage');
+ inject('if(service)nwVerifyAccessServiceDelta(project,proposal.project','calamity("review-verifier",m);\n  if(service)nwVerifyAccessServiceDelta(project,proposal.project');
  inject('const project=p.base.document.project;','const project=p.base.document.project;calamity("apply-before-replay",m);');
- inject('if(p.vertex)nwVerifyVertexEditDelta(project,next.project','calamity("apply-verifier",m);\n   if(p.vertex)nwVerifyVertexEditDelta(project,next.project');
+ inject('if(p.service)nwVerifyAccessServiceDelta(project,next.project','calamity("apply-verifier",m);\n   if(p.service)nwVerifyAccessServiceDelta(project,next.project');
  inject('if(accepted!==p.base)throw new NwDiagnosticError','calamity("apply-before-cache",m);\n   if(accepted!==p.base)throw new NwDiagnosticError');
  inject('undoStack=history;redoStack=[];revision++;accepted=staged;','calamity("apply-after-cache",m);\n   undoStack=history;redoStack=[];revision++;accepted=staged;');
  return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).nwCreatePreviewHost;
