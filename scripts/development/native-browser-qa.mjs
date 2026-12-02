@@ -2237,7 +2237,13 @@ for(const engine of [chromium,firefox]){
    await chooseKind('parcel');await chooseEntity(parcels[0].id);const p=await screenPoint(parcels[1].id);
    await get('nw-map').focus();await page.keyboard.down('Shift');await page.mouse.click(p.x,p.y);await page.keyboard.up('Shift');assert.equal(await get('nw-selection-count').textContent(),'2 selected');
    await openAt(parcels[0].id);assert.equal(await get('nw-selection-count').textContent(),'2 selected');assert.match(await get('nw-selection-properties').textContent(),/2 objects/);
-   assert(await get('nw-context-retire').isDisabled());await page.keyboard.press('Escape');
+   assert(await get('nw-context-retire').isEnabled());
+    await get('nw-context-retire').click();
+    assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+    assert.deepEqual(await snapshot(),editable);
+    const deletionEffects=await get('nw-effects').textContent();
+    for(const parcel of parcels)assert(deletionEffects.includes('manual retire parcel '+parcel.id));
+    await get('nw-map').focus();await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),editable);
    // Background menu clears idle selection and cannot offer object commands.
    await get('nw-fit').click();const rect=await get('nw-map').boundingBox();await page.mouse.click(rect.x+4,rect.y+4,{button:'right'});
    assert.equal(await get('nw-selection-count').textContent(),'0 selected');assert(!(await get('nw-context-copy').isVisible()));assert(!(await get('nw-context-retire').isVisible()));assert(await get('nw-context-fit').isEnabled());
