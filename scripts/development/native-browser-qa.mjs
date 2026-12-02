@@ -143,18 +143,19 @@ for(const engine of [chromium,firefox]){
   // click/serialization and verify its output, intercepting transport only
   // during these explicitly read-only probes. Real archive roundtrips below
   // continue to require actual Playwright download events.
-  const readCameraArchive=async()=>page.evaluate(async()=>{
+  const readCameraArchive=async(beforeSave=null)=>page.evaluate(async beforeSave=>{
    const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
    let blob=null,filename=null,anchorUrl=null,createdUrl=null;
    try{
     URL.createObjectURL=function(value){if(blob)throw Error('multiple camera archive blobs');blob=value;createdUrl=create.call(URL,value);return createdUrl;};
     HTMLAnchorElement.prototype.click=function(){if(this.href!==createdUrl)throw Error('unexpected camera download anchor');filename=this.download;anchorUrl=this.href;};
+    if(beforeSave)document.getElementById(beforeSave).click();
     document.getElementById('nw-save').click();
    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}
    const status=document.getElementById('nw-status').textContent;
    if(!(blob instanceof Blob)||filename!=='new-world.mappo.json'||anchorUrl!==createdUrl||status!=='Native download prepared')throw Error('Camera archive serialization failed: '+status);
    return JSON.parse(await blob.text());
-  });
+  },beforeSave);
   assert(await get('nw-unified').isChecked());await get('nw-unified').uncheck();
   assert.match(await get('nw-counts').textContent(),/7 roads · 24 buildings · 24 parcels/);
   const original=await get('nw-identity').textContent();
@@ -2458,6 +2459,8 @@ for(const engine of [chromium,firefox]){
    const reviewed=async(base,r)=>{assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects(r));assert.deepEqual(await snap(),base);};
    await page.evaluate(()=>window.Mappo.world.generate({preset:'small',seed:42,name:'R8a compact tools',replace:true}));
    const base=await snap(),h=await history(),parcel=base.project.world.entities.find(e=>e.kind==='parcel'),building=base.project.world.entities.find(e=>e.kind==='building');
+   // Layout invalidation and Save occur in the same JS task, before RAF.
+   for(let i=0;i<2;i++){const saved=await readCameraArchive('nw-inspector-toggle'),c=saved.workspace.view.camera;assert(Number.isFinite(c.x)&&Number.isFinite(c.y)&&Number.isFinite(c.zoom)&&c.zoom>0);assert.deepEqual(await snap(),base);}
    await get('nw-tool-workspace').click();assert(await get('nw-workspace-panel').isVisible());
    await get('nw-workspace-section').selectOption('layers');await get('nw-layer-building').uncheck();assert(!(await get('nw-layer-building').isChecked()));await get('nw-layers-all').click();
    assert(await get('nw-layer-building').isChecked());assert.deepEqual(await snap(),base);
@@ -2485,7 +2488,7 @@ for(const engine of [chromium,firefox]){
    await get('nw-all-controls').click();assert(await get('nw-land-panel').isVisible());assert(await get('nw-land-preview').evaluate(e=>!!e.closest('#nw-land-panel')));
    const ids=await page.evaluate(()=>[...document.querySelectorAll('[id]')].map(e=>e.id));assert.equal(new Set(ids).size,ids.length);assert.deepEqual((await snap()).project,after.project);
    nwValidateRelationships(after.project,nwCreateStructureMeter());await page.screenshot({path:new URL(engine.name()+'-renaissance-r8a.png',dir).pathname});
-   console.log('RENAISSANCE_R8A '+JSON.stringify({browser:engine.name(),layers:true,preferences:true,diagnostics:true,recoveryConsent:true,measure:true,measureImmutable:true,areaVertices:true,frontage:true,protections:true,clearanceControls:true,land:true,reviewGuard:true,history:true,restoredControls:true,uniqueIds:true}));
+   console.log('RENAISSANCE_R8A '+JSON.stringify({browser:engine.name(),immediateLayoutSave:true,layers:true,preferences:true,diagnostics:true,recoveryConsent:true,measure:true,measureImmutable:true,areaVertices:true,frontage:true,protections:true,clearanceControls:true,land:true,reviewGuard:true,history:true,restoredControls:true,uniqueIds:true}));
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});

@@ -23,7 +23,7 @@ import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './previe
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
- const host=nwCreatePreviewHost();let camera=null,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
+ const host=nwCreatePreviewHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,weldPick=null;
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
@@ -33,7 +33,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  const blocked=()=>status('Apply or cancel this edit first',true);
- const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!review||!!gesture,onBlocked:blocked,onLayout:()=>{cancelGesture();camera=null;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
+ const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!review||!!gesture,onBlocked:blocked,onLayout:()=>{cancelGesture();layoutFitPending=true;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
  function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;}
  let presenting=false,recoveryTimer=null,recoveryEnabled=false;
  const recovery=nwCreateRecoverySlot(()=>win.localStorage);
@@ -291,7 +291,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const cw=Math.max(1,Math.round(width*dpr)),ch=Math.max(1,Math.round(height*dpr));
   if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(!camera)camera=workbench.fit(view.plan.bounds,nwFitCamera);
+  if(!camera||layoutFitPending){camera=workbench.fit(view.plan.bounds,nwFitCamera);layoutFitPending=false;}
   const transform=gesture?.transform;
   const vertexLive=gesture?.vertex&&gesture.moved&&gesture.base===view?nwVertexVisual(view.plan,vertexGuide,gesture.keys,gesture.dx,gesture.dy):null;
   const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,transform?(gesture.sample?transform==='rotate'?{angle:gesture.sample.angleDegrees*Math.PI/180}:{scaleX:gesture.sample.factor,scaleY:gesture.sample.factor}:null):{dx:gesture.dx-gesture.offset.dx,dy:gesture.dy-gesture.offset.dy}):null;
@@ -473,7 +473,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-identity').textContent=w.id;
   el('nw-revision').textContent=String(view.revision);
   const v=view.document.workspace?.view;
-  if(!keep)camera=v&&!v.fitOnLoad?{...v.camera}:null;gesture=null;selectedId=null;selectedIds=[];
+  if(!keep){camera=v&&!v.fitOnLoad?{...v.camera}:null;layoutFitPending=false;}gesture=null;selectedId=null;selectedIds=[];
   const list=el('nw-entity'),empty=doc.createElement('option');empty.value='';empty.textContent='No selection';
   const options=[empty],entities=[...w.entities].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
   for(const e of entities){const option=doc.createElement('option');option.value=e.id;option.textContent=e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1);options.push(option);}
@@ -520,6 +520,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
  canvas.addEventListener('pointerdown',e=>{
   adminCloseMenu();
+  if(layoutFitPending&&!gesture)paint();
   if(!camera||gesture||e.button!==0&&e.button!==1)return;
   e.preventDefault();canvas.focus({preventScroll:true});
   if(clearHover())paint();
@@ -1171,6 +1172,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  syncRecovery();
  el('nw-save').addEventListener('click',()=>{
   try{
+   // Layout callbacks queue a refit; an immediate save must never serialize an empty camera.
+   if(layoutFitPending||!camera)paint();
    const bytes=integration.api.world.exportArchive({schemaVersion:2,view:{camera:{...camera},fitOnLoad:false}});
    const url=URL.createObjectURL(new Blob([bytes],{type:'application/json'})),a=doc.createElement('a');
    a.href=url;a.download='new-world.mappo.json';a.click();win.setTimeout(()=>URL.revokeObjectURL(url),1000);status('Native download prepared');
