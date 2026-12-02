@@ -162,19 +162,19 @@ function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=fal
  if(expanded||directional?.stagedEntry===true){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
  return {path,binding,connection,es,...entrance};
 }
-export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false){
+export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false,allowBent=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
- const plan=nwRepairStation(c,road,m);
+ const plan=allowBent?nwRepairMovementStation(c,road,m,connection.payload.targetPort.side):nwRepairStation(c,road,m);
  if(road?.id!==connection.targetId||!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station','RELATIONSHIP_CONFLICT');
  return {points:nwRepairPoints(c,plan),station:plan.station};
 }
 // One bounded linear scan per affected route, same-provider preferred.
 // Select only the shortest authorized alternate (stable ID tie-break).
 // No Cartesian product, retries on blocked geometry, or per-route budget.
-export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m,directional=false){
+export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m,directional=false,allowBent=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
- const original=nwRepairStation(c,road,m);
+ const original=allowBent?nwRepairMovementStation(c,road,m,connection.payload.targetPort.side):nwRepairStation(c,road,m);
  if(original&&original.station.side===connection.payload.targetPort.side)return {roadId:road.id,points:nwRepairPoints(c,original),station:original.station};
  for(const id of [binding.id,road.id]){
   m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
@@ -185,7 +185,7 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
  let best=null;
  for(const candidate of es.values()){
   m.spend();if(candidate.kind!=='road'||candidate.id===road.id)continue;
-  const plan=nwRepairStation(c,candidate,m);if(!plan)continue;
+  const plan=allowBent?nwRepairMovementStation(c,candidate,m):nwRepairStation(c,candidate,m);if(!plan)continue;
   if(!authority.resolve({targetId:candidate.id,actor:'automated',action:'rebind',defaultAllowed:true,guard:true}).allowed)continue;
   const override={...connection,targetId:candidate.id,payload:{...connection.payload,targetPort:plan.station}};
   if(!authority.resolve({targetId:connection.id,actor:'automated',action:'rebind',defaultAllowed:true,recordOverride:override}).allowed)continue;
@@ -197,18 +197,18 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
 }
 // Cold replay of an exact reviewed alternate. No discovery, ranking or
 // retry. The independent group delta verifier still checks the entire world.
-export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m,directional=false){
+export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m,directional=false,allowBent=false){
  const ctx=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
  if(!row){
-  const plan=nwRepairStation(ctx,road,m);
+  const plan=allowBent?nwRepairMovementStation(ctx,road,m,connection.payload.targetPort.side):nwRepairStation(ctx,road,m);
   if(!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('missing reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
   return {roadId:road.id,points:nwRepairPoints(ctx,plan),station:plan.station};
  }
  if(row.connectionId!==connection.id||row.roadId===road.id)nwRepairFail('invalid reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
- const original=nwRepairStation(ctx,road,m);
+ const original=allowBent?nwRepairMovementStation(ctx,road,m,connection.payload.targetPort.side):nwRepairStation(ctx,road,m);
  if(original&&original.station.side===connection.payload.targetPort.side)nwRepairFail('reviewed alternate replaces eligible original','INTERNAL_VERIFICATION_DEFECT');
- const plan=nwRepairStation(ctx,es.get(row.roadId),m);
+ const plan=allowBent?nwRepairMovementStation(ctx,es.get(row.roadId),m):nwRepairStation(ctx,es.get(row.roadId),m);
  if(!plan||plan.station.side!==row.side||plan.station.distance!==row.distance)nwRepairFail('reviewed alternate station differs','INTERNAL_VERIFICATION_DEFECT');
  return {roadId:plan.roadId,points:nwRepairPoints(ctx,plan),station:plan.station};
 }
@@ -217,13 +217,13 @@ export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,
 // strategy and existing cross-provider ranking unchanged. Convert the
 // chosen fully validated route to the established reviewed movement plan;
 // cold replay recomputes that same provider under the shared meter.
-function nwRepairMovementStation(c,road,m){
+function nwRepairMovementStation(c,road,m,requiredSide=null){
  if(road?.kind!=='road'||road.payload.rights!=='public'||!road.geometry.interior.length)return nwRepairStation(c,road,m);
  m.spend();
  const direction=c.direction??{x:c.axis==='x'?c.sign:0,y:c.axis==='y'?c.sign:0};
- const bounds=c.bounds??nwAccessConsumerBounds(c.moved,m);
+ const bounds=c.bounds??nwAccessConsumerBounds(c.moved??c.es.get(c.binding.sourceId),m);
  let route;
- try{route=nwAccessBentFrontage({...c,direction,bounds},road,m);}
+ try{route=nwAccessBentFrontage({...c,direction,bounds},road,m,requiredSide);}
  catch(error){if(!nwIsEngineRefusal(error,'access','geometry','relationships'))throw error;return null;}
  const points=c.entranceEnd==='start'?route.points:[...route.points].reverse();
  let length=0;for(let i=0;i<points.length-1;i++){m.spend();length+=nwRoadSegmentMetrics(points,i).length;}
@@ -361,7 +361,7 @@ function nwAccessSampleFrontageTurns(c,a,ux,uy,nx,ny,r,rad,len,approach,height,r
 // a real bent provider. The candidate station is cumulative along the
 // complete road. Do not synthesize a temporary straight road or exempt
 // neighbouring segments from clearance checks. No new authority.
-function nwAccessBentFrontage(c,road,m){
+function nwAccessBentFrontage(c,road,m,requiredSide=null){
  const points=nwRoadCentreline(road,c.es),rad=c.path.payload.width/2,r=road.payload.width/2;
  const vx=c.direction.x,vy=c.direction.y,minLeg=rad+.001,candidates=[],seen=new Set();
  const point=(x,y)=>({x:x||0,y:y||0,z:0});
@@ -371,6 +371,7 @@ function nwAccessBentFrontage(c,road,m){
   if(!len)continue;
   const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;
   const side=(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0?'left':'right',s=side==='left'?1:-1;
+  if(requiredSide!==null&&side!==requiredSide)continue;
   const nx=-uy*s,ny=ux*s,approach=-(vx*nx+vy*ny);
   const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
   // This is only a prefilter; the exact existing terminal/entrance

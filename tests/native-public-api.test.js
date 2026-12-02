@@ -973,3 +973,33 @@ test('Royal Curvature C1a: explicit single-building access movement repairs a be
  assert.throws(()=>api.edit.preview({operation:'translate-access',targetId:buildingId,dx:0,dy:1}));
  assert.deepEqual(api.world.getSnapshot(),locked);
 });
+
+
+test('Royal Curvature C1b: building rotation and resize retain bent-road access through public transactions',()=>{
+ const {api,buildingId,pathId,connectionId,roadId}=nwApiBentFrontageFixture();
+ const original=api.world.getSnapshot().project,edge=p=>p.world.relations.find(r=>r.id===connectionId),states=[original];
+ const transact=q=>{
+  const before=api.world.getSnapshot(),review=api.edit.preview(q);
+  assert.deepEqual(api.world.getSnapshot(),before);
+  assert(review.effects.some(e=>e.id===pathId));
+  assert(review.effects.every(e=>!['create','retire'].includes(e.action)));
+  api.edit.apply(review.reviewId,review.effects.map(e=>e.id));
+  const after=api.world.getSnapshot().project;states.push(after);
+  assert.equal(edge(after).targetId,roadId);
+  assert.equal(edge(after).payload.targetPort.side,'left');
+  assert.deepEqual(after.world.allocation,before.project.world.allocation);
+  assert.deepEqual(after.world.entities.filter(e=>![buildingId,pathId].includes(e.id)),before.project.world.entities.filter(e=>![buildingId,pathId].includes(e.id)));
+  nwValidateRelationships(after,nwCreateStructureMeter());
+  return after;
+ };
+ const rotated=transact({operation:'rotate',targetIds:[buildingId],angleDegrees:90,allowClearance:false});
+ assert.equal(api.world.getEntity(buildingId).geometry.transform.rotation,90);
+ assert(edge(rotated).payload.targetPort.distance>24);
+ const resized=transact({operation:'scale',mode:'resize',targetIds:[buildingId],factor:.75,pivot:{x:0,y:0}});
+ assert.notEqual(edge(resized).payload.targetPort.distance,edge(rotated).payload.targetPort.distance);
+ assert.notDeepEqual(api.world.getEntity(buildingId).geometry.polygons,original.world.entities.find(e=>e.id===buildingId).geometry.polygons);
+ for(let i=states.length-2;i>=0;i--){api.edit.undo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(states[i]));}
+ for(let i=1;i<states.length;i++){api.edit.redo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(states[i]));}
+ const saved=api.world.exportArchive();api.world.importArchive({text:saved,replace:true});
+ assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(resized));
+});

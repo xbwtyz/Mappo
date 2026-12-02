@@ -115,7 +115,8 @@ function nwRotationStage(base,context,m,strategy,reviewed=null){
    }
    for(const id of [bs[0].id,cs[0].targetId]){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
    const connection=cs[0],road=after.get(connection.targetId),row=rows.get(connection.id);
-   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,{bounds}):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,{bounds}):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,{bounds});
+   const allowBent=movingBuilding&&!movingRoad;
+   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,{bounds},allowBent):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,{bounds},allowBent):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,{bounds},allowBent);
    if(row)rows.delete(connection.id);
    const roadId=repair.roadId||connection.targetId;
    if(roadId!==connection.targetId){
