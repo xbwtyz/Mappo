@@ -1037,6 +1037,16 @@ test('Royal Curvature C1c: simultaneous building movement repairs two exclusive 
   assert.deepEqual(nwVerifyGroupMovementDelta(before.project,after,request,plan,r.effects,nwCreateStructureMeter()),r.effects);
   const forged=structuredClone(after);forged.world.relations.find(e=>e.id===connectionId).payload.targetPort.distance+=1;
   assert.throws(()=>nwVerifyGroupMovementDelta(before.project,forged,request,plan,r.effects,nwCreateStructureMeter()));
+  // Station insertion order is not a semantic change. Retain refusal for
+  // altered locator kind or extra fields instead of discarding them.
+  const reordered=structuredClone(after),reorderedEdge=reordered.world.relations.find(e=>e.id===connectionId);
+  const {kind,distance,side}=reorderedEdge.payload.targetPort;
+  reorderedEdge.payload.targetPort={distance,kind,side};
+  assert.deepEqual(nwVerifyGroupMovementDelta(before.project,reordered,request,plan,r.effects,nwCreateStructureMeter()),r.effects);
+  for(const station of [{distance,kind:'endpoint',side},{distance,kind,side,extra:true}]){
+   const bad=structuredClone(after);bad.world.relations.find(e=>e.id===connectionId).payload.targetPort=station;
+   assert.throws(()=>nwVerifyGroupMovementDelta(before.project,bad,request,plan,r.effects,nwCreateStructureMeter()),/unexpected repaired relation semantics/);
+  }
   assert.throws(()=>nwVerifyGroupMovementDelta(before.project,after,request,plan,r.effects.slice(1),nwCreateStructureMeter()));
   assert.deepEqual(after.world.allocation,before.project.world.allocation);
   assert.deepEqual(after.world.entities.filter(e=>![...targetIds,...paths].includes(e.id)),before.project.world.entities.filter(e=>![...targetIds,...paths].includes(e.id)));

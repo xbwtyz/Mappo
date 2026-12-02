@@ -15,6 +15,14 @@ function nwGroupDeltaEqual(a,b,m){
  const x=JSON.stringify(a),y=JSON.stringify(b);
  m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;
 }
+// Archive canonicalization changes property insertion order. For a road
+// station, compare the preserved fields separately from reviewed values,
+// retaining unexpected fields for rejection rather than normalizing them away.
+function nwGroupDeltaStationSemantics(edge,m){
+ m.spend();
+ const {distance,side,...fixed}=edge.payload.targetPort;
+ return {...edge,targetId:null,payload:{...edge.payload,targetPort:fixed}};
+}
 function nwGroupDeltaIndex(records,m){
  const map=new Map();
  for(const r of records){m.spend();if(map.has(r.id))nwGroupDeltaFail('duplicate record: '+r.id);map.set(r.id,r);}
@@ -40,7 +48,9 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
   const dx=move?i.dx:0,dy=move?i.dy:0,alternate=road.id!==originalRoad.id;
   const row=alternate?{connectionId:edge.id,roadId:road.id,side:newEdge.payload.targetPort.side,distance:newEdge.payload.targetPort.distance}:null;
   const repair=alternate?nwAccessGroupReviewed(path,binding,edge,originalRoad,positions,dx,dy,row,m,false,allowBent):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m,false,allowBent);
-  if(!nwGroupDeltaEqual(repair.points,q,m)||!nwGroupDeltaEqual(repair.station,newEdge.payload.targetPort,m))nwGroupDeltaFail('expanded route or station differs');
+  const station=newEdge.payload.targetPort;
+  m.spend();
+  if(!nwGroupDeltaEqual(repair.points,q,m)||repair.station.kind!==station.kind||repair.station.distance!==station.distance||repair.station.side!==station.side)nwGroupDeltaFail('expanded route or station differs');
   return;
  }
 
@@ -121,7 +131,7 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
   if(repair){
    if(!binding||!edge)nwGroupDeltaFail('repair requires exclusive complete route');
    const nr=newEdges.get(edge.id),road=old.get(nr.targetId);
-   if(!eq({...edge,targetId:null,payload:{...edge.payload,targetPort:{...edge.payload.targetPort,distance:0,side:null}}},{...nr,targetId:null,payload:{...nr.payload,targetPort:{...nr.payload.targetPort,distance:0,side:null}}}))nwGroupDeltaFail('unexpected repaired relation semantics');
+   if(!eq(nwGroupDeltaStationSemantics(edge,m),nwGroupDeltaStationSemantics(nr,m)))nwGroupDeltaFail('unexpected repaired relation semantics');
    const alternate=nr.targetId!==edge.targetId;
    if(alternate&&strategy!=='alternate-provider'||!alternate&&nr.payload.targetPort.side!==edge.payload.targetPort.side)nwGroupDeltaFail('unauthorized provider or side change');
    nwGroupDeltaRepair(path,binding,edge,provider,road,next,moves,i,n,nr,m,junctions.size===0);
