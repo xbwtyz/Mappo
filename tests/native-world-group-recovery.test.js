@@ -1,11 +1,13 @@
-import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
+import { nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure,nwRequireIndependentVerification,NwDiagnosticError } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 import { nwBuildGroupTranslation } from '../src/native/world-group-translation.js';
 import { nwChooseGroupCandidate,nwBuildReviewedGroup } from '../src/native/world-coordinator.js';
-import { nwGroupRouteImproves } from '../src/native/world-access.js';
+import { nwGroupRouteImproves,nwGroupRouteScores,nwCompareAccessScores } from '../src/native/world-access.js';
+import { nwChooseRotation,nwBuildReviewedRotation,nwVerifyReviewedRotationDelta } from '../src/native/world-rotation-edit.js';
+import { nwChooseScale,nwBuildScale,nwBuildReviewedScale,nwVerifyReviewedScaleDelta } from '../src/native/world-scale-edit.js';
 import { nwVerifyGroupDelta } from '../src/native/world-group-delta.js';
 const gen=()=>nwGenerateTown({preset:'small',seed:42,name:'Group recovery',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const es=(p,k)=>p.world.entities.filter(e=>e.kind===k),get=(p,id)=>p.world.entities.find(e=>e.id===id);
@@ -103,4 +105,102 @@ test('Royal Access B2b: non-rigid group candidate work includes comparison and c
  nwVerifyGroupDelta(p,replayed.project,q,r.plan,replayed.effects);
  assert.equal(root.snapshot().spent,r.attempts.reduce((n,a)=>n+a.work,0));assert(root.snapshot().remaining>=600000);
  assert.deepEqual(p,before);
+});
+
+// B2d: frozen paired, detached research cohort. No browser tournament,
+// production switches, historical binary claim, or new budget allowances.
+// The baseline reconstructs the qualified preservation-first agenda with
+// the same current geometry builders and verifiers, isolating selection.
+function royalRoutingBaseline(base,q,m){
+ if(q.operation==='rotate')return nwChooseRotation(base,q,m,false,false);
+ const group=q.operation==='group-translate',causes=[];
+ let spent=0;
+ const lease=group?{
+  spend(n=1){if(n>1400000-spent)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Royal baseline search exhausted',{work:{spent,budget:1400000}});m.spend(n);spent+=n;},
+  snapshot(){return {spent,remaining:1400000-spent};}
+ }:m;
+ for(const strategy of ['direct','same-provider','alternate-provider']){
+  let proposal;
+  try{
+   if(group)lease.spend();
+   proposal=group?nwBuildGroupTranslation(base,q,lease,strategy):nwBuildScale(base,q,lease,strategy);
+  }catch(error){
+   if(!nwIsEngineRefusal(error,...(group?['move','group','geometry','relationships','access','clearance']:['geometry','relationships','access','scale-edit'])))throw error;
+   causes.push(nwGetDiagnostic(error));continue;
+  }
+  const plan={strategy,...(!group||strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})};
+  if(group)nwRequireIndependentVerification(()=>nwVerifyGroupDelta(base,proposal.project,q,plan,proposal.effects,lease,false));
+  return {strategy,proposal,plan};
+ }
+ throw nwCreateCandidateFailure('Royal preservation baseline: no candidate',causes);
+}
+function royalRoutingArm(base,q,paths,optimized){
+ const m=nwCreateStructureMeter(2000000),group=q.operation==='group-translate',rotation=q.operation==='rotate';
+ const verify=(candidate,meter)=>group?nwVerifyGroupDelta(base,candidate.proposal.project,q,candidate.plan,candidate.proposal.effects,meter,false):rotation?nwVerifyReviewedRotationDelta(base,candidate.proposal.project,q,candidate.plan,candidate.proposal.effects,meter,false):nwVerifyReviewedScaleDelta(base,candidate.proposal.project,q,candidate.plan,candidate.proposal.effects,meter);
+ let chosen;
+ try{
+  chosen=optimized?(group?nwChooseGroupCandidate(base,q,m):rotation?nwChooseRotation(base,q,m):nwChooseScale(base,q,m)):royalRoutingBaseline(base,q,m);
+  nwRequireIndependentVerification(()=>verify(chosen,m));
+ }catch(error){
+  const diagnostic=nwGetDiagnostic(error);
+  assert(['NO_VERIFIED_CANDIDATE','RESOURCE_EXHAUSTED'].includes(diagnostic?.code),'Unexpected research failure: '+error.stack);
+  return {accepted:false,refusal:diagnostic.code,reviewWork:m.snapshot().spent,applyWork:null,score:null};
+ }
+ const a=nwCreateStructureMeter(4000000);
+ const replay=group?nwBuildReviewedGroup(base,q,chosen.plan,a,false):rotation?nwBuildReviewedRotation(base,q,chosen.plan,a,false):nwBuildReviewedScale(base,q,chosen.plan,a);
+ assert.deepEqual(replay.project,chosen.proposal.project);assert.deepEqual(replay.effects,chosen.proposal.effects);
+ nwRequireIndependentVerification(()=>verify({...chosen,proposal:replay},a));
+ for(const key of ['entities','relations'])assert.deepEqual(replay.project.world[key].map(e=>e.id),base.world[key].map(e=>e.id));
+ for(const key of ['allocation','policies'])assert.deepEqual(replay.project.world[key],base.world[key]);
+ assert(!replay.effects.some(e=>['create','retire'].includes(e.action)));
+ // Measurement is deliberately outside solver accounting, in both arms.
+ const score=nwGroupRouteScores(paths,replay.project,nwCreateStructureMeter()).scores;
+ const values=[...score.values()].map(x=>x.score);
+ return {accepted:true,strategy:chosen.plan.strategy,reviewWork:m.snapshot().spent,applyWork:a.snapshot().spent,score,metrics:{routes:values.length,proximity:values.reduce((n,s)=>n+s.proximity,0),length:values.reduce((n,s)=>n+s.length,0),bends:values.reduce((n,s)=>n+s.bends,0),reassigned:values.reduce((n,s)=>n+s.continuity,0)}};
+}
+test('Royal Routing Trials B2d: 18 matched preservation and quality cases',()=>{
+ const rows=[];
+ for(const preset of ['small','medium','large']){
+  const base=nwGenerateTown({preset,seed:42,name:'Royal Routing Trials',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project,before=structuredClone(base);
+  const b=es(base,'building')[0],bs=es(base,'building').filter(e=>e.geometry.transform.y>0).slice(0,2).map(e=>e.id);
+  assert.equal(bs.length,2);
+  const paths=new Map();
+  for(const binding of base.world.relations.filter(r=>r.kind==='access-binding')){
+   const edge=base.world.relations.find(r=>r.kind==='connection'&&r.sourceId===binding.targetId);
+   assert(edge);paths.set(binding.targetId,{connectionId:edge.id,originalId:edge.targetId,entranceEnd:binding.payload.providerPort.end});
+  }
+  const cases=[
+   ['quarter-turn',{operation:'rotate',targetIds:[b.id],angleDegrees:90}],
+   ['half-turn',{operation:'rotate',targetIds:[b.id],angleDegrees:180}],
+   ['resize',{operation:'scale',mode:'resize',targetIds:[b.id],factor:0.5}],
+   ['spacing',{operation:'scale',mode:'spacing',targetIds:bs,factor:1.05}],
+   ['group-local',req(bs,1,0)],
+   ['group-250m',req(bs,250,0)]
+  ];
+  for(const [id,q] of cases){
+   const old=royalRoutingArm(base,q,paths,false),next=royalRoutingArm(base,q,paths,true);
+   let improved=0,worsened=0;
+   if(old.accepted&&next.accepted){
+    for(const [pathId,{score}] of old.score){
+     const c=nwCompareAccessScores(next.score.get(pathId).score,score);
+     if(c<0)improved++;if(c>0)worsened++;
+    }
+   }
+   const {score:oldScores,...baseline}=old,{score:nextScores,...quality}=next;
+   const row={id:preset+'/'+id,preset,operation:q.operation,baseline,quality,improved,worsened};
+   rows.push(row);console.log('ROYAL_ROUTING_CASE '+JSON.stringify(row));
+   assert.deepEqual(base,before,'Detached trial mutated original '+row.id);
+  }
+ }
+ const sum=(rs,fn)=>rs.reduce((n,r)=>n+fn(r),0),p95=values=>[...values].sort((a,b)=>a-b)[Math.ceil(values.length*0.95)-1]??null;
+ const summarize=rs=>{
+  const matched=rs.filter(r=>r.baseline.accepted&&r.quality.accepted);
+  return {cases:rs.length,baselineAccepted:rs.filter(r=>r.baseline.accepted).length,qualityAccepted:rs.filter(r=>r.quality.accepted).length,lost:rs.filter(r=>r.baseline.accepted&&!r.quality.accepted).length,gained:rs.filter(r=>!r.baseline.accepted&&r.quality.accepted).length,improvedCases:rs.filter(r=>r.improved>0).length,improvedRoutes:sum(rs,r=>r.improved),worsenedRoutes:sum(rs,r=>r.worsened),baselineReview:sum(rs,r=>r.baseline.reviewWork),qualityReview:sum(rs,r=>r.quality.reviewWork),baselineP95Review:p95(rs.map(r=>r.baseline.reviewWork)),qualityP95Review:p95(rs.map(r=>r.quality.reviewWork)),baselineApply:sum(matched,r=>r.baseline.applyWork),qualityApply:sum(matched,r=>r.quality.applyWork),baselineLength:sum(matched,r=>r.baseline.metrics.length),qualityLength:sum(matched,r=>r.quality.metrics.length),baselineBends:sum(matched,r=>r.baseline.metrics.bends),qualityBends:sum(matched,r=>r.quality.metrics.bends),baselineReassigned:sum(matched,r=>r.baseline.metrics.reassigned),qualityReassigned:sum(matched,r=>r.quality.metrics.reassigned),baselineExhausted:rs.filter(r=>r.baseline.refusal==='RESOURCE_EXHAUSTED').length,qualityExhausted:rs.filter(r=>r.quality.refusal==='RESOURCE_EXHAUSTED').length};
+ };
+ const summary={cohort:'royal-routing-b2d-v1',seed:42,arms:36,overall:summarize(rows),operations:Object.fromEntries(['rotate','scale','group-translate'].map(op=>[op,summarize(rows.filter(r=>r.operation===op))]))};
+ console.log('ROYAL_ROUTING_SUMMARY '+JSON.stringify(summary));
+ assert.equal(rows.length,18);assert.equal(new Set(rows.map(r=>r.id)).size,18);
+ assert.equal(summary.overall.lost,0,'Quality selection lost a previously accepted case');
+ assert.equal(summary.overall.worsenedRoutes,0,'Quality selection degraded a matched route');
+ assert(summary.overall.improvedCases>0,'No measured improvement in frozen cohort');
 });
