@@ -2286,20 +2286,26 @@ for(const engine of [chromium,firefox]){
    const inserted=await snapshot();assert.deepEqual(find(inserted).geometry.interior,[{x:220,y:200,z:0}]);
    await get('nw-vertex-mode').selectOption('points');
    assert.deepEqual(await get('nw-vertex-index').locator('option').evaluateAll(a=>a.map(o=>o.value)),['','p:0:0:1']);
-   assert(await get('nw-vertex-mode').locator('option[value="edges"]').isDisabled());
+   // Inspect the native option itself; label-following state queries can target the select.
+   assert.equal(await get('nw-tool-road-shape').getAttribute('aria-pressed'),'true');
+   assert(await get('nw-road-shape-panel').isVisible());
+   assert(await get('nw-vertex-mode').isEnabled());
+   assert(await get('nw-vertex-mode').locator('option[value="edges"]').evaluate(option=>option.disabled&&option.matches(':disabled')));
+   assert.deepEqual(await snapshot(),inserted);
    await page.mouse.move(at.x,at.y);await page.mouse.down();await page.mouse.move(at.x,at.y+12,{steps:3});
    await page.waitForFunction(()=>document.getElementById('nw-review-strip').dataset.state==='live');
    assert.deepEqual(await snapshot(),inserted);await page.mouse.up();assert(await get('nw-apply').isEnabled());
    await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),inserted);
-   await get('nw-vertex-index').selectOption('p:0:0:1');await get('nw-vertex-dx').fill('0');await get('nw-vertex-dy').fill('-2');
+   // API vertex probes synchronize selection and clear indexed targets.
    const movedReview=await probe({operation:'path-point-move',targetId,pointIndices:[1],dx:0,dy:-2});
+   await get('nw-vertex-index').selectOption('p:0:0:1');await get('nw-vertex-dx').fill('0');await get('nw-vertex-dy').fill('-2');
    await get('nw-vertex-move').click();await reviewMatches(inserted,movedReview);await applyKey();
    const moved=await snapshot();assert.deepEqual(find(moved).geometry.interior,[{x:220,y:198,z:0}]);
    assert.deepEqual(moved.project.world.entities.filter(e=>e.id!==targetId),inserted.project.world.entities.filter(e=>e.id!==targetId));
    await get('nw-undo').click();assert.deepEqual((await snapshot()).project,inserted.project);
    await get('nw-redo').click();assert.deepEqual((await snapshot()).project,moved.project);
-   await get('nw-vertex-mode').selectOption('points');await get('nw-vertex-index').selectOption('p:0:0:1');
    const beforeDelete=await snapshot(),deletedReview=await probe({operation:'path-point-delete',targetId,pointIndices:[1]});
+   await get('nw-vertex-mode').selectOption('points');await get('nw-vertex-index').selectOption('p:0:0:1');
    await get('nw-vertex-delete').click();await reviewMatches(beforeDelete,deletedReview);await applyKey();assert.deepEqual(find(await snapshot()).geometry.interior,[]);
    await get('nw-vertex-mode').selectOption('off');await get('nw-road-numeric').locator('summary').click();await get('nw-road-interior').fill('220, 215');
    const beforeReshape=await snapshot(),reshape=await probe({operation:'road-reshape',targetId,interior:[{x:220,y:215}]});
