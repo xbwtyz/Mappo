@@ -17,7 +17,7 @@ import {nwNormalizeLandIntent} from './world-land.js';
 import {nwNormalizePolicy} from './world-authority.js';
 import {nwNormalizeClearance} from './world-clearance.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
-const NW_PUBLIC_API_VERSION='0.16.0';
+const NW_PUBLIC_API_VERSION='0.17.0';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -142,7 +142,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:12,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','edit.land','edit.retire','edit.policy','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','edit.land','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -169,6 +169,11 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    diagnosticJournal(){return journal.snapshot();},
    clearDiagnosticJournal(){journal.clear();},
    preview(q,reference){
+    if(q&&['translate-direct','translate-access','translate-adaptive'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value)){
+     const i=nwPublicExactFields(q,['operation','targetId','dx','dy']);
+     if(typeof i.targetId!=='string'||!Number.isFinite(i.dx)||!Number.isFinite(i.dy)||Math.abs(i.dx)>100||Math.abs(i.dy)>100||(!i.dx&&!i.dy))nwPublicFail('invalid translation intent');
+     return startReview(i);
+    }
     if(q&&['land-create','land-reshape','land-split','retire','policy'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value))return startReview(nwPublicLandPolicyIntent(q));
     if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(q))){requireReference(reference);return startReview(q);}
     if(q?.operation==='frontage'){requireReference(reference);return startReview(nwNormalizeFrontage(q,nwCreateStructureMeter()));}

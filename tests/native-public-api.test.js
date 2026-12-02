@@ -7,7 +7,7 @@ function fixture(factMode='warm'){
  let n=0;const host=nwCreatePreviewHost({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='replicate'){review=host.previewReplication(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else if(['create','reshape','split'].includes(q.operation)){review=host.previewLand(q);}else if(q.operation==='retire'){review=host.previewClearance(q);}else if(q.operation==='policy'){review=host.previewPolicy(q);}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='replicate'){review=host.previewReplication(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else if(['create','reshape','split'].includes(q.operation)){review=host.previewLand(q);}else if(q.operation==='retire'){review=host.previewClearance(q);}else if(q.operation==='policy'){review=host.previewPolicy(q);}else if(['translate-direct','translate-access','translate-adaptive'].includes(q.operation)){const {operation,...d}=q;review=operation==='translate-direct'?host.previewMove(d):operation==='translate-access'?host.previewAccess(d):host.previewClearance({...d,operation:'adaptive-move'});}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
@@ -18,7 +18,7 @@ function fixture(factMode='warm'){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.16.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.17.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -708,4 +708,12 @@ test('Open Kingdom: native archive import is explicit, bounded, atomic and inval
  const receipt=api.world.importArchive({text,replace:true});assert.equal(receipt.reason,'open');assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(snapshot.project));
  assert.throws(()=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id)),/stale/i);
  await Promise.resolve();assert.equal(notices.length,1);assert.equal(notices[0].reason,'open');off();
+});
+
+test('Open Kingdom: explicit direct translation mode retains review and exact consent',()=>{
+ const {api,host}=fixture(),p=api.world.getEntities('parcel')[0],base=host.view();
+ const q={operation:'translate-direct',targetId:p.id,dx:1,dy:0};assert(api.capabilities.includes('edit.translationModes'));
+ assert.throws(()=>api.edit.preview({...q,allowClearance:true}),/invalid request fields/);assert.equal(host.view(),base);
+ const r=api.edit.preview(q);assert.equal(host.view(),base);assert.equal(api.edit.lastAttempt().success,true);
+ api.edit.apply(r.reviewId,r.effects.map(e=>e.id));assert.notEqual(host.view(),base);api.edit.undo();assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(base.document.project));
 });

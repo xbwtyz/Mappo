@@ -496,6 +496,7 @@ for(const engine of [chromium,firefox]){
   await get('nw-adaptive').uncheck();await get('nw-preview').click();
   assert.equal(await get('nw-status').getAttribute('data-error'),'true');
   await get('nw-access-repair').check();await get('nw-preview').click();
+  assert.equal(await page.evaluate(()=>window.Mappo.edit.lastAttempt()?.success),true,'mounted access preview must use API');
   assert.match(await get('nw-preview-label').textContent(),/REVIEW/);
   assert.match(await get('nw-effects').textContent(),/automated reshape accessPath/);
   assert.match(await get('nw-effects').textContent(),/automated rebind connection/);
@@ -705,7 +706,7 @@ for(const engine of [chromium,firefox]){
   // accepted change events and no event on cancellation or invalid review.
   await page.evaluate(()=>{
    const a=window.Mappo;
-   if(a.apiVersion!=='0.16.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
+   if(a.apiVersion!=='0.17.0'||!['edit.land','edit.retire','edit.policy','world.archiveExport','world.archiveImport','edit.translationModes'].every(k=>a.capabilities.includes(k))||typeof a.world.exportArchive!=='function'||typeof a.world.importArchive!=='function'||a.diagnosticVersion!==1||!a.capabilities.includes('edit.structuredDiagnostics')||a.schemaVersion!==12||typeof a.edit.apply!=='function'||!Object.isFrozen(a))throw Error('invalid API surface');
    window.apiNotices=[];window.apiUnsubscribe=a.events.on('worldChanged',e=>window.apiNotices.push(e));
    const p=a.world.getEntities('parcel')[0],copy=a.world.getEntity(p.id);
    if(!Object.isFrozen(copy.geometry.polygons[0].outer)||copy===p)throw Error('snapshot alias');

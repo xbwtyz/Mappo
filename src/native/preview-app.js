@@ -740,7 +740,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
   if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
-  if(selectedIds.length>1)inspect(null);
+  if(selectedIds.length>1&&request.operation!=='group-translate')inspect(null);
   clearReview();
   try{
    if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(request))){
@@ -773,7 +773,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    }
    if(request.operation==='group-translate'){
     const {allowClearance,directOnly,...intent}=request;
-    inspectSelection(intent.targetIds);
+    if(intent.targetIds.length!==selectedIds.length||!intent.targetIds.every(id=>selectedIds.includes(id)))inspectSelection(intent.targetIds);
     if(!groupMovable||selectedIds.length!==intent.targetIds.length)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported or missing group target',{},'editor');
     if(allowClearance&&!groupClearance)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported group clearance option',{},'editor');
     el('nw-unified').checked=!directOnly;el('nw-adaptive').checked=allowClearance;syncClearanceOption();
@@ -790,14 +790,17 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const target=host.view().document.project.world.entities.find(e=>e.id===request.targetId);
    if(!target||!['parcel','building','road','junction'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported target',{},'editor');
    if(request.allowClearance&&target.kind==='parcel'||request.allowReconstruction&&!['road','junction'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported recovery option for target',{},'editor');
-   inspect(target.id);
-   el('nw-unified').checked=true;el('nw-access-repair').checked=false;
-   el('nw-adaptive').checked=request.allowClearance;syncClearanceOption();
-   el('nw-reconstruct').checked=request.allowReconstruction;
+   const mode=request.operation||'coordinated';
+   if((mode==='translate-access'||mode==='translate-adaptive')&&target.kind!=='building')throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: movement mode requires a building',{},'editor');
+   if(selectedId!==target.id)inspect(target.id);
+   el('nw-unified').checked=mode==='coordinated';el('nw-access-repair').checked=mode==='translate-access';
+   el('nw-adaptive').checked=mode==='translate-adaptive'||request.allowClearance===true;syncClearanceOption();
+   el('nw-reconstruct').checked=request.allowReconstruction===true;
    el('nw-dx').value=String(request.dx);el('nw-dy').value=String(request.dy);
-   review=host.previewCoordinated(request);
+   const displacement={targetId:request.targetId,dx:request.dx,dy:request.dy};
+   review=mode==='translate-direct'?host.previewMove(displacement):mode==='translate-access'?host.previewAccess(displacement):mode==='translate-adaptive'?host.previewClearance({...displacement,operation:'adaptive-move'}):host.previewCoordinated(request);
    el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
-   el('nw-preview-label').textContent='REVIEW — API request · '+review.strategy;
+   el('nw-preview-label').textContent='REVIEW — API request'+(review.strategy?' · '+review.strategy+' · '+review.work+' work':'');
    status('Review exact affected records');paint();return review;
   }catch(e){clearReview();reportError(e);throw e;}
  }
@@ -810,9 +813,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const dx=el('nw-dx').value,dy=el('nw-dy').value;
    if(!dx.trim()||!dy.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter both displacement values',{},'editor');
    const request={targetId:selectedId,dx:Number(dx),dy:Number(dy)};
-   review=group?host.previewGroup({operation:'group-translate',targetIds:selectedIds,dx:request.dx,dy:request.dy},el('nw-adaptive').checked,!el('nw-unified').checked):el('nw-unified').checked?host.previewCoordinated({...request,allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}):el('nw-access-repair').checked?host.previewAccess(request):el('nw-adaptive').checked?host.previewClearance({...request,operation:'adaptive-move'}):host.previewMove(request);
-   el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
-   el('nw-preview-label').textContent='REVIEW — not applied'+(review.strategy?' · '+review.strategy+' · '+review.work+' work':'');status('Review exact affected records');paint();return true;
+   const q=group?{operation:'group-translate',targetIds:[...selectedIds],dx:request.dx,dy:request.dy,allowClearance:el('nw-adaptive').checked,directOnly:!el('nw-unified').checked}:el('nw-unified').checked?{...request,operation:'translate',allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}:{...request,operation:el('nw-access-repair').checked?'translate-access':el('nw-adaptive').checked?'translate-adaptive':'translate-direct'};
+   integration.api.edit.preview(q);return true;
   }catch(e){reportError(e);return false;}
  }
  function refreshAuthority(){
