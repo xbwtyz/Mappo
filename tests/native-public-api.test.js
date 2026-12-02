@@ -717,3 +717,13 @@ test('Open Kingdom: explicit direct translation mode retains review and exact co
  const r=api.edit.preview(q);assert.equal(host.view(),base);assert.equal(api.edit.lastAttempt().success,true);
  api.edit.apply(r.reviewId,r.effects.map(e=>e.id));assert.notEqual(host.view(),base);api.edit.undo();assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(base.document.project));
 });
+
+test('Open Kingdom: private mounted token lookup cannot authorize a stale or superseded review',()=>{
+ const {api,host,review,reviewIdFor}=fixture(),p=api.world.getEntities('parcel')[0],q={operation:'translate-direct',targetId:p.id,dx:1,dy:0};
+ const first=api.edit.preview(q),old=review();assert.equal(reviewIdFor(old),first.reviewId);assert.equal(reviewIdFor({...old}),null);
+ const second=api.edit.preview(q),now=review();assert.equal(reviewIdFor(old),null);assert.equal(reviewIdFor(now),second.reviewId);
+ api.edit.cancel(second.reviewId);assert.equal(reviewIdFor(now),null);
+ const third=api.edit.preview(q),pending=review();host.cancelMove();assert.equal(reviewIdFor(pending),null);
+ assert.throws(()=>api.edit.apply(third.reviewId,third.effects.map(e=>e.id)),/stale/i);
+ const fourth=api.edit.preview(q),committed=review();api.edit.apply(fourth.reviewId,fourth.effects.map(e=>e.id));assert.equal(reviewIdFor(committed),null);assert.equal(api.edit.lastAttempt().stage,'apply');
+});

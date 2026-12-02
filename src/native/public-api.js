@@ -235,5 +235,5 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    }
   })
  });
- return Object.freeze({api,publish,reportFault,recordObservation,bugReport(archive){const v=current();return journal.report({apiVersion:NW_PUBLIC_API_VERSION,revision:v.revision,session:v.session,archive});}});
+ return Object.freeze({api,publish,reportFault,recordObservation,reviewIdFor(expected){return expected&&active?.review===expected&&active.base===view()&&isReviewCurrent(expected)?active.reviewId:null;},bugReport(archive){const v=current();return journal.report({apiVersion:NW_PUBLIC_API_VERSION,revision:v.revision,session:v.session,archive});}});
 }

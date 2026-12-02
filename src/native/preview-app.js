@@ -961,7 +961,17 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  for(const id of ['nw-road-start','nw-road-end','nw-road-width'])el(id).addEventListener('input',()=>{clearReview();paint();});
  for(const id of ['nw-land-operation','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut'])el(id).addEventListener('input',()=>{clearReview();paint();});
  for(const id of ['nw-dx','nw-dy'])el(id).addEventListener('input',()=>{clearReview();paint();});
- el('nw-cancel').addEventListener('click',()=>{clearReview();paint();status('Move canceled');});
+ function cancelReviewedFromUI(){
+  try{
+   if(gesture)cancelGesture();
+   if(review){
+    const token=integration.reviewIdFor(review);
+    if(!token)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: stale or unknown review ID',{},'editor');
+    integration.api.edit.cancel(token);
+   }else{clearReview();paint();status('Move canceled');}
+  }catch(error){reportError(error);}
+ }
+ el('nw-cancel').addEventListener('click',cancelReviewedFromUI);
  function commitReview(approvedIds,propagate=false){
   if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
   const id=selectedId;
@@ -988,7 +998,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    });
   }catch(e){nwObserveFailure(()=>{clearReview();paint();},e,{stage:'cleanup'});reportError(e);if(propagate)throw e;}
  }
- el('nw-apply').addEventListener('click',()=>{if(review&&!gesture)commitReview(review.effects.map(e=>e.id));});
+ el('nw-apply').addEventListener('click',()=>{
+  if(!review||gesture)return;
+  try{
+   const token=integration.reviewIdFor(review);
+   if(!token)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: stale or unknown review ID',{},'editor');
+   integration.api.edit.apply(token,review.effects.map(e=>e.id));
+  }catch(error){reportError(error);}
+ });
  function requestPublicApply(expected,approvedIds){
   if(gesture||review!==expected||!host.isReviewCurrent(expected))throw new NwDiagnosticError('STALE_REVIEW','Mappo API: stale review or active pointer gesture',{},'editor');
   return commitReview(approvedIds,true);
@@ -1006,11 +1023,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{const result=host[direction]();return finishAccepted(result,direction,()=>{show(result,true);status(direction==='undo'?'Native edit undone':'Native edit redone');});}
   catch(e){nwObserveFailure(()=>{syncHistory();paint();},e,{stage:'cleanup'});reportError(e);if(propagate)throw e;}
  }
- el('nw-undo').addEventListener('click',()=>replay('undo'));
- el('nw-redo').addEventListener('click',()=>replay('redo'));
+ function replayFromUI(direction){
+  try{if(gesture)cancelGesture();integration.api.edit[direction]();}catch(error){reportError(error);}
+ }
+ el('nw-undo').addEventListener('click',()=>replayFromUI('undo'));
+ el('nw-redo').addEventListener('click',()=>replayFromUI('redo'));
  win.addEventListener('keydown',e=>{
   if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
-  if(e.key==='Escape'&&(gesture||review||nudge||diagnosticError)){e.preventDefault();if(gesture)cancelGesture();else{clearReview();paint();status('Move canceled');}return;}
+  if(e.key==='Escape'&&(gesture||review||nudge||diagnosticError)){e.preventDefault();if(gesture)cancelGesture();else cancelReviewedFromUI();return;}
   if(editable(e.target))return;
   if(surveyMode!=='off'){if(e.key==='Escape'){e.preventDefault();surveyReset(true);paint();}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();el('nw-survey-back').click();}return;}
   if(e.key==='Escape'&&el('nw-frontage-pick').checked){e.preventDefault();el('nw-frontage-pick').checked=false;paint();return;}
@@ -1018,7 +1038,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(e.key==='Escape'&&selectedIds.length>1){e.preventDefault();inspect(null);return;}
   const key=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='z'){
-   e.preventDefault();if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replay(e.shiftKey?'redo':'undo');return;
+   e.preventDefault();if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replayFromUI(e.shiftKey?'redo':'undo');return;
   }
   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||gesture)return;
   if(key===editorPreferences.keys.move){e.preventDefault();if(!e.repeat)moveKey=true;return;}

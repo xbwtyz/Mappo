@@ -950,6 +950,7 @@ for(const engine of [chromium,firefox]){
   const apiGroupAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),expectedApiGroup=structuredClone(apiGroupBase.project);
   for(const e of expectedApiGroup.world.entities)if(apiIds.includes(e.id))for(const poly of e.geometry.polygons)for(const ring of [poly.outer,...poly.holes])for(const p of ring){p.x+=3;p.y+=1;}
   assert.deepEqual(apiGroupAfter.project,expectedApiGroup);assert.equal(apiGroupAfter.revision,apiGroupBase.revision+1);
+  const mountedApplyAttempt=await page.evaluate(()=>window.Mappo.edit.lastAttempt());assert.equal(mountedApplyAttempt.stage,'apply');assert.equal(mountedApplyAttempt.success,true);assert(mountedApplyAttempt.work?.spent>0,'mounted Apply must use public receipt and attempt evidence');
   assert.deepEqual(await page.evaluate(()=>window.groupApiEvents.map(e=>e.reason)),['apply']);
   await page.evaluate(()=>window.groupApiOff());
   await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,apiGroupBase.project);
