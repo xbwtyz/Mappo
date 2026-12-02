@@ -993,7 +993,8 @@ test('Royal Curvature C1b: building rotation and resize retain bent-road access 
   return after;
  };
  const rotated=transact({operation:'rotate',targetIds:[buildingId],angleDegrees:90,allowClearance:false});
- assert.equal(api.world.getEntity(buildingId).geometry.transform.rotation,90);
+ // Public rotation intent is degrees; the authoritative native pose is radians.
+ assert.equal(api.world.getEntity(buildingId).geometry.transform.rotation,Math.PI/2);
  assert(edge(rotated).payload.targetPort.distance>24);
  const resized=transact({operation:'scale',mode:'resize',targetIds:[buildingId],factor:.75,pivot:{x:0,y:0}});
  assert.notEqual(edge(resized).payload.targetPort.distance,edge(rotated).payload.targetPort.distance);
