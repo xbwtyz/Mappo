@@ -412,7 +412,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   adminReveal(selectedIds,view);
   const group=selectedIds.length>1,id=selectedIds.length===1?selectedIds[0]:null,info=id?nwInspectEntity(view.document.project,id):null;
   const roots=selectedIds.map(id=>byId.get(id));
-  groupMovable=group&&roots.every(e=>['parcel','building','road','junction'].includes(e.kind)&&!(e.kind==='road'&&e.geometry.interior.length));
+  groupMovable=group&&roots.every(e=>['parcel','building','road','junction'].includes(e.kind));
   groupClearance=groupMovable&&roots.some(e=>['building','road','junction'].includes(e.kind));
   if(group&&!groupMode)previousUnified=el('nw-unified').checked;
   if(groupMode&&!group)el('nw-unified').checked=previousUnified;

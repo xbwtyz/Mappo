@@ -25,7 +25,7 @@ export function nwLiveGroupTranslation(plan,project,targetIds,reassignments=[]){
  if(selected.size!==targetIds.length)return null;
  for(const id of selected){
   const e=entities.get(id);
-  if(!e||!['building','parcel','road','junction'].includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)return null;
+  if(!e||!['building','parcel','road','junction'].includes(e.kind))return null;
   if(e.kind==='junction')moved.add(id);
   if(e.kind==='road'){moved.add(e.payload.startId);moved.add(e.payload.endId);}
  }
@@ -34,7 +34,7 @@ export function nwLiveGroupTranslation(plan,project,targetIds,reassignments=[]){
  for(const record of plan.roads){
   const e=entities.get(record.id),first=moved.has(e.payload.startId),last=moved.has(e.payload.endId);
   if(!first&&!last)continue;
-  const all=first&&last&&!e.geometry.interior.length;
+  const all=first&&last&&(selected.has(e.id)||!e.geometry.interior.length);
   if(all)rigid.add(e.id);
   roads.push({record,first,last,all});
  }

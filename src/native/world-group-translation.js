@@ -2,7 +2,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7C/D: simultaneous detached group candidate; no host or Apply authority.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
-import { nwMovePoint,nwMoveRoadEnds,nwMoveStation } from './world-transformation.js';
+import { nwMovePoint,nwMoveRoadEnds,nwMoveStation,nwMoveBentStation } from './world-transformation.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
 import { nwValidateRelationships } from './world-relationships.js';
@@ -26,6 +26,7 @@ export function nwStageGroupRoots(base,request,m){
   if(e.kind==='accessPath')continue;
   mark(e);
   if(e.kind==='junction')replace(original,{...original.geometry,position:movedPoint(original.geometry.position)});
+  else if(e.kind==='road'&&e.actor==='manual'&&original.geometry.interior.length)replace(original,{...original.geometry,interior:original.geometry.interior.map(movedPoint)});
   else if(e.kind==='building')replace(original,{...original.geometry,transform:movedPoint(original.geometry.transform)});
   else if(e.kind==='parcel'){
    const ring=ps=>ps.map(movedPoint);
@@ -43,6 +44,7 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
   for(const row of reviewed){m.spend();if(!row||typeof row.connectionId!=='string'||reviewedRows.has(row.connectionId))nwGroupDirectFail('duplicate or invalid reviewed alternate','INTERNAL_VERIFICATION_DEFECT');reviewedRows.set(row.connectionId,row);}
  }
  const authority=nwCreateAuthority(authorityBase.world,m);
+ for(const id of intent.targetIds){m.spend();const e=old.get(id);if(e.kind==='road'&&e.geometry.interior.length)nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'},{defaultAllowed:true});}
  // Solve each affected access path only once, using both original terminal
  // constraints and the complete staged road geometry. Do not run a solver.
  // If both anchors move rigidly, preserve every point and station by translation.
@@ -54,11 +56,11 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
   const b=bs[0],t=ts[0],points=path.geometry.points;
   if(strategy!=='direct'&&!(b?.moves&&t?.roadMotion==='rigid')&&(b?.moves||t&&t.roadMotion!=='stationary')){
    if(bs.length!==1||ts.length!==1)nwGroupDirectFail('repair requires an exclusive complete route: '+path.id,'CANDIDATE_UNSUPPORTED',{affectedRecordIds:[path.id]});
-   const binding=edges.get(b.id),r=edges.get(t.id),road=old.get(t.roadId);
+   const binding=edges.get(b.id),r=edges.get(t.id),road=after.get(t.roadId);
    const mx=b.moves?dx:0,my=b.moves?dy:0;
    const row=reviewedRows.get(r.id);
    // C1c: admit bent providers only when the entire road network stays stationary.
-   const allowBent=inventory.movedJunctionIds.length===0;
+   const allowBent=inventory.movedJunctionIds.length===0||strategy==='same-provider'&&road.geometry.interior.length>0;
    const repair=strategy==='alternate-provider'?(reviewed===null?nwAccessGroupReassign(path,binding,r,road,after,mx,my,authority,m,false,allowBent):nwAccessGroupReviewed(path,binding,r,road,after,mx,my,row,m,false,allowBent)):nwAccessGroupSameProvider(path,binding,r,road,after,mx,my,m,false,allowBent);
    if(row)reviewedRows.delete(r.id);
    const roadId=repair.roadId||road.id;
@@ -83,9 +85,8 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
   }
   if(t&&t.roadMotion!=='stationary'&&!(b?.moves&&t.roadMotion==='rigid')){
    const road=old.get(t.roadId),r=edges.get(t.id);
-   if(road.geometry.interior.length)nwGroupDirectFail('curved provider remapping not supported','CANDIDATE_UNSUPPORTED');
    const [a,z]=nwMoveRoadEnds(road,after),p=points[t.end==='start'?0:points.length-1];
-   const distance=nwMoveStation(a,z,p,road.payload.width,t.side);
+   const distance=road.geometry.interior.length?nwMoveBentStation(after.get(road.id),after,p,r.payload.targetPort,m):nwMoveStation(a,z,p,road.payload.width,t.side);
    if(distance!==t.distance){
     changedEdges.set(r.id,{...r,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance}}});
     mark({id:r.id,kind:r.kind,action:'rebind',actor:'automated'});

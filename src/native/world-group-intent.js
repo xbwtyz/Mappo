@@ -57,7 +57,7 @@ export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMete
  for(const id of intent.targetIds){
   m.spend();const e=es.get(id);
   if(!e)nwGroupFail('unknown selected root: '+id);
-  if(!NW_GROUP_KINDS.includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)nwGroupFail('unsupported selected root: '+id,'UNSUPPORTED_CAPABILITY',{affectedRecordIds:[id]});
+  if(!NW_GROUP_KINDS.includes(e.kind))nwGroupFail('unsupported selected root: '+id,'UNSUPPORTED_CAPABILITY',{affectedRecordIds:[id]});
   effect(mandatory,id,e.kind,'translate');
   if(e.kind==='junction')junction(id);
   if(e.kind==='road'){junction(e.payload.startId);junction(e.payload.endId);}
@@ -70,7 +70,7 @@ export function nwInventoryGroupTranslation(base,request,m=nwCreateStructureMete
   const explicit=selected.has(e.id);
   // Even a co-moved unselected straight road retains conservative reshape
   // authority. Curved incident roads are inventoried, not approved.
-  roads.set(e.id,{id:e.id,startId:e.payload.startId,endId:e.payload.endId,startMoves,endMoves,explicit,rigid:startMoves&&endMoves&&!e.geometry.interior.length});
+  roads.set(e.id,{id:e.id,startId:e.payload.startId,endId:e.payload.endId,startMoves,endMoves,explicit,rigid:startMoves&&endMoves&&(explicit||!e.geometry.interior.length)});
   effect(mandatory,e.id,'road',explicit?'translate':'reshape');
  }
  // Discover affected access paths by either endpoint, then collect both

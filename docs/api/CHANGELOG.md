@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.27.0 — Royal Highways B2
+
+Group translation admits selected bent roads, transforms interior controls and deduplicates endpoints, keeps unselected incident interiors fixed, and admits continuing station remapping or same-provider repair. Co-moving consumers retain rigid access. Existing group rotation shares the endpoint closure. Mounted group selection and live geometry previews accept bent roads. Bent-road clearance and moving-bent alternate-provider translation remain restricted. Exact-head qualification pending.
+
 ## 0.26.0 — Royal Highways B1
 
 Single-road translation now moves ordered interior controls and authoritative endpoints once; single-junction translation retains incident road interior controls. Direct bent-road station remapping requires a unique continuing physical terminal; coordinated movement can repair eligible same-provider access. Rotation extends same-provider repair to moving bent roads. Exact root delta, relationship validation and permissions remain mandatory. Bent-road alternate-provider translation, clearance and group network translation remain deferred. Same request schemas and capability inventory. Qualification pending.

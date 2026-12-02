@@ -1,3 +1,4 @@
+import { nwMoveBentStation } from './world-transformation.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReviewed } from './world-access.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7E1: independently derive non-destructive group admission from
@@ -47,7 +48,7 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
  if((allowBent&&(road.geometry.interior.length||originalRoad.geometry.interior.length))||old.length===4||vx!==0&&vy!==0||consumer.geometry.transform.rotation!==0){
   const dx=move?i.dx:0,dy=move?i.dy:0,alternate=road.id!==originalRoad.id;
   const row=alternate?{connectionId:edge.id,roadId:road.id,side:newEdge.payload.targetPort.side,distance:newEdge.payload.targetPort.distance}:null;
-  const repair=alternate?nwAccessGroupReviewed(path,binding,edge,originalRoad,positions,dx,dy,row,m,false,allowBent):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m,false,allowBent);
+  const repair=alternate?nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,dx,dy,row,m,false,allowBent):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m,false,allowBent);
   const station=newEdge.payload.targetPort;
   m.spend();
   if(!nwGroupDeltaEqual(repair.points,q,m)||repair.station.kind!==station.kind||repair.station.distance!==station.distance||repair.station.side!==station.side)nwGroupDeltaFail('expanded route or station differs');
@@ -85,7 +86,7 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
  const shift=p=>{m.spend();const x=p.x+i.dx||0,y=p.y+i.dy||0;if(i.dx&&x===p.x||i.dy&&y===p.y)nwGroupDeltaFail('unrepresentable displacement');return {...p,x,y};};
  for(const id of selected){
   m.spend();const e=old.get(id);
-  if(!e||!['parcel','building','junction','road'].includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)nwGroupDeltaFail('invalid selected root: '+id);
+  if(!e||!['parcel','building','junction','road'].includes(e.kind))nwGroupDeltaFail('invalid selected root: '+id);
   if(e.kind==='junction')junctions.add(id);
   if(e.kind==='road'){junctions.add(e.payload.startId);junctions.add(e.payload.endId);}
  }
@@ -95,6 +96,10 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
   if(e.kind==='road'&&(junctions.has(e.payload.startId)||junctions.has(e.payload.endId))){roads.add(e.id);mark(e,selected.has(e.id)?'translate':'reshape');}
   if(junctions.has(e.id)){
    if(e.kind!=='junction'||!eq({...e,geometry:{...e.geometry,position:shift(e.geometry.position)}},n))nwGroupDeltaFail('exact junction displacement differs: '+e.id);
+   mark(e,'translate');continue;
+  }
+  if(selected.has(e.id)&&e.kind==='road'){
+   if(!eq({...e,geometry:{...e.geometry,interior:e.geometry.interior.map(shift)}},n))nwGroupDeltaFail('exact road interior displacement differs: '+e.id);
    mark(e,'translate');continue;
   }
   if(selected.has(e.id)&&e.kind==='building'){
@@ -125,16 +130,16 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
   const bs=bindings.get(path.id)||[],cs=connections.get(path.id)||[];
   if(bs.length>1||cs.length>1||bs.length&&(!cs.length||bs[0].payload.providerPort.end===cs[0].payload.sourcePort.end))nwGroupDeltaFail('unsupported route topology');
   const binding=bs[0],edge=cs[0],moves=!!binding&&selected.has(binding.sourceId),provider=edge&&old.get(edge.targetId),roadMoves=!!provider&&roads.has(provider.id);
-  const rigid=roadMoves&&!provider.geometry.interior.length&&junctions.has(provider.payload.startId)&&junctions.has(provider.payload.endId);
+  const rigid=roadMoves&&(selected.has(provider.id)||!provider.geometry.interior.length)&&junctions.has(provider.payload.startId)&&junctions.has(provider.payload.endId);
   const co=moves&&rigid,repair=strategy!=='direct'&&!co&&(moves||roadMoves);
   const points=path.geometry.points;
   if(repair){
    if(!binding||!edge)nwGroupDeltaFail('repair requires exclusive complete route');
-   const nr=newEdges.get(edge.id),road=old.get(nr.targetId);
+   const nr=newEdges.get(edge.id),road=next.get(nr.targetId);
    if(!eq(nwGroupDeltaStationSemantics(edge,m),nwGroupDeltaStationSemantics(nr,m)))nwGroupDeltaFail('unexpected repaired relation semantics');
    const alternate=nr.targetId!==edge.targetId;
    if(alternate&&strategy!=='alternate-provider'||!alternate&&nr.payload.targetPort.side!==edge.payload.targetPort.side)nwGroupDeltaFail('unauthorized provider or side change');
-   nwGroupDeltaRepair(path,binding,edge,provider,road,next,moves,i,n,nr,m,junctions.size===0);
+   nwGroupDeltaRepair(path,binding,edge,provider,road,next,moves,i,n,nr,m,junctions.size===0||strategy==='same-provider'&&road.geometry.interior.length>0);
    for(const id of [binding.id,provider.id,road.id]){m.spend();repairGuards.add(id);}
    if(!eq(path,n)){mark(path,'reshape');repairs++;}
    if(!eq(edge,nr)){mark(edge,'rebind');repairs++;}
@@ -149,7 +154,11 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
   }
   if(!eq(expected,n.geometry.points))nwGroupDeltaFail('exact direct path displacement differs');
   if(edge&&roadMoves&&!co){
-   if(provider.geometry.interior.length)nwGroupDeltaFail('curved provider remap');
+   if(provider.geometry.interior.length){
+    const p=points[edge.payload.sourcePort.end==='start'?0:points.length-1],station=edge.payload.targetPort,distance=nwMoveBentStation(next.get(provider.id),next,p,station,m),nr=newEdges.get(edge.id);
+    if(!eq({...edge,payload:{...edge.payload,targetPort:{...station,distance}}},nr))nwGroupDeltaFail('direct bent station delta differs');
+    if(distance!==station.distance)mark(edge,'rebind');handled.add(edge.id);continue;
+   }
    const a=next.get(provider.payload.startId).geometry.position,b=next.get(provider.payload.endId).geometry.position,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
    if(!len||dx!==0&&dy!==0)nwGroupDeltaFail('direct remap requires axis aligned provider');
    const p=points[edge.payload.sourcePort.end==='start'?0:points.length-1],ux=dx/len,uy=dy/len,distance=(p.x-a.x)*ux+(p.y-a.y)*uy,station=edge.payload.targetPort,sign=station.side==='left'?1:-1,radius=provider.payload.width/2;
@@ -169,6 +178,7 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
   if(!eq(expected,actual))nwGroupDeltaFail('alternate plan differs');
  }
  const authority=nwCreateAuthority(authorityBase.world,m),actual=nwGroupDeltaSorted(effects.values(),m);
+ for(const id of selected){m.spend();const e=old.get(id);if(e.kind==='road'&&e.geometry.interior.length)nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'},{defaultAllowed:true});}
  for(const e of actual){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
  for(const r of edges.values()){
   m.spend();if(!effects.has(r.id)&&(effects.has(r.sourceId)||effects.has(r.targetId)))nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});

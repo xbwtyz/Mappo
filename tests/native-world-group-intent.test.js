@@ -18,7 +18,7 @@ test('canonical immutable group intent refuses malformed roots and displacement'
  assert.throws(()=>nwInventoryGroupTranslation(p,req([a.id,'unknown'])),/unknown selected root/);
  assert.throws(()=>nwInventoryGroupTranslation(p,req([a.id,entities(p,'region')[0].id])),/unsupported selected root/);
  const road=entities(p,'road')[0];road.geometry.interior.push({x:1,y:2,z:0});
- assert.throws(()=>nwInventoryGroupTranslation(p,req([a.id,road.id])),/unsupported selected root/);
+ const bent=nwInventoryGroupTranslation(p,req([a.id,road.id]));assert.equal(bent.affectedRoads.find(r=>r.id===road.id).rigid,true);
 });
 test('connected roads and selected shared endpoint have one canonical closure and explicit actor wins',()=>{
  const p=gen(),before=structuredClone(p),{a,b,shared}=connected(p),q=req([b.id,shared,a.id]),r=nwInventoryGroupTranslation(p,q);
