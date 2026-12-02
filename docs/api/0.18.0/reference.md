@@ -121,7 +121,7 @@ Field descriptions below are informational; the runtime owns exact effects and r
 
 ### Diagnostic
 
-`version` (1); `code` (diagnostic code); `category` (string); `message` (string); `affectedRecordIds` (string[]); `recoverability` (record). Optional: `geometryRefs` (record[]); `work` (record).
+`version` (1); `code` (diagnostic code); `category` (string); `message` (string); `affectedRecordIds` (string[]); `recoverability` (string). Optional: `geometryRefs` (record[]); `work` (record).
 
 ### WorldChanged
 
@@ -213,4 +213,4 @@ Errors are thrown; native diagnostic details are available when `error.diagnosti
 - `journalBytes`: 131,072
 - `localRecoveryBytes`: 1,048,576
 
-See the native validators for dependent geometry and policy limits. A capability is not permission or a promise of successful recovery. Quickstart, integration guide, runnable examples, and release publication follow in the approved Developer Charter sequence.
+See the native validators for dependent geometry and policy limits. A capability is not permission or a promise of successful recovery. See the [Royal Handbook](quickstart.md) for executable examples and the [Royal Workshop](integration.md) for integration guidance. Release publication remains separately authorized.

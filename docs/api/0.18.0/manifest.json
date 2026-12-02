@@ -3211,7 +3211,7 @@
         "category": "string",
         "message": "string",
         "affectedRecordIds": "string[]",
-        "recoverability": "record"
+        "recoverability": "string"
       },
       "optional": {
         "geometryRefs": "record[]",
@@ -3226,5 +3226,42 @@
         "worldId": "string"
       }
     }
-  }
+  },
+  "examples": [
+    {
+      "id": "generation-and-history",
+      "title": "Generate, inspect, review, apply, undo and redo",
+      "document": "quickstart.md",
+      "marker": "example:generation-and-history",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    },
+    {
+      "id": "land-and-protection",
+      "title": "Create and edit land; protect and retire records",
+      "document": "quickstart.md",
+      "marker": "example:land-and-protection",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    },
+    {
+      "id": "road-and-junctions",
+      "title": "Create and retire a road and its junctions",
+      "document": "quickstart.md",
+      "marker": "example:road-and-junctions",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    },
+    {
+      "id": "building-and-indexed-geometry",
+      "title": "Review building resizing and revision-bound vertex insertion",
+      "document": "quickstart.md",
+      "marker": "example:building-and-indexed-geometry",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    },
+    {
+      "id": "archive-and-refusal",
+      "title": "Export, validate and reopen an archive",
+      "document": "quickstart.md",
+      "marker": "example:archive-and-refusal",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    }
+  ]
 }

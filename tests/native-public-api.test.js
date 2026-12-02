@@ -755,3 +755,20 @@ test('Royal Library: versioned manifest matches actual public namespace, capabil
  for(const operation of manifest.operations){assert.equal(operation.requestSchema.properties.operation.const,operation.operation);assert(operation.requestSchema.required.includes('operation'));}
  const reference=nwReadApiManifestFile(new URL('../docs/api/0.18.0/reference.md',import.meta.url),'utf8');for(const name of names)assert(reference.includes('`'+name+'`')||reference.includes(name));
 });
+
+// Execute the actual documented tutorial blocks, not duplicated test snippets.
+test('Royal Handbook: every registered executable tutorial uses the real public API',async t=>{
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.18.0/manifest.json',import.meta.url),'utf8'));
+ const guide=nwReadApiManifestFile(new URL('../docs/api/0.18.0/quickstart.md',import.meta.url),'utf8');
+ const blocks=[...guide.matchAll(/<!-- example:([a-z-]+) -->\n\x60\x60\x60js\n([\s\S]*?)\n\x60\x60\x60/g)];
+ assert.deepEqual(blocks.map(b=>b[1]),manifest.examples.map(e=>e.id));
+ for(const [,id,source] of blocks)await t.test(id,async()=>{
+  const {api}=fixture();let approvals=0,checks=0;
+  // Repository-owned code only; no arbitrary user/mod execution in the application.
+  const run=Function('"use strict"; return '+source)();
+  const approve=review=>{assert(review.requiresConsent);assert(Object.isFrozen(review.effects));approvals++;return true;};
+  const check=(condition,label)=>{checks++;assert(condition,label);};
+  const result=await run(api,approve,check);assert(result);assert(checks>0);
+  if(id!=='archive-and-refusal')assert(approvals>0);
+ });
+});
