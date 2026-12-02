@@ -301,84 +301,13 @@ export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateSt
  return actual;
 }
 
-// Royal Curvature B1: direct frontage rays against individual segments of
-// a real bent provider. The candidate station is cumulative along the
-// complete road. Do not synthesize a temporary straight road or exempt
-// neighbouring segments from clearance checks. No new authority.
-function nwAccessBentDirectFrontage(c,road,m){
- const points=nwRoadCentreline(road,c.es),rad=c.path.payload.width/2,r=road.payload.width/2;
- const vx=c.direction.x,vy=c.direction.y,minLeg=rad+.001,candidates=[];
- let prefix=0;
- for(let i=0;i<points.length-1;i++){
-  m.spend();const {a,b,length:len,end}=nwRoadSegmentMetrics(points,i,prefix),start=prefix;prefix=end;
-  if(!len)continue;
-  const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;
-  const side=(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0?'left':'right',s=side==='left'?1:-1;
-  const nx=-uy*s,ny=ux*s,approach=-(vx*nx+vy*ny);
-  const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
-  // This is only a prefilter; the exact existing terminal/entrance
-  // validators decide whether the represented ray is admissible.
-  if(approach<1-1e-12||height<=minLeg)continue;
-  const travel=height/approach,terminal={x:c.entry.x+vx*travel||0,y:c.entry.y+vy*travel||0,z:0};
-  const local=(terminal.x-a.x)*ux+(terminal.y-a.y)*uy;
-  if(travel<=minLeg||local<=minLeg||len-local<=minLeg)continue;
-  const station={kind:'roadStation',distance:start+local,side};
-  const routePoints=nwRepairPoints(c,{end:terminal});
-  candidates.push({roadId:road.id,station,points:routePoints,length:nwRoadSegmentMetrics(routePoints,0).length,index:i});
- }
- candidates.sort((a,b)=>{m.spend();return a.length-b.length||a.index-b.index;});
- let last=null;
- for(const route of candidates){
-  m.spend();
-  const path={...c.path,geometry:{...c.path.geometry,points:route.points}},connection={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:route.station}};
-  try{
-   nwValidateCandidatePath(route.points,m);
-   nwValidateExclusiveAccessRoute(path,c.binding,connection,c.es,m);
-   return {roadId:route.roadId,station:route.station,points:route.points};
-  }catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;last=error;}
- }
- if(last)throw last;
- nwRepairFail('no eligible direct bent-road frontage station','RELATIONSHIP_CONFLICT');
-}
-// RE-11D: fixed frontage departure. Reuse the existing bounded station
-// geometry, but derive the departure from the selected local face rather
-// than the old route. No discovery or authority is granted by this helper.
-// Frontage alone uses shortest-first search. Other movement/rotation
-// callers retain their established provider/recovery policy.
-export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m){
- const c=nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true});
- c.direction=direction;
- if(road?.kind!=='road'||road.payload.rights!=='public')nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
- if(road.geometry.interior.length)return nwAccessBentDirectFrontage(c,road,m);
- const a=es.get(road.payload.startId).geometry.position,b=es.get(road.payload.endId).geometry.position;
- const len=Math.hypot(b.x-a.x,b.y-a.y),rad=path.payload.width/2,r=road.payload.width/2;
- if(!len)nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
- const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,side=(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0?'left':'right',sign=side==='left'?1:-1,nx=-uy*sign,ny=ux*sign;
- const vx=direction.x,vy=direction.y,approach=-(vx*nx+vy*ny),height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
- const minLeg=rad+.01;
- const candidates=[],seen=new Set();
+// Shared bounded turn-family samples in local segment coordinates. The
+// caller converts local distance to the real provider station and verifies.
+function nwAccessSampleFrontageTurns(c,a,ux,uy,nx,ny,r,rad,len,approach,height,route,m){
+ const {x:vx,y:vy}=c.direction,bounds=c.bounds,minLeg=rad+.01;
  const point=(x,y)=>({x:x||0,y:y||0,z:0});
  const along=p=>(p.x-a.x)*ux+(p.y-a.y)*uy;
  const normal=p=>(p.x-a.x)*nx+(p.y-a.y)*ny-r;
- function add(plan){
-  m.spend();if(!plan)return;
-  const points=nwRepairPoints(c,plan);
-  for(let i=1;i<points.length-1;){
-   m.spend();const a=points[i-1],b=points[i],d=points[i+1],ux=b.x-a.x,uy=b.y-a.y,vx=d.x-b.x,vy=d.y-b.y;
-   if(ux*vy-uy*vx===0&&ux*vx+uy*vy>0)points.splice(i,1);else i++;
-  }
-  const key=JSON.stringify([plan.station,points]);if(seen.has(key))return;seen.add(key);
-  let length=0;for(let i=1;i<points.length;i++){m.spend();length+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);}
-  if(Number.isFinite(length))candidates.push({roadId:road.id,station:plan.station,points,length,key});
- }
- // Retain the old candidate so this bounded search cannot lose a formerly
- // valid route merely because the new shorter families fail.
- add(nwRepairStation(c,road,m));
- function route(bends,distance){
-  m.spend();if(!(distance>minLeg&&len-distance>minLeg))return;
-  const end=point(a.x+ux*distance+nx*r,a.y+uy*distance+ny*r);
-  add({roadId:road.id,station:{kind:'roadStation',distance,side},end,bends});
- }
  if(height>minLeg){
   const travels=[minLeg,rad*2+1];
   if(approach>0)travels.push(height/(2*approach));
@@ -409,6 +338,102 @@ export function nwAccessFrontageProvider(path,binding,connection,road,es,directi
    }
   }
  }
+}
+
+// Royal Curvature B2: direct and bounded turn families against individual segments of
+// a real bent provider. The candidate station is cumulative along the
+// complete road. Do not synthesize a temporary straight road or exempt
+// neighbouring segments from clearance checks. No new authority.
+function nwAccessBentFrontage(c,road,m){
+ const points=nwRoadCentreline(road,c.es),rad=c.path.payload.width/2,r=road.payload.width/2;
+ const vx=c.direction.x,vy=c.direction.y,minLeg=rad+.001,candidates=[],seen=new Set();
+ const point=(x,y)=>({x:x||0,y:y||0,z:0});
+ let prefix=0;
+ for(let i=0;i<points.length-1;i++){
+  m.spend();const {a,b,length:len,end}=nwRoadSegmentMetrics(points,i,prefix),start=prefix;prefix=end;
+  if(!len)continue;
+  const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;
+  const side=(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0?'left':'right',s=side==='left'?1:-1;
+  const nx=-uy*s,ny=ux*s,approach=-(vx*nx+vy*ny);
+  const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
+  // This is only a prefilter; the exact existing terminal/entrance
+  // validators decide whether the represented ray is admissible.
+
+  function add(bends,local,terminal){
+   m.spend();
+   if(local<=minLeg||len-local<=minLeg)return;
+   const station={kind:'roadStation',distance:start+local,side};
+   const routePoints=nwRepairPoints(c,{end:terminal,bends});
+   for(let j=1;j<routePoints.length-1;){
+    m.spend();const a=routePoints[j-1],b=routePoints[j],d=routePoints[j+1],ux=b.x-a.x,uy=b.y-a.y,vx=d.x-b.x,vy=d.y-b.y;
+    if(ux*vy-uy*vx===0&&ux*vx+uy*vy>0)routePoints.splice(j,1);else j++;
+   }
+   const key=JSON.stringify([station,routePoints]);if(seen.has(key))return;seen.add(key);
+   let length=0;for(let j=0;j<routePoints.length-1;j++){m.spend();length+=nwRoadSegmentMetrics(routePoints,j).length;}
+   if(Number.isFinite(length))candidates.push({roadId:road.id,station,points:routePoints,length,index:i,key});
+  }
+  if(approach>=1-1e-12&&height>minLeg){
+   const travel=height/approach,terminal=point(c.entry.x+vx*travel,c.entry.y+vy*travel);
+   const local=(terminal.x-a.x)*ux+(terminal.y-a.y)*uy;
+   if(travel>minLeg)add([],local,terminal);
+  }
+  nwAccessSampleFrontageTurns(c,a,ux,uy,nx,ny,r,rad,len,approach,height,(bends,local)=>{
+   m.spend();if(!(local>rad+.01&&len-local>rad+.01))return;
+   add(bends,local,point(a.x+ux*local+nx*r,a.y+uy*local+ny*r));
+  },m);
+ }
+ candidates.sort((a,b)=>{m.spend();return a.length-b.length||a.points.length-b.points.length||a.index-b.index||(a.key<b.key?-1:a.key>b.key?1:0);});
+ let last=null;
+ for(const route of candidates){
+  m.spend();
+  const path={...c.path,geometry:{...c.path.geometry,points:route.points}},connection={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:route.station}};
+  try{
+   nwValidateCandidatePath(route.points,m);
+   nwValidateExclusiveAccessRoute(path,c.binding,connection,c.es,m);
+   return {roadId:route.roadId,station:route.station,points:route.points};
+  }catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;last=error;}
+ }
+ if(last)throw last;
+ nwRepairFail('no eligible bent-road frontage station','RELATIONSHIP_CONFLICT');
+}
+// RE-11D: fixed frontage departure. Reuse the existing bounded station
+// geometry, but derive the departure from the selected local face rather
+// than the old route. No discovery or authority is granted by this helper.
+// Frontage alone uses shortest-first search. Other movement/rotation
+// callers retain their established provider/recovery policy.
+export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m){
+ const c=nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true});
+ c.direction=direction;
+ if(road?.kind!=='road'||road.payload.rights!=='public')nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
+ if(road.geometry.interior.length)return nwAccessBentFrontage(c,road,m);
+ const a=es.get(road.payload.startId).geometry.position,b=es.get(road.payload.endId).geometry.position;
+ const len=Math.hypot(b.x-a.x,b.y-a.y),rad=path.payload.width/2,r=road.payload.width/2;
+ if(!len)nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
+ const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,side=(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0?'left':'right',sign=side==='left'?1:-1,nx=-uy*sign,ny=ux*sign;
+ const vx=direction.x,vy=direction.y,approach=-(vx*nx+vy*ny),height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
+ const minLeg=rad+.01;
+ const candidates=[],seen=new Set();
+ const point=(x,y)=>({x:x||0,y:y||0,z:0});
+ function add(plan){
+  m.spend();if(!plan)return;
+  const points=nwRepairPoints(c,plan);
+  for(let i=1;i<points.length-1;){
+   m.spend();const a=points[i-1],b=points[i],d=points[i+1],ux=b.x-a.x,uy=b.y-a.y,vx=d.x-b.x,vy=d.y-b.y;
+   if(ux*vy-uy*vx===0&&ux*vx+uy*vy>0)points.splice(i,1);else i++;
+  }
+  const key=JSON.stringify([plan.station,points]);if(seen.has(key))return;seen.add(key);
+  let length=0;for(let i=1;i<points.length;i++){m.spend();length+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);}
+  if(Number.isFinite(length))candidates.push({roadId:road.id,station:plan.station,points,length,key});
+ }
+ // Retain the old candidate so this bounded search cannot lose a formerly
+ // valid route merely because the new shorter families fail.
+ add(nwRepairStation(c,road,m));
+ function route(bends,distance){
+  m.spend();if(!(distance>minLeg&&len-distance>minLeg))return;
+  const end=point(a.x+ux*distance+nx*r,a.y+uy*distance+ny*r);
+  add({roadId:road.id,station:{kind:'roadStation',distance,side},end,bends});
+ }
+ nwAccessSampleFrontageTurns(c,a,ux,uy,nx,ny,r,rad,len,approach,height,route,m);
  candidates.sort((a,b)=>{m.spend();return a.length-b.length||a.points.length-b.points.length||(a.key<b.key?-1:a.key>b.key?1:0);});
  let last=null;
  for(const route of candidates){

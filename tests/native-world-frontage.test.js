@@ -167,8 +167,29 @@ test('Royal Curvature B1 admits a direct frontage ray to a later bent-road segme
  assert.deepEqual([...es],before);
  assert.deepEqual(nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter()),route);
  assert.throws(()=>nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
- const nearBend=point(-.0005,14),nearStart=point(-.0005,28),nearRoad={...shaped,geometry:{...shaped.geometry,interior:[nearBend]}};
- const blocked=new Map(es);blocked.set(road.id,nearRoad);blocked.set(start.id,{...start,geometry:{...start.geometry,position:nearStart}});
+ const nearBend=point(-.0005,14),nearStart=point(-.0005,14.001),nearEnd=point(.0005,14),nearRoad={...shaped,geometry:{...shaped.geometry,interior:[nearBend]}};
+ const blocked=new Map(es);blocked.set(road.id,nearRoad);blocked.set(start.id,{...start,geometry:{...start.geometry,position:nearStart}});blocked.set(end.id,{...end,geometry:{...end.geometry,position:nearEnd}});
  assert.throws(()=>nwAccessFrontageProvider(path,binding,connection,nearRoad,blocked,direction,bounds,nwCreateStructureMeter()),code('RELATIONSHIP_CONFLICT'));
  assert.deepEqual([...es],before);
+});
+
+
+test('Royal Curvature B2 finds a verified bent-road approach when the entrance ray is not perpendicular to any reachable segment',()=>{
+ const {base,building,path,binding,connection}=fixture(),road=base.world.entities.find(e=>e.id===connection.targetId);
+ const old=binding.payload.providerPort.end==='start'?path.geometry.points:[...path.geometry.points].reverse(),entry=old[0],d=old[1],len=Math.hypot(d.x-entry.x,d.y-entry.y);
+ const direction={x:(d.x-entry.x)/len,y:(d.y-entry.y)/len},side={x:-direction.y,y:direction.x};
+ const point=(along,away)=>({x:entry.x+side.x*along+direction.x*away||0,y:entry.y+side.y*along+direction.y*away||0,z:0});
+ const start=base.world.entities.find(e=>e.id===road.payload.startId),end=base.world.entities.find(e=>e.id===road.payload.endId);
+ const verts=nwGeometryWorldPolygons(building,nwCreateStructureMeter()).flatMap(p=>p.outer),bounds={minX:Math.min(...verts.map(p=>p.x)),maxX:Math.max(...verts.map(p=>p.x)),minY:Math.min(...verts.map(p=>p.y)),maxY:Math.max(...verts.map(p=>p.y))};
+ for(const [from,bend,to,minPoints] of [[point(-20,40),point(-20,14),point(20,24),3],[point(28,-15),point(14,-15),point(14,35),4]]){
+  const shaped={...road,geometry:{...road.geometry,interior:[bend]}};
+  const es=new Map([building,path,shaped,{...start,geometry:{...start.geometry,position:from}},{...end,geometry:{...end.geometry,position:to}}].map(e=>[e.id,e]));
+  const before=structuredClone([...es]),route=nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter());
+  assert.equal(route.roadId,road.id);assert(route.points.length>=minPoints&&route.points.length<=4);
+  const oriented=binding.payload.providerPort.end==='start'?route.points:[...route.points].reverse();
+  assert.deepEqual(oriented[0],{...entry,z:0});
+  assert.deepEqual(nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter()),route);
+  assert.deepEqual([...es],before);
+  assert.throws(()=>nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+ }
 });
