@@ -135,7 +135,10 @@ test('RD-4B1 creates an exact X junction atomically, retains old road and verifi
  assert.deepEqual(nwVerifyRoadEditDelta(base,proposal.project,intent,res,proposal.effects),proposal.effects);
  const bad=structuredClone(proposal.project);bad.world.entities.find(e=>e.id===targetId).payload.width++;
  assert.throws(()=>nwVerifyRoadEditDelta(base,bad,intent,res,proposal.effects),/delta/);
- const result=apply(h,r),junction=r.effects.find(e=>e.kind==='junction').id;
+ assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
+ assert.throws(()=>apply(h,r),e=>e.diagnostic?.code==='STALE_REVIEW');
+ const fresh=h.previewRoad(intent);assert.deepEqual(fresh.effects,r.effects);
+ const result=apply(h,fresh),junction=fresh.effects.find(e=>e.kind==='junction').id;
  assert.deepEqual(result.world.entities.find(e=>e.id===junction).geometry.position,{x:220,y:200,z:0});
  const incident=result.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(junction));
  assert.equal(incident.length,4);assert.equal(incident.filter(e=>e.payload.width===6).length,2);assert.equal(incident.filter(e=>e.payload.width===4).length,2);
