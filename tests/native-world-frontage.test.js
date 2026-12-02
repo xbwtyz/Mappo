@@ -147,3 +147,28 @@ test('frontage selects the shortest eligible provider route and exact replay ret
  assert.deepEqual(nwBuildReviewedFrontage(base,q,plan,nwCreateStructureMeter()).project,proposal.project);
  nwValidateRelationships(proposal.project,nwCreateStructureMeter());assert.deepEqual(base,before);
 });
+
+
+test('Royal Curvature B1 admits a direct frontage ray to a later bent-road segment, without mutating records',()=>{
+ const {base,building,path,binding,connection}=fixture(),road=base.world.entities.find(e=>e.id===connection.targetId);
+ const entranceEnd=binding.payload.providerPort.end,oldPoints=entranceEnd==='start'?path.geometry.points:[...path.geometry.points].reverse();
+ const entry=oldPoints[0],next=oldPoints[1],length=Math.hypot(next.x-entry.x,next.y-entry.y),direction={x:(next.x-entry.x)/length,y:(next.y-entry.y)/length};
+ const side={x:-direction.y,y:direction.x},point=(along,away)=>({x:entry.x+side.x*along+direction.x*away||0,y:entry.y+side.y*along+direction.y*away||0,z:0});
+ const from=point(-20,28),bend=point(-20,14),to=point(20,14);
+ const start=base.world.entities.find(e=>e.id===road.payload.startId),end=base.world.entities.find(e=>e.id===road.payload.endId);
+ const shaped={...road,geometry:{...road.geometry,interior:[bend]}};
+ const es=new Map([building,path,shaped,{...start,geometry:{...start.geometry,position:from}},{...end,geometry:{...end.geometry,position:to}}].map(e=>[e.id,e]));
+ const verts=nwGeometryWorldPolygons(building,nwCreateStructureMeter()).flatMap(p=>p.outer),bounds={minX:Math.min(...verts.map(p=>p.x)),maxX:Math.max(...verts.map(p=>p.x)),minY:Math.min(...verts.map(p=>p.y)),maxY:Math.max(...verts.map(p=>p.y))};
+ const before=structuredClone([...es]),route=nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter());
+ assert.equal(route.roadId,road.id);assert.equal(route.station.distance,34);assert.equal(route.station.side,'left');
+ assert.equal(route.points.length,2);
+ const oriented=entranceEnd==='start'?route.points:[...route.points].reverse();
+ assert.deepEqual(oriented[0],{...entry,z:0});assert.deepEqual(oriented[1],point(0,14-road.payload.width/2));
+ assert.deepEqual([...es],before);
+ assert.deepEqual(nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter()),route);
+ assert.throws(()=>nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+ const nearBend=point(-.0005,14),nearStart=point(-.0005,28),nearRoad={...shaped,geometry:{...shaped.geometry,interior:[nearBend]}};
+ const blocked=new Map(es);blocked.set(road.id,nearRoad);blocked.set(start.id,{...start,geometry:{...start.geometry,position:nearStart}});
+ assert.throws(()=>nwAccessFrontageProvider(path,binding,connection,nearRoad,blocked,direction,bounds,nwCreateStructureMeter()),code('RELATIONSHIP_CONFLICT'));
+ assert.deepEqual([...es],before);
+});

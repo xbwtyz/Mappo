@@ -1,4 +1,4 @@
-import { nwGeometryWorldPolygons,nwValidateCandidatePath } from './world-geometry.js';
+import { nwGeometryWorldPolygons,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics } from './world-geometry.js';
 import { nwPosePoint } from './world-pose.js';
 import { NwDiagnosticError, nwIsEngineRefusal } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
@@ -301,6 +301,45 @@ export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateSt
  return actual;
 }
 
+// Royal Curvature B1: direct frontage rays against individual segments of
+// a real bent provider. The candidate station is cumulative along the
+// complete road. Do not synthesize a temporary straight road or exempt
+// neighbouring segments from clearance checks. No new authority.
+function nwAccessBentDirectFrontage(c,road,m){
+ const points=nwRoadCentreline(road,c.es),rad=c.path.payload.width/2,r=road.payload.width/2;
+ const vx=c.direction.x,vy=c.direction.y,minLeg=rad+.001,candidates=[];
+ let prefix=0;
+ for(let i=0;i<points.length-1;i++){
+  m.spend();const {a,b,length:len,end}=nwRoadSegmentMetrics(points,i,prefix),start=prefix;prefix=end;
+  if(!len)continue;
+  const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;
+  const side=(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0?'left':'right',s=side==='left'?1:-1;
+  const nx=-uy*s,ny=ux*s,approach=-(vx*nx+vy*ny);
+  const height=(c.entry.x-a.x)*nx+(c.entry.y-a.y)*ny-r;
+  // This is only a prefilter; the exact existing terminal/entrance
+  // validators decide whether the represented ray is admissible.
+  if(approach<1-1e-12||height<=minLeg)continue;
+  const travel=height/approach,terminal={x:c.entry.x+vx*travel||0,y:c.entry.y+vy*travel||0,z:0};
+  const local=(terminal.x-a.x)*ux+(terminal.y-a.y)*uy;
+  if(travel<=minLeg||local<=minLeg||len-local<=minLeg)continue;
+  const station={kind:'roadStation',distance:start+local,side};
+  const routePoints=nwRepairPoints(c,{end:terminal});
+  candidates.push({roadId:road.id,station,points:routePoints,length:nwRoadSegmentMetrics(routePoints,0).length,index:i});
+ }
+ candidates.sort((a,b)=>{m.spend();return a.length-b.length||a.index-b.index;});
+ let last=null;
+ for(const route of candidates){
+  m.spend();
+  const path={...c.path,geometry:{...c.path.geometry,points:route.points}},connection={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:route.station}};
+  try{
+   nwValidateCandidatePath(route.points,m);
+   nwValidateExclusiveAccessRoute(path,c.binding,connection,c.es,m);
+   return {roadId:route.roadId,station:route.station,points:route.points};
+  }catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;last=error;}
+ }
+ if(last)throw last;
+ nwRepairFail('no eligible direct bent-road frontage station','RELATIONSHIP_CONFLICT');
+}
 // RE-11D: fixed frontage departure. Reuse the existing bounded station
 // geometry, but derive the departure from the selected local face rather
 // than the old route. No discovery or authority is granted by this helper.
@@ -309,7 +348,8 @@ export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateSt
 export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m){
  const c=nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true});
  c.direction=direction;
- if(road?.kind!=='road'||road.payload.rights!=='public'||road.geometry.interior.length)nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
+ if(road?.kind!=='road'||road.payload.rights!=='public')nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
+ if(road.geometry.interior.length)return nwAccessBentDirectFrontage(c,road,m);
  const a=es.get(road.payload.startId).geometry.position,b=es.get(road.payload.endId).geometry.position;
  const len=Math.hypot(b.x-a.x,b.y-a.y),rad=path.payload.width/2,r=road.payload.width/2;
  if(!len)nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
