@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwCanonicalWorldBytes,nwEncodeNativeDocument,nwDecodeNativeDocument } from '../src/native/world-archive.js';
-import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta,nwAccessPlans,nwAccessProviderDistances,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows,nwAccessBetterThanDirect } from '../src/native/world-access.js';
+import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta,nwAccessPlans,nwAccessProviderDistances,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows,nwAccessBetterThanDirect,nwAccessGroupReassign,nwAccessGroupReviewed } from '../src/native/world-access.js';
+import { nwCreateAuthority } from '../src/native/world-authority.js';
+import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 function accessFixture(remote=false){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
@@ -134,4 +136,46 @@ test('Royal Access B1: direct comparison uses physical path geometry rather than
  record.geometry.points=[a,{...a,x:a.x+10},b];
  assert(nwAccessBetterThanDirect(base,i,longer,[{...original,length:1e9}],m).length===1);
  assert.throws(()=>nwAccessBetterThanDirect(base,i,proposal,[original],nwCreateStructureMeter(1)),/work exhausted/);
+});
+
+ // B2a is a detached station-kernel fixture, deliberately not a validated
+ // city: parallel providers isolate strict improvement and exact replay.
+function groupRankingFixture(){
+ const ns='0123456789abcdef0123456789abcdef';let n=0;const id=()=> 'e:'+ns+':'+(++n),pt=(x,y)=>({x,y,z:0});
+ const entities=[],road=y=>{
+  const startId=id(),endId=id();
+  entities.push({id:startId,kind:'junction',geometry:{position:pt(-30,y)}},{id:endId,kind:'junction',geometry:{position:pt(30,y)}});
+  const r={id:id(),kind:'road',geometry:{interior:[]},payload:{startId,endId,width:6,rights:'public'}};entities.push(r);return r;
+ };
+ const old=road(0),near=road(8),far=road(-10),tie=road(0);
+ const path={id:id(),kind:'accessPath',origin:'generated',geometry:{points:[pt(0,20),pt(0,3)]},payload:{width:2,rights:'public'}};
+ entities.push(path);
+ const binding={id:id(),kind:'access-binding',sourceId:id(),targetId:path.id,payload:{providerPort:{end:'start'}}};
+ const edge={id:id(),kind:'connection',sourceId:path.id,targetId:old.id,payload:{sourcePort:{end:'end'},targetPort:{kind:'roadStation',distance:30,side:'left'}}};
+ const w={entities,relations:[binding,edge],policies:{rules:[],locks:[]}},es=new Map(entities.map(e=>[e.id,e]));
+ const choose=(prefer=true,m=nwCreateStructureMeter(),map=es)=>nwAccessGroupReassign(path,binding,edge,old,map,0,0,nwCreateAuthority(w,m),m,false,false,prefer);
+ const replay=(row,prefer=true,m=nwCreateStructureMeter())=>nwAccessGroupReviewed(path,binding,edge,old,es,0,0,row,m,false,false,prefer);
+ return {w,es,old,near,far,tie,path,edge,choose,replay};
+}
+test('Royal Access B2a: opt-in nearer provider beats eligible original and cold replay is exact',()=>{
+ const f=groupRankingFixture(),before=structuredClone(f.w),old=f.choose(false),better=f.choose();
+ assert.equal(old.roadId,f.old.id);assert.equal(better.roadId,f.near.id);
+ assert.equal(old.points.at(-1).y,3);assert.equal(better.points.at(-1).y,11);
+ const row={connectionId:f.edge.id,roadId:better.roadId,side:better.station.side,distance:better.station.distance};
+ assert.deepEqual(f.replay(row),better);assert.deepEqual(f.replay(null),old);
+ assert.throws(()=>f.replay(row,false),/replaces eligible original/);
+ assert.throws(()=>f.replay({...row,distance:31}),/station differs/);
+ assert.deepEqual(f.choose(true,nwCreateStructureMeter(),new Map([...f.es].reverse())),better);
+ assert.deepEqual(f.w,before);
+});
+test('Royal Access B2a: denied optional provider retains original; worse and equal replay refused',()=>{
+ const f=groupRankingFixture();
+ f.w.policies.rules.push({targetId:f.near.id,actor:'automated',action:'rebind',decision:'deny'});
+ assert.equal(f.choose().roadId,f.old.id);
+ for(const road of [f.far,f.tie]){
+  assert.throws(()=>f.replay({connectionId:f.edge.id,roadId:road.id,side:'left',distance:30}),/does not improve original/);
+ }
+ f.w.policies.rules=[];f.w.policies.locks.push({targetId:f.path.id,aspect:'geometry'});
+ assert.equal(f.choose().roadId,f.old.id);
+ assert.throws(()=>f.choose(true,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
 });

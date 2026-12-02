@@ -169,23 +169,35 @@ export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,
  if(road?.id!==connection.targetId||!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station','RELATIONSHIP_CONFLICT');
  return {points:nwRepairPoints(c,plan),station:plan.station};
 }
-// One bounded linear scan per affected route, same-provider preferred.
-// Rank authorized alternate routes by shared physical proximity and route score.
-// No Cartesian product, retries on blocked geometry, or per-route budget.
-export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m,directional=false,allowBent=false){
+// Royal Access B2a: opt-in comparison against the eligible original.
+// Existing callers retain preservation-first behavior until coordinated
+// candidate admission is integrated. No Cartesian product or extra treasury.
+export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m,directional=false,allowBent=false,preferBetter=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
  const original=allowBent?nwRepairMovementStation(c,road,m,connection.payload.targetPort.side):nwRepairStation(c,road,m);
- if(original&&original.station.side===connection.payload.targetPort.side)return {roadId:road.id,points:nwRepairPoints(c,original),station:original.station};
+ const eligible=original&&original.station.side===connection.payload.targetPort.side;
+ const retain=()=>({roadId:road.id,points:nwRepairPoints(c,original),station:original.station});
+ if(eligible&&!preferBetter)return retain();
+ // Denied optional improvement is not authority to abandon preservation.
+ // A required repair with no eligible original retains the existing errors.
  for(const id of [binding.id,road.id]){
-  m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+  m.spend();
+  if(eligible){if(!authority.resolve({targetId:id,actor:'automated',action:'rebind',defaultAllowed:true,guard:true}).allowed)return retain();}
+  else nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
  }
  for(const effect of [{id:path.id,action:'reshape'},{id:connection.id,action:'rebind'}]){
-  m.spend();nwRequireAuthority(authority,{...effect,actor:'automated'},{defaultAllowed:true});
+  m.spend();
+  if(eligible){if(!authority.resolve({targetId:effect.id,actor:'automated',action:effect.action,defaultAllowed:true}).allowed)return retain();}
+  else nwRequireAuthority(authority,{...effect,actor:'automated'},{defaultAllowed:true});
  }
- let best=null,bestScore=null;
+ let best=eligible?original:null,bestScore=eligible?nwAccessRouteScore(nwRepairPoints(c,original),road.id,road.id,m,nwAccessRoadDistance(c.entry,road,es,m)):null;
  for(const {road:candidate,proximity} of nwAccessProviderRows(es,c.entry,m)){
-  m.spend();if(candidate.id===road.id||!allowBent&&candidate.geometry.interior.length)continue;
+  m.spend();
+  // Sorted proximity is the primary score: strictly farther providers
+  // cannot beat the incumbent. Equal-distance candidates remain eligible.
+  if(preferBetter&&bestScore&&proximity>bestScore.proximity)break;
+  if(candidate.id===road.id||!allowBent&&candidate.geometry.interior.length)continue;
   const plan=allowBent?nwRepairMovementStation(c,candidate,m):nwRepairStation(c,candidate,m);if(!plan)continue;
   if(!authority.resolve({targetId:candidate.id,actor:'automated',action:'rebind',defaultAllowed:true,guard:true}).allowed)continue;
   const override={...connection,targetId:candidate.id,payload:{...connection.payload,targetPort:plan.station}};
@@ -197,9 +209,10 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
  if(!best)nwRepairFail('no authorized alternate provider station','RELATIONSHIP_CONFLICT');
  return {roadId:best.roadId,points:nwRepairPoints(c,best),station:best.station};
 }
-// Cold replay of an exact reviewed alternate. No discovery, ranking or
-// retry. The independent group delta verifier still checks the entire world.
-export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m,directional=false,allowBent=false){
+// Cold replay of an exact reviewed alternate. No provider discovery or retry.
+// When improvement is enabled, compare only the reviewed and original routes.
+// Independent delta verification and original-world authority remain mandatory.
+export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m,directional=false,allowBent=false,preferBetter=false){
  const ctx=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
  if(!row){
@@ -209,9 +222,14 @@ export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,
  }
  if(row.connectionId!==connection.id||row.roadId===road.id)nwRepairFail('invalid reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
  const original=allowBent?nwRepairMovementStation(ctx,road,m,connection.payload.targetPort.side):nwRepairStation(ctx,road,m);
- if(original&&original.station.side===connection.payload.targetPort.side)nwRepairFail('reviewed alternate replaces eligible original','INTERNAL_VERIFICATION_DEFECT');
- const plan=allowBent?nwRepairMovementStation(ctx,es.get(row.roadId),m):nwRepairStation(ctx,es.get(row.roadId),m);
+ const eligible=original&&original.station.side===connection.payload.targetPort.side;
+ if(eligible&&!preferBetter)nwRepairFail('reviewed alternate replaces eligible original','INTERNAL_VERIFICATION_DEFECT');
+ const candidate=es.get(row.roadId),plan=allowBent?nwRepairMovementStation(ctx,candidate,m):nwRepairStation(ctx,candidate,m);
  if(!plan||plan.station.side!==row.side||plan.station.distance!==row.distance)nwRepairFail('reviewed alternate station differs','INTERNAL_VERIFICATION_DEFECT');
+ if(eligible){
+  const score=(p,r)=>nwAccessRouteScore(nwRepairPoints(ctx,p),r.id,road.id,m,nwAccessRoadDistance(ctx.entry,r,es,m));
+  if(nwCompareAccessScores(score(plan,candidate),score(original,road))>=0)nwRepairFail('reviewed alternate does not improve original','INTERNAL_VERIFICATION_DEFECT');
+ }
  return {roadId:plan.roadId,points:nwRepairPoints(ctx,plan),station:plan.station};
 }
 // Curvature C1a: single-building movement can use the proven local
