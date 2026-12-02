@@ -868,7 +868,8 @@ test('Open Kingdom: road reshape through the public API, exact preview and conse
 // All changes to the adopted world then use the actual public API.
 function nwApiBentFrontageFixture(){
  const {api,host}=fixture(),archive=JSON.parse(api.world.exportArchive()),w=archive.project.world;
- const building=w.entities.find(e=>e.kind==='building'),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id);
+ const firstGeneratedId=api.world.getEntities('building')[0].id;
+ const building=w.entities.find(e=>e.id===firstGeneratedId),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id);
  const path=w.entities.find(e=>e.id===binding.targetId),connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id),road=w.entities.find(e=>e.id===connection.targetId);
  const start=w.entities.find(e=>e.id===road.payload.startId),end=w.entities.find(e=>e.id===road.payload.endId);
  assert.equal(start.geometry.position.x,0);assert.equal(start.geometry.position.y,0);
