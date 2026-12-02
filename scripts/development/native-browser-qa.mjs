@@ -811,6 +811,56 @@ for(const engine of [chromium,firefox]){
   await get('nw-undo').click();assert.match(await get('nw-counts').textContent(),/7 roads/);
   await get('nw-redo').click();assert.match(await get('nw-counts').textContent(),/8 roads/);
   await page.screenshot({path:new URL(engine.name()+'-road-split.png',dir).pathname});
+  // RD-4B2: real mounted crossroads on a served road. Regenerate a
+  // disposable small city; preserve every building and physical access path.
+  {
+   const setup=await page.evaluate(()=>{
+    const api=window.Mappo,commit=q=>{const r=api.edit.preview(q);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;};
+    api.world.generate({preset:'small',seed:42,name:'Royal Crossroads',replace:true});
+    const targetId=api.world.getSnapshot().project.world.relations.find(r=>r.kind==='connection').targetId;
+    const startId=commit({operation:'junction-create',x:24,y:-24}),endId=commit({operation:'junction-create',x:24,y:24});
+    return {targetId,startId,endId,base:api.world.getSnapshot(),history:api.edit.history()};
+   });
+   const {targetId,startId,endId,base,history}=setup,q={operation:'road-create-crossroads',targetId,startId,endId,width:2};
+   const first=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   assert(first.effects.some(e=>e.kind==='connection'&&e.action==='rebind'));
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
+   await get('nw-entity').selectOption(targetId);await get('nw-road-start').selectOption(startId);await get('nw-road-end').selectOption(endId);await get('nw-road-width').fill('2');
+   await get('nw-road-create').click();assert(await get('nw-apply').isDisabled(),'ordinary creation must remain strict');
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
+   await get('nw-road-crossroads').click();assert(await get('nw-apply').isEnabled());
+   assert.equal(await get('nw-effects').textContent(),first.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
+   await get('nw-cancel').click();assert(await get('nw-apply').isDisabled());
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),history);
+   await get('nw-road-crossroads').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Native road edit applied');
+   const after=await page.evaluate(()=>window.Mappo.world.getSnapshot()),w=after.project.world,old=base.project.world;
+   assert.equal(after.revision,base.revision+1);
+   const junctionId=first.effects.find(e=>e.kind==='junction'&&e.action==='create').id;
+   const tail=w.entities.find(e=>e.kind==='road'&&e.payload.startId===junctionId&&e.payload.width===6);
+   assert(tail);assert.deepEqual(w.entities.find(e=>e.id===junctionId).geometry.position,{x:24,y:0,z:0});
+   assert.equal(w.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(junctionId)).length,4);
+   assert.deepEqual(w.entities.filter(e=>!['road','junction'].includes(e.kind)),old.entities.filter(e=>!['road','junction'].includes(e.kind)));
+   let rebound=0;
+   for(const r of old.relations){
+    const actual=w.relations.find(e=>e.id===r.id);
+    if(r.kind==='connection'&&r.targetId===targetId&&r.payload.targetPort.distance>24){
+     rebound++;assert.deepEqual(actual,{...r,targetId:tail.id,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:r.payload.targetPort.distance-24}}});
+    }else assert.deepEqual(actual,r);
+   }
+   assert(rebound>0);nwValidateRelationships(after.project,nwCreateStructureMeter());
+   assert.equal((await page.evaluate(()=>window.Mappo.edit.history())).undo,history.undo+1);
+   await get('nw-fit').click();await page.screenshot({path:new URL(engine.name()+'-royal-crossroads.png',dir).pathname});
+   await get('nw-undo').click();const undone=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+   assert.deepEqual(undone.project.world.entities,old.entities);assert.deepEqual(undone.project.world.relations,old.relations);
+   await get('nw-redo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),after.project);
+   const download=page.waitForEvent('download');await get('nw-save').click();
+   const archive=await readFile(await (await download).path());await get('nw-open').setInputFiles({name:'crossroads-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
+   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),after.project);
+   console.log('ROYAL_CROSSROADS '+JSON.stringify({browser:engine.name(),apiUiParity:true,strictCreate:true,atomic:true,cancel:true,undo:true,redo:true,archive:true,incidentRoads:4,rebound,buildingsPreserved:true,accessGeometryPreserved:true}));
+  }
   // LC-7: bounded medium/large mounted interaction trials. Real pointerdown
   // and initial move establish capture; scripted bursts stress the same
   // pointermove handler without introducing Playwright transport latency

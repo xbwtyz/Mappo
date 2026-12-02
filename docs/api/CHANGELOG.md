@@ -8,9 +8,9 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
-## 0.19.0 — Explicit crossroads creation (candidate)
+## 0.19.0 — Explicit crossroads creation
 
-Adds `edit.roadCrossroads` and `road-create-crossroads` with selected existing road ID and new-road endpoints/width. Supports a single exact T/X meeting of straight roads, bounded replay, station remapping and exact consent; normal road-create stays strict. No schema or archive format changes. Existing 0.18.0 documentation remains available. Qualification pending.
+Adds `edit.roadCrossroads` and `road-create-crossroads` with selected existing road ID and new-road endpoints/width. Supports a single exact T/X meeting of straight roads, bounded replay, station remapping and exact consent; normal road-create stays strict. No schema or archive format changes. Existing 0.18.0 documentation remains available. Qualified source 9a0a586c7a77897f2699e19f9d870819321c2e90: Scout 46787146057; Native Preview 46787145909; Draft 46787154423. Additional mounted and served-road B2 proofs pending.
 
 ## 0.18.0 — World lifecycle parity
 

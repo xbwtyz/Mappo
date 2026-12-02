@@ -157,3 +157,35 @@ test('RD-4B1 reuses existing T junction; refuses protected old road and noncross
  const after=apply(h,r);assert.deepEqual(after.world.entities.find(e=>e.id===targetId),before.world.entities.find(e=>e.id===targetId));
  assert.equal(after.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(b)).length,3);
 });
+
+test('RD-4B2 crosses a served street and remaps stations without moving a building or path',()=>{
+ const {host:h,served}=fixture(),add=(x,y)=>{const r=h.previewRoad({operation:'junction-create',x,y});apply(h,r);return r.effects[0].id;};
+ const a=h.view().document.project.world.entities.find(e=>e.id===served.payload.startId).geometry.position;
+ const x=a.x+24,startId=add(x,a.y-24),endId=add(x,a.y+24),i={operation:'road-create-crossroads',targetId:served.id,startId,endId,width:2};
+ const before=h.view(),base=before.document.project,w=base.world;
+ const stations=w.relations.filter(r=>r.kind==='connection'&&r.targetId===served.id);
+ const downstream=stations.filter(r=>r.payload.targetPort.distance>24);assert(downstream.length>0);
+ for(const r of downstream){
+  const locked=structuredClone(base);locked.world.policies.locks.push({targetId:r.sourceId,aspect:'function'});
+  assert.throws(()=>nwReserveRoadEdit(locked,i),/hard-protected/);
+ }
+ const r=h.previewRoad(i);assert.equal(h.view(),before);assert.equal(r.effects.filter(e=>e.kind==='connection'&&e.action==='rebind').length,downstream.length);
+ const after=apply(h,r),s=after.world,junction=r.effects.find(e=>e.kind==='junction').id,tail=s.entities.find(e=>e.kind==='road'&&e.payload.startId===junction&&e.payload.width===served.payload.width);
+ assert(tail);assert.deepEqual(s.entities.filter(e=>!['road','junction'].includes(e.kind)),w.entities.filter(e=>!['road','junction'].includes(e.kind)));
+ for(const rel of w.relations){
+  const actual=s.relations.find(e=>e.id===rel.id);
+  assert.deepEqual(actual,downstream.includes(rel)?{...rel,targetId:tail.id,payload:{...rel.payload,targetPort:{...rel.payload.targetPort,distance:rel.payload.targetPort.distance-24}}}:rel);
+ }
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(after));
+ const undone=h.undo().document.project;assert.deepEqual(undone.world.entities,w.entities);assert.deepEqual(undone.world.relations,w.relations);
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(after));
+});
+test('RD-4B2 rejects another crossing, overlap and near miss without changing world/history',()=>{
+ const {h,a,b,add,intent}=crossroadsFixture(),extraStart=add(200,210),extraEnd=add(240,210);
+ apply(h,h.previewRoad({operation:'road-create',startId:extraStart,endId:extraEnd,width:4}));
+ const farStart=add(250,180),farEnd=add(250,220),before=h.view(),history=h.history();
+ assert.throws(()=>h.previewRoad(intent),/intersection lacks compatible shared junction/);
+ assert.throws(()=>h.previewRoad({...intent,startId:a,endId:b}),/exact T or X crossing/);
+ assert.throws(()=>h.previewRoad({...intent,startId:farStart,endId:farEnd}),/exact T or X crossing/);
+ assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
+});
