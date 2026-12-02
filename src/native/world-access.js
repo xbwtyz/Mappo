@@ -59,12 +59,13 @@ function nwRepairContext(base,intent,m){
  if(expanded){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,moved.geometry.transform),z:0};}
  return {w,es,building,path,binding,connection,...entrance,moved};
 }
-function nwRepairPolicy(c,roadId,m){
+function nwRepairPolicy(c,plan,m){
+ const roadId=plan.roadId;
  const authority=nwCreateAuthority(c.w,m);
  nwRequireAuthority(authority,{id:c.building.id,actor:'manual',action:'translate'});
  nwRequireAuthority(authority,{id:c.path.id,actor:'automated',action:'reshape'},{defaultAllowed:true});
  nwRequireAuthority(authority,{id:c.connection.id,actor:'automated',action:'rebind'},{defaultAllowed:true});
- nwRequireAuthority(authority,{id:c.connection.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:{...c.connection,targetId:roadId}});
+ nwRequireAuthority(authority,{id:c.connection.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:{...c.connection,targetId:roadId,payload:{...c.connection.payload,targetPort:plan.station}}});
  // Preserve explicit function protections on the service and binding.
  for(const id of new Set([c.binding.id,c.connection.targetId,roadId])){
   m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
@@ -164,10 +165,10 @@ function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=fal
  if(expanded||directional?.stagedEntry===true){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
  return {path,binding,connection,es,...entrance};
 }
-// Group translation only, with a stationary road network. Preserve the
+// Shared stationary-network translation recovery (single and group). Preserve the
 // ordinary valid route; otherwise try the bounded frontage turn families.
 // Never rank a route that fails actual local clearance. No new authority.
-function nwGroupValidatedStation(c,road,m,allowBent,requiredSide=null){
+function nwValidatedMovementStation(c,road,m,allowBent,requiredSide=null){
  if(road?.kind!=='road'||road.payload.rights!=='public'||!allowBent&&road.geometry.interior.length)return null;
  const original=allowBent?nwRepairMovementStation(c,road,m,requiredSide):nwRepairStation(c,road,m);
  if(original&&(requiredSide===null||original.station.side===requiredSide)){
@@ -187,7 +188,7 @@ function nwGroupValidatedStation(c,road,m,allowBent,requiredSide=null){
  return {roadId:road.id,station:route.station,end:points.at(-1),...(points.length>2?{bends:points.slice(1,-1)}:{}),length};
 }
 function nwGroupStation(c,road,m,allowBent,requiredSide,validateRoutes){
- if(validateRoutes)return nwGroupValidatedStation(c,road,m,allowBent,requiredSide);
+ if(validateRoutes)return nwValidatedMovementStation(c,road,m,allowBent,requiredSide);
  return allowBent?nwRepairMovementStation(c,road,m,requiredSide):nwRepairStation(c,road,m);
 }
 export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false,allowBent=false,validateRoutes=false){
@@ -283,10 +284,21 @@ function nwRepairMovementStation(c,road,m,requiredSide=null){
  let length=0;for(let i=0;i<points.length-1;i++){m.spend();length+=nwRoadSegmentMetrics(points,i).length;}
  return {roadId:road.id,station:route.station,end:points.at(-1),...(points.length>2?{bends:points.slice(1,-1)}:{}),length};
 }
-function nwRepairCandidate(base,intent,plan,m){
- const c=nwRepairContext(base,intent,m),station=nwRepairMovementStation(c,c.es.get(plan.roadId),m);
+// Single-root translation uses the same validated station/turn kernel as
+// stationary-network group movement. Prefer the original side if it is
+// still admissible; otherwise the opposite side is an explicit candidate.
+// The obstruction-clearance agenda retains its original raw station
+// contract, because its reviewed route must survive stripping obstructions.
+function nwSingleMovementStation(c,road,m,clearance=false){
+ if(clearance)return nwRepairMovementStation(c,road,m);
+ if(road?.id!==c.connection.targetId)return nwValidatedMovementStation(c,road,m,true);
+ const side=c.connection.payload.targetPort.side;
+ return nwValidatedMovementStation(c,road,m,true,side)??nwValidatedMovementStation(c,road,m,true,side==='left'?'right':'left');
+}
+function nwRepairCandidate(base,intent,plan,m,clearance=false){
+ const c=nwRepairContext(base,intent,m),station=nwSingleMovementStation(c,c.es.get(plan.roadId),m,clearance);
  if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station','INTERNAL_VERIFICATION_DEFECT');
- nwRepairPolicy(c,plan.roadId,m);
+ nwRepairPolicy(c,plan,m);
  const points=nwRepairPoints(c,plan);
  const path={...c.path,geometry:{...c.path.geometry,points}};
  const connection={...c.connection,targetId:plan.roadId,payload:{...c.connection.payload,targetPort:plan.station}};
@@ -329,9 +341,9 @@ export function nwAccessRouteScore(points,roadId,originalId,m,proximity=0){
 export function nwCompareAccessScores(a,b){
  return a.proximity-b.proximity||a.length-b.length||a.bends-b.bends||a.continuity-b.continuity||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:0);
 }
-// One bounded provider pass with deterministic order. Do not preempt the
-// caller's candidate validation: potential obstruction-clearance plans
-// must remain available even when the current world would block a route.
+// One bounded provider pass with deterministic order. The caller selects
+// either locally validated movement stations or raw obstruction-clearance
+// stations; neither mode bypasses independent whole-world admission.
 export function nwAccessProviderRows(es,entry,m){
  const rows=[];
  for(const road of es.values()){
@@ -347,10 +359,13 @@ export function nwAccessProviderDistances(base,intent,m){
  for(const {road,proximity} of nwAccessProviderRows(c.es,c.entry,m)){m.spend();distances.set(road.id,proximity);}
  return {original:c.connection.targetId,distances};
 }
-export function nwAccessPlans(base,intent,m=nwCreateStructureMeter()){
+export function nwAccessPlans(base,intent,m=nwCreateStructureMeter(),clearance=false){
  const c=nwRepairContext(base,intent,m),candidates=[];
  for(const {road,proximity} of nwAccessProviderRows(c.es,c.entry,m)){
-  m.spend();const plan=nwRepairMovementStation(c,road,m);
+  // Proximity is the primary score and rows are ordered. Keep equal
+  // distances eligible, but do not spend on providers outside the top cap.
+  if(candidates.length>=NW_ACCESS_CANDIDATES&&proximity>candidates[NW_ACCESS_CANDIDATES-1].score.proximity)break;
+  m.spend();const plan=nwSingleMovementStation(c,road,m,clearance);
   if(plan)candidates.push({plan,score:nwAccessRouteScore(nwRepairPoints(c,plan),road.id,c.connection.targetId,m,proximity)});
  }
  candidates.sort((a,b)=>{m.spend();return nwCompareAccessScores(a.score,b.score);});
@@ -375,10 +390,10 @@ export function nwAccessBetterThanDirect(base,intent,directProject,plans,m){
  }
  return better;
 }
-export function nwAccessRoutePoints(base,intent,plan,m=nwCreateStructureMeter()){
- const c=nwRepairContext(base,intent,m),station=nwRepairMovementStation(c,c.es.get(plan.roadId),m);
+export function nwAccessRoutePoints(base,intent,plan,m=nwCreateStructureMeter(),clearance=false){
+ const c=nwRepairContext(base,intent,m),station=nwSingleMovementStation(c,c.es.get(plan.roadId),m,clearance);
  if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station','INTERNAL_VERIFICATION_DEFECT');
- nwRepairPolicy(c,plan.roadId,m);
+ nwRepairPolicy(c,plan,m);
  return nwRepairPoints(c,station);
 }
 export function nwChooseAccess(base,intent,m=nwCreateStructureMeter()){
@@ -391,10 +406,10 @@ export function nwChooseAccess(base,intent,m=nwCreateStructureMeter()){
  }
  nwRepairFail('no verified access route: '+last,'NO_VERIFIED_CANDIDATE');
 }
-export function nwBuildAccess(base,intent,plan,m=nwCreateStructureMeter()){return nwRepairCandidate(base,intent,plan,m);}
-export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateStructureMeter()){
+export function nwBuildAccess(base,intent,plan,m=nwCreateStructureMeter(),clearance=false){return nwRepairCandidate(base,intent,plan,m,clearance);}
+export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateStructureMeter(),clearance=false){
  const c=nwRepairContext(base,intent,m),a=base.world,b=after.world;
- nwRepairPolicy(c,plan.roadId,m);
+ nwRepairPolicy(c,plan,m);
  const eq=(x,y)=>nwRepairEq(x,y,m);
  if(base.schemaVersion!==after.schemaVersion||a.id!==b.id||a.name!==b.name||a.units!==b.units||a.coordinateSystem!==b.coordinateSystem||!eq(a.allocation,b.allocation)||!eq(a.policies,b.policies))nwRepairFail('delta metadata changed','INTERNAL_VERIFICATION_DEFECT');
  if(a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)nwRepairFail('delta lifecycle changed','INTERNAL_VERIFICATION_DEFECT');
@@ -417,7 +432,7 @@ export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateSt
   }else if(!eq(old,e))nwRepairFail('delta unrelated relation changed','INTERNAL_VERIFICATION_DEFECT');
  }
  if(!eq(nwRepairSort(actual),reported))nwRepairFail('delta effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
- const road=c.es.get(plan.roadId),station=nwRepairMovementStation(c,road,m);
+ const road=c.es.get(plan.roadId),station=nwSingleMovementStation(c,road,m,clearance);
  if(!station||!eq(station,plan))nwRepairFail('delta reviewed station differs','INTERNAL_VERIFICATION_DEFECT');
  nwValidateRelationships(after,m);
  return actual;

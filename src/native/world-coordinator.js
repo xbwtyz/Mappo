@@ -32,7 +32,7 @@ function nwCoordSearchMeter(root){
 }
 function nwCoordCombinedPlan(base,i,route,m){
  if(!i.allowClearance)nwCoordFail('clearance not authorized','CONSENT_REQUIRED');
- const points=nwAccessRoutePoints(base,nwCoordAccessIntent(i),route,m),clearance=nwPlanClearance(base,nwCoordClearIntent(i),m,points);
+ const points=nwAccessRoutePoints(base,nwCoordAccessIntent(i),route,m,true),clearance=nwPlanClearance(base,nwCoordClearIntent(i),m,points);
  if(!clearance.roots.length)nwCoordFail('combined plan has no obstruction','CANDIDATE_UNAVAILABLE');
  return {strategy:'combined',route,clearance};
 }
@@ -40,7 +40,7 @@ function nwCoordBuildCombined(base,i,plan,m){
  const expected=nwCoordCombinedPlan(base,i,plan.route,m);
  if(!nwCoordEq(expected,plan,m))nwCoordFail('combined plan differs');
  const stripped=nwClearStrip(base,plan.clearance,m);
- const r=nwBuildAccess(stripped,nwCoordAccessIntent(i),plan.route,m);
+ const r=nwBuildAccess(stripped,nwCoordAccessIntent(i),plan.route,m,true);
  return {...r,intent:i,effects:nwCoordSort([...plan.clearance.effects,...r.effects])};
 }
 function nwCoordRoadClearBuild(base,i,plan,m){
@@ -106,7 +106,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  for(const e of [...after.world.entities,...after.world.relations]){m.spend();if(actualIds.has(e.id)||removed.has(e.id))nwCoordFail('retirement inventory differs');actualIds.add(e.id);}
  for(const e of [...base.world.entities,...base.world.relations]){m.spend();if(!removed.has(e.id)&&!actualIds.has(e.id))nwCoordFail('unrelated record retired');}
  const stripped=nwClearStrip(base,expected.clearance,m),movement=reported.filter(e=>!removed.has(e.id));
- const actual=nwVerifyAccessDelta(stripped,after,nwCoordAccessIntent(i),plan.route,movement,m);
+ const actual=nwVerifyAccessDelta(stripped,after,nwCoordAccessIntent(i),plan.route,movement,m,true);
  if(!nwCoordEq(nwCoordSort([...expected.clearance.effects,...actual]),reported,m))nwCoordFail('combined effect inventory differs');
  nwValidateRelationships(after,m);
  return reported;
@@ -201,6 +201,13 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   // feasible result; no claim of globally minimal demolition.
   winner=attempt('clearance',()=>{const clearance=nwPlanClearance(base,nwCoordClearIntent(i),m);if(!clearance.roots.length)nwCoordFail('no direct obstruction to retire','CANDIDATE_UNAVAILABLE');return run({strategy:'clearance',clearance});});
   if(winner)return winner;
+  if(accessConsumer){
+   // Only the explicitly authorized destructive fallback needs raw blocked
+   // stations. Keep its discovery and cold replay on the same old contract.
+   const before=m.snapshot().spent;
+   try{routes=nwAccessPlans(base,nwCoordAccessIntent(i),m,true);}
+   catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;routes=[];attempts.push({strategy:'clearance-route-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});}
+  }
   for(const route of routes){winner=attempt('combined',()=>run(nwCoordCombinedPlan(base,i,route,m)));if(winner)return winner;}
  }
  throw nwCreateCandidateFailure(('Native coordination: '+'no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600)).slice(0,1000),attempts.map(a=>a.diagnostic));

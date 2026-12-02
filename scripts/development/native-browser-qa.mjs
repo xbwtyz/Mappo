@@ -2666,6 +2666,30 @@ for(const engine of [chromium,firefox]){
     console.log('OWNER_FULL_CITY_BROWSER '+JSON.stringify({browser:engine.name(),dx:-12,dy,buildings:3,exactEffects:true,history:true,metrics}));
    }
   }
+  // Single-root owner-city parity: real editor preview and API review
+  // must describe identical effects on both stationary street crossings.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const fixture=await page.evaluate(()=>{const a=window.Mappo;a.world.generate({preset:'medium',seed:42,name:'Owner single access',replace:true});const w=a.world.getSnapshot().project.world;
+    return [66,69].map(n=>{const building=w.entities.find(e=>e.kind==='building'&&e.id.endsWith(':'+n)),binding=w.relations.find(e=>e.kind==='access-binding'&&e.sourceId===building.id),edge=w.relations.find(e=>e.kind==='connection'&&e.sourceId===binding.targetId);return {id:building.id,pathId:binding.targetId,edgeId:edge.id,oldRoad:edge.targetId};});});
+   const original=await snap();assert.equal(original.project.world.entities.filter(e=>e.kind==='building').length,24);
+   for(const [i,f] of fixture.entries()){
+    const dy=i===0?-24:-44,q={operation:'translate',targetId:f.id,dx:-12,dy};
+    await chooseKind('building');await chooseEntity(f.id);
+    const base=await snap(),review=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+    assert.equal(await get('nw-selection-count').textContent(),'1 selected');assert.deepEqual(await snap(),base);
+    await get('nw-tool-move').click();await get('nw-dx').fill('-12');await get('nw-dy').fill(String(dy));await get('nw-preview').click();
+    assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));assert.deepEqual(await snap(),base);
+    await get('nw-map').focus();await page.keyboard.press('e');const after=await snap(),w=after.project.world,edge=w.relations.find(r=>r.id===f.edgeId),road=w.entities.find(e=>e.id===edge.targetId),providerY=w.entities.find(e=>e.id===road.payload.startId).geometry.position.y;
+    const points=w.entities.find(e=>e.id===f.pathId).geometry.points,length=points.slice(1).reduce((n,p,j)=>n+Math.hypot(p.x-points[j].x,p.y-points[j].y),0);
+    assert.equal(providerY,i===0?44:0);assert.equal(edge.payload.targetPort.side,i===0?'right':'left');if(i===0)assert.equal(edge.targetId,f.oldRoad);
+    nwValidateRelationships(after.project,nwCreateStructureMeter());assert(review.effects.every(e=>!['create','retire'].includes(e.action)));
+    await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);
+    await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
+    await get('nw-undo').click();assert.deepEqual((await snap()).project,original.project);
+    console.log('OWNER_SINGLE_BROWSER_ACCESS '+JSON.stringify({browser:engine.name(),building:f.id.split(':').at(-1),dy,providerY,side:edge.payload.targetPort.side,length}));
+   }
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

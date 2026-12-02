@@ -37,7 +37,7 @@ Pass the operation record to `edit.preview(request, reference?)`. Flags and opti
 
 | Operation | Fields (besides operation) | Reference? | Behavior |
 |---|---|---|---|
-| `translate` | targetId: string; dx: number; dy: number; allowClearance?: boolean; allowReconstruction?: boolean | No | Coordinated single-root translation. Recovery flags default false; reconstruction requires clearance. Both offsets cannot be zero; target type and authority constrain recovery. |
+| `translate` | targetId: string; dx: number; dy: number; allowClearance?: boolean; allowReconstruction?: boolean | No | Coordinated single-root translation. Exclusive building access uses the shared stationary-network validated station/turn recovery, including eligible opposite-side reconnection. Recovery flags default false; reconstruction requires clearance. Both offsets cannot be zero; target type and authority constrain recovery. |
 | `translate-direct` | targetId: string; dx: number; dy: number | No | Direct translation without adaptive recovery.  |
 | `translate-access` | targetId: string; dx: number; dy: number | No | Building translation with access repair.  |
 | `translate-adaptive` | targetId: string; dx: number; dy: number | No | Building translation using adaptive clearance.  |

@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 import { nwBuildGroupTranslation } from '../src/native/world-group-translation.js';
-import { nwChooseGroupCandidate,nwBuildReviewedGroup } from '../src/native/world-coordinator.js';
-import { nwGroupRouteImproves,nwGroupRouteScores,nwCompareAccessScores } from '../src/native/world-access.js';
+import { nwChooseGroupCandidate,nwBuildReviewedGroup,nwNormalizeCoordinated,nwChooseCoordinated,nwBuildCoordinated,nwVerifyCoordinatedDelta } from '../src/native/world-coordinator.js';
+import { nwGroupRouteImproves,nwGroupRouteScores,nwCompareAccessScores,nwAccessGroupReassign,nwAccessRouteScore,nwAccessRoadDistance } from '../src/native/world-access.js';
 import { nwChooseRotation,nwBuildReviewedRotation,nwVerifyReviewedRotationDelta } from '../src/native/world-rotation-edit.js';
 import { nwChooseScale,nwBuildScale,nwBuildReviewedScale,nwVerifyReviewedScaleDelta } from '../src/native/world-scale-edit.js';
 import { nwVerifyGroupDelta } from '../src/native/world-group-delta.js';
 import { nwValidateRelationships } from '../src/native/world-relationships.js';
+import { nwCreateAuthority } from '../src/native/world-authority.js';
 const gen=()=>nwGenerateTown({preset:'small',seed:42,name:'Group recovery',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const es=(p,k)=>p.world.entities.filter(e=>e.kind===k),get=(p,id)=>p.world.entities.find(e=>e.id===id);
 const req=(ids,dx,dy)=>({operation:'group-translate',targetIds:ids,dx,dy});
@@ -332,5 +333,38 @@ test('owner full-city regression: stationary road opposite-side stations are rev
    assert.throws(()=>nwChooseGroupCandidate(locked,q),/hard-protected/);
   }
   console.log('OWNER_FULL_CITY_ACCESS '+JSON.stringify({dx:-12,dy,buildings:3,metrics}));
+ }
+});
+
+test('owner full-city single movement shares stationary group recovery and exact replay',()=>{
+ const p=nwGenerateTown({preset:'medium',seed:42,name:'Owner single access',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project,w=p.world;
+ const original=structuredClone(p),ids=[66,69,70].map(n=>es(p,'building').find(e=>e.id.endsWith(':'+n)).id);
+ assert.equal(es(p,'building').length,24);assert.equal(es(p,'road').length,7);
+ for(const dy of [-24,-44])for(const id of ids){
+  const binding=w.relations.find(e=>e.kind==='access-binding'&&e.sourceId===id),path=get(p,binding.targetId),edge=w.relations.find(e=>e.kind==='connection'&&e.sourceId===path.id),road=get(p,edge.targetId);
+  const q=nwNormalizeCoordinated({targetId:id,dx:-12,dy,allowClearance:false}),root=nwCreateStructureMeter(2000000),chosen=nwChooseCoordinated(p,q,root),after=chosen.proposal.project;
+  const next=after.world.relations.find(e=>e.id===edge.id),provider=get(after,next.targetId),points=get(after,path.id).geometry.points,entry=points[0],providerY=get(after,provider.payload.startId).geometry.position.y;
+  assert.equal(providerY,dy===-24?44:0);assert.equal(next.payload.targetPort.side,dy===-24?'right':'left');
+  if(dy===-24&&!id.endsWith(':69'))assert.equal(next.targetId,edge.targetId);
+  const staged=new Map(w.entities.map(e=>[e.id,e]));staged.set(id,get(after,id));
+  // Same staged world, same shared kernel: no other selected buildings
+  // or paths are moved. The public group contract still requires two roots.
+  const m=nwCreateStructureMeter(),group=nwAccessGroupReassign(path,binding,edge,road,staged,-12,dy,nwCreateAuthority(w,m),m,false,true,true,true);
+  const score=(ps,r)=>nwAccessRouteScore(ps,r,edge.targetId,m,nwAccessRoadDistance(entry,staged.get(r),staged,m));
+  assert(nwCompareAccessScores(score(points,next.targetId),score(group.points,group.roadId))<=0,'single movement must not choose a worse provider/route than stationary group recovery on the same geometry');
+  assert.deepEqual(nwBuildCoordinated(p,q,chosen.plan).project,after);
+  assert.deepEqual(nwVerifyCoordinatedDelta(p,after,q,chosen.plan,chosen.proposal.effects),chosen.proposal.effects);
+  if(chosen.plan.strategy==='access'){
+   const forged=structuredClone(chosen.plan);forged.route.station.distance+=.125;
+   assert.throws(()=>nwBuildCoordinated(p,q,forged),/invalid reviewed road station/);
+   assert.throws(()=>nwVerifyCoordinatedDelta(p,after,q,forged,chosen.proposal.effects),/rebind differs|reviewed station differs/);
+  }
+  assert.deepEqual(get(after,id).geometry.transform,{...get(p,id).geometry.transform,x:get(p,id).geometry.transform.x-12,y:get(p,id).geometry.transform.y+dy});
+  assert.deepEqual(after.world.entities.filter(e=>e.id!==id&&e.id!==path.id),w.entities.filter(e=>e.id!==id&&e.id!==path.id));
+  assert.deepEqual(after.world.relations.filter(e=>e.id!==edge.id),w.relations.filter(e=>e.id!==edge.id));
+  assert.deepEqual(after.world.allocation,w.allocation);assert.deepEqual(after.world.policies,w.policies);
+  assert(chosen.proposal.effects.every(e=>!['create','retire'].includes(e.action)));assert(root.snapshot().remaining>=600000);
+  nwValidateRelationships(after,nwCreateStructureMeter());assert.deepEqual(p,original);
+  console.log('OWNER_SINGLE_ACCESS '+JSON.stringify({building:id.split(':').at(-1),dx:-12,dy,providerY,side:next.payload.targetPort.side,road:next.targetId,sameRoad:next.targetId===edge.targetId,length:score(points,next.targetId).length,groupLength:score(group.points,group.roadId).length,reviewWork:root.snapshot().spent}));
  }
 });
