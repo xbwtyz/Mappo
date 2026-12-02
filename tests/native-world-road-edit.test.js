@@ -189,3 +189,49 @@ test('RD-4B2 rejects another crossing, overlap and near miss without changing wo
  assert.throws(()=>h.previewRoad({...intent,startId:farStart,endId:farEnd}),/exact T or X crossing/);
  assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
 });
+
+test('Royal Unification merges a split served road, retaining authored identity and physical access',()=>{
+ const {host:h,served}=fixture();
+ const split=h.previewRoad({operation:'road-split',targetId:served.id,distance:24});const divided=apply(h,split),j=split.effects.find(e=>e.kind==='junction').id,tail=split.effects.find(e=>e.kind==='road'&&e.action==='create').id;
+ const i={operation:'road-merge',targetId:j},before=h.view(),history=h.history(),r=h.previewRoad(i);
+ assert.equal(h.view(),before);assert.deepEqual(r.effects.slice(0,3),[{id:tail,kind:'road',action:'reshape',actor:'manual'},{id:served.id,kind:'road',action:'retire',actor:'manual'},{id:j,kind:'junction',action:'retire',actor:'manual'}]);
+ assert.throws(()=>h.applyMove(r,[]),/consent/);assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
+ const res=nwReserveRoadEdit(divided,i),candidate=nwBuildRoadEdit(divided,i,res);
+ assert.deepEqual(nwVerifyRoadEditDelta(divided,candidate.project,i,res,candidate.effects),candidate.effects);
+ const bad=structuredClone(candidate.project);bad.world.entities.find(e=>e.id===tail).payload.width++;
+ assert.throws(()=>nwVerifyRoadEditDelta(divided,bad,i,res,candidate.effects),/merge entity delta/);
+ const locked=structuredClone(divided);locked.world.policies.locks.push({targetId:j,aspect:'existence'});
+ assert.throws(()=>nwReserveRoadEdit(locked,i),/hard-protected/);
+ const fresh=h.previewRoad(i),after=apply(h,fresh),w=after.world;
+ assert.deepEqual(w.entities.find(e=>e.id===tail).payload,served.payload);
+ assert(!w.entities.some(e=>e.id===j||e.id===served.id));
+ assert.deepEqual(w.entities.filter(e=>!['road','junction'].includes(e.kind)),divided.world.entities.filter(e=>!['road','junction'].includes(e.kind)));
+ assert.deepEqual(w.allocation,divided.world.allocation);
+ for(const rel of divided.world.relations){
+  const actual=w.relations.find(x=>x.id===rel.id);
+  if(rel.kind==='connection'&&[tail,served.id].includes(rel.targetId))assert.deepEqual(actual,{...rel,targetId:tail,payload:{...rel.payload,targetPort:{...rel.payload.targetPort,distance:rel.payload.targetPort.distance+(rel.targetId===tail?24:0)}}});
+  else assert.deepEqual(actual,rel);
+ }
+ assert.equal(h.history().undo,history.undo+1);assert.deepEqual(h.undo().document.project,divided);assert.deepEqual(h.redo().document.project,after);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(after));
+});
+test('Royal Unification rejects branching, bent and incompatible chains',()=>{
+ const {h,b,add,targetId}=crossroadsFixture(),c=add(280,200);
+ const second=h.previewRoad({operation:'road-create',startId:b,endId:c,width:4});apply(h,second);
+ const i={operation:'road-merge',targetId:b},before=h.view();
+ assert.throws(()=>h.previewRoad(i),/identical width/);assert.equal(h.view(),before);
+ const w=structuredClone(before.document.project);w.world.entities.find(e=>e.id===second.effects[0].id).payload.width=6;
+ w.world.entities.find(e=>e.id===c).geometry.position.y=210;
+ assert.throws(()=>nwReserveRoadEdit(w,i),/collinear/);
+ const d=add(240,240);apply(h,h.previewRoad({operation:'road-create',startId:b,endId:d,width:6}));
+ assert.throws(()=>h.previewRoad(i),/exactly two incident roads/);
+});
+test('Royal Unification accepts reverse-oriented compatible straight chains',()=>{
+ const {h,b,add,targetId}=crossroadsFixture(),c=add(280,200);
+ const second=h.previewRoad({operation:'road-create',startId:c,endId:b,width:6});apply(h,second);
+ const before=h.view().document.project,r=h.previewRoad({operation:'road-merge',targetId:b}),after=apply(h,r),kept=r.effects[0].id,retired=r.effects[1].id;
+ assert(!after.world.entities.some(e=>e.id===b||e.id===retired));
+ const old=before.world.entities.find(e=>e.id===kept),next=after.world.entities.find(e=>e.id===kept);
+ if(old.payload.startId===b)assert.equal(next.payload.endId,old.payload.endId);else assert.equal(next.payload.startId,old.payload.startId);
+ assert.equal(next.payload.width,6);
+});

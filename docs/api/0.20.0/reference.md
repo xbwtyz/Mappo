@@ -1,0 +1,220 @@
+# Mappo public JavaScript API — 0.20.0
+
+Development reference for Schema 12, application 0.4.0-dev. [Machine-readable manifest](manifest.json). [Compatibility and changelog](../CHANGELOG.md). Source baseline: parent `97c7ab99eaffc60f9d10afcc99c3f2ba174248a2`; Royal Unification A candidate.
+
+## Contract and safety
+
+Use `window.Mappo` after the offline editor has loaded. The facade, accepted snapshots and receipts are detached/frozen; there is no public host handle. The API is synchronous except event delivery. This is a local trusted same-page JavaScript API, not HTTP, remote execution or a sandbox for untrusted mods. No executable mod runtime is supported. Every mutation is independently verified; requests may be refused even if their syntax is valid. Do not assume a capability implies every target/geometry combination works. Only accepted state is exported. Coordinates and displacements use meters in the Cartesian XYZ world, planar edits use X/Y, angles use degrees, scale factors are dimensionless. IDs are opaque; indices are zero based, ring 0 exterior, subsequent rings holes; indexed edits require the current session/revision. Review replaces the previous review; selection/control changes may also invalidate it. Inspect effects and explicitly approve the complete ordered ID list (including any proposed demolition or dependent records) before Apply. Do not blindly approve effects in production integrations. A failed commit must not be retried automatically; inspect current revision and diagnostics, re-review if appropriate. Undo/redo is bounded; archive import or generation clears history. Import requires explicit replace consent and accepts only native Schema 12, no migration. API versions are independent of schema and app versions; pre-1.0 changes can break compatibility, check version and capabilities rather than assume. Request schemas document canonical inputs, not every runtime cross-field or geometric condition. Some legacy normalizers ignore unknown fields; don't depend on that.
+
+## Methods
+
+| Method | Arguments | Returns | Behavior |
+|---|---|---|---|
+| `world.generate` | request: { preset: "small" / "medium" / "large", seed: integer, name: string, replace: true } | Receipt | Create fresh world; explicit replacement. Initial base revision 0. |
+| `world.reset` | request: { replace: true } | Receipt | Regenerate last successful API generation with fresh identity; unavailable after archive adoption. |
+| `world.exportArchive` | workspace?: { schemaVersion: 2, view: { camera: { x: number, y: number, zoom: number }, fitOnLoad: boolean } } | string | Export accepted native JSON, optionally overriding saved camera workspace. Never exports an uncommitted candidate. |
+| `world.importArchive` | request: { text: string, replace: true } | Receipt | Validate and atomically adopt native archive; byte limit 20 MiB, no migration; reset generation/history. |
+| `world.getSnapshot` | None | Snapshot | Detached accepted project and revision. |
+| `world.getVertexSnapshot` | None | VertexSnapshot | Detached accepted project and session/revision reference. |
+| `world.getEntities` | kind?: "settlement" / "region" / "junction" / "road" / "parcel" / "building" / "accessPath" | Entity[] | Read all entities or filter by kind. |
+| `world.getEntity` | id: string | Entity\|null | Read one entity, null if missing. |
+| `edit.vertexReference` | None | Reference | Current session/revision pair. |
+| `edit.lastFault` | None | Fault\|null | Latest runtime/presentation/subscriber fault. |
+| `edit.diagnosticJournal` | None | Journal | Bounded detached diagnostic journal. |
+| `edit.clearDiagnosticJournal` | None | undefined | Clear observational journal only. |
+| `edit.preview` | request: operation record; reference?: { session: string, revision: integer } | Review | Build and independently verify candidate; indexed operations require reference. |
+| `edit.apply` | reviewId: string; approvedIds: string[] | Receipt | Commit exact current review with ordered affected-record consent. |
+| `edit.cancel` | reviewId: string | CancelReceipt | Cancel current review without changing accepted world. |
+| `edit.history` | None | History | Current undo/redo counts and byte limits. |
+| `edit.lastAttempt` | None | Attempt\|null | Last host review/apply attempt evidence; early admission errors may retain prior attempt. |
+| `edit.undo` | None | Receipt | Undo last retained edit. |
+| `edit.redo` | None | Receipt | Redo last retained undo. |
+| `events.on` | type: "worldChanged"; callback: JavaScript function | unsubscribe function | Subscribe to asynchronous accepted-world notices; 64 distinct listeners maximum. |
+
+## Preview operations
+
+Pass the operation record to `edit.preview(request, reference?)`. Flags and optional fields are marked `?`. Nonzero moves are limited to 100 m per axis for translation; native geometry and work checks can refuse otherwise syntactically valid operations. Land operations currently support rectangles; network-wide duplication and arbitrary road curvature are not promised. Road/path point editing preserves endpoints, with dedicated lifecycle operations for junction changes. Vertex recovery is limited to supported functional entrance geometry.
+
+| Operation | Fields (besides operation) | Reference? | Behavior |
+|---|---|---|---|
+| `translate` | targetId: string; dx: number; dy: number; allowClearance?: boolean; allowReconstruction?: boolean | No | Coordinated single-root translation. Recovery flags default false; reconstruction requires clearance. Both offsets cannot be zero; target type and authority constrain recovery. |
+| `translate-direct` | targetId: string; dx: number; dy: number | No | Direct translation without adaptive recovery.  |
+| `translate-access` | targetId: string; dx: number; dy: number | No | Building translation with access repair.  |
+| `translate-adaptive` | targetId: string; dx: number; dy: number | No | Building translation using adaptive clearance.  |
+| `group-translate` | targetIds: string[]; dx: number; dy: number; allowClearance?: boolean; directOnly?: boolean | No | Group translation. Both flags default false; directOnly and allowClearance are mutually exclusive. |
+| `rotate` | targetIds: string[]; angleDegrees: number; allowClearance?: boolean; pivot?: { x: number, y: number } | No | Rotate eligible roots about default or custom pivot. Angles normalize to [-180,180); zero-equivalent rotation refused. Clearance defaults false. |
+| `scale` | mode: "resize" / "group" / "spacing"; targetIds: string[]; factor: number; pivot?: { x: number, y: number } | No | Resize one area, group-scale or scale spacing. Resize requires one parcel/building; group and spacing require at least two. |
+| `formation` | mode: "left" / "center-x" / "right" / "bottom" / "center-y" / "top" / "centers-x" / "centers-y" / "gaps-x" / "gaps-y"; targetIds: string[] | No | Align or distribute areas. Distributions require at least 3 areas; 12 maximum. |
+| `replicate` | mode: "copy" / "copy-mirror-x" / "copy-mirror-y" / "mirror-x" / "mirror-y"; targetIds: string[]; dx: number; dy: number | No | Copy or mirror parcels/buildings. In-place mirror requires zero offsets; ordinary copy requires nonzero offset. |
+| `frontage` | targetId: string; polygonIndex: integer; edgeIndex: integer | Required | Relocate functional entrance to exterior edge.  |
+| `land-create` | minX: number; minY: number; maxX: number; maxY: number | No | Create independent rectangular parcel.  |
+| `land-reshape` | targetId: string; minX: number; minY: number; maxX: number; maxY: number | No | Reshape supported rectangular parcel.  |
+| `land-split` | targetId: string; axis: "x" / "y"; cut: number | No | Split rectangular parcel at interior coordinate.  |
+| `retire` | targetId: string | No | Review demolition of parcel/building.  |
+| `junction-create` | x: number; y: number | No | Create junction.  |
+| `junction-retire` | targetId: string | No | Review junction retirement.  |
+| `road-create` | startId: string; endId: string; width: number | No | Create road between existing distinct junctions.  |
+| `road-create-crossroads` | startId: string; endId: string; width: number; targetId: string | No | Explicit selected straight road, one exact T/X intersection; preserves width, splits segments and reuses or creates junction. Refuses overlaps, protected records, invalid access and further incompatible contacts. No demolition. |
+| `road-merge` | targetId: string (junction) | No | Merge two compatible collinear straight roads at a degree-two junction. Prefer authored retained road, then canonical ID; explicitly retire other road and junction, remap access stations and preserve existing geometry. No allocation. |
+| `road-retire` | targetId: string | No | Review road retirement.  |
+| `road-split` | targetId: string; distance: number | No | Split road at distance from start.  |
+| `policy` | targetId: string; kind: "rule"; actor: "manual" / "automated"; action: "rotate" / "translate" / "reshape" / "connect" / "detach" / "rebind" / "create" / "retire" / "reconstruct"; decision: "allow" / "deny" / "inherit" | No | Set or remove an authority rule.  |
+| `policy` | targetId: string; kind: "lock"; aspect: "pose" / "geometry" / "existence" / "function"; enabled: boolean | No | Set or remove a protection lock.  |
+| `vertex-move` | vertices: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }[]; dx: number; dy: number | Required | Move polygon vertices.  |
+| `vertex-delete` | vertices: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }[] | Required | Delete polygon vertices.  |
+| `vertex-insert` | edge: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }; fraction: number | Required | Insert polygon vertex along edge.  |
+| `edge-move` | edge: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }; dx: number; dy: number | Required | Move polygon edge.  |
+| `vertex-frontage` | edit: one of documented request records; replacementEdge?: integer | Required | Edit polygon with functional frontage recovery.  |
+| `path-point-move` | targetId: string; pointIndices: integer[]; dx: number; dy: number | Required | Move interior path points.  |
+| `path-point-delete` | targetId: string; pointIndices: integer[] | Required | Delete interior path points.  |
+| `path-point-insert` | targetId: string; segmentIndex: integer; fraction: number | Required | Insert a point within a path segment.  |
+
+## Response records
+
+Field descriptions below are informational; the runtime owns exact effects and receipts. Do not fabricate any review token, geometry reference or effects list.
+
+### Reference
+
+`session` (string); `revision` (integer).
+
+### Snapshot
+
+`revision` (integer); `project` (Schema 12 project).
+
+### VertexSnapshot
+
+`reference` (Reference); `project` (Schema 12 project).
+
+### Entity
+
+`id` (string); `kind` (entity kind); `origin` (string); `geometry` (native geometry); `payload` (kind-specific record).
+
+### Review
+
+`reviewId` (opaque string); `baseRevision` (integer); `intent` (normalized intent); `effects` (Effect[]); `work` (number); `requiresConsent` (true). Optional: `strategy` (string); `allowClearance` (boolean); `directOnly` (boolean); `attempts` (array); `vertexPlan` (record).
+
+### Effect
+
+`id` (string); `kind` (string); `action` (string). Optional: `actor` (string).
+
+### Receipt
+
+`reason` (generate|open|apply|undo|redo); `baseRevision` (integer); `revision` (integer); `worldId` (string); `effects` (Effect[]); `history` (History). Optional: `work` (review/apply meter records (apply only)); `presentationFault` (Fault).
+
+### CancelReceipt
+
+`canceled` (true); `revision` (integer).
+
+### History
+
+`undo` (integer); `redo` (integer); `limit` (integer); `bytes` (integer); `byteLimit` (integer).
+
+### Attempt
+
+`stage` (review|apply); `baseRevision` (integer); `success` (boolean); `work` (meter record|null). Optional: `message` (string); `diagnostic` (Diagnostic); `diagnosticCauses` (Diagnostic[]).
+
+### Fault
+
+`stage` (string); `committed` (boolean); `revision` (integer|null); `kind` (string); `message` (string). Optional: `diagnostic` (Diagnostic).
+
+### Journal
+
+`version` (1); `entries` (observations[]); `bytes` (integer); `limits` (record).
+
+### Diagnostic
+
+`version` (1); `code` (diagnostic code); `category` (string); `message` (string); `affectedRecordIds` (string[]); `recoverability` (string). Optional: `geometryRefs` (record[]); `work` (record).
+
+### WorldChanged
+
+`type` (worldChanged); `reason` (generate|open|apply|undo|redo); `revision` (integer); `worldId` (string).
+
+## Diagnostic codes (version 1)
+
+Errors are thrown; native diagnostic details are available when `error.diagnostic` exists. A presentation failure after a verified commit can be reported in a successful receipt; do not repeat the committed edit. Unexpected runtime faults can lack a native diagnostic. `lastAttempt()` is observational, not a guarantee that an early refused request reached the host.
+
+| Code | Category | Recovery classification |
+|---|---|---|
+| `INVALID_INPUT` | invalid-input | user-action |
+| `UNSUPPORTED_CAPABILITY` | unsupported-capability | none |
+| `GEOMETRIC_CONFLICT` | geometry | candidate-recovery |
+| `RELATIONSHIP_CONFLICT` | relationship | candidate-recovery |
+| `AUTHORITY_RESTRICTION` | authority | user-action |
+| `RESOURCE_EXHAUSTED` | resource | none |
+| `STALE_REVIEW` | transaction | user-action |
+| `CONSENT_REQUIRED` | transaction | user-action |
+| `INTERNAL_VERIFICATION_DEFECT` | internal | none |
+| `CANDIDATE_UNSUPPORTED` | unsupported-capability | candidate-recovery |
+| `CANDIDATE_UNAVAILABLE` | candidate | candidate-recovery |
+| `MOVE_STATION_CONFLICT` | relationship | candidate-recovery |
+| `MOVE_ALTERNATE_CONFLICT` | relationship | candidate-recovery |
+| `OPTIONAL_RECONSTRUCTION_CAP` | resource | none |
+| `NO_VERIFIED_CANDIDATE` | candidate | user-action |
+
+## Capabilities
+
+- `world.read`
+- `world.generate`
+- `world.reset`
+- `world.archiveExport`
+- `world.archiveImport`
+- `world.archiveWorkspace`
+- `world.initialGenerate`
+- `edit.land`
+- `edit.retire`
+- `edit.policy`
+- `edit.translationModes`
+- `edit.requestReview`
+- `edit.roadLifecycle`
+- `edit.junctionLifecycle`
+- `edit.roadSplit`
+- `edit.roadCrossroads`
+- `edit.roadMerge`
+- `edit.groupTranslate`
+- `edit.formation`
+- `edit.replication`
+- `edit.groupDirectOnly`
+- `edit.attemptEvidence`
+- `edit.structuredDiagnostics`
+- `edit.rotate`
+- `edit.rotationClearance`
+- `edit.scale`
+- `edit.resize`
+- `edit.groupScale`
+- `edit.spacingScale`
+- `edit.customPivot`
+- `edit.frontage`
+- `edit.vertices`
+- `edit.vertexTopology`
+- `edit.vertexFrontage`
+- `edit.pathPoints`
+- `edit.revisionBoundReferences`
+- `edit.presentationFaults`
+- `edit.diagnosticJournal`
+- `edit.preciseDiagnosticRefs`
+- `edit.applyReviewed`
+- `edit.cancelReview`
+- `edit.history`
+- `events.worldChanged`
+
+## Resource ceilings
+
+- `coordinateMeters`: 100,000
+- `displacementMetersPerAxis`: 100
+- `entities`: 4,096
+- `relations`: 8,192
+- `verticesPerRing`: 128
+- `ringsPerPolygon`: 16
+- `polygonsPerEntity`: 8
+- `pathPoints`: 128
+- `archiveBytes`: 20,971,520
+- `reviewWork`: 2,000,000
+- `applyWork`: 4,000,000
+- `historyEntries`: 32
+- `historyBytes`: 16,777,216
+- `subscribers`: 64
+- `journalRecords`: 64
+- `journalBytes`: 131,072
+- `localRecoveryBytes`: 1,048,576
+
+See the native validators for dependent geometry and policy limits. A capability is not permission or a promise of successful recovery. See the [Royal Handbook](quickstart.md) for executable examples and the [Royal Workshop](integration.md) for integration guidance. Release publication remains separately authorized.
