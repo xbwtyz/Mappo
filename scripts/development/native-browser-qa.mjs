@@ -970,6 +970,80 @@ for(const engine of [chromium,firefox]){
    await get('nw-vertex-mode').selectOption('off');
    console.log('ROYAL_CURVATURE_A2_POINTER '+JSON.stringify({browser:engine.name(),insertClick:true,drag:true,delete:true,fixedEndpoints:true,apiUiInsertParity:true,cancel:true,undo:true,redo:true,immutable:true}));
   }
+  // C2c: real mounted road editing on a served bent road, using the
+  // same small canonical geometry as the qualified API proof.
+  {
+   const served=await page.evaluate(()=>{
+    const api=window.Mappo;api.world.generate({preset:'small',seed:42,name:'Royal Curvature C2c',replace:true});
+    const id=api.world.getEntities('building')[0].id,archive=JSON.parse(api.world.exportArchive()),w=archive.project.world;
+    const building=w.entities.find(e=>e.id===id),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===id);
+    const path=w.entities.find(e=>e.id===binding.targetId),edge=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id),road=w.entities.find(e=>e.id===edge.targetId);
+    const start=w.entities.find(e=>e.id===road.payload.startId),end=w.entities.find(e=>e.id===road.payload.endId);
+    const keep=new Set([id,path.id,road.id,start.id,end.id,...w.entities.filter(e=>e.kind==='settlement'||e.kind==='region').map(e=>e.id)]);
+    w.entities=w.entities.filter(e=>keep.has(e.id));w.relations=w.relations.filter(r=>keep.has(r.sourceId)&&keep.has(r.targetId));
+    road.geometry.interior=[{x:24,y:0,z:0}];end.geometry.position={x:24,y:35,z:0};
+    api.world.importArchive({text:JSON.stringify(archive),replace:true});
+    return {targetId:road.id,buildingId:id,pathId:path.id,connectionId:edge.id,base:api.world.getSnapshot()};
+   });
+   const {targetId,buildingId,pathId,connectionId,base}=served;
+   const snapshot=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const canonical=(a,b)=>assert.deepEqual(nwCanonicalWorldBytes(a),nwCanonicalWorldBytes(b));
+   const effectsText=r=>r.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+   const lookup=(s,id)=>s.project.world.entities.find(e=>e.id===id);
+   const station=s=>s.project.world.relations.find(r=>r.id===connectionId);
+   const probe=q=>page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q,q.operation.startsWith('path-point-')?a.edit.vertexReference():undefined);a.edit.cancel(r.reviewId);return r;},q);
+   const applyKey=async()=>{assert(await get('nw-apply').isEnabled());await get('nw-map').focus();await page.keyboard.press('e');};
+   await get('nw-entity').selectOption(targetId);await get('nw-fit').click();
+   await get('nw-live-snap').uncheck();await get('nw-geometry-snap').selectOption('off');
+   const numeric={operation:'road-reshape',targetId,interior:[{x:24,y:-2}]},numericReview=await probe(numeric);
+   assert.deepEqual(numericReview.effects.map(e=>e.id).sort(),[targetId,pathId,connectionId].sort());
+   await get('nw-road-interior').fill('24, -2');await get('nw-road-reshape').click();
+   assert.equal(await get('nw-effects').textContent(),effectsText(numericReview));assert.deepEqual(await snapshot(),base);
+   await applyKey();const shaped=await snapshot();
+   assert.deepEqual(lookup(shaped,buildingId),lookup(base,buildingId));assert.notDeepEqual(lookup(shaped,pathId),lookup(base,pathId));assert.notEqual(station(shaped).payload.targetPort.distance,station(base).payload.targetPort.distance);
+   nwValidateRelationships(shaped.project,nwCreateStructureMeter());
+   await get('nw-undo').click();canonical((await snapshot()).project,base.project);
+   await get('nw-redo').click();canonical((await snapshot()).project,shaped.project);
+   await get('nw-undo').click();canonical((await snapshot()).project,base.project);
+   await get('nw-entity').selectOption(targetId);await get('nw-fit').click();await get('nw-vertex-mode').selectOption('points');
+   const camSave=page.waitForEvent('download');await get('nw-save').click();
+   const cam=JSON.parse((await readFile(await (await camSave).path())).toString()).workspace.view.camera,rect=await get('nw-map').boundingBox();
+   const screen=(x,y)=>({x:rect.x+rect.width/2+(x-cam.x)*cam.zoom,y:rect.y+rect.height/2-(y-cam.y)*cam.zoom});
+   const from=screen(24,0),to=screen(24,-2),beforeDrag=await snapshot();
+   await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:4});
+   assert.match(await get('nw-preview-label').textContent(),/LIVE/);assert.deepEqual(await snapshot(),beforeDrag);
+   await page.mouse.up();assert(await get('nw-apply').isEnabled());
+   assert.match(await get('nw-effects').textContent(),/automated reshape accessPath/);
+   assert.match(await get('nw-effects').textContent(),/automated rebind connection/);
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),beforeDrag);
+   await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:4});await page.mouse.up();await applyKey();
+   const dragged=await snapshot(),bend=lookup(dragged,targetId).geometry.interior[0];
+   assert(Math.abs(bend.y+2)<1/cam.zoom+.001);assert(Math.abs(bend.x-24)<1/cam.zoom+.001);
+   assert.deepEqual(lookup(dragged,buildingId),lookup(base,buildingId));assert.notDeepEqual(lookup(dragged,pathId),lookup(base,pathId));
+   nwValidateRelationships(dragged.project,nwCreateStructureMeter());assert.deepEqual(dragged.project.world.allocation,base.project.world.allocation);
+   await get('nw-undo').click();canonical((await snapshot()).project,base.project);
+   await get('nw-redo').click();canonical((await snapshot()).project,dragged.project);
+   await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-fraction').fill('0.5');
+   const midpoint=screen((bend.x+24)/2,(bend.y+35)/2);
+   const insert={operation:'path-point-insert',targetId,segmentIndex:1,fraction:.5},insertReview=await probe(insert);
+   assert.deepEqual(insertReview.effects,[{id:targetId,kind:'road',action:'reshape',actor:'manual'}]);
+   await page.mouse.click(midpoint.x,midpoint.y);assert.equal(await get('nw-effects').textContent(),effectsText(insertReview));await applyKey();
+   const inserted=await snapshot();assert.equal(lookup(inserted,targetId).geometry.interior.length,2);
+   assert.deepEqual(lookup(inserted,pathId),lookup(dragged,pathId));assert.deepEqual(station(inserted),station(dragged));
+   await get('nw-vertex-mode').selectOption('points');const extra=lookup(inserted,targetId).geometry.interior[1],p=screen(extra.x,extra.y);
+   await page.mouse.click(p.x,p.y);await get('nw-map').focus();await page.keyboard.press('Delete');assert.equal(await get('nw-effects').textContent(),effectsText(insertReview));await applyKey();
+   canonical((await snapshot()).project,dragged.project);
+   const save=page.waitForEvent('download');await get('nw-save').click();const archive=await readFile(await (await save).path());
+   await get('nw-open').setInputFiles({name:'c2c-roundtrip.mappo.json',mimeType:'application/json',buffer:archive});
+   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   canonical((await snapshot()).project,dragged.project);
+   await get('nw-vertex-mode').selectOption('off');
+   await page.evaluate(id=>{const a=window.Mappo,r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},pathId);
+   const locked=await snapshot();await get('nw-entity').selectOption(targetId);await get('nw-road-interior').fill('24, 0');await get('nw-road-reshape').click();
+   assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),locked);
+   await get('nw-undo').click();canonical((await snapshot()).project,dragged.project);
+   console.log('ROYAL_CURVATURE_C2C '+JSON.stringify({browser:engine.name(),numericApiParity:true,dragRepair:true,insertDeletePreserve:true,cancel:true,undo:true,redo:true,archive:true,protection:true,immutable:true,allocation:true}));
+  }
   // LC-7: bounded medium/large mounted interaction trials. Real pointerdown
   // and initial move establish capture; scripted bursts stress the same
   // pointermove handler without introducing Playwright transport latency
