@@ -1,0 +1,121 @@
+import {NW_LIMITS} from './world-structure.js';
+import {nwCreateWorkbenchTools} from './preview-tools.js';
+// First Renaissance shell. Relocate existing nodes instead of duplicating
+// IDs, event handlers, geometry, state, or transaction authority.
+export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout}){
+ const get=id=>doc.getElementById(id),tools=nwCreateWorkbenchTools();
+ const make=(tag,id,text)=>{const node=doc.createElement(tag);if(id)node.id=id;if(text)node.textContent=text;return node;};
+ const take=(id,to)=>{const node=get(id);to.append(node.closest('label')||node);};
+ const header=doc.querySelector('header'),aside=doc.querySelector('aside'),map=get('nw-map').parentElement;
+ const style=make('style');style.textContent=`
+ body{grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+ header{display:block;padding:8px max(16px,calc((100vw - 1888px)/2));border-bottom:1px solid #b8c0ac}
+ .nw-document,.nw-tools,.nw-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .nw-document h1{font-size:16px;margin-right:auto}.nw-tools{margin-top:7px}.nw-options{margin-top:6px;font-size:12px}
+ .nw-options label{display:flex;gap:5px;margin:0}.nw-options input{width:76px}.nw-options select{max-width:150px}
+ .nw-options button,.nw-options input,.nw-options select{padding:4px 6px}
+ body.nw-show-all #nw-generation{display:contents}body.nw-show-all #nw-generation>summary{display:none}body.nw-show-all #nw-generation>div{position:static;display:flex;gap:8px;width:auto;padding:0;border:0;box-shadow:none}body.nw-show-all #nw-generation label{display:flex;margin:0}body.nw-show-all #nw-generation input{width:110px}
+ header button{padding:5px 9px}.nw-tools button[aria-pressed=true]{background:#285e4e;color:white}
+ #nw-generation{position:relative}#nw-generation>div{position:absolute;z-index:30;right:0;top:28px;background:#faf9f3;padding:12px;border:1px solid #9aa68f;width:280px;box-shadow:0 4px 18px #303b3230}
+ #nw-generation label{display:grid;margin-bottom:8px}#nw-generation input,#nw-generation select{min-width:0;max-width:100%}
+ body.nw-show-all main{display:grid;grid-template-columns:minmax(0,1fr) 320px}
+ body.nw-show-all aside{position:static;width:320px;min-width:0;max-width:none;resize:none;border-radius:0}
+ body.nw-show-all .map-wrap{display:grid;grid-template-rows:minmax(0,1fr) auto}
+ body.nw-show-all #nw-review-strip{position:static;margin:6px 8px}
+ body.nw-show-all.nw-inspector-hidden main{grid-template-columns:minmax(0,1fr)}
+ main{display:block;min-height:0}.map-wrap{height:100%;width:100%}#nw-map{height:100%;width:100%}
+ #nw-map:focus-visible{outline:2px solid #087b83;outline-offset:-3px}
+ aside{position:absolute;z-index:5;right:max(16px,calc((100vw - 1888px)/2));top:12px;bottom:12px;width:320px;box-sizing:border-box;resize:horizontal;min-width:280px;max-width:420px;padding:14px;border:1px solid #b8c0ac;border-radius:8px;box-shadow:0 2px 12px #303b3215}
+ aside h2{margin-bottom:8px}aside p{margin:7px 0}aside button{padding:5px 7px}aside summary{cursor:pointer;font-weight:600;padding:7px 0}
+ #nw-details{font-size:12px}#nw-selected-id{max-height:30px;overflow:auto}#nw-advanced{margin-top:10px;border-top:1px solid #b8c0ac}
+ #nw-advanced>div>section{border-top:1px solid #d5dccd;padding-top:8px}#nw-advanced h3{font-size:14px;margin:8px 0}
+ #nw-review-strip{position:absolute;z-index:6;bottom:14px;left:max(16px,calc((100vw - 1888px)/2));right:calc(max(16px,calc((100vw - 1888px)/2)) + 352px);background:#fafdf8;border:1px solid #91ad91;border-radius:8px;padding:9px 12px;box-shadow:0 2px 10px #303b3215}
+ #nw-review-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#nw-review-state{font-weight:700;margin-right:auto;font-size:13px}
+ #nw-review-strip p{margin:5px 0;font-size:12px}#nw-review-strip details{max-height:30vh;overflow:auto}#nw-effects{font-size:11px;margin:6px 0}
+ #nw-preview-label,#nw-live-feedback{font-size:12px}#nw-preview-label{margin:4px 0}#nw-diagnostic{max-height:24vh;overflow:auto;margin:6px 0!important;padding:6px!important}
+ #nw-review-strip[data-state=live]{border-color:#c58d2c}#nw-review-strip[data-state=refused]{border-color:#ac3f35}#nw-review-strip[data-state=review]{border-color:#087b83}
+ footer{padding:5px max(16px,calc((100vw - 1888px)/2));font-size:11px;gap:9px}#nw-status{max-width:min(750px,55vw);overflow-wrap:anywhere}#nw-identity{display:none}
+ #nw-hover{position:absolute;left:16px;top:2px;pointer-events:none;background:#faf9f3dd;border-radius:4px;padding:3px 6px}
+ #nw-inspector-collapse{float:right}body.nw-inspector-hidden aside{display:none}body.nw-inspector-hidden #nw-review-strip{right:max(16px,calc((100vw - 1888px)/2))}
+ #nw-tool-hint{font-size:12px;color:#566255}.nw-document label{font-size:12px}#nw-history{font-size:11px}
+ @media(max-height:760px){header{padding-top:5px;padding-bottom:5px}.nw-tools{margin-top:4px}.nw-options{margin-top:4px}aside{top:8px;bottom:8px}#nw-review-strip{bottom:8px}}
+ @media(max-width:1100px){aside{width:280px;right:8px}#nw-review-strip{left:8px;right:304px}.nw-document h1{font-size:14px}.nw-options label{font-size:11px}#nw-tool-hint{flex-basis:100%}}
+ `;doc.head.append(style);
+ const documentRow=make('div');documentRow.className='nw-document';
+ documentRow.append(header.querySelector('h1'));
+ for(const id of ['nw-save','nw-open','nw-undo','nw-redo','nw-history'])take(id,documentRow);
+ const generation=make('details','nw-generation');generation.append(make('summary',null,'Generation settings'));
+ const settings=make('div');for(const id of ['nw-name','nw-seed','nw-preset'])take(id,settings);generation.append(settings);documentRow.append(generation);
+ for(const id of ['nw-playground','nw-generate'])take(id,documentRow);
+ const inspectorToggle=make('button','nw-inspector-toggle','Inspector');inspectorToggle.setAttribute('aria-expanded','true');documentRow.append(inspectorToggle);
+ const advancedButton=make('button','nw-all-controls','Advanced tools');advancedButton.setAttribute('aria-expanded','false');documentRow.append(advancedButton);
+ const toolbar=make('div');toolbar.className='nw-tools';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Editing tools');
+ const hint=make('span','nw-tool-hint');
+ for(const [id,label] of [['select','Select'],['move','Move']]){
+  const button=make('button','nw-tool-'+id,label);button.setAttribute('aria-pressed',String(id==='select'));
+  button.addEventListener('click',()=>{if(!tools.choose(id,busy())){onBlocked();return;}syncTools();});toolbar.append(button);
+ }
+ for(const id of ['nw-fit','nw-zoom-out','nw-zoom-in','nw-zoom'])take(id,toolbar);toolbar.append(hint);
+ const options=make('div','nw-move-options');options.className='nw-options';
+ for(const id of ['nw-dx','nw-dy','nw-nudge-step','nw-drag-axis','nw-preview'])take(id,options);
+ const weldNodes=['nw-junction-weld','nw-weld-hint'].map(get);
+ header.replaceChildren(documentRow,toolbar,options);
+ // Keep the old sections intact and reachable until their own migration.
+ const advanced=make('details','nw-advanced');advanced.append(make('summary',null,'Advanced tools and workspace'));
+ const legacy=make('div','nw-advanced-content');advanced.append(legacy);
+ let group=null;
+ for(const node of [...aside.childNodes]){
+  if(node.nodeName==='H3'){group=make('section');legacy.append(group);}
+  (group||legacy).append(node);
+ }
+ aside.append(advanced);
+ aside.prepend(make('h2',null,'Inspector'));
+ for(const id of ['nw-kind','nw-entity','nw-clear','nw-selection-count','nw-selection-summary','nw-selected-id'])take(id,aside);
+ const selectedKind=get('nw-selected-kind').parentElement;aside.insertBefore(selectedKind,aside.children[1]);
+ const entityDetails=get('nw-details').closest('details');entityDetails.open=true;aside.append(entityDetails);
+ aside.append(advanced);
+ // These are the actual existing nodes, including the full exact effects.
+ const strip=make('section','nw-review-strip');strip.setAttribute('aria-label','Current edit');
+ const row=make('div','nw-review-main'),state=make('span','nw-review-state','Accepted city');state.setAttribute('role','status');row.append(state);
+ for(const id of ['nw-cancel','nw-apply'])take(id,row);strip.append(row);
+ for(const id of ['nw-preview-label','nw-live-feedback'])take(id,strip);
+ const effects=make('details','nw-review-details');effects.append(make('summary',null,'Affected records and exact effects'));take('nw-effects',effects);strip.append(effects);take('nw-diagnostic',strip);map.append(strip);take('nw-hover',map);
+ const technical=make('details');technical.append(make('summary',null,'Runtime diagnostics'));for(const id of ['nw-facts','nw-pref-help','nw-pref-nudge-help','nw-pref-axis-help'])take(id,technical);legacy.prepend(technical);
+ legacy.append(...weldNodes);
+ function syncTools(){
+  for(const id of ['select','move'])get('nw-tool-'+id).setAttribute('aria-pressed',String(tools.current()===id));
+  const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag the selected object · empty drag pans':key+' + drag moves · click selects · drag pans';
+ }
+ function panel(open){advanced.open=open;doc.body.classList.toggle('nw-show-all',open);generation.open=open;advancedButton.setAttribute('aria-expanded',String(open));if(open){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');}onLayout();}
+ advancedButton.addEventListener('click',()=>panel(!advanced.open));
+ advanced.addEventListener('toggle',()=>{advancedButton.setAttribute('aria-expanded',String(advanced.open));});
+ inspectorToggle.addEventListener('click',()=>{const hidden=doc.body.classList.toggle('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded',String(!hidden));onLayout();});
+ const ro=typeof win.ResizeObserver==='function'?new win.ResizeObserver(()=>onLayout()):null;ro?.observe(aside);
+ syncTools();
+ return Object.freeze({
+  moving:()=>tools.current()==='move',
+  render({review,gesture,error}){
+   const live=!!(gesture?.edit||gesture?.vertex),kind=live?'live':review?'review':error?'refused':'accepted';strip.dataset.state=kind;
+   const label=live?'Unvalidated preview':review?'Ready to apply · '+review.effects.length+' affected record(s)':error?'Edit refused · accepted city preserved':'Accepted city';
+   if(state.textContent!==label)state.textContent=label;
+   // Keep relevant facts visible; IDs and the API remain the authority.
+   entityDetails.open=true;syncTools();
+  },
+  // Reserve unobscured screen space only. This cannot alter world geometry.
+  safeRect(){
+   const c=get('nw-map').getBoundingClientRect(),a=aside.getBoundingClientRect(),rail=Math.max(16,(c.width-1888)/2);
+   const right=doc.body.classList.contains('nw-inspector-hidden')?c.width-rail:a.left-c.left-16;
+   const b=strip.getBoundingClientRect();return {x:rail,y:12,width:Math.max(100,right-rail),height:Math.max(100,b.top-c.top-24)};
+  },
+  fit(bounds,fitCamera){
+   return nwWorkbenchFit(bounds,this.safeRect(),get('nw-map').getBoundingClientRect(),fitCamera);
+  }
+ });
+}
+
+export function nwWorkbenchFit(bounds,safe,viewport,fitCamera){
+ const next=fitCamera(bounds,safe.width,safe.height),limit=NW_LIMITS.coordinate;
+ next.x=Math.max(-limit,Math.min(limit,next.x-(safe.x+safe.width/2-viewport.width/2)/next.zoom));
+ next.y=Math.max(-limit,Math.min(limit,next.y+(safe.y+safe.height/2-viewport.height/2)/next.zoom));
+ return next;
+}

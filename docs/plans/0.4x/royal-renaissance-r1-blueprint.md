@@ -126,3 +126,8 @@ R1 deliverables: concrete desktop/ultrawide drawings; active tool taxonomy and k
 R2 must execute U01/U02/U03/U07/U08 plus accepted archive export and layout/focus checks from R0 in Firefox and Chromium. Extend existing Native Preview assertions; preserve previous engine/API tests and exact consent/history coverage. Documentation-only R1 uses existing docs CI; no full tournament or new playable behavior is claimed. Keep the qualified A3 artifact available until R2 supplies its qualified replacement.
 
 For owner review, the two deliberate UX choices are explicit Move-tool dragging alongside Q, and preserving a pending proposal until Apply/Cancel before switching edit target/tool. These choices are visible here rather than hidden in implementation. The specification is ready for review; owner acceptance is not claimed. Next implementation milestone is R2 under the approved campaign after that design review.
+
+
+## Provisional owner acceptance
+
+Owner accepted this layout as usable for now and expects later upgrades. This satisfies design review for beginning R2; it does not freeze visual styling or claim implementation/hands-on acceptance. Keep presentation modules replaceable and existing authority/contracts intact.

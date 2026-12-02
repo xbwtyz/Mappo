@@ -82,4 +82,4 @@ Owner explicitly authorized pushes without repeated permission on 2026-12-01 Pac
 
 ## Status
 
-R0 source census complete. [R1 blueprint](royal-renaissance-r1-blueprint.md) and desktop/32:9 drawings prepared for owner review; implemented behavior and usability measurements remain pending. R2 is the next runtime milestone after design review. No Renaissance runtime change has shipped in these documentation passes.
+R0 source census complete. Owner accepted the [R1 blueprint](royal-renaissance-r1-blueprint.md) as usable for now, with later upgrades expected. R2 first workbench implementation is awaiting exact-head Scout/Native Preview qualification; no hands-on acceptance claimed. Its modular shell retains all existing advanced controls while exposing the first generation/movement/review/history workflow. Broader contextual tools and shared command coverage remain later bounded batches.
