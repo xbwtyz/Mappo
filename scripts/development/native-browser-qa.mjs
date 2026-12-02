@@ -2581,6 +2581,28 @@ for(const engine of [chromium,firefox]){
    await get('nw-map').focus();await page.keyboard.press('e');assert(!(await snap()).project.world.entities.some(e=>e.id===jid));
    console.log('ANGLED_SPLIT '+JSON.stringify({browser:engine.name(),oneMetre:true,apiEffects:true,immutable:true,cancel:true,apply:true,history:true,merge:true}));
   }
+  // Owner inspection: two buildings move together near a shared road junction.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot()),history=()=>page.evaluate(()=>window.Mappo.edit.history());
+   const q=await page.evaluate(()=>{const a=window.Mappo;a.world.generate({preset:'small',seed:42,name:'Group junction access regression',replace:true});
+    const w=a.world.getSnapshot().project.world,road=w.entities.find(e=>e.kind==='road'&&w.entities.find(j=>j.id===e.payload.startId).geometry.position.x===0);
+    const stations=w.relations.filter(r=>r.kind==='connection'&&r.targetId===road.id&&r.payload.targetPort.side==='left').sort((a,b)=>a.payload.targetPort.distance-b.payload.targetPort.distance);
+    return {operation:'group-translate',targetIds:stations.map(r=>w.relations.find(b=>b.kind==='access-binding'&&b.targetId===r.sourceId).sourceId),dx:49.2-stations[1].payload.targetPort.distance,dy:0};});
+   const before=await snap(),h=await history();
+   const review=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   assert(review.effects.some(e=>e.kind==='accessPath'&&e.action==='reshape'));assert(review.effects.every(e=>!['create','retire'].includes(e.action)));
+   assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+   await get('nw-tool-move').click();await get('nw-dx').fill(String(q.dx));await get('nw-dy').fill('0');await get('nw-preview').click();
+   assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));assert.deepEqual(await snap(),before);
+   await get('nw-cancel').click();assert.deepEqual(await snap(),before);assert.deepEqual(await history(),h);
+   await get('nw-preview').click();await get('nw-map').focus();await page.keyboard.press('e');const after=await snap();
+   assert.equal(after.revision,before.revision+1);assert.equal((await history()).undo,h.undo+1);
+   for(const id of q.targetIds)assert.equal(after.project.world.entities.find(e=>e.id===id).geometry.transform.x,before.project.world.entities.find(e=>e.id===id).geometry.transform.x+q.dx);
+   assert.deepEqual(after.project.world.entities.filter(e=>['road','junction'].includes(e.kind)),before.project.world.entities.filter(e=>['road','junction'].includes(e.kind)));
+   nwValidateRelationships(after.project,nwCreateStructureMeter());
+   await get('nw-undo').click();assert.deepEqual((await snap()).project,before.project);await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
+   console.log('GROUP_JUNCTION_ACCESS '+JSON.stringify({browser:engine.name(),group:true,validRoute:true,exactEffects:true,immutable:true,cancel:true,history:true,roadPreservation:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

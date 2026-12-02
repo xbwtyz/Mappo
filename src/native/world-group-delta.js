@@ -36,7 +36,7 @@ function nwGroupDeltaSorted(rows,m,key=x=>x.id){
 // Derive a repaired route from the original cardinal doorway, final road
 // and actual station. No search: prove the admissible one-bend contract
 // independently using the road normal and the actual terminal projection.
-function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i,newPath,newEdge,m,allowBent=false){
+function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i,newPath,newEdge,m,allowBent=false,validateRoutes=false){
  const old=path.geometry.points,q=newPath.geometry.points;
  if(!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||originalRoad?.payload.rights!=='public'||road?.kind!=='road'||road.payload.rights!=='public'||(!allowBent&&road.geometry.interior.length)||old.length<2||old.length>4||q.length<2||q.length>4||binding.payload.providerPort.end===edge.payload.sourcePort.end)nwGroupDeltaFail('ineligible repaired route');
  const forward=binding.payload.providerPort.end==='start',p=forward?old:[...old].reverse(),r=forward?q:[...q].reverse();
@@ -45,10 +45,10 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
  // Bent provider admission uses the same fixed-provider geometry kernel
  // with independently derived original records and actual staged roots.
  // No candidate builder, provider discovery or proposed effects trusted.
- if((allowBent&&(road.geometry.interior.length||originalRoad.geometry.interior.length))||old.length===4||vx!==0&&vy!==0||consumer.geometry.transform.rotation!==0){
+ if(validateRoutes||(allowBent&&(road.geometry.interior.length||originalRoad.geometry.interior.length))||old.length===4||vx!==0&&vy!==0||consumer.geometry.transform.rotation!==0){
   const dx=move?i.dx:0,dy=move?i.dy:0,alternate=road.id!==originalRoad.id;
   const row=alternate?{connectionId:edge.id,roadId:road.id,side:newEdge.payload.targetPort.side,distance:newEdge.payload.targetPort.distance}:null;
-  const repair=alternate?nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,dx,dy,row,m,false,allowBent,true):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m,false,allowBent);
+  const repair=alternate?nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,dx,dy,row,m,false,allowBent,true,validateRoutes):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m,false,allowBent,validateRoutes);
   const station=newEdge.payload.targetPort;
   m.spend();
   if(!nwGroupDeltaEqual(repair.points,q,m)||repair.station.kind!==station.kind||repair.station.distance!==station.distance||repair.station.side!==station.side)nwGroupDeltaFail('expanded route or station differs');
@@ -146,7 +146,7 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
    if(!eq(nwGroupDeltaStationSemantics(edge,m),nwGroupDeltaStationSemantics(nr,m)))nwGroupDeltaFail('unexpected repaired relation semantics');
    const alternate=nr.targetId!==edge.targetId;
    if(alternate&&strategy!=='alternate-provider'||!alternate&&nr.payload.targetPort.side!==edge.payload.targetPort.side)nwGroupDeltaFail('unauthorized provider or side change');
-   nwGroupDeltaRepair(path,binding,edge,provider,road,next,moves,i,n,nr,m,junctions.size===0||strategy==='same-provider'&&road.geometry.interior.length>0);
+   nwGroupDeltaRepair(path,binding,edge,provider,road,next,moves,i,n,nr,m,junctions.size===0||strategy==='same-provider'&&road.geometry.interior.length>0,junctions.size===0);
    for(const id of [binding.id,provider.id,road.id]){m.spend();repairGuards.add(id);}
    if(!eq(path,n)){mark(path,'reshape');repairs++;}
    if(!eq(edge,nr)){mark(edge,'rebind');repairs++;}

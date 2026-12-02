@@ -164,19 +164,45 @@ function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=fal
  if(expanded||directional?.stagedEntry===true){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
  return {path,binding,connection,es,...entrance};
 }
-export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false,allowBent=false){
+// Group translation only, with a stationary road network. Preserve the
+// ordinary valid route; otherwise try the bounded frontage turn families.
+// Never rank a route that fails actual local clearance. No new authority.
+function nwGroupValidatedStation(c,road,m,allowBent,requiredSide=null){
+ if(road?.kind!=='road'||road.payload.rights!=='public'||!allowBent&&road.geometry.interior.length)return null;
+ const original=allowBent?nwRepairMovementStation(c,road,m,requiredSide):nwRepairStation(c,road,m);
+ if(original&&(requiredSide===null||original.station.side===requiredSide)){
+  const points=nwRepairPoints(c,original),path={...c.path,geometry:{...c.path.geometry,points}},connection={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:original.station}};
+  try{nwValidateCandidatePath(points,m);nwValidateExclusiveAccessRoute(path,c.binding,connection,c.es,m);return original;}
+  catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;}
+ }
+ // The same finite turn sampler also handles straight providers. The
+ // fallback is used only after the ordinary candidate cannot be admitted.
+ const direction=c.direction??{x:c.axis==='x'?c.sign:0,y:c.axis==='y'?c.sign:0};
+ const bounds=c.bounds??nwAccessConsumerBounds(c.es.get(c.binding.sourceId),m);
+ let route;
+ try{route=nwAccessBentFrontage({...c,direction,bounds},road,m,requiredSide,true);}
+ catch(error){if(!nwIsEngineRefusal(error,'access','geometry','relationships'))throw error;return null;}
+ const points=c.entranceEnd==='start'?route.points:[...route.points].reverse();
+ let length=0;for(let i=0;i<points.length-1;i++){m.spend();length+=nwRoadSegmentMetrics(points,i).length;}
+ return {roadId:road.id,station:route.station,end:points.at(-1),...(points.length>2?{bends:points.slice(1,-1)}:{}),length};
+}
+function nwGroupStation(c,road,m,allowBent,requiredSide,validateRoutes){
+ if(validateRoutes)return nwGroupValidatedStation(c,road,m,allowBent,requiredSide);
+ return allowBent?nwRepairMovementStation(c,road,m,requiredSide):nwRepairStation(c,road,m);
+}
+export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false,allowBent=false,validateRoutes=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
- const plan=allowBent?nwRepairMovementStation(c,road,m,connection.payload.targetPort.side):nwRepairStation(c,road,m);
+ const plan=nwGroupStation(c,road,m,allowBent,connection.payload.targetPort.side,validateRoutes);
  if(road?.id!==connection.targetId||!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station','RELATIONSHIP_CONFLICT');
  return {points:nwRepairPoints(c,plan),station:plan.station};
 }
 // Royal Access B2a: opt-in comparison against the eligible original.
 // Existing callers retain preservation-first behavior until coordinated
 // candidate admission is integrated. No Cartesian product or extra treasury.
-export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m,directional=false,allowBent=false,preferBetter=false){
+export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,authority,m,directional=false,allowBent=false,preferBetter=false,validateRoutes=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
- const original=allowBent?nwRepairMovementStation(c,road,m,connection.payload.targetPort.side):nwRepairStation(c,road,m);
+ const original=nwGroupStation(c,road,m,allowBent,connection.payload.targetPort.side,validateRoutes);
  const eligible=original&&original.station.side===connection.payload.targetPort.side;
  const retain=()=>({roadId:road.id,points:nwRepairPoints(c,original),station:original.station});
  if(eligible&&!preferBetter)return retain();
@@ -199,7 +225,7 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
   // cannot beat the incumbent. Equal-distance candidates remain eligible.
   if(preferBetter&&bestScore&&proximity>bestScore.proximity)break;
   if(candidate.id===road.id||!allowBent&&candidate.geometry.interior.length)continue;
-  const plan=allowBent?nwRepairMovementStation(c,candidate,m):nwRepairStation(c,candidate,m);if(!plan)continue;
+  const plan=nwGroupStation(c,candidate,m,allowBent,null,validateRoutes);if(!plan)continue;
   if(!authority.resolve({targetId:candidate.id,actor:'automated',action:'rebind',defaultAllowed:true,guard:true}).allowed)continue;
   const override={...connection,targetId:candidate.id,payload:{...connection.payload,targetPort:plan.station}};
   if(!authority.resolve({targetId:connection.id,actor:'automated',action:'rebind',defaultAllowed:true,recordOverride:override}).allowed)continue;
@@ -213,19 +239,19 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
 // Cold replay of an exact reviewed alternate. No provider discovery or retry.
 // When improvement is enabled, compare only the reviewed and original routes.
 // Independent delta verification and original-world authority remain mandatory.
-export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m,directional=false,allowBent=false,preferBetter=false){
+export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,m,directional=false,allowBent=false,preferBetter=false,validateRoutes=false){
  const ctx=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  if(road?.id!==connection.targetId||road.kind!=='road'||road.payload.rights!=='public')nwRepairFail('invalid original provider','INTERNAL_VERIFICATION_DEFECT');
  if(!row){
-  const plan=allowBent?nwRepairMovementStation(ctx,road,m,connection.payload.targetPort.side):nwRepairStation(ctx,road,m);
+  const plan=nwGroupStation(ctx,road,m,allowBent,connection.payload.targetPort.side,validateRoutes);
   if(!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('missing reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
   return {roadId:road.id,points:nwRepairPoints(ctx,plan),station:plan.station};
  }
  if(row.connectionId!==connection.id||row.roadId===road.id)nwRepairFail('invalid reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
- const original=allowBent?nwRepairMovementStation(ctx,road,m,connection.payload.targetPort.side):nwRepairStation(ctx,road,m);
+ const original=nwGroupStation(ctx,road,m,allowBent,connection.payload.targetPort.side,validateRoutes);
  const eligible=original&&original.station.side===connection.payload.targetPort.side;
  if(eligible&&!preferBetter)nwRepairFail('reviewed alternate replaces eligible original','INTERNAL_VERIFICATION_DEFECT');
- const candidate=es.get(row.roadId),plan=allowBent?nwRepairMovementStation(ctx,candidate,m):nwRepairStation(ctx,candidate,m);
+ const candidate=es.get(row.roadId),plan=nwGroupStation(ctx,candidate,m,allowBent,null,validateRoutes);
  if(!plan||plan.station.side!==row.side||plan.station.distance!==row.distance)nwRepairFail('reviewed alternate station differs','INTERNAL_VERIFICATION_DEFECT');
  if(eligible){
   const score=(p,r)=>nwAccessRouteScore(nwRepairPoints(ctx,p),r.id,road.id,m,nwAccessRoadDistance(ctx.entry,r,es,m));
@@ -433,7 +459,7 @@ function nwAccessSampleFrontageTurns(c,a,ux,uy,nx,ny,r,rad,len,approach,height,r
 // a real bent provider. The candidate station is cumulative along the
 // complete road. Do not synthesize a temporary straight road or exempt
 // neighbouring segments from clearance checks. No new authority.
-function nwAccessBentFrontage(c,road,m,requiredSide=null){
+function nwAccessBentFrontage(c,road,m,requiredSide=null,groupFallback=false){
  const points=nwRoadCentreline(road,c.es),rad=c.path.payload.width/2,r=road.payload.width/2;
  const vx=c.direction.x,vy=c.direction.y,minLeg=rad+.001,candidates=[],seen=new Set();
  const point=(x,y)=>({x:x||0,y:y||0,z:0});
@@ -471,6 +497,20 @@ function nwAccessBentFrontage(c,road,m,requiredSide=null){
    m.spend();if(!(local>rad+.01&&len-local>rad+.01))return;
    add(bends,local,point(a.x+ux*local+nx*r,a.y+uy*local+ny*r));
   },m);
+  // Junction-adjacent entrances can require a terminal farther from the
+  // shared node than the ordinary station-span floor. Sample only two
+  // endpoint insets and the projected station, no Cartesian road search.
+  if(groupFallback&&approach>0&&height>2*(rad+.01)){
+   const travel=height/(2*approach),first=point(c.entry.x+vx*travel,c.entry.y+vy*travel);
+   const h=(first.x-a.x)*nx+(first.y-a.y)*ny-r;
+   const projected=(first.x-a.x)*ux+(first.y-a.y)*uy;
+   const inset=r+rad+.01;
+   if(h>rad+.01&&len>2*inset)for(const local of new Set([inset,len-inset,Math.max(inset,Math.min(len-inset,projected))])){
+    m.spend();const corner=point(a.x+ux*local+nx*(r+h),a.y+uy*local+ny*(r+h));
+    if(Math.hypot(first.x-corner.x,first.y-corner.y)<.01)continue;
+    add([first,corner],local,point(a.x+ux*local+nx*r,a.y+uy*local+ny*r));
+   }
+  }
  }
  candidates.sort((a,b)=>{m.spend();return a.length-b.length||a.points.length-b.points.length||a.index-b.index||(a.key<b.key?-1:a.key>b.key?1:0);});
  let last=null;

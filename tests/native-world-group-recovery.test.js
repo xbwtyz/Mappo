@@ -204,3 +204,25 @@ test('Royal Routing Trials B2d: 18 matched preservation and quality cases',()=>{
  assert.equal(summary.overall.worsenedRoutes,0,'Quality selection degraded a matched route');
  assert(summary.overall.improvedCases>0,'No measured improvement in frozen cohort');
 });
+
+test('building group recovers junction-adjacent entrances without accepting an obstructed station',()=>{
+ for(const destination of [47.8,49.2]){
+  const p=gen(),before=structuredClone(p),road=es(p,'road').find(e=>get(p,e.payload.startId).geometry.position.x===0);
+  const stations=p.world.relations.filter(e=>e.kind==='connection'&&e.targetId===road.id&&e.payload.targetPort.side==='left').sort((a,b)=>a.payload.targetPort.distance-b.payload.targetPort.distance);
+  assert.equal(stations.length,2);
+  const ids=stations.map(e=>p.world.relations.find(b=>b.kind==='access-binding'&&b.targetId===e.sourceId).sourceId),dx=destination-stations[1].payload.targetPort.distance,q=req(ids,dx,0);
+  assert.throws(()=>nwBuildGroupTranslation(p,q));
+  const r=nwChooseGroupCandidate(p,q),after=r.proposal.project,replay=nwBuildReviewedGroup(p,q,r.plan);
+  assert.deepEqual(replay.project,after);assert.deepEqual(replay.effects,r.proposal.effects);
+  assert.deepEqual(nwVerifyGroupDelta(p,after,q,r.plan,r.proposal.effects),r.proposal.effects);
+  assert.deepEqual(p,before);assert.deepEqual(after.world.allocation,p.world.allocation);assert.deepEqual(after.world.policies,p.world.policies);
+  assert.deepEqual(after.world.entities.filter(e=>['road','junction'].includes(e.kind)),p.world.entities.filter(e=>['road','junction'].includes(e.kind)));
+  assert(!r.proposal.effects.some(e=>['create','retire'].includes(e.action)));
+  for(const id of ids)assert.equal(get(after,id).geometry.transform.x,get(p,id).geometry.transform.x+dx);
+  const path=get(after,stations[1].sourceId);assert(path.geometry.points.length>=3,'junction-adjacent doorway needs a clear turn');
+  const bad=structuredClone(after);get(bad,path.id).geometry.points[1].x+=.25;
+  assert.throws(()=>nwVerifyGroupDelta(p,bad,q,r.plan,r.proposal.effects),/route or station differs/);
+  const locked=structuredClone(p);locked.world.policies.locks.push({targetId:stations[1].sourceId,aspect:'geometry'});
+  assert.throws(()=>nwChooseGroupCandidate(locked,q),/hard-protected/);
+ }
+});
