@@ -65,7 +65,7 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
   if(strategy==='direct')points[k]=entry;
   else{
    guard(binding.id);guard(road.id);
-   const directional={bounds:bounds(consumer,m),stagedEntry:true},row=rows.get(edge.id);
+   const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace:axisScale&&stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY},row=rows.get(edge.id);
    const repair=strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,after,0,0,m,directional,true,axisScale):
     reviewed===null?nwAccessGroupReassign(path,binding,edge,road,after,0,0,authority,m,directional,true,preferBetter,axisScale):
     nwAccessGroupReviewed(path,binding,edge,road,after,0,0,row,m,directional,true,true,axisScale);
@@ -174,7 +174,7 @@ export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
    points[binding.payload.providerPort.end==='start'?0:points.length-1]={...nwPosePoint(port.point,consumer.geometry.transform),z:0};
   }else{
    guard(binding.id);guard(road.id);
-   const directional={bounds:bounds(consumer,m),stagedEntry:true},row=rows.get(edge.id);
+   const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace:axisScale&&stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY},row=rows.get(edge.id);
    const repair=plan.strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,expected,0,0,m,directional,true,axisScale):
     nwAccessGroupReviewed(path,binding,edge,road,expected,0,0,row,m,directional,true,true,axisScale);
    const roadId=repair.roadId||road.id;

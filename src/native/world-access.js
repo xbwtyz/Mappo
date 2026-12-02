@@ -1,6 +1,6 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
-import { nwGeometryWorldPolygons,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
-import { nwPosePoint } from './world-pose.js';
+import { nwGeometryWorldPolygons,nwEntranceFacePosition,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
+import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { NwDiagnosticError, nwIsEngineRefusal,nwRequireIndependentVerification } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
 // No deletion, creation, change to road geometry or rights, or search at Apply.
@@ -163,6 +163,24 @@ function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=fal
  const options=expanded?{bounds:nwAccessConsumerBounds(building,m)}:directional;
  const entrance=nwRepairEntrance(path,binding,connection,dx,dy,options);
  if(expanded||directional?.stagedEntry===true){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
+ // A nonuniform world-axis scale changes the physical face normal, not
+ // merely the entrance position. Reuse the uniquely witnessed staged
+ // face used by relationship validation; the old route's direction is
+ // not a witness for the changed shape. Preserve other callers' policy.
+ if(directional?.stagedFace===true){
+  const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});
+  if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');
+  let normal=null;
+  for(const polygon of building.geometry.polygons)for(const ring of [polygon.outer,...polygon.holes])for(let i=0;i<ring.length;i++){
+   m.spend();const a=ring[i],b=ring[(i+1)%ring.length],face=nwEntranceFacePosition(a,b,port.point,m);
+   if(!face)continue;
+   if(normal)nwRepairFail('ambiguous staged entrance face','RELATIONSHIP_CONFLICT',{affectedRecordIds:[building.id]});
+   normal={x:(b.y-a.y)/face.len,y:-(b.x-a.x)/face.len};
+  }
+  if(!normal)nwRepairFail('missing staged entrance face','RELATIONSHIP_CONFLICT',{affectedRecordIds:[building.id]});
+  const {cos,sin}=nwPoseBasis(building.geometry.transform.rotation),x=cos*normal.x-sin*normal.y,y=sin*normal.x+cos*normal.y;
+  entrance.direction={x:x||0,y:y||0};entrance.axis=x===0?'y':'x';entrance.sign=Math.sign(x||y);
+ }
  return {path,binding,connection,es,...entrance};
 }
 // Shared stationary-network translation recovery (single and group). Preserve the
