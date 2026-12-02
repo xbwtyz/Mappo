@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation } from '../src/native/world-geometry.js';
+import { nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation,nwOrientation,nwBoundedStraightInterior,nwConstructRoadSplitPoint,NW_ROAD_CONSTRUCTION_DEVIATION } from '../src/native/world-geometry.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta } from '../src/native/world-road-edit.js';
@@ -386,4 +386,46 @@ test('Royal Highways A1: width-only exact independent delta, narrowing, history,
  const {base:servedBase,served}=fixture(),protectedServed=structuredClone(servedBase);
  protectedServed.world.policies.locks.push({targetId:served.id,aspect:'geometry'});
  assert.throws(()=>nwReserveRoadEdit(protectedServed,{operation:'road-width',targetId:served.id,width:served.payload.width+1}),/hard-protected/);
+});
+
+test('bounded split construction at arbitrary angles and large coordinates retains exact orientation',()=>{
+ const bound=NW_ROAD_CONSTRUCTION_DEVIATION;assert.equal(bound,1e-9);let noncollinear=0;
+ for(const a of [{x:0,y:0},{x:200,y:200},{x:99900.12345,y:-99900.23456}]){
+  for(const [dx,dy] of [[40,3],[3,40],[-40,3],[40,-3],[-3,-40],[.01,40],[40,.01],[40,0],[0,40]]){
+   const b={x:a.x+dx,y:a.y+dy};
+   for(const d of [1,Math.PI,Math.hypot(dx,dy)-1]){
+    const q=nwConstructRoadSplitPoint(a,b,d);assert(q);assert(Math.abs(q.cut-d)<=bound);
+    assert(nwBoundedStraightInterior(a,b,q.p));if(nwOrientation(a,b,q.p)!==0)noncollinear++;
+   }
+  }
+ }
+ assert(noncollinear>0);
+ assert.equal(nwBoundedStraightInterior({x:0,y:0},{x:40,y:0},{x:1,y:1e-8}),false);
+ assert.equal(nwBoundedStraightInterior({x:0,y:0},{x:40,y:0},{x:-1,y:0}),false);
+ assert.equal(nwBoundedStraightInterior({x:0,y:0},{x:40,y:0},{x:40,y:0}),false);
+ assert.equal(nwConstructRoadSplitPoint({x:0,y:0},{x:40,y:0},40),null);
+});
+test('angled one-metre road split is an atomic reviewed edit with stable endpoints, bounded geometry and reversible merge',()=>{
+ const {h,add}=crossroadsFixture(),a=add(300,300),b=add(340,303),roadReview=h.previewRoad({operation:'road-create',startId:a,endId:b,width:6});
+ apply(h,roadReview);const id=roadReview.effects[0].id,before=h.view(),base=before.document.project,history=h.history(),q={operation:'road-split',targetId:id,distance:1};
+ const start=base.world.entities.find(e=>e.id===a).geometry.position,end=base.world.entities.find(e=>e.id===b).geometry.position;
+ const t=1/Math.hypot(end.x-start.x,end.y-start.y),oldPoint={x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t};
+ assert.notEqual(nwOrientation(start,end,oldPoint),0);
+ const review=h.previewRoad(q);assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
+ h.cancelMove();assert.throws(()=>apply(h,review),/Stale/);
+ const r=h.previewRoad(q),after=apply(h,r),jid=r.effects.find(e=>e.kind==='junction').id,tail=r.effects.find(e=>e.kind==='road'&&e.action==='create').id;
+ const point=after.world.entities.find(e=>e.id===jid).geometry.position;
+ assert(nwBoundedStraightInterior(start,end,point));assert(Math.abs(Math.hypot(point.x-start.x,point.y-start.y)-1)<=NW_ROAD_CONSTRUCTION_DEVIATION);
+ assert.deepEqual(after.world.entities.filter(e=>![id,jid,tail].includes(e.id)),base.world.entities.filter(e=>e.id!==id));
+ assert.deepEqual(after.world.relations,base.world.relations);assert.deepEqual(after.world.policies,base.world.policies);
+ assert.equal(after.world.entities.find(e=>e.id===id).payload.endId,jid);assert.equal(after.world.entities.find(e=>e.id===tail).payload.startId,jid);
+ assert.equal(after.world.entities.find(e=>e.id===tail).payload.endId,b);
+ const res=nwReserveRoadEdit(base,q),forged=structuredClone(after);
+ forged.world.entities.find(e=>e.id===jid).geometry.position.y+=1e-5;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,forged,q,res,r.effects),/split entity delta/);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(after));
+ assert.deepEqual(h.undo().document.project.world.entities,base.world.entities);assert.deepEqual(h.redo().document.project,after);
+ const merge=h.previewRoad({operation:'road-merge',targetId:jid}),merged=apply(h,merge);
+ assert(!merged.world.entities.some(e=>e.id===jid));
+ assert.equal(merged.world.entities.filter(e=>e.kind==='road'&&[a,b].includes(e.payload.startId)&&[a,b].includes(e.payload.endId)).length,1);
 });

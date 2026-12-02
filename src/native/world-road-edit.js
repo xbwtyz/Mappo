@@ -6,7 +6,7 @@ import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-struct
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwRepairReshapedRoadDependents } from './world-access.js';
-import { nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation,nwRoadCentreline } from './world-geometry.js';
+import { nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation,nwRoadCentreline,nwConstructRoadSplitPoint,nwBoundedStraightInterior } from './world-geometry.js';
 function nwRoadEditCreating(i){return i.operation==='road-create'||i.operation==='junction-create';}
 function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction':'road';}
 function nwRoadEditFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,'Native road edit: '+s,evidence);}
@@ -99,7 +99,7 @@ function nwRoadEditScope(base,i,m){
  }
  return target;
 }
-// RD-3: split a straight road without moving its physical corridor.
+// RD-3: split a straight road with bounded binary64 construction deviation.
 function nwRoadSplitPlan(base,i,m){
  const w=base.world,es=new Map(),scopes=new Set();
  for(const e of w.entities){m.spend();es.set(e.id,e);if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
@@ -108,9 +108,9 @@ function nwRoadSplitPlan(base,i,m){
  const a=es.get(road.payload.startId).geometry.position,b=es.get(road.payload.endId).geometry.position;
  const len=Math.hypot(b.x-a.x,b.y-a.y),d=i.distance;
  if(!Number.isFinite(d)||d<=0.001||len-d<=0.001)nwRoadEditFail('split must be strictly inside road');
- const t=d/len,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0};
- if(nwOrientation(a,b,p,m)!==0||(p.x===a.x&&p.y===a.y)||(p.x===b.x&&p.y===b.y))nwRoadEditFail('split position not exactly representable on road','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id]});
- const cut=Math.hypot(p.x-a.x,p.y-a.y),authority=nwCreateAuthority(w,m);
+ const represented=nwConstructRoadSplitPoint(a,b,d,m);
+ if(!represented)nwRoadEditFail('split position exceeds bounded numerical representation','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id]});
+ const {p,cut}=represented,authority=nwCreateAuthority(w,m);
  for(const action of ['reshape','detach','connect'])nwRequireAuthority(authority,{id:road.id,actor:'manual',action},{guard:true});
  for(const id of [road.payload.startId,road.payload.endId])for(const action of ['detach','connect'])nwRequireAuthority(authority,{id,actor:'manual',action},{guard:true});
  for(const e of w.entities){m.spend();if(e.kind==='junction'&&e.geometry.position.x===p.x&&e.geometry.position.y===p.y)nwRoadEditFail('split coincides with existing junction','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id,e.id]});}
@@ -218,8 +218,8 @@ function nwVerifyCrossroads(base,after,i,res,plan,reported,m){
 
 
 // Royal Unification A: explicit collapse of a redundant degree-two junction.
-// Preserve the exact straight centreline, retained road direction and physical
-// station locations. Never merge a bend, branch, or incompatible road.
+// Preserve the straight centreline within the split construction budget,
+// retained direction and physical stations. No real bend or branch merging.
 function nwRoadMergePlan(base,i,m){
  const w=base.world,es=new Map(),incident=[];
  for(const e of w.entities){m.spend();es.set(e.id,e);if(e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(i.targetId))incident.push(e);}
@@ -233,7 +233,7 @@ function nwRoadMergePlan(base,i,m){
  if(incident.some(r=>r.geometry.interior.length)||['width','class','rights'].some(k=>keep.payload[k]!==drop.payload[k]))nwRoadEditFail('merge requires straight roads with identical width, class and rights','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[keep.id,drop.id]});
  const prepend=keep.payload.startId===j,outerKeep=prepend?keep.payload.endId:keep.payload.startId,outerDrop=drop.payload.startId===j?drop.payload.endId:drop.payload.startId;
  const a=es.get(outerKeep).geometry.position,b=es.get(outerDrop).geometry.position,p=junction.geometry.position;
- if(outerKeep===outerDrop||nwOrientation(a,b,p,m)!==0||p.x<Math.min(a.x,b.x)||p.x>Math.max(a.x,b.x)||p.y<Math.min(a.y,b.y)||p.y>Math.max(a.y,b.y))nwRoadEditFail('merge requires a strictly collinear non-overlapping chain','GEOMETRIC_CONFLICT',{affectedRecordIds:[keep.id,drop.id,j]});
+ if(outerKeep===outerDrop||!nwBoundedStraightInterior(a,b,p,m))nwRoadEditFail('merge requires a collinear non-overlapping chain within the numerical construction bound','GEOMETRIC_CONFLICT',{affectedRecordIds:[keep.id,drop.id,j]});
  const keepLength=Math.hypot(a.x-p.x,a.y-p.y),dropLength=Math.hypot(b.x-p.x,b.y-p.y);
  if(!(keepLength>=.01&&dropLength>=.01))nwRoadEditFail('merge segment below numerical floor','GEOMETRIC_CONFLICT');
  const startId=prepend?outerDrop:outerKeep,endId=prepend?outerKeep:outerDrop,reverseDrop=prepend?drop.payload.endId!==j:drop.payload.startId!==j;

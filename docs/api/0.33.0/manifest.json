@@ -2558,7 +2558,7 @@
     },
     {
       "operation": "road-split",
-      "description": "Split road at distance from start.",
+      "description": "Split straight road at distance from start within a 1 nm construction bound; verify actual geometry and access.",
       "referenceRequired": false,
       "requestSchema": {
         "type": "object",
@@ -3285,7 +3285,7 @@
     },
     {
       "operation": "road-merge",
-      "description": "Explicitly merge two compatible collinear straight roads at a degree-two junction; retain authored road preferentially, then canonical ID; retire other road and junction with exact consent.",
+      "description": "Explicitly merge two compatible straight roads at a degree-two junction within a 1 nm perpendicular construction bound; retain authored road preferentially, then canonical ID; retire other road and junction with exact consent.",
       "referenceRequired": false,
       "requestSchema": {
         "type": "object",

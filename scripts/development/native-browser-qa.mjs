@@ -2558,6 +2558,29 @@ for(const engine of [chromium,firefox]){
    await checkInventory();assert.deepEqual(await snap(),base);
    console.log('RENAISSANCE_R9 '+JSON.stringify({browser:engine.name(),originalControls:controls.length,publicMethods:methods.length,capabilities:capabilities.length,compactInventory:true,advancedInventory:true,documentReviewGuard:true,acceptedArchive:true,cancel:true,resizableInspector:true,collapse:true,fourViewports:true,offline:true}));
   }
+  // R9 owner inspection: one metre split on a genuinely oblique straight road.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const target=await page.evaluate(()=>{const a=window.Mappo,commit=q=>{const r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;};
+    a.world.generate({preset:'small',seed:42,name:'Angled split regression',mode:'roads-only',replace:true});
+    const startId=commit({operation:'junction-create',x:300,y:300}),endId=commit({operation:'junction-create',x:340,y:303});
+    return commit({operation:'road-create',startId,endId,width:6});});
+   const before=await snap(),road=before.project.world.entities.find(e=>e.id===target),q={operation:'road-split',targetId:target,distance:1};
+   await chooseKind('road');await chooseEntity(target);await get('nw-tool-road-topology').click();
+   const probe=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+   await get('nw-road-split-distance').fill('1');await get('nw-road-split').click();assert(await get('nw-apply').isEnabled());
+   assert.equal(await get('nw-effects').textContent(),probe.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));assert.deepEqual(await snap(),before);
+   await get('nw-cancel').click();assert.deepEqual(await snap(),before);await get('nw-road-split').click();
+   await get('nw-map').focus();await page.keyboard.press('e');const after=await snap();assert.equal(after.revision,before.revision+1);
+   const jid=probe.effects.find(e=>e.kind==='junction').id,p=after.project.world.entities.find(e=>e.id===jid).geometry.position,start=before.project.world.entities.find(e=>e.id===road.payload.startId).geometry.position;
+   assert(Math.abs(Math.hypot(p.x-start.x,p.y-start.y)-1)<=1e-9);
+   nwValidateRelationships(after.project,nwCreateStructureMeter());
+   await get('nw-undo').click();assert.deepEqual((await snap()).project.world.entities,before.project.world.entities);
+   await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
+   await chooseKind('junction');await chooseEntity(jid);await get('nw-tool-road-topology').click();await get('nw-road-merge').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('e');assert(!(await snap()).project.world.entities.some(e=>e.id===jid));
+   console.log('ANGLED_SPLIT '+JSON.stringify({browser:engine.name(),oneMetre:true,apiEffects:true,immutable:true,cancel:true,apply:true,history:true,merge:true}));
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});
  }finally{await browser.close();}

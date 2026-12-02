@@ -223,6 +223,27 @@ export function nwRoadCentreline(road,entities){
 // the relationship validator. These helpers are for validated road geometry,
 // not admission or a replacement for exact orientation/clearance predicates.
 export function nwRoadSegmentLength(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+// Operation-local construction budget, not a global intersection tolerance.
+// Exact dyadic projection and cross products prevent cancellation at large coordinates.
+export const NW_ROAD_CONSTRUCTION_DEVIATION=1e-9;
+export function nwBoundedStraightInterior(a,b,p,m=nwCreateStructureMeter()){
+ for(const v of [a,b,p])nwGeoPoint(v);
+ m.spend(2*NW_GEOMETRY_LIMITS.exactSurcharge);
+ const u=nwGeoVec(a,b),v=nwGeoVec(a,p),length2=nwGeoDot(u,u),along=nwGeoDot(u,v);
+ if(along<=0n||along>=length2)return false;
+ const cross=nwGeoCross(u,v),bound=nwGeoDyadic(NW_ROAD_CONSTRUCTION_DEVIATION);
+ return cross*cross<=bound*bound*length2;
+}
+export function nwConstructRoadSplitPoint(a,b,d,m=nwCreateStructureMeter()){
+ const len=nwRoadSegmentLength(a,b);
+ if(!Number.isFinite(d)||d<=0||d>=len)return null;
+ const t=d/len,normalize=x=>x===0?0:x;
+ const p={x:normalize(a.x+(b.x-a.x)*t),y:normalize(a.y+(b.y-a.y)*t),z:0};
+ if(!nwBoundedStraightInterior(a,b,p,m))return null;
+ const cut=nwRoadSegmentLength(a,p),tail=nwRoadSegmentLength(p,b),bound=NW_ROAD_CONSTRUCTION_DEVIATION;
+ if(Math.abs(cut-d)>bound||Math.abs(tail-(len-d))>bound)return null;
+ return {p,cut};
+}
 export function nwRoadSegmentMetrics(points,index,prefix=0){
  const a=points[index],b=points[index+1],length=nwRoadSegmentLength(a,b);
  return {a,b,index,length,prefix,end:prefix+length};
