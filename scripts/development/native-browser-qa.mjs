@@ -2615,7 +2615,7 @@ for(const engine of [chromium,firefox]){
     const targetIds=selected.map(e=>w.relations.find(b=>b.kind==='access-binding'&&b.targetId===e.sourceId).sourceId),keep=new Set([...targetIds,...selected.map(e=>e.sourceId)]);
     w.entities=w.entities.filter(e=>!['building','accessPath'].includes(e.kind)||keep.has(e.id));const ids=new Set(w.entities.map(e=>e.id));w.relations=w.relations.filter(e=>ids.has(e.sourceId)&&ids.has(e.targetId));
     a.world.importArchive({text:JSON.stringify(archive),replace:true});
-    return {q:{operation:'group-translate',targetIds,dx:5,dy:22},edges:selected.map(e=>({id:e.id,pathId:e.sourceId,oldRoad:e.targetId})),first:first.map(e=>e.id)};});
+    return {q:{operation:'group-translate',targetIds,dx:5,dy:22},edges:selected.map(e=>({id:e.id,pathId:e.sourceId,oldRoad:e.targetId,oldSide:e.payload.targetPort.side})),first:first.map(e=>e.id)};});
    const before=await snap(),review=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},fixture.q);
    assert.equal(await get('nw-selection-count').textContent(),'3 selected');assert.deepEqual(await snap(),before);
    await get('nw-tool-move').click();await get('nw-dx').fill('5');await get('nw-dy').fill('22');await get('nw-preview').click();assert(await get('nw-apply').isEnabled());
@@ -2623,7 +2623,7 @@ for(const engine of [chromium,firefox]){
    await get('nw-map').focus();await page.keyboard.press('e');const after=await snap(),w=after.project.world;
    const lengths=[];
    for(const edge of fixture.edges){const next=w.relations.find(e=>e.id===edge.id),road=w.entities.find(e=>e.id===next.targetId),points=w.entities.find(e=>e.id===edge.pathId).geometry.points;
-    assert.notEqual(next.targetId,edge.oldRoad);
+    assert(next.targetId!==edge.oldRoad||next.payload.targetPort.side!==edge.oldSide,'reviewed provider or side must change');
     const length=points.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-points[i].x,p.y-points[i].y),0);lengths.push(length);
     console.log('GROUP_FIRST_ALTERNATE_BROWSER_ROUTE '+JSON.stringify({browser:engine.name(),connectionId:edge.id,roadId:next.targetId,providerStart:w.entities.find(e=>e.id===road.payload.startId).geometry.position,providerEnd:w.entities.find(e=>e.id===road.payload.endId).geometry.position,points,length}));
     if(fixture.first.includes(edge.id)){assert.equal(w.entities.find(e=>e.id===road.payload.startId).geometry.position.y,44);const originalDistance=points[0].y-3;assert(length<originalDistance);}
@@ -2632,6 +2632,39 @@ for(const engine of [chromium,firefox]){
    nwValidateRelationships(after.project,nwCreateStructureMeter());await get('nw-undo').click();assert.deepEqual((await snap()).project,before.project);await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
    for(const id of fixture.q.targetIds){const from=before.project.world.entities.find(e=>e.id===id).geometry.transform,to=w.entities.find(e=>e.id===id).geometry.transform;assert.equal(to.x,from.x+5);assert.equal(to.y,from.y+22);}
    console.log('GROUP_FIRST_ALTERNATE_BROWSER '+JSON.stringify({browser:engine.name(),buildings:3,reassignments:3,shorterRoutes:2,exactEffects:true,history:true,lengths}));
+  }
+  // Full owner-city geometry, no unrelated building removal.
+  {
+   const snap=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+   const fixture=await page.evaluate(()=>{const a=window.Mappo;a.world.generate({preset:'medium',seed:42,name:'Owner full city access',replace:true});
+    const w=a.world.getSnapshot().project.world,targetIds=[66,69,70].map(n=>w.entities.find(e=>e.kind==='building'&&e.id.endsWith(':'+n)).id);
+    const edges=targetIds.map(id=>{const b=w.relations.find(e=>e.kind==='access-binding'&&e.sourceId===id),e=w.relations.find(e=>e.kind==='connection'&&e.sourceId===b.targetId);return {id:e.id,pathId:e.sourceId,oldRoad:e.targetId};});
+    return {targetIds,edges};});
+   const before=await snap();assert.equal(before.project.world.entities.filter(e=>e.kind==='building').length,24);
+   assert.deepEqual(fixture.edges.map(e=>before.project.world.entities.find(p=>p.id===e.pathId).geometry.points[0]),[{x:84,y:54,z:0},{x:107,y:53,z:0},{x:131,y:53,z:0}]);
+   for(const dy of [-24,-44]){
+    const base=await snap(),q={operation:'group-translate',targetIds:fixture.targetIds,dx:-12,dy};
+    const review=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},q);
+    assert.equal(await get('nw-selection-count').textContent(),'3 selected');assert.deepEqual(await snap(),base);
+    await get('nw-tool-move').click();await get('nw-dx').fill('-12');await get('nw-dy').fill(String(dy));await get('nw-preview').click();assert(await get('nw-apply').isEnabled());
+    assert.equal(await get('nw-effects').textContent(),review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));assert.deepEqual(await snap(),base);
+    await get('nw-map').focus();await page.keyboard.press('e');const after=await snap(),w=after.project.world,metrics=[];
+    for(const [i,e] of fixture.edges.entries()){
+     const edge=w.relations.find(r=>r.id===e.id),provider=w.entities.find(r=>r.id===edge.targetId),points=w.entities.find(r=>r.id===e.pathId).geometry.points,entry=points[0];
+     const providerY=w.entities.find(r=>r.id===provider.payload.startId).geometry.position.y,length=points.slice(1).reduce((n,p,j)=>n+Math.hypot(p.x-points[j].x,p.y-points[j].y),0);
+     console.log('OWNER_FULL_CITY_BROWSER_ROUTE '+JSON.stringify({browser:engine.name(),dy,building:fixture.targetIds[i].split(':').at(-1),providerY,side:edge.payload.targetPort.side,points,length}));
+     assert.equal(providerY,dy===-24?44:0);
+     if(dy===-24){assert.equal(edge.payload.targetPort.side,'right');if(i!==1)assert.equal(edge.targetId,e.oldRoad);assert(length<entry.y-3);}
+     else{assert.equal(edge.payload.targetPort.side,'left');assert(length<=entry.y-3+6);}
+     metrics.push({length,providerY,side:edge.payload.targetPort.side,sameRoad:edge.targetId===e.oldRoad});
+    }
+    nwValidateRelationships(after.project,nwCreateStructureMeter());
+    assert.deepEqual(w.entities.filter(e=>['road','junction'].includes(e.kind)),base.project.world.entities.filter(e=>['road','junction'].includes(e.kind)));
+    await get('nw-undo').click();assert.deepEqual((await snap()).project,base.project);
+    await get('nw-redo').click();assert.deepEqual((await snap()).project,after.project);
+    await get('nw-undo').click();assert.deepEqual((await snap()).project,before.project);
+    console.log('OWNER_FULL_CITY_BROWSER '+JSON.stringify({browser:engine.name(),dx:-12,dy,buildings:3,exactEffects:true,history:true,metrics}));
+   }
   }
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   results.push({engine:engine.name(),offline:true,generation:true,render:true,saveOpen:true,invalidPreserved:true,inspection:true,panZoom:true,ultrawide:true,transformation:true,history:true,dragPreview:true,landLifecycle:true,adaptiveClearance:true,accessRepair:true,royalAuthority:true,engineReunification:true,roadLiberation:true,roadReassignment:true,roadClearance:true,roadReconstruction:true,reconstructedLifecycle:true,royalForeknowledge:true,roadDominion:true,publicApi:true,junctionLifecycle:true,roadSplit:true,livingCanvas:true,liveFeedback:true,livePerformance:true,royalEtiquette:true,repeatDragContinuity:true,keyboardApply:true,hoverSelection:true,overlapCycle:true,qDrag:true,shiftReserved:true,precisionMovement:true,multiSelection:true,boxSelection:true,groupEditGuard:true,groupNumericKeyboard:true,groupQDrag:true,groupRepeatedGrab:true,groupPublicApi:true,publicAtomicCommit:true,apiTournamentLifecycle:true,rotationControls:true,rotationPublicApi:true});

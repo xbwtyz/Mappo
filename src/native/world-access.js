@@ -224,8 +224,14 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
   // Sorted proximity is the primary score: strictly farther providers
   // cannot beat the incumbent. Equal-distance candidates remain eligible.
   if(preferBetter&&bestScore&&proximity>bestScore.proximity)break;
-  if(candidate.id===road.id||!allowBent&&candidate.geometry.interior.length)continue;
-  const plan=nwGroupStation(c,candidate,m,allowBent,null,validateRoutes);if(!plan)continue;
+  const sameRoad=candidate.id===road.id;
+  // Crossing a stationary road can invalidate the old side without
+  // invalidating that provider. Admit the opposite side as an explicit
+  // reviewed alternative; do not search it when the old side is valid.
+  if(sameRoad&&(!validateRoutes||eligible)||!allowBent&&candidate.geometry.interior.length)continue;
+  const opposite=connection.payload.targetPort.side==='left'?'right':'left';
+  const plan=nwGroupStation(c,candidate,m,allowBent,sameRoad?opposite:null,validateRoutes);
+  if(!plan||sameRoad&&plan.station.side!==opposite)continue;
   if(!authority.resolve({targetId:candidate.id,actor:'automated',action:'rebind',defaultAllowed:true,guard:true}).allowed)continue;
   const override={...connection,targetId:candidate.id,payload:{...connection.payload,targetPort:plan.station}};
   if(!authority.resolve({targetId:connection.id,actor:'automated',action:'rebind',defaultAllowed:true,recordOverride:override}).allowed)continue;
@@ -247,11 +253,12 @@ export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,
   if(!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('missing reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
   return {roadId:road.id,points:nwRepairPoints(ctx,plan),station:plan.station};
  }
- if(row.connectionId!==connection.id||row.roadId===road.id)nwRepairFail('invalid reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
+ const sameRoad=row.roadId===road.id,opposite=connection.payload.targetPort.side==='left'?'right':'left';
+ if(row.connectionId!==connection.id||sameRoad&&(!validateRoutes||row.side!==opposite))nwRepairFail('invalid reviewed alternate','INTERNAL_VERIFICATION_DEFECT');
  const original=nwGroupStation(ctx,road,m,allowBent,connection.payload.targetPort.side,validateRoutes);
  const eligible=original&&original.station.side===connection.payload.targetPort.side;
- if(eligible&&!preferBetter)nwRepairFail('reviewed alternate replaces eligible original','INTERNAL_VERIFICATION_DEFECT');
- const candidate=es.get(row.roadId),plan=nwGroupStation(ctx,candidate,m,allowBent,null,validateRoutes);
+ if(eligible&&(!preferBetter||sameRoad))nwRepairFail('reviewed alternate replaces eligible original','INTERNAL_VERIFICATION_DEFECT');
+ const candidate=es.get(row.roadId),plan=nwGroupStation(ctx,candidate,m,allowBent,sameRoad?opposite:null,validateRoutes);
  if(!plan||plan.station.side!==row.side||plan.station.distance!==row.distance)nwRepairFail('reviewed alternate station differs','INTERNAL_VERIFICATION_DEFECT');
  if(eligible){
   const score=(p,r)=>nwAccessRouteScore(nwRepairPoints(ctx,p),r.id,road.id,m,nwAccessRoadDistance(ctx.entry,r,es,m));

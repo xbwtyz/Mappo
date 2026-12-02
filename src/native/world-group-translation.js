@@ -72,7 +72,8 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
    if(differs){replace(path,{...path.geometry,points:repair.points});mark({id:path.id,kind:path.kind,action:'reshape',actor:'automated'});repairs++;}
    if(roadId!==road.id||repair.station.distance!==t.distance||repair.station.side!==t.side){
     const replacement={...r,targetId:roadId,payload:{...r.payload,targetPort:repair.station}};
-    if(roadId!==road.id){m.spend();reassignments.push({connectionId:r.id,roadId,side:repair.station.side,distance:repair.station.distance});nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:replacement});}
+    // A stationary provider side change is also a reviewed reassignment.
+    if(roadId!==road.id||strategy==='alternate-provider'&&validateRoutes&&repair.station.side!==t.side){m.spend();reassignments.push({connectionId:r.id,roadId,side:repair.station.side,distance:repair.station.distance});nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:replacement});}
     changedEdges.set(r.id,replacement);
     mark({id:r.id,kind:r.kind,action:'rebind',actor:'automated'});repairs++;
    }

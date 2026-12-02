@@ -46,7 +46,7 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
  // with independently derived original records and actual staged roots.
  // No candidate builder, provider discovery or proposed effects trusted.
  if(validateRoutes||(allowBent&&(road.geometry.interior.length||originalRoad.geometry.interior.length))||old.length===4||vx!==0&&vy!==0||consumer.geometry.transform.rotation!==0){
-  const dx=move?i.dx:0,dy=move?i.dy:0,alternate=road.id!==originalRoad.id;
+  const dx=move?i.dx:0,dy=move?i.dy:0,alternate=road.id!==originalRoad.id||validateRoutes&&newEdge.payload.targetPort.side!==edge.payload.targetPort.side;
   const row=alternate?{connectionId:edge.id,roadId:road.id,side:newEdge.payload.targetPort.side,distance:newEdge.payload.targetPort.distance}:null;
   const repair=alternate?nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,dx,dy,row,m,false,allowBent,true,validateRoutes):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m,false,allowBent,validateRoutes);
   const station=newEdge.payload.targetPort;
@@ -144,8 +144,9 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
    if(!binding||!edge)nwGroupDeltaFail('repair requires exclusive complete route');
    const nr=newEdges.get(edge.id),road=next.get(nr.targetId);
    if(!eq(nwGroupDeltaStationSemantics(edge,m),nwGroupDeltaStationSemantics(nr,m)))nwGroupDeltaFail('unexpected repaired relation semantics');
-   const alternate=nr.targetId!==edge.targetId;
-   if(alternate&&strategy!=='alternate-provider'||!alternate&&nr.payload.targetPort.side!==edge.payload.targetPort.side)nwGroupDeltaFail('unauthorized provider or side change');
+   const providerChanged=nr.targetId!==edge.targetId,sideChanged=nr.payload.targetPort.side!==edge.payload.targetPort.side;
+   const alternate=providerChanged||junctions.size===0&&sideChanged;
+   if(alternate&&strategy!=='alternate-provider'||!alternate&&sideChanged)nwGroupDeltaFail('unauthorized provider or side change');
    nwGroupDeltaRepair(path,binding,edge,provider,road,next,moves,i,n,nr,m,junctions.size===0||strategy==='same-provider'&&road.geometry.interior.length>0,junctions.size===0);
    for(const id of [binding.id,provider.id,road.id]){m.spend();repairGuards.add(id);}
    if(!eq(path,n)){mark(path,'reshape');repairs++;}

@@ -287,3 +287,50 @@ test('first alternate-provider group also improves still-valid distant providers
  assert(!limited.plan.reassignments.some(e=>e.roadId===upper.id));
  assert.deepEqual(nwBuildReviewedGroup(locked,q,limited.plan).project,limited.proposal.project);
 });
+
+test('owner full-city regression: stationary road opposite-side stations are reviewed, including the adjacent junction',()=>{
+ const p=nwGenerateTown({preset:'medium',seed:42,name:'Owner full city access',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
+ const w=p.world,ids=[66,69,70].map(n=>es(p,'building').find(e=>e.id.endsWith(':'+n)).id);
+ const links=ids.map(id=>{
+  const binding=w.relations.find(e=>e.kind==='access-binding'&&e.sourceId===id),connection=w.relations.find(e=>e.kind==='connection'&&e.sourceId===binding.targetId);
+  return {binding,connection,path:get(p,binding.targetId)};
+ });
+ assert.equal(es(p,'building').length,24);assert.equal(es(p,'road').length,7);
+ assert.deepEqual(links.map(e=>e.path.geometry.points[0]),[{x:84,y:54,z:0},{x:107,y:53,z:0},{x:131,y:53,z:0}]);
+ assert.deepEqual(links.map(e=>e.connection.targetId.split(':').at(-1)),['187','188','188']);
+ const base=structuredClone(p);
+ for(const dy of [-24,-44]){
+  const q=req(ids,-12,dy),r=nwChooseGroupCandidate(p,q),after=r.proposal.project,rows=r.plan.reassignments;
+  assert.equal(r.plan.strategy,'alternate-provider');assert.equal(rows.length,3);
+  const metrics=[];
+  for(const [i,{connection,path}] of links.entries()){
+   const next=after.world.relations.find(e=>e.id===connection.id),provider=get(after,next.targetId),entry=get(after,path.id).geometry.points[0],points=get(after,path.id).geometry.points;
+   const length=points.slice(1).reduce((n,v,k)=>n+Math.hypot(v.x-points[k].x,v.y-points[k].y),0),providerY=get(after,provider.payload.startId).geometry.position.y;
+   const row=rows.find(e=>e.connectionId===connection.id);
+   console.log('OWNER_FULL_CITY_ROUTE '+JSON.stringify({dy,building:ids[i].split(':').at(-1),from:connection.targetId,to:next.targetId,side:next.payload.targetPort.side,providerY,entry,points,length}));
+   assert(row);assert.equal(row.roadId,next.targetId);assert.equal(row.side,next.payload.targetPort.side);
+   assert.equal(providerY,dy===-24?44:0);
+   if(dy===-24){
+    assert.equal(next.payload.targetPort.side,'right');
+    if(i!==1)assert.equal(next.targetId,connection.targetId,'same road must be eligible on its opposite side');
+    assert(length<entry.y-3,'nearer road must not be a longer route than unobstructed lower-street distance');
+   }else{assert.equal(next.payload.targetPort.side,'left');assert(length<=entry.y-3+6,'allow only a bounded junction approach detour');}
+   assert.deepEqual(entry,{...path.geometry.points[0],x:path.geometry.points[0].x-12,y:path.geometry.points[0].y+dy});
+   assert.equal(get(after,ids[i]).geometry.transform.rotation,get(p,ids[i]).geometry.transform.rotation);
+   metrics.push({building:ids[i].split(':').at(-1),length,providerY,side:next.payload.targetPort.side,sameRoad:next.targetId===connection.targetId});
+  }
+  assert.deepEqual(nwBuildReviewedGroup(p,q,r.plan).project,after);
+  assert.deepEqual(nwVerifyGroupDelta(p,after,q,r.plan,r.proposal.effects),r.proposal.effects);
+  nwValidateRelationships(after,nwCreateStructureMeter());
+  assert.deepEqual(p,base);assert.deepEqual(after.world.entities.filter(e=>['road','junction'].includes(e.kind)),p.world.entities.filter(e=>['road','junction'].includes(e.kind)));
+  assert(r.proposal.effects.every(e=>!['create','retire'].includes(e.action)));
+  if(dy===-24){
+   const row=rows.find(e=>e.connectionId===links[0].connection.id),bad={...r.plan,reassignments:rows.map(e=>e===row?{...e,side:'left'}:e)};
+   assert.throws(()=>nwBuildReviewedGroup(p,q,bad),/reviewed alternate/);
+   assert.throws(()=>nwVerifyGroupDelta(p,after,q,bad,r.proposal.effects),/alternate plan/);
+   const locked=structuredClone(p);locked.world.policies.locks.push({targetId:links[0].connection.id,aspect:'function'});
+   assert.throws(()=>nwChooseGroupCandidate(locked,q),/hard-protected/);
+  }
+  console.log('OWNER_FULL_CITY_ACCESS '+JSON.stringify({dx:-12,dy,buildings:3,metrics}));
+ }
+});

@@ -2009,7 +2009,7 @@
     },
     {
       "operation": "group-translate",
-      "description": "Group translation.",
+      "description": "Group translation with reviewed eligible stationary-road provider or opposite-side station reassignment.",
       "referenceRequired": false,
       "requestSchema": {
         "type": "object",
