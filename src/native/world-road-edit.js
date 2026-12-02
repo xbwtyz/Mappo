@@ -12,7 +12,12 @@ function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction'
 function nwRoadEditFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,'Native road edit: '+s,evidence);}
 function nwRoadEditEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 export function nwNormalizeRoadEdit(q){
- if(!q||!['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape'].includes(q.operation))nwRoadEditFail('unsupported intent','UNSUPPORTED_CAPABILITY');
+ if(!q||!['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width'].includes(q.operation))nwRoadEditFail('unsupported intent','UNSUPPORTED_CAPABILITY');
+ if(q.operation==='road-width'){
+  const keys=['operation','targetId','width'];
+  if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||!keys.every(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return d?.enumerable&&Object.hasOwn(d,'value');})||typeof q.targetId!=='string'||!q.targetId||!Number.isFinite(q.width)||q.width<0.01||q.width>NW_LIMITS.coordinate)nwRoadEditFail('exact road width intent with positive bounded metres required');
+  return Object.freeze({operation:q.operation,targetId:q.targetId,width:q.width});
+ }
  if(q.operation==='road-reshape'){
   const keys=['operation','targetId','interior'];
   const exact=(v,ks)=>v&&[Object.prototype,null].includes(Object.getPrototypeOf(v))&&Reflect.ownKeys(v).length===ks.length&&ks.every(k=>{const d=Object.getOwnPropertyDescriptor(v,k);return d?.enumerable&&Object.hasOwn(d,'value');});
@@ -322,7 +327,54 @@ function nwVerifyRoadReshape(base,after,plan,reported,m){
  nwValidateRelationships(after,m);return expected;
 }
 
+// Royal Highways A1: bounded width-only edit, with no served or connected
+// road reconstruction. Preserve all records other than the requested width.
+function nwRoadWidthPlan(base,i,m){
+ const w=base.world,es=new Map();
+ for(const e of w.entities){m.spend();es.set(e.id,e);}
+ const target=es.get(i.targetId);
+ if(target?.kind!=='road')nwRoadEditFail('select a road');
+ if(i.width===target.payload.width)nwRoadEditFail('no actual road width change');
+ const authority=nwCreateAuthority(w,m);
+ nwRequireAuthority(authority,{id:target.id,actor:'manual',action:'reshape'},{guard:true});
+ for(const id of [target.payload.startId,target.payload.endId])nwRequireAuthority(authority,{id,actor:'manual',action:'connect'},{guard:true});
+ for(const r of w.relations){
+  m.spend();if(r.sourceId!==target.id&&r.targetId!==target.id)continue;
+  if(['admin-owner','member-of'].includes(r.kind)&&r.sourceId===target.id)continue;
+  nwRoadEditFail('road width dependent reconstruction not yet supported','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id,r.id]});
+ }
+ const points=nwRoadCentreline(target,es),ends=[target.payload.startId,target.payload.endId];
+ for(const other of w.entities){
+  m.spend();if(other.kind!=='road'||other.id===target.id)continue;
+  if(ends.includes(other.payload.startId)||ends.includes(other.payload.endId))nwRoadEditFail('connected junction width reconciliation not yet supported','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id,other.id]});
+  // The general road validator checks centreline intersections. For widening,
+  // additionally reject proximity of complete physical road corridors.
+  if(i.width>target.payload.width){
+   const op=nwRoadCentreline(other,es),radius=(i.width+other.payload.width)/2;
+   for(let j=1;j<points.length;j++)for(let k=1;k<op.length;k++){
+    m.spend();if(nwGeometrySegmentsNear(points[j-1],points[j],op[k-1],op[k],radius,m))nwRoadEditFail('widened road corridor conflicts with another road','GEOMETRIC_CONFLICT',{affectedRecordIds:[target.id,other.id]});
+   }
+  }
+ }
+ return {target,record:{...target,payload:{...target.payload,width:i.width}},effects:[{id:target.id,kind:'road',action:'reshape',actor:'manual'}],reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
+}
+function nwBuildRoadWidth(base,i,res,plan,m){
+ const w=base.world,entities=w.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:e;});
+ const project={...base,world:{...w,entities,allocation:res.allocation}};
+ return {project,intent:i,effects:plan.effects,evidence:nwValidateRelationships(project,m)};
+}
+function nwVerifyRoadWidth(base,after,plan,reported,m){
+ const a=base.world,b=after.world,eq=(x,y)=>nwRoadEditEq(x,y,m);
+ if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,allocation:null},{...b,entities:null,allocation:null})||a.entities.length!==b.entities.length)nwRoadEditFail('road width unrelated metadata or relationships changed','INTERNAL_VERIFICATION_DEFECT');
+ for(let k=0;k<a.entities.length;k++){
+  m.spend();const e=a.entities[k];if(!eq(e.id===plan.target.id?plan.record:e,b.entities[k]))nwRoadEditFail('road width entity delta differs','INTERNAL_VERIFICATION_DEFECT');
+ }
+ if(!eq(plan.effects,reported))nwRoadEditFail('road width effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ nwValidateRelationships(after,m);return plan.effects;
+}
+
 export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
+ if(i.operation==='road-width')return nwRoadWidthPlan(base,i,m).reservation;
  if(i.operation==='road-reshape')return nwRoadReshapePlan(base,i,m).reservation;
  if(i.operation==='road-merge')return nwRoadMergePlan(base,i,m).reservation;
  if(i.operation==='road-create-crossroads')return nwCrossroadsPlan(base,i,m).reservation;
@@ -340,8 +392,9 @@ function nwRoadEditNew(i,res){
  return {id:res.addresses[0].id,kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId:i.startId,endId:i.endId,width:i.width,class:'ordinary',rights:'public'}};
 }
 export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
- const w=base.world,plan=i.operation==='road-create-crossroads'?nwCrossroadsPlan(base,i,m):i.operation==='road-merge'?nwRoadMergePlan(base,i,m):i.operation==='road-reshape'?nwRoadReshapePlan(base,i,m):null,expected=plan?plan.reservation:nwReserveRoadEdit(base,i,m);
+ const w=base.world,plan=i.operation==='road-create-crossroads'?nwCrossroadsPlan(base,i,m):i.operation==='road-merge'?nwRoadMergePlan(base,i,m):i.operation==='road-reshape'?nwRoadReshapePlan(base,i,m):i.operation==='road-width'?nwRoadWidthPlan(base,i,m):null,expected=plan?plan.reservation:nwReserveRoadEdit(base,i,m);
  if(!nwRoadEditEq(expected,res,m))nwRoadEditFail('reservation differs','INTERNAL_VERIFICATION_DEFECT');
+ if(i.operation==='road-width')return nwBuildRoadWidth(base,i,res,plan,m);
  if(i.operation==='road-reshape')return nwBuildRoadReshape(base,i,res,plan,m);
  if(i.operation==='road-merge')return nwBuildRoadMerge(base,i,res,plan,m);
  if(plan)return nwBuildCrossroads(base,i,res,plan,m);
@@ -362,8 +415,9 @@ export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
  return {project,intent:i,effects,evidence};
 }
 export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStructureMeter()){
- const a=base.world,b=after.world,plan=i.operation==='road-create-crossroads'?nwCrossroadsPlan(base,i,m):i.operation==='road-merge'?nwRoadMergePlan(base,i,m):i.operation==='road-reshape'?nwRoadReshapePlan(base,i,m):null,expected=plan?plan.reservation:nwReserveRoadEdit(base,i,m),eq=(x,y)=>nwRoadEditEq(x,y,m);
+ const a=base.world,b=after.world,plan=i.operation==='road-create-crossroads'?nwCrossroadsPlan(base,i,m):i.operation==='road-merge'?nwRoadMergePlan(base,i,m):i.operation==='road-reshape'?nwRoadReshapePlan(base,i,m):i.operation==='road-width'?nwRoadWidthPlan(base,i,m):null,expected=plan?plan.reservation:nwReserveRoadEdit(base,i,m),eq=(x,y)=>nwRoadEditEq(x,y,m);
  if(!eq(expected,res)||!eq(b.allocation,expected.allocation))nwRoadEditFail('allocation differs','INTERNAL_VERIFICATION_DEFECT');
+ if(i.operation==='road-width')return nwVerifyRoadWidth(base,after,plan,reported,m);
  if(i.operation==='road-reshape')return nwVerifyRoadReshape(base,after,plan,reported,m);
  if(i.operation==='road-merge')return nwVerifyRoadMerge(base,after,plan,reported,m);
  if(plan)return nwVerifyCrossroads(base,after,i,res,plan,reported,m);

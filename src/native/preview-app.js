@@ -789,7 +789,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     el('nw-preview-label').textContent='REVIEW — API request · '+review.strategy;
     status('Review exact affected records');paint();return review;
    }
-   if(['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape'].includes(request.operation)){
+   if(['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width'].includes(request.operation)){
     if(request.targetId&&selectedId!==request.targetId)inspect(request.targetId);
     review=host.previewRoad(request);displayRoadReview(true);return review;
    }
@@ -1002,7 +1002,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
   const id=selectedId;
   try{
-   const replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
+   const replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>e.kind==='parcel'&&e.action==='create')?.id;
    const replicationCopies=replication?review.effects.filter(e=>e.action==='create'&&['parcel','building'].includes(e.kind)).map(e=>e.id):[];
    const result=host.applyMove(review,approvedIds);
    return finishAccepted(result,'apply',()=>{

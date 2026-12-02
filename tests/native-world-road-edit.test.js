@@ -356,3 +356,34 @@ test('Royal Curvature A2b: station arithmetic matches the pre-extraction impleme
   assert.deepEqual(nwRoadLocateStation(points,distance,side,5.7,.001,nwCreateStructureMeter()),legacy(distance,side,5.7));
  }
 });
+
+test('Royal Highways A1: width-only exact independent delta, narrowing, history, archive and refusal',()=>{
+ const {h,targetId,add}=crossroadsFixture(),before=h.view(),base=before.document.project;
+ const q=nwNormalizeRoadEdit({operation:'road-width',targetId,width:10}),res=nwReserveRoadEdit(base,q),out=nwBuildRoadEdit(base,q,res);
+ assert.deepEqual(out.effects,[{id:targetId,kind:'road',action:'reshape',actor:'manual'}]);
+ assert.deepEqual(nwVerifyRoadEditDelta(base,out.project,q,res,out.effects),out.effects);
+ const bad=structuredClone(out.project);bad.world.entities.find(e=>e.id===targetId).payload.width=11;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,bad,q,res,out.effects),/road width entity delta/);
+ assert.throws(()=>nwVerifyRoadEditDelta(base,out.project,q,res,[]),/inventory/);
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId,aspect:'geometry'});
+ assert.throws(()=>nwReserveRoadEdit(locked,q),/hard-protected/);
+ for(const width of [0,-1,.001,Infinity,NaN,100001])assert.throws(()=>nwNormalizeRoadEdit({operation:'road-width',targetId,width}));
+ assert.throws(()=>nwNormalizeRoadEdit({...q,extra:true}),/exact road width/);
+ assert.throws(()=>h.previewRoad({...q,width:6}),/no actual/);
+ const cancelled=h.previewRoad(q);assert.equal(h.view(),before);h.cancelMove();assert.throws(()=>apply(h,cancelled),/Stale/);
+ const preview=h.previewRoad(q);assert.throws(()=>h.applyMove(preview,[]),/consent/);
+ const wide=apply(h,h.previewRoad(q));assert.deepEqual(wide,out.project);
+ assert.deepEqual(wide.world.allocation,base.world.allocation);
+ const narrow=apply(h,h.previewRoad({...q,width:3}));assert.equal(narrow.world.entities.find(e=>e.id===targetId).payload.width,3);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(narrow));
+ assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(wide));
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(narrow));
+ const a=add(200,212),b=add(240,212);apply(h,h.previewRoad({operation:'road-create',startId:a,endId:b,width:6}));
+ const intact=h.view();assert.throws(()=>h.previewRoad({...q,width:22}),/widened road corridor/);assert.equal(h.view(),intact);
+ const road=intact.document.project.world.entities.find(e=>e.id===targetId),c=add(180,200);
+ apply(h,h.previewRoad({operation:'road-create',startId:c,endId:road.payload.startId,width:3}));
+ const connected=h.view();assert.throws(()=>h.previewRoad(q),/connected junction/);assert.equal(h.view(),connected);
+ const {host,served}=fixture(),servedBefore=host.view();
+ assert.throws(()=>host.previewRoad({operation:'road-width',targetId:served.id,width:served.payload.width+1}),/dependent reconstruction/);
+ assert.equal(host.view(),servedBefore);
+});
