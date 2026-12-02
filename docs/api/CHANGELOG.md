@@ -8,9 +8,9 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
-## 0.21.0 — Road interior geometry (candidate)
+## 0.21.0 — Road interior geometry
 
-Adds `edit.roadReshape` and `road-reshape`: replace ordered interior XY points, retaining road identity, endpoints, width, all other records and allocation. Empty array straightens. Existing geometry and access validation applies; no station repair or demolition. Schema 12 unchanged. Qualification pending.
+Adds `edit.roadReshape` and `road-reshape`: replace ordered interior XY points, retaining road identity, endpoints, width, all other records and allocation. Empty array straightens. Existing geometry and access validation applies; no station repair or demolition. Schema 12 unchanged. A1 qualified source 83f0fa4b3324ba5045d3aed99149e13d02dbb13f: Scout 46790866718, Native Preview 46790866988, Draft 46790872515. A2 reuses existing revision-bound path-point operations for mounted road control points; no new public request or response contract.
 
 ## 0.20.0 — Explicit road merge
 

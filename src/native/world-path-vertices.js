@@ -4,7 +4,7 @@
 // remain authoritative. No allocation, no accepted-world write authority.
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { NW_LIMITS,nwCreateStructureMeter,nwParseAddress } from './world-structure.js';
-import { nwInteriorSplitPoint } from './world-geometry.js';
+import { nwInteriorSplitPoint,nwRoadCentreline } from './world-geometry.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwRetainRoadStation,nwValidateRelationships } from './world-relationships.js';
 function fail(message,code='INVALID_INPUT',id,geometryRefs){
@@ -30,7 +30,7 @@ function context(base,q,m){
  const root=es.get(q.targetId);
  if(!root)fail('unknown target');
  if(!['road','accessPath'].includes(root.kind))fail('path target required','UNSUPPORTED_CAPABILITY',root.id);
- const road=root.kind==='road',points=road?[es.get(root.payload.startId).geometry.position,...root.geometry.interior,es.get(root.payload.endId).geometry.position]:root.geometry.points,n=points.length;
+ const road=root.kind==='road',points=road?nwRoadCentreline(root,es):root.geometry.points,n=points.length;
  let intent,point,indices=new Set();
  if(insert){
   const i=index(q.segmentIndex,0,n-2),f=q.fraction;

@@ -5,7 +5,7 @@ import { nwInspectCrossroads } from './world-crossroads.js';
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
-import { nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation } from './world-geometry.js';
+import { nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation,nwRoadCentreline } from './world-geometry.js';
 function nwRoadEditCreating(i){return i.operation==='road-create'||i.operation==='junction-create';}
 function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction':'road';}
 function nwRoadEditFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,'Native road edit: '+s,evidence);}
@@ -73,7 +73,7 @@ function nwRoadEditScope(base,i,m){
     if(e.kind==='junction'&&e.geometry.position.x===p.x&&e.geometry.position.y===p.y)nwRoadEditFail('junction already occupies coordinates','GEOMETRIC_CONFLICT',{affectedRecordIds:[e.id]});
     if(e.kind==='building'&&nwGeometryPointLocation(p,nwGeometryWorldPolygons(e,m),m)!=='outside')nwRoadEditFail('junction inside building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[e.id]});
     if(e.kind==='road'){
-     const pts=[es.get(e.payload.startId).geometry.position,...e.geometry.interior,es.get(e.payload.endId).geometry.position];
+     const pts=nwRoadCentreline(e,es);
      for(let j=1;j<pts.length;j++){m.spend();if(nwGeometrySegmentsNear(p,p,pts[j-1],pts[j],0,m))nwRoadEditFail('junction on existing road requires split','RELATIONSHIP_CONFLICT',{affectedRecordIds:[e.id]});}
     }
    }

@@ -1,6 +1,6 @@
 // Native first mounted renderer. One read-only derived render view.
 import { nwCreateStructureMeter,NW_LIMITS } from './world-structure.js';
-import { nwGeometryWorldPolygons } from './world-geometry.js';
+import { nwGeometryWorldPolygons,nwRoadCentreline } from './world-geometry.js';
 export function nwRenderPlan(project,m=nwCreateStructureMeter()){
  const entities=new Map(),areas=[],roads=[],paths=[],junctions=[];
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
@@ -14,7 +14,7 @@ export function nwRenderPlan(project,m=nwCreateStructureMeter()){
    areas.push({id:e.id,kind:e.kind,polygons});
   }else if(g.kind==='point'){add(g.position);junctions.push({id:e.id,position:g.position});}
   else{
-   const points=g.kind==='path'?[entities.get(e.payload.startId).geometry.position,...g.interior,entities.get(e.payload.endId).geometry.position]:g.points;
+   const points=g.kind==='path'?nwRoadCentreline(e,entities):g.points;
    for(const p of points){const r=e.payload.width/2;add({x:p.x-r,y:p.y-r});add({x:p.x+r,y:p.y+r});}
    (e.kind==='road'?roads:paths).push({id:e.id,points,width:e.payload.width});
   }

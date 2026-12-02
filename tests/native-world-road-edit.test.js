@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { nwRoadCentreline } from '../src/native/world-geometry.js';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta } from '../src/native/world-road-edit.js';
 import { nwCanonicalWorldBytes,nwDecodeNativeDocument } from '../src/native/world-archive.js';
@@ -292,4 +293,19 @@ test('Royal Curvature A1 refuses invalid bends, malformed input and disconnected
  const {host:s,served}=fixture(),original=s.view();
  assert.throws(()=>s.previewRoad({operation:'road-reshape',targetId:served.id,interior:[{x:24,y:10}]}));
  assert.equal(s.view(),original);
+});
+
+
+test('Royal Curvature A2: shared centreline preserves authoritative terminals and ordered interiors',()=>{
+ const {h,targetId}=crossroadsFixture(),base=h.view().document.project;
+ const old=base.world.entities.find(e=>e.id===targetId),oldMap=new Map(base.world.entities.map(e=>[e.id,e]));
+ const initial=nwRoadCentreline(old,oldMap);
+ assert.deepEqual(initial,[oldMap.get(old.payload.startId).geometry.position,oldMap.get(old.payload.endId).geometry.position]);
+ const shaped=apply(h,h.previewRoad({operation:'road-reshape',targetId,interior:[{x:215,y:210},{x:225,y:210}]}));
+ const map=new Map(shaped.world.entities.map(e=>[e.id,e])),root=map.get(targetId),points=nwRoadCentreline(root,map);
+ assert.deepEqual(points,[initial[0],{x:215,y:210,z:0},{x:225,y:210,z:0},initial[1]]);
+ assert.equal(points[0],map.get(root.payload.startId).geometry.position);
+ assert.equal(points.at(-1),map.get(root.payload.endId).geometry.position);
+ points.pop();assert.equal(nwRoadCentreline(root,map).length,4);
+ assert.equal(root.geometry.interior.length,2);
 });

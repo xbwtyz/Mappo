@@ -927,6 +927,48 @@ for(const engine of [chromium,firefox]){
    await get('nw-entity').selectOption(targetId);await get('nw-road-interior').fill('');await get('nw-road-reshape').click();assert(await get('nw-apply').isEnabled());await get('nw-apply').click();
    assert.deepEqual(await page.evaluate(id=>window.Mappo.world.getEntity(id).geometry.interior,targetId),[]);
    console.log('ROYAL_CURVATURE_A1 '+JSON.stringify({browser:engine.name(),apiUiParity:true,addBend:true,removeBend:true,cancel:true,undo:true,redo:true,immutable:true}));
+   // A2: use the existing Royal Sculptor path-point operations for road
+   // control points; no second editing engine or endpoint mutation.
+   const straight=await page.evaluate(()=>window.Mappo.world.getSnapshot()),straightHistory=await page.evaluate(()=>window.Mappo.edit.history());
+   await get('nw-entity').selectOption(targetId);await get('nw-fit').click();
+   await get('nw-live-snap').uncheck();await get('nw-geometry-snap').selectOption('off');
+   await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-fraction').fill('0.5');
+   const cameraDownload=page.waitForEvent('download');await get('nw-save').click();
+   const cameraDoc=JSON.parse((await readFile(await (await cameraDownload).path())).toString()),cam=cameraDoc.workspace.view.camera,rect=await get('nw-map').boundingBox();
+   const screen=(x,y)=>({x:rect.x+rect.width/2+(x-cam.x)*cam.zoom,y:rect.y+rect.height/2-(y-cam.y)*cam.zoom});
+   const pt=screen(220,200);
+   const insertRequest={operation:'path-point-insert',targetId,segmentIndex:0,fraction:.5};
+   const insertReview=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q,a.edit.vertexReference());a.edit.cancel(r.reviewId);return r;},insertRequest);
+   await page.mouse.click(pt.x,pt.y);assert(await get('nw-apply').isEnabled());
+   assert.equal(await get('nw-effects').textContent(),insertReview.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n'));
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),straight);
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const inserted=await page.evaluate(()=>window.Mappo.world.getSnapshot());
+   assert.deepEqual(inserted.project.world.entities.find(e=>e.id===targetId).geometry.interior,[{x:220,y:200,z:0}]);
+   await get('nw-vertex-mode').selectOption('points');
+   assert.deepEqual(await get('nw-vertex-index').locator('option').evaluateAll(options=>options.map(o=>o.value)),['','p:0:0:1']);
+   // Real pointer drag, no accepted mutation during the live or reviewed pose.
+   await page.mouse.move(pt.x,pt.y);await page.mouse.down();await page.mouse.move(pt.x,pt.y+12,{steps:3});
+   assert.match(await get('nw-preview-label').textContent(),/LIVE/);
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),inserted);
+   await page.mouse.up();assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('Escape');
+   assert(await get('nw-apply').isDisabled());assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),inserted);
+   await page.mouse.move(pt.x,pt.y);await page.mouse.down();await page.mouse.move(pt.x,pt.y+12,{steps:3});await page.mouse.up();
+   assert(await get('nw-apply').isEnabled());await get('nw-map').focus();await page.keyboard.press('e');
+   const bent=await page.evaluate(()=>window.Mappo.world.getSnapshot()),point=bent.project.world.entities.find(e=>e.id===targetId).geometry.interior[0];
+   assert.equal(point.x,220);assert(point.y<200);assert(Math.abs(point.y-(200-12/cam.zoom))<1/cam.zoom+.001);
+   assert.deepEqual(bent.project.world.allocation,straight.project.world.allocation);assert.deepEqual(bent.project.world.relations,straight.project.world.relations);
+   assert.deepEqual(bent.project.world.entities.filter(e=>e.id!==targetId),straight.project.world.entities.filter(e=>e.id!==targetId));
+   await get('nw-undo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),inserted.project);
+   await get('nw-redo').click();assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),bent.project);
+   await get('nw-vertex-mode').selectOption('points');const bend=screen(point.x,point.y);
+   await page.mouse.click(bend.x,bend.y);await get('nw-map').focus();await page.keyboard.press('Delete');
+   assert(await get('nw-apply').isEnabled());await page.keyboard.press('e');
+   assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot().project),straight.project);
+   assert.equal((await page.evaluate(()=>window.Mappo.edit.history())).undo,straightHistory.undo+3);
+   await get('nw-vertex-mode').selectOption('off');
+   console.log('ROYAL_CURVATURE_A2_POINTER '+JSON.stringify({browser:engine.name(),insertClick:true,drag:true,delete:true,fixedEndpoints:true,apiUiInsertParity:true,cancel:true,undo:true,redo:true,immutable:true}));
   }
   // LC-7: bounded medium/large mounted interaction trials. Real pointerdown
   // and initial move establish capture; scripted bursts stress the same

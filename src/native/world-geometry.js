@@ -214,6 +214,11 @@ function nwGeoRoadsMeet(a,b,m){
   if(!shared)nwGeoFail('road intersection lacks compatible shared junction','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
  }
 }
+// Shared read-only road centreline assembly. Call on structurally validated
+// records; junction positions remain the authoritative terminal coordinates.
+export function nwRoadCentreline(road,entities){
+ return [entities.get(road.payload.startId).geometry.position,...road.geometry.interior,entities.get(road.payload.endId).geometry.position];
+}
 // Checks structure + geometry. Relationship meaning, route continuity,
 // permissions and host transition authorization remain distinct stages.
 export function nwValidateGeometry(project,m=nwCreateStructureMeter()){
@@ -231,7 +236,7 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter()){
    buildings.push({id:e.id,polygons:ps,box:nwGeoPolyBox(ps,m)});
   }else if(g.kind==='path'||g.kind==='freePath'){
    if(e.payload.width<NW_GEOMETRY_LIMITS.edge)nwGeoFail('width below numerical floor');
-   const points=g.kind==='path'?[entities.get(e.payload.startId).geometry.position,...g.interior,entities.get(e.payload.endId).geometry.position]:g.points;
+   const points=g.kind==='path'?nwRoadCentreline(e,entities):g.points;
    nwGeoCheckPath(points,m);
    if(e.kind==='road')roads.push({id:e.id,startId:e.payload.startId,endId:e.payload.endId,points,radius:e.payload.width/2,box:nwGeoBox(points,m)});
   }

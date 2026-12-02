@@ -2,7 +2,7 @@
 // no creation, connection, allocation, demolition or accepted-world authority.
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwCreateStructureMeter,nwValidateStructure } from './world-structure.js';
-import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear } from './world-geometry.js';
+import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline } from './world-geometry.js';
 const NW_CROSSROADS_CONTACT_LIMIT=256;
 const nwCrossroadsFail=(message,code='INVALID_INPUT')=>{throw new NwDiagnosticError(code,'Native crossroads: '+message,{},'crossroads');};
 const nwCrossroadsSame=(a,b)=>a.x===b.x&&a.y===b.y;
@@ -67,7 +67,7 @@ export function nwInspectCrossroads(project,request,m=nwCreateStructureMeter()){
  const selected=new Set(roadIds);
  for(const e of w.entities){
   m.spend();if(e.kind!=='road'||roadIds.length===2&&!selected.has(e.id))continue;
-  const {startId,endId}=e.payload,points=[entities.get(startId).geometry.position,...e.geometry.interior,entities.get(endId).geometry.position];
+  const {startId,endId}=e.payload,points=nwRoadCentreline(e,entities);
   for(let i=1;i<points.length;i++){m.spend();if(nwCrossroadsSame(points[i-1],points[i]))nwCrossroadsFail('degenerate road segment','GEOMETRIC_CONFLICT');}
   roads.push({id:e.id,startId,endId,points});
  }

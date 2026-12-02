@@ -3,7 +3,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
 import { nwCreateStructureMeter } from './world-structure.js';
-import { nwValidateGeometry,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition } from './world-geometry.js';
+import { nwValidateGeometry,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline } from './world-geometry.js';
 
 const NW_ACCESS_TOL=0.001;
 function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
@@ -17,12 +17,9 @@ function nwLawPathEnd(path,loc){
  if(loc.kind!=='endpoint')nwLawFail('path endpoint locator required');
  return path.geometry.points[loc.end==='start'?0:path.geometry.points.length-1];
 }
-function nwLawRoadPoints(road,es){
- return [es.get(road.payload.startId).geometry.position,...road.geometry.interior,es.get(road.payload.endId).geometry.position];
-}
 function nwLawStation(road,loc,es,m){
  if(loc.kind!=='roadStation')nwLawFail('road station locator required');
- const points=nwLawRoadPoints(road,es);let remaining=loc.distance;
+ const points=nwRoadCentreline(road,es);let remaining=loc.distance;
  for(let i=0;i<points.length-1;i++){
   m.spend();const a=points[i],b=points[i+1],len=nwLawDistance(a,b);
   if(remaining<=len){
@@ -143,7 +140,7 @@ function nwLawRoadClear(points,r,station,road,es,m){
  const dx=a.x-b.x,dy=a.y-b.y,len=Math.hypot(dx,dy);
  const dot=(dx*station.normal.x+dy*station.normal.y)/len;
  if(dot<1-1e-12||len<=r+NW_ACCESS_TOL)nwLawFail('path must approach road station from outside');
- const rp=nwLawRoadPoints(road,es),rr=road.payload.width/2+r;
+ const rp=nwRoadCentreline(road,es),rr=road.payload.width/2+r;
  for(let i=0;i<points.length-1;i++)for(let j=0;j<rp.length-1;j++){
   m.spend();if(i===points.length-2&&j===station.segment)continue;
   if(nwGeometrySegmentsNear(points[i],points[i+1],rp[j],rp[j+1],rr,m))nwLawFail('access route intersects road outside terminal');
@@ -171,7 +168,7 @@ export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,
    if(entity.id===building.id)nwLawBuildingEntranceClear(points,radius,building,binding.payload.entrance,polygons,m);
    else if(nwGeometryPathHitsPolygons(points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});
   }else if(entity.kind==='road'&&entity.id!==road.id){
-   const rp=nwLawRoadPoints(entity,entities),width=radius+entity.payload.width/2;
+   const rp=nwRoadCentreline(entity,entities),width=radius+entity.payload.width/2;
    for(let i=0;i<points.length-1;i++)for(let j=0;j<rp.length-1;j++){m.spend();if(nwGeometrySegmentsNear(points[i],points[i+1],rp[j],rp[j+1],width,m))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});}
   }
  }
@@ -241,7 +238,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter()){
   }
   for(const road of roads){
    m.spend();if(terminal?.road.id===road.id)continue;
-   const rp=nwLawRoadPoints(road,es),pp=path.geometry.points,rr=radius+road.payload.width/2;
+   const rp=nwRoadCentreline(road,es),pp=path.geometry.points,rr=radius+road.payload.width/2;
    for(let i=0;i<pp.length-1;i++)for(let j=0;j<rp.length-1;j++){
     m.spend();if(nwGeometrySegmentsNear(pp[i],pp[i+1],rp[j],rp[j+1],rr,m))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,road.id]});
    }
@@ -280,7 +277,7 @@ export function nwDirectEligibility(project,{targetId,actor,action},m=nwCreateSt
 // original side and physical terminal are retained; ambiguity refuses.
 export function nwRetainRoadStation(oldRoad,newRoad,locator,entities,m,split=false){
  const old=nwLawStation(oldRoad,locator,entities,m),a=old.points[old.segment],b=old.points[old.segment+1];
- const points=nwLawRoadPoints(newRoad,entities),radius=oldRoad.payload.width/2;
+ const points=nwRoadCentreline(newRoad,entities),radius=oldRoad.payload.width/2;
  const center={x:old.point.x-old.normal.x*radius,y:old.point.y-old.normal.y*radius};
  let prefix=0;const matches=[];
  for(let i=0;i<points.length-1;i++){
