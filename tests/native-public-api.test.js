@@ -744,3 +744,14 @@ test('Open Kingdom: workspace archive export validates camera without accepted-s
  const receipt=api.world.importArchive({text:api.world.exportArchive(workspace),replace:true});assert.equal(receipt.reason,'open');assert.deepEqual(host.view().document.workspace,workspace);
  assert.throws(()=>api.world.reset({replace:true}),/no API generation/);
 });
+
+import {readFileSync as nwReadApiManifestFile} from 'node:fs';
+test('Royal Library: versioned manifest matches actual public namespace, capability and diagnostic vocabulary',()=>{
+ const {api}=fixture();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.18.0/manifest.json',import.meta.url),'utf8'));
+ assert.equal(manifest.apiVersion,api.apiVersion);assert.equal(manifest.schemaVersion,api.schemaVersion);assert.equal(manifest.diagnosticVersion,api.diagnosticVersion);
+ assert.deepEqual(manifest.capabilities,api.capabilities);assert.deepEqual(manifest.diagnostics.map(d=>d.code),api.diagnosticCodes);
+ const names=Object.keys(api).filter(k=>['world','edit','events'].includes(k)).flatMap(k=>Object.keys(api[k]).map(n=>k+'.'+n)).sort();
+ assert.deepEqual(Object.keys(manifest.methods).sort(),names);
+ for(const operation of manifest.operations){assert.equal(operation.requestSchema.properties.operation.const,operation.operation);assert(operation.requestSchema.required.includes('operation'));}
+ const reference=nwReadApiManifestFile(new URL('../docs/api/0.18.0/reference.md',import.meta.url),'utf8');for(const name of names)assert(reference.includes('`'+name+'`')||reference.includes(name));
+});
