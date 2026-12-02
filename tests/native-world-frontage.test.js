@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 import { nwNormalizeFrontage,nwChooseFrontage,nwBuildReviewedFrontage,nwVerifyFrontageDelta,nwCompareFrontageRoutes } from '../src/native/world-frontage.js';
-import { nwValidateRelationships } from '../src/native/world-relationships.js';
+import { nwValidateRelationships,nwValidateExclusiveAccessRoute } from '../src/native/world-relationships.js';
 import { nwPosePoint } from '../src/native/world-pose.js';
 
 const city=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Frontage',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
@@ -122,7 +122,7 @@ test('frontage host refuses protected entrance atomically',()=>{
 
 
 import {nwAccessFrontageProvider} from '../src/native/world-access.js';
-import {nwGeometryWorldPolygons} from '../src/native/world-geometry.js';
+import {nwGeometryWorldPolygons,nwValidateCandidatePath} from '../src/native/world-geometry.js';
 import {nwIsEngineRefusal} from '../src/native/world-diagnostic.js';
 test('frontage length takes precedence over bends and old provider',()=>{
  const long={length:20,n:2,old:0,roadId:'a'},short={length:9,n:4,old:1,roadId:'b'};
@@ -181,11 +181,22 @@ test('Royal Curvature B2 finds a verified bent-road approach when the entrance r
  const point=(along,away)=>({x:entry.x+side.x*along+direction.x*away||0,y:entry.y+side.y*along+direction.y*away||0,z:0});
  const start=base.world.entities.find(e=>e.id===road.payload.startId),end=base.world.entities.find(e=>e.id===road.payload.endId);
  const verts=nwGeometryWorldPolygons(building,nwCreateStructureMeter()).flatMap(p=>p.outer),bounds={minX:Math.min(...verts.map(p=>p.x)),maxX:Math.max(...verts.map(p=>p.x)),minY:Math.min(...verts.map(p=>p.y)),maxY:Math.max(...verts.map(p=>p.y))};
- for(const [from,bend,to,minPoints] of [[point(-20,40),point(-20,14),point(20,24),3],[point(28,-15),point(14,-15),point(14,35),4]]){
+ // A parallel departure can simplify to an L-shaped route: do not
+ // require an unnecessary corner. Offset transverse segments, in contrast,
+ // need a lateral middle leg because the entrance ray misses their span.
+ const cases=[
+  ['oblique',point(-20,40),point(-20,14),point(20,24),3],
+  ['parallel',point(28,-15),point(14,-15),point(14,35),3],
+  ['offset transverse',point(14,14),point(28,14),point(42,17),4]
+ ];
+ for(const [label,from,bend,to,minPoints] of cases){
   const shaped={...road,geometry:{...road.geometry,interior:[bend]}};
   const es=new Map([building,path,shaped,{...start,geometry:{...start.geometry,position:from}},{...end,geometry:{...end.geometry,position:to}}].map(e=>[e.id,e]));
   const before=structuredClone([...es]),route=nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter());
-  assert.equal(route.roadId,road.id);assert(route.points.length>=minPoints&&route.points.length<=4);
+  assert.equal(route.roadId,road.id);
+  assert(route.points.length>=minPoints&&route.points.length<=4,label+': '+JSON.stringify(route));
+  nwValidateCandidatePath(route.points,nwCreateStructureMeter());
+  nwValidateExclusiveAccessRoute({...path,geometry:{...path.geometry,points:route.points}},binding,{...connection,targetId:road.id,payload:{...connection.payload,targetPort:route.station}},es,nwCreateStructureMeter());
   const oriented=binding.payload.providerPort.end==='start'?route.points:[...route.points].reverse();
   assert.deepEqual(oriented[0],{...entry,z:0});
   assert.deepEqual(nwAccessFrontageProvider(path,binding,connection,shaped,es,direction,bounds,nwCreateStructureMeter()),route);
