@@ -20,8 +20,8 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout}){
  #nw-generation label{display:grid;margin-bottom:8px}#nw-generation input,#nw-generation select{min-width:0;max-width:100%}
  body.nw-show-all main{display:grid;grid-template-columns:minmax(0,1fr) 320px}
  body.nw-show-all aside{position:static;width:320px;min-width:0;max-width:none;resize:none;border-radius:0}
- body.nw-show-all .map-wrap{display:grid;grid-template-rows:minmax(0,1fr) auto}
- body.nw-show-all #nw-review-strip{position:static;margin:6px 8px}
+ body.nw-show-all .map-wrap{display:grid;grid-template-rows:minmax(0,1fr) 148px}
+ body.nw-show-all #nw-review-strip{position:static;margin:6px 8px;overflow:auto;min-height:0}
  body.nw-show-all.nw-inspector-hidden main{grid-template-columns:minmax(0,1fr)}
  main{display:block;min-height:0}.map-wrap{height:100%;width:100%}#nw-map{height:100%;width:100%}
  #nw-map:focus-visible{outline:2px solid #087b83;outline-offset:-3px}

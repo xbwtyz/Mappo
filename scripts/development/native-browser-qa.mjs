@@ -2040,6 +2040,7 @@ for(const engine of [chromium,firefox]){
   }
   // Renaissance R2: exercise the default shell, not the advanced workspace.
   {
+   await get('nw-live-snap').uncheck();await get('nw-geometry-snap').selectOption('off');await get('nw-drag-axis').selectOption('free');
    await get('nw-all-controls').click();
    await get('nw-generation').locator('summary').click();await get('nw-preset').selectOption('small');await get('nw-seed').fill('42');await get('nw-generation').locator('summary').click();
    await get('nw-playground').check();await get('nw-generate').click();
@@ -2047,16 +2048,19 @@ for(const engine of [chromium,firefox]){
    const base=await page.evaluate(()=>window.Mappo.world.getSnapshot());
    assert(!base.project.world.entities.some(e=>['parcel','building','accessPath'].includes(e.kind)));
    const road=base.project.world.entities.find(e=>e.kind==='road'&&e.geometry.interior.length===0);
-   await chooseEntity(road.id);await get('nw-tool-move').click();
-   assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');
+   await get('nw-kind').selectOption('road');
    const initial=await readCameraArchive(),camera=initial.workspace.view.camera;
    const rect=await get('nw-map').boundingBox(),all=base.project.world.entities;
    const a=all.find(e=>e.id===road.payload.startId).geometry.position,b=all.find(e=>e.id===road.payload.endId).geometry.position;
    const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+   await page.mouse.click(rect.x+rect.width/2+(mid.x-camera.x)*camera.zoom,rect.y+rect.height/2-(mid.y-camera.y)*camera.zoom);
+   assert.equal(await get('nw-selected-id').textContent(),road.id);await get('nw-tool-move').click();
+   assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');
+   const pixels=Math.max(4,Math.round(camera.zoom)),delta=pixels/camera.zoom;
    let total=0,afterFirst=null;
    for(let step=0;step<2;step++){
     const p={x:rect.x+rect.width/2+(mid.x+total-camera.x)*camera.zoom,y:rect.y+rect.height/2-(mid.y-camera.y)*camera.zoom};
-    await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+camera.zoom,p.y,{steps:3});
+    await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+pixels,p.y,{steps:3});
     await page.waitForFunction(()=>document.getElementById('nw-review-strip').dataset.state==='live');
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),step?afterFirst:base);
     await page.mouse.up();assert(await get('nw-apply').isEnabled());
@@ -2068,7 +2072,7 @@ for(const engine of [chromium,firefox]){
     const accepted=await page.evaluate(()=>window.Mappo.world.getSnapshot());
     assert.equal(accepted.revision,base.revision+step+1);
     const current=accepted.project.world.entities.find(e=>e.id===road.payload.startId);
-    total=current.geometry.position.x-a.x;assert(Math.abs(total-(step+1))<.01);
+    total=current.geometry.position.x-a.x;assert(Math.abs(total-(step+1)*delta)<.01);
     if(!step)afterFirst=accepted;
    }
    await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,afterFirst.project);
