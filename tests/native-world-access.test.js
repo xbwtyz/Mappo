@@ -51,7 +51,14 @@ test('hard protections, explicit route policy, no provider and bounded exhaustio
  assert.throws(()=>nwChooseAccess(locked,i),/protected/);
  const denied=structuredClone(base);denied.world.policies.rules.push({targetId:path.id,actor:'automated',action:'reshape',decision:'deny'});
  assert.throws(()=>nwChooseAccess(denied,i),/policy/);
- assert.throws(()=>nwChooseAccess(base,nwNormalizeAccess({...intent,dx:100})),/no verified/);
+ // The expanded turn family can now reach a road after this 100 m move.
+ const distant=nwNormalizeAccess({...intent,dx:100}),recovered=nwChooseAccess(base,distant);
+ nwVerifyAccessDelta(base,recovered.proposal.project,distant,recovered.plan,recovered.proposal.effects);
+ assert(recovered.proposal.effects.every(e=>!['create','retire'].includes(e.action)));
+ // A genuine impossible destination: place the entrance on the original
+ // road centreline, with its building intersecting the physical corridor.
+ const entry=path.geometry.points[0];
+ assert.throws(()=>nwChooseAccess(base,nwNormalizeAccess({...intent,dx:0,dy:-entry.y})),/no verified/);
  assert.throws(()=>nwChooseAccess(base,i,nwCreateStructureMeter(1)),/work exhausted/);
 });
 test('review is cancelable, stale and requires exact consent; verifier rejects altered geometry and omitted effects',()=>{

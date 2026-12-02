@@ -186,8 +186,10 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  let routes=[];
  if(target.payload.functionalClass==='access-required'){
   const before=m.snapshot().spent;
-  try{routes=nwAccessPlans(base,nwCoordAccessIntent(i),m);}
-  catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;attempts.push({strategy:'route-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});}
+  try{
+   routes=nwAccessPlans(base,nwCoordAccessIntent(i),m);
+   if(!routes.length&&!directWinner)throw new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Native access repair: no eligible locally validated road station',{},'access');
+  }catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;attempts.push({strategy:'access',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});}
   if(directWinner){
    let better;
    try{better=nwAccessBetterThanDirect(base,nwCoordAccessIntent(i),directWinner.proposal.project,routes,m);}catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;return directWinner;}

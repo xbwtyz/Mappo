@@ -353,7 +353,8 @@ test('owner full-city single movement shares stationary group recovery and exact
   const score=(ps,r)=>nwAccessRouteScore(ps,r,edge.targetId,m,nwAccessRoadDistance(entry,staged.get(r),staged,m));
   assert(nwCompareAccessScores(score(points,next.targetId),score(group.points,group.roadId))<=0,'single movement must not choose a worse provider/route than stationary group recovery on the same geometry');
   assert.deepEqual(nwBuildCoordinated(p,q,chosen.plan).project,after);
-  assert.deepEqual(nwVerifyCoordinatedDelta(p,after,q,chosen.plan,chosen.proposal.effects),chosen.proposal.effects);
+  const verified=nwVerifyCoordinatedDelta(p,after,q,chosen.plan,chosen.proposal.effects);
+  assert.deepEqual([...verified].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),chosen.proposal.effects);
   if(chosen.plan.strategy==='access'){
    const forged=structuredClone(chosen.plan);forged.route.station.distance+=.125;
    assert.throws(()=>nwBuildCoordinated(p,q,forged),/invalid reviewed road station/);
