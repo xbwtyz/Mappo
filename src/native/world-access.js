@@ -212,8 +212,25 @@ export function nwAccessGroupReviewed(path,binding,connection,road,es,dx,dy,row,
  if(!plan||plan.station.side!==row.side||plan.station.distance!==row.distance)nwRepairFail('reviewed alternate station differs','INTERNAL_VERIFICATION_DEFECT');
  return {roadId:plan.roadId,points:nwRepairPoints(ctx,plan),station:plan.station};
 }
+// Curvature C1a: single-building movement can use the proven local
+// frontage route families on a bent provider. Keep the straight-road
+// strategy and existing cross-provider ranking unchanged. Convert the
+// chosen fully validated route to the established reviewed movement plan;
+// cold replay recomputes that same provider under the shared meter.
+function nwRepairMovementStation(c,road,m){
+ if(road?.kind!=='road'||road.payload.rights!=='public'||!road.geometry.interior.length)return nwRepairStation(c,road,m);
+ m.spend();
+ const direction=c.direction??{x:c.axis==='x'?c.sign:0,y:c.axis==='y'?c.sign:0};
+ const bounds=c.bounds??nwAccessConsumerBounds(c.moved,m);
+ let route;
+ try{route=nwAccessBentFrontage({...c,direction,bounds},road,m);}
+ catch(error){if(!nwIsEngineRefusal(error,'access','geometry','relationships'))throw error;return null;}
+ const points=c.entranceEnd==='start'?route.points:[...route.points].reverse();
+ let length=0;for(let i=0;i<points.length-1;i++){m.spend();length+=nwRoadSegmentMetrics(points,i).length;}
+ return {roadId:road.id,station:route.station,end:points.at(-1),...(points.length>2?{bends:points.slice(1,-1)}:{}),length};
+}
 function nwRepairCandidate(base,intent,plan,m){
- const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);
+ const c=nwRepairContext(base,intent,m),station=nwRepairMovementStation(c,c.es.get(plan.roadId),m);
  if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station','INTERNAL_VERIFICATION_DEFECT');
  nwRepairPolicy(c,plan.roadId,m);
  const points=nwRepairPoints(c,plan);
@@ -231,7 +248,7 @@ function nwRepairCandidate(base,intent,plan,m){
 // Distance from the moved doorway to the physical road corridor.
 function nwAccessRoadDistance(entry,road,es,m){
  if(road?.kind!=='road'||road.payload.rights!=='public')return Infinity;
- const points=[es.get(road.payload.startId).geometry.position,...road.geometry.interior,es.get(road.payload.endId).geometry.position];
+ const points=nwRoadCentreline(road,es);
  let best=Infinity;
  for(let i=1;i<points.length;i++){
   m.spend();const a=points[i-1],b=points[i],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;if(!l)continue;
@@ -249,12 +266,12 @@ export function nwAccessPlans(base,intent,m=nwCreateStructureMeter()){
  const c=nwRepairContext(base,intent,m),candidates=[];
  // Closest physical road first; shorter route breaks equal proximity.
  const distances=new Map();
- for(const road of c.w.entities){m.spend();if(road.kind!=='road')continue;const p=nwRepairStation(c,road,m);if(p){candidates.push(p);distances.set(road.id,nwAccessRoadDistance(c.entry,road,c.es,m));}}
+ for(const road of c.w.entities){m.spend();if(road.kind!=='road')continue;const p=nwRepairMovementStation(c,road,m);if(p){candidates.push(p);distances.set(road.id,nwAccessRoadDistance(c.entry,road,c.es,m));}}
  candidates.sort((a,b)=>{m.spend();return distances.get(a.roadId)-distances.get(b.roadId)||a.length-b.length||(a.roadId<b.roadId?-1:a.roadId>b.roadId?1:0);});
  return candidates.slice(0,NW_ACCESS_CANDIDATES);
 }
 export function nwAccessRoutePoints(base,intent,plan,m=nwCreateStructureMeter()){
- const c=nwRepairContext(base,intent,m),station=nwRepairStation(c,c.es.get(plan.roadId),m);
+ const c=nwRepairContext(base,intent,m),station=nwRepairMovementStation(c,c.es.get(plan.roadId),m);
  if(!station||!nwRepairEq(station,plan,m))nwRepairFail('invalid reviewed road station','INTERNAL_VERIFICATION_DEFECT');
  nwRepairPolicy(c,plan.roadId,m);
  return nwRepairPoints(c,station);
@@ -295,7 +312,7 @@ export function nwVerifyAccessDelta(base,after,intent,plan,reported,m=nwCreateSt
   }else if(!eq(old,e))nwRepairFail('delta unrelated relation changed','INTERNAL_VERIFICATION_DEFECT');
  }
  if(!eq(nwRepairSort(actual),reported))nwRepairFail('delta effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
- const road=c.es.get(plan.roadId),station=nwRepairStation(c,road,m);
+ const road=c.es.get(plan.roadId),station=nwRepairMovementStation(c,road,m);
  if(!station||!eq(station,plan))nwRepairFail('delta reviewed station differs','INTERNAL_VERIFICATION_DEFECT');
  nwValidateRelationships(after,m);
  return actual;

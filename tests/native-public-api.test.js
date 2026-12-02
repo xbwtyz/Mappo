@@ -924,3 +924,52 @@ test('Royal Curvature B3: native bent-road frontage uses public preview, consent
  assert.equal(api.edit.history().undo,0);assert.equal(api.edit.history().redo,0);
  off();assert.equal(host.view().revision,open.revision);
 });
+
+
+test('Royal Curvature C1a: explicit single-building access movement repairs a bent provider repeatedly through the public API',()=>{
+ const {api,buildingId,pathId,connectionId,roadId}=nwApiBentFrontageFixture();
+ const commit=r=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const edge=p=>p.world.relations.find(r=>r.id===connectionId);
+ // First move sideways from the original south-facing entrance. The
+ // original road is bent but its first segment remains a valid provider.
+ const first=api.world.getSnapshot(),r=api.edit.preview({operation:'translate-access',targetId:buildingId,dx:1,dy:0});
+ assert.deepEqual(api.world.getSnapshot(),first);commit(r);
+ let after=api.world.getSnapshot();
+ assert.equal(edge(after.project).targetId,roadId);
+ assert.equal(edge(after.project).payload.targetPort.distance,edge(first.project).payload.targetPort.distance+1);
+ api.edit.undo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(first.project));
+ api.edit.redo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(after.project));
+ // Select the east face, then shift parallel to the later segment and
+ // ensure the cumulative station is repaired rather than left stale.
+ commit(indexed(api,{operation:'frontage',targetId:buildingId,polygonIndex:0,edgeIndex:1}));
+ for(const dy of [1,-1,1]){
+  const before=api.world.getSnapshot(),old=api.world.getEntity(buildingId);
+  const q={operation:'translate-access',targetId:buildingId,dx:0,dy};
+  const review=api.edit.preview(q);assert.deepEqual(api.world.getSnapshot(),before);
+  assert(review.effects.every(e=>!['create','retire'].includes(e.action)));
+  commit(review);after=api.world.getSnapshot();
+  assert.equal(api.world.getEntity(buildingId).geometry.transform.y,old.geometry.transform.y+dy);
+  assert.equal(edge(after.project).targetId,roadId);
+  assert.equal(edge(after.project).payload.targetPort.distance,edge(before.project).payload.targetPort.distance+dy);
+  assert.deepEqual(after.project.world.allocation,before.project.world.allocation);
+  assert.deepEqual(after.project.world.entities.filter(e=>![buildingId,pathId].includes(e.id)),before.project.world.entities.filter(e=>![buildingId,pathId].includes(e.id)));
+  assert.deepEqual(after.project.world.relations.filter(e=>e.id!==connectionId),before.project.world.relations.filter(e=>e.id!==connectionId));
+  nwValidateRelationships(after.project,nwCreateStructureMeter());
+ }
+ // A parallel departure needs a turn; prove the shared route sampler is
+ // also available to the explicit movement transaction after frontage.
+ commit(indexed(api,{operation:'frontage',targetId:buildingId,polygonIndex:0,edgeIndex:2}));
+ const before=api.world.getSnapshot();
+ commit(api.edit.preview({operation:'translate-access',targetId:buildingId,dx:0,dy:1}));
+ after=api.world.getSnapshot();assert.equal(edge(after.project).targetId,roadId);
+ assert(api.world.getEntity(pathId).geometry.points.length>=3);
+ nwValidateRelationships(after.project,nwCreateStructureMeter());
+ api.edit.undo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(before.project));
+ api.edit.redo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(after.project));
+ const saved=api.world.exportArchive();api.world.importArchive({text:saved,replace:true});
+ assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(after.project));
+ const lock=api.edit.preview({operation:'policy',targetId:pathId,kind:'lock',aspect:'geometry',enabled:true});commit(lock);
+ const locked=api.world.getSnapshot();
+ assert.throws(()=>api.edit.preview({operation:'translate-access',targetId:buildingId,dx:0,dy:1}));
+ assert.deepEqual(api.world.getSnapshot(),locked);
+});
