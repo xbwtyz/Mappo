@@ -383,7 +383,7 @@ test('Royal Highways A1: width-only exact independent delta, narrowing, history,
  const road=intact.document.project.world.entities.find(e=>e.id===targetId),c=add(180,200);
  apply(h,h.previewRoad({operation:'road-create',startId:c,endId:road.payload.startId,width:3}));
  const connected=h.view();assert.throws(()=>h.previewRoad(q),/connected junction/);assert.equal(h.view(),connected);
- const {host,served}=fixture(),servedBefore=host.view();
- assert.throws(()=>host.previewRoad({operation:'road-width',targetId:served.id,width:served.payload.width+1}),/dependent reconstruction/);
- assert.equal(host.view(),servedBefore);
+ const {base:servedBase,served}=fixture(),protectedServed=structuredClone(servedBase);
+ protectedServed.world.policies.locks.push({targetId:served.id,aspect:'geometry'});
+ assert.throws(()=>nwReserveRoadEdit(protectedServed,{operation:'road-width',targetId:served.id,width:served.payload.width+1}),/hard-protected/);
 });

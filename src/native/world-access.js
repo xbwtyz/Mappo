@@ -1,5 +1,5 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
-import { nwGeometryWorldPolygons,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics } from './world-geometry.js';
+import { nwGeometryWorldPolygons,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
 import { nwPosePoint } from './world-pose.js';
 import { NwDiagnosticError, nwIsEngineRefusal } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
@@ -476,10 +476,11 @@ export function nwAccessFrontageProvider(path,binding,connection,road,es,directi
 // route when possible; otherwise reconstruct the exclusive route on the
 // same provider and side using the qualified frontage sampler. Caller must
 // independently verify its own root edit and validate the complete result.
-export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateStructureMeter(),split=false){
+export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateStructureMeter(),split=false,widthEdit=false){
  if(oldRoad?.kind!=='road'||newRoad?.kind!=='road'||oldRoad.id!==newRoad.id||
-    !nwRepairEq({...oldRoad,geometry:null},{...newRoad,geometry:null},m))
-  nwRepairFail('road repair requires unchanged road identity and payload','INTERNAL_VERIFICATION_DEFECT');
+    !(widthEdit?nwRepairEq({...oldRoad,payload:{...oldRoad.payload,width:newRoad.payload.width}},newRoad,m):nwRepairEq({...oldRoad,geometry:null},{...newRoad,geometry:null},m)))
+  nwRepairFail('road repair requires unchanged road identity and non-edited fields','INTERNAL_VERIFICATION_DEFECT');
+ if(widthEdit&&(split||oldRoad.payload.width===newRoad.payload.width))nwRepairFail('invalid width repair mode','INTERNAL_VERIFICATION_DEFECT');
  const w=base.world,es=new Map(),bindings=new Map(),connections=new Map(),affected=[];
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  if(!nwRepairEq(es.get(oldRoad.id),oldRoad,m))nwRepairFail('road repair base differs','INTERNAL_VERIFICATION_DEFECT');
@@ -497,14 +498,28 @@ export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateSt
   if(path?.kind!=='accessPath')nwRepairFail('unsupported dependent road route','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[edge.id]});
   const binding=bs[0],exclusive=cs.length===1&&bs.length===1&&binding.payload.providerPort.end!==edge.payload.sourcePort.end,oldStation=edge.payload.targetPort;
   let station,points=path.geometry.points;
+  const eligible=exclusive&&nwIsProceduralOrigin(path.origin)&&path.payload.rights==='public'&&points.length<=4;
+  if(widthEdit&&!eligible)nwRepairFail('width repair requires an exclusive procedural public access path of at most four points','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[path.id,edge.id]});
   try{
-   station=nwRetainRoadStation(oldRoad,newRoad,oldStation,es,m,split);
-   if(exclusive)nwValidateExclusiveAccessRoute(path,binding,{...edge,payload:{...edge.payload,targetPort:station}},es,m);
+   if(widthEdit){
+    // Same centreline: the exact cumulative locator remains meaningful.
+    // Move only its physical terminal, even for sub-tolerance width changes.
+    const witness=nwRoadLocateStation(nwRoadCentreline(newRoad,es),oldStation.distance,oldStation.side,newRoad.payload.width,.001,m);
+    if(typeof witness==='string')nwRepairFail('invalid unchanged width station','INTERNAL_VERIFICATION_DEFECT');
+    const terminal=edge.payload.sourcePort.end==='start'?0:points.length-1;
+    const candidate=points.map((p,k)=>{m.spend();return k===terminal?{x:witness.point.x||0,y:witness.point.y||0,z:0}:p;});
+    nwValidateCandidatePath(candidate,m);
+    nwValidateExclusiveAccessRoute({...path,geometry:{...path.geometry,points:candidate}},binding,edge,es,m);
+    points=candidate;station=oldStation;
+   }else{
+    station=nwRetainRoadStation(oldRoad,newRoad,oldStation,es,m,split);
+    if(exclusive)nwValidateExclusiveAccessRoute(path,binding,{...edge,payload:{...edge.payload,targetPort:station}},es,m);
+   }
   }catch(error){
    if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;
    // Preserve prior refusal for unsupported reconstruction. Continuing
    // stations on shared or authored routes can still be retained.
-   if(!exclusive||!nwIsProceduralOrigin(path.origin)||path.payload.rights!=='public'||points.length>4)throw error;
+   if(!eligible)throw error;
    const building=es.get(binding.sourceId),start=binding.payload.providerPort.end==='start',p=points[start?0:points.length-1],q=points[start?1:points.length-2];
    const len=Math.hypot(q.x-p.x,q.y-p.y);
    if(!len)nwRepairFail('invalid dependent departure','INTERNAL_VERIFICATION_DEFECT');

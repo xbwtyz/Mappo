@@ -8,9 +8,13 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.25.0 — Royal Highways A2
+
+`road-width` now admits eligible served straight and bent roads with isolated endpoints. Preserve exact cumulative station and side while adjusting the physical terminal; if invalid, reuse the existing bounded same-road same-side frontage reconstruction. Exact automated path and station effects require consent. Shared, authored, unbound and longer unsupported routes refuse; connected junction reconciliation remains deferred. No new variants or methods, allocation, demolition, provider reassignment, schema or budget change. Qualification pending.
+
 ## 0.24.0 — Royal Highways A1
 
-Adds `edit.roadWidth` and `road-width` with exact target ID and absolute width in metres (0.01–100000). Bounded to unserved roads with isolated endpoints; preserves identity, centreline, allocation, administrative associations and every unrelated record. Widening rejects conflicting road corridors; complete native geometry/relationship validation and exact review remain mandatory. Served-road and connected-junction reconciliation deferred. No allocation, demolition, schema or budget changes. Qualification pending.
+Adds `edit.roadWidth` and `road-width` with exact target ID and absolute width in metres (0.01–100000). Bounded to unserved roads with isolated endpoints; preserves identity, centreline, allocation, administrative associations and every unrelated record. Widening rejects conflicting road corridors; complete native geometry/relationship validation and exact review remain mandatory. Served-road and connected-junction reconciliation deferred. No allocation, demolition, schema or budget changes. Qualified 12787fc8095d78b5c3e519bcdab448b67e6d8249 (Scout 46805668887, Native Preview 46805668873, Draft 46805674546).
 
 ## 0.23.0 — Road-induced access repair
 

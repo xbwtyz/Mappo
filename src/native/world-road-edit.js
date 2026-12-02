@@ -327,8 +327,8 @@ function nwVerifyRoadReshape(base,after,plan,reported,m){
  nwValidateRelationships(after,m);return expected;
 }
 
-// Royal Highways A1: bounded width-only edit, with no served or connected
-// road reconstruction. Preserve all records other than the requested width.
+// Royal Highways A2: width and eligible dependent terminal reconstruction.
+// Connected junction reconciliation remains outside this bounded operation.
 function nwRoadWidthPlan(base,i,m){
  const w=base.world,es=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
@@ -341,7 +341,8 @@ function nwRoadWidthPlan(base,i,m){
  for(const r of w.relations){
   m.spend();if(r.sourceId!==target.id&&r.targetId!==target.id)continue;
   if(['admin-owner','member-of'].includes(r.kind)&&r.sourceId===target.id)continue;
-  nwRoadEditFail('road width dependent reconstruction not yet supported','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id,r.id]});
+  if(r.kind==='connection'&&r.targetId===target.id&&r.payload.targetPort.kind==='roadStation')continue;
+  nwRoadEditFail('unsupported road width relationship','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id,r.id]});
  }
  const points=nwRoadCentreline(target,es),ends=[target.payload.startId,target.payload.endId];
  for(const other of w.entities){
@@ -359,18 +360,25 @@ function nwRoadWidthPlan(base,i,m){
  return {target,record:{...target,payload:{...target.payload,width:i.width}},effects:[{id:target.id,kind:'road',action:'reshape',actor:'manual'}],reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
 }
 function nwBuildRoadWidth(base,i,res,plan,m){
- const w=base.world,entities=w.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:e;});
- const project={...base,world:{...w,entities,allocation:res.allocation}};
- return {project,intent:i,effects:plan.effects,evidence:nwValidateRelationships(project,m)};
+ const w=base.world,repair=nwRepairReshapedRoadDependents(base,plan.target,plan.record,m,false,true);
+ const entities=w.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:repair.entityChanges.get(e.id)||e;});
+ const relations=w.relations.map(r=>{m.spend();return repair.relationChanges.get(r.id)||r;});
+ const project={...base,world:{...w,entities,relations,allocation:res.allocation}};
+ return {project,intent:i,effects:nwRoadReshapeEffects(plan,repair,m),evidence:nwValidateRelationships(project,m)};
 }
 function nwVerifyRoadWidth(base,after,plan,reported,m){
  const a=base.world,b=after.world,eq=(x,y)=>nwRoadEditEq(x,y,m);
- if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,allocation:null},{...b,entities:null,allocation:null})||a.entities.length!==b.entities.length)nwRoadEditFail('road width unrelated metadata or relationships changed','INTERNAL_VERIFICATION_DEFECT');
+ if(!eq({...base,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null})||a.entities.length!==b.entities.length||a.relations.length!==b.relations.length)nwRoadEditFail('road width unrelated metadata changed','INTERNAL_VERIFICATION_DEFECT');
+ const repair=nwRepairReshapedRoadDependents(base,plan.target,plan.record,m,false,true);
  for(let k=0;k<a.entities.length;k++){
-  m.spend();const e=a.entities[k];if(!eq(e.id===plan.target.id?plan.record:e,b.entities[k]))nwRoadEditFail('road width entity delta differs','INTERNAL_VERIFICATION_DEFECT');
+  m.spend();const e=a.entities[k];if(!eq(e.id===plan.target.id?plan.record:repair.entityChanges.get(e.id)||e,b.entities[k]))nwRoadEditFail('road width entity delta differs','INTERNAL_VERIFICATION_DEFECT');
  }
- if(!eq(plan.effects,reported))nwRoadEditFail('road width effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
- nwValidateRelationships(after,m);return plan.effects;
+ for(let k=0;k<a.relations.length;k++){
+  m.spend();const r=a.relations[k];if(!eq(repair.relationChanges.get(r.id)||r,b.relations[k]))nwRoadEditFail('road width relation delta differs','INTERNAL_VERIFICATION_DEFECT');
+ }
+ const effects=nwRoadReshapeEffects(plan,repair,m);
+ if(!eq(effects,reported))nwRoadEditFail('road width effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ nwValidateRelationships(after,m);return effects;
 }
 
 export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){

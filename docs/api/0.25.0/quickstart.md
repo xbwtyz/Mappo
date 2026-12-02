@@ -1,0 +1,187 @@
+# Royal Handbook — Mappo API 0.25.0 quickstart
+
+[Reference](reference.md) · [Manifest](manifest.json) · [Integration guide](integration.md)
+
+## Before you begin
+
+Open the qualified offline native Mappo HTML in Firefox or Chromium, wait for the city to render, then open the browser developer console. Use a **disposable separate instance** of Mappo, not your working city. All tutorials intentionally replace its current world. Export important work first. API access is same-page JavaScript, not a remote HTTP endpoint. The examples are async functions only because human approval and event delivery may be asynchronous.
+
+To run any numbered example, paste its complete function expression (including parentheses) after `const run = ` in the console, then invoke it with the following arguments. Use a fresh console scope or a different variable name for another tutorial. Confirm the world replacement separately before calling it. The approval callback displays the actual effects; inspect them rather than approving automatically. Closing/canceling the prompt refuses the review. The check callback throws if an expected result differs.
+
+```js
+const api = window.Mappo;
+const approve = review => window.confirm(
+  'Approve these exact effects?\n' +
+  review.effects.map(e => [e.actor, e.action, e.kind, e.id].join(' ')).join('\n')
+);
+const check = (condition, label) => { if (!condition) throw Error(label); };
+// Assign a tutorial function to run, then:
+// if (window.confirm('Replace the disposable city?')) await run(api, approve, check);
+```
+
+The tutorial functions use a deterministic small preset and seed, but generated world identities are fresh each time. Do not hard-code IDs. The operation examples are tested verbatim by the native public API suite against the real facade and native host; the browser adapter and UI paths have their own Native Preview suite. A valid request can still fail on different geometry, permissions or work limits.
+
+## 1. Generate, inspect, review, apply, undo and redo
+
+In a disposable small city, this example uses the known seed 42 and a 1 m direct parcel move. Confirm the disposable world replacement before running. The approval callback is supplied by the caller.
+
+<!-- example:generation-and-history -->
+```js
+(async (api, approve, check) => {
+  check(api.apiVersion === '0.25.0', 'API version');
+  check(api.capabilities.includes('edit.translationModes'), 'movement capability');
+  const generated = api.world.generate({preset:'small', seed:42, name:'Handbook', replace:true});
+  const parcel = api.world.getEntities('parcel')[0];
+  const before = api.world.getSnapshot();
+  const notices = [];
+  const off = api.events.on('worldChanged', event => notices.push(event.reason));
+  try {
+    const request = {operation:'translate-direct', targetId:parcel.id, dx:1, dy:0};
+    const canceled = api.edit.preview(request);
+    api.edit.cancel(canceled.reviewId);
+    check(api.world.getSnapshot().revision === before.revision, 'cancel is nonmutating');
+    const review = api.edit.preview(request);
+    check(review.requiresConsent && api.world.getSnapshot().revision === before.revision, 'review is nonmutating');
+    if (!await approve(review)) { api.edit.cancel(review.reviewId); return; }
+    const receipt = api.edit.apply(review.reviewId, review.effects.map(effect => effect.id));
+    check(receipt.revision === before.revision + 1, 'one commit');
+    const moved = api.world.getEntity(parcel.id);
+    check(moved.geometry.polygons[0].outer[0].x === parcel.geometry.polygons[0].outer[0].x + 1, 'parcel moved 1 m');
+    api.edit.undo();
+    check(api.world.getEntity(parcel.id).geometry.polygons[0].outer[0].x === parcel.geometry.polygons[0].outer[0].x, 'undo restored parcel');
+    api.edit.redo();
+    await Promise.resolve();
+    check(notices.join(',') === 'apply,undo,redo', 'one notice per accepted edit');
+    return {generated, receipt};
+  } finally { off(); }
+})
+```
+
+## 2. Create and edit land; protect and retire records
+
+Generate a fresh small seed-42 city. The example uses a rectangle beyond its existing built area. Each change needs a separate explicit approval.
+
+<!-- example:land-and-protection -->
+```js
+(async (api, approve, check) => {
+  api.world.generate({preset:'small', seed:42, name:'Land tutorial', replace:true});
+  async function submit(request) {
+    const review = api.edit.preview(request);
+    if (!await approve(review)) { api.edit.cancel(review.reviewId); throw Error('Tutorial canceled'); }
+    api.edit.apply(review.reviewId, review.effects.map(effect => effect.id));
+    return review;
+  }
+  const created = await submit({operation:'land-create', minX:160, minY:0, maxX:180, maxY:20});
+  const id = created.effects.find(e => e.kind === 'parcel' && e.action === 'create').id;
+  await submit({operation:'land-reshape', targetId:id, minX:160, minY:0, maxX:182, maxY:20});
+  await submit({operation:'land-split', targetId:id, axis:'x', cut:170});
+  await submit({operation:'policy', targetId:id, kind:'lock', aspect:'existence', enabled:true});
+  const revision = api.world.getSnapshot().revision;
+  let refused = false;
+  try { api.edit.preview({operation:'retire', targetId:id}); }
+  catch (error) { refused = true; }
+  check(refused && api.world.getSnapshot().revision === revision, 'protected retirement refused');
+  await submit({operation:'policy', targetId:id, kind:'lock', aspect:'existence', enabled:false});
+  await submit({operation:'retire', targetId:id});
+  check(api.world.getEntity(id) === null, 'retired parcel absent');
+  api.edit.undo();
+  check(api.world.getEntity(id) !== null, 'undo restored parcel');
+  return {id};
+})
+```
+
+## 3. Create and retire a road and its junctions
+
+Create a separate two-junction road beyond the generated city. Retire the connecting road before retiring its endpoints.
+
+<!-- example:road-and-junctions -->
+```js
+(async (api, approve, check) => {
+  api.world.generate({preset:'small', seed:42, name:'Road tutorial', replace:true});
+  async function submit(request) {
+    const review = api.edit.preview(request);
+    if (!await approve(review)) { api.edit.cancel(review.reviewId); throw Error('Tutorial canceled'); }
+    api.edit.apply(review.reviewId, review.effects.map(effect => effect.id));
+    return review;
+  }
+  const a = await submit({operation:'junction-create', x:170, y:44});
+  const b = await submit({operation:'junction-create', x:210, y:44});
+  const startId = a.effects.find(e => e.kind === 'junction' && e.action === 'create').id;
+  const endId = b.effects.find(e => e.kind === 'junction' && e.action === 'create').id;
+  const road = await submit({operation:'road-create', startId, endId, width:6});
+  const id = road.effects.find(e => e.kind === 'road' && e.action === 'create').id;
+  check(api.world.getEntity(id).payload.startId === startId, 'road endpoint');
+  const revision = api.world.getSnapshot().revision;
+  let refused = false;
+  try { api.edit.preview({operation:'junction-retire', targetId:startId}); } catch { refused = true; }
+  check(refused && api.world.getSnapshot().revision === revision, 'connected junction protected');
+  await submit({operation:'road-retire', targetId:id});
+  await submit({operation:'junction-retire', targetId:startId});
+  await submit({operation:'junction-retire', targetId:endId});
+  check(api.world.getEntity(id) === null && api.world.getEntity(startId) === null, 'retirement complete');
+  return {id};
+})
+```
+
+## 4. Review building resizing and revision-bound vertex insertion
+
+Resize one building in the known tutorial city, then insert a vertex on the first parcel. The reference is acquired from the same snapshot used to identify the indexed geometry.
+
+<!-- example:building-and-indexed-geometry -->
+```js
+(async (api, approve, check) => {
+  api.world.generate({preset:'small', seed:42, name:'Geometry tutorial', replace:true});
+  async function submit(request, reference) {
+    const review = api.edit.preview(request, reference);
+    if (!await approve(review)) { api.edit.cancel(review.reviewId); throw Error('Tutorial canceled'); }
+    return api.edit.apply(review.reviewId, review.effects.map(effect => effect.id));
+  }
+  const building = api.world.getEntities('building')[0];
+  await submit({operation:'scale', mode:'resize', targetIds:[building.id], factor:0.5});
+  check(api.world.getEntity(building.id) !== null, 'building preserved');
+  const snapshot = api.world.getVertexSnapshot();
+  const parcel = snapshot.project.world.entities.find(e => e.kind === 'parcel');
+  const edge = {targetId:parcel.id, polygonIndex:0, ringIndex:0, vertexIndex:0};
+  const request = {operation:'vertex-insert', edge, fraction:0.5};
+  await submit(request, snapshot.reference);
+  check(api.world.getEntity(parcel.id).geometry.polygons[0].outer.length === parcel.geometry.polygons[0].outer.length + 1, 'vertex inserted');
+  let stale = false;
+  try { api.edit.preview(request, snapshot.reference); }
+  catch (error) { stale = error.diagnostic?.code === 'STALE_REVIEW'; }
+  check(stale, 'old indexed reference rejected');
+  return {buildingId:building.id};
+})
+```
+
+## 5. Export, validate and reopen an archive
+
+Export accepted state, demonstrate explicit replacement consent and a corrupt archive refusal, then restore the saved world. Opening an archive clears edit history and generation reset metadata.
+
+<!-- example:archive-and-refusal -->
+```js
+(async (api, approve, check) => {
+  api.world.generate({preset:'small', seed:42, name:'Archive tutorial', replace:true});
+  const before = api.world.getSnapshot();
+  const archive = api.world.exportArchive({schemaVersion:2, view:{camera:{x:12,y:24,zoom:2},fitOnLoad:false}});
+  check(JSON.parse(archive).workspace.view.camera.zoom === 2, 'camera exported');
+  for (const request of [{text:archive,replace:false},{text:'{',replace:true}]) {
+    let refused = false;
+    try { api.world.importArchive(request); } catch { refused = true; }
+    check(refused && api.world.getSnapshot().revision === before.revision, 'invalid adoption refused');
+  }
+  const parcel = api.world.getEntities('parcel')[0];
+  const pending = api.edit.preview({operation:'translate-direct',targetId:parcel.id,dx:1,dy:0});
+  const receipt = api.world.importArchive({text:archive, replace:true});
+  check(receipt.reason === 'open' && receipt.worldId === before.project.world.id, 'archive restored');
+  check(api.edit.history().undo === 0 && api.edit.history().redo === 0, 'history reset');
+  let stale = false;
+  try { api.edit.apply(pending.reviewId, pending.effects.map(e => e.id)); }
+  catch (error) { stale = error.diagnostic?.code === 'STALE_REVIEW'; }
+  check(stale, 'old review invalidated');
+  return {archive, receipt};
+})
+```
+
+## What to do on refusal
+
+Read `error.diagnostic?.code`, the message and any precise geometry references. Inspect the current revision before deciding whether another review is appropriate. Do not blindly retry a committed edit on a presentation fault. `edit.lastAttempt()` reports the last actual host review/apply attempt, not necessarily the most recent admission failure. See the [integration guide](integration.md) and [reference](reference.md) for more operations and limits.
