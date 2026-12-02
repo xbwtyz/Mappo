@@ -1170,9 +1170,14 @@ test('Royal Curvature C2b: whole road reshape and interior control point edit re
  assert.deepEqual(api.world.getEntity(buildingId),base.world.entities.find(e=>e.id===buildingId));
  const insert={operation:'path-point-insert',targetId:roadId,segmentIndex:1,fraction:.5};
  // The added collinear point is on the unserved later segment.
- commit(indexed(api,insert));assert.equal(api.world.getEntity(roadId).geometry.interior.length,2);
+ const originalEdge=reshaped.world.relations.find(r=>r.id===connectionId);
+ const inserted=indexed(api,insert);
+ assert.deepEqual(inserted.effects,[{id:roadId,kind:'road',action:'reshape',actor:'manual'}]);
+ commit(inserted);assert.equal(api.world.getEntity(roadId).geometry.interior.length,2);
  assert.deepEqual(api.world.getEntity(pathId),reshaped.world.entities.find(e=>e.id===pathId));
- commit(indexed(api,{operation:'path-point-delete',targetId:roadId,pointIndices:[2]}));
+ assert.deepEqual(api.world.getSnapshot().project.world.relations.find(r=>r.id===connectionId),originalEdge);
+ const deleted=indexed(api,{operation:'path-point-delete',targetId:roadId,pointIndices:[2]});
+ assert.deepEqual(deleted.effects,inserted.effects);commit(deleted);
  const restored=api.world.getSnapshot().project;assert.deepEqual(bytes(restored),bytes(reshaped));
  api.edit.undo();api.edit.redo();assert.deepEqual(bytes(api.world.getSnapshot().project),bytes(restored));
  const save=api.world.exportArchive();api.world.importArchive({text:save,replace:true});

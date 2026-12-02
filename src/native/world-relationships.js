@@ -272,13 +272,21 @@ export function nwRetainRoadStation(oldRoad,newRoad,locator,entities,m,split=fal
  const old=nwLawStation(oldRoad,locator,entities,m),a=old.points[old.segment],b=old.points[old.segment+1];
  const points=nwRoadCentreline(newRoad,entities),radius=oldRoad.payload.width/2;
  const center={x:old.point.x-old.normal.x*radius,y:old.point.y-old.normal.y*radius};
+ // If every point up through the original serving segment is identical,
+ // the locator already has the exact correct cumulative representation.
+ // Still scan all segments to reject ambiguous continuation.
+ let samePrefix=points.length>old.segment+1;
+ if(samePrefix)for(let k=0;k<=old.segment+1;k++){
+  m.spend();const p=points[k],q=old.points[k];
+  if(p.x!==q.x||p.y!==q.y||p.z!==q.z){samePrefix=false;break;}
+ }
  let prefix=0;const matches=[];
  for(let i=0;i<points.length-1;i++){
   m.spend();const {a:c,b:d,length:len,end}=nwRoadSegmentMetrics(points,i,prefix);
   if(len>0&&(split?nwEntranceFacePosition(a,b,c,m)&&nwEntranceFacePosition(a,b,d,m):nwOrientation(a,b,c,m)===0&&nwOrientation(a,b,d,m)===0)&&(b.x-a.x)*(d.x-c.x)+(b.y-a.y)*(d.y-c.y)>0){
    const along=(center.x-c.x)*(d.x-c.x)/len+(center.y-c.y)*(d.y-c.y)/len;
    if(along>NW_ACCESS_TOL&&len-along>NW_ACCESS_TOL){
-    const next={...locator,distance:prefix+along};
+    const next=samePrefix&&i===old.segment?locator:{...locator,distance:prefix+along};
     const witness=nwLawStation(newRoad,next,entities,m);
     if(witness.segment===i&&nwLawClose(witness.point,old.point))matches.push(next);
    }
