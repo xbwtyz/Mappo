@@ -277,15 +277,17 @@ function rc3Semantic(review){
  return semantic;
 }
 test('RC-3C matched host Review and independent Apply across frozen fixture intents',()=>{
- let indexedCalls=0,scheduled=0,filtered=0;const coordinatorCoverage=new Map();
+ let indexedCalls=0,scheduled=0,filtered=0;const coordinatorCoverage=new Map(),timings=[];
  for(const spec of RC_COHORT){
   const bytes=rcFixture(spec),reference=rc3Host('scan').open(bytes).document.project;
   for(const c of rcCases(reference))for(const factMode of modes){
    const results=[];
    for(const geometryMode of ['scan','adaptive','adaptive-proof','adaptive-apply','adaptive-seal']){
-    const host=rc3Host(geometryMode,factMode),base=host.open(bytes),history=host.history();
-    const ledger=nwCreateRoyalLedger();let review=null,code=null;
+    const host=rc3Host(geometryMode,factMode),adoptStart=performance.now(),base=host.open(bytes),adoptMs=performance.now()-adoptStart,history=host.history(),preFacts=host.factStats();
+    const ledger=nwCreateRoyalLedger();let review=null,code=null,applyMs=null;
+    const reviewStart=performance.now();
     try{review=ledger.observe(()=>host[c.method](c.intent));}catch(e){code=nwGetDiagnostic(e)?.code;if(!permittedRefusal.has(code))throw e;}
+    const reviewMs=performance.now()-reviewStart;
     assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
     const attempt=host.attemptWork(),index=attempt.indexReview,reviewLedger=ledger.stats();
     rcLedgerCheck(reviewLedger,attempt.review.spent);
@@ -295,12 +297,26 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
     const semantic=review?rc3Semantic(review):null;
     let final=digest(base.document.project),apply=null,applyLedger=null;
     if(review){
-     const after=ledger.observe(()=>host.applyMove(review,review.effects.map(e=>e.id)));
+     const consent=review.effects.map(e=>e.id),applyStart=performance.now();
+     const after=ledger.observe(()=>host.applyMove(review,consent));applyMs=performance.now()-applyStart;
      final=digest(after.document.project);apply=host.attemptWork().apply;applyLedger=ledger.stats();rcLedgerCheck(applyLedger,apply.spent);
      nwValidateRelationships(after.document.project,nwCreateStructureMeter(),{strictConnectivity:true});
     }
     if(['scan','adaptive'].includes(geometryMode))console.log('ROYAL_LEDGER '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,geometryMode,review:rcLedgerSummarize(reviewLedger,attempt.review.spent),apply:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null}));
     results.push({code,semantic,final,apply,reviewWork:attempt.review,index,attempts:review?.attempts?.map(({work,...rest})=>rest),ledger:rcLedgerSummarize(reviewLedger,attempt.review.spent),applyIndex:host.attemptWork().indexApply,applyLedger:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null,history:host.history()});
+    if(['scan','adaptive-seal'].includes(geometryMode)){
+     const timing=rcTimeRow({fixture:spec.id,caseId:c.id,factMode,geometryMode,observed:true,code,adoptMs,reviewMs,applyMs,preFacts,postFacts:host.factStats(),work:host.attemptWork(),review,reviewLedger,applyLedger});
+     timings.push(timing);
+     if(c.id==='building-access'&&factMode==='warm'){
+      // Bounded extra witness, not a second full qualification. Measure
+      // the same transaction without ledger snapshot collection.
+      const plain=rc3Host(geometryMode,factMode),start=performance.now(),prior=plain.open(bytes),plainAdopt=performance.now()-start,pre=plain.factStats(),t=performance.now(),r=plain[c.method](c.intent),plainReview=performance.now()-t;
+      const ids=r.effects.map(e=>e.id),u=performance.now(),after=plain.applyMove(r,ids),plainApply=performance.now()-u;
+      assert.equal(digest(prior.document.project),digest(base.document.project));assert.deepEqual(r,review);
+      assert.equal(digest(after.document.project),final);assert.deepEqual(plain.history(),host.history());assert.deepEqual(plain.attemptWork(),host.attemptWork());assert.deepEqual(plain.factStats(),host.factStats());
+      timings.push(rcTimeRow({fixture:spec.id,caseId:c.id,factMode,geometryMode,observed:false,code:null,adoptMs:plainAdopt,reviewMs:plainReview,applyMs:plainApply,preFacts:pre,postFacts:plain.factStats(),work:plain.attemptWork(),review:r,reviewLedger:null,applyLedger:null}));
+     }
+    }
    }
    const [scan,adaptive,proof,commit,seal]=results;
    assert.deepEqual(seal.semantic,scan.semantic);assert.deepEqual(seal.attempts,scan.attempts);assert.equal(seal.code,scan.code);assert.equal(seal.final,scan.final);assert.deepEqual(seal.history,scan.history);
@@ -344,6 +360,15 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
  }
  assert.equal(scheduled,40);assert(indexedCalls>0,'adaptive path must actually execute');assert(filtered>0,'scoped relationship filtering must actually execute');
  for(const id of ['parcel-local','building-access','group-access'])assert(coordinatorCoverage.get(id)>0,id+' must execute indexed candidate validation');
+ assert.equal(timings.filter(r=>r.observed).length,80);assert.equal(timings.filter(r=>!r.observed).length,8);
+ for(const r of timings)console.log('ROYAL_TIMEKEEPER '+JSON.stringify(r));
+ const groups=[];
+ for(const fixture of RC_COHORT.map(s=>s.id))for(const factMode of modes)for(const geometryMode of ['scan','adaptive-seal']){
+  const rs=timings.filter(r=>r.observed&&r.fixture===fixture&&r.factMode===factMode&&r.geometryMode===geometryMode),success=rs.filter(r=>!r.code);
+  assert.equal(rs.length,5);assert.equal(success.length,4);
+  groups.push({fixture,factMode,geometryMode,adopt:rcTimeDistribution(rs.map(r=>r.adoptMs)),review:rcTimeDistribution(success.map(r=>r.reviewMs)),apply:rcTimeDistribution(success.map(r=>r.applyMs)),refusal:rcTimeDistribution(rs.filter(r=>r.code).map(r=>r.reviewMs))});
+ }
+ console.log('ROYAL_TIMEKEEPER_SUMMARY '+JSON.stringify({version:1,node:process.version,platform:process.platform,arch:process.arch,observed:80,unobserved:8,groups,overhead:timings.filter(r=>!r.observed).map(r=>{const paired=timings.find(x=>x.observed&&x.fixture===r.fixture&&x.factMode===r.factMode&&x.geometryMode===r.geometryMode&&x.caseId===r.caseId);return {fixture:r.fixture,geometryMode:r.geometryMode,reviewObserved:paired.reviewMs,reviewPlain:r.reviewMs,applyObserved:paired.applyMs,applyPlain:r.applyMs};}),timing:'descriptive, single runner; observed-first order, JIT/GC/order confounding; not a latency gate',memory:'fact-cache logical estimate only; index and total heap peak unmeasured'}));
 });
 test('RC-3C host lifecycle: actual commit, undo, redo, load, refusal, cancel and independent context',()=>{
  const bytes=rcFixture(RC_COHORT.find(s=>s.id==='sparse-96')),scan=rc3Host('scan'),adaptive=rc3Host('adaptive'),other=rc3Host('adaptive');
@@ -698,4 +723,23 @@ test('RC-5E Royal Seal: actual validation, exact immutable identity, mode, singl
   assert.equal(ledger.stats().events.filter(e=>e.kind==='canonical-seal').length,0);
  }finally{scope.close();nwResetGeometryIndexContext(token);}
  const tiny=nwCreateStructureMeter(1);assert.throws(()=>nwWithCanonicalSeal(base,tiny,()=>assert.fail('proof after exhausted immutability check'),()=>null),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+});
+
+// RC-6A common transaction measurement schema. Timing never influences
+// engine decisions or qualification. Separate clock samples from work.
+function rcTimeDistribution(values){
+ const sorted=[...values].sort((a,b)=>a-b),n=sorted.length;
+ assert(n>0&&sorted.every(v=>Number.isFinite(v)&&v>=0));
+ return {n,p50:round((sorted[Math.floor((n-1)/2)]+sorted[Math.floor(n/2)])/2),p95:round(sorted[Math.ceil(n*.95)-1])};
+}
+function rcTimeRow({fixture,caseId,factMode,geometryMode,observed,code,adoptMs,reviewMs,applyMs,preFacts,postFacts,work,review,reviewLedger,applyLedger}){
+ for(const v of [adoptMs,reviewMs,...(applyMs===null?[]:[applyMs])])assert(Number.isFinite(v)&&v>=0);
+ assert.equal(applyMs===null,!!code);
+ assert.equal(work.review.limit,2000000);if(work.apply)assert.equal(work.apply.limit,4000000);
+ const stages=(r,w)=>r?rcLedgerSummarize(r,w.spent):null;
+ return {version:1,fixture,caseId,factMode,geometryMode,observed,code,adoptMs:round(adoptMs),reviewMs:round(reviewMs),applyMs:applyMs===null?null:round(applyMs),adoptionWork:preFacts.adoptionWork,maintenanceWork:postFacts.maintenanceWork-preFacts.maintenanceWork,reviewWork:work.review,applyWork:work.apply,indexReview:work.indexReview??null,indexApply:work.indexApply??null,attemptCount:review?.attempts?.length??(reviewLedger?.attempts.length??null),attemptCountKind:review?.attempts?'reported strategy rows':reviewLedger?'observed coordinator rows only':'unavailable',reviewStages:stages(reviewLedger,work.review),applyStages:stages(applyLedger,work.apply),facts:{hits:postFacts.hits-preFacts.hits,misses:postFacts.misses-preFacts.misses,avoidedWork:postFacts.avoidedWork-preFacts.avoidedWork,estimatedBytes:postFacts.estimatedBytes},memoryMetric:'logical fact-cache estimate; excludes index, ledger and process heap'};
+}
+test('RC-6A timekeeper distribution labels sample count and nearest-rank tail',()=>{
+ assert.deepEqual(rcTimeDistribution([4,1,3,2]),{n:4,p50:2.5,p95:4});
+ assert.deepEqual(rcTimeDistribution([0]),{n:1,p50:0,p95:0});
 });
