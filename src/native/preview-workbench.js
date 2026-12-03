@@ -123,15 +123,15 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
   canTranslate:()=>['select','move'].includes(tools.current()),
   handleMode:()=>['rotate','scale'].includes(tools.current())?tools.current():'all',
   handlesActive:()=>['rotate','scale'].includes(tools.current()),
-  render({review,gesture,error,inspection=null,roots=[],world=null}){
+  render({review,gesture,roadDraft=false,error,inspection=null,roots=[],world=null}){
    workspaceContext={count:roots.length,frontage:!get('nw-frontage-pick').disabled};
    if(!review&&!gesture&&(!controls.allowed(tools.current())||!roadControls.allowed(tools.current(),inspection?.kind,roots.length)||!workspaceControls.allowed(tools.current(),workspaceContext)))tools.choose('select');
-   controls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture});
-   roadControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture,kind:inspection?.kind,count:roots.length});
+   controls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture||roadDraft});
+   roadControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture||roadDraft,kind:inspection?.kind,count:roots.length});
    groupContext={count:roots.length,areaCount:roots.filter(e=>['parcel','building'].includes(e.kind)).length,movable:roots.length>0&&roots.every(e=>['parcel','building','road','junction'].includes(e.kind))};
-   groupControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture,...groupContext});
-   workspaceControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture,...workspaceContext});
-   const live=!!(gesture?.edit||gesture?.vertex),kind=live?'live':review?'review':error?'refused':'accepted';strip.dataset.state=kind;
+   groupControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture||roadDraft,...groupContext});
+   workspaceControls.render(tools.current(),{advanced:doc.body.classList.contains('nw-show-all'),busy:!!review||!!gesture||roadDraft,...workspaceContext});
+   const live=!!(roadDraft||gesture?.edit||gesture?.vertex),kind=live?'live':review?'review':error?'refused':'accepted';strip.dataset.state=kind;
    const label=live?'Unvalidated preview':review?'Ready to apply · '+review.effects.length+' affected record(s)':error?'Edit refused · accepted city preserved':'Accepted city';
    if(state.textContent!==label)state.textContent=label;
    // Keep relevant facts visible; IDs and the API remain the authority.

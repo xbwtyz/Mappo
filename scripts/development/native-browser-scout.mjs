@@ -346,6 +346,80 @@ for(const engine of [chromium,firefox]){
   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,weldBase.project);
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,weldAfter.project);
   console.log('ROYAL_DRAG_WELD '+JSON.stringify({engine:engine.name(),apiParity:true,liveImmutable:true,cancel:true,keyboardApply:true,undoRedo:true}));
+  // RB-3A: actual right-click menu and pointer construction in both browsers.
+  // Reimport the independent unserved network for each bounded witness.
+  const drawArchive=JSON.stringify(weldArchive),drawWidth=6;
+  const captureDrawFrame=()=>nwCaptureCameraFrame(async()=>{
+   const event=page.waitForEvent('download');await get('nw-save').click();
+   return JSON.parse((await readFile(await (await event).path())).toString('utf8'));
+  },()=>get('nw-map').boundingBox());
+  const drawPoint=async(world)=>{
+   const frame=await captureDrawFrame(),p=nwFramePoint(frame,world),screen={x:Math.round(p.x),y:Math.round(p.y)};
+   assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',screen),'road drawing point obscured '+JSON.stringify(world));
+   return {screen,world,frame};
+  };
+  const setupDraw=async()=>{
+   await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),drawArchive);
+   if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
+   await get('nw-tool-road-create').click();await get('nw-road-width').fill(String(drawWidth));await get('nw-tool-select').click();
+   await get('nw-fit').click();await get('nw-zoom-out').click();await get('nw-zoom-out').click();
+   return snapshot();
+  };
+  const startDraw=async(world)=>{
+   const {screen}=await drawPoint(world);await page.mouse.click(screen.x,screen.y,{button:'right'});
+   await get('nw-context-start-road').click();
+   await page.waitForFunction(()=>document.getElementById('nw-preview-label').textContent.includes('LIVE — road drawing'));
+   assert(await get('nw-apply').isDisabled());
+  };
+  const extendDraw=async(world,connect=false)=>{
+   const {screen}=await drawPoint(world);await page.mouse.move(screen.x,screen.y);
+   if(connect)await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('connect junction'));
+   await page.mouse.click(screen.x,screen.y);
+  };
+  const reviewDraw=async()=>{await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());};
+  const commitDraw=async()=>{await get('nw-map').focus();await page.keyboard.press('e');return snapshot();};
+  let drawBase=await setupDraw();
+  await startDraw({x:10,y:35});await extendDraw({x:10,y:55});assert.deepEqual(await snapshot(),drawBase);
+  await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),drawBase);assert(await get('nw-apply').isDisabled());
+  await startDraw({x:10,y:35});await reviewDraw();assert.deepEqual(await snapshot(),drawBase);
+  await get('nw-cancel').click();assert.deepEqual(await snapshot(),drawBase);
+  await startDraw({x:10,y:35});await reviewDraw();
+  const single=await commitDraw();assert.equal(single.project.world.entities.length,drawBase.project.world.entities.length+1);
+  assert.equal(single.project.world.entities.filter(e=>e.kind==='road').length,drawBase.project.world.entities.filter(e=>e.kind==='road').length);
+  // Independent road chain and exact public replay of the clicked nodes.
+  drawBase=await setupDraw();const chain=[{x:10,y:35},{x:10,y:55},{x:25,y:55}];
+  await startDraw(chain[0]);await extendDraw(chain[1]);await extendDraw(chain[2]);
+  assert.deepEqual(await snapshot(),drawBase);await reviewDraw();
+  const drawEffectText=await get('nw-effects').textContent(),drawAfter=await commitDraw();
+  const added=drawAfter.project.world.entities.filter(e=>!entity(drawBase,e.id)),newNodes=added.filter(e=>e.kind==='junction'),newRoads=added.filter(e=>e.kind==='road');
+  assert.equal(newNodes.length,3);assert.equal(newRoads.length,2);
+  const clicked=chain.map(p=>{const e=[...newNodes].sort((a,b)=>Math.hypot(a.geometry.position.x-p.x,a.geometry.position.y-p.y)-Math.hypot(b.geometry.position.x-p.x,b.geometry.position.y-p.y))[0];assert(Math.hypot(e.geometry.position.x-p.x,e.geometry.position.y-p.y)<2,'clicked position differs');return {x:e.geometry.position.x,y:e.geometry.position.y};});
+  assert.equal(new Set(clicked.map(p=>JSON.stringify(p))).size,3);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project.world.entities,drawBase.project.world.entities);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,drawAfter.project);
+  const drawDownload=page.waitForEvent('download');await get('nw-save').click();
+  const drawSaved=await readFile(await (await drawDownload).path());
+  await get('nw-open').setInputFiles({name:'rb3-chain.mappo.json',mimeType:'application/json',buffer:drawSaved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(drawAfter.project));
+  await setupDraw();
+  const oracle=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r;},{operation:'road-draw',nodes:clicked,width:drawWidth});
+  assert.equal(drawEffectText,nwExpectedEffectText(oracle.effects,{legacyPrefix:true}));
+  assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(drawAfter.project));
+  // Snap an independent new endpoint to an existing junction identity.
+  drawBase=await setupDraw();const join=entity(drawBase,weldRoot.payload.endId);
+  await startDraw({x:80,y:40});await extendDraw(join.geometry.position,true);
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),drawBase);
+  const joined=await commitDraw(),joinedNew=joined.project.world.entities.filter(e=>!entity(drawBase,e.id));
+  assert.equal(joinedNew.filter(e=>e.kind==='junction').length,1);assert.equal(joinedNew.filter(e=>e.kind==='road').length,1);
+  assert.equal(joinedNew.find(e=>e.kind==='road').payload.endId,join.id);
+  // A proper X across the original horizontal road creates one shared node.
+  drawBase=await setupDraw();await startDraw({x:70,y:-20});await extendDraw({x:70,y:25});await reviewDraw();
+  const crossed=await commitDraw(),crossedNew=crossed.project.world.entities.filter(e=>!entity(drawBase,e.id));
+  assert.equal(crossedNew.filter(e=>e.kind==='junction').length,3);assert.equal(crossedNew.filter(e=>e.kind==='road').length,3);
+  const site=crossedNew.find(e=>e.kind==='junction'&&Math.abs(e.geometry.position.y)<1e-8);
+  assert(site);assert.equal(crossed.project.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(site.id)).length,4);
+  console.log('ROYAL_ROADBUILDER '+JSON.stringify({engine:engine.name(),standalone:true,independentChain:true,existingJunction:true,crossroads:true,apiParity:true,cancel:true,liveImmutable:true,undoRedo:true,archive:true}));
   // Restore the original city before the existing rotation evidence.
   await get('nw-open').setInputFiles({name:'cw4-restore.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
