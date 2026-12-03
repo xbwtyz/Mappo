@@ -7,7 +7,7 @@ Native Schema 12 city generation and editing, version 0.4.0-dev. This is a devel
 - `npm run build` produces `artifacts/native-preview/mappo-new-world.html`.
 - `npm run verify` verifies the exact deterministic offline artifact.
 - Open the HTML in Firefox or Chromium. The hosted [native qualification](https://github.com/xbwtyz/Mappo/actions/workflows/native-successor.yml) provides the exact-head playable artifact and combined Node/browser evidence.
-- [Native source](src/native/) · [Public API 0.34.0](docs/api/0.34.0/reference.md) · [Renaissance](docs/plans/0.4x/royal-renaissance.md) · [Housekeeping](docs/plans/0.4x/operation-housekeeping.md)
+- [Native source](src/native/) · [Public API 0.35.0](docs/api/0.35.0/reference.md) · [Renaissance](docs/plans/0.4x/royal-renaissance.md) · [Housekeeping](docs/plans/0.4x/operation-housekeeping.md)
 
 Routine pushes run bounded native Scout across the entire active test inventory and both offline browsers, plus Security Sentinel. Full native qualification requires the explicit `[native-successor-full]` marker and owner approval. Browser-only diagnostics remain opt-in. No local CI duplication is required.
 

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
-import {nwExpectedApiInventory,nwCaptureCameraFrame,nwFramePoint,nwExpectedEffectText} from './native-browser-helpers.mjs';
+import {nwExpectedApiInventory,nwCaptureCameraFrame,nwFramePoint,nwExpectedEffectText,nwDc5Fixture} from './native-browser-helpers.mjs';
 import {nwRenderPlan} from '../../src/native/preview-renderer.js';
 import {nwAreaHandleLayout} from '../../src/native/preview-handles.js';
 import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
@@ -11,7 +11,7 @@ import {verifyNativePreview} from './native-standalone.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url);
 const manifest=await verifyNativePreview();
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.34.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.35.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -263,6 +263,39 @@ for(const engine of [chromium,firefox]){
   await get('nw-road-edit-width').fill(String(width));await get('nw-road-width-preview').click();
   assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),cwLocked);
   console.log('ROYAL_HIGHWAYS_CW4 '+JSON.stringify({engine:engine.name(),connectedBent:true,unequalWidths:true,apiParity:true,access:true,cancel:true,keyboardApply:true,undoRedo:true,narrow:true,archive:true,protectedRefusal:true}));
+
+  // DC-5: actual mounted API and numeric editor movement on a served road.
+  const dc=await page.evaluate(()=>JSON.parse(window.Mappo.world.exportArchive()));
+  const dcIds=nwDc5Fixture(dc);
+  await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(dc));
+  await get('nw-all-controls').click();
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('road');await get('nw-entity').selectOption(dcIds.targetId);
+  await get('nw-unified').check();await checkbox.uncheck();await get('nw-adaptive').uncheck();
+  const dcBase=await snapshot(),dcRequest={operation:'translate',targetId:dcIds.targetId,dx:0,dy:20};
+  const dcReview=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},dcRequest);
+  assert.equal(dcReview.strategy,'dynamic-crossroads');assert.equal(dcReview.effects.filter(e=>e.action==='create').length,3);
+  assert(dcReview.work<=2000000);
+  const dcNumeric=async()=>{await get('nw-dx').fill('0');await get('nw-dy').fill('20');await get('nw-preview').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.equal(await get('nw-effects').textContent(),nwExpectedEffectText(dcReview.effects));};
+  await dcNumeric();assert.deepEqual(await snapshot(),dcBase);await get('nw-cancel').click();assert.deepEqual(await snapshot(),dcBase);
+  await dcNumeric();await get('nw-map').focus();await page.keyboard.press('e');
+  const dcAfter=await snapshot(),dcPath=entity(dcAfter,dcIds.pathId);
+  assert.deepEqual(dcPath.geometry.points,[{x:72,y:35,z:0},{x:72,y:23,z:0}]);assert.deepEqual(entity(dcAfter,dcIds.buildingId),entity(dcBase,dcIds.buildingId));
+  assert.equal(dcAfter.project.world.entities.length,dcBase.project.world.entities.length+3);
+  const dcEdge=dcAfter.project.world.relations.find(r=>r.id===dcIds.connectionId);assert.notEqual(dcEdge.targetId,dcIds.targetId);assert.equal(dcEdge.payload.targetPort.distance,32);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project.world.entities,dcBase.project.world.entities);assert.deepEqual((await snapshot()).project.world.relations,dcBase.project.world.relations);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,dcAfter.project);
+  const dcDownload=page.waitForEvent('download');await get('nw-save').click();
+  const dcArchive=await readFile(await (await dcDownload).path());
+  await get('nw-open').setInputFiles({name:'dc5-crossroads.mappo.json',mimeType:'application/json',buffer:dcArchive});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(dcAfter.project));
+  await page.evaluate(({text,id})=>{const a=window.Mappo;a.world.importArchive({text,replace:true});const r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},{text:JSON.stringify(dc),id:dcIds.pathId});
+  const dcLocked=await snapshot();
+  const refused=await page.evaluate(q=>{try{window.Mappo.edit.preview(q);return false;}catch{return true;}},dcRequest);
+  assert(refused);assert.deepEqual(await snapshot(),dcLocked);
+  console.log('ROYAL_CROSSROADS_DC5 '+JSON.stringify({engine:engine.name(),apiParity:true,reviewWork:dcReview.work,creates:3,servedRepair:true,cancel:true,keyboardApply:true,undoRedo:true,archive:true,protectedRefusal:true}));
+
   // Restore the original city before the existing rotation evidence.
   await get('nw-open').setInputFiles({name:'cw4-restore.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');

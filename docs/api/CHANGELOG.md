@@ -8,21 +8,9 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
-## 0.34.0 development — DC-4B strict access reconstruction
+## 0.35.0 — Dynamic Crossroads (development candidate)
 
-Dynamic crossroads preserve or reconstruct eligible exclusive automatic access on original provider continuations, with actual obstruction closure, same-side repair, preserved access identities and exact effect consent. No permissive access loss, unrelated provider search or retirement. Pending qualification.
-
-## 0.34.0 development — DC-4A stationary served crossroads
-
-Eligible stationary served providers split by dynamic crossroads retain physical routes and remap existing connection stations to continuing fragments, with exact rebind consent and independent relation checks. Moving providers and obstructed routes remain outside this slice. Pending qualification.
-
-## 0.34.0 development — DC-3B network movement crossroads
-
-Eligible strict coordinated road/junction and network-only group translation can review `dynamic-crossroads` after direct geometric refusal. Existing request shape and direct-only behavior remain; exact consent includes new junction/road identities and automated split effects. Dependent roads and permissive topology remain separate. Pending exact-head qualification.
-
-## 0.34.0 development — DC-3A strict reshape crossroads
-
-Eligible strict road reshape can construct multiple exact intersection sites as one reviewed transaction; original start-side road IDs, widths and unaffected records remain. Existing request shape, strict connectivity and exact consent remain. Dependent roads, ambiguous contacts and unsupported topology refuse. Pending qualification; final API increment at DC-5.
+Strict coordinated road/junction and network-only group translation and strict road reshape may construct multiple exact X/T junctions in one atomic review, including eligible served-provider station remapping and bounded original-provider same-side access repair. Capability `edit.dynamicCrossroads`; no new request fields. Direct-only, permissive access-loss, mixed groups, unsupported/protected routes and unrelated alternate-provider topology remain outside this contract. Previously refused edits can now propose fresh topology identities and companion effects; inspect the entire reviewed ID list. Schema 12 unchanged. Mounted qualification pending.
 
 ## 0.34.0 — Royal Highways connected widths
 

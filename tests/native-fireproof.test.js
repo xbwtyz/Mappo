@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {nwExpectedApiInventory,nwExpectedEffectText,nwCaptureCameraFrame,nwFramePoint} from '../scripts/development/native-browser-helpers.mjs';
 test('Fireproof manifest inventory is exact, immutable, and rejects duplicates',()=>{
- const manifest=JSON.parse(readFileSync(new URL('../docs/api/0.34.0/manifest.json',import.meta.url),'utf8')),inventory=nwExpectedApiInventory(manifest);
+ const manifest=JSON.parse(readFileSync(new URL('../docs/api/0.35.0/manifest.json',import.meta.url),'utf8')),inventory=nwExpectedApiInventory(manifest);
  assert.deepEqual(inventory.methods,Object.keys(manifest.methods));assert.deepEqual(inventory.capabilities,manifest.capabilities);
  assert(Object.isFrozen(inventory)&&Object.isFrozen(inventory.methods)&&Object.isFrozen(inventory.capabilities));
  assert.throws(()=>nwExpectedApiInventory({...manifest,capabilities:[...manifest.capabilities,manifest.capabilities[0]]}));
