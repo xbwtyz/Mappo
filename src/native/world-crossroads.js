@@ -1,10 +1,10 @@
 // RD-4A: detached, metered centreline reconnaissance. This module grants
 // no creation, connection, allocation, demolition or accepted-world authority.
 import { NwDiagnosticError } from './world-diagnostic.js';
-import { nwCreateStructureMeter,nwValidateStructure } from './world-structure.js';
+import { nwCreateStructureMeter,nwValidateStructure,nwPlanAddresses } from './world-structure.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
-import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline } from './world-geometry.js';
+import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline,nwValidateRoadCorridorContact } from './world-geometry.js';
 const NW_CROSSROADS_CONTACT_LIMIT=256;
 const nwCrossroadsFail=(message,code='INVALID_INPUT')=>{throw new NwDiagnosticError(code,'Native crossroads: '+message,{},'crossroads');};
 const nwCrossroadsSame=(a,b)=>a.x===b.x&&a.y===b.y;
@@ -212,4 +212,98 @@ export function nwVerifyJunctionWeld(base,after,request,reported,m=nwCreateStruc
  if(!eq(plan.effects,reported))nwCrossroadsFail('weld effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
  nwValidateRelationships(after,m);
  return plan.effects;
+}
+
+
+// DC-2: a single-site detached topology delta. The staged root must come
+// from a separately authorized/verified root engine in the future host.
+// This seam deliberately neither approves root movement nor publishes it.
+function nwForgePlan(base,staged,m){
+ const survey=nwSurveyStagedCrossroads(base,staged,m);
+ if(survey.blockedContactIndices.length||survey.sites.length!==1||survey.sites[0].disposition!=='exact-site')nwCrossroadsFail('forge requires one unambiguous exact site with no unresolved contacts','CANDIDATE_UNSUPPORTED');
+ const site=survey.sites[0],w=staged.world,es=new Map(),old=new Map(),scopes=new Set();
+ for(const e of base.world.entities){m.spend();old.set(e.id,e);if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
+ for(const e of w.entities){m.spend();es.set(e.id,e);}
+ // DC-2 accepts geometry-only staging: no new/removed records, policy,
+ // allocation, relationship or non-geometric payload changes. Root intent
+ // and root effect authorization remain the calling operation's duty.
+ if(old.size!==es.size||!nwCrossroadsEqual({...base,world:null},{...staged,world:null},m)||!nwCrossroadsEqual({...base.world,entities:null},{...w,entities:null},m))nwCrossroadsFail('forge requires unchanged staged metadata and identity inventory','CANDIDATE_UNSUPPORTED');
+ for(const [id,e] of es){
+  m.spend();const prior=old.get(id);
+  if(!prior||!nwCrossroadsEqual({...prior,geometry:null},{...e,geometry:null},m)||!['road','junction'].includes(e.kind)&&!nwCrossroadsEqual(prior,e,m))nwCrossroadsFail('forge requires road/junction-only geometric staging','CANDIDATE_UNSUPPORTED');
+ }
+ const authority=nwCreateAuthority(base.world,m),guard=(id,action)=>nwRequireAuthority(authority,{id,actor:'automated',action},{guard:true,defaultAllowed:true});
+ const point={...site.point,z:0},reuse=site.junctionIds[0]||null,splits=new Map(),keys=[];
+ if(reuse)guard(reuse,'connect');else keys.push('junction');
+ for(const id of site.roadIds){
+  m.spend();const road=es.get(id),points=nwRoadCentreline(road,es);
+  if(nwCrossroadsSame(points[0],point)||nwCrossroadsSame(points.at(-1),point)){
+   const endpoint=nwCrossroadsSame(points[0],point)?road.payload.startId:road.payload.endId;
+   if(endpoint!==reuse)nwCrossroadsFail('incompatible terminal identity','INTERNAL_VERIFICATION_DEFECT');
+   guard(id,'connect');continue;
+  }
+  // A T contact at an interior control point may have two segment rows.
+  // Split at that existing vertex once, never duplicate it in interiors.
+  let head=null,tail=null;
+  for(let i=1;i<points.length;i++){
+   m.spend();
+   if(nwCrossroadsSame(points[i],point)){head=points.slice(1,i);tail=points.slice(i+1,-1);break;}
+   if(!nwCrossroadsSame(points[i-1],point)&&nwCrossroadsOn(point,points[i-1],points[i],m)){
+    head=points.slice(1,i);tail=points.slice(i,-1);break;
+   }
+  }
+  if(head===null)nwCrossroadsFail('missing exact split witness','INTERNAL_VERIFICATION_DEFECT');
+  m.spend(1+head.length+tail.length);
+  for(const action of ['reshape','detach','connect','create'])guard(id,action);
+  for(const endpoint of [road.payload.startId,road.payload.endId])for(const action of ['detach','connect'])guard(endpoint,action);
+  splits.set(id,{road,head,tail});keys.push('tail:'+id);
+ }
+ if(!splits.size)nwCrossroadsFail('site has no road interior to split','INTERNAL_VERIFICATION_DEFECT');
+ // No unreviewed policy or relationship inheritance into a fresh fragment.
+ // Match the conservative scope rule of the existing explicit split,
+ // using the automated actor for topology companions.
+ for(const r of base.world.policies.rules){
+  m.spend();if(splits.has(r.targetId)||scopes.has(r.targetId)&&r.actor==='automated'&&['create','connect'].includes(r.action)&&r.decision==='deny')nwCrossroadsFail('policy-bearing split or unresolved creation scope','AUTHORITY_RESTRICTION');
+ }
+ for(const l of base.world.policies.locks){m.spend();if(scopes.has(l.targetId))nwCrossroadsFail('protected creation scope','AUTHORITY_RESTRICTION');}
+ const changed=new Set([...survey.roadIds,...splits.keys()]);
+ for(const r of w.relations){m.spend();if(changed.has(r.sourceId)||changed.has(r.targetId))nwCrossroadsFail('dependent road requires infrastructure reconciliation','CANDIDATE_UNSUPPORTED');}
+ const reservation=nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,keys,m),ids=new Map(reservation.addresses.map(a=>[a.key,a.id]));
+ const junctionId=reuse||ids.get('junction'),replacements=new Map(),created=[],effects=[];
+ const create=e=>{created.push(e);effects.push({id:e.id,kind:e.kind,action:'create',actor:'automated'});};
+ if(!reuse)create({id:junctionId,kind:'junction',origin:'authored',geometry:{kind:'point',position:point},payload:{}});
+ for(const [id,{road,head,tail}] of splits){
+  m.spend();replacements.set(id,{...road,geometry:{...road.geometry,interior:head},payload:{...road.payload,endId:junctionId}});
+  effects.push({id,kind:'road',action:'reshape',actor:'automated'});
+  create({...road,id:ids.get('tail:'+id),origin:'authored',geometry:{...road.geometry,interior:tail},payload:{...road.payload,startId:junctionId}});
+ }
+ created.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
+ effects.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
+ return {junctionId,reservation,replacements,created,effects};
+}
+function nwForgeValidate(project,plan,m){
+ const evidence=nwValidateRelationships(project,m),es=new Map(),incident=[];
+ for(const e of project.world.entities){m.spend();es.set(e.id,e);if(e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(plan.junctionId))incident.push(e);}
+ // Use the already-qualified shared terminal corridor rule at the newly
+ // constructed junction. Do not silently legalize acute/short contact.
+ for(let i=0;i<incident.length;i++)for(let j=i+1;j<incident.length;j++){m.spend();nwValidateRoadCorridorContact(incident[i],incident[j],es,m);}
+ return evidence;
+}
+export function nwBuildStagedCrossroads(base,staged,m=nwCreateStructureMeter()){
+ const plan=nwForgePlan(base,staged,m),w=staged.world,entities=w.entities.map(e=>{m.spend();return plan.replacements.get(e.id)||e;});
+ entities.push(...plan.created);
+ const project={...staged,world:{...w,entities,allocation:plan.reservation.allocation}};
+ const evidence=nwForgeValidate(project,plan,m);
+ return {project,effects:plan.effects,junctionId:plan.junctionId,evidence};
+}
+// Re-derive survey, permissions, reservation and exact delta from trusted
+// base/staged inputs, never from the candidate or caller-supplied contacts.
+export function nwVerifyStagedCrossroads(base,staged,after,reported,m=nwCreateStructureMeter()){
+ const plan=nwForgePlan(base,staged,m),a=staged.world,b=after.world,eq=(x,y)=>nwCrossroadsEqual(x,y,m);
+ if(!eq({...staged,world:null},{...after,world:null})||!eq({...a,entities:null,allocation:null},{...b,entities:null,allocation:null})||!eq(plan.reservation.allocation,b.allocation)||b.entities.length!==a.entities.length+plan.created.length)nwCrossroadsFail('forge metadata or allocation delta differs','INTERNAL_VERIFICATION_DEFECT');
+ let i=0;
+ for(const e of a.entities){m.spend();if(!eq(plan.replacements.get(e.id)||e,b.entities[i++]))nwCrossroadsFail('forge entity delta differs','INTERNAL_VERIFICATION_DEFECT');}
+ for(const e of plan.created){m.spend();if(!eq(e,b.entities[i++]))nwCrossroadsFail('forge created entity delta differs','INTERNAL_VERIFICATION_DEFECT');}
+ if(!eq(plan.effects,reported))nwCrossroadsFail('forge effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ nwForgeValidate(after,plan,m);return plan.effects;
 }

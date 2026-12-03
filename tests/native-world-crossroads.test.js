@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nwEmptyProject,nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwValidateGeometry} from '../src/native/world-geometry.js';
-import {nwInspectCrossroads,nwSurveyStagedCrossroads,nwBuildJunctionWeld,nwVerifyJunctionWeld} from '../src/native/world-crossroads.js';
+import {nwInspectCrossroads,nwSurveyStagedCrossroads,nwBuildStagedCrossroads,nwVerifyStagedCrossroads,nwBuildJunctionWeld,nwVerifyJunctionWeld} from '../src/native/world-crossroads.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 const ns='0123456789abcdef0123456789abcdef',wn='fedcba9876543210fedcba9876543210';
 const p=(x,y)=>({x,y,z:0});
@@ -161,4 +161,60 @@ test('DC-1 coalesces T contacts with both branches of an existing junction into 
  // Changed identity inventory is not a geometry-only root stage.
  const created=structuredClone(f);road(created,junction(created,p(100,0)),junction(created,p(120,0)));
  assert.throws(()=>nwSurveyStagedCrossroads(f,created),/unchanged road identity inventory/);
+});
+
+
+function forgeFixture(t=false){
+ const f=fixture(),a=junction(f,p(0,0)),b=junction(f,p(80,0)),r=road(f,a,b,[p(10,0),p(70,0)]);
+ const lo=junction(f,p(40,20)),hi=junction(f,p(40,60)),v=road(f,lo,hi);
+ r.payload.width=8;v.payload.width=4;
+ const extra=road(f,junction(f,p(100,100)),junction(f,p(140,100)));
+ nwValidateRelationships(f);
+ const staged=structuredClone(f);staged.world.entities.find(e=>e.id===lo.id).geometry.position.y=t?0:-40;
+ return {f,staged,a,b,r,v,lo,hi,extra};
+}
+test('DC-2 exact bent X splits preserve start identities, bends, width, properties and deterministic allocation',()=>{
+ const {f,staged,r,v,extra}=forgeFixture(),before=structuredClone(f),draft=structuredClone(staged);
+ const out=nwBuildStagedCrossroads(f,staged),w=out.project.world,get=id=>w.entities.find(e=>e.id===id);
+ const j=get(out.junctionId);assert.deepEqual(j.geometry.position,p(40,0));
+ assert.deepEqual(get(r.id),{...r,geometry:{kind:'path',interior:[p(10,0)]},payload:{...r.payload,endId:j.id}});
+ assert.deepEqual(get(v.id),{...v,payload:{...v.payload,endId:j.id}});
+ const tail=w.entities.find(e=>e.kind==='road'&&e.payload.startId===j.id&&e.payload.endId===r.payload.endId);
+ assert.deepEqual(tail.geometry.interior,[p(70,0)]);assert.equal(tail.payload.width,8);
+ const vt=w.entities.find(e=>e.kind==='road'&&e.payload.startId===j.id&&e.payload.endId===v.payload.endId);
+ assert.equal(vt.payload.width,4);assert.deepEqual(get(extra.id),extra);
+ assert.equal(w.allocation.namespaces[0].highWater,f.world.allocation.namespaces[0].highWater+3);
+ assert.deepEqual(out.effects.map(e=>e.action).sort(),['create','create','create','reshape','reshape']);
+ assert(out.effects.every(e=>e.actor==='automated'));assert.deepEqual(nwVerifyStagedCrossroads(f,staged,out.project,out.effects),out.effects);
+ assert.deepEqual(nwBuildStagedCrossroads(f,staged),out);assert.deepEqual(f,before);assert.deepEqual(staged,draft);
+ const bad=structuredClone(out.project);bad.world.entities.find(e=>e.id===tail.id).payload.width++;
+ assert.throws(()=>nwVerifyStagedCrossroads(f,staged,bad,out.effects),/created entity delta differs/);
+ assert.throws(()=>nwVerifyStagedCrossroads(f,staged,out.project,out.effects.slice(1)),/effect inventory differs/);
+ const badAllocation=structuredClone(out.project);badAllocation.world.allocation.namespaces[0].highWater++;
+ assert.throws(()=>nwVerifyStagedCrossroads(f,staged,badAllocation,out.effects),/allocation delta differs/);
+});
+test('DC-2 exact T reuses existing junction, does not split its terminating road or spend a junction ID',()=>{
+ const {f,staged,r,v,lo}=forgeFixture(true),out=nwBuildStagedCrossroads(f,staged),w=out.project.world;
+ assert.equal(out.junctionId,lo.id);assert.deepEqual(w.entities.find(e=>e.id===v.id),v);
+ assert.equal(w.entities.find(e=>e.id===r.id).payload.endId,lo.id);
+ assert.equal(w.allocation.namespaces[0].highWater,f.world.allocation.namespaces[0].highWater+1);
+ assert.deepEqual(out.effects.map(e=>e.action).sort(),['create','reshape']);
+ assert.deepEqual(nwVerifyStagedCrossroads(f,staged,out.project,out.effects),out.effects);
+});
+test('DC-2 refuses hard locks, policy-bearing splits, short junction approaches, unrelated staged mutation and exhausted work',()=>{
+ const {f,staged,r,lo,extra}=forgeFixture(),before=structuredClone(f);
+ for(const id of [r.id,r.payload.endId]){
+  const a=structuredClone(f),b=structuredClone(staged);for(const x of [a,b])x.world.policies.locks.push({targetId:id,aspect:'geometry'});
+  assert.throws(()=>nwBuildStagedCrossroads(a,b),e=>e.diagnostic?.code==='AUTHORITY_RESTRICTION');
+ }
+ const a=structuredClone(f),b=structuredClone(staged);
+ for(const x of [a,b])x.world.policies.rules.push({targetId:r.id,actor:'manual',action:'reshape',decision:'allow'});
+ assert.throws(()=>nwBuildStagedCrossroads(a,b),/policy-bearing split/);
+ const short=structuredClone(staged);short.world.entities.find(e=>e.id===lo.id).geometry.position.y=-1;
+ assert.throws(()=>nwBuildStagedCrossroads(f,short),/junction corridor contact/);
+ const forged=structuredClone(staged);forged.world.entities.find(e=>e.id===extra.id).payload.width++;
+ assert.throws(()=>nwBuildStagedCrossroads(f,forged),/road\/junction-only geometric staging/);
+ assert.throws(()=>nwBuildStagedCrossroads(f,staged,nwCreateStructureMeter(1)),e=>e.diagnostic?.code==='RESOURCE_EXHAUSTED');
+ assert.throws(()=>nwBuildStagedCrossroads(f,f),/one unambiguous exact site/);
+ assert.deepEqual(f,before);
 });
