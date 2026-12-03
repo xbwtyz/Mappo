@@ -154,3 +154,65 @@ Do not use filenames as sole proof of capability. A green Scout qualifies its ex
 ### Guardrails
 
 The full authoritative clauses (including level classifications and amendments) remain in the pinned Constitution. This register is a navigation index, not a replacement. Source/test references above are inspection targets, not sufficient proof. Future road/land/natural-domain/generation campaigns remain provisional until GR-5 records dependencies and owner approves scope. No changes to engine, CI, API contract or old saves in GR-1.
+
+
+## GR-2 — Chapters I–IV evidence review
+
+Reviewed ratified source blob `0a9cb92f6ba5007666a52a46c7ecffec914a97d0` and current native source/test baseline [e65b7b0c1a162033c9cb5bfaba3fde14fae2c6dd](https://github.com/xbwtyz/Mappo/tree/e65b7b0c1a162033c9cb5bfaba3fde14fae2c6dd). Qualified Scout [47076811232](https://github.com/xbwtyz/Mappo/actions/runs/47076811232) 19/19; Sentinel 47076811356 and draft CI 47076831592 passed. [Playable](https://github.com/xbwtyz/Mappo/actions/runs/47076811232/artifacts/15704646401), [combined evidence](https://github.com/xbwtyz/Mappo/actions/runs/47076811232/artifacts/15703977791). GR-2 resumes after owner road-editing detour; browser evidence covers actual unserved junction drag weld, not arbitrary served weld. Hands-on acceptance distinct.
+
+Assessment below supersedes GR-1 initial status for D01–D34 only. 34 decisions / 36 clause rows because D22 and D32 split into implementation/demo and deferred clauses. Verified means observed source and qualifying existing tests support the scoped clause, not a complete release signoff. Partial and Missing evidence are open; missing evidence means not demonstrated in inspected native sources, not proof of global absence. No new runtime or tests in this audit package.
+
+| Decision | Disposition | Evidence at pinned baseline | Remaining obligation / scope |
+| --- | --- | --- | --- |
+| D01 | Partial | nwValidateStructure admits one world; native-town-generator test asserts one settlement per preset. | Two-settlement integrated witness required; not regional generation. |
+| D02 | Verified | native-world-structure standalone parcel and degree-one roads; native-world-relationships independent land and real corridor fixture. | Applicable physical and functional constraints remain. |
+| D03 | Verified | native-world-geometry independent land/conceptual overlap fixture exercises overlapping region polygons. | No blanket physical overlap permission. |
+| D04 | Verified | nwValidateRelationships owner uniqueness/cycle guard; ownership-cycle and membership tests; authority incomparable-scope witness. | At most one owner, secondary memberships distinct. |
+| D05 | Missing evidence | Parcel retirement preserves buildings/access; this is not conceptual-container deletion. | Need explicit settlement/region removal, preserve contents, reconcile administrative edges and inherited policy. No cascade by default. |
+| D06 | Missing evidence | world-vertices restricts polygon targets to parcel/building; world-land only independent parcel. | Need independent settlement boundary edit, preserving physical records. |
+| D07 | Verified | world-structure enforces units m; native-town-generator verifies meters; path widths and stations measured in native units. | Display conversion optional. |
+| D08 | Partial | No original fixed map rectangle in schema; native-world-geometry accepts distant tiny polygons; coordinate envelope explicit. | Demonstrate world expansion transaction with unchanged existing coordinates and scale, save/reopen. |
+| D09 | Partial | cartesian-xyz schema; point, area and transform Z constrained to zero. | Nonzero elevation demonstration remains D32; no mesh engine. |
+| D10 | Partial | world-pose shared local building projection, exact quarter turns; distant local geometry test. | Show robust local computation at distant coordinates across relevant operations; no mandatory new frame hierarchy. |
+| D11 | Verified | Exact dyadic orientation and calibrated scale/permutation tests; archive exact numeric contract; fractional vertex and crossing construction witnesses. | Construction-local 1e-9m rule not global tolerance; UI drag may quantize to mm, API geometry not fixed grid. |
+| D12 | Verified | world-structure cartesian-xyz and planar z=0; native geometry planar predicates. | No curvature requirement. |
+| D13 | Verified | preview-renderer projects native geometry to screen using camera zoom; archive separates workspace camera from canonical world; pointer and history witnesses preserve accepted world. | LOD proof separate. |
+| D14 | Missing evidence | nwValidateGeometry builds maps/bounding boxes then loops every road pair, building pair and road/building pair. Bbox rejection is not spatial partitioning. | Implement bounded local spatial processing with a full-reference oracle; measure unrelated candidate pairs avoided. No persistent chunk system. |
+| D15 | Missing evidence | D14 scans are evidence of a baseline, not adaptive index comparison; no qualifying dense/sparse comparison located. | Benchmark replaceable index construction, queries, update, memory against scan. Production choice follows measurement. |
+| D16 | Partial | world-coordinator derives affected roots and access closures; full geometry/relationship validation retained; immutable fact cache saves exact work. | Prove incremental/full equivalence including cross-region dependencies and reduced unrelated processing. |
+| D17 | Partial | preview-host fixed 2M Review + 4M Apply; world-access-treasury nonrenewable parent-paid lease, 600k verification reserve; treasury tests enforce reserve and caps. | Verify cross-engine accounting coverage and standardized elapsed/memory reporting; parallel budget proof paired with D18. |
+| D18 | Missing evidence | Current host review synchronous; parallel GitHub Node shards are CI, not runtime recovery workers. | Bounded real worker recovery demo, deterministic equality, elapsed, memory and responsiveness comparison. No scheduler buildout. |
+| D19 | Verified | world-facts immutable identity keys, 8192 entries / estimated 2MiB cap; cold/demand/warm matched exact effects/bytes, work reduction, mutation/lock/cancel/history tests. | Pure facts only, no cached authorization, no claim of full incremental validation. |
+| D20 | Deferred C | Identity and local-processing seams retained; D14/D16 outstanding. | No streaming implementation. |
+| D21 | Missing evidence | preview-renderer draws native plan at camera scale; marker size changes are not simplified geometry LOD. | Minimal derived representation on existing scene, unchanged canonical geometry and final verification. |
+| D22 A | Partial | preview-host cancelMove clears pending review; mounted drag cancel immutable; stale receipts refuse. | Need meaningful progress and interruption during actual long computation, not only cancel after synchronous review. |
+| D22 C | Deferred C | Checkpoint/resumption explicitly deferred. | No persistence of in-flight recovery. |
+| D23 | Partial | attemptWork and factStats report meters/cache estimates; coordinator strategy work/refusal diagnostics; generator test reports elapsed. | Unify affected-count, elapsed, outcome, memory where measurable and report levels across engines; separate measured memory from estimate. |
+| D24 | Verified | world-structure shared typed area/localArea/path/freePath/point; nwValidateGeometry and shared predicates; native rings/road/access tests. | Curves separate D29. |
+| D25 | Partial | native rings admit concavity; vertex move/insert/delete and functional frontage exact tests; world-land creation/subdivision rectangle-only. | Generate and author irregular land end-to-end; serialization/reconciliation cohort across nonrectangular parcels. |
+| D26 | Partial | native rings accept holes/multipart, reject invalid rings; complex vertex edits preserve rings and occupied courtyard access. | Prove integrated disconnected conceptual-region authoring and courtyard/multipart generation plus archive workflow. |
+| D27 | Partial | Independent parcel/road overlap test and generated land crossing street; road retirement refuses dependent relations; explicit access recovery elsewhere. | Prove optional attachment semantics and remove served road preserving valid land with explicit functional recovery. |
+| D28 | Missing evidence | Individual edge adjustment and multi-vertex edits are not shared-edge coordinated ownership proof. | One two-property shared-edge move with authority, verification and history. |
+| D29 | Missing evidence | Polyline control points are not parametric curves. | One native curve create/edit/serialize and bounded validation approximation demonstration; no universal spline editor. |
+| D30 | Verified | Road defining centreline plus width; derived corridor/footprint tests; mounted CW4 width repair, DC5 topology and station repair with exact replay. | Scope of admitted edits remains bounded; unresolved corridor cases refuse, not contradictory authoritative geometry. |
+| D31 | Verified | world-pose local polygon/transform projection; arbitrary rotation and oblique scale lifecycle, full-circle repeated turn and exact history tests. | Reusable asset instance model separately D40. |
+| D32 B | Missing evidence | Structure enforces z=0 while building height is present; horizontal crossroad must share junction. | One 2.5D vertical clearance and grade-separated crossing demonstration. |
+| D32 C | Deferred C | Advanced 3D solids/mesh deferred. | No mesh system. |
+| D33 | Partial | Structure/geometry/relationship/authority stages distinct; independent candidate delta verification; protected vertex and clearance refusal tests; explicit weld and crossing corrections qualified. | Audit all repair callers and representation equality; no blanket safety certification. |
+| D34 | Verified | Geometry tests permit conceptual overlap, independent land, dead ends, compatible junctions, courtyard independence; reject road overlap, false shared endpoints and building contact; access validation checks corridor obstacles. | Physical road corridor law operation-local; check broader parity in GR-3, not claim universal width occupancy. |
+
+### GR-2 audit totals
+
+- Partial: 12
+- Verified: 12
+- Missing evidence: 9
+- Deferred C: 3
+
+### Dependency findings for GR-5 (not implementation authority)
+
+1. Local computation is the principal architectural gap: D14/D16 are not satisfied by bbox filters and the warm fact cache. First measure D15 candidates on matched dense/sparse native workloads, then use a minimal replaceable index and independently compare against full validation. Preserve shared treasury and exact proof; do not introduce physical chunks or speculative infrastructure.
+2. Land and organizational authoring must close D05/D06/D25–D28 gaps; stage explicit boundary and attachment contracts before broad generation work. Preserve physical independence and authority. D08 can use a small expansion demonstration; D01 needs a bounded second settlement, not a full regional generator.
+3. Keep B demos bounded: D18 runtime workers, D21 derived rendering LOD, D29 one parametric curve, D32 grade separation. Do not interpret the original Constitution as permission to build deferred systems. Align D22 meaningful interrupt/progress with measured worker demonstration and D23 standardized instrumentation.
+4. Audit representation equality and road lifecycle repair parity under GR-3; the recent archive weld bug proves green direct-engine tests do not substitute for mounted archive/public API witnesses.
+
+Next GR-3 Chapters V–VIII. Continue audit only; no implementation approval for proposed backlog, no schema changes, migration, Full/Grand, merge, deployment or release.
