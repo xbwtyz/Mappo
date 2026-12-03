@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports, NATIVE_SMOKE_TESTS, verifyNativeSmoke } from '../scripts/ci-focused.mjs';
+import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports, NATIVE_SMOKE_TESTS, verifyNativeSmoke, nativeBuildLane, partitionNativeGroups } from '../scripts/ci-focused.mjs';
 const head='a'.repeat(40),before='b'.repeat(40),main='c'.repeat(40),old='d'.repeat(40);
 const range={head,before,parents:[before,main],mainAncestor:main,verifiedMain:main,isAncestor:()=>true};
 test('only a verified exact-main two-parent reconciliation narrows the range',()=>{
@@ -228,7 +228,7 @@ test('native foundation exact scope includes all native tests on a CI-only repla
     assert.deepEqual(selectTests(correction,inventory,false,false,'fallback').tests,[...inventory].sort());
   }
   const weights=JSON.parse(readFileSync(new URL('../scripts/ci-node-weights.json',import.meta.url),'utf8'));
-  const execution=adaptiveFocusGroups(weights,p.tests);
+  const execution=adaptiveFocusGroups(weights,p.tests,{nativeFoundation:'isolated'});
   const plan={version:2,head,runId:'42',attempt:'1',base:before,changedPaths:correction,nativeFoundation:'isolated',...p,execution};
   const context={head,runId:'42',attempt:'1',inventory,weights,nativeFoundation:'isolated'};
   assert.deepEqual(verifyFocusPlan(plan,context),execution);
@@ -406,4 +406,34 @@ test('Housekeeping minimum native smoke is explicit, mandatory, and additive to 
  assert.throws(()=>verifyNativeSmoke([...inventory,expected[0]],selected),/Invalid native smoke inventory/);
  assert.throws(()=>verifyNativeSmoke(inventory,[...selected,expected[0]]),/Invalid native smoke inventory/);
  const detached=verifyNativeSmoke(inventory,selected);detached.pop();assert.deepEqual(NATIVE_SMOKE_TESTS,expected);
+});
+
+
+test('Housekeeping native-only assignments separate audited tests from shared and unknown consumers without dropping coverage',()=>{
+ const files=['tests/native-preview.test.js','tests/native-public-api.test.js','tests/native-world-structure.test.js',
+  'tests/native-world-geometry.test.js','tests/native-world-archive.test.js','tests/build.test.js',
+  'tests/schema-12-nw01-calibration.test.js','tests/native-world-qualification-tiers.test.js','tests/native-new-unreviewed.test.js'];
+ const weights=files.map((file,i)=>({file,ms:(i+1)*1000}));
+ assert.equal(nativeBuildLane(files.slice(0,5)),'native');
+ for(const file of files.slice(5))assert.equal(nativeBuildLane([file]),'shared');
+ assert.equal(nativeBuildLane(files),'shared');
+ assert.throws(()=>nativeBuildLane([]),/Invalid build lane/);
+ assert.throws(()=>nativeBuildLane([files[0],files[0]]),/Invalid build lane/);
+ for(let shards=2;shards<=files.length;shards++){
+  const groups=partitionNativeGroups(weights,shards);
+  assert.equal(groups.length,shards);
+  assert.deepEqual(groups.map(g=>g.shard),Array.from({length:shards},(_,i)=>i+1));
+  assert.deepEqual(groups.flatMap(g=>g.files).sort(),[...files].sort());
+  assert(groups.every(g=>g.files.every(f=>nativeBuildLane([f])===nativeBuildLane(g.files))));
+  assert.equal(groups.reduce((n,g)=>n+g.ms,0),weights.reduce((n,w)=>n+w.ms,0));
+  assert.deepEqual(partitionNativeGroups([...weights].reverse(),shards),groups);
+ }
+ assert.equal(nativeBuildLane(partitionNativeGroups(weights,1)[0].files),'shared');
+ const zero=weights.map(w=>({...w,ms:0}));
+ assert.deepEqual(partitionNativeGroups(zero,4).flatMap(g=>g.files).sort(),[...files].sort());
+ const manifest=JSON.parse(readFileSync(new URL('../scripts/ci-node-weights.json',import.meta.url),'utf8'));
+ assert.deepEqual(adaptiveFocusGroups(manifest,files,{broad:true,nativeFoundation:'isolated'}),adaptiveFocusGroups(manifest,files,{broad:true}));
+ const isolated=adaptiveFocusGroups(manifest,files,{nativeFoundation:'isolated'});
+ assert.deepEqual(isolated.groups.flatMap(g=>g.files).sort(),[...files].sort());
+ if(isolated.shards>1)assert(isolated.groups.every(g=>g.files.every(f=>nativeBuildLane([f])===nativeBuildLane(g.files))));
 });

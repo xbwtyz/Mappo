@@ -200,13 +200,86 @@ function mainEvidence(sha,env) {
   return null;
 }
 
-export function adaptiveFocusGroups(manifest,tests,{broad=false}={}){
+// HK-03C1: audited exact native build consumers. Unknown/new native-named
+// tests, legacy calibration and qualification-routing consumers stay shared
+// until independently reviewed. This only schedules tests; no build skips.
+const NATIVE_BUILD_TESTS=new Set([
+  'tests/native-editor-commands.test.js',
+  'tests/native-fireproof.test.js',
+  'tests/native-preview-diagnostics.test.js',
+  'tests/native-preview-handles.test.js',
+  'tests/native-preview.test.js',
+  'tests/native-public-api.test.js',
+  'tests/native-town-generator.test.js',
+  'tests/native-workbench.test.js',
+  'tests/native-world-access-policy.test.js',
+  'tests/native-world-access-recovery-collection.test.js',
+  'tests/native-world-access-route-simplicity.test.js',
+  'tests/native-world-access-service.test.js',
+  'tests/native-world-access-treasury.test.js',
+  'tests/native-world-access.test.js',
+  'tests/native-world-archive.test.js',
+  'tests/native-world-authority.test.js',
+  'tests/native-world-clearance.test.js',
+  'tests/native-world-connectivity-policy.test.js',
+  'tests/native-world-coordinator.test.js',
+  'tests/native-world-crossroads.test.js',
+  'tests/native-world-diagnostic.test.js',
+  'tests/native-world-facts.test.js',
+  'tests/native-world-frontage-lifecycle.test.js',
+  'tests/native-world-frontage.test.js',
+  'tests/native-world-geometry.test.js',
+  'tests/native-world-group-clearance.test.js',
+  'tests/native-world-group-delta.test.js',
+  'tests/native-world-group-host.test.js',
+  'tests/native-world-group-intent.test.js',
+  'tests/native-world-group-recovery.test.js',
+  'tests/native-world-group-rotation.test.js',
+  'tests/native-world-group-translation.test.js',
+  'tests/native-world-land.test.js',
+  'tests/native-world-network-lifecycle.test.js',
+  'tests/native-world-relationships.test.js',
+  'tests/native-world-road-edit.test.js',
+  'tests/native-world-road-rotation.test.js',
+  'tests/native-world-rotated-entrance.test.js',
+  'tests/native-world-rotation-alternate.test.js',
+  'tests/native-world-rotation-clearance.test.js',
+  'tests/native-world-rotation-edit.test.js',
+  'tests/native-world-rotation-full-circle.test.js',
+  'tests/native-world-rotation-movement.test.js',
+  'tests/native-world-rotation-recovery.test.js',
+  'tests/native-world-rotation.test.js',
+  'tests/native-world-scale-recovery.test.js',
+  'tests/native-world-scale.test.js',
+  'tests/native-world-structure.test.js',
+  'tests/native-world-transform-lifecycle.test.js',
+  'tests/native-world-transformation.test.js',
+  'tests/native-world-vertices.test.js'
+]);
+export function nativeBuildLane(files){
+  if(!Array.isArray(files)||!files.length||new Set(files).size!==files.length||
+     files.some(f=>typeof f!=='string'))throw Error('Invalid build lane assignment');
+  return files.every(f=>NATIVE_BUILD_TESTS.has(f))?'native':'shared';
+}
+export function partitionNativeGroups(weights,shards){
+  const native=weights.filter(w=>nativeBuildLane([w.file])==='native');
+  const shared=weights.filter(w=>nativeBuildLane([w.file])==='shared');
+  if(shards<2||!native.length||!shared.length)return proposeBalanced(weights,shards);
+  const total=weights.reduce((n,w)=>n+w.ms,0),nativeMs=native.reduce((n,w)=>n+w.ms,0);
+  const ratio=total>0?nativeMs/total:native.length/weights.length;
+  const low=Math.max(1,shards-shared.length),high=Math.min(native.length,shards-1);
+  const count=Math.max(low,Math.min(high,Math.round(shards*ratio)));
+  return [...proposeBalanced(native,count),...proposeBalanced(shared,shards-count)]
+    .map((g,i)=>({...g,shard:i+1}));
+}
+export function adaptiveFocusGroups(manifest,tests,{broad=false,nativeFoundation='none'}={}){
   const weights=currentWeights(manifest,tests);
   const total=weights.reduce((n,x)=>n+x.ms,0);
   // Target <=240s summed file weights per runner (not wall-time prediction).
   const desired=broad?16:total<=240000?1:total<=480000?2:total<=960000?4:total<=1920000?8:16;
   const shards=Math.min(desired,weights.length);
-  return {shards,estimatedMs:total,unknown:weights.filter(x=>x.estimated).map(x=>x.file),groups:proposeBalanced(weights,shards)};
+  const groups=!broad&&nativeFoundation==='isolated'?partitionNativeGroups(weights,shards):proposeBalanced(weights,shards);
+  return {shards,estimatedMs:total,unknown:weights.filter(x=>x.estimated).map(x=>x.file),groups};
 }
 function exactInventory(){return trackedNodeInventory();}
 const manifest=()=>JSON.parse(readFileSync('scripts/ci-node-weights.json','utf8'));
@@ -216,7 +289,7 @@ export function verifyFocusPlan(selection,{head,runId,attempt,inventory,weights,
   if((selection.aresInteractive??false)!==aresInteractive)throw Error('Focused ARES request differs from exact head');
   if((selection.nativeFoundation??'none')!==nativeFoundation)throw Error('Focused native foundation route differs from exact head');
   const selected=selectTests(selection.changedPaths,inventory,!selection.base,aresInteractive,nativeFoundation);
-  const expected=adaptiveFocusGroups(weights,selected.tests,{broad:selected.profiles.includes('all')});
+  const expected=adaptiveFocusGroups(weights,selected.tests,{broad:selected.profiles.includes('all'),nativeFoundation});
   if(JSON.stringify(selection.tests)!==JSON.stringify(selected.tests)||
      JSON.stringify(selection.profiles)!==JSON.stringify(selected.profiles)||
      JSON.stringify(selection.execution)!==JSON.stringify(expected))throw Error('Focused assignment differs from selected inventory');
@@ -285,7 +358,7 @@ function deriveFocusPlan(env) {
   const selection=selectTests(paths,inventory,!range.base,aresInteractive,nativeFoundation);
   const nativeSmoke=nativeFoundation==='isolated'?verifyNativeSmoke(inventory,selection.tests):null;
   const qualificationTier=nativeQualificationTier(git(['show','-s','--format=%B',head]),nativeFoundation);
-  const execution=adaptiveFocusGroups(manifest(),selection.tests,{broad:selection.profiles.includes('all')});
+  const execution=adaptiveFocusGroups(manifest(),selection.tests,{broad:selection.profiles.includes('all'),nativeFoundation});
   const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...(nativeFoundation!=='none'?{nativeFoundation}:{}),...selection,execution,...(nativeFoundation==='isolated'?{qualificationTier,nativeSmoke}:{})};
   return output;
 }
