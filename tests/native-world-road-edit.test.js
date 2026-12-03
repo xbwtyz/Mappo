@@ -531,3 +531,27 @@ test('DC-3A host review atomically applies multiple exact crossings and preserve
  assert.deepEqual(h.redo().document.project,after);
  assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(after));
 });
+
+
+test('DC-4A dynamic crossroads retains stationary served-road paths and remaps downstream stations',()=>{
+ const {host:h,served}=fixture(),add=q=>{const r=h.previewRoad(q);apply(h,r);return r.effects.find(e=>e.action==='create').id;};
+ const a=h.view().document.project.world.entities.find(e=>e.id===served.payload.startId).geometry.position;
+ const x=a.x+24,j1=add({operation:'junction-create',x,y:a.y-24}),j2=add({operation:'junction-create',x,y:a.y-12});
+ add({operation:'road-create',startId:j1,endId:j2,width:2});
+ const before=h.view(),base=before.document.project,q={targetId:j2,dx:0,dy:36,allowClearance:false};
+ const stations=base.world.relations.filter(r=>r.kind==='connection'&&r.targetId===served.id);
+ assert(stations.some(r=>r.payload.targetPort.distance>24));
+ const review=h.previewCoordinated(q);assert.equal(review.strategy,'dynamic-crossroads');assert.equal(h.view(),before);
+ assert(review.effects.some(e=>e.kind==='connection'&&e.action==='rebind'));
+ assert(review.effects.every(e=>e.kind!=='building'&&e.kind!=='accessPath'));
+ const after=apply(h,review),tail=after.world.entities.find(e=>e.kind==='road'&&e.id!==served.id&&e.payload.endId===served.payload.endId&&!base.world.entities.some(x=>x.id===e.id));assert(tail);
+ for(const edge of base.world.relations){
+  const next=after.world.relations.find(e=>e.id===edge.id);
+  if(edge.kind==='connection'&&edge.targetId===served.id&&edge.payload.targetPort.distance>24)assert.deepEqual(next,{...edge,targetId:tail.id,payload:{...edge.payload,targetPort:{...edge.payload.targetPort,distance:edge.payload.targetPort.distance-24}}});
+  else assert.deepEqual(next,edge);
+ }
+ assert.deepEqual(after.world.entities.filter(e=>['building','accessPath'].includes(e.kind)),base.world.entities.filter(e=>['building','accessPath'].includes(e.kind)));
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(after));
+ assert.deepEqual(h.undo().document.project.world.relations,base.world.relations);
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(after));
+});

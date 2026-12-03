@@ -3,7 +3,7 @@
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwCreateStructureMeter,nwValidateStructure,nwPlanAddresses } from './world-structure.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
-import { nwValidateRelationships } from './world-relationships.js';
+import { nwValidateRelationships,nwRetainRoadStation } from './world-relationships.js';
 import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline,nwValidateRoadCorridorContact } from './world-geometry.js';
 const NW_CROSSROADS_CONTACT_LIMIT=256;
 const nwCrossroadsFail=(message,code='INVALID_INPUT')=>{throw new NwDiagnosticError(code,'Native crossroads: '+message,{},'crossroads');};
@@ -271,10 +271,19 @@ function nwForgePlan(base,staged,m){
   m.spend();if(splits.has(r.targetId)||scopes.has(r.targetId)&&r.actor==='automated'&&['create','connect'].includes(r.action)&&r.decision==='deny')nwCrossroadsFail('policy-bearing split or unresolved creation scope','AUTHORITY_RESTRICTION');
  }
  for(const l of base.world.policies.locks){m.spend();if(scopes.has(l.targetId))nwCrossroadsFail('protected creation scope','AUTHORITY_RESTRICTION');}
- const changed=new Set([...survey.roadIds,...splits.keys()]);
- for(const r of w.relations){m.spend();if(changed.has(r.sourceId)||changed.has(r.targetId))nwCrossroadsFail('dependent road requires infrastructure reconciliation','CANDIDATE_UNSUPPORTED');}
+ const moved=new Set(survey.roadIds),changed=new Set([...moved,...splits.keys()]),stationEdges=[];
+ for(const r of w.relations){
+  m.spend();if(!changed.has(r.sourceId)&&!changed.has(r.targetId))continue;
+  // DC-4A: preserve a stationary provider's physical station through
+  // subdivision. Moving served providers and other relation kinds still
+  // require their own reconciliation proof.
+  if(r.kind==='connection'&&r.payload.targetPort.kind==='roadStation'&&splits.has(r.targetId)&&!moved.has(r.targetId)&&es.get(r.sourceId)?.kind==='accessPath'){
+   stationEdges.push(r);continue;
+  }
+  nwCrossroadsFail('dependent road requires infrastructure reconciliation','CANDIDATE_UNSUPPORTED');
+ }
  const reservation=nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,keys,m),ids=new Map(reservation.addresses.map(a=>[a.key,a.id]));
- const junctionIds=sites.map(s=>{m.spend();return s.reuse||ids.get(s.key);}),replacements=new Map(),created=[],effects=[];
+ const junctionIds=sites.map(s=>{m.spend();return s.reuse||ids.get(s.key);}),replacements=new Map(),created=[],effects=[],spans=new Map(),relationChanges=new Map();
  const create=e=>{created.push(e);effects.push({id:e.id,kind:e.kind,action:'create',actor:'automated'});};
  for(const [i,s] of sites.entries()){m.spend();if(!s.reuse)create({id:junctionIds[i],kind:'junction',origin:'authored',geometry:{kind:'point',position:s.point},payload:{}});}
  for(const [id,{road,points,cuts}] of splits){
@@ -286,19 +295,46 @@ function nwForgePlan(base,staged,m){
    const p=points[a.segment],q=points[a.segment+1],axis=Math.abs(q.x-p.x)>=Math.abs(q.y-p.y)?'x':'y';
    return (a.point[axis]-b.point[axis])*Math.sign(q[axis]-p[axis]);
   });
-  let begin=1,startId=road.payload.startId,fragmentId=id;
+  let begin=1,startId=road.payload.startId,fragmentId=id,prefix=0,segment=0;
+  const fragments=[];spans.set(id,fragments);
   for(const cut of cuts){
    m.spend();const end=cut.segment+1,interior=points.slice(begin,end);m.spend(1+interior.length);
    const fragment={...road,id:fragmentId,origin:fragmentId===id?road.origin:'authored',geometry:{...road.geometry,interior},payload:{...road.payload,startId,endId:junctionIds[cut.index]}};
    if(fragmentId===id){replacements.set(id,fragment);effects.push({id,kind:'road',action:'reshape',actor:'automated'});}else create(fragment);
+   while(segment<cut.segment){m.spend();prefix+=Math.hypot(points[segment+1].x-points[segment].x,points[segment+1].y-points[segment].y);segment++;}
+   const distance=prefix+Math.hypot(cut.point.x-points[segment].x,cut.point.y-points[segment].y);
+   fragments.push({road:fragment,end:distance});
    begin=end+(cut.vertex?1:0);startId=junctionIds[cut.index];fragmentId=ids.get('tail:'+id+':'+cut.index);
   }
   const interior=points.slice(begin,-1);m.spend(1+interior.length);
-  create({...road,id:fragmentId,origin:'authored',geometry:{...road.geometry,interior},payload:{...road.payload,startId}});
+  const tail={...road,id:fragmentId,origin:'authored',geometry:{...road.geometry,interior},payload:{...road.payload,startId}};
+  create(tail);fragments.push({road:tail,end:Infinity});
+ }
+ // The same original directed station selects exactly one continuation.
+ // The existing station-retention kernel proves its physical terminal;
+ // full relationship validation proves path clearance and span.
+ const finalEntities=new Map(es);
+ for(const e of replacements.values()){m.spend();finalEntities.set(e.id,e);}
+ for(const e of created){m.spend();finalEntities.set(e.id,e);}
+ for(const edge of stationEdges){
+  m.spend();const locator=edge.payload.targetPort,path=es.get(edge.sourceId),fragments=spans.get(edge.targetId);
+  let chosen=null;
+  for(const span of fragments){
+   m.spend();
+   if(Math.abs(locator.distance-span.end)<=path.payload.width/2+.001)nwCrossroadsFail('crossroads too close to access station','RELATIONSHIP_CONFLICT');
+   if(locator.distance<span.end){chosen=span.road;break;}
+  }
+  if(!chosen)nwCrossroadsFail('station fragment missing','INTERNAL_VERIFICATION_DEFECT');
+  const station=nwRetainRoadStation(old.get(edge.targetId),chosen,locator,finalEntities,m,true);
+  if(chosen.id===edge.targetId&&station.distance===locator.distance)continue;
+  guard(edge.targetId,'rebind');guard(path.id,'rebind');guard(edge.id,'rebind');
+  const next={...edge,targetId:chosen.id,payload:{...edge.payload,targetPort:station}};
+  nwRequireAuthority(authority,{id:edge.id,actor:'automated',action:'rebind'},{guard:true,defaultAllowed:true,recordOverride:next});
+  relationChanges.set(edge.id,next);effects.push({id:edge.id,kind:'connection',action:'rebind',actor:'automated'});
  }
  created.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
  effects.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
- return {junctionId:junctionIds[0],junctionIds,reservation,replacements,created,effects};
+ return {junctionId:junctionIds[0],junctionIds,reservation,replacements,created,effects,relationChanges};
 }
 function nwForgeValidate(project,plan,m){
  const evidence=nwValidateRelationships(project,m),es=new Map(),incident=new Map(plan.junctionIds.map(id=>[id,[]]));
@@ -311,7 +347,8 @@ function nwForgeValidate(project,plan,m){
 export function nwBuildStagedCrossroads(base,staged,m=nwCreateStructureMeter()){
  const plan=nwForgePlan(base,staged,m),w=staged.world,entities=w.entities.map(e=>{m.spend();return plan.replacements.get(e.id)||e;});
  entities.push(...plan.created);
- const project={...staged,world:{...w,entities,allocation:plan.reservation.allocation}};
+ const relations=w.relations.map(r=>{m.spend();return plan.relationChanges.get(r.id)||r;});
+ const project={...staged,world:{...w,entities,relations,allocation:plan.reservation.allocation}};
  const evidence=nwForgeValidate(project,plan,m);
  return {project,effects:plan.effects,junctionId:plan.junctionId,junctionIds:plan.junctionIds,evidence};
 }
@@ -319,10 +356,12 @@ export function nwBuildStagedCrossroads(base,staged,m=nwCreateStructureMeter()){
 // base/staged inputs, never from the candidate or caller-supplied contacts.
 export function nwVerifyStagedCrossroads(base,staged,after,reported,m=nwCreateStructureMeter()){
  const plan=nwForgePlan(base,staged,m),a=staged.world,b=after.world,eq=(x,y)=>nwCrossroadsEqual(x,y,m);
- if(!eq({...staged,world:null},{...after,world:null})||!eq({...a,entities:null,allocation:null},{...b,entities:null,allocation:null})||!eq(plan.reservation.allocation,b.allocation)||b.entities.length!==a.entities.length+plan.created.length)nwCrossroadsFail('forge metadata or allocation delta differs','INTERNAL_VERIFICATION_DEFECT');
+ if(!eq({...staged,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null})||!eq(plan.reservation.allocation,b.allocation)||b.entities.length!==a.entities.length+plan.created.length)nwCrossroadsFail('forge metadata or allocation delta differs','INTERNAL_VERIFICATION_DEFECT');
  let i=0;
  for(const e of a.entities){m.spend();if(!eq(plan.replacements.get(e.id)||e,b.entities[i++]))nwCrossroadsFail('forge entity delta differs','INTERNAL_VERIFICATION_DEFECT');}
  for(const e of plan.created){m.spend();if(!eq(e,b.entities[i++]))nwCrossroadsFail('forge created entity delta differs','INTERNAL_VERIFICATION_DEFECT');}
+ if(a.relations.length!==b.relations.length)nwCrossroadsFail('forge relation inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ for(let k=0;k<a.relations.length;k++){m.spend();if(!eq(plan.relationChanges.get(a.relations[k].id)||a.relations[k],b.relations[k]))nwCrossroadsFail('forge station delta differs','INTERNAL_VERIFICATION_DEFECT');}
  if(!eq(plan.effects,reported))nwCrossroadsFail('forge effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
  nwForgeValidate(after,plan,m);return plan.effects;
 }
@@ -343,6 +382,8 @@ export function nwVerifyComposedCrossroads(base,staged,after,root,reported,m){
   if(!old.has(e.id))companions.push({id:e.id,kind:e.kind,action:'create',actor:'automated'});
   else if(e.kind==='road'&&!nwCrossroadsEqual(old.get(e.id),e,m))companions.push({id:e.id,kind:'road',action:'reshape',actor:'automated'});
  }
+ const edges=new Map();for(const r of staged.world.relations){m.spend();edges.set(r.id,r);}
+ for(const r of after.world.relations){m.spend();if(!nwCrossroadsEqual(edges.get(r.id),r,m))companions.push({id:r.id,kind:r.kind,action:'rebind',actor:'automated'});}
  companions.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
  nwVerifyStagedCrossroads(base,staged,after,companions,m);
  const expected=nwComposeCrossroadsEffects(root,companions,m);
