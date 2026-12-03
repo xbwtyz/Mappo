@@ -370,3 +370,14 @@ test('editor connectivity preference opts in only supported operations and prese
  assert.match(nwEditorConnectivityText({connectivity:{mode:'permissive',authorizedLossIds:[]}}),/no new disconnections/);
  assert.match(nwEditorConnectivityText({connectivity:{mode:'permissive',authorizedLossIds:['building:1']}}),/1 building.*building:1/);
 });
+
+test('editor service review distinguishes explicit operations and shows exact transferred rule identities',()=>{
+ const rows=[{from:'accessPath:1',to:'accessPath:2',actor:'automatic',action:'reshape',decision:'deny'}];
+ const r={intent:{operation:'access-regenerate',transferPolicy:true},policyTransfers:rows};
+ assert.match(nwEditorConnectivityText(r),/Regenerate access/);
+ assert.match(nwEditorConnectivityText(r),/Direct rule transfers \(1\).*accessPath:1 → accessPath:2.*automatic \/ reshape \/ deny/);
+ assert.match(nwEditorConnectivityText({intent:r.intent}),/No direct rules to transfer/);
+ assert.match(nwEditorConnectivityText({intent:{operation:'access-reconnect'}}),/Reconnect access/);
+ assert.match(nwEditorConnectivityText({intent:{operation:'access-disconnect'},connectivity:{mode:'permissive',authorizedLossIds:['building:1']}}),/Explicit disconnect.*building:1/);
+ assert.deepEqual(nwEditorConnectivityRequest({operation:'access-regenerate',targetId:'building:1',transferPolicy:true},true,NW_CONNECTIVITY_POLICY),{operation:'access-regenerate',targetId:'building:1',transferPolicy:true});
+});

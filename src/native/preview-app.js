@@ -31,9 +31,17 @@ export function nwEditorConnectivityRequest(request,enabled,policy){
 export function nwEditorConnectivityText(review){
  if(!review)return '';
  const connectivity=review.connectivity;
- if(!connectivity||connectivity.mode!=='permissive')return 'Strict connectivity preservation';
- const ids=connectivity.authorizedLossIds;
- return ids.length?'Access loss — '+ids.length+' building(s) will become disconnected. Review before Apply: '+ids.join(', '):'Permissive recovery — no new disconnections';
+ const ids=connectivity?.authorizedLossIds??[],op=review.intent?.operation;
+ let message=op==='access-disconnect'?'Explicit disconnect — review affected records before Apply':
+  op==='access-reconnect'?'Reconnect access — review affected records before Apply':
+  op==='access-regenerate'?'Regenerate access — review replacement records before Apply':
+  connectivity?.mode!=='permissive'?'Strict connectivity preservation':
+  ids.length?'Access loss — '+ids.length+' building(s) will become disconnected. Review before Apply: '+ids.join(', '):'Permissive recovery — no new disconnections';
+ if(op==='access-disconnect'&&ids.length)message+=': '+ids.join(', ');
+ if(review.policyTransfers?.length){
+  message+=' | Direct rule transfers ('+review.policyTransfers.length+'): '+review.policyTransfers.map(r=>r.from+' → '+r.to+' ['+r.actor+' / '+r.action+' / '+r.decision+']').join('; ');
+ }else if(op==='access-regenerate'&&review.intent.transferPolicy===true)message+=' | No direct rules to transfer';
+ return message;
 }
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
@@ -438,6 +446,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     const button=doc.createElement('button');button.type='button';button.dataset.nwAccessService=operation;button.textContent=label;
     button.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({operation,targetId:info.id});}catch(error){reportError(error);}});
     dd.append(button,doc.createTextNode(' '));
+   }
+   if(connected){
+    const transfer=doc.createElement('button');transfer.type='button';transfer.dataset.nwAccessService='access-regenerate-transfer';transfer.textContent='Regenerate and transfer direct rules';
+    transfer.title='Request explicit transfer of direct access rules to their corresponding replacement records; locks and permissions still apply.';
+    transfer.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({operation:'access-regenerate',targetId:info.id,transferPolicy:true});}catch(error){reportError(error);}});
+    dd.append(transfer);
    }
    root.append(dt,dd);
   }
