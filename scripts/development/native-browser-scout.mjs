@@ -296,6 +296,48 @@ for(const engine of [chromium,firefox]){
   assert(refused);assert.deepEqual(await snapshot(),dcLocked);
   console.log('ROYAL_CROSSROADS_DC5 '+JSON.stringify({engine:engine.name(),apiParity:true,reviewWork:dcReview.work,creates:3,servedRepair:true,cancel:true,keyboardApply:true,undoRedo:true,archive:true,protectedRefusal:true}));
 
+  // Drag-to-weld: use two unserved roads from the deterministic DC fixture.
+  // The accepted archive and public explicit weld are the oracle; the
+  // actual mouse gesture must produce the same review and atomic result.
+  const weldArchive=structuredClone(dc),ww=weldArchive.project.world;
+  ww.entities=ww.entities.filter(e=>['road','junction'].includes(e.kind));ww.relations=[];
+  const weldRoot=ww.entities.find(e=>e.id===dcIds.targetId),weldOther=ww.entities.find(e=>e.kind==='road'&&e.id!==dcIds.targetId);
+  const weldSource=weldOther.payload.startId,weldTarget=weldRoot.payload.startId;
+  await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(weldArchive));
+  await get('nw-all-controls').click();await get('nw-fit').click();
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('junction');await get('nw-entity').selectOption(weldSource);
+  await get('nw-tool-select').click();await get('nw-unified').check();
+  await get('nw-transform-guides').uncheck();await get('nw-geometry-snap').selectOption('off');
+  await get('nw-live-snap').uncheck();await get('nw-drag-axis').selectOption('free');
+  const weldBase=await snapshot(),weldQ={operation:'junction-weld',sourceId:weldSource,targetId:weldTarget};
+  const weldExpected=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},weldQ);
+  const weldFrame=await nwCaptureCameraFrame(async()=>{
+   const event=page.waitForEvent('download');await get('nw-save').click();
+   return JSON.parse((await readFile(await (await event).path())).toString('utf8'));
+  },()=>get('nw-map').boundingBox());
+  const weldFrom=nwFramePoint(weldFrame,entity(weldBase,weldSource).geometry.position),weldTo=nwFramePoint(weldFrame,entity(weldBase,weldTarget).geometry.position);
+  const weldDrag=async()=>{
+   await get('nw-map').focus();await page.keyboard.down('q');
+   try{
+    await page.mouse.move(weldFrom.x,weldFrom.y);await page.mouse.down();await page.mouse.move(weldTo.x,weldTo.y,{steps:5});
+    assert.match(await get('nw-live-feedback').textContent(),/release to review junction weld/);
+    assert.deepEqual(await snapshot(),weldBase);assert(await get('nw-apply').isDisabled());
+    await page.mouse.up();
+   }finally{await page.keyboard.up('q');}
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+   assert.match(await get('nw-preview-label').textContent(),/junction weld/);
+   assert.equal(await get('nw-effects').textContent(),nwExpectedEffectText(weldExpected.effects,{legacyPrefix:true}));
+   assert.deepEqual(await snapshot(),weldBase);
+  };
+  await weldDrag();await get('nw-cancel').click();assert.deepEqual(await snapshot(),weldBase);
+  await weldDrag();await get('nw-map').focus();await page.keyboard.press('e');
+  const weldAfter=await snapshot();assert.equal(entity(weldAfter,weldSource),undefined);
+  assert.deepEqual(entity(weldAfter,weldTarget),entity(weldBase,weldTarget));
+  assert.equal(entity(weldAfter,weldOther.id).payload.startId,weldTarget);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,weldBase.project);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,weldAfter.project);
+  console.log('ROYAL_DRAG_WELD '+JSON.stringify({engine:engine.name(),apiParity:true,liveImmutable:true,cancel:true,keyboardApply:true,undoRedo:true}));
   // Restore the original city before the existing rotation evidence.
   await get('nw-open').setInputFiles({name:'cw4-restore.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');

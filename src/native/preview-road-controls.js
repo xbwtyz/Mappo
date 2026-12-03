@@ -17,7 +17,7 @@ export function nwCreateRoadControls(doc,aside,advancedPanel){
  const crossing=section(topology,'Create straight crossing','Selected road is the crossing target. Choose two existing junctions and a width for the new road. Only the existing bounded straight crossing is supported; proximity alone never connects roads.');
  const crossFields=make('div','nw-topology-crossing-fields');crossing.append(crossFields);
  const merge=section(topology,'Merge through selected junction','Requires exactly two compatible incident roads; geometry, permissions and access are checked by the engine. Review which junction and road retire.');
- const weld=section(topology,'Weld selected junction','The selected junction is the source. Arm Weld, then click a distinct visible destination on the map. The source retires only on Apply; served-road and other unsupported cases may refuse.');
+ const weld=section(topology,'Weld selected junction','Drag a selected junction onto a distinct visible destination in coordinated movement mode, or arm Weld and click the destination. Release reviews the weld; Apply retains the destination and reconnects source roads. Served-road and other unsupported cases may refuse.');
  const shared=['nw-road-start','nw-road-end','nw-road-width'];
  const vertexIds=['nw-vertex-mode','nw-vertex-count','nw-vertex-index','nw-vertex-dx','nw-vertex-dy','nw-vertex-fraction','nw-vertex-move','nw-vertex-insert','nw-vertex-delete'];
  vertices.append(make('p',null,'Areas support point and edge movement; paths support interior points and insertion on segments. Path endpoints stay fixed. Shift toggles points while in point mode. Use the replacement frontage field only for eligible building edits.'));

@@ -49,7 +49,7 @@ test('custom handle pivot matches explicit world coordinates, including a bounds
 });
 
 
-import {nwSnapInventory,nwSnapAnchor,nwSnapDisplacement,NW_SNAP_LIMIT} from '../src/native/preview-snap.js';
+import {nwSnapInventory,nwSnapAnchor,nwSnapDisplacement,NW_SNAP_LIMIT,nwWeldSnapInventory,nwWeldSnap} from '../src/native/preview-snap.js';
 test('RE-13A snap ranks actual nearby geometry, respects axis lock, zoom and excluded moving records',()=>{
  const p={areas:[{id:'a',kind:'parcel',polygons:[{outer:[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],holes:[]}]}],roads:[],paths:[],junctions:[{id:'j',position:{x:10,y:0}}]};
  const before=structuredClone(p),cam={x:10,y:5,zoom:10},inv=nwSnapInventory(p,[],cam,400,300,1);
@@ -212,4 +212,15 @@ test('dense area selection retains a single bounded deterministic handle invento
   assert.deepEqual(layout,nwAreaHandleLayout(render,[...ids].reverse(),camera,width,height));
   for(const handle of layout.handles)assert.equal(nwPickAreaHandle(layout,handle),handle);
  }
+});
+
+test('junction drag weld attraction is identity-bound, bounded, axis-respecting and unambiguous',()=>{
+ const p={junctions:[{id:'source',position:{x:0,y:0}},{id:'target',position:{x:8.123456789,y:2}},{id:'hidden',position:{x:8,y:2}}]},cam={x:5,y:0,zoom:10},allowed=new Set(['source','target']),before=structuredClone(p);
+ const inv=nwWeldSnapInventory(p,'source',allowed,cam,400,300);
+ const hit=nwWeldSnap(inv,{x:0,y:0},{dx:8,dy:2});
+ assert.equal(hit.targetId,'target');assert.equal(hit.dx,8.123456789);assert.equal(hit.dy,2);
+ assert.equal(nwWeldSnap(inv,{x:0,y:0},{dx:8,dy:0},'x'),null);
+ assert.equal(nwWeldSnap(inv,{x:0,y:0},{dx:6,dy:2}),null);
+ assert.equal(nwWeldSnap(nwWeldSnapInventory(p,'source',new Set(['source','target','hidden']),cam,400,300),{x:0,y:0},{dx:8,dy:2}),null);
+ assert.deepEqual(p,before);
 });

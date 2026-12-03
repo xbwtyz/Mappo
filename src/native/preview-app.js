@@ -5,7 +5,7 @@ import {nwCreateWorkbench} from './preview-workbench.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import {NW_SURVEY_LIMIT,nwSurveyMeasure,nwSurveySelection,nwSurveyText,nwDrawSurvey} from './preview-survey.js';
 import {NW_ADMIN_LAYERS,nwAdminLayerPlan,nwAdminFilter,nwAdminBulk,nwAdminRelated,nwAdminFocus,nwCreateSavedGroups} from './preview-administration.js';
-import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap,nwAngularReference,nwAngularSnap } from './preview-snap.js';
+import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap,nwAngularReference,nwAngularSnap,nwWeldSnapInventory,nwWeldSnap } from './preview-snap.js';
 import { nwCreateRecoverySlot } from './preview-intelligence.js';
 import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwPreferenceLabel,nwLoadPreferences,nwSavePreferences} from './preview-preferences.js';
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
@@ -348,7 +348,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   nwDrawNative(ctx,layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
   const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);
   if(surveyMode!=='off'&&surveyView===view&&!review&&!live){nwDrawSurvey(ctx,surveyPoints,surveyDone&&surveyMode==='area',camera,width,height);if(surveyHit)nwDrawSnap(ctx,surveyHit,camera,width,height);}
-  if(gesture?.geometryHit){nwDrawSnap(ctx,gesture.geometryHit,camera,width,height);el('nw-live-feedback').textContent+=' · geometry snap: '+gesture.geometryHit.kind;}
+  if(gesture?.geometryHit){nwDrawSnap(ctx,gesture.geometryHit,camera,width,height);el('nw-live-feedback').textContent+=gesture.weldHit?' · release to review junction weld':' · geometry snap: '+gesture.geometryHit.kind;}
   else if(gesture?.geometryInventory?.overflow)el('nw-live-feedback').textContent+=' · geometry snap unavailable (dense viewport)';
   else if(gesture?.geometryMode&&!gesture.geometryInventory)el('nw-live-feedback').textContent+=' · invalid geometry snapping settings';
   if(surveyMode==='off'&&vertexMode()!=='off'&&vertexGuide){nwDrawVertexGuide(ctx,vertexLive||review?nwVertexGuide(vertexLive||review.plan,selectedId):vertexGuide,vertexMode(),review?[]:vertexKeys,camera,width,height,!!review);}
@@ -669,6 +669,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(descriptor){
    const excluded=[...selectedIds,...descriptor.areas.map(a=>a.id),...descriptor.roads.map(a=>a.record.id),...descriptor.paths.map(a=>a.record.id),...descriptor.junctions.map(a=>a.id)];
    configureGeometrySnap(gesture,scene,nwSnapMovingAnchor(descriptor,nwScreenToWorld(start,camera,width,height)),excluded);
+   // A fresh, single selected junction can snap to another visible node.
+   // Do not silently reinterpret group, road, or prior draft refinement.
+   if(!prior&&selectedIds.length===1&&descriptor.junctions.length===1&&descriptor.junctions[0].id===selectedId&&el('nw-unified').checked){
+    gesture.weldAnchor=descriptor.junctions[0].position;
+    gesture.weldInventory=nwWeldSnapInventory(layerPlan(scene),selectedId,adminAllowed(base,'junction'),camera,width,height);
+   }
   }
   if(edit)el('nw-apply').disabled=true;
   canvas.setPointerCapture(e.pointerId);
@@ -711,9 +717,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(gesture.sample&&!gesture.grip)el(gesture.field).value=String(gesture.transform==='rotate'?gesture.sample.angleDegrees:gesture.sample.factor);
     el('nw-preview-label').textContent='LIVE — unvalidated · release to review';
    }else if(gesture.edit){
-    const raw=nwLiveSnapDisplacement(nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),false,gesture.step,gesture.axis),grid=nwLiveSnapDisplacement(raw,gesture.snap,gesture.step,gesture.axis),delta=sampleSnap(gesture,raw,grid);
-   gesture.dx=Math.round((gesture.offset.dx+delta.dx)*1000)/1000;
-   gesture.dy=Math.round((gesture.offset.dy+delta.dy)*1000)/1000;
+    const raw=nwLiveSnapDisplacement(nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),false,gesture.step,gesture.axis),grid=nwLiveSnapDisplacement(raw,gesture.snap,gesture.step,gesture.axis);
+   gesture.weldHit=nwWeldSnap(gesture.weldInventory,gesture.weldAnchor,raw,gesture.axis);
+   if(gesture.weldHit&&(Math.abs(gesture.weldHit.dx)>NW_TRANSLATION_MAX||Math.abs(gesture.weldHit.dy)>NW_TRANSLATION_MAX))gesture.weldHit=null;
+   const delta=gesture.weldHit||sampleSnap(gesture,raw,grid);
+   if(gesture.weldHit)gesture.geometryHit=gesture.weldHit;
+   gesture.dx=gesture.weldHit?delta.dx:Math.round((gesture.offset.dx+delta.dx)*1000)/1000;
+   gesture.dy=gesture.weldHit?delta.dy:Math.round((gesture.offset.dy+delta.dy)*1000)/1000;
    el('nw-dx').value=String(gesture.dx);el('nw-dy').value=String(gesture.dy);
    el('nw-preview-label').textContent='LIVE — unvalidated · release to review';
   }else if(gesture.box)gesture.end=p;
@@ -758,6 +768,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(g.box){try{if(g.moved)selectBox(g);else selectAt(local(e),false,true);}catch(err){reportError(err);}paint();return;}
   if(g.edit){
    if(!g.moved){paint();return;}
+   if(g.base===host.view()&&g.target===selectedIds&&g.weldHit){
+    try{
+     previewEditorRequest({operation:'junction-weld',sourceId:g.target[0],targetId:g.weldHit.targetId});
+     el('nw-preview-label').textContent='REVIEW — junction weld · apply to connect';
+    }catch(err){reportError(err);}
+    return;
+   }
    if(g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy)){
     if(!preview()&&g.prior){
      // A failed refinement must not visually reset a valid earlier review.

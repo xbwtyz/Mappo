@@ -116,3 +116,31 @@ export function nwAngularSnap(raw,mode,step,tolerance,reference,inventory){
  }
  return best;
 }
+
+// Junction-only topology attraction: identity, not approximate coordinate
+// matching. No solver, mutation or topology authorization during sampling.
+// Independent of ordinary grid/geometry snap modes; cap at 12 pixels / 2m.
+export function nwWeldSnapInventory(plan,sourceId,allowed,camera,width,height){
+ if(!camera||!Number.isFinite(camera.zoom)||camera.zoom<=0||!Number.isFinite(width)||!Number.isFinite(height))return null;
+ const radius=Math.min(2,12/camera.zoom),rows=[];
+ for(const j of plan.junctions){
+  if(j.id===sourceId||!allowed.has(j.id)||!finite(j.position))continue;
+  const p=nwWorldToScreen(j.position,camera,width,height);
+  if(p.x<0||p.x>width||p.y<0||p.y>height)continue;
+  if(rows.length===NW_SNAP_LIMIT)return null;
+  rows.push({id:j.id,point:point(j.position)});
+ }
+ return {radius,rows};
+}
+export function nwWeldSnap(inventory,anchor,delta,axis='free'){
+ if(!inventory||!finite(anchor)||!Number.isFinite(delta.dx)||!Number.isFinite(delta.dy))return null;
+ const raw={x:anchor.x+delta.dx,y:anchor.y+delta.dy};let hit=null;
+ for(const row of inventory.rows){
+  const p=row.point,dx=p.x-anchor.x,dy=p.y-anchor.y;
+  if(axis==='x'&&dy!==0||axis==='y'&&dx!==0||Math.hypot(p.x-raw.x,p.y-raw.y)>inventory.radius)continue;
+  // Ambiguous targets deliberately do not auto-weld.
+  if(hit)return null;
+  hit={kind:'junction weld',targetId:row.id,target:point(p),source:point(p),dx,dy};
+ }
+ return hit;
+}
