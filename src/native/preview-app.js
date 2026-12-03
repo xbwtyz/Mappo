@@ -22,6 +22,19 @@ import { nwCreatePublicApi } from './public-api.js';
 import { nwAreaHandleLayout,nwLocalScaleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
 import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
+// Editor-only preference: never modify external API requests.
+export function nwEditorConnectivityRequest(request,enabled,policy){
+ if(!enabled||Object.hasOwn(request,'allowAccessLoss')||request.directOnly===true||
+    !policy.permissiveOperations.includes(request.operation))return request;
+ return {...request,allowAccessLoss:true};
+}
+export function nwEditorConnectivityText(review){
+ if(!review)return '';
+ const connectivity=review.connectivity;
+ if(!connectivity||connectivity.mode!=='permissive')return 'Strict connectivity preservation';
+ const ids=connectivity.authorizedLossIds;
+ return ids.length?'Access loss — '+ids.length+' building(s) will become disconnected. Review before Apply: '+ids.join(', '):'Permissive recovery — no new disconnections';
+}
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreatePreviewHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
@@ -31,6 +44,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  let inspectorInfo=null,inspectorRoots=[];
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
  const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
+ function previewEditorRequest(request,reference){
+  return integration.api.edit.preview(nwEditorConnectivityRequest(request,el('nw-allow-access-loss').checked,integration.api.edit.connectivityPolicy()),reference);
+ }
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  const blocked=()=>status('Apply or cancel this edit first',true);
@@ -194,7 +210,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function previewVertexControl(op,dx,dy){
   if(review||gesture){status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit first');return;}
-  try{const q=vertexIntent(op,dx,dy);integration.api.edit.preview(q,{session:vertexBase.session,revision:vertexBase.revision});}catch(error){reportError(error);}
+  try{const q=vertexIntent(op,dx,dy);previewEditorRequest(q,{session:vertexBase.session,revision:vertexBase.revision});}catch(error){reportError(error);}
  }
 
  function syncFrontage(view){
@@ -214,7 +230,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   return frontageGuide?.edges.find(e=>el('nw-frontage-edge').value===e.polygonIndex+':'+e.edgeIndex);
  }
  function previewFrontage(intent,fromApi=false){
-  if(!fromApi){try{return integration.api.edit.preview(intent,integration.api.edit.vertexReference());}catch(error){reportError(error);return null;}}
+  if(!fromApi){try{return previewEditorRequest(intent,integration.api.edit.vertexReference());}catch(error){reportError(error);return null;}}
   clearReview();
   try{
    review=host.previewFrontage(intent);
@@ -229,7 +245,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   previewFrontage({operation:'frontage',targetId:frontageGuide.targetId,polygonIndex:edge.polygonIndex,edgeIndex:edge.edgeIndex});
  }
  function paint(){
-  try{paintScene();}catch(error){if(presenting)throw error;integration.reportFault(error,{stage:'render'});}
+  try{const panel=el('nw-connectivity-review'),message=nwEditorConnectivityText(review);if(panel.textContent!==message)panel.textContent=message;panel.hidden=!message;paintScene();}catch(error){if(presenting)throw error;integration.reportFault(error,{stage:'render'});}
  }
  function layerPlan(plan){
   if(!hiddenLayers.size)return plan;
@@ -420,7 +436,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const dt=doc.createElement('dt'),dd=doc.createElement('dd');dt.textContent='Access service';
    for(const [operation,label] of connected?[['access-disconnect','Disconnect access'],['access-regenerate','Regenerate access']]:[['access-reconnect','Reconnect access']]){
     const button=doc.createElement('button');button.type='button';button.dataset.nwAccessService=operation;button.textContent=label;
-    button.addEventListener('click',()=>{if(review||gesture)return;try{integration.api.edit.preview({operation,targetId:info.id});}catch(error){reportError(error);}});
+    button.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({operation,targetId:info.id});}catch(error){reportError(error);}});
     dd.append(button,doc.createTextNode(' '));
    }
    root.append(dt,dd);
@@ -897,7 +913,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(!dx.trim()||!dy.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter both displacement values',{},'editor');
    const request={targetId:selectedId,dx:Number(dx),dy:Number(dy)};
    const q=group?{operation:'group-translate',targetIds:[...selectedIds],dx:request.dx,dy:request.dy,allowClearance:el('nw-adaptive').checked,directOnly:!el('nw-unified').checked}:el('nw-unified').checked?{...request,operation:'translate',allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}:{...request,operation:el('nw-access-repair').checked?'translate-access':el('nw-adaptive').checked?'translate-adaptive':'translate-direct'};
-   integration.api.edit.preview(q);return true;
+   previewEditorRequest(q);return true;
   }catch(e){reportError(e);return false;}
  }
  function refreshAuthority(){
@@ -911,13 +927,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   clearReview();
   try{
    const targetId=el('nw-policy-target').value,q=kind==='rule'?{targetId,kind,actor:el('nw-policy-actor').value,action:el('nw-policy-action').value,decision:el('nw-policy-decision').value}:{targetId,kind,aspect:el('nw-policy-aspect').value,enabled:el('nw-policy-enabled').checked};
-   integration.api.edit.preview({...q,operation:'policy'});
+   previewEditorRequest({...q,operation:'policy'});
   }catch(e){reportError(e);}
  }
  el('nw-policy-rule').addEventListener('click',()=>previewPolicy('rule'));
  el('nw-policy-lock').addEventListener('click',()=>previewPolicy('lock'));
  function previewScale(intent,fromApi=false){
-  if(!fromApi){try{return integration.api.edit.preview(intent);}catch(error){reportError(error);return null;}}
+  if(!fromApi){try{return previewEditorRequest(intent);}catch(error){reportError(error);return null;}}
   clearReview();
   try{
    review=host.previewScale(intent);
@@ -935,7 +951,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   });
  }
  function previewReplication(mode,ids){
-  try{const mirror=mode.startsWith('mirror-'),x=el('nw-copy-dx').value,y=el('nw-copy-dy').value;if(!mirror&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter both copy offsets');integration.api.edit.preview({operation:'replicate',targetIds:[...ids],mode,dx:mirror?0:Number(x),dy:mirror?0:Number(y)});}catch(e){reportError(e);}
+  try{const mirror=mode.startsWith('mirror-'),x=el('nw-copy-dx').value,y=el('nw-copy-dy').value;if(!mirror&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter both copy offsets');previewEditorRequest({operation:'replicate',targetIds:[...ids],mode,dx:mirror?0:Number(x),dy:mirror?0:Number(y)});}catch(e){reportError(e);}
  }
  function copySelection(){replicationClipboard={base:host.view(),ids:[...selectedIds]};el('nw-paste').disabled=false;el('nw-clipboard-status').textContent=selectedIds.length+' copied area(s)';}
  el('nw-copy').addEventListener('click',()=>editorCommands.run('copy'));
@@ -943,7 +959,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-duplicate').addEventListener('click',()=>editorCommands.run('duplicate'));
  el('nw-mirror-x').addEventListener('click',()=>previewReplication('mirror-x',selectedIds));
  el('nw-mirror-y').addEventListener('click',()=>previewReplication('mirror-y',selectedIds));
- el('nw-formation-preview').addEventListener('click',()=>{try{integration.api.edit.preview({operation:'formation',targetIds:[...selectedIds],mode:el('nw-formation-mode').value});}catch(e){reportError(e);}});
+ el('nw-formation-preview').addEventListener('click',()=>{try{previewEditorRequest({operation:'formation',targetIds:[...selectedIds],mode:el('nw-formation-mode').value});}catch(e){reportError(e);}});
  el('nw-formation-mode').addEventListener('change',()=>{clearReview();paint();});
  for(const id of ['nw-angle-snap','nw-angle-step','nw-angle-tolerance'])el(id).addEventListener('change',()=>cancelGesture());
  el('nw-vertex-mode').addEventListener('change',()=>{clearReview();vertexKeys=[];el('nw-vertex-replacement').value='';el('nw-frontage-pick').checked=false;syncVertexOptions();paint();});
@@ -964,7 +980,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-transform-guides').addEventListener('change',()=>{cancelGesture();paint();});
  for(const id of ['nw-pivot-mode','nw-pivot-x','nw-pivot-y'])el(id).addEventListener('input',()=>{clearReview();syncPivotInputs();paint();});
  function previewRotation(intent,allowClearance,fromApi=false){
-  if(!fromApi){try{return integration.api.edit.preview({...intent,allowClearance});}catch(error){reportError(error);return null;}}
+  if(!fromApi){try{return previewEditorRequest({...intent,allowClearance});}catch(error){reportError(error);return null;}}
   clearReview();
   try{
    review=host.previewRotation(intent,allowClearance);
@@ -981,6 +997,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  });
  el('nw-angle').addEventListener('input',()=>{clearReview();paint();});
  el('nw-rotation-clearance').addEventListener('change',()=>{clearReview();paint();});
+ el('nw-allow-access-loss').addEventListener('change',()=>{clearReview();paint();});
  el('nw-preview').addEventListener('click',preview);
  el('nw-adaptive').addEventListener('change',()=>{if(el('nw-adaptive').checked)el('nw-access-repair').checked=false;syncClearanceOption();clearReview();paint();});
  el('nw-reconstruct').addEventListener('change',()=>{clearReview();paint();});
@@ -1005,7 +1022,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const operation=el('nw-land-operation').value;
    const op='land-'+operation;
    const request=operation==='split'?{operation:op,targetId:selectedId,axis:el('nw-land-axis').value,cut:number('nw-land-cut')}:{operation:op,...(operation==='reshape'?{targetId:selectedId}:{}),minX:number('nw-land-minx'),minY:number('nw-land-miny'),maxX:number('nw-land-maxx'),maxY:number('nw-land-maxy')};
-   integration.api.edit.preview(request);
+   previewEditorRequest(request);
   }catch(e){reportError(e);}
  }
  el('nw-land-preview').addEventListener('click',previewLand);
@@ -1018,12 +1035,12 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const x=el('nw-junction-x').value,y=el('nw-junction-y').value;
    if(create&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter junction coordinates',{},'editor');
-   integration.api.edit.preview(create?{operation:'junction-create',x:Number(x),y:Number(y)}:{operation:'junction-retire',targetId:selectedId});
+   previewEditorRequest(create?{operation:'junction-create',x:Number(x),y:Number(y)}:{operation:'junction-retire',targetId:selectedId});
   }catch(e){reportError(e);}
  }
  el('nw-junction-create').addEventListener('click',()=>previewJunction(true));
  el('nw-junction-retire').addEventListener('click',()=>editorCommands.run('retire'));
- el('nw-road-merge').addEventListener('click',()=>{try{integration.api.edit.preview({operation:'road-merge',targetId:selectedId});}catch(e){reportError(e);}});
+ el('nw-road-merge').addEventListener('click',()=>{try{previewEditorRequest({operation:'road-merge',targetId:selectedId});}catch(e){reportError(e);}});
  // A3: explicit map-based endpoint selection. No translation/snap fallback
  // and no mutation outside the existing reviewed public API operation.
  el('nw-junction-weld').addEventListener('click',()=>{
@@ -1039,7 +1056,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const {width,height}=dimensions(),world=nwScreenToWorld(point,camera,width,height),allowed=adminAllowed(view,'junction');
    const hits=nwPickNativeCandidates(layerPlan(view.plan),world,camera,'junction').filter(h=>allowed.has(h.id));
    if(hits.length!==1||hits[0].id===pending.sourceId){status('Choose one distinct visible destination junction; zoom in if ambiguous',true);return;}
-   integration.api.edit.preview({operation:'junction-weld',sourceId:pending.sourceId,targetId:hits[0].id});
+   previewEditorRequest({operation:'junction-weld',sourceId:pending.sourceId,targetId:hits[0].id});
   }catch(e){reportError(e);}
  }
  for(const id of ['nw-junction-x','nw-junction-y'])el(id).addEventListener('input',()=>{clearReview();paint();});
@@ -1048,7 +1065,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const width=el('nw-road-width').value;
    if(create&&!width.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter road width',{},'editor');
-   integration.api.edit.preview(create?{operation:'road-create',startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)}:{operation:'road-retire',targetId:selectedId});
+   previewEditorRequest(create?{operation:'road-create',startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)}:{operation:'road-retire',targetId:selectedId});
   }catch(e){reportError(e);}
  }
  el('nw-road-split').addEventListener('click',()=>{
@@ -1056,7 +1073,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const distance=el('nw-road-split-distance').value;
    if(!distance.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter split distance from start',{},'editor');
-   integration.api.edit.preview({operation:'road-split',targetId:selectedId,distance:Number(distance)});
+   previewEditorRequest({operation:'road-split',targetId:selectedId,distance:Number(distance)});
   }catch(e){reportError(e);}
  });
  el('nw-road-edit-width').addEventListener('input',()=>{clearReview();paint();});
@@ -1065,7 +1082,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const width=el('nw-road-edit-width').value;
    if(!width.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter selected road width in metres',{},'editor');
-   integration.api.edit.preview({operation:'road-width',targetId:selectedId,width:Number(width)});
+   previewEditorRequest({operation:'road-width',targetId:selectedId,width:Number(width)});
   }catch(e){reportError(e);}
  });
  el('nw-road-split-distance').addEventListener('input',()=>{clearReview();paint();});
@@ -1079,14 +1096,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(fields.length!==2||fields.some(v=>!v||!Number.isFinite(Number(v))))throw new NwDiagnosticError('INVALID_INPUT','Enter one x, y coordinate pair per line',{},'editor');
     return {x:Number(fields[0])||0,y:Number(fields[1])||0};
    }):[];
-   integration.api.edit.preview({operation:'road-reshape',targetId:selectedId,interior});
+   previewEditorRequest({operation:'road-reshape',targetId:selectedId,interior});
   }catch(e){reportError(e);}
  });
  el('nw-road-create').addEventListener('click',()=>previewRoad(true));
  el('nw-road-crossroads').addEventListener('click',()=>{
   try{
    const width=el('nw-road-width').value;if(!width.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter road width',{},'editor');
-   integration.api.edit.preview({operation:'road-create-crossroads',targetId:selectedId,startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)});
+   previewEditorRequest({operation:'road-create-crossroads',targetId:selectedId,startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)});
   }catch(e){reportError(e);}
  });
  el('nw-road-retire').addEventListener('click',()=>editorCommands.run('retire'));
@@ -1304,7 +1321,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 parcels/buildings'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
    {id:'related',label:'Select related',visible:selected,reason:()=>structural('nw-select-related','No related selection available'),run:()=>{if(adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
    {id:'clear',label:'Clear selection',visible:selected,run:()=>inspect(null)},
-   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':inspectorRoots.some(e=>!['parcel','building','road','junction'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{const kind=el('nw-selected-kind').textContent;integration.api.edit.preview(selectedIds.length>1?{operation:'group-retire',targetIds:[...selectedIds]}:{operation:kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId});}catch(error){reportError(error);}}},
+   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':inspectorRoots.some(e=>!['parcel','building','road','junction'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{const kind=el('nw-selected-kind').textContent;previewEditorRequest(selectedIds.length>1?{operation:'group-retire',targetIds:[...selectedIds]}:{operation:kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId});}catch(error){reportError(error);}}},
    {id:'api-playground',label:'API Playground',reason:()=>weldPick||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked?'Finish or cancel current targeting first':'',run:()=>{moveKey=false;playground.open();}},
    {id:'fit',label:'Fit city',reviewSafe:true,run:fitCity}
   ]

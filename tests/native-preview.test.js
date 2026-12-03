@@ -352,3 +352,21 @@ test('Royal Forge native package owns development identity independently of lega
  assert.deepEqual(p.scripts,{build:'node ../../scripts/development/native-standalone.mjs',verify:'node ../../scripts/development/native-standalone.mjs --verify'});
  for(const key of ['dependencies','devDependencies','optionalDependencies','peerDependencies'])assert(!Object.hasOwn(p,key));
 });
+
+import {nwEditorConnectivityRequest,nwEditorConnectivityText} from '../src/native/preview-app.js';
+import {NW_CONNECTIVITY_POLICY} from '../src/native/world-connectivity-policy.js';
+test('editor connectivity preference opts in only supported operations and preserves external request identity',()=>{
+ const policy=NW_CONNECTIVITY_POLICY;
+ for(const operation of policy.permissiveOperations){
+  const request=Object.freeze({operation});
+  assert.equal(nwEditorConnectivityRequest(request,false,policy),request);
+  assert.deepEqual(nwEditorConnectivityRequest(request,true,policy),{operation,allowAccessLoss:true});
+  assert(!Object.hasOwn(request,'allowAccessLoss'));
+ }
+ for(const request of [{operation:'group-translate',directOnly:true},{operation:'translate-direct'},{operation:'road-width'},{operation:'access-disconnect'},{operation:'rotate',allowAccessLoss:false}])
+  assert.equal(nwEditorConnectivityRequest(request,true,policy),request);
+ assert.equal(nwEditorConnectivityText(null),'');
+ assert.match(nwEditorConnectivityText({}),/Strict/);
+ assert.match(nwEditorConnectivityText({connectivity:{mode:'permissive',authorizedLossIds:[]}}),/no new disconnections/);
+ assert.match(nwEditorConnectivityText({connectivity:{mode:'permissive',authorizedLossIds:['building:1']}}),/1 building.*building:1/);
+});
