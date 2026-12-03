@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {LEGACY_ANCHOR,LEGACY_TREE,SUCCESSOR_NATIVE,SUCCESSOR_SHARED} from '../scripts/development/native-successor-inventory.mjs';
-import {deriveSuccessorPlan,verifySuccessorPlan,verifySuccessorReports,verifySuccessorCombined} from '../scripts/development/native-successor-regression.mjs';
+import {deriveSuccessorPlan,verifySuccessorPlan,verifySuccessorReports,verifySuccessorCombined,verifySuccessorFull,successorRequestedTier,FULL_BROWSER_WITNESSES} from '../scripts/development/native-successor-regression.mjs';
 import {SCOUT_WITNESSES} from '../scripts/development/native-browser-tiers.mjs';
 import {rotationCases} from '../scripts/development/native-browser-rotation.mjs';
 const source='a'.repeat(40),identity={source,runId:'42',attempt:'1',tier:'scout'};
@@ -40,10 +40,10 @@ test('successor rejects narrowed plans, stale reports, wrong lanes and substitut
 });
 
 
-test('successor hosted candidate is opt-in Scout only, not a full or release gate',()=>{
+test('successor hosted candidate is explicitly opt-in, not a legacy full or release gate',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
- for(const part of ["branches: ['feature/new-world-native-foundation']","'[native-successor-scout]'","MAPPO_SUCCESSOR_TIER: scout","gh api repos/xbwtyz/Mappo/pulls/165","fetch-depth: 0","native-successor-regression.mjs plan","native-successor-regression.mjs lane","native-successor-regression.mjs run","native-successor-regression.mjs combined","needs: [plan, node, browser]","test \"$NODE_RESULT\" = success","steps.lane.outputs.lane != 'native'","npm run build","github.run_attempt"])assert(workflow.includes(part),part);
- assert(!workflow.includes('workflow_dispatch:'));assert(!workflow.includes('merge_group:'));assert(!workflow.includes('MAPPO_SUCCESSOR_TIER: grand'));
+ for(const part of ["branches: ['feature/new-world-native-foundation']","'[native-successor-scout]'","'[native-successor-full]'","MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}","gh api repos/xbwtyz/Mappo/pulls/165","fetch-depth: 0","native-successor-regression.mjs plan","native-successor-regression.mjs lane","native-successor-regression.mjs run","native-successor-regression.mjs combined","needs: [plan, node, browser]","test \"$NODE_RESULT\" = success","steps.lane.outputs.lane != 'native'","npm run build","github.run_attempt"])assert(workflow.includes(part),part);
+ assert(!workflow.includes('workflow_dispatch:'));assert(!workflow.includes('merge_group:'));assert(!workflow.includes('MAPPO_SUCCESSOR_TIER: grand'));assert(workflow.includes("if: needs.plan.outputs.tier == 'grand'"));
  const script=readFileSync(new URL('../scripts/development/native-successor-regression.mjs',import.meta.url),'utf8');
  assert(script.includes("appendFileSync(env.GITHUB_OUTPUT,'matrix='"));
  assert(script.includes("mode==='lane'"));
@@ -100,4 +100,37 @@ test('Royal Inquisition: rejects foreign environments, contradictory evidence an
   const bad=structuredClone(browser);mutate(bad);
   assert.throws(()=>verifySuccessorCombined(plan,envelopes,bad,manifest,inventory,weights,identity));
  }
+});
+
+
+test('full successor request is exclusive and never inferred from a Scout or default',()=>{
+ assert.equal(successorRequestedTier('x [native-successor-scout]'),'scout');
+ assert.equal(successorRequestedTier('x [native-successor-full]'),'grand');
+ for(const bad of ['', '[native-successor-grand]', '[native-successor-full] [native-successor-scout]', '[native-successor-full] [native-successor-full]'])assert.throws(()=>successorRequestedTier(bad));
+});
+test('full successor candidate independently binds full native Node and both complete browser cohorts',()=>{
+ const id={...identity,tier:'grand'},p=deriveSuccessorPlan(inventory,weights,id),reports=envelopes.map(e=>({...e,tier:'grand'}));
+ const browser={version:1,...id,mode:'full-browser',manifest:{...manifest},
+  results:['chromium','firefox'].map(engine=>({engine,...Object.fromEntries(FULL_BROWSER_WITNESSES.map(k=>[k,true]))})),
+  rotation:{version:1,worlds:[['small',42],['medium',2026],['large',42]],angles:[15,90,-135,180],totalTrials:144,
+   browsers:['chromium','firefox'].map(browser=>({browser,trials:rotationCases('grand').map(c=>({...c,accepted:true,strategy:'direct',effects:[{kind:'building',action:'rotate'}],reviewWork:1,applyWork:1,elapsedMs:1}))}))}};
+ const result=verifySuccessorFull(p,reports,browser,manifest,inventory,weights,id);
+ assert.equal(result.fullBrowserCoverage,true);assert.equal(result.fullExperimentalCorpus,true);assert.equal(result.legacyGateCredit,false);
+ assert.equal(result.browser.rotationTrials,144);assert.equal(result.node.activeFiles,p.tests.length);
+ assert.equal(FULL_BROWSER_WITNESSES.length,48);
+ for(const mutate of [b=>b.tier='scout',b=>b.mode='scout',b=>b.attempt='2',b=>b.source='d'.repeat(40),b=>b.manifest.sha256='d'.repeat(64),b=>b.results.pop(),b=>b.results[0].publicApi=false,b=>delete b.results[1].roadSplit,b=>b.rotation.totalTrials=48,b=>b.rotation.browsers[0].trials.pop(),b=>b.rotation.browsers[0].trials[0].applyWork=4000001,b=>b.rotation.browsers.forEach(r=>r.trials[0].effects[0].action='retire')]){
+  const bad=structuredClone(browser);mutate(bad);assert.throws(()=>verifySuccessorFull(p,reports,bad,manifest,inventory,weights,id));
+ }
+ assert.throws(()=>verifySuccessorFull(p,reports.slice(1),browser,manifest,inventory,weights,id));
+ assert.throws(()=>verifySuccessorFull(p,reports,browser,manifest,inventory,weights,identity));
+ const refused=structuredClone(browser);
+ for(const r of refused.rotation.browsers){
+  const i=r.trials.findIndex(t=>t.group==='roads'),t=r.trials[i];
+  r.trials[i]={preset:t.preset,seed:t.seed,group:t.group,angleDegrees:t.angleDegrees,accepted:false,code:'RELATIONSHIP_CONFLICT',causes:[],work:{spent:1,limit:2000000},elapsedMs:1};
+ }
+ assert.equal(verifySuccessorFull(p,reports,refused,manifest,inventory,weights,id).browser.rotationTrials,144);
+ refused.rotation.browsers.forEach(r=>r.trials.find(t=>!t.accepted).code='RESOURCE_EXHAUSTED');
+ assert.throws(()=>verifySuccessorFull(p,reports,refused,manifest,inventory,weights,id));
+ const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
+ for(const part of ['[native-successor-full]','full-browser','browser-full-evidence.json','needs.plan.outputs.tier','needs: [plan, node, browser]'])assert(workflow.includes(part),part);
 });
