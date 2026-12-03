@@ -531,3 +531,13 @@ test('Royal Guard active draft workflow external actions and browser containers 
   assert.deepEqual(images,name==='ci-fast.yml'?[]:['mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a']);
  }
 });
+
+
+test('Royal Guard browser dependency manifests are exact isolated paths, not directory exemptions',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',native=['tests/native-browser-tiers.test.js','tests/native-preview.test.js'];
+ const inventory=[...inv,...native],tools=['scripts/development/native-browser-deps/package.json','scripts/development/native-browser-deps/package-lock.json'];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,...tools],push:tools,inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests(tools,inventory,false,false,'isolated').profiles,['native-foundation']);
+ assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-browser-deps/unreviewed.json']}),'fallback');
+});

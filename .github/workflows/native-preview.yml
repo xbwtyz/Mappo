@@ -10,6 +10,8 @@ on:
       - 'scripts/development/native-browser-scout.mjs'
       - 'scripts/development/native-browser-tiers.mjs'
       - 'scripts/development/native-browser-rotation.mjs'
+      - 'scripts/development/native-browser-deps/package.json'
+      - 'scripts/development/native-browser-deps/package-lock.json'
       - 'docs/api/**/manifest.json'
       - '.github/workflows/native-preview.yml'
 permissions:
@@ -77,7 +79,10 @@ jobs:
       - name: Install matching test-only browser package
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-        run: npm install --no-save --no-package-lock playwright@1.56.1
+        run: |
+          npm ci --prefix scripts/development/native-browser-deps --include=dev --omit=optional --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          ln -s native-browser-deps/node_modules scripts/development/node_modules
+          git diff --exit-code -- scripts/development/native-browser-deps/package.json scripts/development/native-browser-deps/package-lock.json
       - name: Verify essential native offline browser witnesses
         if: needs.route.outputs.mode == 'scout' || needs.route.outputs.mode == 'vanguard-rotation'
         env:

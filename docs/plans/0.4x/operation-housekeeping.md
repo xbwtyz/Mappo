@@ -187,3 +187,8 @@ Owner approved [Operation Royal Guard](operation-royal-guard.md) before legacy r
 ## RG-01 qualified; RG-03A pinned draft workflow dependencies
 
 Exact RG-01 `5f12250f6b12bba64f817ed6e62515e3ee2ccc08` qualified isolated Scout 18/18, 85 files, draft success; successor correctly skipped. RG-02 protection remains owner-side. RG-03A pins 34 action references and 2 container references across three active draft workflows to previously executed identities; adds exact pin regression. Full/main/release untouched; no new successor/Grand request. See [Royal Guard](operation-royal-guard.md). Qualification pending.
+
+
+## RG-03A qualified; RG-03B test-only dependency isolation
+
+Exact RG-03A `46255f2b862aea44e8afa7649873a07c374c4c9b` passed 18/18 and browser Scout, verified pinned Docker digest and action identities, draft green. RG-03B adds private Playwright lock and integrity-checked scriptless npm ci in two active browser workflows, optional macOS dependency omitted, root runtime unchanged, exact routing and graph regressions. Direct registry verification pending actual hosted install. No Grand, full or successor request. [Royal Guard](operation-royal-guard.md). Qualification pending.

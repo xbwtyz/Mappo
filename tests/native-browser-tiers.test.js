@@ -67,3 +67,32 @@ test('Scout rotation is exactly the previously mandatory accepted building witne
  const script=readFileSync(new URL('../scripts/development/native-browser-scout.mjs',import.meta.url),'utf8');
  assert(script.includes("verifyRotationWitnesses(representative,'scout')"));
 });
+
+
+test('Royal Guard test-only Playwright graph is locked, scriptless and separated from runtime',()=>{
+ const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
+ const pkg=read('scripts/development/native-browser-deps/package.json'),lock=read('scripts/development/native-browser-deps/package-lock.json'),root=read('package.json');
+ assert.deepEqual(pkg.devDependencies,{playwright:'1.56.1'});
+ assert.equal(pkg.private,true);assert.equal(pkg.dependencies,undefined);
+ assert.deepEqual(root.dependencies??{},{});assert.equal(root.devDependencies?.playwright,undefined);
+ assert.equal(lock.lockfileVersion,3);assert.deepEqual(lock.packages[''].devDependencies,pkg.devDependencies);
+ assert.deepEqual(Object.keys(lock.packages).sort(),['','node_modules/fsevents','node_modules/playwright','node_modules/playwright-core']);
+ const hashes={"playwright":"sha512-aFi5B0WovBHTEvpM3DzXTUaeN6eN0qWnTkKx4NQaH4Wvcmc153PdaY2UBdSYKaGYw+UyWXSVyxDUg5DoPEttjw==","playwright-core":"sha512-hutraynyn31F+Bifme+Ps9Vq59hKuUCz7H1kDOcBs+2oGguKkWTU50bBWrtz34OUWmIwpBTWDxaRPXrIXkgvmQ==","fsevents":"sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA=="};
+ for(const [name,integrity] of Object.entries(hashes)){
+  const row=lock.packages['node_modules/'+name],version=name==='fsevents'?'2.3.2':'1.56.1';
+  assert.equal(row.version,version);assert.equal(row.integrity,integrity);assert.equal(row.dev,true);
+  assert.equal(row.resolved,'https://registry.npmjs.org/'+name+'/-/'+name+'-'+version+'.tgz');
+ }
+ assert.deepEqual(lock.packages['node_modules/playwright'].dependencies,{'playwright-core':'1.56.1'});
+ assert.deepEqual(lock.packages['node_modules/playwright'].optionalDependencies,{fsevents:'2.3.2'});
+ assert.equal(lock.packages['node_modules/fsevents'].optional,true);
+ assert.deepEqual(lock.packages['node_modules/fsevents'].os,['darwin']);
+ for(const name of ['native-preview.yml','native-successor.yml']){
+  const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
+  assert(workflow.includes('npm ci --prefix scripts/development/native-browser-deps --include=dev --omit=optional --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/'));
+  assert(workflow.includes('ln -s native-browser-deps/node_modules scripts/development/node_modules'));
+  assert(!workflow.includes('npm install --no-save --no-package-lock playwright'));
+ }
+ const workflow=readFileSync(new URL('../.github/workflows/native-preview.yml',import.meta.url),'utf8');
+ for(const path of ['scripts/development/native-browser-deps/package.json','scripts/development/native-browser-deps/package-lock.json'])assert(workflow.includes(path));
+});

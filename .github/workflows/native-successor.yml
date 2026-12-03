@@ -122,7 +122,10 @@ jobs:
       - name: Install matching test-only browser package
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-        run: npm install --no-save --no-package-lock playwright@1.56.1
+        run: |
+          npm ci --prefix scripts/development/native-browser-deps --include=dev --omit=optional --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          ln -s native-browser-deps/node_modules scripts/development/node_modules
+          git diff --exit-code -- scripts/development/native-browser-deps/package.json scripts/development/native-browser-deps/package-lock.json
       - name: Execute bounded same-run browser Scout
         env:
           HOME: /root

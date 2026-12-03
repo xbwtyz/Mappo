@@ -189,3 +189,6 @@ HK-04C4B: bounded successor Scout completion independently checks original Node 
 
 
 RG-03A: ci-fast/native-preview/native-successor external actions use exact reviewed 40-character commit pins; Playwright image uses exact observed digest. Pin changes require provenance review and matching regression update. Existing full/release workflow supply-chain hardening remains separate; no bypass or new full/Grand invocation.
+
+
+RG-03B: exact `scripts/development/native-browser-deps/package.json` and `package-lock.json` are admitted native preview dependencies. Test-only Playwright graph locked to exact versions and integrity hashes, hosted npm ci disables lifecycle scripts and omits optional packages; root package/runtime unchanged. Separate vulnerability scanning planned; no generic directory admission or full CI change.
