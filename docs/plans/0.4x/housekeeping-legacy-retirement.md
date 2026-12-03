@@ -170,3 +170,29 @@ Approve preparing a native-only development tip and successor native full gate, 
 ### Approved archive and scope — 2026-12-02 Pacific
 
 Owner explicitly approved the proposed archival approach and native-focused development tip. [Archive branch](https://github.com/xbwtyz/Mappo/tree/archive/mappo-0.3.0) created and independently verified at `66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9`, tree `15fe5eded449e8c59d25cdd9b3abfec64c856609`. Legacy main unchanged; do not move/delete archive. Branch protection is not yet configured/verified. This approval permits preparation of successor and reference-audited retirement batches under the retention amendment; does not authorize individual unreviewed deletions or full/Grand run, publication, merging, or Pages changes. See [successor qualification](housekeeping-native-gate.md).
+
+
+## HK-05A — Royal Census (2026-12-02 Pacific)
+
+Exact census head `6a0991dc8eb5fdb693083976abfaaaa43492c49d`, tree `2a4761e382d517419b2810880e2d4bca1966417b`; compared to verified archive ref at `66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9`, tree `15fe5eded449e8c59d25cdd9b3abfec64c856609`. Both GitHub recursive tree responses reported not truncated. Archive branch still unprotected. Counts are tracked blob paths and summed uncompressed blob sizes, not unique object counts, clone sizes or GitHub storage savings. Same path and same blob SHA is recoverability evidence, not proof of disuse.
+
+| Disjoint path group | Files | Bytes | Identical at archive | Identical bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Historical dist | 130 | 143798616 | 130 | 143798616 |
+| Research evidence | 919 | 97621814 | 919 | 97621814 |
+| Other research | 1 | 18437 | 1 | 18437 |
+| Other docs | 396 | 17352618 | 287 | 14032565 |
+| Native source | 63 | 825783 | 0 | 0 |
+| Other source | 268 | 2178473 | 268 | 2178473 |
+| Native-named top-level tests | 62 | 667970 | 0 | 0 |
+| Other top-level .test.js | 1169 | 2375241 | 1167 | 2315365 |
+| Fixtures | 152 | 12294894 | 152 | 12294894 |
+| Other tests | 16 | 49364 | 16 | 49364 |
+| Scripts | 391 | 3020396 | 378 | 2599459 |
+| .github | 17 | 74773 | 12 | 46276 |
+| Root files and styles | 7 | 6241952 | 5 | 6226743 |
+| Total | 3591 | 286520331 | 3335 | 281182006 |
+
+Native-named tests are a path group, not the active successor inventory; shared and calibration checks must be reconciled using the actual successor classification. Historical dist and research total 241438867 bytes (84.3% of tracked volume). The 128 dist paths other than the active 0.3.0 pair member and 3e6 regression witness total 137381375 bytes (47.9% of tracked volume); every candidate matches the archive at the same path and SHA. Existing exact 130-row table above remains applicable. These 128 are the first **reference-audit pool**, not a deletion list. Keep the published release versions in the initial review separately from development snapshots; do not assume Pages and external URLs remain valid after eventual merge. No changes to main, Pages, refs, tags, artifacts, runtime or tests.
+
+HK-05B must establish exact filename references, including relative and generated paths, CI/build consumers and retention exceptions; identify historical URLs and preserve durable pinned links; review successor coverage and gate dependencies before any deletion. Propose a small explicit first batch with exact paths and hashes, keep/reason, consumers, restore method and known unresolved external links. No claim of a completed transitive reference audit or full successor equivalence. Research records and fixtures stay protected until their own consumer audit. No source/test retirement while full successor qualification and approval remain outstanding. No history rewrite.
