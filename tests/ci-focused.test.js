@@ -568,6 +568,14 @@ test('Royal Guard Sentinel checks active workflows and fails closed on malformed
   assert(workflowFindings(text.replace('contents: read','contents: write')).includes('non-readonly-permissions'));
   assert(workflowFindings(text.replace('persist-credentials: false','persist-credentials: true')).includes('checkout-credential-persistence'));
  }
+ // Block permission declarations must not consume the first read-only entry.
+ const base=readFileSync(new URL('../.github/workflows/native-security-sentinel.yml',import.meta.url),'utf8');
+ for(const prefix of ['permissions:\n','permissions:  \n','permissions:\r\n'])
+  assert.deepEqual(workflowFindings(base.replace('permissions:\n',prefix)),[]);
+ for(const value of ['write-all','read-all','{contents: write}','{}'])
+  assert(workflowFindings(base.replace('permissions:\n  contents: read','permissions: '+value)).includes('non-readonly-permissions'));
+ assert(workflowFindings(base.replace('permissions:\n  contents: read','permissions:\n  contents: write')).includes('non-readonly-permissions'));
+ assert(workflowFindings(base.replace('permissions:\n  contents: read','')).includes('non-readonly-permissions'));
  const v={info:0,low:0,moderate:1,high:0,critical:0,total:1};
  const report={auditReportVersion:2,metadata:{vulnerabilities:v}};
  assert.deepEqual(auditCounts(report),v);

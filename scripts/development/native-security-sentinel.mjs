@@ -24,7 +24,8 @@ export function workflowFindings(text){
  if(!actions.length||actions.some(a=>!/^actions\/(?:checkout|setup-node|upload-artifact|download-artifact)@[a-f0-9]{40}$/.test(a)))findings.push('unapproved-action-reference');
  if([...text.matchAll(/^\s*image:\s*(\S+)/gm)].some(m=>!/@sha256:[a-f0-9]{64}$/.test(m[1])))findings.push('mutable-image');
  if(/^\s*pull_request_target\s*:/m.test(text))findings.push('privileged-pr-trigger');
- const permissions=[...text.matchAll(/^\s*permissions:\s*([^\n]*)/gm)];
+ // Horizontal whitespace only: a block mapping starts on the next line.
+ const permissions=[...text.matchAll(/^[ \t]*permissions:[ \t]*([^\r\n]*)/gm)];
  if(!permissions.length||permissions.some(m=>m[1].trim()!=='')||/^\s*[\w-]+:\s*(?:write|write-all)\s*(?:#.*)?$/m.test(text))findings.push('non-readonly-permissions');
  if(actions.filter(a=>a.startsWith('actions/checkout@')).length!==[...text.matchAll(/^\s*persist-credentials:\s*false\s*$/gm)].length)findings.push('checkout-credential-persistence');
  if(/^\s*run:.*\$\{\{\s*github\.event\./m.test(text))findings.push('direct-event-shell-expression');
