@@ -662,3 +662,94 @@ export function nwInteriorSplitPoint(a,b,fraction,m){
 
 // Detached access candidate geometry uses the exact full-world path law.
 export function nwValidateCandidatePath(points,m){nwGeoCheckPath(points,m);}
+
+// RL-2B read-only occupied-area classification, for accepted native polygons.
+// No clipping or sampled floating-point midpoint: evaluate exact doubled
+// dyadic midpoint coordinates on boundary pieces between contact vertices.
+function nwCensusEdges(ps,m){
+ const edges=[];for(const p of ps)for(const ring of nwGeoRings(p))for(let i=0;i<ring.length;i++){m.spend();edges.push([ring[i],ring[(i+1)%ring.length]]);}
+ return edges;
+}
+function nwCensusMidpoint(a,b,edges,m){
+ const x=nwGeoDyadic(a.x)+nwGeoDyadic(b.x),y=nwGeoDyadic(a.y)+nwGeoDyadic(b.y);
+ let winding=0;
+ for(const [c,d] of edges){
+  m.spend(NW_GEOMETRY_LIMITS.exactSurcharge);
+  const cx=2n*nwGeoDyadic(c.x),cy=2n*nwGeoDyadic(c.y),dx=2n*nwGeoDyadic(d.x),dy=2n*nwGeoDyadic(d.y);
+  if(y<cy&&y<dy||y>cy&&y>dy)continue;
+  const sign=nwGeoSign((dx-cx)*(y-cy)-(dy-cy)*(x-cx));
+  if(!sign&&(x>=cx&&x<=dx||x>=dx&&x<=cx)){
+   return nwGeoDot(nwGeoVec(a,b),nwGeoVec(c,d))>0n?'same':'opposite';
+  }
+  if(cy<=y&&dy>y&&sign>0)winding++;
+  if(cy>y&&dy<=y&&sign<0)winding--;
+ }
+ return winding?'inside':'outside';
+}
+function nwCensusBoundary(a,b,m,visit){
+ for(const [u,v] of a){
+  m.spend();const cuts=[u,v],axis=u.x!==v.x?'x':'y',ascending=u[axis]<v[axis];
+  for(const [c,d] of b){
+   const relation=nwGeoSegment(u,v,c,d,m);
+   if(relation==='cross')return true;
+   if(relation==='disjoint')continue;
+   visit('contact');
+   for(const p of [c,d])if(nwGeoOn(u,v,p)&&nwGeoOrient(u,v,p,m)===0)cuts.push(p);
+  }
+  cuts.sort((p,q)=>{m.spend();return ascending?p[axis]-q[axis]:q[axis]-p[axis];});
+  for(let i=1;i<cuts.length;i++){m.spend();if(!nwGeoSame(cuts[i-1],cuts[i]))visit(nwCensusMidpoint(cuts[i-1],cuts[i],b,m));}
+ }
+ return false;
+}
+export function nwClassifyOccupiedArea(subject,land,m=nwCreateStructureMeter()){
+ if(!nwGeoBoxesMeet(nwGeoPolyBox(subject,m),nwGeoPolyBox(land,m)))return 'disjoint';
+ const a=nwCensusEdges(subject,m),b=nwCensusEdges(land,m);let overlap=false,outside=false,contact=false;
+ // All accepted outer and hole rings have occupied material to their left.
+ // Proper crossings imply positive overlap and subject material outside.
+ // Otherwise exact open edge pieces determine side; reverse pass detects
+ // land holes or islands wholly enclosed by the subject.
+ if(nwCensusBoundary(a,b,m,loc=>{
+  if(loc==='contact')contact=true;
+  else if(loc==='inside'||loc==='same')overlap=true;
+  else if(loc==='outside'||loc==='opposite')outside=true;
+ }))return 'partial-overlap';
+ if(!overlap||!outside){
+  if(nwCensusBoundary(b,a,m,loc=>{
+   if(loc==='contact')contact=true;
+   else if(loc==='inside'){overlap=true;outside=true;}
+   else if(loc==='same')overlap=true;
+  }))return 'partial-overlap';
+ }
+ return overlap?(outside?'partial-overlap':'contained'):contact?'boundary-contact':'disjoint';
+}
+export function nwLandCensus(project,containerId,revision){
+ const budget=2000000,m=nwCreateStructureMeter(budget),es=new Map();
+ for(const e of project.world.entities){m.spend();es.set(e.id,e);}
+ const target=es.get(containerId);
+ if(!target||!['parcel','region','settlement'].includes(target.kind))nwGeoFail('census requires an accepted land container','INVALID_INPUT');
+ const land=nwGeometryWorldPolygons(target,m),box=nwGeoPolyBox(land,m),buildings=[],roads=[];
+ const counts={contained:0,partialOverlap:0,boundaryContact:0,disjoint:0,occupied:0,roadCenterlineContact:0,roadCorridorContact:0};
+ for(const e of es.values()){
+  m.spend();
+  if(e.kind==='building'){
+   const classification=nwClassifyOccupiedArea(nwGeometryWorldPolygons(e,m),land,m);
+   buildings.push({id:e.id,classification});
+   if(classification==='contained')counts.contained++;
+   else if(classification==='partial-overlap')counts.partialOverlap++;
+   else if(classification==='boundary-contact')counts.boundaryContact++;
+   else counts.disjoint++;
+  }else if(e.kind==='road'){
+   const points=nwRoadCentreline(e,es),radius=e.payload.width/2;
+   const near=nwGeoBoxesMeet(nwGeoBox(points,m),box,radius);
+   const centerlineContact=near&&nwGeometryPathHitsPolygons(points,0,land,m);
+   const corridorContact=centerlineContact||near&&nwGeometryPathHitsPolygons(points,radius,land,m);
+   roads.push({id:e.id,centerlineContact,corridorContact});
+   if(centerlineContact)counts.roadCenterlineContact++;
+   if(corridorContact)counts.roadCorridorContact++;
+  }
+ }
+ counts.occupied=counts.contained+counts.partialOverlap;
+ const order=(a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;};
+ buildings.sort(order);roads.sort(order);
+ return {containerId,revision,buildings,roads,counts,work:{...m.snapshot(),budget}};
+}

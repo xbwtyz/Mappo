@@ -48,3 +48,5 @@ All new feature changes require scoped design, a branch, passing full Node/Chrom
 Earlier roadmap versions and planning branches retain their historical meanings; the **current** milestone labels above are authoritative for new work.
 
 Royal Lands: RL-1 corrective Scout qualified at `f6d3d5cd8b1f90e6b4dff502c876a09bea6454f4`; RL-2 polygon authoring submitted, API 0.38.0; qualification pending. Next RL-2B Royal Census of Lands; hierarchy remains deferred.
+
+Royal Lands: RL-2 Scout qualified at `83bc2b7a70d873ce5409a8e08e21ba0720fef767`; RL-2B Census submitted, API 0.39.0; qualification pending. Next RL-3 Royal Surveyors.

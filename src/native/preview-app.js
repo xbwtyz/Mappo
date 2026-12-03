@@ -528,6 +528,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(p.rights)add('Rights',p.rights);
   if(p.startId)add('Start junction',p.startId);
   if(p.endId)add('End junction',p.endId);
+  if(['parcel','region','settlement'].includes(info.kind)){
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd'),query=doc.createElement('button'),summary=doc.createElement('span'),select=doc.createElement('button');
+   dt.textContent='Geographic census';query.type='button';query.textContent='Count occupants';query.dataset.nwCensus='query';select.type='button';select.textContent='Select occupying buildings';select.dataset.nwCensus='select';select.disabled=true;
+   let result=null;
+   query.addEventListener('click',()=>{if(review||gesture)return;try{
+    result=integration.api.world.getLandCensus(info.id);const c=result.counts;
+    summary.textContent=c.occupied+' occupying buildings ('+c.contained+' contained, '+c.partialOverlap+' partial), '+c.boundaryContact+' boundary-only; roads: '+c.roadCenterlineContact+' centerline / '+c.roadCorridorContact+' corridor contacts; revision '+result.revision;
+    select.disabled=!c.occupied;
+   }catch(e){result=null;select.disabled=true;summary.textContent='Census unavailable: '+String(e.message).slice(0,200);}});
+   select.addEventListener('click',()=>{if(review||gesture||!result||host.view().revision!==result.revision||selectedId!==info.id)return;inspectSelection(result.buildings.filter(b=>['contained','partial-overlap'].includes(b.classification)).map(b=>b.id));});
+   dd.append(query,doc.createTextNode(' '),summary,doc.createTextNode(' '),select);root.append(dt,dd);
+  }
   add('Relationships',info.relations.length);
   for(const rel of info.relations)add(rel.kind,(rel.direction==='out'?'To ':'From ')+rel.otherId);
   add('Locks',info.locks.length?info.locks.join(', '):'None');

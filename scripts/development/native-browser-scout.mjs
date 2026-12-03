@@ -31,7 +31,7 @@ globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].
  return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
 });
 })();`;
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -164,6 +164,12 @@ for(const engine of [chromium,firefox]){
   const boundaryEdited=await snapshot();assert.deepEqual(boundaryEdited.project.world.entities.find(e=>e.id===polySettlement.id).geometry.polygons,edited);
   assert.deepEqual(boundaryEdited.project.world.relations,boundaryBase.project.world.relations);
   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,boundaryCreated.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,boundaryEdited.project);
+  const census=await page.evaluate(id=>window.Mappo.world.getLandCensus(id),polySettlement.id);
+  assert.equal(census.revision,boundaryEdited.revision);assert.equal(census.counts.occupied,0);
+  await get('nw-kind').selectOption('settlement');await get('nw-entity').selectOption(polySettlement.id);
+  await page.locator('[data-nw-census="query"]').click();assert.match(await get('nw-details').textContent(),/0 occupying buildings/);
+  assert.deepEqual(await snapshot(),boundaryEdited);console.log('ROYAL_CENSUS '+JSON.stringify({engine:engine.name(),acceptedRevision:true,readOnly:true,inspector:true}));
+  await get('nw-kind').selectOption('auto');
   console.log('ROYAL_BOUNDARIES '+JSON.stringify({engine:engine.name(),concave:true,holes:true,multipart:true,apiParity:true,undoRedo:true}));
   await get('nw-open').setInputFiles({name:'rl1-restore.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');

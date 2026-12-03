@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.39.0 — Royal Census of Lands (candidate)
+
+- Read-only `world.getLandCensus(id)` and `world.landCensus` capability. Exact geographic building classifications and road contact; no persisted or inferred ownership, no area percentage. Qualification pending.
+
 ## 0.38.0 — Royal Boundaries (candidate)
 
 - Adds four polygon authoring requests and `edit.landPolygons`; retains rectangle contracts and Schema 12. Native concave, holed and multipart geometry; exact consent and authority unchanged. Qualification pending.

@@ -20,7 +20,7 @@ function fixture(factMode='warm'){
 }
 test('public world API provides detached deeply frozen data and explicit versions',()=>{
  const {host,api}=fixture(),p=api.world.getEntities('parcel')[0],snapshot=api.world.getSnapshot();
- assert.equal(api.apiVersion,'0.38.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
+ assert.equal(api.apiVersion,'0.39.0');assert.equal(api.diagnosticVersion,1);assert(api.capabilities.includes('edit.structuredDiagnostics'));assert(Object.isFrozen(api.diagnosticCodes));assert(api.diagnosticCodes.includes('NO_VERIFIED_CANDIDATE'));assert.equal(api.schemaVersion,12);
  assert(Object.isFrozen(api)&&Object.isFrozen(api.world)&&Object.isFrozen(api.capabilities));
  assert.notEqual(snapshot.project,host.view().document.project);
  assert(Object.isFrozen(p.geometry.polygons[0].outer[0]));
@@ -753,19 +753,19 @@ test('Open Kingdom: workspace archive export validates camera without accepted-s
 
 import {readFileSync as nwReadApiManifestFile} from 'node:fs';
 test('Royal Library: versioned manifest matches actual public namespace, capability and diagnostic vocabulary',()=>{
- const {api}=fixture();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
+ const {api}=fixture();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
  assert.equal(manifest.apiVersion,api.apiVersion);assert.equal(manifest.schemaVersion,api.schemaVersion);assert.equal(manifest.diagnosticVersion,api.diagnosticVersion);
  assert.deepEqual(manifest.capabilities,api.capabilities);assert.deepEqual(manifest.diagnostics.map(d=>d.code),api.diagnosticCodes);
  const names=Object.keys(api).filter(k=>['world','edit','events'].includes(k)).flatMap(k=>Object.keys(api[k]).map(n=>k+'.'+n)).sort();
  assert.deepEqual(Object.keys(manifest.methods).sort(),names);
  for(const operation of manifest.operations){assert.equal(operation.requestSchema.properties.operation.const,operation.operation);assert(operation.requestSchema.required.includes('operation'));}
- const reference=nwReadApiManifestFile(new URL('../docs/api/0.38.0/reference.md',import.meta.url),'utf8');for(const name of names)assert(reference.includes('`'+name+'`')||reference.includes(name));
+ const reference=nwReadApiManifestFile(new URL('../docs/api/0.39.0/reference.md',import.meta.url),'utf8');for(const name of names)assert(reference.includes('`'+name+'`')||reference.includes(name));
 });
 
 // Execute the actual documented tutorial blocks, not duplicated test snippets.
 test('Royal Handbook: every registered executable tutorial uses the real public API',async t=>{
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
- const guide=nwReadApiManifestFile(new URL('../docs/api/0.38.0/quickstart.md',import.meta.url),'utf8');
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
+ const guide=nwReadApiManifestFile(new URL('../docs/api/0.39.0/quickstart.md',import.meta.url),'utf8');
  const blocks=[...guide.matchAll(/<!-- example:([a-z-]+) -->\n\x60\x60\x60js\n([\s\S]*?)\n\x60\x60\x60/g)];
  assert.deepEqual(blocks.map(b=>b[1]),manifest.examples.map(e=>e.id));
  for(const [,id,source] of blocks)await t.test(id,async()=>{
@@ -798,7 +798,7 @@ function nwManifestAccepts(schema,value){
  return true;
 }
 test('Royal Archives: all canonical edit variants match manifest and public admission',()=>{
- const {host}=fixture(),base=host.view();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
+ const {host}=fixture(),base=host.view();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
  let admitted=null;const sentinel=new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Royal Library admission probe');
  const {api}=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{admitted=q;throw sentinel;},getWork:()=>host.attemptWork(),getHistory:()=>host.history()});
  const [p,p2]=api.world.getEntities('parcel'),b=api.world.getEntities('building')[0],road=api.world.getEntities('road')[0],path=api.world.getEntities('accessPath')[0],[j,j2]=api.world.getEntities('junction');
@@ -828,7 +828,7 @@ test('Royal Archives: all canonical edit variants match manifest and public admi
  assert.equal(seen.size,manifest.operations.length);
 });
 test('Royal Archives: representative actual response shapes match the manifest',()=>{
- const {api}=fixture(),m=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
+ const {api}=fixture(),m=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
  const shape=(name,v)=>{const expected=m.responses[name];assert(v&&typeof v==='object',name);for(const field of Object.keys(expected.fields))assert(Object.hasOwn(v,field),name+'.'+field);for(const field of Object.keys(v))assert(Object.hasOwn(expected.fields,field)||Object.hasOwn(expected.optional||{},field),name+' undocumented '+field);};
  const before=api.world.getSnapshot(),p=api.world.getEntities('parcel')[0],v=api.world.getVertexSnapshot();shape('Snapshot',before);shape('Entity',p);shape('VertexSnapshot',v);shape('Reference',v.reference);shape('History',api.edit.history());shape('Journal',api.edit.diagnosticJournal());
  const q={operation:'translate',targetId:p.id,dx:1,dy:0};const canceled=api.edit.preview(q);shape('Review',canceled);for(const effect of canceled.effects)shape('Effect',effect);shape('CancelReceipt',api.edit.cancel(canceled.reviewId));
@@ -1099,7 +1099,7 @@ test('Royal Freedom of Movement: 250 m public translation and access recovery',(
   nwValidateRelationships(api.world.getSnapshot().project,nwCreateStructureMeter());const after=bytes();
   api.edit.undo();assert.deepEqual(bytes(),before);api.edit.redo();assert.deepEqual(bytes(),after);api.edit.undo();
  }
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
  for(const operation of ['translate','translate-direct','translate-access','translate-adaptive'])assert(nwManifestAccepts(manifest.operations.find(o=>o.operation===operation).requestSchema,{...request,operation}));
  commit({operation:'policy',targetId:building.id,kind:'lock',aspect:'pose',enabled:true});const locked=bytes();
  assert.throws(()=>api.edit.preview(request));assert.deepEqual(bytes(),locked);
@@ -1433,7 +1433,7 @@ test('public independent scaling commits through canonical API',()=>{
 test('local-axis capability and optional manifest field agree with public review admission',()=>{
  const {api}=fixture(),base=api.world.getSnapshot(),building=api.world.getEntities('building')[0];
  const q={operation:'scale',mode:'resize',targetIds:[building.id],factorX:.5,factorY:.75,axisSpace:'local'};
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
  assert(api.capabilities.includes('edit.localAxisScale'));assert(nwManifestAccepts(manifest.methods['edit.preview'].parameters[0].schema,q));
  const r=api.edit.preview(q);assert.equal(r.intent.axisSpace,'local');assert.deepEqual(api.world.getSnapshot(),base);api.edit.cancel(r.reviewId);
 });
@@ -1495,7 +1495,7 @@ test('U-08A public road and junction movement accepts connectivity opt-in',()=>{
  
 test('U-08D1: public polygon lifecycle opt-in matches manifest and keeps strict default',()=>{
  const {api,host}=fixture(),base=host.view(),parcel=api.world.getEntities('parcel')[0],q={operation:'vertex-insert',edge:{targetId:parcel.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5};
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
  assert(nwManifestAccepts(manifest.methods['edit.preview'].parameters[0].schema,{...q,allowAccessLoss:true}));
  const strict=indexed(api,q);assert(!Object.hasOwn(strict.intent,'allowAccessLoss'));api.edit.cancel(strict.reviewId);
  const review=indexed(api,{...q,allowAccessLoss:true});assert.equal(review.intent.allowAccessLoss,true);assert.deepEqual(review.connectivity,{mode:'permissive',authorizedLossIds:[]});assert.equal(host.view(),base);
@@ -1525,7 +1525,7 @@ test('U-08D3: indexed combined frontage edits on disconnected roots remain publi
  
 test('U-09A connectivity policy discovery matches every manifest operation and stays immutable',()=>{
  const {api,host}=fixture(),base=host.view(),policy=api.edit.connectivityPolicy();
- const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
  const supported=[...new Set(manifest.operations.filter(o=>Object.hasOwn(o.requestSchema.properties,'allowAccessLoss')).map(o=>o.operation))].sort();
  assert.deepEqual([...policy.permissiveOperations].sort(),supported);
  assert.deepEqual(policy,{defaultMode:'strict',optInField:'allowAccessLoss',permissiveOperations:policy.permissiveOperations,explicitDisconnectOperation:'access-disconnect'});
@@ -1732,4 +1732,35 @@ test('RL-2: polygon land commands preserve unrelated records, reject invalid sha
  }
  const accepted=host.view().document.project;assert.deepEqual(accepted.world.relations,base.world.relations);
  const bytes=api.world.exportArchive();api.world.importArchive({text:bytes,replace:true});assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(accepted));
+});
+
+import {nwClassifyOccupiedArea as nwCensusClassify,nwGeometryWorldPolygons as nwCensusWorldPolygons} from '../src/native/world-geometry.js';
+import {nwCreateStructureMeter as nwCensusMeter} from '../src/native/world-structure.js';
+test('RL-2B: exact area classification, coincident and hole boundaries, concavity, multipart and distant coordinates',()=>{
+ const rect=(x,y,w,h)=>[{outer:[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}],holes:[]}];
+ const land=rect(0,0,20,20);land[0].holes=[rect(5,5,10,10)[0].outer.reverse()];
+ const check=(a,b,c)=>assert.equal(nwCensusClassify(a,b),c);
+ check(rect(1,1,2,2),land,'contained');check(rect(5,5,10,10),land,'boundary-contact');check(rect(6,6,2,2),land,'disjoint');check(rect(4,4,4,4),land,'partial-overlap');
+ check(rect(0,0,20,20),land,'partial-overlap');check(land,land,'contained');check(rect(20,0,3,3),land,'boundary-contact');check(rect(20,20,3,3),land,'boundary-contact');check(rect(21,21,3,3),land,'disjoint');
+ const concave=[{outer:[{x:0,y:0},{x:10,y:0},{x:10,y:4},{x:4,y:4},{x:4,y:10},{x:0,y:10}],holes:[]}];
+ check(rect(2,2,4,4),concave,'partial-overlap');check(rect(5,5,1,1),concave,'disjoint');
+ const multi=[...rect(0,0,4,4),...rect(10,0,4,4)];check([...rect(1,1,2,2),...rect(11,1,2,2)],multi,'contained');check(rect(1,1,12,2),multi,'partial-overlap');
+ check(rect(90000,90000,1,1),rect(90000,90000,2,2),'contained');
+ // Cross at endpoints rather than proper edge crossings.
+ check(rect(0,0,4,4),[{outer:[{x:2,y:0},{x:6,y:2},{x:2,y:4},{x:-2,y:2}],holes:[]}],'partial-overlap');
+});
+test('RL-2B: accepted revision census distinguishes spatial occupancy from administration and stays read-only',()=>{
+ const {api,host}=fixture(),building=api.world.getEntities('building')[0],p=nwCensusWorldPolygons(building,nwCensusMeter()),pts=p.flatMap(x=>x.outer),bounds={minX:Math.min(...pts.map(v=>v.x))-1,minY:Math.min(...pts.map(v=>v.y))-1,maxX:Math.max(...pts.map(v=>v.x))+1,maxY:Math.max(...pts.map(v=>v.y))+1};
+ const apply=q=>{const r=api.edit.preview(q);return api.edit.apply(r.reviewId,r.effects.map(e=>e.id));};
+ const id=apply({operation:'container-create',containerKind:'region',...bounds}).effects[0].id;
+ const base=host.view(),result=api.world.getLandCensus(id);
+ assert.equal(host.view(),base);assert.equal(result.revision,base.revision);assert.equal(result.buildings.find(x=>x.id===building.id).classification,'contained');
+ assert(Object.isFrozen(result)&&Object.isFrozen(result.buildings[0]));assert.equal(result.counts.occupied,result.counts.contained+result.counts.partialOverlap);
+ assert.equal(result.buildings.length,api.world.getEntities('building').length);assert.equal(result.roads.length,api.world.getEntities('road').length);
+ assert(result.roads.every(x=>!x.centerlineContact||x.corridorContact));assert(!base.document.project.world.relations.some(x=>x.sourceId===id||x.targetId===id));
+ const request={operation:'container-reshape',targetId:id,minX:80000,minY:80000,maxX:80020,maxY:80020};
+ const r=api.edit.preview(request);assert.deepEqual(api.world.getLandCensus(id),result);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ assert.equal(api.world.getLandCensus(id).counts.occupied,0);api.edit.undo();assert.deepEqual(api.world.getLandCensus(id).buildings,result.buildings);api.edit.redo();assert.equal(api.world.getLandCensus(id).counts.occupied,0);
+ const archive=api.world.exportArchive();api.world.importArchive({text:archive,replace:true});assert.equal(api.world.getLandCensus(id).counts.occupied,0);
+ assert.throws(()=>api.world.getLandCensus(building.id),e=>e.diagnostic?.code==='INVALID_INPUT');
 });
