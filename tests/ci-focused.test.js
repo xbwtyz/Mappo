@@ -647,9 +647,9 @@ test('HK-05B2 explicitly requested hosted research reference census',()=>{
 });
 
 
-test('Royal Demolition Permit is dormant and only its exact tooling path is admitted',()=>{
- assert.equal(PILOT_APPROVAL,null);
- assert.equal(inspectPilotRetirement({git:()=>{throw Error('Must not inspect before activation');}}),null);
+test('Royal Demolition Permit binds the exact owner-approved source and only its exact tooling path is admitted',()=>{
+ assert.equal(PILOT_APPROVAL,'8319348fb47f8ea38adba91a87bb19788c12565c');
+ assert.equal(inspectPilotRetirement({git:()=>{throw Error('Must not inspect invalid source');}}),null);
  const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',path='scripts/development/native-retirement-permit.mjs',native=['tests/native-preview.test.js'],inventory=[...inv,...native];
  const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,path],push:[path],inventory};
  assert.equal(nativeFoundationRoute(args),'isolated');
@@ -680,4 +680,31 @@ test('Royal Demolition Permit rejects wrong objects, scope, types and mixed chan
  assert.deepEqual(selectTests(files,inventory,false,false,'fallback').tests,[...inventory].sort());
  assert.throws(()=>selectTests(files,inventory,false,false,'isolated',files.slice(1)));
  assert.throws(()=>selectTests(files,inventory,false,false,'fallback',files));
+});
+
+test('Royal Demolition Permit active inspection requires the exact deletion and approval ancestry',()=>{
+ const files=Object.keys(PILOT_FILES).sort(),baseline='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
+ const raw=files.map(path=>'D\0'+path+'\0').join('');
+ const inspect=({deleted=true,approved=true,extra=false,wrongBlob=false}={})=>inspectPilotRetirement({
+  branch:'feature/new-world-native-foundation',head,base:before,baseline,pushPaths:deleted?files:[],
+  ancestor:(a,b)=>approved&&a===PILOT_APPROVAL&&b===before,
+  git:args=>{
+   if(args[0]==='diff')return deleted?raw+(extra?'D\0dist/mappo-0.3.0.html\0':''):'';
+   if(args[0]==='show')return before+'\n';
+   if(args[0]==='rev-parse'){assert.equal(args[1],baseline+'^{tree}');return PILOT_ARCHIVE_TREE+'\n';}
+   if(args[0]==='ls-tree'){
+    const [,ref,,path]=args;assert(files.includes(path));
+    if(ref===head&&deleted)return '';
+    assert([head,before,baseline,PILOT_APPROVAL].includes(ref));
+    const blob=wrongBlob&&ref===PILOT_APPROVAL&&path===files[0]?head:PILOT_FILES[path];
+    return '100644 blob '+blob+'\t'+path+'\n';
+   }
+   throw Error('Unexpected Git inspection: '+args.join(' '));
+  }
+ });
+ assert.deepEqual(inspect(),files);
+ assert.equal(inspect({deleted:false}),null);
+ assert.equal(inspect({approved:false}),null);
+ assert.equal(inspect({extra:true}),null);
+ assert.equal(inspect({wrongBlob:true}),null);
 });
