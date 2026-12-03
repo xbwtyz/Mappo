@@ -72,3 +72,5 @@ Dynamic Crossroads DC-3A (development candidate): strict `road-reshape` may prop
 DC-3B development candidate: coordinated `translate` for road/junction and `group-translate` with network-only roots may propose `dynamic-crossroads` after a direct geometric refusal. Direct-only and permissive access modes remain unchanged. Approve actual root and topology effects together; no demolition or implicit weld. Served roads require DC-4.
 
 DC-4A development candidate: stationary served roads split by dynamic crossroads retain their physical access route; the original station selects a continuing fragment and the reviewed connection may rebind to that new road ID. Ambiguous cut proximity, protected rebinds, moved served providers and obstructed routes still refuse.
+
+DC-4B development candidate: strict dynamic crossroads can preserve or reconstruct eligible exclusive automatic access on the original provider's continuing fragments and repair actual moving-road obstruction on stationary providers. Same-side only, no access identity retirement or new access allocation. Unsupported/protected routes refuse.

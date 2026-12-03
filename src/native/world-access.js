@@ -800,3 +800,25 @@ export function nwImproveTransformAccess(base,incumbent,root,initialWork,invento
  }
  return incumbent;
 }
+
+
+// DC-4B: reuse the qualified frontage sampler on the continuing fragments
+// of one original provider, not a new global route or provider search.
+export function nwRepairCrossroadsAccess(path,binding,edge,roads,es,m){
+ if(!nwIsAutomaticPublicAccess(path)||path.geometry.points.length>4)nwRepairFail('crossroads repair requires automatic public access of at most four points','CANDIDATE_UNSUPPORTED');
+ const points=path.geometry.points,start=binding.payload.providerPort.end==='start',p=points[start?0:points.length-1],q=points[start?1:points.length-2],len=Math.hypot(q.x-p.x,q.y-p.y);
+ if(!len)nwRepairFail('invalid access departure','INTERNAL_VERIFICATION_DEFECT');
+ const bounds=nwAccessConsumerBounds(es.get(binding.sourceId),m),direction={x:(q.x-p.x)/len||0,y:(q.y-p.y)/len||0};
+ let best=null,last=null;
+ for(const road of roads){
+  m.spend();
+  try{
+   const r=nwAccessFrontageProvider(path,binding,edge,road,es,direction,bounds,m,edge.payload.targetPort.side);
+   const score=nwAccessRouteScore(r.points,road.id,edge.targetId,m);
+   if(!best||nwCompareAccessScores(score,best.score)<0)best={...r,score};
+  }catch(e){if(!nwIsEngineRefusal(e,'geometry','relationships','access'))throw e;last=e;}
+ }
+ if(best)return best;
+ if(last)throw last;
+ nwRepairFail('no continuing crossroads access fragment','RELATIONSHIP_CONFLICT');
+}

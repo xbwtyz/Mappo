@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.34.0 development — DC-4B strict access reconstruction
+
+Dynamic crossroads preserve or reconstruct eligible exclusive automatic access on original provider continuations, with actual obstruction closure, same-side repair, preserved access identities and exact effect consent. No permissive access loss, unrelated provider search or retirement. Pending qualification.
+
 ## 0.34.0 development — DC-4A stationary served crossroads
 
 Eligible stationary served providers split by dynamic crossroads retain physical routes and remap existing connection stations to continuing fragments, with exact rebind consent and independent relation checks. Moving providers and obstructed routes remain outside this slice. Pending qualification.

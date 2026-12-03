@@ -118,7 +118,6 @@ function nwCoordGroupForge(base,intent,m){
  if(intent.allowAccessLoss===true)nwCoordFail('permissive group crossroads not yet supported','CANDIDATE_UNSUPPORTED');
  const s=nwStageGroupRoots(base,intent,m);
  for(const id of s.intent.targetIds){m.spend();if(!['road','junction'].includes(s.old.get(id)?.kind))nwCoordFail('crossroads requires network-only group','CANDIDATE_UNSUPPORTED');}
- if(s.inventory.affectedAccessPaths.length)nwCoordFail('dependent road requires infrastructure reconciliation','CANDIDATE_UNSUPPORTED');
  const authority=nwCreateAuthority(base.world,m),list=s.inventory.mandatoryEffects;
  for(const id of s.intent.targetIds){m.spend();const e=s.old.get(id);if(e.kind==='road'&&e.geometry.interior.length)nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'},{defaultAllowed:true});}
  for(const e of list){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
@@ -260,7 +259,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  const accessConsumer=target.kind==='building'&&target.payload.functionalClass==='access-required';
  if(winner&&!accessConsumer)return i.allowAccessLoss&&['road','junction'].includes(target.kind)?finishPreserved(winner):winner;
  if(['road','junction'].includes(target.kind)){
-  if(!i.allowAccessLoss&&attempts[0]?.diagnostic?.code==='GEOMETRIC_CONFLICT'){
+  if(!i.allowAccessLoss&&['GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','MOVE_STATION_CONFLICT'].includes(attempts[0]?.diagnostic?.code)){
    winner=attempt('dynamic-crossroads',()=>run({strategy:'dynamic-crossroads'}));if(winner)return winner;
   }
   winner=attempt('road-access',()=>run({strategy:'road-access'}));if(winner)return finishPreserved(winner);
@@ -406,7 +405,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
    return {plan:{strategy,...(strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})},proposal};
   },!!incumbent);
   if(!winner){
-   if(strategy==='direct'&&!directOnly&&!intent.allowAccessLoss&&attempts.at(-1)?.diagnostic?.code==='GEOMETRIC_CONFLICT'){
+   if(strategy==='direct'&&!directOnly&&!intent.allowAccessLoss&&['GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','MOVE_STATION_CONFLICT'].includes(attempts.at(-1)?.diagnostic?.code)){
     const crossing=attempt('dynamic-crossroads',()=>({plan:{strategy:'dynamic-crossroads'},proposal:nwCoordGroupForge(base,intent,m)}));
     if(crossing)return crossing;
    }

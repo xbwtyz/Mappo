@@ -84,7 +84,7 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
  if(Math.hypot(terminal.x-bend.x,terminal.y-bend.y)<=rad+0.001||!straight&&travel<=rad+0.001)nwGroupDeltaFail('repaired route lacks clearance');
  if(!nwGroupDeltaEqual(r,straight?[{x:ex,y:ey,z:0},terminal]:[{x:ex,y:ey,z:0},bend,terminal],m))nwGroupDeltaFail('repaired route geometry differs');
 }
-function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authorityBase){
+function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authorityBase,stagedNetworkOnly=false){
  const i=nwNormalizeGroupIntent(request,m),a=base.world,b=after.world,eq=(x,y)=>nwGroupDeltaEqual(x,y,m),strategy=plan?.strategy;
  if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDeltaFail('unsupported movement strategy');
  const fields=strategy==='alternate-provider'?['reassignments','strategy']:['strategy'];
@@ -136,7 +136,7 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
  for(const path of old.values()){
   m.spend();if(path.kind!=='accessPath')continue;
   const n=next.get(path.id);
-  if(!affected.has(path.id)){if(!eq(path,n))nwGroupDeltaFail('unrelated path changed');continue;}
+  if(stagedNetworkOnly||!affected.has(path.id)){if(!eq(path,n))nwGroupDeltaFail('unrelated or staged path changed');continue;}
   if(!eq({...path,geometry:{...path.geometry,points:null}},{...n,geometry:{...n.geometry,points:null}}))nwGroupDeltaFail('path payload or geometry metadata changed');
   const bs=bindings.get(path.id)||[],cs=connections.get(path.id)||[];
   if(bs.length>1||cs.length>1||bs.length&&(!cs.length||bs[0].payload.providerPort.end===cs[0].payload.sourcePort.end))nwGroupDeltaFail('unsupported route topology');
@@ -218,10 +218,10 @@ export function nwVerifyGroupDelta(base,after,request,plan,reported,m=nwCreateSt
  }
  if(plan.strategy==='dynamic-crossroads'){
   const i=nwNormalizeGroupIntent(request,m),s=nwStageGroupRoots(base,i,m);
-  if(i.allowAccessLoss===true||!nwGroupDeltaEqual(plan,{strategy:'dynamic-crossroads'},m)||s.inventory.affectedAccessPaths.length)nwGroupDeltaFail('invalid crossroads root or plan');
+  if(i.allowAccessLoss===true||!nwGroupDeltaEqual(plan,{strategy:'dynamic-crossroads'},m))nwGroupDeltaFail('invalid crossroads root or plan');
   for(const id of i.targetIds){m.spend();if(!['road','junction'].includes(s.old.get(id)?.kind))nwGroupDeltaFail('crossroads requires network-only group');}
   const staged={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return s.after.get(e.id);})}};
-  const root=nwVerifyGroupMovementRecords(base,staged,i,{strategy:'direct'},s.inventory.mandatoryEffects,m,base);
+  const root=nwVerifyGroupMovementRecords(base,staged,i,{strategy:'direct'},s.inventory.mandatoryEffects,m,base,true);
   return nwVerifyComposedCrossroads(base,staged,after,root,reported,m);
  }
  if(!plan.strategy.startsWith('clearance-'))return nwVerifyGroupMovementDelta(base,after,request,plan,reported,m);

@@ -5,6 +5,8 @@ import {nwEmptyProject,nwCreateStructureMeter} from '../src/native/world-structu
 import {nwValidateGeometry} from '../src/native/world-geometry.js';
 import {nwInspectCrossroads,nwSurveyStagedCrossroads,nwBuildStagedCrossroads,nwVerifyStagedCrossroads,nwBuildJunctionWeld,nwVerifyJunctionWeld} from '../src/native/world-crossroads.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
+import {nwNormalizeCoordinated,nwChooseCoordinated,nwVerifyCoordinatedDelta,nwChooseGroupCandidate} from '../src/native/world-coordinator.js';
+import {nwVerifyGroupDelta} from '../src/native/world-group-delta.js';
 const ns='0123456789abcdef0123456789abcdef',wn='fedcba9876543210fedcba9876543210';
 const p=(x,y)=>({x,y,z:0});
 function fixture(){return nwEmptyProject(wn,ns,'Crossroads');}
@@ -246,5 +248,35 @@ test('DC-3A strict road reshape uses reviewed topology reservation, manual root 
  assert(out.effects.filter(e=>e.id!==r.id).every(e=>e.actor==='automated'));
  assert.deepEqual(nwVerifyRoadEditDelta(f,out.project,q,res,out.effects),out.effects);
  assert.throws(()=>nwVerifyRoadEditDelta(f,out.project,q,res,out.effects.slice(1)),/effect inventory differs/);
+ assert.deepEqual(f,before);
+});
+
+
+function servedMovingCrossroads(){
+ const f=fixture(),a=junction(f,p(0,0)),b=junction(f,p(100,0)),r=road(f,a,b);
+ const crossing=road(f,junction(f,p(40,8)),junction(f,p(40,70)));
+ const building=add(f,'building',{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:4,y:0},{x:4,y:4},{x:0,y:4}],holes:[]}],transform:{x:70,y:35,z:0,rotation:0}},{functionalClass:'access-required',height:3,ports:[{key:'entry',point:{x:2,y:0},role:'entrance'}]});
+ const path=add(f,'accessPath',{kind:'freePath',points:[p(72,35),p(72,3)]},{width:1,rights:'public'});path.origin='generated';
+ const relation=(kind,sourceId,targetId,payload)=>{const e={id:'e:'+ns+':'+(++f.world.allocation.namespaces[0].highWater),kind,sourceId,targetId,payload};f.world.relations.push(e);return e;};
+ const binding=relation('access-binding',building.id,path.id,{slot:'pedestrian',entrance:{kind:'port',key:'entry'},providerPort:{kind:'endpoint',end:'start'},mode:'pedestrian'});
+ const edge=relation('connection',path.id,r.id,{sourcePort:{kind:'endpoint',end:'end'},targetPort:{kind:'roadStation',distance:72,side:'left'},mode:'pedestrian'});
+ nwValidateRelationships(f);return {f,a,b,r,crossing,path,building,binding,edge};
+}
+test('DC-4B moved served road forges crossing and repairs only original access and station identities',()=>{
+ const {f,a,r,path,building,binding,edge}=servedMovingCrossroads(),before=structuredClone(f),q=nwNormalizeCoordinated({targetId:r.id,dx:0,dy:20,allowClearance:false});
+ const winner=nwChooseCoordinated(f,q);assert.equal(winner.plan.strategy,'dynamic-crossroads');
+ const out=winner.proposal,w=out.project.world,get=id=>w.entities.find(e=>e.id===id),c=w.relations.find(e=>e.id===edge.id);
+ assert.deepEqual(get(path.id).geometry.points,[p(72,35),p(72,23)]);
+ assert.notEqual(c.targetId,r.id);assert.equal(c.payload.targetPort.distance,32);assert.equal(c.payload.targetPort.side,'left');
+ assert.deepEqual(get(building.id),building);assert.deepEqual(w.relations.find(e=>e.id===binding.id),binding);
+ assert.equal(out.effects.filter(e=>e.action==='create').length,3);assert(out.effects.some(e=>e.id===path.id&&e.action==='reshape'));
+ assert.deepEqual(nwVerifyCoordinatedDelta(f,out.project,q,winner.plan,out.effects),out.effects);
+ const bad=structuredClone(out.project);bad.world.relations.find(e=>e.id===edge.id).payload.targetPort.distance++;
+ assert.throws(()=>nwVerifyCoordinatedDelta(f,bad,q,winner.plan,out.effects),/station delta differs/);
+ const locked=structuredClone(f);locked.world.policies.locks.push({targetId:path.id,aspect:'geometry'});
+ assert.throws(()=>nwChooseCoordinated(locked,q),/no verified/);
+ const g={operation:'group-translate',targetIds:[r.id,a.id],dx:0,dy:20};
+ const group=nwChooseGroupCandidate(f,g);assert.equal(group.plan.strategy,'dynamic-crossroads');
+ assert.deepEqual(group.proposal.project,out.project);assert.deepEqual(nwVerifyGroupDelta(f,group.proposal.project,g,group.plan,group.proposal.effects),group.proposal.effects);
  assert.deepEqual(f,before);
 });
