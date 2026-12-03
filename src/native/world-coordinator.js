@@ -4,13 +4,15 @@ import { NwDiagnosticError, nwGetDiagnostic, nwCreateCandidateFailure, nwIsEngin
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
 import { nwBuildTranslation,nwMovePoint,nwMovePolicy } from './world-transformation.js';
-import { nwBuildGroupTranslation,nwStageGroupAccessRecovery } from './world-group-translation.js';
+import { nwBuildGroupTranslation,nwStageGroupAccessRecovery,nwStageGroupRoots } from './world-group-translation.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
 import { nwVerifyGroupDelta,nwVerifyGroupMovementDelta } from './world-group-delta.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
+import {nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads} from './world-crossroads.js';
+import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import { nwInheritFacts } from './world-facts.js';
 import { nwBuildReconstruction,nwVerifyReconstructionDelta } from './world-reconstruction.js';
 import {nwAccessSearchLease} from './world-access-treasury.js';
@@ -93,7 +95,44 @@ function nwCoordVerifyRecoveryRoot(i){return (base,after,effects,m)=>{
  nwMovePolicy(base.world,actual,i.targetId,m);nwValidateRelationships(after,m);
  return actual;
 };}
+// Strict network roots only. Reuse the qualified staged translation
+// closure and original-world policy before composing any topology.
+function nwCoordForgeRoot(base,i,m){
+ const intent=nwNormalizeCoordinated(i);
+ if(intent.allowAccessLoss===true)nwCoordFail('permissive crossroads not yet supported','CANDIDATE_UNSUPPORTED');
+ const target=base.world.entities.find(e=>{m.spend();return e.id===intent.targetId;});
+ if(!target||!['road','junction'].includes(target.kind))nwCoordFail('crossroads requires network root','CANDIDATE_UNSUPPORTED');
+ const moved=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:[target.id]),effects=[];
+ for(const e of base.world.entities){
+  m.spend();
+  if(moved.has(e.id))effects.push({id:e.id,kind:'junction',action:'translate'});
+  else if(e.kind==='road'&&(moved.has(e.payload.startId)||moved.has(e.payload.endId)))effects.push({id:e.id,kind:'road',action:e.id===target.id?'translate':'reshape'});
+ }
+ effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+ const staged=nwCoordStageAccessRecovery(intent)(base,m);
+ nwVerifyTranslationDelta(base,staged,intent,effects,m);
+ nwMovePolicy(base.world,effects,intent.targetId,m);
+ return {intent,staged,effects:effects.map(e=>{m.spend();return {...e,actor:e.id===target.id?'manual':'automated'};})};
+}
+function nwCoordGroupForge(base,intent,m){
+ if(intent.allowAccessLoss===true)nwCoordFail('permissive group crossroads not yet supported','CANDIDATE_UNSUPPORTED');
+ const s=nwStageGroupRoots(base,intent,m);
+ for(const id of s.intent.targetIds){m.spend();if(!['road','junction'].includes(s.old.get(id)?.kind))nwCoordFail('crossroads requires network-only group','CANDIDATE_UNSUPPORTED');}
+ if(s.inventory.affectedAccessPaths.length)nwCoordFail('dependent road requires infrastructure reconciliation','CANDIDATE_UNSUPPORTED');
+ const authority=nwCreateAuthority(base.world,m),list=s.inventory.mandatoryEffects;
+ for(const id of s.intent.targetIds){m.spend();const e=s.old.get(id);if(e.kind==='road'&&e.geometry.interior.length)nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'},{defaultAllowed:true});}
+ for(const e of list){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true});}
+ for(const e of s.inventory.relationGuards){m.spend();nwRequireAuthority(authority,e,{defaultAllowed:true,guard:true});}
+ const staged={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return s.after.get(e.id);})}};
+ const out=nwBuildStagedCrossroads(base,staged,m);
+ return {...out,intent:s.intent,effects:nwComposeCrossroadsEffects(list,out.effects,m)};
+}
 export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
+ if(plan.strategy==='dynamic-crossroads'){
+  if(!nwCoordEq(plan,{strategy:'dynamic-crossroads'},m))nwCoordFail('invalid crossroads plan');
+  const root=nwCoordForgeRoot(base,i,m),out=nwBuildStagedCrossroads(base,root.staged,m);
+  return {...out,intent:root.intent,effects:nwComposeCrossroadsEffects(root.effects,out.effects,m)};
+ }
  let r;
  if(plan.strategy==='access-lifecycle-collection'){
   if(i.allowAccessLoss!==true)nwCoordFail('access lifecycle not authorized','CONSENT_REQUIRED');
@@ -115,6 +154,11 @@ export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  return {...r,intent:i};
 }
 export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateStructureMeter()){
+ if(plan.strategy==='dynamic-crossroads'){
+  if(!nwCoordEq(plan,{strategy:'dynamic-crossroads'},m))nwCoordFail('invalid crossroads plan');
+  const root=nwCoordForgeRoot(base,i,m);
+  return nwVerifyComposedCrossroads(base,root.staged,after,root.effects,reported,m);
+ }
  if(plan.strategy==='access-lifecycle-collection'){
   if(i.allowAccessLoss!==true)nwCoordFail('access lifecycle not authorized','CONSENT_REQUIRED');
   return nwVerifyAccessRecoveryCollection(base,after,nwCoordStageAccessRecovery(i),nwCoordRecoveryRoot(i),nwCoordVerifyRecoveryRoot(i),plan,reported,m,true);
@@ -167,7 +211,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    attempts.push({strategy:label,result:'verified',work:m.snapshot().spent-before});
    return {plan,proposal,attempts};
   }catch(e){
-   if(!nwIsEngineRefusal(e,'move','geometry','relationships','structure','authority','access','clearance','coordination','access-service','access-recovery'))throw e;
+   if(!nwIsEngineRefusal(e,'move','geometry','relationships','structure','authority','access','clearance','coordination','access-service','access-recovery','crossroads'))throw e;
    if(label==='access-lifecycle-collection'&&nwDiagnosticCodeIs(e,'AUTHORITY_RESTRICTION'))throw e;
    attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
    return null;
@@ -216,6 +260,9 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  const accessConsumer=target.kind==='building'&&target.payload.functionalClass==='access-required';
  if(winner&&!accessConsumer)return i.allowAccessLoss&&['road','junction'].includes(target.kind)?finishPreserved(winner):winner;
  if(['road','junction'].includes(target.kind)){
+  if(!i.allowAccessLoss&&attempts[0]?.diagnostic?.code==='GEOMETRIC_CONFLICT'){
+   winner=attempt('dynamic-crossroads',()=>run({strategy:'dynamic-crossroads'}));if(winner)return winner;
+  }
   winner=attempt('road-access',()=>run({strategy:'road-access'}));if(winner)return finishPreserved(winner);
   winner=attempt('road-reassign',()=>{
    const proposal=nwBuildTranslation(base,i,m,true,{discover:true});
@@ -323,7 +370,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
    // Optional improvements cannot force a valid incumbent to fail on a
    // denied additional write. Required strategies preserve authority errors.
    // Never swallow structural, programming, verification or budget faults.
-   if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','clearance','access-service','access-recovery')&&!(optional&&nwIsEngineRefusal(e,'authority')))throw e;
+   if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','clearance','access-service','access-recovery','crossroads','coordination')&&!(optional&&nwIsEngineRefusal(e,'authority')))throw e;
    if(label==='access-lifecycle-collection'&&nwDiagnosticCodeIs(e,'AUTHORITY_RESTRICTION'))throw e;
    attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
    return null;
@@ -358,7 +405,13 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
    const proposal=nwBuildGroupTranslation(base,intent,m,strategy,base,null,preferBetter);
    return {plan:{strategy,...(strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})},proposal};
   },!!incumbent);
-  if(!winner)continue;
+  if(!winner){
+   if(strategy==='direct'&&!directOnly&&!intent.allowAccessLoss&&attempts.at(-1)?.diagnostic?.code==='GEOMETRIC_CONFLICT'){
+    const crossing=attempt('dynamic-crossroads',()=>({plan:{strategy:'dynamic-crossroads'},proposal:nwCoordGroupForge(base,intent,m)}));
+    if(crossing)return crossing;
+   }
+   continue;
+  }
   if(!incumbent){
    incumbent=winner;
    if(directOnly)return winner;
@@ -409,6 +462,10 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
 // publication, including actual retirement, original authority and bytes.
 export function nwBuildReviewedGroup(base,intent,plan,m=nwCreateStructureMeter(),allowClearance=false){
  if(typeof allowClearance!=='boolean'||typeof plan?.strategy!=='string')nwCoordFail('invalid reviewed group plan');
+ if(plan.strategy==='dynamic-crossroads'){
+  if(!nwCoordEq(plan,{strategy:'dynamic-crossroads'},m))nwCoordFail('invalid group crossroads plan');
+  return nwCoordGroupForge(base,intent,m);
+ }
  if(plan.strategy==='access-lifecycle-collection'){
   if(intent.allowAccessLoss!==true)nwCoordFail('group lifecycle not authorized','CONSENT_REQUIRED');
   return nwBuildAccessRecoveryCollection(base,(p,m)=>nwStageGroupAccessRecovery(p,intent,m),(p,m)=>nwBuildGroupTranslation(p,intent,m),plan,m,true);

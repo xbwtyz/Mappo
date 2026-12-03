@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.34.0 development — DC-3B network movement crossroads
+
+Eligible strict coordinated road/junction and network-only group translation can review `dynamic-crossroads` after direct geometric refusal. Existing request shape and direct-only behavior remain; exact consent includes new junction/road identities and automated split effects. Dependent roads and permissive topology remain separate. Pending exact-head qualification.
+
 ## 0.34.0 development — DC-3A strict reshape crossroads
 
 Eligible strict road reshape can construct multiple exact intersection sites as one reviewed transaction; original start-side road IDs, widths and unaffected records remain. Existing request shape, strict connectivity and exact consent remain. Dependent roads, ambiguous contacts and unsupported topology refuse. Pending qualification; final API increment at DC-5.

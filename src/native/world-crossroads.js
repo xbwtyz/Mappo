@@ -326,3 +326,26 @@ export function nwVerifyStagedCrossroads(base,staged,after,reported,m=nwCreateSt
  if(!eq(plan.effects,reported))nwCrossroadsFail('forge effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
  nwForgeValidate(after,plan,m);return plan.effects;
 }
+
+
+// Shared root/companion effect composition. The selected root keeps its
+// original action and actor; every additional topology write is reviewed.
+export function nwComposeCrossroadsEffects(root,companions,m){
+ const rows=new Map();for(const e of companions){m.spend();rows.set(e.id,e);}
+ for(const e of root){m.spend();rows.set(e.id,e);}
+ return [...rows.values()].sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
+}
+export function nwVerifyComposedCrossroads(base,staged,after,root,reported,m){
+ const old=new Map();for(const e of staged.world.entities){m.spend();old.set(e.id,e);}
+ const companions=[];
+ for(const e of after.world.entities){
+  m.spend();
+  if(!old.has(e.id))companions.push({id:e.id,kind:e.kind,action:'create',actor:'automated'});
+  else if(e.kind==='road'&&!nwCrossroadsEqual(old.get(e.id),e,m))companions.push({id:e.id,kind:'road',action:'reshape',actor:'automated'});
+ }
+ companions.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
+ nwVerifyStagedCrossroads(base,staged,after,companions,m);
+ const expected=nwComposeCrossroadsEffects(root,companions,m);
+ if(!nwCrossroadsEqual(expected,reported,m))nwCrossroadsFail('crossroads root effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ return expected;
+}

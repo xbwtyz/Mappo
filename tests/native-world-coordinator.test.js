@@ -354,3 +354,22 @@ test('The Access Trials — strict versus permissive paired Scout',()=>{
  }));
  console.log('NATIVE_ACCESS_TRIAL_SUMMARY '+JSON.stringify({seed:42,preset:'small',pairedCases:cases.length,executed:rows.length,summary}));
 });
+
+
+test('DC-3B coordinated road and junction movement constructs reviewed intersections atomically',()=>{
+ for(const singleJunction of [false,true]){
+  const {host:h}=unionFixture(),add=q=>{const r=h.previewRoad(q);apply(h,r);return r.effects.find(e=>e.action==='create').id;};
+  const j=(x,y)=>add({operation:'junction-create',x,y});
+  const a=j(400,400),b=j(500,400),r=add({operation:'road-create',startId:a,endId:b,width:6});
+  add({operation:'road-create',startId:j(450,430),endId:j(450,490),width:6});
+  const before=h.view(),q=nwNormalizeCoordinated({targetId:singleJunction?b:r,dx:0,dy:singleJunction?80:60,allowClearance:false});
+  const winner=nwChooseCoordinated(before.document.project,q);
+  assert.equal(winner.plan.strategy,'dynamic-crossroads');assert.equal(winner.proposal.effects.filter(e=>e.action==='create').length,3);
+  const review=h.previewCoordinated(q);assert.equal(review.strategy,'dynamic-crossroads');assert.equal(h.view(),before);
+  h.cancelMove();assert.equal(h.view(),before);
+  const after=apply(h,h.previewCoordinated(q));assert.deepEqual(nwCanonicalWorldBytes(after),nwCanonicalWorldBytes(winner.proposal.project));
+  assert.throws(()=>nwVerifyCoordinatedDelta(before.document.project,after,q,winner.plan,winner.proposal.effects.slice(1)),/effect inventory differs/);
+  assert.equal(h.undo().document.project.world.entities.length,before.document.project.world.entities.length);
+  assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(after));
+ }
+});

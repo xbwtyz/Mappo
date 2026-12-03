@@ -1,6 +1,6 @@
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
 import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
-import { nwInspectCrossroads,nwSurveyStagedCrossroads,nwBuildStagedCrossroads,nwVerifyStagedCrossroads,nwPlanJunctionWeld,nwBuildJunctionWeld,nwVerifyJunctionWeld } from './world-crossroads.js';
+import { nwInspectCrossroads,nwSurveyStagedCrossroads,nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads,nwPlanJunctionWeld,nwBuildJunctionWeld,nwVerifyJunctionWeld } from './world-crossroads.js';
 // RD-1: explicit creation between existing junctions and unserved road retirement.
 // No implied land deletion, new junctions, or provider retirement cascade.
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
@@ -451,11 +451,6 @@ function nwRoadEditNew(i,res){
  if(i.operation==='junction-create')return {id:res.addresses[0].id,kind:'junction',origin:'authored',geometry:{kind:'point',position:{x:i.x,y:i.y,z:0}},payload:{}};
  return {id:res.addresses[0].id,kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId:i.startId,endId:i.endId,width:i.width,class:'ordinary',rights:'public'}};
 }
-function nwRoadForgeEffects(root,companions,m){
- const rows=new Map();for(const e of companions){m.spend();rows.set(e.id,e);}
- for(const e of root){m.spend();rows.set(e.id,e);}
- return [...rows.values()].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
-}
 function nwRoadForgeRoot(base,i,res,m){
  const intent=nwNormalizeRoadEdit(i);
  if(intent.operation!=='road-reshape'||intent.allowAccessLoss===true||!nwRoadEditEq(res,{strategy:'road-reshape-crossroads'},m))nwRoadEditFail('invalid reviewed crossroads strategy','INTERNAL_VERIFICATION_DEFECT');
@@ -465,7 +460,7 @@ function nwRoadForgeRoot(base,i,res,m){
 export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
  if(res?.strategy==='road-reshape-crossroads'){
   const {intent,plan,staged}=nwRoadForgeRoot(base,i,res,m),out=nwBuildStagedCrossroads(base,staged,m);
-  return {...out,intent,effects:nwRoadForgeEffects(plan.effects,out.effects,m)};
+  return {...out,intent,effects:nwComposeCrossroadsEffects(plan.effects,out.effects,m)};
  }
  if(res?.strategy==='access-lifecycle-collection'){
   const intent=nwNormalizeRoadEdit(i);
@@ -499,24 +494,7 @@ export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
 export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStructureMeter()){
  if(res?.strategy==='road-reshape-crossroads'){
   const {plan,staged}=nwRoadForgeRoot(base,i,res,m);
-  // Reconstruct topology effect inventory independently from accepted
-  // records and the fixed reviewed root. The root's manual reshape is
-  // represented once; the forge independently checks its split authority.
-  const old=new Map();for(const e of staged.world.entities){m.spend();old.set(e.id,e);}
-  const companions=[];
-  for(const e of after.world.entities){
-   m.spend();
-   if(!old.has(e.id))companions.push({id:e.id,kind:e.kind,action:'create',actor:'automated'});
-   else if(e.kind==='road'){
-    const prior=old.get(e.id);
-    if(!nwRoadEditEq(prior,e,m))companions.push({id:e.id,kind:'road',action:'reshape',actor:'automated'});
-   }
-  }
-  companions.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
-  nwVerifyStagedCrossroads(base,staged,after,companions,m);
-  const expected=nwRoadForgeEffects(plan.effects,companions,m);
-  if(!nwRoadEditEq(expected,reported,m))nwRoadEditFail('crossroads root effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
-  return expected;
+  return nwVerifyComposedCrossroads(base,staged,after,plan.effects,reported,m);
  }
  if(res?.strategy==='access-lifecycle-collection'){
   const intent=nwNormalizeRoadEdit(i);

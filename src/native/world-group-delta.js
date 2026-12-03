@@ -10,6 +10,8 @@ import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.j
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
+import {nwVerifyComposedCrossroads} from './world-crossroads.js';
+import {nwStageGroupRoots} from './world-group-translation.js';
 import { nwGeometryWorldPolygons,nwGeometryPolygonsContact,nwGeometryPathHitsPolygons } from './world-geometry.js';
 import { NW_CLEARANCE_LIMIT } from './world-clearance.js';
 function nwGroupDeltaFail(s,code='INTERNAL_VERIFICATION_DEFECT',evidence={}){throw new NwDiagnosticError(code,('Native group delta: '+s).slice(0,1000),evidence,'verification');}
@@ -82,7 +84,7 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
  if(Math.hypot(terminal.x-bend.x,terminal.y-bend.y)<=rad+0.001||!straight&&travel<=rad+0.001)nwGroupDeltaFail('repaired route lacks clearance');
  if(!nwGroupDeltaEqual(r,straight?[{x:ex,y:ey,z:0},terminal]:[{x:ex,y:ey,z:0},bend,terminal],m))nwGroupDeltaFail('repaired route geometry differs');
 }
-export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nwCreateStructureMeter(),authorityBase=base){
+function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authorityBase){
  const i=nwNormalizeGroupIntent(request,m),a=base.world,b=after.world,eq=(x,y)=>nwGroupDeltaEqual(x,y,m),strategy=plan?.strategy;
  if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDeltaFail('unsupported movement strategy');
  const fields=strategy==='alternate-provider'?['reassignments','strategy']:['strategy'];
@@ -196,8 +198,11 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
  for(const id of repairGuards){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
  for(const row of reassigned){m.spend();nwRequireAuthority(authority,{id:row.connectionId,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:newEdges.get(row.connectionId)});}
  if(!eq(actual,reported))nwGroupDeltaFail('reported effect inventory differs');
- nwValidateRelationships(after,m);
  return actual;
+}
+export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nwCreateStructureMeter(),authorityBase=base){
+ const actual=nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authorityBase);
+ nwValidateRelationships(after,m);return actual;
 }
 
 // RE-7E2: derive actual retired records from original/final worlds, then
@@ -210,6 +215,14 @@ export function nwVerifyGroupDelta(base,after,request,plan,reported,m=nwCreateSt
   const i=nwNormalizeGroupIntent(request,m);
   if(i.allowAccessLoss!==true)nwGroupDeltaFail('group lifecycle not authorized','CONSENT_REQUIRED');
   return nwVerifyAccessRecoveryCollection(base,after,(p,m)=>nwStageGroupAccessRecovery(p,i,m),(p,m)=>nwBuildGroupTranslation(p,i,m),(p,a,e,m)=>nwVerifyGroupMovementDelta(p,a,i,{strategy:'direct'},e,m),plan,reported,m,true);
+ }
+ if(plan.strategy==='dynamic-crossroads'){
+  const i=nwNormalizeGroupIntent(request,m),s=nwStageGroupRoots(base,i,m);
+  if(i.allowAccessLoss===true||!nwGroupDeltaEqual(plan,{strategy:'dynamic-crossroads'},m)||s.inventory.affectedAccessPaths.length)nwGroupDeltaFail('invalid crossroads root or plan');
+  for(const id of i.targetIds){m.spend();if(!['road','junction'].includes(s.old.get(id)?.kind))nwGroupDeltaFail('crossroads requires network-only group');}
+  const staged={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return s.after.get(e.id);})}};
+  const root=nwVerifyGroupMovementRecords(base,staged,i,{strategy:'direct'},s.inventory.mandatoryEffects,m,base);
+  return nwVerifyComposedCrossroads(base,staged,after,root,reported,m);
  }
  if(!plan.strategy.startsWith('clearance-'))return nwVerifyGroupMovementDelta(base,after,request,plan,reported,m);
  if(!allowClearance)nwGroupDeltaFail('group clearance not authorized');

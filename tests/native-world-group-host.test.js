@@ -128,3 +128,22 @@ test('U-06B repeated 250 metre single movement retains truthful connectivity and
  }
  assert.equal(h.history().undo,2);t.diagnostic(JSON.stringify(observations));
 });
+
+
+test('DC-3B network-only group translation forges multiple intersections with direct-only refusal and exact replay',()=>{
+ const {h}=fixture(),add=q=>{const r=h.previewRoad(q);h.applyMove(r,approve(r));return r.effects.find(e=>e.action==='create').id;};
+ const j=(x,y)=>add({operation:'junction-create',x,y});
+ const a=j(400,400),b=j(500,400),r=add({operation:'road-create',startId:a,endId:b,width:6});
+ for(const x of [430,470])add({operation:'road-create',startId:j(x,430),endId:j(x,490),width:6});
+ const before=h.view(),q=req([a,r],0,60);
+ assert.throws(()=>h.previewGroup(q,false,true),/no group candidate/);assert.equal(h.view(),before);
+ const winner=nwChooseGroupCandidate(before.document.project,q);
+ assert.equal(winner.plan.strategy,'dynamic-crossroads');
+ const rview=h.previewGroup(q);assert.equal(rview.strategy,'dynamic-crossroads');assert.equal(rview.effects.filter(e=>e.action==='create').length,6);
+ assert.equal(h.view(),before);assert.throws(()=>h.applyMove(rview,[r]),/consent/);
+ const after=h.applyMove(h.previewGroup(q),approve(rview)).document.project;
+ assert.deepEqual(bytes(after),bytes(winner.proposal.project));
+ assert.throws(()=>nwVerifyGroupDelta(before.document.project,after,q,winner.plan,winner.proposal.effects.slice(1)),/effect inventory differs/);
+ assert.equal(h.undo().document.project.world.entities.length,before.document.project.world.entities.length);
+ assert.deepEqual(bytes(h.redo().document.project),bytes(after));
+});

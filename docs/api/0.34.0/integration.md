@@ -68,3 +68,5 @@ Road playgrounds use `world.generate` with optional `mode: 'roads-only'`, the ex
 `junction-weld` is an explicit topology edit, not automatic snapping. Review the source retirement and all incident road reshape effects; request exact consent before applying. The destination junction retains identity. Served source roads are refused in this version.
 
 Dynamic Crossroads DC-3A (development candidate): strict `road-reshape` may propose exact X/T construction at multiple sites on eligible unserved roads. Inspect all automated companion effects before Apply; no implicit proximity connection, dependent closure, or permissive access loss. The request shape remains unchanged; final version advancement follows DC-5.
+
+DC-3B development candidate: coordinated `translate` for road/junction and `group-translate` with network-only roots may propose `dynamic-crossroads` after a direct geometric refusal. Direct-only and permissive access modes remain unchanged. Approve actual root and topology effects together; no demolition or implicit weld. Served roads require DC-4.
