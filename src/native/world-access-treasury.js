@@ -31,3 +31,24 @@ export function nwAccessSearchLease(root,tuning=NW_ACCESS_TREASURY){
   snapshot(){return {spent,remaining:limit-spent};}
  }));
 }
+
+
+// Optional lifecycle comparison uses a fraction of the existing search
+// lease, never consumes the separate verification reserve, and never
+// refills. Only this exact local cap signal may return a verified incumbent.
+export function nwOptionalAccessComparisonLease(parent){
+ const limit=Math.min(200000,Math.floor(parent.snapshot().remaining/2));
+ let spent=0,capError=null;
+ const meter=nwInheritFacts(parent,Object.freeze({
+  spend(n=1){
+   if(!Number.isSafeInteger(n)||n<1)nwTreasuryFail('invalid optional comparison charge','INTERNAL_VERIFICATION_DEFECT');
+   if(n>limit-spent){
+    capError=new NwDiagnosticError('OPTIONAL_RECONSTRUCTION_CAP','Native access treasury: optional lifecycle comparison cap exhausted',{work:{spent,budget:limit}},'access-treasury');
+    throw capError;
+   }
+   parent.spend(n);spent+=n;
+  },
+  snapshot(){return {spent,remaining:limit-spent};}
+ }));
+ return Object.freeze({meter,isCap:error=>capError!==null&&error===capError});
+}

@@ -8,7 +8,7 @@ import {nwCanonicalWorldBytes} from './world-archive.js';
 import {nwRecoveryEqual,nwRecoveryIndex,nwRecoverySort,nwInventoryAffectedAccess} from './world-access-inventory.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import {nwAccessRoadDistance,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows} from './world-access.js';
-import {NW_ACCESS_TREASURY,nwAccessTuning,nwAccessSearchLease} from './world-access-treasury.js';
+import {NW_ACCESS_TREASURY,nwAccessTuning,nwAccessSearchLease,nwOptionalAccessComparisonLease} from './world-access-treasury.js';
 import {nwAssertExactConnectivityLoss} from './world-connectivity-policy.js';
 import {NwDiagnosticError,nwIsEngineRefusal,nwDiagnosticCodeIs} from './world-diagnostic.js';
 function nwRecoveryFail(message,code='INTERNAL_VERIFICATION_DEFECT'){
@@ -247,21 +247,49 @@ export function nwRecoveryMayImprove(incumbent,m){
 // shared outer search lease. Fixed lifecycle verification, never rediscovery.
 export function nwChooseAccessRecoveryStrategy(base,stageRoots,buildRoot,verifyRoot,preserve,verifyPreserved,root,allowAccessLoss=false,tuning=NW_ACCESS_TREASURY){
  const config=nwAccessTuning(tuning),m=nwAccessSearchLease(root,config),{stage,ids}=nwRecoveryCollectionInputs(base,stageRoots,m);
- const inventory=nwInventoryAccessRecovery(base,stage,m),begin=m.snapshot().spent;
- let incumbent=null,scores=null;
+ let incumbent=null;
  try{incumbent=preserve(base,m);}
  catch(e){if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','authority','coordination','access-recovery'))throw e;if(nwDiagnosticCodeIs(e,'AUTHORITY_RESTRICTION'))throw e;}
  if(incumbent){
   verifyPreserved(base,incumbent.proposal.project,incumbent.plan,incumbent.proposal.effects,m);
   nwAssertExactConnectivityLoss(base,incumbent.proposal.project,[],m);
-  scores=nwRecoveryCandidateScores(base,incumbent.proposal.project,inventory,m);
-  if(!nwRecoveryMayImprove(scores,m)||m.snapshot().remaining<=2*(m.snapshot().spent-begin))return {...incumbent,selection:{regenerationAttempted:false,work:m.snapshot().spent}};
+  const comparison=nwComparePreservedAccessRecovery(base,incumbent,stageRoots,buildRoot,verifyRoot,m);
+  return {...comparison.winner,selection:{regenerationAttempted:comparison.attempted,work:m.snapshot().spent}};
  }
  let result;
  try{result=nwRecoveryRun(base,ids,buildRoot,m,{stage,allowAccessLoss,tuning:config});}
- catch(e){if(incumbent&&nwIsEngineRefusal(e,'access-service','access-recovery','authority','relationships','geometry','group','move','access'))return {...incumbent,selection:{regenerationAttempted:true,work:m.snapshot().spent}};throw e;}
+ catch(e){throw e;}
  const plan={strategy:'access-lifecycle-collection',rows:result.rows},proposal=result.proposal;
  nwVerifyAccessRecoveryCollection(base,proposal.project,stageRoots,buildRoot,verifyRoot,plan,proposal.effects,m,allowAccessLoss);
- if(incumbent&&!nwRecoveryCandidateImproves(scores,nwRecoveryCandidateScores(base,proposal.project,inventory,m),m))return {...incumbent,selection:{regenerationAttempted:true,work:m.snapshot().spent,research:result.research}};
  return {plan,proposal,research:result.research,selection:{regenerationAttempted:true,work:m.snapshot().spent}};
+}
+
+
+// U-06B: improve an already independently verified, connected incumbent.
+// Caller supplies the existing search lease (not the outer Review meter).
+// No disconnected candidate can replace a valid connected one. Reuse the
+// common collection planner and represented consumer scoring, no new solver.
+export function nwComparePreservedAccessRecovery(base,incumbent,stageRoots,buildRoot,verifyRoot,parent){
+ const lease=nwOptionalAccessComparisonLease(parent),m=lease.meter;
+ let attempted=false,verifiedCandidate=false,reason='no-benefit';
+ try{
+  const stage=stageRoots(base,m),inventory=nwInventoryAccessRecovery(base,stage,m);
+  if(!inventory.length)return {winner:incumbent,attempted,reason};
+  const scores=nwRecoveryCandidateScores(base,incumbent.proposal.project,inventory,m);
+  if(!nwRecoveryMayImprove(scores,m))return {winner:incumbent,attempted,reason};
+  attempted=true;
+  const result=nwRecoveryRun(base,inventory.map(r=>r.targetId),buildRoot,m,{stage,allowAccessLoss:false});
+  const plan={strategy:'access-lifecycle-collection',rows:result.rows},proposal=result.proposal;
+  const next=nwRecoveryCandidateScores(base,proposal.project,inventory,m);
+  if(!nwRecoveryCandidateImproves(scores,next,m))return {winner:incumbent,attempted,reason:'no-improvement'};
+  // Any disagreement in verification is a defect, not optional refusal.
+  verifiedCandidate=true;
+  nwVerifyAccessRecoveryCollection(base,proposal.project,stageRoots,buildRoot,verifyRoot,plan,proposal.effects,m,false);
+  return {winner:{plan,proposal},attempted,reason:'improved'};
+ }catch(error){
+  if(lease.isCap(error))return {winner:incumbent,attempted,reason:'optional-cap'};
+  if(!verifiedCandidate&&nwIsEngineRefusal(error,'access-service','access-recovery','authority','relationships','geometry','group','move','access','access-policy'))return {winner:incumbent,attempted,reason:'optional-refusal'};
+  if(verifiedCandidate&&!nwDiagnosticCodeIs(error,'RESOURCE_EXHAUSTED','INTERNAL_VERIFICATION_DEFECT'))nwRecoveryFail('independent optional comparison verification failed: '+String(error?.message??error).slice(0,700));
+  throw error;
+ }
 }

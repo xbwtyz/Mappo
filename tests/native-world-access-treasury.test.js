@@ -4,10 +4,12 @@ import {nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwCreatePreviewHost} from '../src/native/preview-host.js';
 import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
 import {nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta} from '../src/native/world-access-service.js';
-import {NW_ACCESS_TREASURY,nwAccessTuning,nwAccessSearchLease} from '../src/native/world-access-treasury.js';
-import {nwInventoryAccessRecovery,nwRecoveryCandidateScores,nwRecoveryCandidateImproves,nwChooseAccessRecoveryStrategy,nwChooseAccessRecoveryCollection} from '../src/native/world-access-recovery.js';
+import {NW_ACCESS_TREASURY,nwAccessTuning,nwAccessSearchLease,nwOptionalAccessComparisonLease} from '../src/native/world-access-treasury.js';
+import {nwInventoryAccessRecovery,nwRecoveryCandidateScores,nwRecoveryCandidateImproves,nwChooseAccessRecoveryStrategy,nwChooseAccessRecoveryCollection,nwComparePreservedAccessRecovery} from '../src/native/world-access-recovery.js';
 import {nwStageGroupRoots,nwBuildGroupTranslation} from '../src/native/world-group-translation.js';
 import {nwVerifyGroupMovementDelta} from '../src/native/world-group-delta.js';
+import {nwValidateRelationships} from '../src/native/world-relationships.js';
+import {NwDiagnosticError} from '../src/native/world-diagnostic.js';
 const meter=()=>nwCreateStructureMeter(),code=c=>e=>e.diagnostic?.code===c;
 function fixture(){
  let n=0;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0')});
@@ -56,4 +58,25 @@ test('Treasury strategy keeps an equally good preserved route and reports collec
  const collection=nwChooseAccessRecoveryCollection(base,stage,build,meter());
  assert.equal(collection.research.consumers.length,2);assert(collection.research.work>=collection.research.detachWork+collection.research.rootWork);
  assert(collection.research.consumers.every(c=>c.connected&&c.work>0&&c.search.attempts<=8));
+});
+
+test('U-06B optional comparison cap is local, nonrenewable and leaves required work available',()=>{
+ const parent=nwCreateStructureMeter(1000),lease=nwOptionalAccessComparisonLease(parent);
+ lease.meter.spend(500);assert.equal(parent.snapshot().remaining,500);
+ assert.throws(()=>lease.meter.spend(),e=>lease.isCap(e)&&code('OPTIONAL_RECONSTRUCTION_CAP')(e));
+ const unrelated=new NwDiagnosticError('OPTIONAL_RECONSTRUCTION_CAP','unrelated cap');
+ assert.equal(lease.isCap(unrelated),false);parent.spend(500);assert.equal(parent.snapshot().remaining,0);
+});
+test('U-06B actual preserved detour loses to independently verified shorter regeneration',()=>{
+ const {base,north,stage,build,verify}=fixture(),p=structuredClone(base),w=p.world,id=north[0].id;
+ const binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===id),path=w.entities.find(e=>e.id===binding.targetId),edge=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id);
+ const [a,b]=path.geometry.points,mid=(a.y+b.y)/2,offset=3;
+ path.geometry.points=[a,{...a,y:mid},{...a,x:a.x+offset,y:mid},{...b,x:b.x+offset}];
+ edge.payload.targetPort.distance+=offset;
+ nwValidateRelationships(p,meter());
+ const incumbent={plan:{strategy:'direct'},proposal:build(p,meter())};
+ verify(p,incumbent.proposal.project,incumbent.proposal.effects,meter());
+ const result=nwComparePreservedAccessRecovery(p,incumbent,stage,build,verify,nwCreateStructureMeter(1400000));
+ assert.equal(result.reason,'improved');assert.equal(result.winner.plan.strategy,'access-lifecycle-collection');
+ assert.deepEqual(result.winner.proposal.accessLossIds,[]);
 });

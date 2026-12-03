@@ -1,12 +1,12 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
-import {nwChooseAccessRecovery,nwBuildAccessRecovery,nwVerifyAccessRecovery,nwInventoryAccessRecovery,nwChooseAccessRecoveryCollection,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
+import {nwChooseAccessRecovery,nwBuildAccessRecovery,nwVerifyAccessRecovery,nwInventoryAccessRecovery,nwChooseAccessRecoveryCollection,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection,nwComparePreservedAccessRecovery} from './world-access-recovery.js';
 import { NwDiagnosticError, nwGetDiagnostic, nwCreateCandidateFailure, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
 import { nwBuildTranslation,nwMovePoint } from './world-transformation.js';
 import { nwBuildGroupTranslation,nwStageGroupAccessRecovery } from './world-group-translation.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
-import { nwVerifyGroupDelta } from './world-group-delta.js';
+import { nwVerifyGroupDelta,nwVerifyGroupMovementDelta } from './world-group-delta.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
@@ -180,6 +180,15 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   attempts.push({strategy:plan.strategy,result:'verified',work:m.snapshot().spent-before});
   return {plan,proposal,attempts};
  }
+ function finishPreserved(winner){
+  if(!i.allowAccessLoss||target.kind!=='building'||target.payload.functionalClass!=='access-required')return winner;
+  const start=m.snapshot().spent,comparison=nwComparePreservedAccessRecovery(base,winner,nwCoordStageAccessRecovery(i),nwCoordRecoveryRoot(i),nwCoordVerifyRecoveryRoot(i),m);
+  if(comparison.winner===winner){
+   attempts.at(-1).work+=m.snapshot().spent-start;return winner;
+  }
+  attempts.push({strategy:'access-lifecycle-collection',result:'verified',work:m.snapshot().spent-start});
+  return {...comparison.winner,proposal:{...comparison.winner.proposal,intent:i},attempts};
+ }
  const run=plan=>({plan,proposal:nwBuildCoordinated(base,i,plan,m)});
  let winner=attempt('direct',()=>run({strategy:'direct'}));
  const directWinner=winner;
@@ -214,11 +223,11 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   }catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;attempts.push({strategy:'access',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});}
   if(directWinner){
    let better;
-   try{better=nwAccessBetterThanDirect(base,nwCoordAccessIntent(i),directWinner.proposal.project,routes,m);}catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;return directWinner;}
-   for(const route of better){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return winner;}
-   return directWinner;
+   try{better=nwAccessBetterThanDirect(base,nwCoordAccessIntent(i),directWinner.proposal.project,routes,m);}catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;return finishPreserved(directWinner);}
+   for(const route of better){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return finishPreserved(winner);}
+   return finishPreserved(directWinner);
   }
-  for(const route of routes){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return winner;}
+  for(const route of routes){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return finishPreserved(winner);}
  }
  if(target.kind==='building'&&i.allowAccessLoss&&!attempts.some(a=>a.diagnostic?.code==='AUTHORITY_RESTRICTION')){
   winner=attempt('access-lifecycle',()=>{
@@ -300,6 +309,18 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   attempts.at(-1).work+=m.snapshot().spent-before;
   return result;
  }
+ function finishPreserved(winner){
+  if(!intent.allowAccessLoss||directOnly)return winner;
+  const start=m.snapshot().spent;
+  // Network lifecycle integration remains U-08. The independently
+  // verified root effect set already describes the kinds being moved.
+  if(winner.proposal.effects.some(e=>e.kind==='road'||e.kind==='junction'))return winner;
+  const stage=(p,m)=>nwStageGroupAccessRecovery(p,intent,m),build=(p,m)=>nwBuildGroupTranslation(p,intent,m),verify=(p,a,e,m)=>nwVerifyGroupMovementDelta(p,a,intent,{strategy:'direct'},e,m);
+  const compared=nwComparePreservedAccessRecovery(base,winner,stage,build,verify,m);
+  if(compared.winner===winner){attempts.at(-1).work+=m.snapshot().spent-start;return winner;}
+  attempts.push({strategy:'access-lifecycle-collection',result:'candidate',work:m.snapshot().spent-start});
+  return {...compared.winner,attempts};
+ }
  let incumbent=null,paths=null,scores=null;
  for(const strategy of strategies){
   if(incumbent&&!comparison(()=>nwGroupMayImprove(scores,strategy,m)))continue;
@@ -315,16 +336,17 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   if(!winner)continue;
   if(!incumbent){
    incumbent=winner;
-   if(directOnly||strategy==='alternate-provider')return winner;
+   if(directOnly)return winner;
+   if(strategy==='alternate-provider')return finishPreserved(winner);
    paths=comparison(()=>nwGroupRouteComparison(base,intent,m));
-   if(!paths)return winner;
+   if(!paths)return finishPreserved(winner);
    scores=comparison(()=>nwGroupRouteScores(paths,winner.proposal.project,m));
   }else{
    const next=comparison(()=>nwGroupRouteScores(paths,winner.proposal.project,m));
    if(comparison(()=>nwGroupRouteImproves(scores.scores,next.scores,m))){incumbent=winner;scores=next;}
   }
  }
- if(incumbent)return incumbent;
+ if(incumbent)return finishPreserved(incumbent);
  if(intent.allowAccessLoss===true&&!directOnly){
   const selected=new Set(intent.targetIds);let network=false;
   for(const e of base.world.entities){m.spend();if(selected.has(e.id)&&!['building','parcel'].includes(e.kind))network=true;}

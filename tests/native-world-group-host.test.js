@@ -101,3 +101,30 @@ test('U-06 valid preservation remains preferred for opt-in group; root locks sti
  const locked=structuredClone(base);locked.world.policies.locks.push({targetId:north[0].id,aspect:'pose'});
  assert.throws(()=>nwChooseGroupCandidate(locked,{...q,allowAccessLoss:true}),/hard-protected/);
 });
+
+test('U-06B repeated 250 metre group movement uses accepted positions and preserves exact history',t=>{
+ const {h,base}=fixture(),ids=es(base,'building').filter(e=>e.geometry.transform.y>0).slice(0,2).map(e=>e.id);
+ const observations=[];
+ for(let step=1;step<=2;step++){
+  const q={...req(ids,250,0),allowAccessLoss:true},before=h.view(),r=h.previewGroup(q);
+  assert.equal(h.view(),before);const after=h.applyMove(r,approve(r)).document.project;
+  for(const id of ids)assert.equal(get(after,id).geometry.transform.x,get(base,id).geometry.transform.x+250*step);
+  assert.equal(h.history().undo,step);
+  const connected=ids.filter(id=>after.world.relations.some(x=>x.kind==='access-binding'&&x.sourceId===id)).length;
+  observations.push({step,metres:250,strategy:r.strategy,connected,disconnected:ids.length-connected,reviewWork:h.attemptWork().review.spent,applyWork:h.attemptWork().apply.spent});
+  assert(h.attemptWork().apply.success);
+ }
+ const accepted=h.view().document.project,undo=h.undo().document.project;
+ for(const id of ids)assert.equal(get(undo,id).geometry.transform.x,get(base,id).geometry.transform.x+250);
+ assert.deepEqual(bytes(h.redo().document.project),bytes(accepted));
+ t.diagnostic(JSON.stringify(observations));
+});
+test('U-06B repeated 250 metre single movement retains truthful connectivity and fixed root displacement',t=>{
+ const {h,base}=fixture(),id=es(base,'building').find(e=>e.geometry.transform.y>0).id,observations=[];
+ for(let step=1;step<=2;step++){
+  const r=h.previewCoordinated({targetId:id,dx:250,dy:0,allowClearance:false,allowAccessLoss:true}),after=h.applyMove(r,approve(r)).document.project;
+  assert.equal(get(after,id).geometry.transform.x,get(base,id).geometry.transform.x+250*step);
+  observations.push({step,metres:250,strategy:r.strategy,connected:after.world.relations.some(x=>x.kind==='access-binding'&&x.sourceId===id),reviewWork:h.attemptWork().review.spent,applyWork:h.attemptWork().apply.spent});
+ }
+ assert.equal(h.history().undo,2);t.diagnostic(JSON.stringify(observations));
+});
