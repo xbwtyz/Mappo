@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {literalNames,referenceClass,auditDistReferences,emitAudit} from '../scripts/development/native-dist-reference-audit.mjs';
+import {researchReferenceClass,researchDisposition,auditResearchReferences,emitResearchAudit} from '../scripts/development/native-research-reference-audit.mjs';
 import {credentialKinds,workflowFindings,auditCounts} from '../scripts/development/native-security-sentinel.mjs';
 import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports, NATIVE_SMOKE_TESTS, verifyNativeSmoke, nativeBuildLane, partitionNativeGroups, focusedShardBuildLane } from '../scripts/ci-focused.mjs';
 const head='a'.repeat(40),before='b'.repeat(40),main='c'.repeat(40),old='d'.repeat(40);
@@ -616,4 +617,30 @@ test('HK-05B1 explicitly requested hosted distribution reference census',()=>{
  assert.equal(report.rows.length,130);
  assert.equal(report.rows.filter(r=>!r.protected).length,128);
  emitAudit(report);
+});
+
+
+test('HK-05B2 research reference classification and exact path admission',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',native=['tests/native-preview.test.js'],inventory=[...inv,...native],path='scripts/development/native-research-reference-audit.mjs';
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,path],push:[path],inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests([path],inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
+ assert.equal(nativeFoundationRoute({...args,push:[path+'.extra']}),'fallback');
+ assert.equal(researchReferenceClass('docs/research/evidence/test.json'),'research-internal');
+ assert.equal(researchReferenceClass('docs/history.md'),'documentation');
+ assert.equal(researchReferenceClass('tests/example.test.js'),'potential-active-consumer');
+ assert.equal(researchReferenceClass('index.html'),'generated');
+ assert.equal(researchDisposition([]),'no-literal-reference');
+ assert.equal(researchDisposition([{kind:'documentation'},{kind:'potential-active-consumer'}]),'potential-active-consumer');
+});
+test('HK-05B2 explicitly requested hosted research reference census',()=>{
+ if(process.env.GITHUB_ACTIONS!=='true')return;
+ const message=execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'});
+ if(!message.includes('[native-research-audit]'))return;
+ assert.equal(execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),process.env.GITHUB_SHA);
+ const r=auditResearchReferences();
+ assert.equal(r.rows.length,920);
+ assert.equal(r.rows.reduce((s,x)=>s+x.bytes,0),97640251);
+ assert.equal(Object.values(r.groups).reduce((s,g)=>s+g.count,0),920);
+ emitResearchAudit(r);
 });

@@ -8,7 +8,7 @@ import {LEGACY_ANCHOR,LEGACY_TREE} from './native-successor-inventory.mjs';
 
 export const CENSUS_SOURCE='c919bb585125e1cbeed28783fabeb0ab2c0dac4b';
 const protectedNames=new Set(['mappo-0.3.0.html','mappo-0.1-dev.3e6.html']);
-function git(args,{allowNoMatch=false}={}){
+export function git(args,{allowNoMatch=false}={}){
  const p=spawnSync('git',args,{encoding:'utf8',maxBuffer:64*1024*1024,timeout:90000});
  if(p.error||!(p.status===0||(allowNoMatch&&p.status===1)))throw Error('Reference audit git command failed: '+args[0]);
  return p.stdout;
@@ -29,7 +29,7 @@ export function referenceClass(path){
  if(path.endsWith('.md')||path.startsWith('docs/'))return 'documentation-or-evidence';
  return 'potential-active-consumer';
 }
-function grep(ref,args,paths=[]){
+export function grep(ref,args,paths=[]){
  const prefix=ref+':';
  return git(['grep','-I','-l','-z',...args,ref,'--',...paths],{allowNoMatch:true}).split('\0').filter(Boolean).map(p=>{
   if(!p.startsWith(prefix))throw Error('Unexpected git grep path identity');

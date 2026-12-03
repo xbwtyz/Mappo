@@ -196,3 +196,18 @@ Exact census head `6a0991dc8eb5fdb693083976abfaaaa43492c49d`, tree `2a4761e382d5
 Native-named tests are a path group, not the active successor inventory; shared and calibration checks must be reconciled using the actual successor classification. Historical dist and research total 241438867 bytes (84.3% of tracked volume). The 128 dist paths other than the active 0.3.0 pair member and 3e6 regression witness total 137381375 bytes (47.9% of tracked volume); every candidate matches the archive at the same path and SHA. Existing exact 130-row table above remains applicable. These 128 are the first **reference-audit pool**, not a deletion list. Keep the published release versions in the initial review separately from development snapshots; do not assume Pages and external URLs remain valid after eventual merge. No changes to main, Pages, refs, tags, artifacts, runtime or tests.
 
 HK-05B must establish exact filename references, including relative and generated paths, CI/build consumers and retention exceptions; identify historical URLs and preserve durable pinned links; review successor coverage and gate dependencies before any deletion. Propose a small explicit first batch with exact paths and hashes, keep/reason, consumers, restore method and known unresolved external links. No claim of a completed transitive reference audit or full successor equivalence. Research records and fixtures stay protected until their own consumer audit. No source/test retirement while full successor qualification and approval remain outstanding. No history rewrite.
+
+
+## HK-05B1 hosted distribution reference results
+
+Source `c919bb585125e1cbeed28783fabeb0ab2c0dac4b`; [exact hosted report (130 rows)](https://github.com/xbwtyz/Mappo/actions/runs/47039334183/job/144023576975). 85 matching tracked text paths, 36 generic leads. The original table above supplies exact candidate hashes. All 128 candidates matched archive; 123 had documentation/evidence references and no literal potential executable consumer (123134914 bytes); five had potential executable consumers (14246461 bytes) and are held pending review. Preserve existing 3e6 and 0.3.0 exclusions. Literal references in the inventory itself count as documentation; no inference of active use from this classification alone.
+
+| Additional hold | Literal potential executable consumer |
+|---|---|
+| mappo-0.2.14-dev.html | scripts/courtyard-access-browser-qa.mjs |
+| mappo-0.2.15-dev.html | scripts/building-components-browser-qa.mjs |
+| mappo-0.2.16-dev.html | scripts/building-components-browser-qa.mjs |
+| mappo-0.2.19-dev.html | scripts/inspector-a3-browser-qa.mjs |
+| mappo-0.2.25-dev.html | tests/ci-archive.test.js; tests/ci-focused.test.js; tests/dev-opt-hosted-build.test.js |
+
+Generic review leads (36): .github/PULL_REQUEST_TEMPLATE.md; .github/workflows/{ci-fast,ci-node-timing,ci,native-successor,pages,release,standalone-build}.yml; AGENTS.md; README.md; index.template.html; scripts/{build,building-components-browser-qa,ci-focused,courtyard-access-browser-qa,inspector-a3-browser-qa,road-impact-examples}.mjs; scripts/development/{checkpoint,hosted-build-transfer,manual-acceptance,native-browser-qa,native-browser-scout,native-group-api-tournament,native-standalone}.mjs; src/core/version.js; src/data/{migrations,project-format}.js; tests/{build,ci-archive,ci-focused,dev-opt-hosted-build,dev-opt-work-cycle,h1-release-policy,native-preview,phase7-control-inventory,schema11-runtime-adoption}.test.js. Need review of actual dynamic behavior, publishing contracts and historic link consequences. No retirement authorized. Do not count 123 as safe removals yet.
