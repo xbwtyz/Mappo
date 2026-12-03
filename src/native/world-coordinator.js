@@ -259,7 +259,11 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  const accessConsumer=target.kind==='building'&&target.payload.functionalClass==='access-required';
  if(winner&&!accessConsumer)return i.allowAccessLoss&&['road','junction'].includes(target.kind)?finishPreserved(winner):winner;
  if(['road','junction'].includes(target.kind)){
-  if(!i.allowAccessLoss&&['GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','MOVE_STATION_CONFLICT'].includes(attempts[0]?.diagnostic?.code)){
+  const directCode=attempts[0]?.diagnostic?.code;
+  // A geometric refusal may expose a crossing immediately. Access-only
+  // refusals must first try the existing preservation strategies: most
+  // never require topology, so do not spend a survey or change the agenda.
+  if(!i.allowAccessLoss&&directCode==='GEOMETRIC_CONFLICT'){
    winner=attempt('dynamic-crossroads',()=>run({strategy:'dynamic-crossroads'}));if(winner)return winner;
   }
   winner=attempt('road-access',()=>run({strategy:'road-access'}));if(winner)return finishPreserved(winner);
@@ -267,6 +271,9 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    const proposal=nwBuildTranslation(base,i,m,true,{discover:true});
    return {plan:{strategy:'road-reassign',reassignments:proposal.reassignments},proposal:{...proposal,intent:i}};
   });if(winner)return finishPreserved(winner);
+  if(!i.allowAccessLoss&&['RELATIONSHIP_CONFLICT','MOVE_STATION_CONFLICT'].includes(directCode)&&!attempts.some(a=>a.diagnostic?.code==='AUTHORITY_RESTRICTION')){
+   winner=attempt('dynamic-crossroads',()=>run({strategy:'dynamic-crossroads'}));if(winner)return winner;
+  }
   if(i.allowAccessLoss&&!attempts.some(a=>a.diagnostic?.code==='AUTHORITY_RESTRICTION')){
    winner=attempt('access-lifecycle-collection',()=>{
     const result=nwChooseAccessRecoveryCollection(base,nwCoordStageAccessRecovery(i),nwCoordRecoveryRoot(i),m,true);
@@ -392,6 +399,22 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   attempts.push({strategy:'access-lifecycle-collection',result:'candidate',work:m.snapshot().spent-start});
   return {...compared.winner,attempts};
  }
+ // Root-family eligibility is charged to the preceding attempt, not
+ // recorded as a failed topology candidate. Never enter the Forge for
+ // mixed groups, direct-only movement or permissive access.
+ function tryCrossroads(){
+  if(directOnly||intent.allowAccessLoss||attempts.some(a=>a.diagnostic?.code==='AUTHORITY_RESTRICTION'))return null;
+  const networkOnly=comparison(()=>{
+   const ids=new Set(intent.targetIds);let matched=0;
+   for(const e of base.world.entities){
+    m.spend();if(!ids.has(e.id))continue;
+    if(!['road','junction'].includes(e.kind))return false;matched++;
+   }
+   return matched===ids.size;
+  });
+  if(!networkOnly)return null;
+  return attempt('dynamic-crossroads',()=>({plan:{strategy:'dynamic-crossroads'},proposal:nwCoordGroupForge(base,intent,m)}));
+ }
  let incumbent=null,paths=null,scores=null;
  for(const strategy of strategies){
   if(incumbent&&!comparison(()=>nwGroupMayImprove(scores,strategy,m)))continue;
@@ -405,9 +428,8 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
    return {plan:{strategy,...(strategy==='alternate-provider'?{reassignments:proposal.reassignments}:{})},proposal};
   },!!incumbent);
   if(!winner){
-   if(strategy==='direct'&&!directOnly&&!intent.allowAccessLoss&&['GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','MOVE_STATION_CONFLICT'].includes(attempts.at(-1)?.diagnostic?.code)){
-    const crossing=attempt('dynamic-crossroads',()=>({plan:{strategy:'dynamic-crossroads'},proposal:nwCoordGroupForge(base,intent,m)}));
-    if(crossing)return crossing;
+   if(strategy==='direct'&&attempts[0]?.diagnostic?.code==='GEOMETRIC_CONFLICT'){
+    const crossing=tryCrossroads();if(crossing)return crossing;
    }
    continue;
   }
@@ -424,6 +446,11 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   }
  }
  if(incumbent)return finishPreserved(incumbent);
+ // Station/relationship failures can mask an intersection. Only after
+ // normal nondestructive access candidates fail, try the topology seam.
+ if(['RELATIONSHIP_CONFLICT','MOVE_STATION_CONFLICT'].includes(attempts[0]?.diagnostic?.code)){
+  const crossing=tryCrossroads();if(crossing)return crossing;
+ }
  if(intent.allowAccessLoss===true&&!directOnly){
   const winner=attempt('access-lifecycle-collection',()=>nwChooseAccessRecoveryCollection(base,(p,m)=>nwStageGroupAccessRecovery(p,intent,m),(p,m)=>nwBuildGroupTranslation(p,intent,m),m,true));
   if(winner)return winner;

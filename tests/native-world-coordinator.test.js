@@ -65,6 +65,7 @@ test('road liberation: same-provider multi-consumer access repairs with no demol
   const i={targetId:target.id,dx:0,dy:1,allowClearance:false};
   assert.throws(()=>h.previewMove(i),/station|road/);
   const r=h.previewCoordinated(i);assert.equal(r.strategy,'road-access');
+  assert.deepEqual(r.attempts.map(a=>a.strategy),['direct','road-access']);
   assert.equal(h.view().document.project,base);assert(r.effects.filter(e=>e.kind==='accessPath').length>=4);
   assert(r.effects.every(e=>e.action!=='retire'));
   assert(r.effects.every(e=>e.actor===(e.id===target.id?'manual':'automated')));
