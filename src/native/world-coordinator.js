@@ -1,4 +1,5 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
+import {nwChooseAccessRecovery,nwBuildAccessRecovery,nwVerifyAccessRecovery} from './world-access-recovery.js';
 import { NwDiagnosticError, nwGetDiagnostic, nwCreateCandidateFailure, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
@@ -21,7 +22,8 @@ function nwCoordClearIntent(i){return {operation:'adaptive-move',targetId:i.targ
 export function nwNormalizeCoordinated(q){
  if(!q||typeof q.targetId!=='string'||typeof q.allowClearance!=='boolean'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwCoordFail('invalid intent','INVALID_INPUT');
  if(q.allowReconstruction!==undefined&&typeof q.allowReconstruction!=='boolean'||q.allowReconstruction&&!q.allowClearance)nwCoordFail('invalid reconstruction permission','INVALID_INPUT');
- return Object.freeze({operation:'coordinated-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0,allowClearance:q.allowClearance,...(q.allowReconstruction?{allowReconstruction:true}:{})});
+ if(q.allowAccessLoss!==undefined&&typeof q.allowAccessLoss!=='boolean')nwCoordFail('invalid access loss permission','INVALID_INPUT');
+ return Object.freeze({operation:'coordinated-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0,allowClearance:q.allowClearance,...(q.allowReconstruction?{allowReconstruction:true}:{}),...(q.allowAccessLoss?{allowAccessLoss:true}:{})});
 }
 function nwCoordSearchMeter(root){
  // Search cannot consume the final 600k of the existing 2M Review share.
@@ -68,8 +70,20 @@ function nwCoordReconstructionBuild(base,i,plan,m){
  const cleared=nwCoordRoadClearBuild(base,i,plan.movement,m),r=nwBuildReconstruction(base,cleared.project,plan.rootId,m);
  return {...r,intent:i,effects:nwCoordSort([...cleared.effects,...r.effects])};
 }
+function nwCoordRecoveryRoot(i){return (base,m)=>nwBuildTranslation(base,i,m);}
+function nwCoordVerifyRecoveryRoot(i){return (base,after,effects,m)=>{
+ const old=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;}),next=after.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
+ if(old?.kind!=='building'||!next)nwCoordFail('access recovery requires building root');
+ const g=old.geometry,t=g.transform,expected={...old,geometry:{...g,transform:{...t,x:t.x+i.dx||0,y:t.y+i.dy||0}}};
+ if(!nwCoordEq(expected,next,m))nwCoordFail('access recovery root displacement differs');
+ return nwVerifyTranslationDelta(base,after,i,effects,m);
+};}
 export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  let r;
+ if(plan.strategy==='access-lifecycle'){
+  if(i.allowAccessLoss!==true)nwCoordFail('access lifecycle not authorized','CONSENT_REQUIRED');
+  r=nwBuildAccessRecovery(base,i.targetId,plan,nwCoordRecoveryRoot(i),m);return {...r,intent:i};
+ }
  if(plan.strategy==='direct')r=nwBuildTranslation(base,i,m);
  else if(plan.strategy==='road-access')r=nwBuildTranslation(base,i,m,true);
  else if(plan.strategy==='road-reassign')r=nwBuildTranslation(base,i,m,true,{reassignments:plan.reassignments});
@@ -82,6 +96,10 @@ export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  return {...r,intent:i};
 }
 export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateStructureMeter()){
+ if(plan.strategy==='access-lifecycle'){
+  if(i.allowAccessLoss!==true)nwCoordFail('access lifecycle not authorized','CONSENT_REQUIRED');
+  return nwVerifyAccessRecovery(base,after,i.targetId,plan,reported,nwCoordRecoveryRoot(i),nwCoordVerifyRecoveryRoot(i),m);
+ }
  if(plan.strategy==='direct')return nwVerifyTranslationDelta(base,after,i,reported,m);
  if(plan.strategy==='road-access')return nwVerifyRoadRepairDelta(base,after,i,reported,m);
  if(plan.strategy==='road-reassign')return nwVerifyRoadRepairDelta(base,after,i,reported,m,plan.reassignments);
@@ -114,6 +132,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
 export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000)){
  const m=nwCoordSearchMeter(root),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(!target)nwCoordFail('unknown target','INVALID_INPUT');
+ if(i.allowAccessLoss&&target.kind!=='building')nwCoordFail('permissive access currently requires a building root','UNSUPPORTED_CAPABILITY');
  function attempt(label,build){
   const before=m.snapshot().spent;
   try{
@@ -125,7 +144,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    attempts.push({strategy:label,result:'verified',work:m.snapshot().spent-before});
    return {plan,proposal,attempts};
   }catch(e){
-   if(!nwIsEngineRefusal(e,'move','geometry','relationships','structure','authority','access','clearance','coordination'))throw e;
+   if(!nwIsEngineRefusal(e,'move','geometry','relationships','structure','authority','access','clearance','coordination','access-service','access-recovery'))throw e;
    attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
    return null;
   }
@@ -197,6 +216,12 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    return directWinner;
   }
   for(const route of routes){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return winner;}
+ }
+ if(accessConsumer&&i.allowAccessLoss&&!attempts.some(a=>a.diagnostic?.code==='AUTHORITY_RESTRICTION')){
+  winner=attempt('access-lifecycle',()=>{
+   const result=nwChooseAccessRecovery(base,i.targetId,nwCoordRecoveryRoot(i),m);
+   return {...result,proposal:{...result.proposal,intent:i}};
+  });if(winner)return winner;
  }
  if(i.allowClearance){
   // Prefer preservation. Compare no further alternatives after a complete

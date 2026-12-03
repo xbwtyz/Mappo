@@ -1,3 +1,5 @@
+import {nwChooseAccessRecovery} from '../src/native/world-access-recovery.js';
+import {nwBuildTranslation} from '../src/native/world-transformation.js';
 import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -215,4 +217,57 @@ test('reconstructed buildings and paths can adapt, retire and rebuild in later d
  assert.deepEqual(undo.world.entities,p.world.entities);assert.deepEqual(undo.world.relations,p.world.relations);assert.deepEqual(undo.world.allocation,p2.world.allocation);
  const undo2=h.undo().document.project;assert.deepEqual(undo2.world.entities,base.world.entities);assert.deepEqual(undo2.world.relations,base.world.relations);assert.deepEqual(undo2.world.allocation,p2.world.allocation);
  h.redo();assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(p2));
+});
+
+
+// AE-4: legal placement whose entrance clearance is physically blocked
+// by a neighbouring footprint, even though buildings do not touch.
+function accessPocket(f){
+ const {first,neighbor}=f,entry=first.payload.ports[0].point,other=neighbor.payload.ports[0].point;
+ const top=Math.max(...neighbor.geometry.polygons[0].outer.map(p=>p.y));
+ return {targetId:first.id,dx:neighbor.geometry.transform.x+other.x-(first.geometry.transform.x+entry.x),dy:neighbor.geometry.transform.y+top+.1-first.geometry.transform.y,allowClearance:false};
+}
+test('Unification single move: strict refusal, explicit disconnected recovery, exact replay and history',()=>{
+ const f=unionFixture(),{host:h,base,first,neighbor,a}=f,q=accessPocket(f);
+ assert.throws(()=>h.previewCoordinated(q),e=>nwGetDiagnostic(e)?.code==='NO_VERIFIED_CANDIDATE');
+ const r=h.previewCoordinated({...q,allowAccessLoss:true});
+ assert.equal(r.strategy,'access-lifecycle');assert.equal(h.view().document.project,base);
+ assert.equal(r.effects.filter(e=>e.action==='retire').length,3);
+ assert.equal(r.effects.filter(e=>e.action==='create').length,0);
+ assert.equal(new Set(r.effects.map(e=>e.id)).size,r.effects.length);
+ assert.throws(()=>h.applyMove(r,[]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');
+ const accepted=apply(h,h.previewCoordinated({...q,allowAccessLoss:true}));
+ assert(!accepted.world.entities.some(e=>e.id===a.path.id));
+ assert(!accepted.world.relations.some(e=>e.kind==='access-binding'&&e.sourceId===first.id));
+ assert.deepEqual(accepted.world.entities.find(e=>e.id===neighbor.id),neighbor);
+ assert.deepEqual(accepted.world.allocation,base.world.allocation);
+ assert.equal(accepted.world.entities.find(e=>e.id===first.id).geometry.transform.y,first.geometry.transform.y+q.dy);
+ assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(base));
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(accepted));
+ const saved=h.save();assert.deepEqual(nwCanonicalWorldBytes(h.open(saved).document.project),nwCanonicalWorldBytes(accepted));
+});
+test('Unification refuses invalid root, protected access, exhausted work and unreviewed effects',()=>{
+ const f=unionFixture(),{base,first,neighbor,a}=f,q=accessPocket(f),i=nwNormalizeCoordinated({...q,allowAccessLoss:true});
+ const protectedWorld=structuredClone(base);protectedWorld.world.policies.locks.push({targetId:a.path.id,aspect:'existence'});
+ assert.throws(()=>nwChooseCoordinated(protectedWorld,i),e=>['AUTHORITY_RESTRICTION','NO_VERIFIED_CANDIDATE'].includes(nwGetDiagnostic(e)?.code));
+ const manual=structuredClone(base);manual.world.entities.find(e=>e.id===a.path.id).origin='authored';
+ assert.throws(()=>nwChooseCoordinated(manual,i),e=>['AUTHORITY_RESTRICTION','NO_VERIFIED_CANDIDATE'].includes(nwGetDiagnostic(e)?.code));
+ const overlap=nwNormalizeCoordinated({...q,dy:neighbor.geometry.transform.y-first.geometry.transform.y,allowAccessLoss:true});
+ assert.throws(()=>nwChooseCoordinated(base,overlap),e=>nwGetDiagnostic(e)?.code==='NO_VERIFIED_CANDIDATE');
+ assert.throws(()=>nwChooseCoordinated(base,i,nwCreateStructureMeter(600001)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ const {plan,proposal}=nwChooseCoordinated(base,i);
+ assert.equal(plan.strategy,'access-lifecycle');assert.equal(plan.route,null);
+ assert.throws(()=>nwBuildCoordinated(base,{...i,allowAccessLoss:false},plan),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');
+ assert.throws(()=>nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects.slice(1)),/inventory/);
+ const bad=structuredClone(proposal.project);bad.world.entities.find(e=>e.id===first.id).geometry.transform.y+=1;
+ assert.throws(()=>nwVerifyCoordinatedDelta(base,bad,i,plan,proposal.effects),/displacement/);
+});
+test('Unification lifecycle primitive regenerates with old width, monotone new IDs and fixed reviewed route',()=>{
+ const {base,first,a}=unionFixture(),i=nwNormalizeCoordinated({targetId:first.id,dx:1,dy:0,allowClearance:false,allowAccessLoss:true});
+ const {plan,proposal}=nwChooseAccessRecovery(base,first.id,(p,m)=>nwBuildTranslation(p,i,m),nwCreateStructureMeter());
+ assert(plan.route);assert.equal(proposal.effects.filter(e=>e.action==='retire').length,3);assert.equal(proposal.effects.filter(e=>e.action==='create').length,3);
+ const binding=proposal.project.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===first.id),path=proposal.project.world.entities.find(e=>e.id===binding.targetId);
+ assert.notEqual(path.id,a.path.id);assert.equal(path.payload.width,a.path.payload.width);
+ assert.deepEqual(nwCanonicalWorldBytes(nwBuildCoordinated(base,i,plan).project),nwCanonicalWorldBytes(proposal.project));
+ assert.deepEqual(nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects),proposal.effects);
 });

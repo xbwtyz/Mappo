@@ -212,9 +212,9 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
      return startReview(nwNormalizeRoadEdit(q));
     }
     if(!q||typeof q!=='object'||q.operation!=='translate'||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwPublicFail('unsupported or invalid translation intent',q&&typeof q==='object'&&typeof q.operation==='string'&&q.operation!=='translate'?'UNSUPPORTED_CAPABILITY':'INVALID_INPUT');
-    for(const k of ['allowClearance','allowReconstruction'])if(q[k]!==undefined&&typeof q[k]!=='boolean')nwPublicFail('invalid '+k);
+    for(const k of ['allowClearance','allowReconstruction','allowAccessLoss'])if(q[k]!==undefined&&typeof q[k]!=='boolean')nwPublicFail('invalid '+k);
     if(q.allowReconstruction&&!q.allowClearance)nwPublicFail('reconstruction requires clearance');
-    return startReview({targetId:q.targetId,dx:q.dx,dy:q.dy,allowClearance:q.allowClearance===true,allowReconstruction:q.allowReconstruction===true});
+    return startReview({targetId:q.targetId,dx:q.dx,dy:q.dy,allowClearance:q.allowClearance===true,allowReconstruction:q.allowReconstruction===true,...(q.allowAccessLoss===true?{allowAccessLoss:true}:{})});
    },
    apply(reviewId,approvedIds){
     const p=findReview(reviewId),ids=approvedRecords(approvedIds,p.review.effects);

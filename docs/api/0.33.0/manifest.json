@@ -422,6 +422,9 @@
                   },
                   "allowReconstruction": {
                     "type": "boolean"
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -2050,6 +2053,9 @@
           },
           "allowReconstruction": {
             "type": "boolean"
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2060,7 +2066,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Recovery flags default false; reconstruction requires clearance. Both offsets cannot be zero; target type and authority constrain recovery. Single selected bent road transforms interior controls and endpoints; single junction translation keeps incident controls fixed. Eligible same-provider repair for coordinated edits; group bent-road translation and bent-road clearance deferred. Movement discovery ranks public providers by physical corridor proximity then actual route length, bends, continuity and stable ID. Validity and authority override scoring.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory."
+      "note": "Recovery flags default false; reconstruction requires clearance. Both offsets cannot be zero; target type and authority constrain recovery. Single selected bent road transforms interior controls and endpoints; single junction translation keeps incident controls fixed. Eligible same-provider repair for coordinated edits; group bent-road translation and bent-road clearance deferred. Movement discovery ranks public providers by physical corridor proximity then actual route length, bends, continuity and stable ID. Validity and authority override scoring.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Optional allowAccessLoss (default false) enables reviewed regeneration or bounded no-route disconnection for a single building only, after preservation strategies fail; no protection, root geometry or work-limit bypass."
     },
     {
       "operation": "translate-direct",

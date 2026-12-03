@@ -30,11 +30,11 @@ export function nwDisconnectedIds(project,m){
 // Existing operations remain strict against NEW loss, including new
 // functional buildings. Already-disconnected roots are editable.
 // Only explicit service commands may change this during Liberation.
-export function nwAssertNoNewAccessLoss(before,after,m){
+export function nwAssertNoNewAccessLoss(before,after,m,authorizedId=null){
  const prior=nwDisconnectedIds(before,m);
- for(const id of nwDisconnectedIds(after,m)){m.spend();if(!prior.has(id))nwServiceFail('unreviewed connectivity loss','RELATIONSHIP_CONFLICT',id);}
+ for(const id of nwDisconnectedIds(after,m)){m.spend();if(!prior.has(id)&&id!==authorizedId)nwServiceFail('unreviewed connectivity loss','RELATIONSHIP_CONFLICT',id);}
 }
-function nwServiceContext(base,q,m){
+function nwServiceContext(base,q,m,reconnectWidth=null){
  const intent=nwNormalizeAccessService(q),w=base.world,es=new Map(),bindings=[],connections=[];
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  const building=es.get(intent.targetId);
@@ -44,6 +44,7 @@ function nwServiceContext(base,q,m){
  if(reconnect?bindings.length!==0:bindings.length!==1)nwServiceFail(reconnect?'building is already connected':'building is not connected','INVALID_INPUT',building.id);
  const auth=nwCreateAuthority(w,m),check=(id,action,actor='automated',guard=false,recordOverride=null)=>nwRequireAuthority(auth,{id,action,actor},{defaultAllowed:true,guard,recordOverride});
  check(building.id,disconnect?'detach':reconnect?'connect':'rebind','manual');
+ if(reconnectWidth!==null&&(!reconnect||!Number.isFinite(reconnectWidth)||reconnectWidth<=0))nwServiceFail('invalid internal reconnect width','INTERNAL_VERIFICATION_DEFECT');
  const removed=new Set();
  if(!reconnect){
   if(path?.kind!=='accessPath')nwServiceFail('unsupported service provider','UNSUPPORTED_CAPABILITY',building.id);
@@ -73,13 +74,13 @@ function nwServiceContext(base,q,m){
   for(const p of nwGeometryWorldPolygons(building,m))for(const v of p.outer){m.spend();bounds.minX=Math.min(bounds.minX,v.x);bounds.minY=Math.min(bounds.minY,v.y);bounds.maxX=Math.max(bounds.maxX,v.x);bounds.maxY=Math.max(bounds.maxY,v.y);}
   reservation=nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,['path','binding','connection'],m);
  }
- return {base,intent,w,es,building,binding,path,connections,removed,disconnect,reconnect,check,port,entry,direction,bounds,reservation};
+ return {base,intent,w,es,building,binding,path,connections,removed,disconnect,reconnect,check,port,entry,direction,bounds,reservation,reconnectWidth};
 }
 function nwServiceRecords(c,road,points,station,m){
  if(!road||road.kind!=='road'||road.payload.rights!=='public')nwServiceFail('ineligible public provider','RELATIONSHIP_CONFLICT',c.building.id);
  c.check(road.id,'rebind','automated',true);c.check(road.id,'create');c.check(road.id,'connect');
  const id=key=>c.reservation.addresses.find(a=>a.key===key).id;
- const path={id:id('path'),kind:'accessPath',origin:'reconstructed',geometry:{kind:'freePath',points},payload:{width:c.path?.payload.width??1,rights:'public'}};
+ const path={id:id('path'),kind:'accessPath',origin:'reconstructed',geometry:{kind:'freePath',points},payload:{width:c.path?.payload.width??c.reconnectWidth??1,rights:'public'}};
  const binding={id:id('binding'),kind:'access-binding',sourceId:c.building.id,targetId:path.id,payload:{slot:'pedestrian',entrance:{kind:'port',key:c.port.key},providerPort:{kind:'endpoint',end:'start'},mode:'pedestrian'}};
  const connection={id:id('connection'),kind:'connection',sourceId:path.id,targetId:road.id,payload:{sourcePort:{kind:'endpoint',end:'end'},targetPort:station,mode:'pedestrian'}};
  for(const record of [path,binding,connection]){m.spend();c.check(record.id,'create','automated',false,record);}
@@ -96,8 +97,8 @@ function nwServicePlanRecords(c,plan,m){
  if(!plan||Object.keys(plan).length!==3||!Array.isArray(plan.points)||plan.points.length<2||plan.points.length>4||!plan.station||typeof plan.roadId!=='string')nwServiceFail('invalid reviewed route','INTERNAL_VERIFICATION_DEFECT');
  return nwServiceRecords(c,c.es.get(plan.roadId),plan.points,plan.station,m);
 }
-export function nwBuildAccessService(base,intent,plan,m=nwCreateStructureMeter()){
- const c=nwServiceContext(base,intent,m),created=nwServicePlanRecords(c,plan,m);
+export function nwBuildAccessService(base,intent,plan,m=nwCreateStructureMeter(),reconnectWidth=null){
+ const c=nwServiceContext(base,intent,m,reconnectWidth),created=nwServicePlanRecords(c,plan,m);
  const entities=c.w.entities.filter(e=>{m.spend();return !c.removed.has(e.id);}),relations=c.w.relations.filter(e=>{m.spend();return !c.removed.has(e.id);});
  if(created){entities.push(created.path);relations.push(created.binding,created.connection);}
  const project={...base,world:{...c.w,entities,relations,allocation:c.reservation?.allocation??c.w.allocation}};
@@ -106,8 +107,8 @@ export function nwBuildAccessService(base,intent,plan,m=nwCreateStructureMeter()
 }
 // Discover on Preview only. Inspect at most eight nearest public providers;
 // compare same-proximity ties, prefer actual length then bends/stable ID.
-export function nwChooseAccessService(base,intent,m){
- const c=nwServiceContext(base,intent,m);
+export function nwChooseAccessService(base,intent,m,reconnectWidth=null){
+ const c=nwServiceContext(base,intent,m,reconnectWidth);
  if(c.disconnect)return {plan:null,proposal:nwBuildAccessService(base,intent,null,m)};
  let best=null,denial=null,attempts=0;
  for(const {road,proximity} of nwAccessProviderRows(c.es,c.entry,m)){
@@ -117,7 +118,7 @@ export function nwChooseAccessService(base,intent,m){
    // no seed geometry is ever inserted into an accepted world.
    const seed=nwServiceRecords(c,road,[c.entry,{x:c.entry.x+c.direction.x||0,y:c.entry.y+c.direction.y||0,z:0}],{kind:'roadStation',distance:1,side:'left'},m);
    const route=nwAccessFrontageProvider(seed.path,seed.binding,seed.connection,road,c.es,c.direction,c.bounds,m);
-   const plan={roadId:road.id,station:route.station,points:route.points},proposal=nwBuildAccessService(base,intent,plan,m);
+   const plan={roadId:road.id,station:route.station,points:route.points},proposal=nwBuildAccessService(base,intent,plan,m,reconnectWidth);
    const score=nwAccessRouteScore(plan.points,road.id,c.connections[0]?.targetId,m,proximity);
    if(!best||nwCompareAccessScores(score,best.score)<0)best={score,plan,proposal};
   }catch(e){
@@ -131,8 +132,8 @@ export function nwChooseAccessService(base,intent,m){
 }
 // Independently inventory exact closure and addition, without invoking
 // proposal builder or discovering a provider during Apply.
-export function nwVerifyAccessServiceDelta(base,after,intent,plan,reported,m=nwCreateStructureMeter()){
- const c=nwServiceContext(base,intent,m),created=nwServicePlanRecords(c,plan,m),w=after.world,eq=(a,b)=>nwServiceEqual(a,b,m);
+export function nwVerifyAccessServiceDelta(base,after,intent,plan,reported,m=nwCreateStructureMeter(),reconnectWidth=null){
+ const c=nwServiceContext(base,intent,m,reconnectWidth),created=nwServicePlanRecords(c,plan,m),w=after.world,eq=(a,b)=>nwServiceEqual(a,b,m);
  const bad=s=>nwServiceFail(s,'INTERNAL_VERIFICATION_DEFECT',c.building.id);
  if(!eq({...base,world:null},{...after,world:null})||!eq({...c.w,entities:null,relations:null,allocation:null},{...w,entities:null,relations:null,allocation:null}))bad('metadata or policies changed');
  if(!eq(w.allocation,c.reservation?.allocation??c.w.allocation))bad('allocation differs');

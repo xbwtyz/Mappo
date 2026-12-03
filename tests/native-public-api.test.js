@@ -1442,3 +1442,14 @@ test('Royal Liberation public review supports explicit disconnect and reconnect 
  const on=api.edit.preview(request('access-reconnect'));api.edit.apply(on.reviewId,on.effects.map(e=>e.id));
  assert(api.world.getSnapshot().project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===b.id));
 });
+
+
+test('Unification opt-in movement remains backward compatible and is forwarded to the reviewed host',()=>{
+ const {api,host}=fixture(),b=api.world.getEntities('building')[0],base=host.view();
+ const q={operation:'translate',targetId:b.id,dx:1,dy:0};
+ assert.throws(()=>api.edit.preview({...q,allowAccessLoss:'true'}),/invalid allowAccessLoss/);
+ const strict=api.edit.preview(q);assert(!Object.hasOwn(strict.intent,'allowAccessLoss'));api.edit.cancel(strict.reviewId);
+ const permissive=api.edit.preview({...q,allowAccessLoss:true});assert.equal(permissive.intent.allowAccessLoss,true);assert.equal(host.view(),base);
+ assert.equal(permissive.strategy,strict.strategy);assert.deepEqual(permissive.effects,strict.effects);
+ api.edit.apply(permissive.reviewId,permissive.effects.map(e=>e.id));
+});
