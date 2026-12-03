@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {PILOT_APPROVAL,PILOT_FILES,PILOT_ARCHIVE_TREE,exactPilotPaths,parseRetirementDiff,verifyPilotRetirement,inspectPilotRetirement} from '../scripts/development/native-retirement-permit.mjs';
+import {PILOT_APPROVAL,PILOT_FILES,PILOT_ARCHIVE_TREE,exactPilotPaths,parseRetirementDiff,verifyPilotRetirement,inspectPilotRetirement,DIST_APPROVAL,DIST_FILES,exactRetirementPaths,verifyDistributionRetirement,inspectApprovedRetirement} from '../scripts/development/native-retirement-permit.mjs';
 import {execFileSync} from 'node:child_process';
 import {literalNames,referenceClass,auditDistReferences,emitAudit} from '../scripts/development/native-dist-reference-audit.mjs';
 import {researchReferenceClass,researchDisposition,auditResearchReferences,emitResearchAudit} from '../scripts/development/native-research-reference-audit.mjs';
@@ -707,4 +707,45 @@ test('Royal Demolition Permit active inspection requires the exact deletion and 
  assert.equal(inspect({approved:false}),null);
  assert.equal(inspect({extra:true}),null);
  assert.equal(inspect({wrongBlob:true}),null);
+});
+
+test('Great Demolition binds exact distribution objects, parent and atomic scope',()=>{
+ const pilot=Object.keys(PILOT_FILES).sort(),batch=Object.keys(DIST_FILES).sort(),all=[...pilot,...batch].sort();
+ const companions=["scripts/development/native-retirement-permit.mjs","scripts/ci-focused.mjs","tests/ci-focused.test.js"];
+ assert.equal(DIST_APPROVAL,'d20504dae111d099c846d80e4ee59ebf82e0d849');
+ assert.equal(batch.length,99);assert.equal(new Set(all).size,104);
+ assert(batch.every(p=>/^dist\/mappo-.*-dev.*\.html$/.test(p)));
+ assert(!batch.includes('dist/mappo-0.1-dev.3e6.html'));
+ for(const p of ['0.2.14','0.2.15','0.2.16','0.2.19','0.2.25'])assert(!batch.includes('dist/mappo-'+p+'-dev.html'));
+ assert(exactRetirementPaths(pilot));assert(exactRetirementPaths(all));assert(!exactRetirementPaths(batch));
+ const present={...PILOT_FILES,...DIST_FILES},missing=paths=>Object.fromEntries(paths.map(p=>[p,null]));
+ const beforeState={...present,...missing(pilot)},current=missing(all),deletes=paths=>paths.map(path=>({status:'D',path}));
+ const good={branch:'feature/new-world-native-foundation',base:DIST_APPROVAL,archiveTree:PILOT_ARCHIVE_TREE,
+  pilotAncestor:true,distAncestor:true,pilotApproved:PILOT_FILES,distApproved:beforeState,archive:present,before:beforeState,current,
+  cumulative:deletes(all),push:deletes(batch),pushPaths:[...batch,...companions],singleParent:true};
+ assert.deepEqual(verifyDistributionRetirement(good),all);
+ assert.deepEqual(verifyDistributionRetirement({...good,before:current,push:[],pushPaths:['src/native/preview-app.js']}),all);
+ for(const delta of [
+  {base:head},{pilotAncestor:false},{distAncestor:false},{distApproved:{...beforeState,[batch[0]]:head}},
+  {distApproved:present},{archive:{...present,[batch[0]]:head}},{before:present},
+  {before:{...beforeState,[batch[0]]:null}},{current:{...current,[batch[0]]:head}},
+  {cumulative:deletes(batch)},{cumulative:deletes(all.slice(1))},{cumulative:[...deletes(all),{status:'D',path:'dist/mappo-0.3.0.html'}]},
+  {push:deletes(batch.slice(1))},{pushPaths:[...batch,...companions,'src/native/preview-app.js']},
+  {pushPaths:batch},{singleParent:false},{branch:'main'},{before:current,push:[],pushPaths:[pilot[0]]}
+ ])assert.equal(verifyDistributionRetirement({...good,...delta}),null);
+ const inventory=[...inv,'tests/native-preview.test.js'];
+ assert.deepEqual(selectTests(batch,inventory,false,false,'isolated',all).profiles,['infrastructure','native-foundation']);
+ assert.throws(()=>selectTests(batch,inventory,false,false,'isolated',batch));
+ const raw=paths=>paths.map(path=>'D\0'+path+'\0').join('');
+ const git=args=>{
+  if(args[0]==='diff')return args[5]===DIST_APPROVAL?raw(batch):raw(all);
+  if(args[0]==='show')return DIST_APPROVAL+'\n';
+  if(args[0]==='rev-parse')return PILOT_ARCHIVE_TREE+'\n';
+  if(args[0]==='ls-tree'){
+   const source=args[3],map=source===DIST_APPROVAL?beforeState:source===head?current:present;
+   return args.slice(5).filter(p=>map[p]).map(p=>'100644 blob '+map[p]+'\t'+p+'\0').join('');
+  }
+  throw Error('Unexpected Git command '+args.join(' '));
+ };
+ assert.deepEqual(inspectApprovedRetirement({git,ancestor:()=>true,branch:good.branch,head,base:DIST_APPROVAL,pushPaths:good.pushPaths,baseline:'66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9'}),all);
 });

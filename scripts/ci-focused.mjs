@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 
 const SHA = /^[0-9a-f]{40}$/;
 const VALID = x => typeof x === 'string' && SHA.test(x) && !/^0+$/.test(x);
-import { exactPilotPaths,inspectPilotRetirement } from './development/native-retirement-permit.mjs';
+import { exactRetirementPaths,inspectApprovedRetirement } from './development/native-retirement-permit.mjs';
 import { mandatoryJobNames, completeFullJobs, NODE_SHARDS } from './ci-full-contract.mjs';
 import { currentWeights, proposeBalanced, trackedNodeInventory, runTimedSelection, verifyTimingReports } from './ci-node-timing.mjs';
 export const MAIN_JOBS = mandatoryJobNames();
@@ -156,7 +156,7 @@ export function selectTests(paths, inventory, broad=false, aresInteractive=false
   if (!Array.isArray(paths) || !Array.isArray(inventory) || !inventory.length ||
       inventory.some(p=>typeof p!=='string'||!/^tests\/[^/]+\.test\.js$/.test(p)) ||
       paths.some(p=>typeof p!=='string'||!p)) throw Error('Invalid incremental inventory');
-  if(!Array.isArray(retiredPaths)||(retiredPaths.length&&(!exactPilotPaths(retiredPaths)||nativeFoundation!=='isolated'||broad)))throw Error('Invalid retirement scope');
+  if(!Array.isArray(retiredPaths)||(retiredPaths.length&&(!exactRetirementPaths(retiredPaths)||nativeFoundation!=='isolated'||broad)))throw Error('Invalid retirement scope');
   const retirementPush=paths.some(p=>retiredPaths.includes(p));
   paths=paths.filter(p=>!retiredPaths.includes(p));
   const names = new Set(inventory);
@@ -347,7 +347,7 @@ function requestedNativeFoundation(env,head,range,paths,inventory){
     const pushModes=range.base?nul(git(['diff','--no-renames','--diff-filter=DT','--name-only','-z',range.base,head,'--'])):['missing-range'];
     let retiredPaths=[];
     if(changedModes.length||pushModes.length){
-      retiredPaths=inspectPilotRetirement({git,ancestor,branch:env.GITHUB_REF_NAME,head,base:range.base,pushPaths:paths,baseline});
+      retiredPaths=inspectApprovedRetirement({git,ancestor,branch:env.GITHUB_REF_NAME,head,base:range.base,pushPaths:paths,baseline});
       if(!retiredPaths)return {route:'fallback',retiredPaths:[]};
     }
     const route=nativeFoundationRoute({requested,base:range.base,mainTip,baseline,cumulative:cumulative.filter(p=>!retiredPaths.includes(p)),push:paths.filter(p=>!retiredPaths.includes(p)),inventory});
