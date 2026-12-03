@@ -521,6 +521,7 @@ async function calamityHostFactory(){
  inject('if(service)nwVerifyAccessServiceDelta(project,proposal.project','calamity("review-verifier",m);\n  if(service)nwVerifyAccessServiceDelta(project,proposal.project');
  inject('const project=p.base.document.project;','const project=p.base.document.project;calamity("apply-before-replay",m);');
  inject('if(p.service)nwVerifyAccessServiceDelta(project,next.project','calamity("apply-verifier",m);\n   if(p.service)nwVerifyAccessServiceDelta(project,next.project');
+ inject('const bytes=nwRequireIndependentVerification(()=>applyProof(()=>nwCanonicalWorldBytes(next.project,m)));','const bytes=nwRequireIndependentVerification(()=>applyProof(()=>{calamity("apply-canonical",m);return nwCanonicalWorldBytes(next.project,m);}));');
  inject('if(accepted!==p.base)throw new NwDiagnosticError','calamity("apply-before-cache",m);\n   if(accepted!==p.base)throw new NwDiagnosticError');
  inject('undoStack=history;redoStack=[];revision++;accepted=staged;','calamity("apply-after-cache",m);\n   undoStack=history;redoStack=[];revision++;accepted=staged;');
  return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).nwCreatePreviewHost;
@@ -1628,4 +1629,28 @@ test('Royal Roadbuilder public request creates standalone and existing-node-conn
  const tail=api.edit.preview({operation:'road-draw',nodes:[{junctionId:j.id},{x:380,y:300}],width:6});
  assert.equal(tail.effects.length,2);api.edit.apply(tail.reviewId,tail.effects.map(e=>e.id));
  assert(api.world.getEntities('road').some(e=>e.payload.startId===j.id));
+});
+
+test('RC-5D optimized Apply: genuine late failures preserve accepted world and history',async()=>{
+ const create=await calamityHostFactory();let n=0,armed=null,kind=null;
+ const injected=new Error('optimized Apply fault');
+ const host=create({geometryMode:'adaptive-apply',factMode:'warm',entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-01T00:00:00.000Z',calamity(stage,m){if(stage!==armed)return;if(kind==='budget')m.spend(m.snapshot().remaining+1);else throw injected;}});
+ host.generate({preset:'large',seed:42,name:'Apply Treasury Calamity'});
+ const q={operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6};
+ const initial=host.previewRoad(q);host.applyMove(initial,initial.effects.map(e=>e.id));host.undo();
+ const base=host.view(),history=host.history(),bytes=nwCanonicalWorldBytes(base.document.project),rows=[];
+ for(const stage of ['apply-verifier','apply-canonical','apply-before-cache','apply-after-cache'])for(const fault of ['budget','exception']){
+  armed=null;const r=host.previewRoad(q);armed=stage;kind=fault;
+  const expected=fault==='budget'?'RESOURCE_EXHAUSTED':stage==='apply-verifier'||stage==='apply-canonical'?'INTERNAL_VERIFICATION_DEFECT':null;
+  assert.throws(()=>host.applyMove(r,r.effects.map(e=>e.id)),e=>expected?nwGetDiagnostic(e)?.code===expected:e===injected);
+  assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),bytes);
+  const work=host.attemptWork();assert.equal(work.apply.success,false);assert(work.apply.spent<=work.apply.limit);assert(work.indexApply.scopes>0);
+  assert.equal(host.isReviewCurrent(r),false);assert.throws(()=>host.applyMove(r,r.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+  rows.push({stage,fault,work:work.apply.spent,index:work.indexApply});
+ }
+ armed=null;
+ const denied=host.previewRoad(q);assert.throws(()=>host.applyMove(denied,[]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+ host.redo();host.undo();assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),bytes);
+ const r=host.previewRoad(q);host.applyMove(r,r.effects.map(e=>e.id));assert(host.attemptWork().indexApply.filtered>0);nwValidateRelationships(host.view().document.project);assert.equal(host.history().undo,1);assert.equal(host.history().redo,0);
+ console.log('ROYAL_APPLY_CALAMITY '+JSON.stringify({cases:rows.length,rows,atomic:true,recovered:true}));
 });

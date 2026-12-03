@@ -30,6 +30,10 @@ import { nwVerifyGroupDelta } from './world-group-delta.js';
 import { nwCreateFactCache,nwAttachFacts } from './world-facts.js';
 import { nwCreateGeometryIndexContext,nwResetGeometryIndexContext,nwOpenGeometryReview } from './world-geometry.js';
 import { nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta,nwChooseRoadReshapeLifecycle } from './world-road-edit.js';
+// Same narrow eligibility in Review and independent Apply. No caller proof.
+function nwHostProofEligible({road,coordinated,group,intent,reservation,allowGroupClearance}){
+ return road&&intent.operation==='road-draw'||coordinated&&!intent.allowAccessLoss&&!intent.allowClearance&&!intent.allowReconstruction&&['direct','access'].includes(reservation.strategy)||group&&!intent.allowAccessLoss&&!allowGroupClearance&&['direct','same-provider','alternate-provider'].includes(reservation.strategy);
+}
 function nwHostFreeze(v){
  if(v&&typeof v==='object'){for(const x of Object.values(v))nwHostFreeze(x);Object.freeze(v);}return v;
 }
@@ -40,9 +44,9 @@ export function nwSecureNamespace(){
 }
 export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',geometryMode='scan'}={}){
  if(!['off','demand','warm'].includes(factMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid native fact mode');
- if(!['scan','adaptive','adaptive-proof'].includes(geometryMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid internal geometry mode');
+ if(!['scan','adaptive','adaptive-proof','adaptive-apply'].includes(geometryMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid internal geometry mode');
  const indexContext=geometryMode!=='scan'?nwCreateGeometryIndexContext():null;
- let lastIndexReview=null;
+ let lastIndexReview=null,lastIndexApply=null;
  function resetIndex(){if(indexContext)nwResetGeometryIndexContext(indexContext);}
  let facts=null,adoptionWork=0,maintenanceWork=0,lastReviewWork=null,lastApplyWork=null;
  let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[];
@@ -65,7 +69,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const plan=nwHostFreeze(nwRenderPlan(detached.project,m));
   const next=Object.freeze({document:detached,plan,session,revision:revision+1});
   used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];
-  resetIndex();lastIndexReview=null;facts=nextFacts;adoptionWork=m.snapshot().spent;maintenanceWork=0;lastReviewWork=null;lastApplyWork=null;return accepted;
+  resetIndex();lastIndexReview=null;lastIndexApply=null;facts=nextFacts;adoptionWork=m.snapshot().spent;maintenanceWork=0;lastReviewWork=null;lastApplyWork=null;return accepted;
  }
  function sameBytes(a,b,m){
   m.spend(1+Math.ceil((a.length+b.length)/64));
@@ -76,7 +80,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   return {...project,world:{...project.world,allocation}};
  }
  function replay(direction){
-  pending=null;resetIndex();lastIndexReview=null;
+  pending=null;resetIndex();lastIndexReview=null;lastIndexApply=null;
   const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
   if(!accepted||!from.length)throw new NwDiagnosticError('INVALID_INPUT','No '+direction+' history');
   const base=accepted,entry=from.at(-1),m=nwCreateStructureMeter(APPLY_WORK);
@@ -102,8 +106,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  function prepare(request,kind,allowGroupClearance=false,directOnly=false){
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
   const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
-  lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;let success=false;
-  const indexReview=indexContext?nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'}):null;
+  lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;lastIndexApply=null;let success=false;
+  const indexReview=indexContext?nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'||geometryMode==='adaptive-apply'}):null;
   try{
   const service=kind==='service',vertex=kind==='vertex',frontage=kind==='frontage',scale=kind==='scale',rotation=kind==='rotation',land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group',formation=kind==='formation',replication=kind==='replication';
   if(group&&(typeof allowGroupClearance!=='boolean'||typeof directOnly!=='boolean'||directOnly&&allowGroupClearance))throw new NwDiagnosticError('INVALID_INPUT','Invalid group recovery permission');
@@ -116,7 +120,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   return {chosen,reservation,proposal};
   });
   indexReview?.close(); // Candidate scope always ends before independent proof.
-  const proofEligible=road&&intent.operation==='road-draw'||coordinated&&!intent.allowAccessLoss&&!intent.allowClearance&&!intent.allowReconstruction&&['direct','access'].includes(reservation.strategy)||group&&!intent.allowAccessLoss&&!allowGroupClearance&&['direct','same-provider','alternate-provider'].includes(reservation.strategy);
+  const proofEligible=nwHostProofEligible({road,coordinated,group,intent,reservation,allowGroupClearance});
   const reviewProof=run=>indexReview?indexReview.proof(m,proofEligible,run):run();
   const connectivity=nwLedgerMeasure(m,'review-proof',()=>reviewProof(()=>{
   const connectivity=nwReviewConnectivity(project,proposal.project,proposal.intent,proposal.accessLossIds??[],proposal.effects,m);
@@ -146,7 +150,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  }
  return Object.freeze({
   view(){return accepted;},
-  attemptWork(){return Object.freeze({review:lastReviewWork,apply:lastApplyWork,...(indexContext?{indexReview:lastIndexReview}:{})});},
+  attemptWork(){return Object.freeze({review:lastReviewWork,apply:lastApplyWork,...(indexContext?{indexReview:lastIndexReview}:{}),...(geometryMode==='adaptive-apply'?{indexApply:lastIndexApply}:{})});},
   factStats(){return Object.freeze({mode:factMode,adoptionWork,maintenanceWork,...(facts?.stats()||{entries:0,hits:0,misses:0,evictions:0,estimatedBytes:0,avoidedWork:0,overheadWork:0})});},
   history(){return Object.freeze({undo:undoStack.length,redo:redoStack.length,limit:HISTORY_ENTRIES,bytes:[...undoStack,...redoStack].reduce((n,e)=>n+e.bytes,0),byteLimit:HISTORY_BYTES});},
   undo(){return replay('undo');},
@@ -177,16 +181,30 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   isReviewCurrent(review){return !!pending&&pending.review===review&&pending.base===accepted;},
   cancelMove(){pending=null;resetIndex();},
   applyMove(review,approvedIds){
-   const p=pending;pending=null;lastApplyWork=null;
+   const p=pending;pending=null;lastApplyWork=null;lastIndexApply=null;
    if(!p||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Stale or absent move review');
    const expected=review.effects.map(e=>e.id);
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw new NwDiagnosticError('CONSENT_REQUIRED','Exact affected-record consent required');
    const m=nwCreateStructureMeter(APPLY_WORK);let success=false;
+   const eligible=geometryMode==='adaptive-apply'&&nwHostProofEligible({...p,intent:review.intent});
+   // Apply never borrows Review state, facts, index or approval. Each phase
+   // gets a fresh context using the original Apply meter, then discards it.
+   const applyStats=geometryMode==='adaptive-apply'?{scopes:0,calls:0,completed:0,filtered:0,rebuilt:0,reused:0}:null;
+   function applyProof(run){
+    if(!eligible)return run();
+    const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+    applyStats.scopes++;
+    try{return run();}
+    finally{
+     scope.close();nwResetGeometryIndexContext(token);
+     const stats=scope.stats();applyStats.calls+=stats.calls;applyStats.completed+=stats.completed;applyStats.filtered+=stats.obstructionFiltered;applyStats.rebuilt+=stats.rebuilt;applyStats.reused+=stats.reused;
+    }
+   }
    try{
    // Reconstruct from the immutable accepted base, not from caller geometry.
    const project=p.base.document.project;
-   const next=nwLedgerMeasure(m,'apply-reconstruction',()=>nwRequireIndependentVerification(()=>p.service?nwBuildAccessService(project,review.intent,p.reservation,m):p.vertex?nwBuildReviewedVertexEdit(project,review.intent,p.reservation,m):p.frontage?nwBuildReviewedFrontage(project,review.intent,p.reservation,m):p.scale?nwBuildReviewedScale(project,review.intent,p.reservation,m):p.rotation?nwBuildReviewedRotation(project,review.intent,p.reservation,m,p.allowGroupClearance):p.group?nwBuildReviewedGroup(project,review.intent,p.reservation,m,p.allowGroupClearance):p.formation?nwBuildReviewedFormation(project,review.intent,p.reservation,m):p.replication?nwBuildReviewedReplication(project,review.intent,p.reservation,m):p.road?nwBuildRoadEdit(project,review.intent,p.reservation,m):p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m)));
-   nwLedgerMeasure(m,'apply-proof',()=>nwRequireIndependentVerification(()=>{
+   const next=nwLedgerMeasure(m,'apply-reconstruction',()=>applyProof(()=>nwRequireIndependentVerification(()=>p.service?nwBuildAccessService(project,review.intent,p.reservation,m):p.vertex?nwBuildReviewedVertexEdit(project,review.intent,p.reservation,m):p.frontage?nwBuildReviewedFrontage(project,review.intent,p.reservation,m):p.scale?nwBuildReviewedScale(project,review.intent,p.reservation,m):p.rotation?nwBuildReviewedRotation(project,review.intent,p.reservation,m,p.allowGroupClearance):p.group?nwBuildReviewedGroup(project,review.intent,p.reservation,m,p.allowGroupClearance):p.formation?nwBuildReviewedFormation(project,review.intent,p.reservation,m):p.replication?nwBuildReviewedReplication(project,review.intent,p.reservation,m):p.road?nwBuildRoadEdit(project,review.intent,p.reservation,m):p.land?nwBuildLand(project,review.intent,p.reservation,m):p.clearance?nwBuildClearance(project,review.intent,p.reservation,m):p.access?nwBuildAccess(project,review.intent,p.reservation,m):p.policy?nwBuildPolicy(project,review.intent,m):p.coordinated?nwBuildCoordinated(project,review.intent,p.reservation,m):nwBuildTranslation(project,review.intent,m))));
+   nwLedgerMeasure(m,'apply-proof',()=>applyProof(()=>nwRequireIndependentVerification(()=>{
    nwVerifyConnectivityReview(project,next.project,review.intent,next.accessLossIds??[],next.effects,review.connectivity,m);
    if(p.service)nwVerifyAccessServiceDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else if(p.vertex)nwVerifyVertexEditDelta(project,next.project,review.intent,p.reservation,next.effects,m);
@@ -204,12 +222,12 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    else if(p.coordinated)nwVerifyCoordinatedDelta(project,next.project,review.intent,p.reservation,next.effects,m);
    else nwVerifyTranslationDelta(project,next.project,review.intent,next.effects,m);
    nwAssertMonotoneAllocation(project.world.allocation,next.project.world.allocation,m);
-   }));
-   const bytes=nwRequireIndependentVerification(()=>nwCanonicalWorldBytes(next.project,m));
+   })));
+   const bytes=nwRequireIndependentVerification(()=>applyProof(()=>nwCanonicalWorldBytes(next.project,m)));
    if(!sameBytes(bytes,p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed geometry differs from independently verified result');
    if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed effects differ');
     if(JSON.stringify(next.policyTransfers??[])!==JSON.stringify(review.policyTransfers??[]))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed policy transfers differ');
-   const beforeBytes=nwRequireIndependentVerification(()=>nwCanonicalWorldBytes(p.base.document.project,m));
+   const beforeBytes=nwRequireIndependentVerification(()=>applyProof(()=>nwCanonicalWorldBytes(p.base.document.project,m)));
    m.spend(Math.ceil((bytes.length+beforeBytes.length)/64));
    if(beforeBytes.length+bytes.length>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
    const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
@@ -222,7 +240,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    if(accepted!==p.base)throw new NwDiagnosticError('STALE_REVIEW','Stale accepted world');
    if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
    undoStack=history;redoStack=[];revision++;accepted=staged;success=true;return accepted;
-   }finally{if(!success)resetIndex();lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot()});}
+   }finally{lastIndexApply=applyStats?Object.freeze({...applyStats}):null;if(!success)resetIndex();lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot()});}
   },
   save(workspace){
    if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');

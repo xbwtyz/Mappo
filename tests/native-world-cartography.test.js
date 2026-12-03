@@ -282,7 +282,7 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
   const bytes=rcFixture(spec),reference=rc3Host('scan').open(bytes).document.project;
   for(const c of rcCases(reference))for(const factMode of modes){
    const results=[];
-   for(const geometryMode of ['scan','adaptive','adaptive-proof']){
+   for(const geometryMode of ['scan','adaptive','adaptive-proof','adaptive-apply']){
     const host=rc3Host(geometryMode,factMode),base=host.open(bytes),history=host.history();
     const ledger=nwCreateRoyalLedger();let review=null,code=null;
     try{review=ledger.observe(()=>host[c.method](c.intent));}catch(e){code=nwGetDiagnostic(e)?.code;if(!permittedRefusal.has(code))throw e;}
@@ -299,10 +299,20 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
      final=digest(after.document.project);apply=host.attemptWork().apply;applyLedger=ledger.stats();rcLedgerCheck(applyLedger,apply.spent);
      nwValidateRelationships(after.document.project,nwCreateStructureMeter(),{strictConnectivity:true});
     }
-    if(geometryMode!=='adaptive-proof')console.log('ROYAL_LEDGER '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,geometryMode,review:rcLedgerSummarize(reviewLedger,attempt.review.spent),apply:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null}));
-    results.push({code,semantic,final,apply,reviewWork:attempt.review,index,attempts:review?.attempts?.map(({work,...rest})=>rest),ledger:rcLedgerSummarize(reviewLedger,attempt.review.spent)});
+    if(['scan','adaptive'].includes(geometryMode))console.log('ROYAL_LEDGER '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,geometryMode,review:rcLedgerSummarize(reviewLedger,attempt.review.spent),apply:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null}));
+    results.push({code,semantic,final,apply,reviewWork:attempt.review,index,attempts:review?.attempts?.map(({work,...rest})=>rest),ledger:rcLedgerSummarize(reviewLedger,attempt.review.spent),applyIndex:host.attemptWork().indexApply,applyLedger:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null,history:host.history()});
    }
-   const [scan,adaptive,proof]=results;
+   const [scan,adaptive,proof,commit]=results;
+   assert.deepEqual(commit.semantic,scan.semantic,c.id+' Apply semantics');assert.deepEqual(commit.attempts,scan.attempts);assert.equal(commit.code,scan.code);assert.equal(commit.final,scan.final);assert.deepEqual(commit.history,scan.history);
+   assert.deepEqual(commit.reviewWork,proof.reviewWork,'Review must remain identical');
+   assert.deepEqual(commit.index,proof.index);
+   if(commit.apply){
+    assert.equal(commit.apply.success,true);assert.equal(commit.apply.limit,scan.apply.limit);assert(commit.apply.spent<=scan.apply.spent*1.1,'Apply regression ceiling');
+    assert.equal(commit.applyIndex.scopes,4);assert(commit.applyIndex.calls>0);assert.equal(commit.applyIndex.calls,commit.applyIndex.completed);
+    assert.equal(commit.applyLedger.stages.relationships.calls,scan.applyLedger.stages.relationships.calls,'no relationship checks removed');assert.equal(commit.applyLedger.stages.geometry.calls,scan.applyLedger.stages.geometry.calls,'no geometry checks removed');
+    if(spec.id!=='small-native')assert(commit.applyIndex.filtered>0);else assert.equal(commit.apply.spent,scan.apply.spent);
+   }else{assert.equal(commit.applyIndex,null);assert.equal(commit.apply,null);}
+   console.log('ROYAL_APPLY_TREASURY '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,code:scan.code,review:commit.reviewWork.spent,scan:scan.apply?.spent??null,adaptive:commit.apply?.spent??null,index:commit.applyIndex,ledger:commit.applyLedger}));
    assert.deepEqual(proof.semantic,scan.semantic,c.id+' proof semantics');
    assert.deepEqual(proof.attempts,scan.attempts,c.id+' exact attempt ordering');
    assert.equal(proof.code,scan.code);assert.equal(proof.final,scan.final);assert.deepEqual(proof.apply,scan.apply,c.id+' proof independent Apply');
@@ -328,19 +338,19 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
 });
 test('RC-3C host lifecycle: actual commit, undo, redo, load, refusal, cancel and independent context',()=>{
  const bytes=rcFixture(RC_COHORT.find(s=>s.id==='sparse-96')),scan=rc3Host('scan'),adaptive=rc3Host('adaptive'),other=rc3Host('adaptive');
- const proof=rc3Host('adaptive-proof'),hosts=[scan,adaptive,proof];for(const h of [...hosts,other])h.open(bytes);
+ const proof=rc3Host('adaptive-proof'),commit=rc3Host('adaptive-apply'),hosts=[scan,adaptive,proof,commit];for(const h of [...hosts,other])h.open(bytes);
  const q={operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6};
- function parity(){for(const h of [adaptive,proof]){assert.equal(digest(scan.view().document.project),digest(h.view().document.project));assert.deepEqual(scan.history(),h.history());}}
+ function parity(){for(const h of [adaptive,proof,commit]){assert.equal(digest(scan.view().document.project),digest(h.view().document.project));assert.deepEqual(scan.history(),h.history());}}
  function preview(){
   const reviews=hosts.map(h=>h.previewRoad(q));
-  assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[1]));assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[2]));
+  assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[1]));assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[2]));assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[3]));
   assert(proof.attemptWork().indexReview.proofCalls>0);assert(adaptive.attemptWork().indexReview.calls>0);
   return reviews;
  }
  const reviews=preview();
  assert.equal(other.attemptWork().indexReview,null);
- hosts.forEach((h,i)=>h.applyMove(reviews[i],reviews[i].effects.map(e=>e.id)));parity();
- hosts.forEach(h=>h.undo());parity();assert.equal(adaptive.attemptWork().indexReview,null);
+ hosts.forEach((h,i)=>h.applyMove(reviews[i],reviews[i].effects.map(e=>e.id)));parity();assert(commit.attemptWork().indexApply.filtered>0);
+ hosts.forEach(h=>h.undo());parity();assert.equal(adaptive.attemptWork().indexReview,null);assert.equal(commit.attemptWork().indexApply,null);
  hosts.forEach(h=>h.redo());parity();
  hosts.forEach(h=>h.open(bytes));parity();assert.equal(adaptive.attemptWork().indexReview,null);
  preview();hosts.forEach(h=>h.cancelMove());parity();
