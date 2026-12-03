@@ -34,6 +34,25 @@ export function changeRange({head,before,parents,mainAncestor,verifiedMain,isAnc
 const smoke = [
   'build','core','persistence','ci-trigger','road-preview','c7-junction-preview-worker','c7-p2-worker-cancellation'
 ];
+// HK-03B: minimum native verification contract; never a substitute for
+// the complete selected native inventory or legacy/full gates.
+export const NATIVE_SMOKE_TESTS=Object.freeze([
+  'native-preview','native-town-generator','native-public-api','native-fireproof',
+  'native-world-structure','native-world-geometry','native-world-relationships',
+  'native-world-authority','native-world-archive','native-world-coordinator',
+  'native-world-connectivity-policy','native-world-access-recovery-collection'
+].map(name=>'tests/'+name+'.test.js').sort());
+export function verifyNativeSmoke(inventory,selected){
+  if(!Array.isArray(inventory)||!Array.isArray(selected)||
+     new Set(inventory).size!==inventory.length||new Set(selected).size!==selected.length)
+    throw Error('Invalid native smoke inventory');
+  const available=new Set(inventory),assigned=new Set(selected);
+  for(const file of NATIVE_SMOKE_TESTS){
+    if(!available.has(file))throw Error('Missing required native smoke: '+file);
+    if(!assigned.has(file))throw Error('Unselected required native smoke: '+file);
+  }
+  return [...NATIVE_SMOKE_TESTS];
+}
 const profiles = {
   'native-foundation':/^(?:native-[a-z0-9-]+|schema-12-nw[a-z0-9-]+|ci-focused)\.test\.js$/,
   infrastructure:/^(ci-|dev-opt-|h1-release-policy)/,
@@ -264,9 +283,10 @@ function deriveFocusPlan(env) {
   const aresInteractive=requestedAresInteractive(env,head);
   const nativeFoundation=requestedNativeFoundation(env,head,range,paths,inventory);
   const selection=selectTests(paths,inventory,!range.base,aresInteractive,nativeFoundation);
+  const nativeSmoke=nativeFoundation==='isolated'?verifyNativeSmoke(inventory,selection.tests):null;
   const qualificationTier=nativeQualificationTier(git(['show','-s','--format=%B',head]),nativeFoundation);
   const execution=adaptiveFocusGroups(manifest(),selection.tests,{broad:selection.profiles.includes('all')});
-  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...(nativeFoundation!=='none'?{nativeFoundation}:{}),...selection,execution,...(nativeFoundation==='isolated'?{qualificationTier}:{})};
+  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...(nativeFoundation!=='none'?{nativeFoundation}:{}),...selection,execution,...(nativeFoundation==='isolated'?{qualificationTier,nativeSmoke}:{})};
   return output;
 }
 function plan(env){

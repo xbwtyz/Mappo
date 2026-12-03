@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports } from '../scripts/ci-focused.mjs';
+import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports, NATIVE_SMOKE_TESTS, verifyNativeSmoke } from '../scripts/ci-focused.mjs';
 const head='a'.repeat(40),before='b'.repeat(40),main='c'.repeat(40),old='d'.repeat(40);
 const range={head,before,parents:[before,main],mainAncestor:main,verifiedMain:main,isAncestor:()=>true};
 test('only a verified exact-main two-parent reconciliation narrows the range',()=>{
@@ -384,4 +384,26 @@ test('Housekeeping exact root README retains isolated Scout without admitting sh
   assert.equal(nativeFoundationRoute({...args,push:[path]}),'fallback');
  }
  for(const change of [{mainTip:head},{baseline:head},{base:null},{inventory:inventory.filter(p=>p!==native[0])}])assert.equal(nativeFoundationRoute({...args,...change}),'fallback');
+});
+
+
+test('Housekeeping minimum native smoke is explicit, mandatory, and additive to full native selection',()=>{
+ const expected=['native-preview','native-town-generator','native-public-api','native-fireproof',
+  'native-world-structure','native-world-geometry','native-world-relationships','native-world-authority',
+  'native-world-archive','native-world-coordinator','native-world-connectivity-policy',
+  'native-world-access-recovery-collection'].map(n=>'tests/'+n+'.test.js').sort();
+ assert.deepEqual(NATIVE_SMOKE_TESTS,expected);assert(Object.isFrozen(NATIVE_SMOKE_TESTS));
+ const extra=['tests/native-world-rotation.test.js','tests/schema-12-nw01-calibration.test.js'];
+ const inventory=[...inv,...expected,...extra];
+ const selected=selectTests(['src/native/preview-app.js'],inventory,false,false,'isolated').tests;
+ assert.deepEqual(verifyNativeSmoke(inventory,selected),expected);
+ for(const file of [...expected,...extra])assert(selected.includes(file));
+ for(const file of inv.slice(0,5))assert(selected.includes(file));
+ for(const file of expected){
+  assert.throws(()=>verifyNativeSmoke(inventory.filter(p=>p!==file),selected),/Missing required native smoke/);
+  assert.throws(()=>verifyNativeSmoke(inventory,selected.filter(p=>p!==file)),/Unselected required native smoke/);
+ }
+ assert.throws(()=>verifyNativeSmoke([...inventory,expected[0]],selected),/Invalid native smoke inventory/);
+ assert.throws(()=>verifyNativeSmoke(inventory,[...selected,expected[0]]),/Invalid native smoke inventory/);
+ const detached=verifyNativeSmoke(inventory,selected);detached.pop();assert.deepEqual(NATIVE_SMOKE_TESTS,expected);
 });
