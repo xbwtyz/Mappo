@@ -7,7 +7,7 @@ import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-struct
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwRepairReshapedRoadDependents } from './world-access.js';
-import { nwValidateRoadCorridorContact,nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation,nwRoadCentreline,nwConstructRoadSplitPoint,nwBoundedStraightInterior } from './world-geometry.js';
+import { nwValidateRoadCorridorContact,nwRoadTerminalDegrees,nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation,nwRoadCentreline,nwConstructRoadSplitPoint,nwBoundedStraightInterior } from './world-geometry.js';
 function nwRoadEditCreating(i){return i.operation==='road-create'||i.operation==='junction-create';}
 function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction':'road';}
 function nwRoadEditFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,'Native road edit: '+s,evidence);}
@@ -350,12 +350,12 @@ function nwRoadWidthPlan(base,i,m){
   if(r.kind==='connection'&&r.targetId===target.id&&r.payload.targetPort.kind==='roadStation')continue;
   nwRoadEditFail('unsupported road width relationship','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id,r.id]});
  }
- const points=nwRoadCentreline(target,es),ends=[target.payload.startId,target.payload.endId],record={...target,payload:{...target.payload,width:i.width}};
+ const points=nwRoadCentreline(target,es),ends=[target.payload.startId,target.payload.endId],record={...target,payload:{...target.payload,width:i.width}},degrees=nwRoadTerminalDegrees(es,m);
  for(const other of w.entities){
   m.spend();if(other.kind!=='road'||other.id===target.id)continue;
   if(ends.includes(other.payload.startId)||ends.includes(other.payload.endId)){
    // Both widening and narrowing require a local contact witness.
-   nwValidateRoadCorridorContact(record,other,es,m);continue;
+   nwValidateRoadCorridorContact(record,other,es,m,degrees);continue;
   }
   // The general road validator checks centreline intersections. For widening,
   // additionally reject proximity of complete physical road corridors.

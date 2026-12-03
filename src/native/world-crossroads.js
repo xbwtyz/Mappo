@@ -6,7 +6,7 @@ import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships,nwRetainRoadStation,nwValidateExclusiveAccessRoute } from './world-relationships.js';
 import {nwMoveBentStation} from './world-transformation.js';
 import {nwRepairCrossroadsAccess} from './world-access.js';
-import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline,nwValidateRoadCorridorContact,nwBoundedStraightInterior,NW_ROAD_CONSTRUCTION_DEVIATION } from './world-geometry.js';
+import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline,nwValidateRoadCorridorContact,nwRoadTerminalDegrees,nwBoundedStraightInterior,NW_ROAD_CONSTRUCTION_DEVIATION } from './world-geometry.js';
 const NW_CROSSROADS_CONTACT_LIMIT=256;
 const nwCrossroadsFail=(message,code='INVALID_INPUT',evidence={})=>{throw new NwDiagnosticError(code,'Native crossroads: '+message,evidence,'crossroads');};
 const nwCrossroadsSame=(a,b)=>a.x===b.x&&a.y===b.y;
@@ -414,9 +414,10 @@ function nwForgePlan(base,staged,m){
 function nwForgeValidate(project,plan,m){
  const evidence=nwValidateRelationships(project,m),es=new Map(),incident=new Map(plan.junctionIds.map(id=>[id,[]]));
  for(const e of project.world.entities){m.spend();es.set(e.id,e);if(e.kind==='road')for(const id of [e.payload.startId,e.payload.endId]){m.spend();if(incident.has(id))incident.get(id).push(e);}}
- // Use the already-qualified shared terminal corridor rule at the newly
- // constructed junction. Do not silently legalize acute/short contact.
- for(const rows of incident.values())for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){m.spend();nwValidateRoadCorridorContact(rows[i],rows[j],es,m);}
+ // Exact shared-terminal validation, with a bounded straight dead-end
+ // cap witness derived from actual final road incidence.
+ const degrees=nwRoadTerminalDegrees(es,m);
+ for(const rows of incident.values())for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){m.spend();nwValidateRoadCorridorContact(rows[i],rows[j],es,m,degrees);}
  return evidence;
 }
 export function nwBuildStagedCrossroads(base,staged,m=nwCreateStructureMeter()){

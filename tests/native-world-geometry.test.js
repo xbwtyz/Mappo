@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwEmptyProject,nwCreateStructureMeter } from '../src/native/world-structure.js';
-import { nwOrientation,nwSegmentRelation,nwValidateGeometry,nwValidateRoadCorridorContact } from '../src/native/world-geometry.js';
+import { nwOrientation,nwSegmentRelation,nwValidateGeometry,nwValidateRoadCorridorContact,nwRoadTerminalDegrees } from '../src/native/world-geometry.js';
 const ns='0123456789abcdef0123456789abcdef',wn='fedcba9876543210fedcba9876543210',id=n=>'e:'+ns+':'+n;
 const p=(x,y)=>({x,y}),xyz=(x,y)=>({x,y,z:0});
 const rect=(x,y,w,h)=>[p(x,y),p(x+w,y),p(x+w,y+h),p(x,y+h)];
@@ -189,4 +189,17 @@ test('CW-1 consumes the caller treasury deterministically and never mutates reco
  const insufficient=nwCreateStructureMeter(spent-1);
  assert.throws(()=>cwCheck(f,a,b,insufficient),/work exhausted/);
  assert.deepEqual(f,before);
+});
+
+
+test('junction-local dead-end cap requires actual incidence, straight geometry and open rays',()=>{
+ const f=fixture(),j=junction(f,0,0),a=road(f,j,junction(f,40,0),[],4),end=junction(f,0,2),b=road(f,j,end,[],4);
+ const es=()=>new Map(f.world.entities.map(e=>[e.id,e]));
+ const check=(a,b)=>{const m=nwCreateStructureMeter(),e=es();return nwValidateRoadCorridorContact(a,b,e,m,nwRoadTerminalDegrees(e,m));};
+ nwValidateGeometry(f);assert.doesNotThrow(()=>check(a,b));assert.doesNotThrow(()=>check(b,a));
+ // A genuine second incident road at the short terminal cannot use cap permission.
+ const c=road(f,end,junction(f,0,20),[],4);assert.throws(()=>check(a,b),/non-shared vertex/);
+ f.world.entities=f.world.entities.filter(e=>e.id!==c.id);
+ end.geometry.position=xyz(2,.2);assert.throws(()=>check(a,b),/non-shared vertex/);
+ end.geometry.position=xyz(0,20);b.geometry.interior=[xyz(0,2)];assert.throws(()=>check(a,b),/non-shared vertex/);
 });

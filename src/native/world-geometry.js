@@ -223,7 +223,30 @@ function nwGeoRoadsMeet(a,b,m){
 // and ends before its far vertex: there is no disconnected recontact there.
 // Every other segment pair must be strictly separated, including at equality.
 // Short/acute/closely bent cases without this witness refuse conservatively.
-export function nwValidateRoadCorridorContact(a,b,entities,m=nwCreateStructureMeter()){
+// Derive road incidence from the actual candidate network once, not from
+// caller-selected roads. A dead-end terminal is not an interior control
+// or another junction at which a different corridor must be reconciled.
+export function nwRoadTerminalDegrees(entities,m){
+ const degrees=new Map();
+ for(const e of entities.values()){
+  m.spend();if(e.kind!=='road')continue;
+  for(const id of [e.payload.startId,e.payload.endId]){m.spend();degrees.set(id,(degrees.get(id)||0)+1);}
+ }
+ return degrees;
+}
+// Short straight dead-end caps may legitimately lie in the junction's
+// local contact disc. Both rays must open by at least 45 degrees;
+// compare exact dyadic dot products without an angular epsilon. The
+// other endpoint and all nonterminal segment pairs still require the
+// ordinary separation witness. This does not exempt whole bent roads.
+function nwGeoLocalDeadEndCap(road,far,junction,otherFar,radius,degrees,m){
+ if(!degrees||road.points.length!==2||degrees.get(nwGeoEndpointId(road,far))!==1)return false;
+ m.spend(2*NW_GEOMETRY_LIMITS.exactSurcharge);
+ const u=nwGeoVec(junction,road.points[far]),v=nwGeoVec(junction,otherFar),r=nwGeoDyadic(radius);
+ const uu=nwGeoDot(u,u),vv=nwGeoDot(v,v),dot=nwGeoDot(u,v);
+ return uu<=r*r&&(dot<=0n||2n*dot*dot<=uu*vv);
+}
+export function nwValidateRoadCorridorContact(a,b,entities,m=nwCreateStructureMeter(),degrees=null){
  const prepare=r=>{
   m.spend(r.geometry.interior.length+2);
   const points=nwRoadCentreline(r,entities),segments=[];
@@ -246,10 +269,10 @@ export function nwValidateRoadCorridorContact(a,b,entities,m=nwCreateStructureMe
     if(id&&id===nwGeoEndpointId(bb,v)&&nwGeoSame(ap[u],bp[v]))terminal=[u,v];
    }
    if(terminal){
-    const [u,v]=terminal;
-    if(nwGeoPointNearSegment(ap[u===i?i+1:i],bp[j],bp[j+1],radius,m)||
-       nwGeoPointNearSegment(bp[v===j?j+1:j],ap[i],ap[i+1],radius,m))
-     nwGeoFail('junction corridor contact reaches a non-shared vertex', 'GEOMETRIC_CONFLICT',evidence);
+    const [u,v]=terminal,af=u===i?i+1:i,bf=v===j?j+1:j;
+    if(nwGeoPointNearSegment(ap[af],bp[j],bp[j+1],radius,m)&&!nwGeoLocalDeadEndCap(aa,af,ap[u],bp[bf],radius,degrees,m)||
+       nwGeoPointNearSegment(bp[bf],ap[i],ap[i+1],radius,m)&&!nwGeoLocalDeadEndCap(bb,bf,bp[v],ap[af],radius,degrees,m))
+     nwGeoFail('junction corridor contact reaches a non-shared vertex outside permitted local dead-end cap', 'GEOMETRIC_CONFLICT',evidence);
     continue;
    }
   }

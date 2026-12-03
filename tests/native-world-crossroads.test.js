@@ -204,7 +204,7 @@ test('DC-2 exact T reuses existing junction, does not split its terminating road
  assert.deepEqual(out.effects.map(e=>e.action).sort(),['create','reshape']);
  assert.deepEqual(nwVerifyStagedCrossroads(f,staged,out.project,out.effects),out.effects);
 });
-test('DC-2 refuses hard locks, policy-bearing splits, short junction approaches, unrelated staged mutation and exhausted work',()=>{
+test('DC-2 refuses hard locks, policy-bearing splits, unsupported short junction approaches, unrelated staged mutation and exhausted work',()=>{
  const {f,staged,r,lo,extra}=forgeFixture(),before=structuredClone(f);
  for(const id of [r.id,r.payload.endId]){
   const a=structuredClone(f),b=structuredClone(staged);for(const x of [a,b])x.world.policies.locks.push({targetId:id,aspect:'geometry'});
@@ -214,7 +214,17 @@ test('DC-2 refuses hard locks, policy-bearing splits, short junction approaches,
  for(const x of [a,b])x.world.policies.rules.push({targetId:r.id,actor:'manual',action:'reshape',decision:'allow'});
  assert.throws(()=>nwBuildStagedCrossroads(a,b),/policy-bearing split/);
  const short=structuredClone(staged);short.world.entities.find(e=>e.id===lo.id).geometry.position.y=-1;
- assert.throws(()=>nwBuildStagedCrossroads(f,short),/junction corridor contact/);
+ // A one-metre straight dead end is a valid junction-local cap.
+ const capped=nwBuildStagedCrossroads(f,short);
+ assert.deepEqual(nwVerifyStagedCrossroads(f,short,capped.project,capped.effects),capped.effects);
+ assert.equal(capped.project.world.entities.find(e=>e.id===lo.id).geometry.position.y,-1);
+ // Add an actual second road at the short terminal. It is no longer a
+ // dead-end cap, so the conservative non-shared junction gate remains.
+ const connected=structuredClone(f),connectedStage=structuredClone(short),anchor=junction(connected,p(20,20)),branch=road(connected,lo,anchor);
+ connectedStage.world.allocation=structuredClone(connected.world.allocation);
+ connectedStage.world.entities.push(structuredClone(anchor),structuredClone(branch));
+ connectedStage.world.entities.find(e=>e.id===anchor.id).geometry.position.y=-20;
+ assert.throws(()=>nwBuildStagedCrossroads(connected,connectedStage),/junction corridor contact/);
  const forged=structuredClone(staged);forged.world.entities.find(e=>e.id===extra.id).payload.width++;
  assert.throws(()=>nwBuildStagedCrossroads(f,forged),/road\/junction-only geometric staging/);
  assert.throws(()=>nwBuildStagedCrossroads(f,staged,nwCreateStructureMeter(1)),e=>e.diagnostic?.code==='RESOURCE_EXHAUSTED');
@@ -316,4 +326,17 @@ test('DC corrective: overlapping roads remain refused with actionable blocker ev
  nwValidateRelationships(f);const staged=structuredClone(f);
  for(const id of [b.payload.startId,b.payload.endId])staged.world.entities.find(e=>e.id===id).geometry.position.y=0;
  assert.throws(()=>nwBuildStagedCrossroads(f,staged),e=>/ambiguous-overlap/.test(e.message)&&e.diagnostic.affectedRecordIds.includes(a.id)&&e.diagnostic.affectedRecordIds.includes(b.id));
+});
+
+
+test('DC corrective: short cap crossing after fractional road drag preserves terminal identity and history-ready effects',()=>{
+ const f=fixture(),r=road(f,junction(f,p(0,0)),junction(f,p(100,0))),v=road(f,junction(f,p(40,10)),junction(f,p(40,90)));
+ nwValidateRelationships(f);const q=nwNormalizeCoordinated({targetId:r.id,dx:.123456789,dy:11.25,allowClearance:false}),before=structuredClone(f);
+ const winner=nwChooseCoordinated(f,q),out=winner.proposal;
+ assert.equal(winner.plan.strategy,'dynamic-crossroads');
+ assert.equal(out.effects.filter(e=>e.action==='create').length,3);
+ const cap=out.project.world.entities.find(e=>e.id===v.id);
+ assert.equal(cap.payload.startId,v.payload.startId);assert.notEqual(cap.payload.endId,v.payload.endId);
+ assert.deepEqual(out.project.world.entities.find(e=>e.id===v.payload.startId),f.world.entities.find(e=>e.id===v.payload.startId));
+ assert.deepEqual(nwVerifyCoordinatedDelta(f,out.project,q,winner.plan,out.effects),out.effects);assert.deepEqual(f,before);
 });
