@@ -138,3 +138,13 @@ export function nwCreateCandidateFailure(message,diagnostics){
  return error;
 }
 export function nwGetDiagnosticCauses(error){return nwDiagnosticCauseLists.get(error)||Object.freeze([]);}
+
+
+// A terminal preservation agenda is not an ordinary engine refusal.
+// Only a genuine, nonempty aggregate of recoverable non-authority causes
+// may be explicitly consumed by an enclosing lifecycle recovery agenda.
+export function nwCanRecoverCandidateFailure(error){
+ if(!nwDiagnosticCodeIs(error,'NO_VERIFIED_CANDIDATE')||nwDiagnosticOrigins.get(error)!=='coordination'||!nwDiagnosticCauseLists.has(error))return false;
+ const causes=nwDiagnosticCauseLists.get(error);
+ return causes.length>0&&causes.every(d=>nwDiagnosticDefinitions[d.code][2]&&d.code!=='AUTHORITY_RESTRICTION');
+}

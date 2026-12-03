@@ -1,3 +1,4 @@
+import {nwCreateCandidateFailure,nwCanRecoverCandidateFailure} from '../src/native/world-diagnostic.js';
 import { nwRequireIndependentVerification } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -96,5 +97,15 @@ test('precise producer references require bounded typed indices and actual affec
  for(const ref of [{...refs[0],index:128},{...refs[0],ringIndex:16},{...refs[0],index:-0},{...refs[2],polygonIndex:0},refs[0]]){
   const geometryRefs=ref===refs[0]?[ref,ref]:[ref];
   assert.throws(()=>nwCreateDiagnostic('GEOMETRIC_CONFLICT','bad',{affectedRecordIds:[id,other],geometryRefs}),TypeError);
+ }
+});
+
+test('U-07 nested lifecycle accepts only authentic recoverable preservation aggregates',()=>{
+ const aggregate=(...codes)=>nwCreateCandidateFailure('preservation failed',codes.map(c=>new NwDiagnosticError(c,'test cause').diagnostic));
+ const valid=aggregate('RELATIONSHIP_CONFLICT','CANDIDATE_UNAVAILABLE','GEOMETRIC_CONFLICT');
+ assert.equal(nwIsCandidateRefusal(valid),false);
+ assert.equal(nwCanRecoverCandidateFailure(valid),true);
+ for(const e of [aggregate(),aggregate('AUTHORITY_RESTRICTION','RELATIONSHIP_CONFLICT'),aggregate('RESOURCE_EXHAUSTED'),aggregate('INTERNAL_VERIFICATION_DEFECT'),aggregate('INVALID_INPUT'),new NwDiagnosticError('NO_VERIFIED_CANDIDATE','forged aggregate',{},'coordination'),new Error('preservation failed'),Object.assign(new Error('forged'),{diagnostic:valid.diagnostic,diagnosticCauses:valid.diagnosticCauses})]){
+  assert.equal(nwCanRecoverCandidateFailure(e),false);
  }
 });

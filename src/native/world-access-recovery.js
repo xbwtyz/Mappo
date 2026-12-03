@@ -10,7 +10,7 @@ import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import {nwAccessRoadDistance,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows} from './world-access.js';
 import {NW_ACCESS_TREASURY,nwAccessTuning,nwAccessSearchLease,nwOptionalAccessComparisonLease} from './world-access-treasury.js';
 import {nwAssertExactConnectivityLoss} from './world-connectivity-policy.js';
-import {NwDiagnosticError,nwIsEngineRefusal,nwDiagnosticCodeIs,nwGetDiagnosticCauses,nwRequireIndependentVerification} from './world-diagnostic.js';
+import {NwDiagnosticError,nwIsEngineRefusal,nwDiagnosticCodeIs,nwCanRecoverCandidateFailure,nwRequireIndependentVerification} from './world-diagnostic.js';
 function nwRecoveryFail(message,code='INTERNAL_VERIFICATION_DEFECT'){
  throw new NwDiagnosticError(code,'Native access recovery: '+message,{},'access-recovery');
 }
@@ -304,8 +304,7 @@ export function nwChooseTransformAccessLifecycle(base,stage,build,verify,preserv
  let incumbent=null,preservationFailure=null;
  try{incumbent=preserve(base,m);}
  catch(error){
-  if(!nwDiagnosticCodeIs(error,'NO_VERIFIED_CANDIDATE')||!nwIsEngineRefusal(error,'coordination')||
-     nwGetDiagnosticCauses(error).some(d=>d.code==='AUTHORITY_RESTRICTION'))throw error;
+  if(!nwCanRecoverCandidateFailure(error))throw error;
   preservationFailure=error;
  }
  if(incumbent){
