@@ -180,8 +180,46 @@ function nwLawObstructionMayMeet(a,b,pad){
  const r=pad+1e-7;
  return a.maxX+r>=b.minX&&b.maxX+r>=a.minX&&a.maxY+r>=b.minY&&b.maxY+r>=a.minY;
 }
+// Transaction-local seal. No caller-supplied receipts, no cross-meter or
+// cross-transaction reuse. Only canonical's redundant gate may consume it.
+const NW_CANONICAL_SEALS=new WeakMap();
+function nwSealImmutable(root,m){
+ const seen=new Set(),todo=[root];
+ while(todo.length){
+  const v=todo.pop();m.spend();
+  if(v===null||typeof v!=='object'){if(!['string','number','boolean'].includes(typeof v)&&v!==null)return false;continue;}
+  if(seen.has(v))continue;
+  if(!Object.isFrozen(v)||!(Array.isArray(v)?Object.getPrototypeOf(v)===Array.prototype:[Object.prototype,null].includes(Object.getPrototypeOf(v))))return false;
+  seen.add(v);const keys=Reflect.ownKeys(v);m.spend(1+keys.length);
+  for(const k of keys){
+   if(typeof k!=='string')return false;
+   const d=Object.getOwnPropertyDescriptor(v,k);
+   if(!d||!Object.hasOwn(d,'value')||(!d.enumerable&&!(Array.isArray(v)&&k==='length')))return false;
+   if(k!=='length'||!Array.isArray(v))todo.push(d.value);
+  }
+ }
+ return true;
+}
+export function nwWithCanonicalSeal(project,m,verify,encode){
+ if(NW_CANONICAL_SEALS.has(m))nwLawFail('nested canonical seal','INTERNAL_VERIFICATION_DEFECT');
+ // A bounded, charged deep check is required; shallow freeze is insufficient.
+ const state={project,immutable:nwSealImmutable(project,m),phase:'verify',validated:false,used:false};
+ NW_CANONICAL_SEALS.set(m,state);
+ try{
+  const proof=verify();state.phase='encode';
+  const encoded=encode();
+  return {proof,encoded,used:state.used};
+ }finally{NW_CANONICAL_SEALS.delete(m);}
+}
+export function nwCanonicalRelationshipGate(project,m){
+ const seal=NW_CANONICAL_SEALS.get(m);
+ if(seal?.phase==='encode'&&seal.immutable&&seal.validated&&!seal.used&&seal.project===project&&nwReviewObstructionMode(m)==='bounds'){
+  return nwLedgerMeasure(m,'canonical-seal',()=>{m.spend();seal.used=true;});
+ }
+ nwValidateRelationships(project,m);
+}
 export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
- return nwLedgerMeasure(m,'relationships',()=>{
+ const result=nwLedgerMeasure(m,'relationships',()=>{
  if(!['scan','bounds'].includes(obstructionMode))nwLawFail('unsupported internal obstruction mode','INVALID_INPUT');
  const scoped=nwReviewObstructionMode(m)==='bounds'&&obstructionMode==='bounds';
  if(scoped)nwBeginReviewObstructions(m);
@@ -289,6 +327,9 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
  if(scoped)nwRecordReviewObstructions(m,counters);
  return Object.freeze({stage:'relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:bindings.size,work:m.snapshot(),...(obstructionTelemetry?{obstructionTelemetry:Object.freeze(counters)}:{})});
  },project);
+ const seal=NW_CANONICAL_SEALS.get(m);
+ if(seal?.phase==='verify'&&seal.immutable&&seal.project===project&&strictConnectivity===false&&obstructionMode==='bounds'&&nwReviewObstructionMode(m)==='bounds'&&!obstructionTelemetry)seal.validated=true;
+ return result;
 }
 const NW_LAW_ACTIONS=Object.freeze({
  translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],

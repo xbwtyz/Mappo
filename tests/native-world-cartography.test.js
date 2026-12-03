@@ -12,7 +12,7 @@ import {nwCanonicalWorldBytes,nwEncodeNativeDocument} from '../src/native/world-
 import {nwValidateGeometry,nwCreateGeometryIndexContext,nwResetGeometryIndexContext,nwOpenGeometryReview,nwWithGeometryCandidate,nwWithCoordinatorProof,nwValidateGeometryForReview} from '../src/native/world-geometry.js';
 import {RC_INDEX_OPTIONS,rcIndexRows,rcContest,rcAccessDependencyProbe} from '../scripts/development/native-cartography-index-contest.mjs';
 import {nwInventoryAffectedAccess} from '../src/native/world-access-inventory.js';
-import {nwValidateRelationships} from '../src/native/world-relationships.js';
+import {nwValidateRelationships,nwWithCanonicalSeal} from '../src/native/world-relationships.js';
 import {nwGetDiagnostic} from '../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwCreatePreviewHost} from '../src/native/preview-host.js';
@@ -282,7 +282,7 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
   const bytes=rcFixture(spec),reference=rc3Host('scan').open(bytes).document.project;
   for(const c of rcCases(reference))for(const factMode of modes){
    const results=[];
-   for(const geometryMode of ['scan','adaptive','adaptive-proof','adaptive-apply']){
+   for(const geometryMode of ['scan','adaptive','adaptive-proof','adaptive-apply','adaptive-seal']){
     const host=rc3Host(geometryMode,factMode),base=host.open(bytes),history=host.history();
     const ledger=nwCreateRoyalLedger();let review=null,code=null;
     try{review=ledger.observe(()=>host[c.method](c.intent));}catch(e){code=nwGetDiagnostic(e)?.code;if(!permittedRefusal.has(code))throw e;}
@@ -302,7 +302,16 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
     if(['scan','adaptive'].includes(geometryMode))console.log('ROYAL_LEDGER '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,geometryMode,review:rcLedgerSummarize(reviewLedger,attempt.review.spent),apply:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null}));
     results.push({code,semantic,final,apply,reviewWork:attempt.review,index,attempts:review?.attempts?.map(({work,...rest})=>rest),ledger:rcLedgerSummarize(reviewLedger,attempt.review.spent),applyIndex:host.attemptWork().indexApply,applyLedger:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null,history:host.history()});
    }
-   const [scan,adaptive,proof,commit]=results;
+   const [scan,adaptive,proof,commit,seal]=results;
+   assert.deepEqual(seal.semantic,scan.semantic);assert.deepEqual(seal.attempts,scan.attempts);assert.equal(seal.code,scan.code);assert.equal(seal.final,scan.final);assert.deepEqual(seal.history,scan.history);
+   const sealReview=seal.ledger.stages['canonical-seal']?.calls??0,sealApply=seal.applyLedger?.stages['canonical-seal']?.calls??0;
+   assert(sealReview<=1&&sealApply<=1);assert.equal(seal.ledger.stages.relationships?.calls??0,(commit.ledger.stages.relationships?.calls??0)-sealReview);
+   assert.equal(seal.ledger.stages.geometry?.calls??0,(commit.ledger.stages.geometry?.calls??0)-sealReview);
+   assert(seal.reviewWork.spent<=scan.reviewWork.spent*1.1);
+   if(seal.apply){assert.equal(seal.apply.limit,commit.apply.limit);assert.equal(seal.apply.success,true);assert(seal.apply.spent<=scan.apply.spent*1.1);assert.equal(seal.applyLedger.stages.relationships.calls,commit.applyLedger.stages.relationships.calls-sealApply);assert.equal(seal.applyLedger.stages.geometry.calls,commit.applyLedger.stages.geometry.calls-sealApply);assert.equal(seal.applyLedger.stages.canonical.calls,commit.applyLedger.stages.canonical.calls);}
+   if(spec.id==='small-native'||c.id==='parcel-local'||c.expect==='refused'){assert.equal(sealReview,0);assert.equal(sealApply,0);assert.deepEqual(seal.reviewWork,commit.reviewWork);assert.deepEqual(seal.apply,commit.apply);}
+   else {assert.equal(sealReview,1,c.id+' Review seal');assert.equal(sealApply,1,c.id+' Apply seal');assert(seal.reviewWork.spent<commit.reviewWork.spent);assert(seal.apply.spent<commit.apply.spent);}
+   console.log('ROYAL_SEAL '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,code:scan.code,review:{scan:scan.reviewWork.spent,adaptive:commit.reviewWork.spent,seal:seal.reviewWork.spent,removed:sealReview},apply:seal.apply?{scan:scan.apply.spent,adaptive:commit.apply.spent,seal:seal.apply.spent,removed:sealApply}:null,ledger:seal.ledger,applyLedger:seal.applyLedger}));
    assert.deepEqual(commit.semantic,scan.semantic,c.id+' Apply semantics');assert.deepEqual(commit.attempts,scan.attempts);assert.equal(commit.code,scan.code);assert.equal(commit.final,scan.final);assert.deepEqual(commit.history,scan.history);
    assert.deepEqual(commit.reviewWork,proof.reviewWork,'Review must remain identical');
    assert.deepEqual(commit.index,proof.index);
@@ -338,12 +347,12 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
 });
 test('RC-3C host lifecycle: actual commit, undo, redo, load, refusal, cancel and independent context',()=>{
  const bytes=rcFixture(RC_COHORT.find(s=>s.id==='sparse-96')),scan=rc3Host('scan'),adaptive=rc3Host('adaptive'),other=rc3Host('adaptive');
- const proof=rc3Host('adaptive-proof'),commit=rc3Host('adaptive-apply'),hosts=[scan,adaptive,proof,commit];for(const h of [...hosts,other])h.open(bytes);
+ const proof=rc3Host('adaptive-proof'),commit=rc3Host('adaptive-apply'),seal=rc3Host('adaptive-seal'),hosts=[scan,adaptive,proof,commit,seal];for(const h of [...hosts,other])h.open(bytes);
  const q={operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6};
- function parity(){for(const h of [adaptive,proof,commit]){assert.equal(digest(scan.view().document.project),digest(h.view().document.project));assert.deepEqual(scan.history(),h.history());}}
+ function parity(){for(const h of [adaptive,proof,commit,seal]){assert.equal(digest(scan.view().document.project),digest(h.view().document.project));assert.deepEqual(scan.history(),h.history());}}
  function preview(){
   const reviews=hosts.map(h=>h.previewRoad(q));
-  assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[1]));assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[2]));assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[3]));
+  assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[1]));assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[2]));assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[3]));assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[4]));
   assert(proof.attemptWork().indexReview.proofCalls>0);assert(adaptive.attemptWork().indexReview.calls>0);
   return reviews;
  }
@@ -658,4 +667,35 @@ test('RC-5C independent Review scopes are fresh and close on refusal, exhaustion
  assert.equal(hostProof.indexLifecycle.buildings,'rebuilt');
  assert.equal(nwValidateGeometryForReview(p,root).indexLifecycle,undefined);
  assert.equal(review.stats().proofReused,0);
+});
+
+test('RC-5E Royal Seal: actual validation, exact immutable identity, mode, single use and teardown',()=>{
+ const base=rcHost('off').open(rcFixture(RC_COHORT[2])).document.project,other=structuredClone(base);
+ function freeze(v){if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;}
+ freeze(other);
+ const m=nwCreateStructureMeter(),token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+ const ledger=nwCreateRoyalLedger(),bytes=nwCanonicalWorldBytes(base);
+ try{
+  function trial(project,verify,encode,expected){
+   const r=ledger.observe(()=>nwWithCanonicalSeal(project,m,verify,encode));
+   assert.equal(r.used,expected);assert.deepEqual(r.encoded,bytes);
+   assert.equal(ledger.stats().events.filter(e=>e.kind==='canonical-seal').length,Number(expected));
+  }
+  trial(base,()=>nwValidateRelationships(base,m),()=>nwCanonicalWorldBytes(base,m),true);
+  trial(base,()=>({stage:'relationships'}),()=>nwCanonicalWorldBytes(base,m),false);
+  trial(base,()=>nwValidateRelationships(other,m),()=>nwCanonicalWorldBytes(base,m),false);
+  trial(base,()=>nwValidateRelationships(base,m,{strictConnectivity:true}),()=>nwCanonicalWorldBytes(base,m),false);
+  trial(base,()=>nwValidateRelationships(base,m,{obstructionMode:'scan'}),()=>nwCanonicalWorldBytes(base,m),false);
+  trial(Object.freeze({...base,world:structuredClone(base.world)}),()=>nwValidateRelationships(base,m),()=>nwCanonicalWorldBytes(base,m),false);
+  const mutable=structuredClone(base),bad=mutable.world.entities.filter(e=>e.kind==='building'&&e.payload.functionalClass==='decorative');
+  assert(bad.length>=2);
+  assert.throws(()=>nwWithCanonicalSeal(mutable,m,()=>{nwValidateRelationships(mutable,m);bad[0].geometry.transform.x=bad[1].geometry.transform.x;bad[0].geometry.transform.y=bad[1].geometry.transform.y;},()=>nwCanonicalWorldBytes(mutable,m)),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT');
+  assert.throws(()=>nwWithCanonicalSeal(base,m,()=>{nwValidateRelationships(base,m);throw Error('proof refused');},()=>assert.fail('encode after failed proof')),/proof refused/);
+  trial(base,()=>null,()=>nwCanonicalWorldBytes(base,m),false);
+  trial(base,()=>nwValidateRelationships(base,m),()=>{assert.deepEqual(nwCanonicalWorldBytes(base,m),bytes);return nwCanonicalWorldBytes(base,m);},true);
+  assert.equal(ledger.stats().events.filter(e=>e.kind==='relationships').length,2);
+  assert.equal(ledger.observe(()=>nwCanonicalWorldBytes(base,m)).length,bytes.length);
+  assert.equal(ledger.stats().events.filter(e=>e.kind==='canonical-seal').length,0);
+ }finally{scope.close();nwResetGeometryIndexContext(token);}
+ const tiny=nwCreateStructureMeter(1);assert.throws(()=>nwWithCanonicalSeal(base,tiny,()=>assert.fail('proof after exhausted immutability check'),()=>null),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
 });

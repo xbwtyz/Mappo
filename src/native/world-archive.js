@@ -3,7 +3,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-02 B: native portable persistence, never an accepted-world publisher.
 // Closed first-slice envelope; no legacy import, regeneration or repair.
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
-import { nwValidateRelationships } from './world-relationships.js';
+import { nwValidateRelationships,nwCanonicalRelationshipGate } from './world-relationships.js';
 export const NW_ARCHIVE_LIMITS=Object.freeze({bytes:20*1024*1024,depth:64,values:1200000,token:4096,zoomMin:0.0001,zoomMax:10000});
 const NW_ARCHIVE_KEYS=['format','formatVersion','documentId','appVersion','createdAt','savedAt','project'];
 const NW_BAD_KEYS=new Set(['__proto__','constructor','prototype']);
@@ -170,7 +170,7 @@ function nwArchiveWrite(root,m){
 }
 export function nwCanonicalWorldBytes(project,m=nwCreateStructureMeter()){
  return nwLedgerMeasure(m,'canonical',()=>{
- nwValidateRelationships(project,m);
+ nwCanonicalRelationshipGate(project,m);
  return nwArchiveWrite(nwArchiveCanonicalProject(project,m),m);
  });
 }
