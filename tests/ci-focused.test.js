@@ -541,3 +541,14 @@ test('Royal Guard browser dependency manifests are exact isolated paths, not dir
  assert.deepEqual(selectTests(tools,inventory,false,false,'isolated').profiles,['native-foundation']);
  assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-browser-deps/unreviewed.json']}),'fallback');
 });
+
+
+test('Royal Guard every active CI setup-node step pins and verifies the exact toolchain',()=>{
+ for(const [name,count] of [['ci-fast.yml',3],['native-preview.yml',2],['native-successor.yml',4]]){
+  const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
+  assert.equal([...workflow.matchAll(/^\s*node-version:\s*'22\.23\.5'\s*$/gm)].length,count,name);
+  assert.equal([...workflow.matchAll(/^\s*node-version:/gm)].length,count,name);
+  const verified=[...workflow.matchAll(/node-version: '22\.23\.5'\n      - name: Verify qualified Node and npm toolchain\n        run: \|\n          test "\$\(node --version\)" = v22\.23\.5\n          test "\$\(npm --version\)" = 10\.9\.9/g)];
+  assert.equal(verified.length,count,name);
+ }
+});

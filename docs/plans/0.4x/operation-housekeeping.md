@@ -197,3 +197,8 @@ Exact RG-03A `46255f2b862aea44e8afa7649873a07c374c4c9b` passed 18/18 and browser
 ## RG-03B1 correction
 
 Exact RG-03B `d4969fad0fc9b8081d897d9ed6ff371cdefea961` Fast and draft green, Preview red (47035461493): npm ci installed two packages successfully; container Git diff compared two different manifest files instead of committed versions. Correct exact-source/scoped safe.directory and explicit HEAD comparison in both browser workflows; regression added. No weakening integrity or runtime changes, no Grand. Qualification pending; RG-03C deferred.
+
+
+## RG-03B1 qualified; RG-03C exact Node toolchain
+
+Exact correction `6bfa6cb4de6c61e6215d777d757fa817798f334a` Fast 18/18, locked npm ci and browser Scout both engines passed, draft green. Owner green. RG-03C pins nine active draft setup-node sites to qualified Node 22.23.5 / npm 10.9.9, verifies each, adds exact contract tests. Complete 15-workflow census records 12 remaining tag-based workflows for separate retirement/hardening. No runtime/full/release/Pages changes, no Grand. [Royal Guard](operation-royal-guard.md). Qualification pending.

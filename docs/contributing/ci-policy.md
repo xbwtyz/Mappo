@@ -192,3 +192,6 @@ RG-03A: ci-fast/native-preview/native-successor external actions use exact revie
 
 
 RG-03B: exact `scripts/development/native-browser-deps/package.json` and `package-lock.json` are admitted native preview dependencies. Test-only Playwright graph locked to exact versions and integrity hashes, hosted npm ci disables lifecycle scripts and omits optional packages; root package/runtime unchanged. Separate vulnerability scanning planned; no generic directory admission or full CI change.
+
+
+RG-03C: all nine setup-node sites across the three active draft workflows use exact qualified Node 22.23.5 and assert bundled npm 10.9.9 immediately after setup. Update pins through reviewed qualification, not arbitrary drift. Exact version is not a cryptographic binary or hosted-runner image guarantee. Remaining historical/full/publishing workflow hardening or retirement is separate. No automatic full/Grand.
