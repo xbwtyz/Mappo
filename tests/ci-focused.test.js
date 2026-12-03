@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import {PILOT_APPROVAL,PILOT_FILES,PILOT_ARCHIVE_TREE,exactPilotPaths,parseRetirementDiff,verifyPilotRetirement,inspectPilotRetirement} from '../scripts/development/native-retirement-permit.mjs';
 import {execFileSync} from 'node:child_process';
 import {literalNames,referenceClass,auditDistReferences,emitAudit} from '../scripts/development/native-dist-reference-audit.mjs';
 import {researchReferenceClass,researchDisposition,auditResearchReferences,emitResearchAudit} from '../scripts/development/native-research-reference-audit.mjs';
@@ -643,4 +644,40 @@ test('HK-05B2 explicitly requested hosted research reference census',()=>{
  assert.equal(r.rows.reduce((s,x)=>s+x.bytes,0),97640251);
  assert.equal(Object.values(r.groups).reduce((s,g)=>s+g.count,0),920);
  emitResearchAudit(r);
+});
+
+
+test('Royal Demolition Permit is dormant and only its exact tooling path is admitted',()=>{
+ assert.equal(PILOT_APPROVAL,null);
+ assert.equal(inspectPilotRetirement({git:()=>{throw Error('Must not inspect before activation');}}),null);
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',path='scripts/development/native-retirement-permit.mjs',native=['tests/native-preview.test.js'],inventory=[...inv,...native];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,path],push:[path],inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests([path],inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
+ assert.equal(nativeFoundationRoute({...args,push:[path+'.extra']}),'fallback');
+});
+test('Royal Demolition Permit rejects wrong objects, scope, types and mixed changes',()=>{
+ const files=Object.keys(PILOT_FILES).sort(),present={...PILOT_FILES},absent=Object.fromEntries(files.map(p=>[p,null]));
+ const deletes=files.map(path=>({status:'D',path}));
+ const good={approval:head,approvalAncestor:true,branch:'feature/new-world-native-foundation',archiveTree:PILOT_ARCHIVE_TREE,archive:present,approvedTree:present,before:present,current:absent,cumulative:deletes,push:deletes,pushPaths:files,singleParent:true};
+ assert.deepEqual(verifyPilotRetirement(good),files);
+ assert.deepEqual(verifyPilotRetirement({...good,pushPaths:[...files,'docs/plans/0.4x/housekeeping-retirement-decree.md']}),files);
+ assert.deepEqual(verifyPilotRetirement({...good,before:absent,push:[],pushPaths:['src/native/preview-app.js'],singleParent:false}),files);
+ for(const delta of [
+  {approval:null},{approvalAncestor:false},{branch:'main'},{archiveTree:head},{archive:{...present,[files[0]]:head}},{approvedTree:{...present,[files[0]]:head}},
+  {current:{...absent,[files[0]]:head}},{current:{}},{before:{...present,[files[0]]:null}},{before:{...present,[files[0]]:head}},
+  {cumulative:deletes.slice(1)},{cumulative:[...deletes,{status:'D',path:'dist/mappo-0.3.0.html'}]},
+  {cumulative:[...deletes,{status:'D',path:'tests/old.test.js'}]},{cumulative:[...deletes,{status:'T',path:'src/app.js'}]},
+  {push:deletes.slice(1)},{push:[...deletes,{status:'T',path:files[0]}]},{pushPaths:[...files,'src/native/preview-app.js']},
+  {pushPaths:[...files,'docs/unapproved.md']},{pushPaths:files.slice(1)},{singleParent:false},
+  {before:absent,push:[],pushPaths:[files[0]]},{before:absent,push:[{status:'D',path:'docs/x.md'}],pushPaths:['docs/x.md']}
+ ])assert.equal(verifyPilotRetirement({...good,...delta}),null,JSON.stringify(delta));
+ assert.deepEqual(parseRetirementDiff(deletes.map(r=>'D\0'+r.path+'\0').join('')),deletes);
+ for(const bad of ['D\0','M\0a\0','D\0a','D\0a\0D\0a\0'])assert.throws(()=>parseRetirementDiff(bad));
+ assert(!exactPilotPaths([...files,files[0]]));
+ const native=['tests/native-preview.test.js'],inventory=[...inv,...native];
+ assert.deepEqual(selectTests(files,inventory,false,false,'isolated',files).profiles,['infrastructure','native-foundation']);
+ assert.deepEqual(selectTests(files,inventory,false,false,'fallback').tests,[...inventory].sort());
+ assert.throws(()=>selectTests(files,inventory,false,false,'isolated',files.slice(1)));
+ assert.throws(()=>selectTests(files,inventory,false,false,'fallback',files));
 });

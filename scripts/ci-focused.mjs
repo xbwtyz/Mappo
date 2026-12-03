@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 
 const SHA = /^[0-9a-f]{40}$/;
 const VALID = x => typeof x === 'string' && SHA.test(x) && !/^0+$/.test(x);
+import { exactPilotPaths,inspectPilotRetirement } from './development/native-retirement-permit.mjs';
 import { mandatoryJobNames, completeFullJobs, NODE_SHARDS } from './ci-full-contract.mjs';
 import { currentWeights, proposeBalanced, trackedNodeInventory, runTimedSelection, verifyTimingReports } from './ci-node-timing.mjs';
 export const MAIN_JOBS = mandatoryJobNames();
@@ -102,7 +103,7 @@ const nativeTournamentTool=path=>['scripts/development/native-group-api-tourname
 // Owner-approved exact non-runtime Renaissance documentation admission.
 const nativeDesignDocs=new Set(['AGENTS.md','README.md','docs/designs/royal-renaissance/desktop.svg','docs/designs/royal-renaissance/ultrawide.svg']);
 const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||nativePreviewTool(path)||nativeTournamentTool(path)||nativeDesignDocs.has(path)||
-  path==='scripts/ci-focused.mjs'||path==='scripts/development/native-successor-inventory.mjs'||path==='scripts/development/native-successor-regression.mjs'||path==='scripts/development/native-security-sentinel.mjs'||path==='scripts/development/native-dist-reference-audit.mjs'||path==='scripts/development/native-research-reference-audit.mjs'||path==='.github/workflows/native-security-sentinel.yml'||path==='.github/workflows/native-successor.yml'||path==='.github/workflows/ci-fast.yml'||/^docs\/.+\.md$/.test(path)||
+  path==='scripts/ci-focused.mjs'||path==='scripts/development/native-successor-inventory.mjs'||path==='scripts/development/native-successor-regression.mjs'||path==='scripts/development/native-security-sentinel.mjs'||path==='scripts/development/native-dist-reference-audit.mjs'||path==='scripts/development/native-research-reference-audit.mjs'||path==='scripts/development/native-retirement-permit.mjs'||path==='.github/workflows/native-security-sentinel.yml'||path==='.github/workflows/native-successor.yml'||path==='.github/workflows/ci-fast.yml'||/^docs\/.+\.md$/.test(path)||
   /^docs\/development\/checkpoints\/schema-12-nw10-cohort-v[12]\.json$/.test(path)||
   /^docs\/api\/(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\/manifest\.json$/.test(path);
 export function nativeFoundationRoute({requested,base,mainTip,baseline,cumulative,push,inventory}){
@@ -151,10 +152,13 @@ function classify(path) {
   // tooling may affect anything. Never silently narrow them.
   return ['all'];
 }
-export function selectTests(paths, inventory, broad=false, aresInteractive=false,nativeFoundation='none') {
+export function selectTests(paths, inventory, broad=false, aresInteractive=false,nativeFoundation='none',retiredPaths=[]) {
   if (!Array.isArray(paths) || !Array.isArray(inventory) || !inventory.length ||
       inventory.some(p=>typeof p!=='string'||!/^tests\/[^/]+\.test\.js$/.test(p)) ||
       paths.some(p=>typeof p!=='string'||!p)) throw Error('Invalid incremental inventory');
+  if(!Array.isArray(retiredPaths)||(retiredPaths.length&&(!exactPilotPaths(retiredPaths)||nativeFoundation!=='isolated'||broad)))throw Error('Invalid retirement scope');
+  const retirementPush=paths.some(p=>retiredPaths.includes(p));
+  paths=paths.filter(p=>!retiredPaths.includes(p));
   const names = new Set(inventory);
   if (names.size!==inventory.length) throw Error('Duplicate test inventory');
   const deletedTest=paths.some(p=>/^tests\/[^/]+\.test\.js$/.test(p)&&!names.has(p));
@@ -167,6 +171,7 @@ export function selectTests(paths, inventory, broad=false, aresInteractive=false
     scoped&&aresCommitSharedPaths.has(path)?['ares-atomic-commit']:
     scoped&&path==='src/ui/road-inspection.js'?['ares-interactive-roads']:classify(path)));
   if(nativeScoped)tags.add('native-foundation');
+  if(nativeScoped&&retirementPush)tags.add('infrastructure');
   if(scoped)for(const profile of ['infrastructure','ares-isolated-worker','ares-interactive-roads','ares-atomic-commit'])tags.add(profile);
   const selected = new Set(smoke.map(n=>'tests/'+n+'.test.js').filter(p=>names.has(p)));
   // Required base smoke tests cannot disappear silently.
@@ -294,12 +299,13 @@ export function adaptiveFocusGroups(manifest,tests,{broad=false,nativeFoundation
 }
 function exactInventory(){return trackedNodeInventory();}
 const manifest=()=>JSON.parse(readFileSync('scripts/ci-node-weights.json','utf8'));
-export function verifyFocusPlan(selection,{head,runId,attempt,inventory,weights,aresInteractive=false,nativeFoundation='none'}){
+export function verifyFocusPlan(selection,{head,runId,attempt,inventory,weights,aresInteractive=false,nativeFoundation='none',retiredPaths=[]}){
   if(selection?.version!==2||selection.head!==head||selection.runId!==runId||selection.attempt!==attempt||
      !VALID(head)||!Array.isArray(selection.changedPaths))throw Error('Stale or invalid focus plan');
   if((selection.aresInteractive??false)!==aresInteractive)throw Error('Focused ARES request differs from exact head');
   if((selection.nativeFoundation??'none')!==nativeFoundation)throw Error('Focused native foundation route differs from exact head');
-  const selected=selectTests(selection.changedPaths,inventory,!selection.base,aresInteractive,nativeFoundation);
+  if(JSON.stringify(selection.retiredPaths??[])!==JSON.stringify(retiredPaths))throw Error('Retirement scope differs from exact head');
+  const selected=selectTests(selection.changedPaths,inventory,!selection.base,aresInteractive,nativeFoundation,retiredPaths);
   const expected=adaptiveFocusGroups(weights,selected.tests,{broad:selected.profiles.includes('all'),nativeFoundation});
   if(JSON.stringify(selection.tests)!==JSON.stringify(selected.tests)||
      JSON.stringify(selection.profiles)!==JSON.stringify(selected.profiles)||
@@ -329,7 +335,7 @@ function requestedAresInteractive(env,head) {
 function requestedNativeFoundation(env,head,range,paths,inventory){
   const requested=env.GITHUB_REF_NAME==='feature/new-world-native-foundation'&&
     git(['show','-s','--format=%B',head]).toLowerCase().includes('[native-foundation]');
-  if(!requested)return 'none';
+  if(!requested)return {route:'none',retiredPaths:[]};
   // Examine the whole branch delta, not merely the correction push. This
   // retains native coverage after a canceled predecessor, and disallows any
   // mounting/shared change even if it was made in an earlier commit.
@@ -339,9 +345,14 @@ function requestedNativeFoundation(env,head,range,paths,inventory){
     const cumulative=nul(git(['diff','--no-renames','--name-only','-z',baseline,head,'--']));
     const changedModes=nul(git(['diff','--no-renames','--diff-filter=DT','--name-only','-z',baseline,head,'--']));
     const pushModes=range.base?nul(git(['diff','--no-renames','--diff-filter=DT','--name-only','-z',range.base,head,'--'])):['missing-range'];
-    if(changedModes.length||pushModes.length)return 'fallback';
-    return nativeFoundationRoute({requested,base:range.base,mainTip,baseline,cumulative,push:paths,inventory});
-  }catch(error){console.warn('::warning::Native isolation evidence unavailable; keep complete Node inventory.');return 'fallback';}
+    let retiredPaths=[];
+    if(changedModes.length||pushModes.length){
+      retiredPaths=inspectPilotRetirement({git,ancestor,branch:env.GITHUB_REF_NAME,head,base:range.base,pushPaths:paths,baseline});
+      if(!retiredPaths)return {route:'fallback',retiredPaths:[]};
+    }
+    const route=nativeFoundationRoute({requested,base:range.base,mainTip,baseline,cumulative:cumulative.filter(p=>!retiredPaths.includes(p)),push:paths.filter(p=>!retiredPaths.includes(p)),inventory});
+    return {route,retiredPaths:route==='isolated'?retiredPaths:[]};
+  }catch(error){console.warn('::warning::Native isolation evidence unavailable; keep complete Node inventory.');return {route:'fallback',retiredPaths:[]};}
 }
 // Only exact isolated draft qualification can select a smaller corpus.
 export function nativeQualificationTier(message,route){
@@ -365,12 +376,12 @@ function deriveFocusPlan(env) {
   const inventory=exactInventory();
   const paths=range.base?nul(git(['diff','--no-renames','--name-only','-z',range.base,head,'--'])):nul(git(['ls-files','-z']));
   const aresInteractive=requestedAresInteractive(env,head);
-  const nativeFoundation=requestedNativeFoundation(env,head,range,paths,inventory);
-  const selection=selectTests(paths,inventory,!range.base,aresInteractive,nativeFoundation);
+  const {route:nativeFoundation,retiredPaths}=requestedNativeFoundation(env,head,range,paths,inventory);
+  const selection=selectTests(paths,inventory,!range.base,aresInteractive,nativeFoundation,retiredPaths);
   const nativeSmoke=nativeFoundation==='isolated'?verifyNativeSmoke(inventory,selection.tests):null;
   const qualificationTier=nativeQualificationTier(git(['show','-s','--format=%B',head]),nativeFoundation);
   const execution=adaptiveFocusGroups(manifest(),selection.tests,{broad:selection.profiles.includes('all'),nativeFoundation});
-  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...(nativeFoundation!=='none'?{nativeFoundation}:{}),...selection,execution,...(nativeFoundation==='isolated'?{qualificationTier,nativeSmoke}:{})};
+  const output={version:2,head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,...range,changedPaths:paths,...(aresInteractive?{aresInteractive:true}:{}),...(nativeFoundation!=='none'?{nativeFoundation}:{}),...(retiredPaths.length?{retiredPaths}:{}),...selection,execution,...(nativeFoundation==='isolated'?{qualificationTier,nativeSmoke}:{})};
   return output;
 }
 function plan(env){
@@ -392,7 +403,7 @@ function runCLI(mode,env=process.env) {
   // Independent reconstruction from the event and exact checked-out history.
   // A self-consistent but narrowed artifact must not omit changed tests.
   const independentlyDerived=deriveFocusPlan(env);
-  const execution=verifyFocusPlan(selection,{head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,inventory:exactInventory(),weights:manifest(),aresInteractive:requestedAresInteractive(env,head),nativeFoundation:independentlyDerived.nativeFoundation??'none'});
+  const execution=verifyFocusPlan(selection,{head,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,inventory:exactInventory(),weights:manifest(),aresInteractive:requestedAresInteractive(env,head),nativeFoundation:independentlyDerived.nativeFoundation??'none',retiredPaths:independentlyDerived.retiredPaths??[]});
   if(JSON.stringify(selection)!==JSON.stringify(independentlyDerived))throw Error('Focused plan differs from exact push evidence');
   // The subprocess inherits only the independently reconstructed tier, not
   // a caller-supplied environment override. Non-isolated routes run Grand.
