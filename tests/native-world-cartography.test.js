@@ -5,6 +5,7 @@ import {performance} from 'node:perf_hooks';
 import {RC_COHORT,rcHost,rcFixture,rcCases,rcFullPairInventory} from '../scripts/development/native-cartography-cohort.mjs';
 import {nwCanonicalWorldBytes,nwEncodeNativeDocument} from '../src/native/world-archive.js';
 import {nwValidateGeometry} from '../src/native/world-geometry.js';
+import {RC_INDEX_OPTIONS,rcIndexRows,rcContest} from '../scripts/development/native-cartography-index-contest.mjs';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 import {nwGetDiagnostic} from '../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
@@ -99,5 +100,46 @@ test('RC-1B negative-coordinate crossing across proposed cell boundary and prote
   assert.throws(()=>guard.previewRoad(q),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');
   assert.equal(guard.view(),prior);assert.deepEqual(guard.history(),history);
   console.log('ROYAL_CENSUS_BOUNDARY '+JSON.stringify({mode,outcome:'refused',intent:q,code:'AUTHORITY_RESTRICTION',baseDigest:digest(prior.document.project),work:guard.attemptWork()}));
+ }
+});
+
+
+test('RC-2A detached index contest: identical ordered conservative pair inventory and measured work',()=>{
+ for(const spec of RC_COHORT){
+  const h=rcHost('off'),p=h.open(rcFixture(spec)).document.project,m=nwCreateStructureMeter(),rows=rcIndexRows(p,m);
+  const plain=nwValidateGeometry(p,nwCreateStructureMeter(),{pairTelemetry:true}).pairTelemetry;
+  const reference=rcContest(rows,'scan'),expected=rcFullPairInventory(p);
+  assert.equal(reference.samples[0].pairVisits,expected.total);
+  for(const key of ['roadRoad','buildingBuilding','roadBuilding'])assert.equal(reference.samples[0].narrow[key],plain[key+'Narrow']);
+  for(const kind of RC_INDEX_OPTIONS){
+   const r=kind==='scan'?reference:rcContest(rows,kind);
+   assert.deepEqual(r.pairs,reference.pairs,spec.id+' '+kind);
+   for(const s of r.samples){const {queryMs,...stable}=s,{queryMs:_,...first}=r.samples[0];assert.deepEqual(stable,first);}
+   const {pairs,...report}=r;
+   console.log('ROYAL_CARTOGRAPHER '+JSON.stringify({fixture:spec.id,preparationWork:m.snapshot().spent,candidateDigest:hash(JSON.stringify(pairs)),candidatePairs:pairs.length,...report}));
+  }
+  // A real detached accepted road addition is a new index snapshot. Rebuild
+  // each option and compare to the full reference, never reuse stale rows.
+  if(spec.id==='small-native'||spec.id==='sparse-96'){
+   const q={operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6},r=h.previewRoad(q),after=h.applyMove(r,r.effects.map(e=>e.id)).document.project,next=rcIndexRows(after);
+   const scan=rcContest(next,'scan',1);
+   for(const kind of RC_INDEX_OPTIONS){
+    const out=rcContest(next,kind,1);assert.deepEqual(out.pairs,scan.pairs);
+    const {pairs,...report}=out;console.log('ROYAL_CARTOGRAPHER_REBUILD '+JSON.stringify({fixture:spec.id,baseDigest:digest(p),afterDigest:digest(after),candidateDigest:hash(JSON.stringify(pairs)),...report}));
+   }
+  }
+ }
+});
+test('RC-2A broad-phase adversarial envelopes: negative boundary, margin, large spans and overflow fallback',()=>{
+ const row=(id,minX,minY,maxX,maxY,radius=0,polygonCount=1)=>({id,box:{minX,minY,maxX,maxY},radius,polygonCount});
+ // Detached adversarial envelopes, not admitted native geometry. Include
+ // exact cell edges, near-epsilon contact, wide roads, long/bent envelopes,
+ // and multipart outer-envelope false positives; holes do not shrink bounds.
+ const rows={roads:[row('r0',-100000,-48,100000,-48,4),row('r1',-48,-49,-48,-40,6),row('r2',0,0,48,48,20),row('r3',48+5e-9,48,60,60,4),row('r4',-500,-500,500,500,2)],buildings:[row('b0',-49,-48,-48,-47),row('b1',48+5e-9,48,52,52),row('b2',60,50,64,54,0,2),row('b3',-100000,-100000,100000,100000,0,3),row('b4',-20,-20,-10,-10),row('b5',-48-5e-9,-46,-48,-45)]};
+ const ref=rcContest(rows,'scan',1);assert(ref.pairs.length>0);
+ for(const kind of RC_INDEX_OPTIONS){
+  const out=rcContest(rows,kind,1);assert.deepEqual(out.pairs,ref.pairs,kind);
+  if(kind.startsWith('grid-')){assert(out.storage.overflow>0);assert(out.samples[0].fallbackQueries>0);}
+  const {pairs,...report}=out;console.log('ROYAL_CARTOGRAPHER_EDGE '+JSON.stringify({candidateDigest:hash(JSON.stringify(pairs)),candidatePairs:pairs.length,...report}));
  }
 });

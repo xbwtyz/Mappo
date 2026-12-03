@@ -1,0 +1,271 @@
+{
+  "source": "5daa12dc96b84b90d82a12c1526b4e961c2b4c15",
+  "run": 47195278219,
+  "job": 144571692962,
+  "narrow": [
+    {
+      "fixture": "small-native",
+      "roadRoad": 1,
+      "buildingBuilding": 28,
+      "roadBuilding": 16,
+      "roadRoadNarrow": 1,
+      "buildingBuildingNarrow": 0,
+      "roadBuildingNarrow": 0,
+      "geometryWork": 5543,
+      "primitivePredicateCount": null
+    },
+    {
+      "fixture": "large-native",
+      "roadRoad": 91,
+      "buildingBuilding": 1128,
+      "roadBuilding": 672,
+      "roadRoadNarrow": 14,
+      "buildingBuildingNarrow": 0,
+      "roadBuildingNarrow": 0,
+      "geometryWork": 33519,
+      "primitivePredicateCount": null
+    },
+    {
+      "fixture": "sparse-96",
+      "roadRoad": 45,
+      "buildingBuilding": 5356,
+      "roadBuilding": 1040,
+      "roadRoadNarrow": 1,
+      "buildingBuildingNarrow": 0,
+      "roadBuildingNarrow": 0,
+      "geometryWork": 45019,
+      "primitivePredicateCount": null
+    },
+    {
+      "fixture": "dense-96",
+      "roadRoad": 45,
+      "buildingBuilding": 5356,
+      "roadBuilding": 1040,
+      "roadRoadNarrow": 1,
+      "buildingBuildingNarrow": 0,
+      "roadBuildingNarrow": 0,
+      "geometryWork": 45019,
+      "primitivePredicateCount": null
+    }
+  ],
+  "boundary": [
+    {
+      "mode": "off",
+      "outcome": "committed",
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": -150,
+            "y": 380
+          },
+          {
+            "x": -150,
+            "y": 420
+          }
+        ],
+        "width": 4
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "result": "370ecc2abc382d399026e3bb3559241fc6fe87fa413268b6566dafd27e8545a1",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:163",
+          "kind": "road",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:185",
+          "kind": "junction",
+          "action": "create",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:186",
+          "kind": "junction",
+          "action": "create",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:187",
+          "kind": "road",
+          "action": "create",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:188",
+          "kind": "junction",
+          "action": "create",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:189",
+          "kind": "road",
+          "action": "create",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:190",
+          "kind": "road",
+          "action": "create",
+          "actor": "automated"
+        }
+      ],
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 455535,
+          "remaining": 1544465
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 565689,
+          "remaining": 3434311
+        }
+      },
+      "reviewMs": 75.078,
+      "applyMs": 85.17
+    },
+    {
+      "mode": "off",
+      "outcome": "refused",
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": -150,
+            "y": 380
+          },
+          {
+            "x": -150,
+            "y": 420
+          }
+        ],
+        "width": 4
+      },
+      "code": "AUTHORITY_RESTRICTION",
+      "baseDigest": "ffd860f9030a9d3271730a8ebb247d2719915c9f3930f452058f87d949139532",
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 24490,
+          "remaining": 1975510
+        },
+        "apply": null
+      }
+    },
+    {
+      "mode": "warm",
+      "outcome": "committed",
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": -150,
+            "y": 380
+          },
+          {
+            "x": -150,
+            "y": 420
+          }
+        ],
+        "width": 4
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "result": "370ecc2abc382d399026e3bb3559241fc6fe87fa413268b6566dafd27e8545a1",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:163",
+          "kind": "road",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:185",
+          "kind": "junction",
+          "action": "create",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:186",
+          "kind": "junction",
+          "action": "create",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:187",
+          "kind": "road",
+          "action": "create",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:188",
+          "kind": "junction",
+          "action": "create",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:189",
+          "kind": "road",
+          "action": "create",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:190",
+          "kind": "road",
+          "action": "create",
+          "actor": "automated"
+        }
+      ],
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 214539,
+          "remaining": 1785461
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 566026,
+          "remaining": 3433974
+        }
+      },
+      "reviewMs": 36.24,
+      "applyMs": 88.075
+    },
+    {
+      "mode": "warm",
+      "outcome": "refused",
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": -150,
+            "y": 380
+          },
+          {
+            "x": -150,
+            "y": 420
+          }
+        ],
+        "width": 4
+      },
+      "code": "AUTHORITY_RESTRICTION",
+      "baseDigest": "ffd860f9030a9d3271730a8ebb247d2719915c9f3930f452058f87d949139532",
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 23658,
+          "remaining": 1976342
+        },
+        "apply": null
+      }
+    }
+  ]
+}
