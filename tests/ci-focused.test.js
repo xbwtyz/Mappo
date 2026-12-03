@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports, NATIVE_SMOKE_TESTS, verifyNativeSmoke, nativeBuildLane, partitionNativeGroups } from '../scripts/ci-focused.mjs';
+import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports, NATIVE_SMOKE_TESTS, verifyNativeSmoke, nativeBuildLane, partitionNativeGroups, focusedShardBuildLane } from '../scripts/ci-focused.mjs';
 const head='a'.repeat(40),before='b'.repeat(40),main='c'.repeat(40),old='d'.repeat(40);
 const range={head,before,parents:[before,main],mainAncestor:main,verifiedMain:main,isAncestor:()=>true};
 test('only a verified exact-main two-parent reconciliation narrows the range',()=>{
@@ -436,4 +436,40 @@ test('Housekeeping native-only assignments separate audited tests from shared an
  const isolated=adaptiveFocusGroups(manifest,files,{nativeFoundation:'isolated'});
  assert.deepEqual(isolated.groups.flatMap(g=>g.files).sort(),[...files].sort());
  if(isolated.shards>1)assert(isolated.groups.every(g=>g.files.every(f=>nativeBuildLane([f])===nativeBuildLane(g.files))));
+});
+
+
+test('Housekeeping exact reconstructed shard lane admits only audited native isolated assignments',()=>{
+ const native=['tests/native-preview.test.js','tests/native-world-geometry.test.js'];
+ const shared=['tests/build.test.js','tests/schema-12-nw01-calibration.test.js'];
+ const selection={nativeFoundation:'isolated',profiles:['native-foundation'],execution:{shards:2,groups:[{shard:1,files:native},{shard:2,files:shared}]}};
+ assert.equal(focusedShardBuildLane(selection,1),'native');
+ assert.equal(focusedShardBuildLane(selection,2),'shared');
+ for(const route of ['none','fallback',undefined])assert.equal(focusedShardBuildLane({...selection,nativeFoundation:route},1),'shared');
+ assert.equal(focusedShardBuildLane({...selection,profiles:['all','native-foundation']},1),'shared');
+ assert.equal(focusedShardBuildLane({...selection,profiles:[]},1),'shared');
+ for(const file of ['tests/native-new-unreviewed.test.js',...shared]){
+  const mixed=structuredClone(selection);mixed.execution.groups[0].files.push(file);
+  assert.equal(focusedShardBuildLane(mixed,1),'shared');
+ }
+ for(const shard of [0,3,1.5,NaN,'1'])assert.throws(()=>focusedShardBuildLane(selection,shard),/Invalid focused shard/);
+ const malformed=structuredClone(selection);malformed.execution.groups[0].shard=2;
+ assert.throws(()=>focusedShardBuildLane(malformed,1),/Invalid focused shard/);
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',path='.github/workflows/ci-fast.yml';
+ const inventory=[...inv,...native,...shared.filter(f=>!inv.includes(f))];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,path],push:[path],inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests([path],inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
+ for(const bad of ['.github/workflows/ci.yml','.github/workflows/ci-fast-extra.yml','scripts/build.mjs']){
+  assert.equal(nativeFoundationRoute({...args,push:[bad]}),'fallback');
+ }
+ const workflow=readFileSync(new URL('../.github/workflows/ci-fast.yml',import.meta.url),'utf8');
+ assert(workflow.includes("if: steps.build-lane.outputs.lane != 'native'"));
+ assert(workflow.includes("if: steps.build-lane.outputs.lane == 'native'"));
+ assert.match(workflow,/node scripts\/ci-focused\.mjs build-lane/);
+ assert.match(workflow,/node scripts\/development\/native-standalone\.mjs --verify/);
+ assert.match(workflow,/npm run build/);
+ const planner=readFileSync(new URL('../scripts/ci-focused.mjs',import.meta.url),'utf8');
+ assert(planner.indexOf('Focused plan differs from exact push evidence')<planner.indexOf("mode==='build-lane'"));
+ assert(planner.includes('focusedShardBuildLane(independentlyDerived,shard)'));
 });

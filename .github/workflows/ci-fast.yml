@@ -134,11 +134,25 @@ jobs:
         with:
           name: focused-plan-${{ github.run_id }}-${{ github.run_attempt }}
           path: focused-plan
+      - name: Reconstruct exact shard build lane
+        id: build-lane
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FOCUS_PLAN_PATH: focused-plan/mappo-focus-plan.json
+          FOCUS_SHARD: ${{ matrix.shard }}
+        run: node scripts/ci-focused.mjs build-lane
       - name: Build exact standalone and verify parity
+        if: steps.build-lane.outputs.lane != 'native'
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           npm run build
           git diff --exit-code -- index.html dist/
+      - name: Build and verify exact native standalone
+        if: steps.build-lane.outputs.lane == 'native'
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/development/native-standalone.mjs
+          node scripts/development/native-standalone.mjs --verify
       - name: Run assigned focused tests
         env:
           GH_TOKEN: ${{ github.token }}

@@ -102,7 +102,7 @@ const nativeTournamentTool=path=>['scripts/development/native-group-api-tourname
 // Owner-approved exact non-runtime Renaissance documentation admission.
 const nativeDesignDocs=new Set(['AGENTS.md','README.md','docs/designs/royal-renaissance/desktop.svg','docs/designs/royal-renaissance/ultrawide.svg']);
 const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||nativePreviewTool(path)||nativeTournamentTool(path)||nativeDesignDocs.has(path)||
-  path==='scripts/ci-focused.mjs'||/^docs\/.+\.md$/.test(path)||
+  path==='scripts/ci-focused.mjs'||path==='.github/workflows/ci-fast.yml'||/^docs\/.+\.md$/.test(path)||
   /^docs\/development\/checkpoints\/schema-12-nw10-cohort-v[12]\.json$/.test(path)||
   /^docs\/api\/(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\/manifest\.json$/.test(path);
 export function nativeFoundationRoute({requested,base,mainTip,baseline,cumulative,push,inventory}){
@@ -261,6 +261,17 @@ export function nativeBuildLane(files){
      files.some(f=>typeof f!=='string'))throw Error('Invalid build lane assignment');
   return files.every(f=>NATIVE_BUILD_TESTS.has(f))?'native':'shared';
 }
+// Only a reconstructed isolated parallel assignment may use native parity.
+export function focusedShardBuildLane(selection,shard){
+  const e=selection?.execution;
+  if(!Number.isSafeInteger(shard)||!Number.isSafeInteger(e?.shards)||
+     e.shards<2||shard<1||shard>e.shards||!Array.isArray(e.groups)||
+     e.groups.length!==e.shards||e.groups[shard-1]?.shard!==shard)
+    throw Error('Invalid focused shard');
+  const lane=nativeBuildLane(e.groups[shard-1].files);
+  return selection.nativeFoundation==='isolated'&&Array.isArray(selection.profiles)&&
+    selection.profiles.includes('native-foundation')&&!selection.profiles.includes('all')&&lane==='native'?'native':'shared';
+}
 export function partitionNativeGroups(weights,shards){
   const native=weights.filter(w=>nativeBuildLane([w.file])==='native');
   const shared=weights.filter(w=>nativeBuildLane([w.file])==='shared');
@@ -392,6 +403,12 @@ function runCLI(mode,env=process.env) {
     if(!selection.tests.length||selection.tests.some(p=>!/^tests\/[^/]+\.test\.js$/.test(p)||!existsSync(p))) throw Error('Invalid selected tests');
     if(execution.shards!==1)throw Error('Parallel plan cannot run as single job');
     runTimedSelection({selected:selection.tests,shard:1,shards:1,commit:head});
+  } else if(mode==='build-lane') {
+    // Reached only after exact plan and push evidence reconstruction above.
+    const shard=Number(env.FOCUS_SHARD),lane=focusedShardBuildLane(independentlyDerived,shard);
+    if(!env.GITHUB_OUTPUT)throw Error('Missing build lane output path');
+    writeFileSync(env.GITHUB_OUTPUT,'lane='+lane+'\n',{flag:'a'});
+    console.log('FOCUSED_BUILD_LANE '+JSON.stringify({head,shard,lane}));
   } else if(mode==='shard') {
     const shard=Number(env.FOCUS_SHARD);
     if(!Number.isSafeInteger(shard)||shard<1||shard>execution.shards||execution.shards<2)throw Error('Invalid focused shard');
