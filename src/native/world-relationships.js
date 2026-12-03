@@ -3,7 +3,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
 import { nwCreateStructureMeter } from './world-structure.js';
-import { nwValidateGeometry,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
+import { nwValidateGeometryForReview,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
 
 const NW_ACCESS_TOL=0.001;
 function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
@@ -168,7 +168,7 @@ export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,
  return true;
 }
 export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false}={}){
- const geometry=nwValidateGeometry(project,m),es=new Map(),owners=new Map(),members=new Set(),bindings=new Map(),connections=new Map(),connectionKeys=new Set(),buildingPolys=new Map(),roads=[];
+ const geometry=nwValidateGeometryForReview(project,m),es=new Map(),owners=new Map(),members=new Set(),bindings=new Map(),connections=new Map(),connectionKeys=new Set(),buildingPolys=new Map(),roads=[];
  for(const e of project.world.entities){m.spend();es.set(e.id,e);
   if(e.kind==='building')buildingPolys.set(e.id,nwGeometryWorldPolygons(e,m));
   if(e.kind==='road')roads.push(e);

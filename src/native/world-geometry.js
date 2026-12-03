@@ -179,7 +179,27 @@ function nwGeoBoxesMeet(a,b,pad=0){
 // membership and ordered record IDs survive; no validation receipts or geometry.
 // Every validation prepares fresh boxes and reconciles membership before use.
 // The exact box predicate still runs in the original canonical pair order.
-const NW_GEO_INDEX_CONTEXTS=new WeakMap();
+const NW_GEO_INDEX_CONTEXTS=new WeakMap(),NW_GEO_REVIEW_METERS=new WeakMap();
+// Root Review meter only; no implicit propagation to child strategy meters.
+// Explicit close before host independent proof. Apply never attaches.
+export function nwOpenGeometryReview(m,token){
+ if(!NW_GEO_INDEX_CONTEXTS.has(token)||NW_GEO_REVIEW_METERS.has(m))nwGeoFail('invalid internal review index scope','INVALID_INPUT');
+ const counts={calls:0,completed:0,rebuilt:0,reused:0,updated:0,scan:0};
+ const scope={token,counts};NW_GEO_REVIEW_METERS.set(m,scope);
+ return Object.freeze({
+  close(){if(NW_GEO_REVIEW_METERS.get(m)===scope)NW_GEO_REVIEW_METERS.delete(m);},
+  stats(){return Object.freeze({...counts});}
+ });
+}
+export function nwValidateGeometryForReview(project,m){
+ const scope=NW_GEO_REVIEW_METERS.get(m);
+ if(!scope)return nwValidateGeometry(project,m);
+ scope.counts.calls++;
+ const evidence=nwValidateGeometry(project,m,{broadPhase:'adaptive',indexContext:scope.token});
+ scope.counts.completed++;
+ for(const mode of Object.values(evidence.indexLifecycle))scope.counts[mode]++;
+ return evidence;
+}
 export function nwCreateGeometryIndexContext(){
  const token=Object.freeze({});NW_GEO_INDEX_CONTEXTS.set(token,null);return token;
 }

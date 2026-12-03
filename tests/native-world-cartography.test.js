@@ -9,6 +9,7 @@ import {RC_INDEX_OPTIONS,rcIndexRows,rcContest} from '../scripts/development/nat
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 import {nwGetDiagnostic} from '../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
+import {nwCreatePreviewHost} from '../src/native/preview-host.js';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const digest=p=>hash(nwCanonicalWorldBytes(p));
 const round=n=>Math.round(n*1000)/1000;
@@ -251,4 +252,84 @@ test('RC-3B runtime context reconciles current membership, reversal, inventory c
  nwResetGeometryIndexContext(context);check(base,'rebuilt');
  check(base,'reused',other);
  assert.throws(()=>nwValidateGeometry(base,nwCreateStructureMeter(),{broadPhase:'adaptive',indexContext:{}}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+
+// RC-3C: real host transactions with root Review-only opt-in. Reference
+// independent Apply must still produce identical canonical bytes and effects.
+function rc3Host(geometryMode,factMode='warm'){
+ let n=0;
+ return nwCreatePreviewHost({geometryMode,factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-03T00:00:00.000Z'});
+}
+function rc3Semantic(review){
+ const {work,...rest}=review;
+ // Strategy attempt work is telemetry, not a semantic receipt. Preserve
+ // the selected strategy, effects, intent, plan and connectivity.
+ const {attempts,...semantic}=rest;
+ return semantic;
+}
+test('RC-3C matched host Review and independent Apply across frozen fixture intents',()=>{
+ let indexedCalls=0,scheduled=0;
+ for(const spec of RC_COHORT){
+  const bytes=rcFixture(spec),reference=rc3Host('scan').open(bytes).document.project;
+  for(const c of rcCases(reference))for(const factMode of modes){
+   const results=[];
+   for(const geometryMode of ['scan','adaptive']){
+    const host=rc3Host(geometryMode,factMode),base=host.open(bytes),history=host.history();
+    let review=null,code=null;
+    try{review=host[c.method](c.intent);}catch(e){code=nwGetDiagnostic(e)?.code;if(!permittedRefusal.has(code))throw e;}
+    assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+    const attempt=host.attemptWork(),index=attempt.indexReview;
+    if(index)indexedCalls+=index.calls;
+    if(c.expect==='refused'){assert.equal(code,'INVALID_INPUT');assert.equal(review,null);}
+    else assert(review,c.id+' '+geometryMode+' '+code);
+    const semantic=review?rc3Semantic(review):null;
+    let final=digest(base.document.project),apply=null;
+    if(review){
+     const after=host.applyMove(review,review.effects.map(e=>e.id));
+     final=digest(after.document.project);apply=host.attemptWork().apply;
+     nwValidateRelationships(after.document.project,nwCreateStructureMeter(),{strictConnectivity:true});
+    }
+    results.push({code,semantic,final,apply,reviewWork:attempt.review,index});
+   }
+   const [scan,adaptive]=results;
+   assert.deepEqual(adaptive.semantic,scan.semantic,c.id);
+   assert.equal(adaptive.code,scan.code);assert.equal(adaptive.final,scan.final);
+   // Apply is intentionally unchanged, independent and uncached.
+   assert.deepEqual(adaptive.apply,scan.apply,c.id+' independent Apply');
+   scheduled++;
+   console.log('ROYAL_CARTOGRAPHER_TRANSACTION '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,code:scan.code,scan:scan.reviewWork.spent,adaptive:adaptive.reviewWork.spent,apply:scan.apply?.spent??null,index:adaptive.index}));
+  }
+ }
+ assert.equal(scheduled,40);assert(indexedCalls>0,'adaptive path must actually execute');
+});
+test('RC-3C host lifecycle: actual commit, undo, redo, load, refusal, cancel and independent context',()=>{
+ const bytes=rcFixture(RC_COHORT.find(s=>s.id==='sparse-96')),scan=rc3Host('scan'),adaptive=rc3Host('adaptive'),other=rc3Host('adaptive');
+ const hosts=[scan,adaptive];for(const h of [...hosts,other])h.open(bytes);
+ const q={operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6};
+ function parity(){assert.equal(digest(scan.view().document.project),digest(adaptive.view().document.project));assert.deepEqual(scan.history(),adaptive.history());}
+ function preview(){
+  const reviews=hosts.map(h=>h.previewRoad(q));
+  assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[1]));
+  assert(adaptive.attemptWork().indexReview.calls>0);
+  return reviews;
+ }
+ const reviews=preview();
+ assert.equal(other.attemptWork().indexReview,null);
+ hosts.forEach((h,i)=>h.applyMove(reviews[i],reviews[i].effects.map(e=>e.id)));parity();
+ hosts.forEach(h=>h.undo());parity();assert.equal(adaptive.attemptWork().indexReview,null);
+ hosts.forEach(h=>h.redo());parity();
+ hosts.forEach(h=>h.open(bytes));parity();assert.equal(adaptive.attemptWork().indexReview,null);
+ preview();hosts.forEach(h=>h.cancelMove());parity();
+ preview();assert(adaptive.attemptWork().indexReview.rebuilt>0);
+ hosts.forEach(h=>h.cancelMove());
+ const bad={...q,nodes:[{x:500,y:500},{x:540,y:500},{x:500,y:500}]};
+ for(const h of hosts)assert.throws(()=>h.previewRoad(bad),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ parity();preview();assert(adaptive.attemptWork().indexReview.rebuilt>0);
+ const protectedDoc=structuredClone(scan.open(bytes).document),w=protectedDoc.project.world;
+ const road=w.entities.find(e=>e.kind==='road'&&w.entities.some(j=>j.id===e.payload.startId&&j.geometry.position.x===-200&&j.geometry.position.y===400));
+ assert(road);w.policies.locks.push({targetId:road.id,aspect:'geometry'});
+ const locked=nwEncodeNativeDocument(protectedDoc);
+ for(const h of hosts){const before=h.open(locked),history=h.history();assert.throws(()=>h.previewRoad({operation:'road-draw',nodes:[{x:-150,y:380},{x:-150,y:420}],width:4}),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');assert.equal(h.view(),before);assert.deepEqual(h.history(),history);}
+ parity();
 });
