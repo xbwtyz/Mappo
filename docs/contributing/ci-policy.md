@@ -203,3 +203,6 @@ RG-04: successor evidence requires exact envelope and artifact inventory, qualif
 ## RG-05 Royal Coverage Charter
 
 Read [Native Coverage Charter](native-coverage-charter.md) for change-based minimum evidence, independent Node/browser tiers, pre-push impact review and completion criteria. Procedural policy; current selectors and production gates unchanged. Scout does not confer full or unrelated capability coverage. Obtain explicit deeper qualification approval where needed and separately authorize exact retirement batches; do not automatically run full/Grand.
+
+
+RG-06: separate bounded Security Sentinel is required for draft work in its branch scope. It checks changed text for recognizable secret patterns, active workflow policy and locked Linux test dependency advisories. High/critical findings or invalid/unavailable audit fail; low/moderate findings require review. No claim of whole-history, container, or comprehensive vulnerability coverage. Never print credential values or raw advisory responses. Do not substitute Sentinel for functional or full gates. No automatic Grand.

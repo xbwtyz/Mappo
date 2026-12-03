@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import {credentialKinds,workflowFindings,auditCounts} from '../scripts/development/native-security-sentinel.mjs';
 import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports, NATIVE_SMOKE_TESTS, verifyNativeSmoke, nativeBuildLane, partitionNativeGroups, focusedShardBuildLane } from '../scripts/ci-focused.mjs';
 const head='a'.repeat(40),before='b'.repeat(40),main='c'.repeat(40),old='d'.repeat(40);
 const range={head,before,parents:[before,main],mainAncestor:main,verifiedMain:main,isAncestor:()=>true};
@@ -551,4 +552,32 @@ test('Royal Guard every active CI setup-node step pins and verifies the exact to
   const verified=[...workflow.matchAll(/node-version: '22\.23\.5'\n      - name: Verify qualified Node and npm toolchain\n        run: \|\n          test "\$\(node --version\)" = v22\.23\.5\n          test "\$\(npm --version\)" = 10\.9\.9/g)];
   assert.equal(verified.length,count,name);
  }
+});
+
+
+test('Royal Guard Sentinel recognizes credential patterns without emitting token values',()=>{
+ const tokens=[['github-token','gh'+'p_'+'a'.repeat(36)],['aws-access-key','AK'+'IA'+'A'.repeat(16)],['private-key','-----BEGIN '+'PRIVATE KEY-----'],['stripe-live-secret','sk_'+'live_'+'a'.repeat(24)],['openai-project-key','sk-'+'proj-'+'a'.repeat(40)],['slack-token','xox'+'b-'+'a'.repeat(24)],['resend-key','re_'+'a'.repeat(8)+'_'+'b'.repeat(24)]];
+ for(const [kind,token] of tokens)assert.deepEqual(credentialKinds(token),[kind]);
+ assert.deepEqual(credentialKinds('ordinary documentation and a fake placeholder'),[]);
+});
+test('Royal Guard Sentinel checks active workflows and fails closed on malformed audit responses',()=>{
+ for(const name of ['ci-fast.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml']){
+  const text=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
+  assert.deepEqual(workflowFindings(text),[],name);
+  assert(workflowFindings(text.replace(/actions\/checkout@[a-f0-9]{40}/,'actions/checkout@v4')).includes('unapproved-action-reference'));
+  assert(workflowFindings(text.replace('contents: read','contents: write')).includes('non-readonly-permissions'));
+  assert(workflowFindings(text.replace('persist-credentials: false','persist-credentials: true')).includes('checkout-credential-persistence'));
+ }
+ const v={info:0,low:0,moderate:1,high:0,critical:0,total:1};
+ const report={auditReportVersion:2,metadata:{vulnerabilities:v}};
+ assert.deepEqual(auditCounts(report),v);
+ for(const bad of [null,{}, {...report,error:{}},{...report,metadata:{vulnerabilities:{...v,total:0}}}])assert.throws(()=>auditCounts(bad));
+});
+test('Royal Guard Sentinel has exact isolated infrastructure admission',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',native=['tests/native-preview.test.js'],inventory=[...inv,...native];
+ const tools=['scripts/development/native-security-sentinel.mjs','.github/workflows/native-security-sentinel.yml'];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,...tools],push:tools,inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests(tools,inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
+ assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-security-sentinel-other.mjs']}),'fallback');
 });

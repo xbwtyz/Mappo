@@ -212,3 +212,8 @@ Exact RG-03C `554c4036b79b1c9346af15b28af5f0b10e182dc3` Fast 18/18, 85 files, bo
 ## RG-04 qualified; RG-05 Coverage Charter
 
 Exact RG-04 `d98289d81dc1a1b3f6858cba307bb4bc235cf657` Fast 18/18, combined successor 19/19 with 85 files and 674 passed cases, both browser Scouts, draft green. Owner green. RG-05 establishes [Royal Coverage Charter](../../contributing/native-coverage-charter.md) for change-based evidence and explicit deeper qualification/retirement approval. Documentation only, existing gate behavior unchanged. Next RG-06, then HK-05A census, HK-05B exact retirement proposal, HK-05C approved cleanup, HK-06 packaging, HK-07 final qualification, U-09B and U-09C. RG-02 remains parallel owner action. No full or Grand. Qualification pending.
+
+
+## RG-05 qualified; RG-06 Security Sentinel
+
+Exact RG-05 `1647a87ef4ce18393edfec3cb5c21990ed657761` Fast 18/18 and draft green. RG-06 separate one-job bounded draft Sentinel: recognizable credential patterns in current changed text blobs, active workflow policy and isolated npm lock advisory audit, redacted output, high/critical/unavailable fail. Exact path admission and adversarial tests. No full/Grand or runtime change; no whole-history or container vulnerability claim. Owner-side settings remain outstanding. Qualification pending; HK-05A census next. [Royal Guard](operation-royal-guard.md).
