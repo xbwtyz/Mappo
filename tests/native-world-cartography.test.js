@@ -1,3 +1,7 @@
+import {nwChooseCoordinated,nwVerifyCoordinatedDelta,nwChooseGroupCandidate} from '../src/native/world-coordinator.js';
+import {nwVerifyGroupDelta} from '../src/native/world-group-delta.js';
+import {nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta} from '../src/native/world-road-edit.js';
+import {nwCreateAuthority,nwRequireAuthority} from '../src/native/world-authority.js';
 import {nwCreateRoyalLedger,nwLedgerMeasure} from '../src/native/world-ledger.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -164,6 +168,7 @@ test('RC-2B native courtyard, multipart building, bent road and detached fixed-i
  const staged=structuredClone(before),es=new Map(staged.world.entities.map(e=>[e.id,e]));
  es.get(inner.id).geometry.transform.x+=8;es.get(bent.id).geometry.interior[0].y-=16;
  const after=nwValidateRelationships(staged,nwCreateStructureMeter(),{strictConnectivity:true});assert.equal(after.stage,'relationships');
+ rc5ProofPair('complex courtyard, multipart and bent road',m=>rc5Relationship(staged,m));
  const next=rcIndexRows(staged),full=rcContest(next,'scan',3);
  const complex=rc3GeometryParity(staged);
  console.log('ROYAL_CARTOGRAPHER_NATIVE '+JSON.stringify({fixture:'native-complex',...complex}));
@@ -177,6 +182,7 @@ test('RC-2B native courtyard, multipart building, bent road and detached fixed-i
   assert.fail('overlap must be refused');
  }
  assert.deepEqual(refusal('adaptive'),refusal('scan'));
+ rc5ProofPair('courtyard collision ordering',m=>rc5Relationship(conflict,m),'GEOMETRIC_CONFLICT');
  const telemetry=nwValidateGeometry(staged,nwCreateStructureMeter(),{pairTelemetry:true}).pairTelemetry;
  for(const k of ['roadRoad','buildingBuilding','roadBuilding'])assert.equal(full.samples[0].narrow[k],telemetry[k+'Narrow']);
  for(const kind of ['grid-16','grid-48','grid-128']){
@@ -437,6 +443,7 @@ test('RC-4B unrelated building and road obstruction retain first exact refusal',
    assert.fail(label+' must refuse');
   }
   assert.deepEqual(refuse('bounds'),refuse('scan'));assert.equal(JSON.stringify(p),before);
+  rc5ProofPair(label,m=>rc5Relationship(p,m),'RELATIONSHIP_CONFLICT');
  }
  const {x,y}=decorate.geometry.transform;
  witness('through building',[[x-2,y+2],[x+6,y+2]],1,'access route obstructed by building');
@@ -521,4 +528,91 @@ test('RC-5A Royal Ledger snapshot cap counts encoded text rather than field over
  const r=ledger.stats();assert.deepEqual(r.events.map(e=>e.snapshot),[1,1,2,null]);
  assert.equal(r.distinctSnapshots,2);assert.equal(r.skippedSnapshots,1);assert.equal(r.dropped,0);
  assert(r.events.every(e=>e.success&&e.work===1));assert.equal(m.snapshot().spent,4);
+});
+
+// RC-5B is a detached research experiment. Each proof gets a newly
+// constructed meter and index context; no proposal scope or receipt is reused.
+// Existing internal scope is exercised here, never installed into the host.
+function rc5ProofPair(label,verify,expectedCode=null,limit=4000000){
+ const run=adaptive=>{
+  const m=nwCreateStructureMeter(limit),token=adaptive?nwCreateGeometryIndexContext():null,scope=token?nwOpenGeometryReview(m,token):null;
+  let value=null,diagnostic=null,message=null;
+  try{value=verify(m);}catch(e){diagnostic=nwGetDiagnostic(e);if(!diagnostic)throw e;message=e.message;}
+  finally{scope?.close();if(token)nwResetGeometryIndexContext(token);}
+  assert(m.snapshot().spent<=limit);
+  return {value,diagnostic,message,work:m.snapshot().spent,counts:scope?.stats()??null};
+ };
+ const scan=run(false),adaptive=run(true);
+ assert.equal(scan.diagnostic?.code??null,expectedCode,label+' reference');
+ assert.equal(adaptive.diagnostic?.code??null,expectedCode,label+' optimized');
+ if(expectedCode!=='RESOURCE_EXHAUSTED'){
+  assert.deepEqual(adaptive.value,scan.value,label);
+  assert.deepEqual(adaptive.diagnostic,scan.diagnostic,label);
+  assert.equal(adaptive.message,scan.message,label);
+ }
+ console.log('ROYAL_INDEPENDENCE '+JSON.stringify({label,code:expectedCode,scan:scan.work,adaptive:adaptive.work,counts:adaptive.counts}));
+ return {scan,adaptive};
+}
+function rc5Relationship(project,m){
+ const {work,obstructionTelemetry,...semantic}=nwValidateRelationships(project,m,{strictConnectivity:true,obstructionTelemetry:true});
+ return semantic;
+}
+test('RC-5B Seal of Independence: fresh verifier scopes and real exact delta proofs',()=>{
+ let activation=0,filtered=0;
+ for(const spec of RC_COHORT){
+  const base=rcHost('off').open(rcFixture(spec)).document.project,baseRaw=JSON.stringify(base);
+  const cases=rcCases(base);
+  for(const c of cases.slice(0,4)){
+   let after,verify,effects;
+   if(c.method==='previewCoordinated'){
+    const chosen=nwChooseCoordinated(base,c.intent,nwCreateStructureMeter(2000000));
+    after=chosen.proposal.project;effects=chosen.proposal.effects;
+    verify=(p,e,m)=>nwVerifyCoordinatedDelta(base,p,chosen.proposal.intent,chosen.plan,e,m);
+   }else if(c.method==='previewGroup'){
+    const chosen=nwChooseGroupCandidate(base,c.intent,nwCreateStructureMeter(2000000));
+    after=chosen.proposal.project;effects=chosen.proposal.effects;
+    verify=(p,e,m)=>nwVerifyGroupDelta(base,p,chosen.proposal.intent,chosen.plan,e,m);
+   }else{
+    const intent=nwNormalizeRoadEdit(c.intent),reservation=nwReserveRoadEdit(base,intent,nwCreateStructureMeter(2000000)),proposal=nwBuildRoadEdit(base,intent,reservation,nwCreateStructureMeter(2000000));
+    after=proposal.project;effects=proposal.effects;verify=(p,e,m)=>nwVerifyRoadEditDelta(base,p,intent,reservation,e,m);
+   }
+   const raw=JSON.stringify(after),beforeBytes=digest(after);
+   const proof=rc5ProofPair(spec.id+' '+c.id,m=>verify(after,effects,m));
+   activation+=proof.adaptive.counts.calls;filtered+=proof.adaptive.counts.obstructionFiltered;
+   assert.equal(JSON.stringify(after),raw);assert.equal(digest(after),beforeBytes);
+   if(c.id==='group-access'){
+    rc5ProofPair(spec.id+' forged effects',m=>verify(after,[],m),'INTERNAL_VERIFICATION_DEFECT');
+    const bad=structuredClone(after),target=bad.world.entities.find(e=>e.id===c.intent.targetIds[0]);
+    target.geometry.transform.x+=1;
+    // Both independently derive the movement and refuse the extra displacement.
+    rc5ProofPair(spec.id+' mutated group candidate',m=>verify(bad,effects,m),'INTERNAL_VERIFICATION_DEFECT');
+   }
+  }
+  assert.equal(JSON.stringify(base),baseRaw);
+ }
+ assert(activation>0,'actual verifier geometry routing');assert(filtered>0,'actual verifier obstruction routing');
+});
+test('RC-5B fresh proof rejects inherited locks, exhaustion and changed geometry',()=>{
+ const base=rcHost('off').open(rcFixture(RC_COHORT[2])).document.project;
+ const staged=structuredClone(base),w=staged.world;
+ const decor=w.entities.filter(e=>e.kind==='building'&&e.payload.functionalClass==='decorative'&&e.geometry.transform.x<=-400);
+ assert(decor.length>=2);
+ const a=decor[0],b=decor[1];
+ a.geometry.transform.x=-99990;a.geometry.transform.y=-99990;
+ rc5ProofPair('large negative coordinates',m=>rc5Relationship(staged,m));
+ const valid=JSON.stringify(staged);
+ a.geometry.transform.x=b.geometry.transform.x;a.geometry.transform.y=b.geometry.transform.y;
+ rc5ProofPair('mutated after successful fresh proof',m=>rc5Relationship(staged,m),'GEOMETRIC_CONFLICT');
+ assert.notEqual(JSON.stringify(staged),valid);
+ rc5ProofPair('same tiny budget',m=>rc5Relationship(base,m),'RESOURCE_EXHAUSTED',1);
+ const owned=w.relations.find(r=>r.kind==='admin-owner'||r.kind==='member-of');
+ assert(owned,'native administrative association');
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:owned.targetId,aspect:'pose'});
+ rc5ProofPair('inherited authority hard lock',m=>{
+  nwValidateRelationships(locked,m);
+  return nwRequireAuthority(nwCreateAuthority(locked.world,m),{id:owned.sourceId,actor:'manual',action:'translate'},{defaultAllowed:true});
+ },'AUTHORITY_RESTRICTION');
+ // A new scope after a thrown proof must still build fresh state.
+ const next=rc5ProofPair('fresh proof after failures',m=>rc5Relationship(base,m));
+ assert(next.adaptive.counts.rebuilt>0);assert.equal(next.adaptive.counts.reused,0);
 });
