@@ -2,8 +2,9 @@
 // supplies its own root builder and independent verifier. Intermediate
 // disconnected or regenerated geometry is never published.
 import {nwInspectAccessPolicy} from './world-access-policy.js';
-import {nwBuildAccessService,nwChooseAccessService,nwVerifyAccessServiceDelta,nwAssertNoNewAccessLoss,nwDisconnectedIds} from './world-access-service.js';
+import {nwBuildAccessService,nwChooseAccessService,nwVerifyAccessServiceDelta,nwDisconnectedIds} from './world-access-service.js';
 import {nwValidateRelationships} from './world-relationships.js';
+import {nwAssertExactConnectivityLoss} from './world-connectivity-policy.js';
 import {NwDiagnosticError,nwIsEngineRefusal,nwDiagnosticCodeIs} from './world-diagnostic.js';
 function nwRecoveryFail(message,code='INTERNAL_VERIFICATION_DEFECT'){
  throw new NwDiagnosticError(code,'Native access recovery: '+message,{},'access-recovery');
@@ -27,7 +28,7 @@ function nwRecoveryStart(base,targetId,m){
 }
 function nwRecoveryMove(c,buildRoot,m){
  const moved=buildRoot(c.detached.project,m);
- nwAssertNoNewAccessLoss(c.detached.project,moved.project,m);
+ nwAssertExactConnectivityLoss(c.detached.project,moved.project,[],m);
  if(!nwDisconnectedIds(moved.project,m).has(c.targetId))nwRecoveryFail('root unexpectedly restored service');
  return moved;
 }
@@ -43,9 +44,9 @@ function nwRecoveryEffects(c,moved,restored,m){
 }
 function nwRecoveryFinish(base,c,moved,restored,m){
  const final=restored??moved;
- nwAssertNoNewAccessLoss(base,final.project,m,restored?null:c.targetId);
+ const accessLossIds=nwAssertExactConnectivityLoss(base,final.project,restored?[]:[c.targetId],m);
  if(nwDisconnectedIds(final.project,m).has(c.targetId)===!!restored)nwRecoveryFail('connectivity outcome differs');
- return {...final,intent:moved.intent,effects:nwRecoveryEffects(c,moved,restored,m)};
+ return {...final,intent:moved.intent,effects:nwRecoveryEffects(c,moved,restored,m),accessLossIds};
 }
 export function nwChooseAccessRecovery(base,targetId,buildRoot,m){
  const c=nwRecoveryStart(base,targetId,m),moved=nwRecoveryMove(c,buildRoot,m);
@@ -86,7 +87,7 @@ export function nwVerifyAccessRecovery(base,after,targetId,plan,reported,buildRo
  }
  const expected=nwRecoveryEffects(c,moved,restored,m);
  if(!nwRecoveryEqual(expected,reported,m))nwRecoveryFail('reviewed effect inventory differs');
- nwAssertNoNewAccessLoss(base,after,m,plan.route===null?targetId:null);
+ nwAssertExactConnectivityLoss(base,after,plan.route===null?[targetId]:[],m);
  if(nwDisconnectedIds(after,m).has(targetId)!==(plan.route===null))nwRecoveryFail('reviewed connectivity outcome differs');
  nwValidateRelationships(after,m);
  return expected;

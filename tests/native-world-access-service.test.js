@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nwCreatePreviewHost} from '../src/native/preview-host.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
-import {nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta,nwDisconnectedIds,nwAssertNoNewAccessLoss} from '../src/native/world-access-service.js';
+import {nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta,nwDisconnectedIds} from '../src/native/world-access-service.js';
+import {nwAssertExactConnectivityLoss} from '../src/native/world-connectivity-policy.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
 function serviceFixture(){
@@ -14,12 +15,12 @@ function serviceFixture(){
 const meter=()=>nwCreateStructureMeter(),q=(operation,b)=>({operation,targetId:b.id}),apply=(h,r)=>h.applyMove(r,r.effects.map(e=>e.id)),code=c=>e=>e.diagnostic?.code===c;
 test('Liberation explicit disconnect, exact consent, reconnect, new IDs and history/archives',()=>{
  const {host:h,base,initial,b,path,binding,edge}=serviceFixture(),r=h.previewAccessService(q('access-disconnect',b));
- assert.equal(h.view(),initial);assert.equal(r.effects.length,4);
+ assert.equal(h.view(),initial);assert.equal(r.effects.length,4);assert.deepEqual(r.connectivity,{mode:'permissive',authorizedLossIds:[b.id]});
  assert.throws(()=>h.applyMove(r,[]),code('CONSENT_REQUIRED'));assert.equal(h.view(),initial);
  const disconnected=apply(h,h.previewAccessService(q('access-disconnect',b))).document.project;
  assert(nwDisconnectedIds(disconnected,meter()).has(b.id));assert.deepEqual(disconnected.world.entities.find(e=>e.id===b.id),b);
  for(const id of [path.id,binding.id,edge.id])assert(![...disconnected.world.entities,...disconnected.world.relations].some(e=>e.id===id));
- assert.throws(()=>nwAssertNoNewAccessLoss(base,disconnected,meter()),code('RELATIONSHIP_CONFLICT'));
+ assert.throws(()=>nwAssertExactConnectivityLoss(base,disconnected,[],meter()),code('RELATIONSHIP_CONFLICT'));
  assert.throws(()=>nwValidateRelationships(disconnected,meter(),{strictConnectivity:true}),code('RELATIONSHIP_CONFLICT'));
  const saved=h.save();const connected=apply(h,h.previewAccessService(q('access-reconnect',b))).document.project;
  assert.equal(nwDisconnectedIds(connected,meter()).size,0);assert.deepEqual(connected.world.entities.find(e=>e.id===b.id),b);

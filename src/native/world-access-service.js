@@ -27,13 +27,6 @@ export function nwDisconnectedIds(project,m){
  for(const e of project.world.entities){m.spend();if(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bound.has(e.id))ids.add(e.id);}
  return ids;
 }
-// Existing operations remain strict against NEW loss, including new
-// functional buildings. Already-disconnected roots are editable.
-// Only explicit service commands may change this during Liberation.
-export function nwAssertNoNewAccessLoss(before,after,m,authorizedId=null){
- const prior=nwDisconnectedIds(before,m);
- for(const id of nwDisconnectedIds(after,m)){m.spend();if(!prior.has(id)&&id!==authorizedId)nwServiceFail('unreviewed connectivity loss','RELATIONSHIP_CONFLICT',id);}
-}
 function nwServiceContext(base,q,m,reconnectWidth=null){
  const intent=nwNormalizeAccessService(q),w=base.world,es=new Map(),bindings=[],connections=[];
  for(const e of w.entities){m.spend();es.set(e.id,e);}
@@ -103,7 +96,7 @@ export function nwBuildAccessService(base,intent,plan,m=nwCreateStructureMeter()
  if(created){entities.push(created.path);relations.push(created.binding,created.connection);}
  const project={...base,world:{...c.w,entities,relations,allocation:c.reservation?.allocation??c.w.allocation}};
  const evidence=nwValidateRelationships(project,m);
- return {project,intent:c.intent,effects:nwServiceEffects(c,created?Object.values(created):[],m),evidence};
+ return {project,intent:c.intent,effects:nwServiceEffects(c,created?Object.values(created):[],m),evidence,accessLossIds:c.disconnect?[c.building.id]:[]};
 }
 // Discover on Preview only. Inspect at most eight nearest public providers;
 // compare same-proximity ties, prefer actual length then bends/stable ID.

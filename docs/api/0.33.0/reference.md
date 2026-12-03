@@ -96,7 +96,7 @@ Field descriptions below are informational; the runtime owns exact effects and r
 
 ### Review
 
-`reviewId` (opaque string); `baseRevision` (integer); `intent` (normalized intent); `effects` (Effect[]); `work` (number); `requiresConsent` (true). Optional: `strategy` (string); `allowClearance` (boolean); `directOnly` (boolean); `attempts` (array); `vertexPlan` (record).
+`reviewId` (opaque string); `baseRevision` (integer); `intent` (normalized intent); `effects` (Effect[]); `work` (number); `requiresConsent` (true). Optional: `strategy` (string); `allowClearance` (boolean); `directOnly` (boolean); `attempts` (array); `vertexPlan` (record); `connectivity` (record, exposed for explicit disconnect or permissive opt-in: `{ mode: 'permissive', authorizedLossIds: string[] }`, exact newly disconnected existing consumers, sorted; empty if none). This is reviewed evidence, not persisted state or a permission override. The usual exact affected-record consent still applies.
 
 ### Effect
 

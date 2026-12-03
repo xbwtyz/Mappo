@@ -101,7 +101,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   try{review=requestReview(intent);if(!isReviewCurrent(review)||current()!==base)nwPublicFail('review no longer current','STALE_REVIEW');}
   catch(error){attemptRecord('review',base.revision,before,false,error,nwVertexOperation(intent));throw error;}
   attemptRecord('review',base.revision,before,true,null,nwVertexOperation(intent));
-  const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance,directOnly:review.directOnly}:{}),...(review.attempts?{attempts:review.attempts}:{}),...(review.vertexPlan?{vertexPlan:review.vertexPlan}:{}),work:review.work,requiresConsent:true});
+  const result=nwPublicCopy({reviewId,baseRevision:review.baseRevision,intent:review.intent,effects:review.effects,...(review.connectivity?.mode==='permissive'?{connectivity:review.connectivity}:{}),...extra,...(review.strategy?{strategy:review.strategy}:{}),...(review.allowClearance!==undefined?{allowClearance:review.allowClearance,directOnly:review.directOnly}:{}),...(review.attempts?{attempts:review.attempts}:{}),...(review.vertexPlan?{vertexPlan:review.vertexPlan}:{}),work:review.work,requiresConsent:true});
   active={reviewId,base,review};
   return result;
  }

@@ -3802,7 +3802,8 @@
         "allowClearance": "boolean",
         "directOnly": "boolean",
         "attempts": "array",
-        "vertexPlan": "record"
+        "vertexPlan": "record",
+        "connectivity": "record {mode: 'permissive', authorizedLossIds: string[]} (explicit access-disconnect or opt-in movement)"
       }
     },
     "Effect": {

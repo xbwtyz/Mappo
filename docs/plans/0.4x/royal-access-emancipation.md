@@ -130,3 +130,28 @@ These are ordered work packages, not ten mandatory CI submissions. Cohesive batc
 Suggested gates: U-01/02 contract and admission; U-03/04/05 recovery architecture (split if permission/geometry risk requires); U-06/07 transform integration; U-08 existing network and frontage integrations; U-09/10 user-facing and comparative qualification. Use existing Scout and mounted Preview as applicable; no increased budgets or new workflow policy. If a shared-route or policy-transfer contract cannot be safely completed under existing authority, explicitly retain and document that boundary rather than compromising the main Unification objective.
 
 **Access paths serve the city. The engine must become more capable, not accumulate more exceptions.**
+
+
+### U-01/U-02 — The Great Consolidation / Common Law submission
+
+Proof of concept runtime `d02aa338dfd589c835421774547516f6025c3f42` qualified [Scout 46999981126](https://github.com/xbwtyz/Mappo/actions/runs/46999981126) 18/18, [Native Preview 46999981183](https://github.com/xbwtyz/Mappo/actions/runs/46999981183), [draft CI 46999988824](https://github.com/xbwtyz/Mappo/actions/runs/46999988824). [Exact playable](https://github.com/xbwtyz/Mappo/actions/runs/46999981183/artifacts/15669052052). Architectural amendment `5808fc0118d10b83c520847c848163e8147b86d7` Fast Checks 47000629745 and draft 47000636925 passed; docs-only, no mounted rebuild required. Owner green continuation.
+
+U-01 audited current entry points and the intended replacement boundary:
+
+| Entry / root contract | Existing access behavior | Independent admission / migration target |
+| --- | --- | --- |
+| world-transformation + world-coordinator | Direct endpoint move, same/alternate road recovery, clearance, single-building lifecycle | nwVerifyTranslationDelta / nwVerifyRoadRepairDelta / nwVerifyCoordinatedDelta; move into U-06 common coordinator |
+| world-group-intent + world-group-translation | Affected road/consumer inventory, co-moving paths, same/alternate routes, group clearance | world-group-delta / nwVerifyGroupDelta; U-03 reuse inventory concepts, U-06 integrate |
+| world-rotation-edit | Staged pose/road geometry, same/alternate and bounded comparison, clearance | nwVerifyReviewedRotationDelta; U-07 |
+| world-scale-edit | Staged polygon/pose scaling, same/alternate and bounded comparison | nwVerifyReviewedScaleDelta; U-07 |
+| world-frontage | Selected face, shared station sampler and fixed route replay | nwVerifyFrontageDelta; U-08 |
+| world-vertex-edit + world-path-vertices | Dispatch face/shape/path changes, road-dependent repairs | nwVerifyVertexEditDelta / nwVerifyPathPointDelta; U-08 |
+| world-road-edit + world-crossroads | Road reshape, width, topology and dependent remapping | nwVerifyRoadEditDelta; U-08 existing capabilities only, later Royal Highways |
+| world-replication + world-formation | New-copy routing or group-based formation | nwVerifyReplicationDelta / nwVerifyFormationDelta; preserve strict admission, future explicit integration after verified scope |
+| world-access-service + world-access-recovery | Explicit lifecycle, single-building detached retire/move/regenerate | nwVerifyAccessServiceDelta / nwVerifyAccessRecovery; U-03–05 generalize |
+| world-access / world-access-policy / world-authority | Shared geometry/route scoring, origin defaults, action/lock resolver | Retain qualified primitives and original authority; consolidate call sites only after parity |
+| preview-host + public-api | Private one-shot review, exact effect consent, fixed replay, history; previous per-operation connectivity exception | U-02 common connectivity admission, no operation/strategy branch in host |
+
+U-02 introduces world-connectivity-policy.js: normalized strict/permissive transaction intent, current narrow authorized scope (explicit service disconnect or opt-in single root), exact declared newly disconnected consumer set, independent actual binding-derived loss set, existing-connected-consumer restriction and exact consumer effect inclusion, immutable reviewed authorization and identical recomputation during Apply. Builder declarations come from reviewed lifecycle outcome, not arbitrary caller lists. Existing independent root/lifecycle verifiers, geometry checks, canonical bytes, exact effects, authority and one-shot consent remain mandatory. Already disconnected buildings and authorized retirement of a building are not new connectivity loss; new unconnected functional buildings still refuse. Strict default remains unchanged. API optionally returns connectivity evidence for permissive reviews. No schema change, new broad permissions, compute ceiling change or new editing coverage. The centralized exact-set primitive supports multiple IDs, but multi-consumer authorization scope and collection planning are intentionally not enabled until U-03. Temporary restriction register updated by this gate's intended removal of host exception, pending qualification.
+
+Tests: exact-set order, strict default, explicit and permissive outcomes, unexpected/missing/duplicate loss, unrelated consumers, missing/duplicate consumer effect, prior loss, retirement vs new creation, tampered replay authorization, shared meter exhaustion; retain existing root protection, stale/consent, fault injection, archive/history suites. Qualification pending.

@@ -231,7 +231,7 @@ test('Unification single move: strict refusal, explicit disconnected recovery, e
  const f=unionFixture(),{host:h,base,first,neighbor,a}=f,q=accessPocket(f);
  assert.throws(()=>h.previewCoordinated(q),e=>nwGetDiagnostic(e)?.code==='NO_VERIFIED_CANDIDATE');
  const r=h.previewCoordinated({...q,allowAccessLoss:true});
- assert.equal(r.strategy,'access-lifecycle');assert.equal(h.view().document.project,base);
+ assert.equal(r.strategy,'access-lifecycle');assert.equal(h.view().document.project,base);assert.deepEqual(r.connectivity,{mode:'permissive',authorizedLossIds:[first.id]});
  assert.equal(r.effects.filter(e=>e.action==='retire').length,3);
  assert.equal(r.effects.filter(e=>e.action==='create').length,0);
  assert.equal(new Set(r.effects.map(e=>e.id)).size,r.effects.length);

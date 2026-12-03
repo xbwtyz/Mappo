@@ -1434,7 +1434,7 @@ test('local-axis capability and optional manifest field agree with public review
 test('Royal Liberation public review supports explicit disconnect and reconnect with exact consent',()=>{
  const {api}=fixture(),base=api.world.getSnapshot(),b=api.world.getEntities('building')[0],request=operation=>({operation,targetId:b.id});
  assert(api.capabilities.includes('edit.accessService'));
- let review=api.edit.preview(request('access-disconnect'));assert.equal(review.effects.length,4);assert.deepEqual(api.world.getSnapshot(),base);
+ let review=api.edit.preview(request('access-disconnect'));assert.equal(review.effects.length,4);assert.deepEqual(review.connectivity,{mode:'permissive',authorizedLossIds:[review.intent.targetId]});assert.deepEqual(api.world.getSnapshot(),base);
  api.edit.cancel(review.reviewId);assert.deepEqual(api.world.getSnapshot(),base);
  review=api.edit.preview(request('access-disconnect'));api.edit.apply(review.reviewId,review.effects.map(e=>e.id));
  const off=api.world.getSnapshot().project;assert(!off.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===b.id));
@@ -1450,6 +1450,7 @@ test('Unification opt-in movement remains backward compatible and is forwarded t
  assert.throws(()=>api.edit.preview({...q,allowAccessLoss:'true'}),/invalid allowAccessLoss/);
  const strict=api.edit.preview(q);assert(!Object.hasOwn(strict.intent,'allowAccessLoss'));api.edit.cancel(strict.reviewId);
  const permissive=api.edit.preview({...q,allowAccessLoss:true});assert.equal(permissive.intent.allowAccessLoss,true);assert.equal(host.view(),base);
+ assert(!Object.hasOwn(strict,'connectivity'));assert.deepEqual(permissive.connectivity,{mode:'permissive',authorizedLossIds:[]});assert(Object.isFrozen(permissive.connectivity.authorizedLossIds));
  assert.equal(permissive.strategy,strict.strategy);assert.deepEqual(permissive.effects,strict.effects);
  api.edit.apply(permissive.reviewId,permissive.effects.map(e=>e.id));
 });
