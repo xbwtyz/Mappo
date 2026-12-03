@@ -3969,7 +3969,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "1–12 distinct nodes; one new node creates standalone junction. Existing IDs are reused, no new duplicate junction. Initial package refuses interior crossings, overlap, protected endpoints and obstruction. Exact reviewed effects and consent."
+      "note": "1–12 distinct nodes; one new node creates standalone junction. Existing IDs reused. Exact/bounded proper X crossings and exact T contacts use shared Forge with access repair and full delta verification. Ambiguous overlap, protected endpoints and unresolved obstructions refuse. Exact reviewed effects and consent."
     }
   ],
   "responses": {

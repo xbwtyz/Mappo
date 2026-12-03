@@ -361,3 +361,31 @@ test('owner two-crossing bent playground drag preserves the near-junction interi
  assert.deepEqual(nwVerifyCoordinatedDelta(f,out.project,q,winner.plan,out.effects),out.effects);
  assert.deepEqual(f,before);
 });
+
+
+test('RB-2 draws across a served road, retains access and verifies all crossing effects',()=>{
+ const {f,r,path,building,binding,edge}=servedMovingCrossroads(),before=structuredClone(f),q=nwNormalizeRoadEdit({operation:'road-draw',nodes:[{x:20,y:-20},{x:20,y:20}],width:4});
+ const res=nwReserveRoadEdit(f,q),out=nwBuildRoadEdit(f,q,res),w=out.project.world;
+ assert.equal(out.effects.filter(e=>e.action==='create').length,6);
+ assert(out.effects.some(e=>e.id===r.id&&e.action==='reshape'));
+ assert.deepEqual(w.entities.find(e=>e.id===path.id),path);assert.deepEqual(w.entities.find(e=>e.id===building.id),building);
+ assert.deepEqual(w.relations.find(e=>e.id===binding.id),binding);
+ const remap=w.relations.find(e=>e.id===edge.id);assert.notEqual(remap.targetId,r.id);assert.equal(remap.payload.targetPort.distance,52);
+ assert.deepEqual(nwVerifyRoadEditDelta(f,out.project,q,res,out.effects),out.effects);
+ assert.throws(()=>nwVerifyRoadEditDelta(f,out.project,q,res,out.effects.slice(1)),/inventory/);
+ const bad=structuredClone(out.project);bad.world.relations.find(e=>e.id===edge.id).payload.targetPort.distance++;
+ assert.throws(()=>nwVerifyRoadEditDelta(f,bad,q,res,out.effects),/station delta/);
+ const locked=structuredClone(f);locked.world.policies.locks.push({targetId:r.id,aspect:'geometry'});
+ assert.throws(()=>nwBuildRoadEdit(locked,q,nwReserveRoadEdit(locked,q)),/hard-protected/);
+ assert.deepEqual(f,before);
+});
+test('RB-2 supports exact T termination, multi-site construction and refuses overlap',()=>{
+ const f=fixture(),a=road(f,junction(f,p(0,0)),junction(f,p(100,0))),b=road(f,junction(f,p(0,40)),junction(f,p(100,40)));
+ nwValidateRelationships(f);const build=nodes=>{const q=nwNormalizeRoadEdit({operation:'road-draw',nodes,width:4}),res=nwReserveRoadEdit(f,q),out=nwBuildRoadEdit(f,q,res);assert.deepEqual(nwVerifyRoadEditDelta(f,out.project,q,res,out.effects),out.effects);return out;};
+ const t=build([{x:30,y:-20},{x:30,y:0}]);assert.equal(t.effects.filter(e=>e.action==='create').length,4);
+ const j=t.project.world.entities.find(e=>e.kind==='junction'&&e.geometry.position.x===30&&e.geometry.position.y===0);
+ assert.equal(t.project.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(j.id)).length,3);
+ const multi=build([{x:60,y:-20},{x:60,y:60}]);assert.equal(multi.effects.filter(e=>e.action==='create').length,9);
+ assert(multi.effects.some(e=>e.id===a.id&&e.action==='reshape'));assert(multi.effects.some(e=>e.id===b.id&&e.action==='reshape'));
+ assert.throws(()=>build([{x:20,y:0},{x:80,y:0}]),/ambiguous-overlap/);
+});

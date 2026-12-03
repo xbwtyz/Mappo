@@ -600,6 +600,8 @@ test('Royal Roadbuilder creates detached chain and standalone junction with exac
  assert.equal(single.world.entities.length,ext.world.entities.length+1);
  assert.deepEqual(h.undo().document.project.world.entities,ext.world.entities);
  assert.deepEqual(h.redo().document.project.world.entities,single.world.entities);
- assert.throws(()=>h.previewRoad({operation:'road-draw',nodes:[{x:320,y:280},{x:320,y:320}],width:6}),/intersection|corridor/);
+ const crossing=h.previewRoad({operation:'road-draw',nodes:[{x:320,y:280},{x:320,y:320}],width:6});
+ assert.equal(crossing.effects.filter(e=>e.action==='create').length,6);h.cancelMove();
+ assert.throws(()=>h.previewRoad({operation:'road-draw',nodes:[{x:310,y:300},{x:330,y:300}],width:6}),/overlap|corridor/);
  assert.throws(()=>nwNormalizeRoadEdit({operation:'road-draw',nodes:[{x:0,y:0,extra:true}],width:6}),/drawing node/);
 });

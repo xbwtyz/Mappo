@@ -143,6 +143,18 @@ export function nwSurveyStagedCrossroads(base,staged,m=nwCreateStructureMeter(),
   if(!old)nwCrossroadsFail('survey requires unchanged road identity inventory','CANDIDATE_UNSUPPORTED');
   if(old.startId!==road.startId||old.endId!==road.endId||old.points.length!==road.points.length||road.points.some((p,i)=>{m.spend();return !nwCrossroadsSame(p,old.points[i]);}))changed.add(id);
  }
+ return nwGroupCrossroadsSites(staged,after,changed,m,construct);
+}
+// Drawing roots have already been independently derived from explicit
+// creation intent by world-road-edit. Select only those fresh road IDs
+// in that detached world, not arbitrary caller-selected accepted roads.
+export function nwSurveyDrawCrossroads(staged,createdRoadIds,m=nwCreateStructureMeter()){
+ nwValidateStructure(staged,m);
+ const roads=nwCrossroadsRoads(staged,m),changed=new Set(createdRoadIds);
+ if(changed.size!==createdRoadIds.length||[...changed].some(id=>!roads.has(id)))nwCrossroadsFail('invalid detached drawing road inventory','INTERNAL_VERIFICATION_DEFECT');
+ return nwGroupCrossroadsSites(staged,roads,changed,m,true);
+}
+function nwGroupCrossroadsSites(staged,after,changed,m,construct){
  const inventory=nwCrossroadsScan(staged.world,after,changed,0,m,construct),sites=new Map(),blockedContactIndices=[];
  // Exact X/T contacts at one represented point form one site, retaining
  // the raw pair/segment witnesses for construction. Existing shared
@@ -241,8 +253,9 @@ export function nwVerifyJunctionWeld(base,after,request,reported,m=nwCreateStruc
 // DC-2/DC-3A: bounded detached topology delta. The staged root must come
 // from a separately authorized/verified root engine in the future host.
 // This seam deliberately neither approves root movement nor publishes it.
-function nwForgePlan(base,staged,m){
- const survey=nwSurveyStagedCrossroads(base,staged,m,true);
+function nwForgePlan(base,staged,m,drawingIds=null){
+ if(drawingIds!==null&&base!==staged)nwCrossroadsFail('drawing forge requires one detached root','INTERNAL_VERIFICATION_DEFECT');
+ const survey=drawingIds===null?nwSurveyStagedCrossroads(base,staged,m,true):nwSurveyDrawCrossroads(staged,drawingIds,m);
  if(survey.blockedContactIndices.length||!survey.sites.length||survey.sites.some(s=>!['exact-site','bounded-site'].includes(s.disposition))){
   const blocked=survey.blockedContactIndices.map(i=>survey.contacts[i]),ambiguous=survey.sites.filter(s=>!['exact-site','bounded-site'].includes(s.disposition)),reasons=[...new Set([...blocked.map(c=>c.disposition),...ambiguous.map(s=>s.disposition)])];
   const affectedRecordIds=[...new Set([...blocked,...ambiguous].flatMap(c=>c.roadIds))].slice(0,32);
@@ -420,8 +433,8 @@ function nwForgeValidate(project,plan,m){
  for(const rows of incident.values())for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){m.spend();nwValidateRoadCorridorContact(rows[i],rows[j],es,m,degrees);}
  return evidence;
 }
-export function nwBuildStagedCrossroads(base,staged,m=nwCreateStructureMeter()){
- const plan=nwForgePlan(base,staged,m),w=staged.world,entities=w.entities.map(e=>{m.spend();return plan.replacements.get(e.id)||e;});
+export function nwBuildStagedCrossroads(base,staged,m=nwCreateStructureMeter(),drawingIds=null){
+ const plan=nwForgePlan(base,staged,m,drawingIds),w=staged.world,entities=w.entities.map(e=>{m.spend();return plan.replacements.get(e.id)||e;});
  entities.push(...plan.created);
  const relations=w.relations.map(r=>{m.spend();return plan.relationChanges.get(r.id)||r;});
  const project={...staged,world:{...w,entities,relations,allocation:plan.reservation.allocation}};
@@ -430,8 +443,8 @@ export function nwBuildStagedCrossroads(base,staged,m=nwCreateStructureMeter()){
 }
 // Re-derive survey, permissions, reservation and exact delta from trusted
 // base/staged inputs, never from the candidate or caller-supplied contacts.
-export function nwVerifyStagedCrossroads(base,staged,after,reported,m=nwCreateStructureMeter()){
- const plan=nwForgePlan(base,staged,m),a=staged.world,b=after.world,eq=(x,y)=>nwCrossroadsEqual(x,y,m);
+export function nwVerifyStagedCrossroads(base,staged,after,reported,m=nwCreateStructureMeter(),drawingIds=null){
+ const plan=nwForgePlan(base,staged,m,drawingIds),a=staged.world,b=after.world,eq=(x,y)=>nwCrossroadsEqual(x,y,m);
  if(!eq({...staged,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null})||!eq(plan.reservation.allocation,b.allocation)||b.entities.length!==a.entities.length+plan.created.length)nwCrossroadsFail('forge metadata or allocation delta differs','INTERNAL_VERIFICATION_DEFECT');
  let i=0;
  for(const e of a.entities){m.spend();if(!eq(plan.replacements.get(e.id)||e,b.entities[i++]))nwCrossroadsFail('forge entity delta differs','INTERNAL_VERIFICATION_DEFECT');}
@@ -450,7 +463,7 @@ export function nwComposeCrossroadsEffects(root,companions,m){
  for(const e of root){m.spend();rows.set(e.id,e);}
  return [...rows.values()].sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
 }
-export function nwVerifyComposedCrossroads(base,staged,after,root,reported,m){
+export function nwVerifyComposedCrossroads(base,staged,after,root,reported,m,drawingIds=null){
  const old=new Map();for(const e of staged.world.entities){m.spend();old.set(e.id,e);}
  const companions=[];
  for(const e of after.world.entities){
@@ -461,7 +474,7 @@ export function nwVerifyComposedCrossroads(base,staged,after,root,reported,m){
  const edges=new Map();for(const r of staged.world.relations){m.spend();edges.set(r.id,r);}
  for(const r of after.world.relations){m.spend();if(!nwCrossroadsEqual(edges.get(r.id),r,m))companions.push({id:r.id,kind:r.kind,action:'rebind',actor:'automated'});}
  companions.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
- nwVerifyStagedCrossroads(base,staged,after,companions,m);
+ nwVerifyStagedCrossroads(base,staged,after,companions,m,drawingIds);
  const expected=nwComposeCrossroadsEffects(root,companions,m);
  if(!nwCrossroadsEqual(expected,reported,m))nwCrossroadsFail('crossroads root effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
  return expected;

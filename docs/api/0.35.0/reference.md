@@ -309,3 +309,5 @@ Development local-control correction: an incident bent road can retain nearby in
 ### Royal Roadbuilder — development candidate
 
 `edit.roadDraw`: `edit.preview({operation:'road-draw',nodes:[{x:300,y:300},{junctionId:existingId}],width:6})`. One to twelve distinct new XY/existing junction nodes, one new node alone creates an isolated junction. New nodes and consecutive roads are reviewed atomically; existing IDs remain. No implicit global connection, no interior crossing construction in RB-1. All authority, geometry and access checks remain; exact consent required. Pending Scout. Development contract 0.35.0 until Roadbuilder campaign version advancement.
+
+RB-2 development: `road-draw` now reuses the detached Crossroads Forge for exact or bounded proper X intersections and exact T contacts. Existing road continuations retain start-side identity, station bindings are preserved/reconciled, and every new fragment and affected record participates in the same reviewed effect inventory. Ambiguous overlaps, unresolved contacts, hard protections and obstruction remain refusals. Pending qualification.
