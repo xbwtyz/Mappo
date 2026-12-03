@@ -340,3 +340,24 @@ test('DC corrective: short cap crossing after fractional road drag preserves ter
  assert.deepEqual(out.project.world.entities.find(e=>e.id===v.payload.startId),f.world.entities.find(e=>e.id===v.payload.startId));
  assert.deepEqual(nwVerifyCoordinatedDelta(f,out.project,q,winner.plan,out.effects),out.effects);assert.deepEqual(f,before);
 });
+
+
+// Owner archive geometry reproduced without document identity or workspace.
+// Screenshot target inferred at (28.8,-2.8) from the visible 48m grid;
+// actual pointer release coordinates were not saved in the archive.
+test('owner two-crossing bent playground drag preserves the near-junction interior vertex',()=>{
+ const f=fixture(),js=[[0,0],[48,0],[96,0],[144,0],[0,44],[48,44],[96,44],[144,44]].map(([x,y])=>junction(f,p(x,y)));
+ const roads=[
+  road(f,js[0],js[4]),road(f,js[0],js[1],[p(24,7)]),road(f,js[1],js[2]),road(f,js[2],js[3],[p(120,5)]),
+  road(f,js[4],js[5]),road(f,js[5],js[6],[p(72,37)]),road(f,js[6],js[7])
+ ];
+ nwValidateRelationships(f);const before=structuredClone(f),q=nwNormalizeCoordinated({targetId:js[5].id,dx:-19.2,dy:-46.8,allowClearance:false});
+ const winner=nwChooseCoordinated(f,q),out=winner.proposal;
+ assert.equal(winner.plan.strategy,'dynamic-crossroads');
+ assert.equal(out.effects.filter(e=>e.action==='create').length,6);
+ assert.equal(out.project.world.entities.filter(e=>e.kind==='road').length,11);
+ assert.equal(out.project.world.entities.filter(e=>e.kind==='junction').length,10);
+ assert(out.project.world.entities.some(e=>e.kind==='road'&&e.geometry.interior.some(v=>v.x===24&&v.y===7)));
+ assert.deepEqual(nwVerifyCoordinatedDelta(f,out.project,q,winner.plan,out.effects),out.effects);
+ assert.deepEqual(f,before);
+});

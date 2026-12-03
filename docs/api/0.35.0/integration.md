@@ -73,3 +73,5 @@ Dynamic Crossroads: discover `edit.dynamicCrossroads`. Strict `translate` on a r
 Development drag correction: dynamic crossroads may admit a proper X crossing with a bounded represented junction using the existing 1e-9 m split construction rule. Exact final geometry and access validation still apply. Ambiguous overlaps, endpoint identities, near misses and unresolved multiple approximate contacts remain refused; diagnostic includes blocker type and implicated road IDs.
 
 Short-cap correction: the shared junction corridor check recognizes a bounded straight dead-end cap using actual network incidence, combined half-widths and an exact open-ray witness. No endpoint retirement, width change or global collision tolerance.
+
+Junction-local bent-road contact now has a bounded continuous-contact witness, checked only after ordinary corridor validation refuses. It preserves actual interior controls and requires exact near-vertex connections between contacting segment pairs, a unique shared junction and the existing local opening/cap bounds.

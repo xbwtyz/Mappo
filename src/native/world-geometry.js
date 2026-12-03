@@ -246,6 +246,52 @@ function nwGeoLocalDeadEndCap(road,far,junction,otherFar,radius,degrees,m){
  const uu=nwGeoDot(u,u),vv=nwGeoDot(v,v),dot=nwGeoDot(u,v);
  return uu<=r*r&&(dot<=0n||2n*dot*dot<=uu*vv);
 }
+// For an actual shared junction near an interior control, prove contact
+// continuity in the product of the two directed polylines. Each segment
+// pair's distance-sublevel set is convex. Adjacent cells are connected
+// only where the shared vertex actually meets the other corridor, never
+// just because their boxes or indices are adjacent. Every touching
+// interior vertex must be in the local combined-radius disc, and far
+// junctions retain the straight degree-one cap restriction.
+function nwGeoLocalPolylineContact(a,b,radius,degrees,m){
+ if(!degrees||a.points.length===2&&b.points.length===2)return false;
+ const shared=[a.startId,a.endId].filter(id=>id===b.startId||id===b.endId);
+ if(shared.length!==1)return false;
+ const directed=r=>r.startId===shared[0]?r:{...r,startId:r.endId,endId:r.startId,points:[...r.points].reverse()};
+ const aa=directed(a),bb=directed(b),ap=aa.points,bp=bb.points,junction=ap[0];
+ if(!nwGeoSame(junction,bp[0]))return false;
+ const r=nwGeoDyadic(radius),r2=r*r,local=p=>{m.spend(NW_GEOMETRY_LIMITS.exactSurcharge);const u=nwGeoVec(junction,p);return nwGeoDot(u,u)<=r2;};
+ // Retain the existing 45-degree opening witness for this extension.
+ m.spend(2*NW_GEOMETRY_LIMITS.exactSurcharge);
+ const u=nwGeoVec(junction,ap[1]),v=nwGeoVec(junction,bp[1]),dot=nwGeoDot(u,v);
+ if(dot>0n&&2n*dot*dot>nwGeoDot(u,u)*nwGeoDot(v,v))return false;
+ const vertexAllowed=(road,k,otherFar)=>{
+  if(k===0)return true;
+  if(k===road.points.length-1)return nwGeoLocalDeadEndCap(road,k,junction,otherFar,radius,degrees,m);
+  return local(road.points[k]);
+ };
+ const cells=new Map(),key=(i,j)=>i*bp.length+j;
+ for(let i=0;i<ap.length-1;i++)for(let j=0;j<bp.length-1;j++){
+  m.spend();
+  if(!nwGeoBoxesMeet(nwGeoBox([ap[i],ap[i+1]],m),nwGeoBox([bp[j],bp[j+1]],m),radius))continue;
+  const rel=nwGeoSegment(ap[i],ap[i+1],bp[j],bp[j+1],m);
+  if(rel!=='disjoint'&&!(i===0&&j===0&&rel==='touch'))return false;
+  const near=[nwGeoPointNearSegment(ap[i],bp[j],bp[j+1],radius,m),nwGeoPointNearSegment(ap[i+1],bp[j],bp[j+1],radius,m),nwGeoPointNearSegment(bp[j],ap[i],ap[i+1],radius,m),nwGeoPointNearSegment(bp[j+1],ap[i],ap[i+1],radius,m)];
+  if(!near.some(Boolean)&&rel==='disjoint')continue;
+  if(near[0]&&!vertexAllowed(aa,i,bp[1])||near[1]&&!vertexAllowed(aa,i+1,bp[1])||near[2]&&!vertexAllowed(bb,j,ap[1])||near[3]&&!vertexAllowed(bb,j+1,ap[1]))return false;
+  cells.set(key(i,j),{i,j,near});
+ }
+ if(!cells.has(0))return false;
+ const visited=new Set([0]),queue=[cells.get(0)];
+ for(let k=0;k<queue.length;k++){
+  m.spend();const {i,j,near}=queue[k];
+  for(const [x,y,connected] of [[i-1,j,near[0]],[i+1,j,near[1]],[i,j-1,near[2]],[i,j+1,near[3]]]){
+   m.spend();if(!connected||x<0||y<0||x>=ap.length-1||y>=bp.length-1)continue;
+   const id=key(x,y);if(cells.has(id)&&!visited.has(id)){visited.add(id);queue.push(cells.get(id));}
+  }
+ }
+ return visited.size===cells.size;
+}
 export function nwValidateRoadCorridorContact(a,b,entities,m=nwCreateStructureMeter(),degrees=null){
  const prepare=r=>{
   m.spend(r.geometry.interior.length+2);
@@ -272,12 +318,15 @@ export function nwValidateRoadCorridorContact(a,b,entities,m=nwCreateStructureMe
     const [u,v]=terminal,af=u===i?i+1:i,bf=v===j?j+1:j;
     if(nwGeoPointNearSegment(ap[af],bp[j],bp[j+1],radius,m)&&!nwGeoLocalDeadEndCap(aa,af,ap[u],bp[bf],radius,degrees,m)||
        nwGeoPointNearSegment(bp[bf],ap[i],ap[i+1],radius,m)&&!nwGeoLocalDeadEndCap(bb,bf,bp[v],ap[af],radius,degrees,m))
-     nwGeoFail('junction corridor contact reaches a non-shared vertex outside permitted local dead-end cap', 'GEOMETRIC_CONFLICT',evidence);
+     {if(nwGeoLocalPolylineContact(aa,bb,radius,degrees,m))return;
+      nwGeoFail('junction corridor contact reaches a non-shared vertex outside permitted local junction contact', 'GEOMETRIC_CONFLICT',evidence);}
     continue;
    }
   }
-  if(rel!=='disjoint'||nwGeoSegmentsNear(ap[i],ap[i+1],bp[j],bp[j+1],radius,m))
+  if(rel!=='disjoint'||nwGeoSegmentsNear(ap[i],ap[i+1],bp[j],bp[j+1],radius,m)){
+   if(nwGeoLocalPolylineContact(aa,bb,radius,degrees,m))return;
    nwGeoFail('road corridor contact outside permitted shared junction','GEOMETRIC_CONFLICT',evidence);
+  }
  }
 }
 // Shared read-only road centreline assembly. Call on structurally validated

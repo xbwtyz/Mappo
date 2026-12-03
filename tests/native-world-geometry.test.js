@@ -201,5 +201,8 @@ test('junction-local dead-end cap requires actual incidence, straight geometry a
  const c=road(f,end,junction(f,0,20),[],4);assert.throws(()=>check(a,b),/non-shared vertex/);
  f.world.entities=f.world.entities.filter(e=>e.id!==c.id);
  end.geometry.position=xyz(2,.2);assert.throws(()=>check(a,b),/non-shared vertex/);
- end.geometry.position=xyz(0,20);b.geometry.interior=[xyz(0,2)];assert.throws(()=>check(a,b),/non-shared vertex/);
+ end.geometry.position=xyz(0,20);b.geometry.interior=[xyz(0,2)];assert.doesNotThrow(()=>check(a,b));
+ // Actual bend returns close to the first road after escaping the local disc.
+ end.geometry.position=xyz(30,3);b.geometry.interior=[xyz(0,2),xyz(0,20),xyz(30,20)];
+ assert.throws(()=>check(a,b),/non-shared vertex|outside permitted shared junction/);
 });
