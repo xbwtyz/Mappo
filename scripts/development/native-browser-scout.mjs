@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
-import {nwExpectedApiInventory} from './native-browser-helpers.mjs';
+import {nwExpectedApiInventory,nwCaptureCameraFrame,nwFramePoint} from './native-browser-helpers.mjs';
+import {nwRenderPlan} from '../../src/native/preview-renderer.js';
+import {nwAreaHandleLayout} from '../../src/native/preview-handles.js';
 import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
 import {qualifyRotationApi,verifyRotationWitnesses} from './native-browser-rotation.mjs';
 import {verifyNativePreview} from './native-standalone.mjs';
@@ -148,6 +150,57 @@ for(const engine of [chromium,firefox]){
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,reconnected);
   console.log('NATIVE_EDITOR_CONNECTIVITY_LIFECYCLE '+JSON.stringify({engine:engine.name(),compactPolicy:true,compactReview:true,vertexInsert:true,disconnectApply:true,reconnectApply:true,undo:true}));
   console.log('NATIVE_EDITOR_CONNECTIVITY '+JSON.stringify({engine:engine.name(),numericMove:true,keyboardMove:true,rotation:true,resize:true,strictApi:true,preferenceCancels:true,disconnect:true,regenerateTransfer:true}));
+  // B3C: real pointer input in the same bounded offline Scout. Reopen the
+  // known accepted seed-42 archive, independent of the lifecycle history.
+  await get('nw-open').setInputFiles({name:'pointer.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(building.id);
+  await get('nw-tool-select').click();
+  await get('nw-transform-guides').check();
+  await get('nw-pivot-mode').selectOption('center');
+  await get('nw-scale-space').selectOption('world');
+  await get('nw-geometry-snap').selectOption('off');
+  await get('nw-live-snap').uncheck();
+  await get('nw-drag-axis').selectOption('free');
+  await get('nw-unified').check();
+  await checkbox.check();
+  const admin=get('nw-administration'),wasOpen=await admin.evaluate(e=>e.open);
+  if(!wasOpen)await admin.locator(':scope > summary').click();
+  await get('nw-focus-selection').click();
+  if(!wasOpen)await admin.locator(':scope > summary').click();
+  await get('nw-zoom-out').click();await get('nw-zoom-out').click();
+  const pointerBase=await snapshot(),render=nwRenderPlan(pointerBase.project);
+  const frame=await nwCaptureCameraFrame(async()=>{
+   const event=page.waitForEvent('download');await get('nw-save').click();
+   return JSON.parse((await readFile(await (await event).path())).toString('utf8'));
+  },()=>get('nw-map').boundingBox());
+  const layout=nwAreaHandleLayout(render,[building.id],frame.camera,frame.rect.width,frame.rect.height);
+  assert(layout);
+  const center=nwFramePoint(frame,layout.pivot);
+  const screen=h=>({x:frame.rect.x+h.x,y:frame.rect.y+h.y});
+  const drag=async(from,to,label,move=false)=>{
+   assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',from),label+' grip obscured');
+   await get('nw-map').focus();
+   if(move)await page.keyboard.down('q');
+   try{
+    await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:5});
+    assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/,label);
+    assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),pointerBase);
+    await page.mouse.up();
+   }finally{if(move)await page.keyboard.up('q');}
+   assert(await get('nw-apply').isEnabled(),label+': '+await get('nw-status').textContent());
+   assert.match(await panel.textContent(),/Permissive recovery|Access loss/,label);
+   assert.deepEqual(await snapshot(),pointerBase);
+   await get('nw-cancel').click();assert.deepEqual(await snapshot(),pointerBase);
+  };
+  const movePixels=Math.max(6,frame.camera.zoom);
+  await drag(center,{x:center.x+movePixels,y:center.y},'Q drag',true);
+  const rotate=screen(layout.handles.find(h=>h.kind==='rotate'&&!h.corner));
+  await drag(rotate,{x:center.x+(rotate.y-center.y),y:center.y-(rotate.x-center.x)},'rotation grip');
+  const scale=screen(layout.handles.find(h=>h.kind==='scale'&&h.corner==='se'));
+  await drag(scale,{x:center.x+(scale.x-center.x)*.75,y:center.y+(scale.y-center.y)*.75},'resize corner');
+  await checkbox.uncheck();
+  console.log('NATIVE_EDITOR_CONNECTIVITY_POINTER '+JSON.stringify({engine:engine.name(),qDrag:true,rotationGrip:true,resizeCorner:true,liveImmutable:true,cancel:true}));
   if(mode==='vanguard-rotation'){
    const result=await qualifyRotationApi(page,engine.name(),'vanguard');
    rotation.push(result);
