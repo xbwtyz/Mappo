@@ -214,6 +214,49 @@ function nwGeoRoadsMeet(a,b,m){
   if(!shared)nwGeoFail('road intersection lacks compatible shared junction','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
  }
 }
+// CW-1: conservative, pair-local physical corridor contract for width edits.
+// Call only with distinct structurally/centreline-validated road records and
+// their authoritative junction map. No accepted-state mutation or new geometry.
+// A shared terminal grants contact only on the two incident segments and only
+// if both far vertices have escaped the combined-radius neighbourhood. The
+// near set along each straight segment is convex, contains the shared terminal,
+// and ends before its far vertex: there is no disconnected recontact there.
+// Every other segment pair must be strictly separated, including at equality.
+// Short/acute/closely bent cases without this witness refuse conservatively.
+export function nwValidateRoadCorridorContact(a,b,entities,m=nwCreateStructureMeter()){
+ const prepare=r=>{
+  m.spend(r.geometry.interior.length+2);
+  const points=nwRoadCentreline(r,entities),segments=[];
+  for(let i=0;i<points.length-1;i++){
+   m.spend();segments.push({i,box:nwGeoBox([points[i],points[i+1]],m)});
+  }
+  return {id:r.id,startId:r.payload.startId,endId:r.payload.endId,points,segments,box:nwGeoBox(points,m)};
+ };
+ const aa=prepare(a),bb=prepare(b),radius=(a.payload.width+b.payload.width)/2;
+ const evidence={affectedRecordIds:[a.id,b.id]};
+ if(!nwGeoBoxesMeet(aa.box,bb.box,radius))return;
+ for(const sa of aa.segments)for(const sb of bb.segments){
+  m.spend();if(!nwGeoBoxesMeet(sa.box,sb.box,radius))continue;
+  const i=sa.i,j=sb.i,ap=aa.points,bp=bb.points;
+  const rel=nwGeoSegment(ap[i],ap[i+1],bp[j],bp[j+1],m);
+  if(rel==='touch'){
+   let terminal=null;
+   for(const u of [i,i+1])for(const v of [j,j+1]){
+    m.spend();const id=nwGeoEndpointId(aa,u);
+    if(id&&id===nwGeoEndpointId(bb,v)&&nwGeoSame(ap[u],bp[v]))terminal=[u,v];
+   }
+   if(terminal){
+    const [u,v]=terminal;
+    if(nwGeoPointNearSegment(ap[u===i?i+1:i],bp[j],bp[j+1],radius,m)||
+       nwGeoPointNearSegment(bp[v===j?j+1:j],ap[i],ap[i+1],radius,m))
+     nwGeoFail('junction corridor contact reaches a non-shared vertex', 'GEOMETRIC_CONFLICT',evidence);
+    continue;
+   }
+  }
+  if(rel!=='disjoint'||nwGeoSegmentsNear(ap[i],ap[i+1],bp[j],bp[j+1],radius,m))
+   nwGeoFail('road corridor contact outside permitted shared junction','GEOMETRIC_CONFLICT',evidence);
+ }
+}
 // Shared read-only road centreline assembly. Call on structurally validated
 // records; junction positions remain the authoritative terminal coordinates.
 export function nwRoadCentreline(road,entities){

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwEmptyProject,nwCreateStructureMeter } from '../src/native/world-structure.js';
-import { nwOrientation,nwSegmentRelation,nwValidateGeometry } from '../src/native/world-geometry.js';
+import { nwOrientation,nwSegmentRelation,nwValidateGeometry,nwValidateRoadCorridorContact } from '../src/native/world-geometry.js';
 const ns='0123456789abcdef0123456789abcdef',wn='fedcba9876543210fedcba9876543210',id=n=>'e:'+ns+':'+n;
 const p=(x,y)=>({x,y}),xyz=(x,y)=>({x,y,z:0});
 const rect=(x,y,w,h)=>[p(x,y),p(x+w,y),p(x+w,y+h),p(x,y+h)];
@@ -109,4 +109,84 @@ test('geometry uses the shared structure meter and fails before budget overflow 
  const m=nwCreateStructureMeter(r.work.spent-1);
  assert.throws(()=>nwValidateGeometry(f,m),/work exhausted/);
  assert(m.snapshot().remaining>=0);assert.deepEqual(f,original);
+});
+
+ 
+// CW-1 witnesses are independent of the width transaction guard. They use
+// authoritative native records and the same exact predicates and treasury.
+function cwCheck(f,a,b,m){
+ const es=new Map(f.world.entities.map(e=>[e.id,e]));
+ return nwValidateRoadCorridorContact(a,b,es,m);
+}
+test('CW-1 unequal width straight, bent, T, Y and X junction contact is local and direction independent',()=>{
+ const layouts=[
+  [[-40,0],[40,0]],
+  [[-40,0],[30,25]],
+  [[-40,0],[40,0],[0,40]],
+  [[-40,-25],[40,-25],[0,40]],
+  [[-40,0],[40,0],[0,-40],[0,40]],
+  [[40,0],[40,12]]
+ ];
+ for(const layout of layouts){
+  const f=fixture(),j=junction(f,0,0);
+  const roads=layout.map(([x,y],i)=>{
+   const k=junction(f,x,y);
+   return i%2?road(f,k,j,[],10):road(f,j,k,[],4);
+  });
+  assert.equal(nwValidateGeometry(f).roads,roads.length);
+  for(let i=0;i<roads.length;i++)for(let k=i+1;k<roads.length;k++){
+   assert.doesNotThrow(()=>cwCheck(f,roads[i],roads[k]));
+   assert.doesNotThrow(()=>cwCheck(f,roads[k],roads[i]));
+  }
+ }
+ // Approximation of the reported bent connected road, not the owner's archive.
+ const f=fixture(),j=junction(f,0,0);
+ const a=road(f,j,junction(f,60,20),[xyz(35,0)],8);
+ const b=road(f,junction(f,0,-40),j,[],4);
+ assert.doesNotThrow(()=>cwCheck(f,a,b));
+ assert.doesNotThrow(()=>cwCheck(f,b,a));
+});
+test('CW-1 acute or short junction approaches require witnessed separation before the next vertex',()=>{
+ for(const [x,y] of [[40,2],[2,0],[0,4]]){
+  const f=fixture(),j=junction(f,0,0);
+  const a=road(f,j,junction(f,40,0),[],4);
+  // For the short collinear example use an opposite ray, not centreline overlap.
+  const b=road(f,j,junction(f,x===2?-2:x,y),[],4);
+  assert.equal(nwValidateGeometry(f).roads,2);
+  assert.throws(()=>cwCheck(f,a,b),/junction corridor contact reaches a non-shared vertex/);
+  assert.throws(()=>cwCheck(f,b,a),/junction corridor contact reaches a non-shared vertex/);
+ }
+ // A first short segment that turns away is not a proof of local escape.
+ const f=fixture(),j=junction(f,0,0);
+ const a=road(f,j,junction(f,40,0),[],4);
+ const b=road(f,j,junction(f,0,40),[xyz(0,2)],4);
+ assert.throws(()=>cwCheck(f,a,b),/junction corridor contact reaches a non-shared vertex/);
+});
+test('CW-1 rejects recontact, unrelated touch, crossing, overlap and physical near misses inside corridor',()=>{
+ {
+  const f=fixture(),j=junction(f,0,0);
+  const a=road(f,j,junction(f,40,0),[],4);
+  const b=road(f,j,junction(f,30,3),[xyz(0,25),xyz(30,25)],4);
+  assert.equal(nwValidateGeometry(f).roads,2);
+  assert.throws(()=>cwCheck(f,a,b),/outside permitted shared junction/);
+  assert.throws(()=>cwCheck(f,b,a),/outside permitted shared junction/);
+ }
+ for(const [x1,y1,x2,y2] of [[5,4,35,4],[5,3,35,3],[40,0,40,20],[20,-10,20,10],[10,0,30,0]]){
+  const f=fixture(),a=road(f,junction(f,0,0),junction(f,40,0),[],4);
+  const b=road(f,junction(f,x1,y1),junction(f,x2,y2),[],4);
+  assert.throws(()=>cwCheck(f,a,b),/outside permitted shared junction/);
+ }
+ const f=fixture(),a=road(f,junction(f,0,0),junction(f,40,0),[],4);
+ const b=road(f,junction(f,5,4.001),junction(f,35,4.001),[],4);
+ assert.doesNotThrow(()=>cwCheck(f,a,b));
+});
+test('CW-1 consumes the caller treasury deterministically and never mutates records',()=>{
+ const f=fixture(),j=junction(f,0,0),a=road(f,j,junction(f,40,0),[],8),b=road(f,j,junction(f,0,40),[],4);
+ const before=structuredClone(f),m=nwCreateStructureMeter();
+ cwCheck(f,a,b,m);const spent=m.snapshot().spent;
+ assert(spent>0);
+ const exact=nwCreateStructureMeter(spent);cwCheck(f,a,b,exact);assert.equal(exact.snapshot().remaining,0);
+ const insufficient=nwCreateStructureMeter(spent-1);
+ assert.throws(()=>cwCheck(f,a,b,insufficient),/work exhausted/);
+ assert.deepEqual(f,before);
 });
