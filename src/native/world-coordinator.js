@@ -1,10 +1,10 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
-import {nwChooseAccessRecovery,nwBuildAccessRecovery,nwVerifyAccessRecovery} from './world-access-recovery.js';
+import {nwChooseAccessRecovery,nwBuildAccessRecovery,nwVerifyAccessRecovery,nwInventoryAccessRecovery,nwChooseAccessRecoveryCollection,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { NwDiagnosticError, nwGetDiagnostic, nwCreateCandidateFailure, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
-import { nwBuildTranslation } from './world-transformation.js';
-import { nwBuildGroupTranslation } from './world-group-translation.js';
+import { nwBuildTranslation,nwMovePoint } from './world-transformation.js';
+import { nwBuildGroupTranslation,nwStageGroupAccessRecovery } from './world-group-translation.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
 import { nwVerifyGroupDelta } from './world-group-delta.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
@@ -65,6 +65,7 @@ function nwCoordReconstructionBuild(base,i,plan,m){
  return {...r,intent:i,effects:nwCoordSort([...cleared.effects,...r.effects])};
 }
 function nwCoordRecoveryRoot(i){return (base,m)=>nwBuildTranslation(base,i,m);}
+function nwCoordStageAccessRecovery(i){return (base,m)=>({...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===i.targetId?{...e,geometry:{...e.geometry,transform:nwMovePoint(e.geometry.transform,i.dx,i.dy)}}:e;})}});}
 function nwCoordVerifyRecoveryRoot(i){return (base,after,effects,m)=>{
  const old=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;}),next=after.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(old?.kind!=='building'||!next)nwCoordFail('access recovery requires building root');
@@ -74,6 +75,10 @@ function nwCoordVerifyRecoveryRoot(i){return (base,after,effects,m)=>{
 };}
 export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  let r;
+ if(plan.strategy==='access-lifecycle-collection'){
+  if(i.allowAccessLoss!==true)nwCoordFail('access lifecycle not authorized','CONSENT_REQUIRED');
+  r=nwBuildAccessRecoveryCollection(base,nwCoordStageAccessRecovery(i),nwCoordRecoveryRoot(i),plan,m,true);return {...r,intent:i};
+ }
  if(plan.strategy==='access-lifecycle'){
   if(i.allowAccessLoss!==true)nwCoordFail('access lifecycle not authorized','CONSENT_REQUIRED');
   r=nwBuildAccessRecovery(base,i.targetId,plan,nwCoordRecoveryRoot(i),m);return {...r,intent:i};
@@ -90,6 +95,10 @@ export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  return {...r,intent:i};
 }
 export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateStructureMeter()){
+ if(plan.strategy==='access-lifecycle-collection'){
+  if(i.allowAccessLoss!==true)nwCoordFail('access lifecycle not authorized','CONSENT_REQUIRED');
+  return nwVerifyAccessRecoveryCollection(base,after,nwCoordStageAccessRecovery(i),nwCoordRecoveryRoot(i),nwCoordVerifyRecoveryRoot(i),plan,reported,m,true);
+ }
  if(plan.strategy==='access-lifecycle'){
   if(i.allowAccessLoss!==true)nwCoordFail('access lifecycle not authorized','CONSENT_REQUIRED');
   return nwVerifyAccessRecovery(base,after,i.targetId,plan,reported,nwCoordRecoveryRoot(i),nwCoordVerifyRecoveryRoot(i),m);
@@ -211,9 +220,14 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   }
   for(const route of routes){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return winner;}
  }
- if(accessConsumer&&i.allowAccessLoss&&!attempts.some(a=>a.diagnostic?.code==='AUTHORITY_RESTRICTION')){
+ if(target.kind==='building'&&i.allowAccessLoss&&!attempts.some(a=>a.diagnostic?.code==='AUTHORITY_RESTRICTION')){
   winner=attempt('access-lifecycle',()=>{
-   const result=nwChooseAccessRecovery(base,i.targetId,nwCoordRecoveryRoot(i),m);
+   const stage=nwCoordStageAccessRecovery(i),inventory=nwInventoryAccessRecovery(base,stage(base,m),m);
+   // Keep the qualified single-consumer plan vocabulary for existing mods;
+   // actual multiple/indirect consumers use the same collection runner.
+   const result=inventory.length===1&&inventory[0].targetId===i.targetId
+    ?nwChooseAccessRecovery(base,i.targetId,nwCoordRecoveryRoot(i),m)
+    :nwChooseAccessRecoveryCollection(base,stage,nwCoordRecoveryRoot(i),m,true);
    return {...result,proposal:{...result.proposal,intent:i}};
   });if(winner)return winner;
  }
@@ -256,7 +270,8 @@ function nwGroupRouteComparison(base,intent,m){
 // RE-7E2 admits only independently verified candidates; host remains detached.
 export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2000000),allowClearance=false,directOnly=false){
  if(typeof allowClearance!=='boolean')nwCoordFail('invalid group clearance permission','INVALID_INPUT');
- if(typeof directOnly!=='boolean'||directOnly&&allowClearance)nwCoordFail('invalid direct-only group permission','INVALID_INPUT');
+ if(typeof directOnly!=='boolean'||directOnly&&(allowClearance||intent.allowAccessLoss===true))nwCoordFail('invalid direct-only group permission','INVALID_INPUT');
+ if(intent.allowAccessLoss!==undefined&&typeof intent.allowAccessLoss!=='boolean')nwCoordFail('invalid access loss permission','INVALID_INPUT');
  const m=nwCoordSearchMeter(root),attempts=[],strategies=directOnly?['direct']:['direct','same-provider','alternate-provider'];
  function attempt(label,build,optional=false){
   const before=m.snapshot().spent;
@@ -272,7 +287,8 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
    // Optional improvements cannot force a valid incumbent to fail on a
    // denied additional write. Required strategies preserve authority errors.
    // Never swallow structural, programming, verification or budget faults.
-   if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','clearance')&&!(optional&&nwIsEngineRefusal(e,'authority')))throw e;
+   if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','clearance','access-service','access-recovery')&&!(optional&&nwIsEngineRefusal(e,'authority')))throw e;
+   if(label==='access-lifecycle-collection'&&nwDiagnosticCodeIs(e,'AUTHORITY_RESTRICTION'))throw e;
    attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
    return null;
   }
@@ -309,6 +325,14 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   }
  }
  if(incumbent)return incumbent;
+ if(intent.allowAccessLoss===true&&!directOnly){
+  const selected=new Set(intent.targetIds);let network=false;
+  for(const e of base.world.entities){m.spend();if(selected.has(e.id)&&!['building','parcel'].includes(e.kind))network=true;}
+  if(!network){
+   const winner=attempt('access-lifecycle-collection',()=>nwChooseAccessRecoveryCollection(base,(p,m)=>nwStageGroupAccessRecovery(p,intent,m),(p,m)=>nwBuildGroupTranslation(p,intent,m),m,true));
+   if(winner)return winner;
+  }
+ }
  if(allowClearance){
   const before=m.snapshot().spent;
   let clearance;
@@ -342,6 +366,11 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
 // publication, including actual retirement, original authority and bytes.
 export function nwBuildReviewedGroup(base,intent,plan,m=nwCreateStructureMeter(),allowClearance=false){
  if(typeof allowClearance!=='boolean'||typeof plan?.strategy!=='string')nwCoordFail('invalid reviewed group plan');
+ if(plan.strategy==='access-lifecycle-collection'){
+  if(intent.allowAccessLoss!==true)nwCoordFail('group lifecycle not authorized','CONSENT_REQUIRED');
+  const selected=new Set(intent.targetIds);for(const e of base.world.entities){m.spend();if(selected.has(e.id)&&!['building','parcel'].includes(e.kind))nwCoordFail('network lifecycle integration deferred','UNSUPPORTED_CAPABILITY');}
+  return nwBuildAccessRecoveryCollection(base,(p,m)=>nwStageGroupAccessRecovery(p,intent,m),(p,m)=>nwBuildGroupTranslation(p,intent,m),plan,m,true);
+ }
  const cleared=plan.strategy.startsWith('clearance-'),strategy=cleared?plan.strategy.slice('clearance-'.length):plan.strategy;
  if(!['direct','same-provider','alternate-provider'].includes(strategy)||cleared&&!allowClearance)nwCoordFail('reviewed group strategy not authorized','CONSENT_REQUIRED');
  if(cleared){

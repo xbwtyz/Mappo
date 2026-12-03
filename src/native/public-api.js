@@ -198,14 +198,15 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
     }
     if(q?.operation==='group-translate'){
      if(![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid group request');
-     const fields=['operation','targetIds','dx','dy','allowClearance','directOnly'];
+     const fields=['operation','targetIds','dx','dy','allowClearance','directOnly','allowAccessLoss'];
      for(const key of Reflect.ownKeys(q)){
       const d=Object.getOwnPropertyDescriptor(q,key);
       if(!fields.includes(key)||!d.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('unsupported group request field');
      }
      if(Object.hasOwn(q,'allowClearance')&&typeof q.allowClearance!=='boolean')nwPublicFail('invalid allowClearance');
-     if(Object.hasOwn(q,'directOnly')&&typeof q.directOnly!=='boolean'||q.directOnly===true&&q.allowClearance===true)nwPublicFail('invalid direct-only group permission');
-     const intent=nwNormalizeGroupIntent({operation:q.operation,targetIds:q.targetIds,dx:q.dx,dy:q.dy});
+     if(Object.hasOwn(q,'allowAccessLoss')&&typeof q.allowAccessLoss!=='boolean')nwPublicFail('invalid allowAccessLoss');
+     if(Object.hasOwn(q,'directOnly')&&typeof q.directOnly!=='boolean'||q.directOnly===true&&(q.allowClearance===true||q.allowAccessLoss===true))nwPublicFail('invalid direct-only group permission');
+     const intent=nwNormalizeGroupIntent({operation:q.operation,targetIds:q.targetIds,dx:q.dx,dy:q.dy,...(q.allowAccessLoss===true?{allowAccessLoss:true}:{})});
      return startReview({...intent,allowClearance:q.allowClearance===true,directOnly:q.directOnly===true});
     }
     if(q&&['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld'].includes(q.operation)){

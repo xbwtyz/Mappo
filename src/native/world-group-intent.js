@@ -30,8 +30,9 @@ function nwGroupRows(xs,m){return Object.freeze(nwGroupCanonicalSort(xs,x=>x.id,
 export function nwNormalizeGroupIntent(q,m=nwCreateStructureMeter()){
  m.spend();
  if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwGroupFail('invalid intent');
- const keys=['operation','targetIds','dx','dy'];
- if(Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d||!Object.hasOwn(d,'value')||!d.enumerable;}))nwGroupFail('invalid intent fields');
+ const keys=['operation','targetIds','dx','dy'],own=Reflect.ownKeys(q);
+ if(own.some(k=>![...keys,'allowAccessLoss'].includes(k))||keys.some(k=>!own.includes(k))||own.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d||!Object.hasOwn(d,'value')||!d.enumerable;}))nwGroupFail('invalid intent fields');
+ if(Object.hasOwn(q,'allowAccessLoss')&&typeof q.allowAccessLoss!=='boolean')nwGroupFail('invalid access loss permission');
  if(q.operation!=='group-translate'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwGroupFail('invalid or zero displacement (outside native translation envelope)');
  const ids=q.targetIds;
  if(!Array.isArray(ids)||Object.getPrototypeOf(ids)!==Array.prototype||ids.length<2||ids.length>NW_LIMITS.entities)nwGroupFail('require at least two distinct selected roots within entity limit');
@@ -44,7 +45,7 @@ export function nwNormalizeGroupIntent(q,m=nwCreateStructureMeter()){
   if(seen.has(id))nwGroupFail('duplicate selected root: '+id);
   seen.add(id);
  }
- return Object.freeze({operation:'group-translate',targetIds:nwGroupIds(seen,m),dx:q.dx||0,dy:q.dy||0});
+ return Object.freeze({operation:'group-translate',targetIds:nwGroupIds(seen,m),dx:q.dx||0,dy:q.dy||0,...(q.allowAccessLoss===true?{allowAccessLoss:true}:{})});
 }
 // Mandatory effects retain the single-root authority vocabulary. Potential
 // effects are dependency facts, not a claim of writes or permission. Resolve

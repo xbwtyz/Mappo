@@ -1,4 +1,6 @@
 import { nwMoveBentStation } from './world-transformation.js';
+import {nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
+import {nwStageGroupAccessRecovery,nwBuildGroupTranslation} from './world-group-translation.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReviewed } from './world-access.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7E1: independently derive non-destructive group admission from
@@ -204,6 +206,13 @@ export function nwVerifyGroupMovementDelta(base,after,request,plan,reported,m=nw
 export function nwVerifyGroupDelta(base,after,request,plan,reported,m=nwCreateStructureMeter(),allowClearance=false){
  if(typeof allowClearance!=='boolean')nwGroupDeltaFail('invalid clearance permission');
  if(typeof plan?.strategy!=='string')nwGroupDeltaFail('missing group plan');
+ if(plan.strategy==='access-lifecycle-collection'){
+  const i=nwNormalizeGroupIntent(request,m);
+  if(i.allowAccessLoss!==true)nwGroupDeltaFail('group lifecycle not authorized','CONSENT_REQUIRED');
+  const roots=new Set(i.targetIds);
+  for(const e of base.world.entities){m.spend();if(roots.has(e.id)&&!['building','parcel'].includes(e.kind))nwGroupDeltaFail('network lifecycle integration deferred','UNSUPPORTED_CAPABILITY');}
+  return nwVerifyAccessRecoveryCollection(base,after,(p,m)=>nwStageGroupAccessRecovery(p,i,m),(p,m)=>nwBuildGroupTranslation(p,i,m),(p,a,e,m)=>nwVerifyGroupMovementDelta(p,a,i,{strategy:'direct'},e,m),plan,reported,m,true);
+ }
  if(!plan.strategy.startsWith('clearance-'))return nwVerifyGroupMovementDelta(base,after,request,plan,reported,m);
  if(!allowClearance)nwGroupDeltaFail('group clearance not authorized');
  const strategy=plan.strategy.slice('clearance-'.length),eq=(x,y)=>nwGroupDeltaEqual(x,y,m);

@@ -35,6 +35,10 @@ export function nwStageGroupRoots(base,request,m){
  }
  return {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace};
 }
+export function nwStageGroupAccessRecovery(base,request,m){
+ const s=nwStageGroupRoots(base,request,m);
+ return {...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return s.after.get(e.id);})}};
+}
 export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),strategy='direct',authorityBase=base,reviewed=null,preferBetter=false){
  if(!['direct','same-provider','alternate-provider'].includes(strategy))nwGroupDirectFail('unsupported candidate strategy','INTERNAL_VERIFICATION_DEFECT');
  const {inventory,intent,old,after,edges,changedEdges,effects,mark,movedPoint,replace}=nwStageGroupRoots(base,request,m),{dx,dy}=intent,w=base.world;

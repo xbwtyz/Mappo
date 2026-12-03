@@ -1454,3 +1454,14 @@ test('Unification opt-in movement remains backward compatible and is forwarded t
  assert.equal(permissive.strategy,strict.strategy);assert.deepEqual(permissive.effects,strict.effects);
  api.edit.apply(permissive.reviewId,permissive.effects.map(e=>e.id));
 });
+
+test('U-06 public group connectivity opt-in is normalized, strict defaults unchanged',()=>{
+ const {host,api}=fixture(),base=host.view(),ids=api.world.getEntities('building').filter(e=>e.geometry.transform.y>0).slice(0,2).map(e=>e.id),q={operation:'group-translate',targetIds:ids,dx:1,dy:0};
+ assert.throws(()=>api.edit.preview({...q,allowAccessLoss:'true'}),/invalid allowAccessLoss/);
+ assert.throws(()=>api.edit.preview({...q,allowAccessLoss:true,directOnly:true}),/direct-only/);
+ const strict=api.edit.preview(q);api.edit.cancel(strict.reviewId);
+ const r=api.edit.preview({...q,allowAccessLoss:true});
+ assert.equal(r.intent.allowAccessLoss,true);assert.deepEqual(r.connectivity,{mode:'permissive',authorizedLossIds:[]});
+ assert.deepEqual(r.effects,strict.effects);assert.equal(host.view(),base);
+ api.edit.apply(r.reviewId,r.effects.map(e=>e.id));assert.equal(host.history().undo,1);
+});

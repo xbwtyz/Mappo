@@ -75,3 +75,29 @@ test('failed group review preserves redo; successful group commit clears redo on
  assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
  const next=h.previewGroup(q);h.applyMove(next,approve(next));assert.equal(h.history().undo,1);assert.equal(h.history().redo,0);
 });
+
+test('U-06 group permissive movement commits exact pocket disconnection with unchanged root geometry contract',()=>{
+ const {h,base}=fixture(),north=es(base,'building').filter(e=>e.geometry.transform.y>0),first=north[0];
+ const route=b=>{const binding=base.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id);return base.world.relations.find(r=>r.kind==='connection'&&r.sourceId===binding.targetId);};
+ const neighbor=north.find(b=>b.id!==first.id&&route(b).targetId===route(first).targetId),parcel=es(base,'parcel')[0];
+ const entry=first.payload.ports[0].point,other=neighbor.payload.ports[0].point,top=Math.max(...neighbor.geometry.polygons[0].outer.map(p=>p.y));
+ const q=req([first.id,parcel.id],neighbor.geometry.transform.x+other.x-first.geometry.transform.x-entry.x,neighbor.geometry.transform.y+top+.1-first.geometry.transform.y),before=h.view();
+ assert.throws(()=>h.previewGroup(q),/no group candidate/);assert.equal(h.view(),before);
+ const i={...q,allowAccessLoss:true},r=h.previewGroup(i);
+ assert.equal(r.strategy,'access-lifecycle-collection');assert.deepEqual(r.connectivity,{mode:'permissive',authorizedLossIds:[first.id]});
+ assert.equal(h.view(),before);assert.equal(h.history().undo,0);
+ assert.throws(()=>h.applyMove(r,approve(r).slice(1)),/consent/);assert.equal(h.view(),before);
+ const fresh=h.previewGroup(i),accepted=h.applyMove(fresh,approve(fresh)).document.project;
+ assert.equal(get(accepted,first.id).geometry.transform.y,first.geometry.transform.y+q.dy);
+ assert.equal(accepted.world.relations.filter(x=>x.kind==='access-binding'&&x.sourceId===first.id).length,0);
+ assert.deepEqual(bytes(h.undo().document.project),bytes(base));assert.deepEqual(bytes(h.redo().document.project),bytes(accepted));
+ assert.throws(()=>h.previewGroup(i,false,true),/direct-only/);
+});
+test('U-06 valid preservation remains preferred for opt-in group; root locks still refuse',()=>{
+ const {h,base}=fixture(),north=es(base,'building').filter(e=>e.geometry.transform.y>0).slice(0,2),q=req(north.map(e=>e.id),1,0);
+ const strict=h.previewGroup(q),permissive=h.previewGroup({...q,allowAccessLoss:true});
+ assert.equal(strict.strategy,permissive.strategy);assert.deepEqual(strict.effects,permissive.effects);
+ assert.deepEqual(permissive.connectivity,{mode:'permissive',authorizedLossIds:[]});
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:north[0].id,aspect:'pose'});
+ assert.throws(()=>nwChooseGroupCandidate(locked,{...q,allowAccessLoss:true}),/hard-protected/);
+});
