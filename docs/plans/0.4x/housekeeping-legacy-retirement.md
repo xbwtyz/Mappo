@@ -211,3 +211,32 @@ Source `c919bb585125e1cbeed28783fabeb0ab2c0dac4b`; [exact hosted report (130 row
 | mappo-0.2.25-dev.html | tests/ci-archive.test.js; tests/ci-focused.test.js; tests/dev-opt-hosted-build.test.js |
 
 Generic review leads (36): .github/PULL_REQUEST_TEMPLATE.md; .github/workflows/{ci-fast,ci-node-timing,ci,native-successor,pages,release,standalone-build}.yml; AGENTS.md; README.md; index.template.html; scripts/{build,building-components-browser-qa,ci-focused,courtyard-access-browser-qa,inspector-a3-browser-qa,road-impact-examples}.mjs; scripts/development/{checkpoint,hosted-build-transfer,manual-acceptance,native-browser-qa,native-browser-scout,native-group-api-tournament,native-standalone}.mjs; src/core/version.js; src/data/{migrations,project-format}.js; tests/{build,ci-archive,ci-focused,dev-opt-hosted-build,dev-opt-work-cycle,h1-release-policy,native-preview,phase7-control-inventory,schema11-runtime-adoption}.test.js. Need review of actual dynamic behavior, publishing contracts and historic link consequences. No retirement authorized. Do not count 123 as safe removals yet.
+
+
+## HK-05B2 hosted research audit
+
+Exact source `19fbf21aeb1087d37fb2cec1db2a918be57fa2f5`; [hosted report](https://github.com/xbwtyz/Mappo/actions/runs/47039797360/job/144025109699). All 920 match archive, including 919 JSON and one historical unqualified patch. Summary: 18 matching text paths and 62 generic leads. The connector returned 916 independently parseable row records of 920 emitted; summary accounts for 920 and all 11 potential executable consumers were retrieved. Do not use the incomplete extracted per-row data as deletion authority. Retrieve or regenerate complete durable manifest before a batch.
+
+| Disposition | Files | Bytes |
+|---|---:|---:|
+| No detected literal reference | 844 | 92502913 |
+| Documentation | 65 | 4368191 |
+| Potential active consumer | 11 | 769147 |
+
+Additional hold list (under docs/research/evidence/):
+
+| Evidence basename | Potential consumer |
+|---|---|
+| holdout-adaptive-contact-46106985271-140861879521.json | scripts/development/research/ares-p5-holdout-plaza-experiment-lock.mjs |
+| holdout-coupled-angular-46104471979-140854068133.json | scripts/development/research/ares-p5-holdout-eb-lock.mjs |
+| holdout-multi-contact-46106722973-140861107149.json | scripts/development/research/ares-p5-holdout-combined-seeds.mjs |
+| holdout-precision-contact-46106182826-140859416624.json | scripts/development/research/ares-p5-holdout-precision-audit-lock.mjs |
+| holdout-reform-repair-46105648256-140857711740.json | scripts/development/research/ares-p5-holdout-combined-seeds.mjs |
+| p4x-x7-connected-minimum-46079959187.json | tests/fixtures/ares-p4x-x7-minima.json |
+| p7-deregulation-d01-46331906404-compact.json | tests/ci-ares-p7-qualification.test.js |
+| p7-deregulation-d06-46338580342-summary.json | scripts/development/research/ares-p7-qualification.mjs |
+| p7-royal-austerity-physical-route-46352673568-summary.json | scripts/development/research/ares-p7-qualification.mjs |
+| p7-royal-austerity-reconstruction-first-46349584894-summary.json | scripts/development/research/ares-p7-qualification.mjs |
+| p7-royal-austerity-source-reuse-46347358449-summary.json | scripts/development/research/ares-p7-qualification.mjs |
+
+Generic leads include archival CI, ARES lock/register/qualification and visualization scripts, LARE comparison/acceptance scripts, CI test and fixture references. Exact list in hosted report. No-literal-reference does not prove absence of generated/dynamic path consumers. Historical documentation links, external references, active shared contracts and reversibility remain to be reviewed. Preserve all until explicit bounded retirement approval.
