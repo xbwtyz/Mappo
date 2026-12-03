@@ -506,3 +506,19 @@ test('RC-5A Royal Ledger observes without changing work, outcomes or history',()
  assert.deepEqual(ledger.stats().events,[{kind:'failure-witness',parent:null,work:1,success:false,snapshot:null}]);
  assert.equal(ledger.observe(()=>42),42);assert.equal(ledger.stats().events.length,0);
 });
+
+test('RC-5A Royal Ledger snapshot cap counts encoded text rather than field overhead',()=>{
+ const ledger=nwCreateRoyalLedger(),m=nwCreateStructureMeter(10);
+ // Dense small scalars are cheap in JSON but exceeded the old 32/node estimate.
+ const dense={points:Array.from({length:10000},(_,i)=>i%10),text:'quote " newline\n slash \\'};
+ const same=structuredClone(dense),different=structuredClone(dense);different.points[0]=9;
+ const oversized={text:'"'.repeat(150000)}; // escaping makes encoded text > cap
+ assert(JSON.stringify(dense).length<262144);
+ assert(JSON.stringify(oversized).length>262144);
+ ledger.observe(()=>{
+  for(const p of [dense,same,different,oversized])nwLedgerMeasure(m,'snapshot-witness',()=>m.spend(),p);
+ });
+ const r=ledger.stats();assert.deepEqual(r.events.map(e=>e.snapshot),[1,1,2,null]);
+ assert.equal(r.distinctSnapshots,2);assert.equal(r.skippedSnapshots,1);assert.equal(r.dropped,0);
+ assert(r.events.every(e=>e.success&&e.work===1));assert.equal(m.snapshot().spent,4);
+});

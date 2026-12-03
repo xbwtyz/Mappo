@@ -26,8 +26,13 @@ function snapshotId(state,project){
  if(state.retained>=RETAIN_LIMIT){state.skippedSnapshots++;return null;}
  let size=0;
  try{
-  const raw=JSON.stringify(project,(key,value)=>{
-   size+=key.length+32+(typeof value==='string'?value.length:0);
+  const raw=JSON.stringify(project,function(key,value){
+   // Bound actual JSON characters (including escapes), not an arbitrary
+   // per-node heap estimate. One separator per visited value is conservative;
+   // array indices are not serialized keys. Containers contribute delimiters.
+   if(typeof value==='string'&&value.length>SNAPSHOT_LIMIT-size)throw Error('ledger snapshot cap');
+   size+=1+(Array.isArray(this)?0:JSON.stringify(key).length+1);
+   size+=value!==null&&typeof value==='object'?2:JSON.stringify(value).length;
    if(size>SNAPSHOT_LIMIT)throw Error('ledger snapshot cap');
    return value;
   });
