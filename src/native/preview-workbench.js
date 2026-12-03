@@ -18,7 +18,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  header{display:block;padding:8px max(16px,calc((100vw - 1888px)/2));border-bottom:1px solid #b8c0ac}
  .nw-document,.nw-tools,.nw-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
  .nw-document h1{font-size:16px;margin-right:auto}.nw-tools{margin-top:7px}.nw-options{margin-top:6px;font-size:12px}
- .nw-options label{display:flex;gap:5px;margin:0}.nw-options input{width:76px}.nw-options input[type=checkbox]{width:auto} #nw-next-disconnected[data-count]:not([data-count='0']){background:#fff0d9;color:#873b17;border-color:#b85a21} #nw-connectivity-review{font-weight:600;overflow-wrap:anywhere;max-height:8em;overflow:auto}.nw-options select{max-width:150px}
+ .nw-options label{display:flex;gap:5px;margin:0}.nw-options input{width:76px}.nw-options input[type=checkbox]{width:auto} #nw-next-disconnected[data-count]:not([data-count='0']){background:#fff0d9;color:#873b17;border-color:#b85a21} #nw-connectivity-review{font-weight:600;overflow-wrap:anywhere;max-height:8em;overflow:auto} #nw-connectivity-review[data-loss=true]{color:#873b17;background:#fff0d9;border-left:3px solid #b85a21;padding:5px 8px}.nw-options select{max-width:150px}
  .nw-options button,.nw-options input,.nw-options select{padding:4px 6px}
  body.nw-show-all #nw-generation{display:contents}body.nw-show-all #nw-generation>summary{display:none}body.nw-show-all #nw-generation>div{position:static;display:flex;gap:8px;width:auto;padding:0;border:0;box-shadow:none}body.nw-show-all #nw-generation label{display:flex;margin:0}body.nw-show-all #nw-generation input{width:110px}
  header button{padding:5px 9px}.nw-tools button[aria-pressed=true]{background:#285e4e;color:white}

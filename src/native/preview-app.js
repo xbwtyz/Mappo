@@ -38,6 +38,13 @@ export function nwEditorConnectivityText(review){
   connectivity?.mode!=='permissive'?'Strict connectivity preservation':
   ids.length?'Access loss — '+ids.length+' building(s) will become disconnected. Review before Apply: '+ids.join(', '):'Permissive recovery — no new disconnections';
  if(op==='access-disconnect'&&ids.length)message+=': '+ids.join(', ');
+ // Count only actual reviewed access-path effects. A creation and retirement
+ // may concern different consumers, so do not infer one-to-one replacements.
+ const paths=(review.effects??[]).filter(e=>e.kind==='accessPath');
+ const counts=new Map();for(const e of paths)counts.set(e.action,(counts.get(e.action)||0)+1);
+ const labels={create:'created',retire:'retired',reshape:'reshaped',move:'moved'};
+ const changes=[...counts].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([action,n])=>n+' '+(Object.hasOwn(labels,action)?labels[action]:action));
+ message+=' | Access paths: '+(changes.length?changes.join(', '):'no changes');
  if(review.policyTransfers?.length){
   message+=' | Direct rule transfers ('+review.policyTransfers.length+'): '+review.policyTransfers.map(r=>r.from+' → '+r.to+' ['+r.actor+' / '+r.action+' / '+r.decision+']').join('; ');
  }else if(op==='access-regenerate'&&review.intent.transferPolicy===true)message+=' | No direct rules to transfer';
@@ -49,7 +56,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,weldPick=null;
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
- let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[];
+ let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[],presentedConnectivity=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
  const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
  function previewEditorRequest(request,reference){
@@ -253,7 +260,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   previewFrontage({operation:'frontage',targetId:frontageGuide.targetId,polygonIndex:edge.polygonIndex,edgeIndex:edge.edgeIndex});
  }
  function paint(){
-  try{const panel=el('nw-connectivity-review'),message=nwEditorConnectivityText(review);if(panel.textContent!==message)panel.textContent=message;panel.hidden=!message;paintScene();}catch(error){if(presenting)throw error;integration.reportFault(error,{stage:'render'});}
+  try{if(presentedConnectivity!==review){const panel=el('nw-connectivity-review'),message=nwEditorConnectivityText(review);panel.textContent=message;panel.hidden=!message;panel.dataset.loss=String(!!review?.connectivity?.authorizedLossIds?.length);presentedConnectivity=review;}paintScene();}catch(error){if(presenting)throw error;integration.reportFault(error,{stage:'render'});}
  }
  function layerPlan(plan){
   if(!hiddenLayers.size)return plan;

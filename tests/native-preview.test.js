@@ -397,3 +397,10 @@ test('disconnected render plan shows a non-color warning glyph only for disconne
  nwDrawNative(ctx,{...v.plan,areas:v.plan.areas.map(x=>x.id===a.id?{...x,disconnected:true}:x)},camera,1600,800);
  assert.equal(calls.filter(c=>c[0]==='fillText'&&c[1]==='!').length,1);
 });
+
+test('connectivity review counts only actual access-path effects and does not infer replacements',()=>{
+ const r={connectivity:{mode:'permissive',authorizedLossIds:[]},effects:[{kind:'accessPath',action:'create'},{kind:'accessPath',action:'retire'},{kind:'accessPath',action:'reshape'},{kind:'accessPath',action:'reshape'},{kind:'building',action:'reshape'},{kind:'connection',action:'rebind'}]};
+ assert.match(nwEditorConnectivityText(r),/no new disconnections.*Access paths: 1 created, 2 reshaped, 1 retired/);
+ assert.match(nwEditorConnectivityText({...r,effects:[]}),/Access paths: no changes/);
+ assert.match(nwEditorConnectivityText({...r,connectivity:{mode:'permissive',authorizedLossIds:['building:1']}}),/Access loss.*building:1.*1 created/);
+});
