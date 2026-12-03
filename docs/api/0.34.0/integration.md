@@ -66,3 +66,5 @@ Rotation and scaling share group translation's route-quality comparison. Inspect
 Road playgrounds use `world.generate` with optional `mode: 'roads-only'`, the existing size and seed and explicit replacement consent. The editor checkbox invokes the same API; reset retains mode, while imported archives are ordinary native worlds.
 
 `junction-weld` is an explicit topology edit, not automatic snapping. Review the source retirement and all incident road reshape effects; request exact consent before applying. The destination junction retains identity. Served source roads are refused in this version.
+
+Dynamic Crossroads DC-3A (development candidate): strict `road-reshape` may propose exact X/T construction at multiple sites on eligible unserved roads. Inspect all automated companion effects before Apply; no implicit proximity connection, dependent closure, or permissive access loss. The request shape remains unchanged; final version advancement follows DC-5.

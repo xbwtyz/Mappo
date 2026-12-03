@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta} from '../src/native/world-road-edit.js';
 import {nwEmptyProject,nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwValidateGeometry} from '../src/native/world-geometry.js';
 import {nwInspectCrossroads,nwSurveyStagedCrossroads,nwBuildStagedCrossroads,nwVerifyStagedCrossroads,nwBuildJunctionWeld,nwVerifyJunctionWeld} from '../src/native/world-crossroads.js';
@@ -216,5 +217,34 @@ test('DC-2 refuses hard locks, policy-bearing splits, short junction approaches,
  assert.throws(()=>nwBuildStagedCrossroads(f,forged),/road\/junction-only geometric staging/);
  assert.throws(()=>nwBuildStagedCrossroads(f,staged,nwCreateStructureMeter(1)),e=>e.diagnostic?.code==='RESOURCE_EXHAUSTED');
  assert.throws(()=>nwBuildStagedCrossroads(f,f),/one unambiguous exact site/);
+ assert.deepEqual(f,before);
+});
+
+test('DC-3A multiple exact sites split each original road in directed order with unique identities',()=>{
+ const f=fixture(),a=junction(f,p(0,0)),b=junction(f,p(100,0)),r=road(f,b,a);
+ const v1=road(f,junction(f,p(30,10)),junction(f,p(30,70))),v2=road(f,junction(f,p(70,10)),junction(f,p(70,70)));
+ nwValidateRelationships(f);const staged=structuredClone(f);
+ staged.world.entities.find(e=>e.id===r.id).geometry.interior=[p(90,40),p(10,40)];
+ const out=nwBuildStagedCrossroads(f,staged),w=out.project.world,get=id=>w.entities.find(e=>e.id===id);
+ const [left,right]=out.junctionIds;assert.deepEqual(get(left).geometry.position,p(30,40));assert.deepEqual(get(right).geometry.position,p(70,40));
+ assert.equal(get(r.id).payload.endId,right);assert.deepEqual(get(r.id).geometry.interior,[p(90,40)]);
+ const middle=w.entities.find(e=>e.kind==='road'&&e.payload.startId===right&&e.payload.endId===left);
+ const tail=w.entities.find(e=>e.kind==='road'&&e.payload.startId===left&&e.payload.endId===a.id);
+ assert.deepEqual(middle.geometry.interior,[]);assert.deepEqual(tail.geometry.interior,[p(10,40)]);
+ assert.equal(w.entities.filter(e=>e.kind==='road').length,7);assert.equal(w.allocation.namespaces[0].highWater,f.world.allocation.namespaces[0].highWater+6);
+ assert.equal(new Set(out.effects.map(e=>e.id)).size,9);assert.deepEqual(nwVerifyStagedCrossroads(f,staged,out.project,out.effects),out.effects);
+ assert.deepEqual(nwBuildStagedCrossroads(f,staged),out);
+});
+
+test('DC-3A strict road reshape uses reviewed topology reservation, manual root and automated companions',()=>{
+ const f=fixture(),r=road(f,junction(f,p(0,0)),junction(f,p(100,0)));
+ road(f,junction(f,p(30,10)),junction(f,p(30,70)));road(f,junction(f,p(70,10)),junction(f,p(70,70)));
+ nwValidateRelationships(f);const before=structuredClone(f),q=nwNormalizeRoadEdit({operation:'road-reshape',targetId:r.id,interior:[{x:10,y:40},{x:90,y:40}]});
+ const res=nwReserveRoadEdit(f,q);assert.deepEqual(res,{strategy:'road-reshape-crossroads'});
+ const out=nwBuildRoadEdit(f,q,res);
+ assert.equal(out.effects.find(e=>e.id===r.id).actor,'manual');
+ assert(out.effects.filter(e=>e.id!==r.id).every(e=>e.actor==='automated'));
+ assert.deepEqual(nwVerifyRoadEditDelta(f,out.project,q,res,out.effects),out.effects);
+ assert.throws(()=>nwVerifyRoadEditDelta(f,out.project,q,res,out.effects.slice(1)),/effect inventory differs/);
  assert.deepEqual(f,before);
 });
