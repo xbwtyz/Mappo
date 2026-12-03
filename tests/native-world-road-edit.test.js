@@ -582,3 +582,24 @@ test('junction weld of a reopened native archive preserves allocation and verifi
  assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(base));
  assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(committed));
 });
+
+
+test('Royal Roadbuilder creates detached chain and standalone junction with exact effects, consent and history',()=>{
+ const {host:h}=fixture(),q={operation:'road-draw',nodes:[{x:300,y:300},{x:340,y:300},{x:340,y:340}],width:6},before=h.view(),base=before.document.project;
+ const review=h.previewRoad(q);assert.equal(h.view(),before);assert.equal(review.effects.filter(e=>e.kind==='junction').length,3);assert.equal(review.effects.filter(e=>e.kind==='road').length,2);
+ const res=nwReserveRoadEdit(base,nwNormalizeRoadEdit(q)),proposal=nwBuildRoadEdit(base,nwNormalizeRoadEdit(q),res);
+ assert.deepEqual(nwVerifyRoadEditDelta(base,proposal.project,proposal.intent,res,proposal.effects),proposal.effects);
+ assert.throws(()=>nwVerifyRoadEditDelta(base,proposal.project,proposal.intent,res,proposal.effects.slice(1)),/drawing exact delta/);
+ assert.throws(()=>h.applyMove(review,review.effects.slice(1).map(e=>e.id)),/consent/);
+ assert.equal(h.view(),before);const committed=apply(h,h.previewRoad(q));
+ assert.equal(committed.world.entities.length,base.world.entities.length+5);
+ const created=committed.world.entities.filter(e=>!base.world.entities.some(x=>x.id===e.id)),end=created.find(e=>e.kind==='junction'&&e.geometry.position.x===340&&e.geometry.position.y===340);
+ const ext=apply(h,h.previewRoad({operation:'road-draw',nodes:[{junctionId:end.id},{x:380,y:340}],width:6}));
+ assert(ext.world.entities.some(e=>e.kind==='road'&&e.payload.startId===end.id));
+ const single=apply(h,h.previewRoad({operation:'road-draw',nodes:[{x:420,y:420}],width:6}));
+ assert.equal(single.world.entities.length,ext.world.entities.length+1);
+ assert.deepEqual(h.undo().document.project.world.entities,ext.world.entities);
+ assert.deepEqual(h.redo().document.project.world.entities,single.world.entities);
+ assert.throws(()=>h.previewRoad({operation:'road-draw',nodes:[{x:320,y:280},{x:320,y:320}],width:6}),/intersection|corridor/);
+ assert.throws(()=>nwNormalizeRoadEdit({operation:'road-draw',nodes:[{x:0,y:0,extra:true}],width:6}),/drawing node/);
+});

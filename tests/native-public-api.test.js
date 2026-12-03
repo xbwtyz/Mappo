@@ -796,7 +796,7 @@ function nwManifestAccepts(schema,value){
  if(schema.type==='number'||schema.type==='integer')return Number.isFinite(value)&&(schema.type!=='integer'||Number.isInteger(value))&&value>=(schema.minimum??-Infinity)&&value<=(schema.maximum??Infinity)&&value>(schema.exclusiveMinimum??-Infinity)&&value<(schema.exclusiveMaximum??Infinity);
  return true;
 }
-test('Royal Archives: all 39 canonical edit variants match manifest and public admission',()=>{
+test('Royal Archives: all canonical edit variants match manifest and public admission',()=>{
  const {host}=fixture(),base=host.view();const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.35.0/manifest.json',import.meta.url),'utf8'));
  let admitted=null;const sentinel=new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Royal Library admission probe');
  const {api}=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{admitted=q;throw sentinel;},getWork:()=>host.attemptWork(),getHistory:()=>host.history()});
@@ -806,7 +806,7 @@ test('Royal Archives: all 39 canonical edit variants match manifest and public a
   {operation:'translate',targetId:p.id,...delta},{operation:'translate-direct',targetId:p.id,...delta},{operation:'translate-access',targetId:b.id,...delta},{operation:'translate-adaptive',targetId:b.id,...delta},
   {operation:'group-translate',targetIds:[p.id,p2.id],...delta},{operation:'rotate',targetIds:[p.id],angleDegrees:45},{operation:'scale',mode:'resize',targetIds:[b.id],factor:.5},{operation:'scale',mode:'resize',targetIds:[b.id],factorX:.5,factorY:.75},{operation:'formation',targetIds:[p.id,p2.id],mode:'left'},{operation:'replicate',targetIds:[p.id],mode:'copy',...delta},
   {operation:'frontage',targetId:b.id,polygonIndex:0,edgeIndex:1},{operation:'land-create',...bounds},{operation:'land-reshape',targetId:p.id,...bounds},{operation:'land-split',targetId:p.id,axis:'x',cut:170},{operation:'retire',targetId:p.id},{operation:'group-retire',targetIds:[p.id,p2.id]},
-  {operation:'junction-create',x:170,y:44},{operation:'junction-retire',targetId:j.id},{operation:'road-create',startId:j.id,endId:j2.id,width:6},{operation:'road-retire',targetId:road.id},{operation:'road-split',targetId:road.id,distance:24},{operation:'road-create-crossroads',targetId:road.id,startId:j.id,endId:j2.id,width:6},{operation:'road-merge',targetId:j.id},{operation:'junction-weld',sourceId:j.id,targetId:j2.id},{operation:'road-reshape',targetId:road.id,interior:[{x:24,y:5}]},{operation:'road-width',targetId:road.id,width:8},
+  {operation:'road-draw',nodes:[{x:300,y:300},{x:340,y:300}],width:6},{operation:'junction-create',x:170,y:44},{operation:'junction-retire',targetId:j.id},{operation:'road-create',startId:j.id,endId:j2.id,width:6},{operation:'road-retire',targetId:road.id},{operation:'road-split',targetId:road.id,distance:24},{operation:'road-create-crossroads',targetId:road.id,startId:j.id,endId:j2.id,width:6},{operation:'road-merge',targetId:j.id},{operation:'junction-weld',sourceId:j.id,targetId:j2.id},{operation:'road-reshape',targetId:road.id,interior:[{x:24,y:5}]},{operation:'road-width',targetId:road.id,width:8},
   {operation:'policy',targetId:p.id,kind:'rule',actor:'manual',action:'translate',decision:'deny'},{operation:'policy',targetId:p.id,kind:'lock',aspect:'existence',enabled:true},
   {operation:'vertex-move',vertices:[edge],...delta},{operation:'vertex-delete',vertices:[edge]},{operation:'vertex-insert',edge,fraction:.5},{operation:'edge-move',edge,...delta},{operation:'vertex-frontage',edit:{operation:'edge-move',edge:{...edge,targetId:b.id},...delta}},
   {operation:'path-point-move',targetId:path.id,pointIndices:[1],...delta},{operation:'path-point-delete',targetId:path.id,pointIndices:[1]},{operation:'path-point-insert',targetId:path.id,segmentIndex:0,fraction:.5},
@@ -1616,4 +1616,16 @@ test('DC-5 public crossroads consent, fixed replay, group parity, history and ar
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project.world.entities,before.project.world.entities);assert.deepEqual(api.world.getSnapshot().project.world.relations,before.project.world.relations);
  api.edit.redo();assert.deepEqual(api.world.getSnapshot().project,after.project);
  api.world.importArchive({text:api.world.exportArchive(),replace:true});assert.deepEqual(api.world.getSnapshot().project,after.project);
+});
+
+
+test('Royal Roadbuilder public request creates standalone and existing-node-connected roads',()=>{
+ const {api}=fixture(),before=api.world.getSnapshot(),q={operation:'road-draw',nodes:[{x:300,y:300},{x:340,y:300}],width:6};
+ assert(api.capabilities.includes('edit.roadDraw'));
+ const r=api.edit.preview(q);assert.equal(r.effects.length,3);assert.deepEqual(api.world.getSnapshot(),before);api.edit.cancel(r.reviewId);
+ const next=api.edit.preview(q);api.edit.apply(next.reviewId,next.effects.map(e=>e.id));
+ const j=api.world.getEntities('junction').find(e=>e.geometry.position.x===340&&e.geometry.position.y===300);
+ const tail=api.edit.preview({operation:'road-draw',nodes:[{junctionId:j.id},{x:380,y:300}],width:6});
+ assert.equal(tail.effects.length,2);api.edit.apply(tail.reviewId,tail.effects.map(e=>e.id));
+ assert(api.world.getEntities('road').some(e=>e.payload.startId===j.id));
 });

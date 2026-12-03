@@ -304,3 +304,8 @@ Development correction: strict topology review may construct a proper crossing w
 Development short-cap correction: Dynamic Crossroads and connected-width review can admit a straight degree-one dead-end terminal inside the combined-radius shared-junction contact disc if the two incident rays open by at least 45 degrees. Exact full geometry and remaining pair checks still apply; interior bends and other connected far junctions do not receive this exemption. Pending qualification.
 
 Development local-control correction: an incident bent road can retain nearby interior controls if all contacting segment-pair regions form a single verified continuous region anchored at one shared junction, all touching interior controls lie within the combined-radius disc, and existing far-terminal/opening-angle constraints hold. Nonshared centreline contact and remote/disconnected recontact refuse. No geometry simplification or new request fields. Pending qualification.
+
+
+### Royal Roadbuilder — development candidate
+
+`edit.roadDraw`: `edit.preview({operation:'road-draw',nodes:[{x:300,y:300},{junctionId:existingId}],width:6})`. One to twelve distinct new XY/existing junction nodes, one new node alone creates an isolated junction. New nodes and consecutive roads are reviewed atomically; existing IDs remain. No implicit global connection, no interior crossing construction in RB-1. All authority, geometry and access checks remain; exact consent required. Pending Scout. Development contract 0.35.0 until Roadbuilder campaign version advancement.

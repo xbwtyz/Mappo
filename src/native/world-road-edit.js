@@ -13,7 +13,21 @@ function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction'
 function nwRoadEditFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,'Native road edit: '+s,evidence);}
 function nwRoadEditEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 export function nwNormalizeRoadEdit(q){
- if(!q||!['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld'].includes(q.operation))nwRoadEditFail('unsupported intent','UNSUPPORTED_CAPABILITY');
+ if(!q||!['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld','road-draw'].includes(q.operation))nwRoadEditFail('unsupported intent','UNSUPPORTED_CAPABILITY');
+ if(q.operation==='road-draw'){
+  const exact=(v,ks)=>v&&[Object.prototype,null].includes(Object.getPrototypeOf(v))&&Reflect.ownKeys(v).length===ks.length&&ks.every(k=>{const d=Object.getOwnPropertyDescriptor(v,k);return d?.enumerable&&Object.hasOwn(d,'value');});
+  if(!exact(q,['operation','nodes','width'])||!Number.isFinite(q.width)||q.width<.01||q.width>NW_LIMITS.coordinate||!Array.isArray(q.nodes)||Object.getPrototypeOf(q.nodes)!==Array.prototype||q.nodes.length<1||q.nodes.length>12||Reflect.ownKeys(q.nodes).length!==q.nodes.length+1)nwRoadEditFail('road draw requires 1–12 exact nodes and positive width');
+  const nodes=[];
+  for(let k=0;k<q.nodes.length;k++){
+   const d=Object.getOwnPropertyDescriptor(q.nodes,String(k)),p=d?.value;
+   if(!d?.enumerable||!Object.hasOwn(d,'value'))nwRoadEditFail('invalid drawing node');
+   if(exact(p,['junctionId'])&&typeof p.junctionId==='string'&&p.junctionId.length>0)nodes.push(Object.freeze({junctionId:p.junctionId}));
+   else if(exact(p,['x','y'])&&[p.x,p.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=NW_LIMITS.coordinate&&!Object.is(v,-0)))nodes.push(Object.freeze({x:p.x,y:p.y}));
+   else nwRoadEditFail('drawing node requires exact XY or existing junction identity');
+  }
+  if(nodes.length===1&&nodes[0].junctionId)nwRoadEditFail('single existing junction is not a new edit');
+  return Object.freeze({operation:'road-draw',nodes:Object.freeze(nodes),width:q.width});
+ }
  if(q.operation==='junction-weld'){
   const keys=['operation','sourceId','targetId'];
   if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||!keys.every(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return d?.enumerable&&Object.hasOwn(d,'value');})||typeof q.sourceId!=='string'||!q.sourceId||typeof q.targetId!=='string'||!q.targetId||q.sourceId===q.targetId)nwRoadEditFail('exact distinct junction weld intent fields required');
@@ -419,7 +433,48 @@ export function nwChooseRoadReshapeLifecycle(base,request,m=nwCreateStructureMet
   }
  },(p,a,res,e,m)=>nwVerifyRoadEditDelta(p,a,i,res,e,m),m);
 }
+// RB-1: one bounded chain, explicit new coordinates or existing IDs.
+// No persistent draft, implicit intermediate crossing or partial publication.
+function nwRoadDrawPlan(base,request,m){
+ const i=nwNormalizeRoadEdit(request),w=base.world,keys=[],seen=new Set(),positions=new Set(),es=new Map();
+ for(const e of w.entities){m.spend();es.set(e.id,e);}
+ for(const [k,p] of i.nodes.entries()){
+  m.spend();if(!p.junctionId)keys.push('node:'+k);
+  else if(es.get(p.junctionId)?.kind!=='junction')nwRoadEditFail('drawing endpoint must be an existing junction');
+  const xy=p.junctionId?es.get(p.junctionId).geometry.position:p,key=JSON.stringify([xy.x,xy.y]);
+  if(positions.has(key))nwRoadEditFail('drawing requires distinct junction positions');
+  positions.add(key);
+  if(k)keys.push('segment:'+k);
+ }
+ const reservation=nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,keys,m),ids=new Map(reservation.addresses.map(a=>[a.key,a.id])),nodes=[],created=[];
+ for(const [k,p] of i.nodes.entries()){
+  m.spend();
+  if(p.junctionId){nodes.push(p.junctionId);continue;}
+  nwRoadEditScope(base,{operation:'junction-create',x:p.x,y:p.y},m);
+  const id=ids.get('node:'+k);nodes.push(id);
+  created.push({id,kind:'junction',origin:'authored',geometry:{kind:'point',position:{x:p.x,y:p.y,z:0}},payload:{}});
+ }
+ const staged={...base,world:{...w,entities:[...w.entities,...created],allocation:reservation.allocation}};
+ for(let k=1;k<nodes.length;k++){
+  m.spend();const q={operation:'road-create',startId:nodes[k-1],endId:nodes[k],width:i.width};
+  nwRoadEditScope(staged,q,m);
+  created.push({id:ids.get('segment:'+k),kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId:q.startId,endId:q.endId,width:i.width,class:'ordinary',rights:'public'}});
+ }
+ const project={...base,world:{...w,entities:[...w.entities,...created],allocation:reservation.allocation}},effects=created.map(e=>({id:e.id,kind:e.kind,action:'create',actor:'manual'}));
+ return {intent:i,reservation,project,effects,created};
+}
+function nwRoadDrawValidate(plan,m){
+ const evidence=nwValidateRelationships(plan.project,m),es=new Map(),roads=[];
+ for(const e of plan.project.world.entities){m.spend();es.set(e.id,e);if(e.kind==='road')roads.push(e);}
+ const degrees=nwRoadTerminalDegrees(es,m),fresh=new Set(plan.created.filter(e=>e.kind==='road').map(e=>e.id));
+ for(const a of roads)if(fresh.has(a.id))for(const b of roads){
+  m.spend();if(a.id===b.id||fresh.has(b.id)&&a.id>b.id)continue;
+  nwValidateRoadCorridorContact(a,b,es,m,degrees);
+ }
+ return evidence;
+}
 export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
+ if(i.operation==='road-draw')return nwRoadDrawPlan(base,i,m).reservation;
  if(i.operation==='junction-weld'){
   nwPlanJunctionWeld(base,{sourceId:i.sourceId,targetId:i.targetId},m);
   const a=base.world.allocation;
@@ -458,6 +513,11 @@ function nwRoadForgeRoot(base,i,res,m){
  return {intent,plan,staged};
 }
 export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
+ if(i.operation==='road-draw'){
+  const plan=nwRoadDrawPlan(base,i,m);
+  if(!nwRoadEditEq(plan.reservation,res,m))nwRoadEditFail('drawing reservation differs','INTERNAL_VERIFICATION_DEFECT');
+  return {project:plan.project,intent:plan.intent,effects:plan.effects,evidence:nwRoadDrawValidate(plan,m)};
+ }
  if(res?.strategy==='road-reshape-crossroads'){
   const {intent,plan,staged}=nwRoadForgeRoot(base,i,res,m),out=nwBuildStagedCrossroads(base,staged,m);
   return {...out,intent,effects:nwComposeCrossroadsEffects(plan.effects,out.effects,m)};
@@ -492,6 +552,11 @@ export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
  return {project,intent:i,effects,evidence};
 }
 export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStructureMeter()){
+ if(i.operation==='road-draw'){
+  const plan=nwRoadDrawPlan(base,i,m);
+  if(!nwRoadEditEq(plan.reservation,res,m)||!nwRoadEditEq(plan.project,after,m)||!nwRoadEditEq(plan.effects,reported,m))nwRoadEditFail('drawing exact delta differs','INTERNAL_VERIFICATION_DEFECT');
+  nwRoadDrawValidate({...plan,project:after},m);return plan.effects;
+ }
  if(res?.strategy==='road-reshape-crossroads'){
   const {plan,staged}=nwRoadForgeRoot(base,i,res,m);
   return nwVerifyComposedCrossroads(base,staged,after,plan.effects,reported,m);

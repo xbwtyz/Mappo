@@ -22,6 +22,7 @@
     "edit.requestReview",
     "edit.roadLifecycle",
     "edit.junctionLifecycle",
+    "edit.roadDraw",
     "edit.roadSplit",
     "edit.roadCrossroads",
     "edit.dynamicCrossroads",
@@ -1953,6 +1954,67 @@
                   "targetId"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "road-draw"
+                  },
+                  "nodes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number",
+                              "minimum": -100000,
+                              "maximum": 100000
+                            },
+                            "y": {
+                              "type": "number",
+                              "minimum": -100000,
+                              "maximum": 100000
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "junctionId": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "junctionId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "nodes",
+                  "width"
+                ],
+                "additionalProperties": false
               }
             ]
           },
@@ -3841,6 +3903,73 @@
         "additionalProperties": false
       },
       "note": "Preserve width, building, entrance and unrelated infrastructure; allocate new IDs. Optional transferPolicy:true explicitly maps direct rules to replacement records; locks still refuse, manual origins need applicable explicit lifecycle authority."
+    },
+    {
+      "operation": "road-draw",
+      "description": "Create a bounded independent road chain with explicit new or existing junctions in one review.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "road-draw"
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": -100000,
+                      "maximum": 100000
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": -100000,
+                      "maximum": 100000
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "junctionId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "junctionId"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "operation",
+          "nodes",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "note": "1–12 distinct nodes; one new node creates standalone junction. Existing IDs are reused, no new duplicate junction. Initial package refuses interior crossings, overlap, protected endpoints and obstruction. Exact reviewed effects and consent."
     }
   ],
   "responses": {

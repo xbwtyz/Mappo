@@ -4,7 +4,7 @@ Current development contract: **API 0.35.0**, native **Schema 12**, application 
 
 | Resource | Purpose |
 |---|---|
-| [Royal Reference](0.35.0/reference.md) | All 20 public methods, 33 edit request variants, 51 capabilities and 15 diagnostic codes. |
+| [Royal Reference](0.35.0/reference.md) | All 20 public methods, 40 canonical edit request variants, 52 capabilities and 15 diagnostic codes. |
 | [Royal Lexicon](0.35.0/manifest.json) | Machine-readable canonical request schemas and response inventory. |
 | [Royal Handbook](0.35.0/quickstart.md) | Five runnable tutorials with explicit replacement and edit consent. |
 | [Royal Workshop](0.35.0/integration.md) | Trusted same-page integration, error handling and extension limitations. |
