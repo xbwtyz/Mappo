@@ -3,7 +3,7 @@ import {nwChooseAccessRecovery,nwBuildAccessRecovery,nwVerifyAccessRecovery,nwIn
 import { NwDiagnosticError, nwGetDiagnostic, nwCreateCandidateFailure, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
 // NW-08: finite serial strategy agenda, one shared Review treasury.
 import { nwCreateStructureMeter,nwIsProceduralOrigin } from './world-structure.js';
-import { nwBuildTranslation,nwMovePoint } from './world-transformation.js';
+import { nwBuildTranslation,nwMovePoint,nwMovePolicy } from './world-transformation.js';
 import { nwBuildGroupTranslation,nwStageGroupAccessRecovery } from './world-group-translation.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
 import { nwVerifyGroupDelta,nwVerifyGroupMovementDelta } from './world-group-delta.js';
@@ -65,13 +65,33 @@ function nwCoordReconstructionBuild(base,i,plan,m){
  return {...r,intent:i,effects:nwCoordSort([...cleared.effects,...r.effects])};
 }
 function nwCoordRecoveryRoot(i){return (base,m)=>nwBuildTranslation(base,i,m);}
-function nwCoordStageAccessRecovery(i){return (base,m)=>({...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===i.targetId?{...e,geometry:{...e.geometry,transform:nwMovePoint(e.geometry.transform,i.dx,i.dy)}}:e;})}});}
+function nwCoordStageAccessRecovery(i){return (base,m)=>{
+ const target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
+ if(!target||!['building','road','junction'].includes(target.kind))nwCoordFail('unsupported lifecycle movement root','UNSUPPORTED_CAPABILITY');
+ const junctions=new Set(target.kind==='road'?[target.payload.startId,target.payload.endId]:target.kind==='junction'?[target.id]:[]);
+ const move=p=>{m.spend();return nwMovePoint(p,i.dx,i.dy);};
+ return {...base,world:{...base.world,entities:base.world.entities.map(e=>{
+  m.spend();const g=e.geometry;
+  if(junctions.has(e.id))return {...e,geometry:{...g,position:move(g.position)}};
+  if(e.id!==target.id)return e;
+  if(e.kind==='building')return {...e,geometry:{...g,transform:move(g.transform)}};
+  if(e.kind==='road'&&g.interior.length)return {...e,geometry:{...g,interior:g.interior.map(move)}};
+  return e;
+ })}};
+};}
 function nwCoordVerifyRecoveryRoot(i){return (base,after,effects,m)=>{
  const old=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;}),next=after.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
- if(old?.kind!=='building'||!next)nwCoordFail('access recovery requires building root');
- const g=old.geometry,t=g.transform,expected={...old,geometry:{...g,transform:{...t,x:t.x+i.dx||0,y:t.y+i.dy||0}}};
- if(!nwCoordEq(expected,next,m))nwCoordFail('access recovery root displacement differs');
- return nwVerifyTranslationDelta(base,after,i,effects,m);
+ if(!old||!next||!['building','road','junction'].includes(old.kind))nwCoordFail('unsupported access recovery root');
+ if(old.kind==='building'){
+  const g=old.geometry,t=g.transform,expected={...old,geometry:{...g,transform:{...t,x:t.x+i.dx||0,y:t.y+i.dy||0}}};
+  if(!nwCoordEq(expected,next,m))nwCoordFail('access recovery root displacement differs');
+ }
+ // The network verifier already derives exact endpoint, incident road
+ // and interior geometry. Recheck actual effect authority on the detached
+ // root snapshot; original retired-edge authority was checked separately.
+ const actual=nwVerifyTranslationDelta(base,after,i,effects,m);
+ nwMovePolicy(base.world,actual,i.targetId,m);nwValidateRelationships(after,m);
+ return actual;
 };}
 export function nwBuildCoordinated(base,i,plan,m=nwCreateStructureMeter()){
  let r;
@@ -135,7 +155,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
 export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000)){
  const m=nwCoordSearchMeter(root),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(!target)nwCoordFail('unknown target','INVALID_INPUT');
- if(i.allowAccessLoss&&target.kind!=='building')nwCoordFail('permissive access currently requires a building root','UNSUPPORTED_CAPABILITY');
+ if(i.allowAccessLoss&&!['building','road','junction'].includes(target.kind))nwCoordFail('permissive access requires a building or network root','UNSUPPORTED_CAPABILITY');
  function attempt(label,build){
   const before=m.snapshot().spent;
   try{
@@ -148,6 +168,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    return {plan,proposal,attempts};
   }catch(e){
    if(!nwIsEngineRefusal(e,'move','geometry','relationships','structure','authority','access','clearance','coordination','access-service','access-recovery'))throw e;
+   if(label==='access-lifecycle-collection'&&nwDiagnosticCodeIs(e,'AUTHORITY_RESTRICTION'))throw e;
    attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
    return null;
   }
@@ -181,7 +202,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   return {plan,proposal,attempts};
  }
  function finishPreserved(winner){
-  if(!i.allowAccessLoss||target.kind!=='building'||target.payload.functionalClass!=='access-required')return winner;
+  if(!i.allowAccessLoss||target.kind==='building'&&target.payload.functionalClass!=='access-required')return winner;
   const start=m.snapshot().spent,comparison=nwComparePreservedAccessRecovery(base,winner,nwCoordStageAccessRecovery(i),nwCoordRecoveryRoot(i),nwCoordVerifyRecoveryRoot(i),m);
   if(comparison.winner===winner){
    attempts.at(-1).work+=m.snapshot().spent-start;return winner;
@@ -193,13 +214,19 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  let winner=attempt('direct',()=>run({strategy:'direct'}));
  const directWinner=winner;
  const accessConsumer=target.kind==='building'&&target.payload.functionalClass==='access-required';
- if(winner&&!accessConsumer)return winner;
+ if(winner&&!accessConsumer)return i.allowAccessLoss&&['road','junction'].includes(target.kind)?finishPreserved(winner):winner;
  if(['road','junction'].includes(target.kind)){
-  winner=attempt('road-access',()=>run({strategy:'road-access'}));if(winner)return winner;
+  winner=attempt('road-access',()=>run({strategy:'road-access'}));if(winner)return finishPreserved(winner);
   winner=attempt('road-reassign',()=>{
    const proposal=nwBuildTranslation(base,i,m,true,{discover:true});
    return {plan:{strategy:'road-reassign',reassignments:proposal.reassignments},proposal:{...proposal,intent:i}};
-  });if(winner)return winner;
+  });if(winner)return finishPreserved(winner);
+  if(i.allowAccessLoss&&!attempts.some(a=>a.diagnostic?.code==='AUTHORITY_RESTRICTION')){
+   winner=attempt('access-lifecycle-collection',()=>{
+    const result=nwChooseAccessRecoveryCollection(base,nwCoordStageAccessRecovery(i),nwCoordRecoveryRoot(i),m,true);
+    return {...result,proposal:{...result.proposal,intent:i}};
+   });if(winner)return winner;
+  }
   if(i.allowClearance){
    winner=attempt('road-clearance',()=>{
     const clearance=nwPlanRoadClearance(base,i,m);
@@ -312,9 +339,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
  function finishPreserved(winner){
   if(!intent.allowAccessLoss||directOnly)return winner;
   const start=m.snapshot().spent;
-  // Network lifecycle integration remains U-08. The independently
-  // verified root effect set already describes the kinds being moved.
-  if(winner.proposal.effects.some(e=>e.kind==='road'||e.kind==='junction'))return winner;
+  // All supported group root families now share the recovery inventory.
   const stage=(p,m)=>nwStageGroupAccessRecovery(p,intent,m),build=(p,m)=>nwBuildGroupTranslation(p,intent,m),verify=(p,a,e,m)=>nwVerifyGroupMovementDelta(p,a,intent,{strategy:'direct'},e,m);
   const compared=nwComparePreservedAccessRecovery(base,winner,stage,build,verify,m);
   if(compared.winner===winner){attempts.at(-1).work+=m.snapshot().spent-start;return winner;}
@@ -348,12 +373,8 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
  }
  if(incumbent)return finishPreserved(incumbent);
  if(intent.allowAccessLoss===true&&!directOnly){
-  const selected=new Set(intent.targetIds);let network=false;
-  for(const e of base.world.entities){m.spend();if(selected.has(e.id)&&!['building','parcel'].includes(e.kind))network=true;}
-  if(!network){
-   const winner=attempt('access-lifecycle-collection',()=>nwChooseAccessRecoveryCollection(base,(p,m)=>nwStageGroupAccessRecovery(p,intent,m),(p,m)=>nwBuildGroupTranslation(p,intent,m),m,true));
-   if(winner)return winner;
-  }
+  const winner=attempt('access-lifecycle-collection',()=>nwChooseAccessRecoveryCollection(base,(p,m)=>nwStageGroupAccessRecovery(p,intent,m),(p,m)=>nwBuildGroupTranslation(p,intent,m),m,true));
+  if(winner)return winner;
  }
  if(allowClearance){
   const before=m.snapshot().spent;
@@ -390,7 +411,6 @@ export function nwBuildReviewedGroup(base,intent,plan,m=nwCreateStructureMeter()
  if(typeof allowClearance!=='boolean'||typeof plan?.strategy!=='string')nwCoordFail('invalid reviewed group plan');
  if(plan.strategy==='access-lifecycle-collection'){
   if(intent.allowAccessLoss!==true)nwCoordFail('group lifecycle not authorized','CONSENT_REQUIRED');
-  const selected=new Set(intent.targetIds);for(const e of base.world.entities){m.spend();if(selected.has(e.id)&&!['building','parcel'].includes(e.kind))nwCoordFail('network lifecycle integration deferred','UNSUPPORTED_CAPABILITY');}
   return nwBuildAccessRecoveryCollection(base,(p,m)=>nwStageGroupAccessRecovery(p,intent,m),(p,m)=>nwBuildGroupTranslation(p,intent,m),plan,m,true);
  }
  const cleared=plan.strategy.startsWith('clearance-'),strategy=cleared?plan.strategy.slice('clearance-'.length):plan.strategy;

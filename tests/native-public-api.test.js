@@ -1475,3 +1475,12 @@ test('U-07 transformation API normalizes opt-in and leaves default strict',()=>{
   assert.equal(r.intent.allowAccessLoss,true);assert.equal(r.connectivity.mode,'permissive');assert.equal(host.view(),base);api.edit.cancel(r.reviewId);
  }
 });
+
+
+test('U-08A public road and junction movement accepts connectivity opt-in',()=>{
+ const {api,host}=fixture(),base=host.view(),road=api.world.getEntities('road')[0];
+ for(const targetId of [road.id,road.payload.endId]){
+  const r=api.edit.preview({operation:'translate',targetId,dx:0,dy:1,allowAccessLoss:true});
+  assert.equal(r.intent.allowAccessLoss,true);assert.equal(r.connectivity.mode,'permissive');assert.equal(host.view(),base);api.edit.cancel(r.reviewId);
+ }
+});

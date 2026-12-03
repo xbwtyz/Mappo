@@ -265,3 +265,8 @@ Opt-in building/parcel movement now also compares feasible regeneration with ver
 ### U-07 transformation connectivity policy
 
 `rotate` and all `scale` variants accept optional boolean `allowAccessLoss` (default false). Opt-in building/parcel transforms use the shared staged-geometry access inventory, preservation comparison and bounded lifecycle fallback; the exact normalized pivot, angle, affine footprint, entrance and root verification stay authoritative. A connected incumbent cannot be replaced by a disconnected candidate. Only genuine bounded no-route results may produce reviewed access loss; original and final authority, exact affected-record consent, independent replay and history remain mandatory. Road/junction rotation remains on the existing preservation contract until U-08. No change to local/world axis math or scale limits. UI mode controls remain U-09.
+
+
+### U-08A network transformations
+
+Opt-in `allowAccessLoss:true` on coordinated translate, group-translate and rotate includes road and junction roots. Shared endpoint/incident road closure is staged exactly as the existing transformation contract (selected bent road interiors move, unselected interiors stay fixed). The affected access inventory includes consumers of changed roads and original unrelated corridors intersected by new road geometry. Required fallback occurs before authorized clearance; optional comparisons never degrade connectivity. Root delta, original lifecycle permissions, fixed replay, exact consent, and unchanged strict defaults remain mandatory. Frontage, vertex/road reshape, welding, connected width, and shared topology are separate integration work.

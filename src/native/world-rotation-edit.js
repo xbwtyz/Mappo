@@ -136,16 +136,19 @@ function nwRotationStage(base,context,m,strategy,reviewed=null,preferBetter=fals
 }
 function nwRotationRecoveryStage(base,request,m){
  const c=nwRotationEditContext(base,request,m);
- for(const id of c.selected){m.spend();if(!['building','parcel'].includes(c.entities.get(id).kind))nwRotationEditFail('network lifecycle integration deferred','UNSUPPORTED_CAPABILITY',id);}
- return {...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return c.selected.has(e.id)?{...e,geometry:nwRotatedRootGeometry(e,c.rotation,m)}:e;})}};
+ return {...base,world:{...base.world,entities:base.world.entities.map(e=>{
+  m.spend();
+  if(c.endpoints.has(e.id))return {...e,geometry:{...e.geometry,position:nwRotatePoint(e.geometry.position,c.rotation,m)}};
+  if(c.selected.has(e.id))return {...e,geometry:nwRotatedRootGeometry(e,c.rotation,m)};
+  return e;
+ })}};
 }
 function nwRotationRecoveryArgs(request){
  return [(p,m)=>nwRotationRecoveryStage(p,request,m),(p,m)=>nwBuildRotation(p,request,m),(p,a,e,m)=>nwVerifyRotationDelta(p,a,request,e,m)];
 }
 export function nwChooseRotation(base,request,m,allowClearance=false,optimize=true){
  if(request?.allowAccessLoss!==true||!optimize)return nwChooseRotationPreservation(base,request,m,allowClearance,optimize);
- const intent=nwNormalizeRotationIntent(request,m),ids=new Set(intent.targetIds);
- for(const e of base.world.entities){m.spend();if(ids.has(e.id)&&!['building','parcel'].includes(e.kind))return nwChooseRotationPreservation(base,intent,m,allowClearance,optimize);}
+ const intent=nwNormalizeRotationIntent(request,m);
  const [stage,build,verify]=nwRotationRecoveryArgs(intent);
  return nwChooseTransformAccessLifecycle(base,stage,build,verify,
   (p,m)=>nwChooseRotationPreservation(p,intent,m,false,true),

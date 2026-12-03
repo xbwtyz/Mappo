@@ -14,7 +14,7 @@ function nwMoveIntent(q){
  return Object.freeze({targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
 function nwMoveSorted(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
-function nwMovePolicy(w,effects,targetId,m){
+export function nwMovePolicy(w,effects,targetId,m){
  const authority=nwCreateAuthority(w,m),targets=new Set(effects.map(e=>e.id));
  for(const e of effects){m.spend();nwRequireAuthority(authority,{...e,actor:e.id===targetId?'manual':'automated'},{defaultAllowed:true});}
  // Incident associations may carry a function lock even if their stored
