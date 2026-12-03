@@ -7,7 +7,7 @@ import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-struct
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwRepairReshapedRoadDependents } from './world-access.js';
-import { nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation,nwRoadCentreline,nwConstructRoadSplitPoint,nwBoundedStraightInterior } from './world-geometry.js';
+import { nwValidateRoadCorridorContact,nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation,nwRoadCentreline,nwConstructRoadSplitPoint,nwBoundedStraightInterior } from './world-geometry.js';
 function nwRoadEditCreating(i){return i.operation==='road-create'||i.operation==='junction-create';}
 function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction':'road';}
 function nwRoadEditFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,'Native road edit: '+s,evidence);}
@@ -334,8 +334,7 @@ function nwVerifyRoadReshape(base,after,plan,reported,m){
  nwValidateRelationships(after,m);return expected;
 }
 
-// Royal Highways A2: width and eligible dependent terminal reconstruction.
-// Connected junction reconciliation remains outside this bounded operation.
+// CW-2: independent width with bounded junction contact and strict access.
 function nwRoadWidthPlan(base,i,m){
  const w=base.world,es=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
@@ -351,10 +350,13 @@ function nwRoadWidthPlan(base,i,m){
   if(r.kind==='connection'&&r.targetId===target.id&&r.payload.targetPort.kind==='roadStation')continue;
   nwRoadEditFail('unsupported road width relationship','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id,r.id]});
  }
- const points=nwRoadCentreline(target,es),ends=[target.payload.startId,target.payload.endId];
+ const points=nwRoadCentreline(target,es),ends=[target.payload.startId,target.payload.endId],record={...target,payload:{...target.payload,width:i.width}};
  for(const other of w.entities){
   m.spend();if(other.kind!=='road'||other.id===target.id)continue;
-  if(ends.includes(other.payload.startId)||ends.includes(other.payload.endId))nwRoadEditFail('connected junction width reconciliation not yet supported','UNSUPPORTED_CAPABILITY',{affectedRecordIds:[target.id,other.id]});
+  if(ends.includes(other.payload.startId)||ends.includes(other.payload.endId)){
+   // Both widening and narrowing require a local contact witness.
+   nwValidateRoadCorridorContact(record,other,es,m);continue;
+  }
   // The general road validator checks centreline intersections. For widening,
   // additionally reject proximity of complete physical road corridors.
   if(i.width>target.payload.width){
@@ -364,7 +366,7 @@ function nwRoadWidthPlan(base,i,m){
    }
   }
  }
- return {target,record:{...target,payload:{...target.payload,width:i.width}},effects:[{id:target.id,kind:'road',action:'reshape',actor:'manual'}],reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
+ return {target,record,effects:[{id:target.id,kind:'road',action:'reshape',actor:'manual'}],reservation:nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,[],m)};
 }
 function nwBuildRoadWidth(base,i,res,plan,m){
  const w=base.world,repair=nwRepairReshapedRoadDependents(base,plan.target,plan.record,m,false,true);

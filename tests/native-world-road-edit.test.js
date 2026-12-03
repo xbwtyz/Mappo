@@ -383,7 +383,11 @@ test('Royal Highways A1: width-only exact independent delta, narrowing, history,
  const intact=h.view();assert.throws(()=>h.previewRoad({...q,width:22}),/widened road corridor/);assert.equal(h.view(),intact);
  const road=intact.document.project.world.entities.find(e=>e.id===targetId),c=add(180,200);
  apply(h,h.previewRoad({operation:'road-create',startId:c,endId:road.payload.startId,width:3}));
- const connected=h.view();assert.throws(()=>h.previewRoad(q),/connected junction/);assert.equal(h.view(),connected);
+ const connected=h.view(),connectedReview=h.previewRoad(q);
+ assert.equal(h.view(),connected);assert.deepEqual(connectedReview.effects,[{id:targetId,kind:'road',action:'reshape',actor:'manual'}]);
+ const connectedExpected=structuredClone(connected.document.project);connectedExpected.world.entities.find(e=>e.id===targetId).payload.width=10;
+ assert.deepEqual(apply(h,connectedReview),connectedExpected);
+ assert.deepEqual(h.undo().document.project,connected.document.project);assert.deepEqual(h.redo().document.project,connectedExpected);
  const {base:servedBase,served}=fixture(),protectedServed=structuredClone(servedBase);
  protectedServed.world.policies.locks.push({targetId:served.id,aspect:'geometry'});
  assert.throws(()=>nwReserveRoadEdit(protectedServed,{operation:'road-width',targetId:served.id,width:served.payload.width+1}),/hard-protected/);
@@ -474,4 +478,39 @@ test('U-08C invalid root geometry, protected root and invalid opt-in never becom
  const locked=structuredClone(base);locked.world.policies.locks.push({targetId:served.id,aspect:'geometry'});
  assert.throws(()=>nwChooseRoadReshapeLifecycle(locked,q),e=>e.diagnostic?.code==='AUTHORITY_RESTRICTION');
  assert.throws(()=>nwChooseRoadReshapeLifecycle(base,q,nwCreateStructureMeter(600001)),e=>e.diagnostic?.code==='RESOURCE_EXHAUSTED');
+});
+
+test('CW-2 connected unequal-width bend, T, Y and X edits preserve every other record and exact history',()=>{
+ for(const layout of [[[0,-40]],[[40,0],[0,-40]],[[40,25],[0,-40]],[[40,0],[0,-40],[0,40]]]){
+  const {h,add}=crossroadsFixture(),j=add(400,400),end=add(340,420);
+  const make=(startId,endId,width)=>{const r=h.previewRoad({operation:'road-create',startId,endId,width});apply(h,r);return r.effects[0].id;};
+  const targetId=make(j,end,6);
+  apply(h,h.previewRoad({operation:'road-reshape',targetId,interior:[{x:365,y:400}]}));
+  for(const [i,[x,y]] of layout.entries())make(add(400+x,400+y),j,4+i);
+  for(const width of [12,3]){
+   const before=h.view(),base=before.document.project,q=nwNormalizeRoadEdit({operation:'road-width',targetId,width});
+   const res=nwReserveRoadEdit(base,q),out=nwBuildRoadEdit(base,q,res),expected=structuredClone(base);
+   expected.world.entities.find(e=>e.id===targetId).payload.width=width;
+   assert.deepEqual(out.project,expected);assert.deepEqual(nwVerifyRoadEditDelta(base,out.project,q,res,out.effects),out.effects);
+   const wrong=structuredClone(out.project);wrong.world.entities.find(e=>e.kind==='road'&&e.id!==targetId).payload.width+=1;
+   assert.throws(()=>nwVerifyRoadEditDelta(base,wrong,q,res,out.effects),/entity delta/);
+   let r=h.previewRoad(q);assert.equal(h.view(),before);h.cancelMove();assert.throws(()=>apply(h,r),/Stale/);
+   r=h.previewRoad(q);assert.deepEqual(apply(h,r),expected);
+   assert.deepEqual(h.undo().document.project,base);assert.deepEqual(h.redo().document.project,expected);
+   assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(expected));
+  }
+ }
+});
+test('CW-2 refuses connected corridor recontact and insufficient local separation atomically',()=>{
+ for(const acute of [false,true]){
+  const {h,add}=crossroadsFixture(),j=add(400,400),end=add(440,400),otherEnd=add(acute?440:430,acute?403:405);
+  const make=(startId,endId,width)=>{const r=h.previewRoad({operation:'road-create',startId,endId,width});apply(h,r);return r.effects[0].id;};
+  const targetId=make(j,end,2),other=make(j,otherEnd,2);
+  if(!acute)apply(h,h.previewRoad({operation:'road-reshape',targetId:other,interior:[{x:400,y:430},{x:430,y:430}]}));
+  const before=h.view();
+  assert.throws(()=>h.previewRoad({operation:'road-width',targetId,width:12}),/junction corridor contact|outside permitted shared junction/);
+  assert.equal(h.view(),before);
+  assert.doesNotThrow(()=>h.previewRoad({operation:'road-width',targetId,width:1}));
+  assert.equal(h.view(),before);h.cancelMove();
+ }
 });

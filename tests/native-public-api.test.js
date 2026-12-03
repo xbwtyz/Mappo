@@ -1205,13 +1205,18 @@ test('Royal Highways A1: public reviewed width edit and exact preservation',()=>
 });
 
 test('Royal Highways A2: exact station and dependent terminal preservation for straight and bent served roads',()=>{
- for(const bent of [false,true]){
+ for(const bent of [false,true])for(const connected of [false,true]){
   const {api,roadId,pathId}=nwApiBentFrontageFixture(true);
   if(!bent){
    const archive=JSON.parse(api.world.exportArchive()),w=archive.project.world,road=w.entities.find(e=>e.id===roadId);
    road.geometry.interior=[];w.entities.find(e=>e.id===road.payload.endId).geometry.position={x:48,y:0,z:0};
    nwValidateRelationships(archive.project,nwCreateStructureMeter());
    api.world.importArchive({text:JSON.stringify(archive),replace:true});
+  }
+  if(connected){
+   const road=api.world.getEntity(roadId),endId=road.payload.endId,end=api.world.getEntity(endId).geometry.position;
+   const j=api.edit.preview({operation:'junction-create',x:end.x+(bent?0:40),y:end.y+(bent?40:0)});api.edit.apply(j.reviewId,j.effects.map(e=>e.id));
+   const r=api.edit.preview({operation:'road-create',startId:endId,endId:j.effects[0].id,width:4});api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
   }
   const before=api.world.getSnapshot(),base=before.project,road=api.world.getEntity(roadId),connections=base.world.relations.filter(r=>r.kind==='connection'&&r.targetId===roadId);
   assert.equal(connections.length,2);
