@@ -24,10 +24,45 @@ export async function buildNativePreview(){
  const script="(function(){\n'use strict';\n"+parts.join('\n')+"\nnwMountPreview();\n})();";
  return template.replace('/*NATIVE_BUNDLE*/',()=>script.replaceAll('</script','<\\/script'));
 }
+const nativePreviewDir=resolve(root,'artifacts/native-preview');
+const nativePreviewStage='NW-09 development preview';
+const nativeDigest=bytes=>createHash('sha256').update(bytes).digest('hex');
+function assertNativePreviewSource(source){
+ if(source!==null&&(typeof source!=='string'||!/^[a-f0-9]{40}$/.test(source)||/^0+$/.test(source)))throw Error('Invalid native preview source SHA');
+}
+export async function writeNativePreview(directory=nativePreviewDir,source=process.env.GITHUB_SHA||null){
+ assertNativePreviewSource(source);
+ const html=await buildNativePreview(),bytes=Buffer.from(html,'utf8');
+ const manifest={source,sha256:nativeDigest(bytes),bytes:bytes.length,stage:nativePreviewStage};
+ await mkdir(directory,{recursive:true});
+ await writeFile(resolve(directory,'mappo-new-world.html'),bytes);
+ await writeFile(resolve(directory,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+ return manifest;
+}
+// Verify the actual retained bytes, not merely the in-memory build output.
+// A self-consistent substituted HTML/manifest pair must also match a fresh
+// deterministic build from this checkout.
+export async function verifyNativePreview(directory=nativePreviewDir,expectedSource=process.env.GITHUB_SHA||null){
+ assertNativePreviewSource(expectedSource);
+ const bytes=await readFile(resolve(directory,'mappo-new-world.html'));
+ const manifest=JSON.parse(await readFile(resolve(directory,'manifest.json'),'utf8'));
+ if(!manifest||typeof manifest!=='object'||Array.isArray(manifest)||
+    Object.keys(manifest).sort().join(',')!=='bytes,sha256,source,stage'||
+    manifest.stage!==nativePreviewStage)throw Error('Invalid native preview manifest');
+ if(manifest.source!==expectedSource)throw Error('Native preview source SHA differs');
+ if(!Number.isSafeInteger(manifest.bytes)||manifest.bytes!==bytes.length||!bytes.length)throw Error('Native preview byte count differs');
+ if(manifest.sha256!==nativeDigest(bytes))throw Error('Native preview digest differs');
+ const expected=Buffer.from(await buildNativePreview(),'utf8');
+ if(!bytes.equals(expected))throw Error('Native preview differs from fresh deterministic build');
+ return manifest;
+}
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
- const html=await buildNativePreview(),dir=resolve(root,'artifacts/native-preview');
- await mkdir(dir,{recursive:true});await writeFile(resolve(dir,'mappo-new-world.html'),html);
- const digest=createHash('sha256').update(html).digest('hex');
- await writeFile(resolve(dir,'manifest.json'),JSON.stringify({source:process.env.GITHUB_SHA||null,sha256:digest,bytes:Buffer.byteLength(html),stage:'NW-09 development preview'},null,2)+'\n');
- console.log('NATIVE_PREVIEW '+JSON.stringify({sha256:digest,bytes:Buffer.byteLength(html)}));
+ const args=process.argv.slice(2);
+ if(args.length===1&&args[0]==='--verify'){
+  const verified=await verifyNativePreview();
+  console.log('NATIVE_PREVIEW_VERIFIED '+JSON.stringify(verified));
+ }else if(!args.length){
+  const manifest=await writeNativePreview();
+  console.log('NATIVE_PREVIEW '+JSON.stringify({sha256:manifest.sha256,bytes:manifest.bytes}));
+ }else throw Error('Unsupported native preview arguments');
 }

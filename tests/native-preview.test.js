@@ -7,7 +7,11 @@ import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from '../src/native/preview-inspection.js';
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from '../src/native/preview-live.js';
-import { buildNativePreview } from '../scripts/development/native-standalone.mjs';
+import { buildNativePreview,writeNativePreview,verifyNativePreview } from '../scripts/development/native-standalone.mjs';
+import {mkdtemp,readFile as readNativeArtifact,writeFile as writeNativeArtifact,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 function host(){let n=0;return nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});}
 const opts={preset:'medium',seed:42,name:'First Living City'};
 test('native host publishes immutable validated world and real render plan',()=>{
@@ -307,4 +311,35 @@ test('Royal Decree validates bounded local preferences and rejects shortcut conf
  assert(nwSavePreferences(storage,valid));assert.deepEqual(nwLoadPreferences(storage).value,valid);
  for(const bad of ['{','x'.repeat(NW_PREF_LIMIT+1),JSON.stringify({version:2})]){raw=bad;assert.deepEqual(nwLoadPreferences(storage).value,nwPreferenceDefaults());}
  const unavailable=()=>{throw Error('Storage blocked');};assert.deepEqual(nwLoadPreferences(unavailable).value,nwPreferenceDefaults());assert.equal(nwSavePreferences(unavailable,valid),false);
+});
+
+
+test('Housekeeping native artifact verifies exact bytes, source and fresh build independently',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'mappo-native-parity-')),source='1234567890abcdef'.repeat(2)+'12345678';
+ const html=join(dir,'mappo-new-world.html'),manifestPath=join(dir,'manifest.json');
+ try{
+  const manifest=await writeNativePreview(dir,source);
+  assert.deepEqual(await verifyNativePreview(dir,source),manifest);
+  const original=await readNativeArtifact(html);
+  assert.equal(manifest.bytes,original.length);
+  assert.equal(manifest.sha256,createHash('sha256').update(original).digest('hex'));
+  await assert.rejects(()=>verifyNativePreview(dir,'a'.repeat(40)),/source SHA differs/);
+  await assert.rejects(()=>verifyNativePreview(dir,'invalid'),/Invalid native preview source SHA/);
+  const put=async m=>writeNativeArtifact(manifestPath,JSON.stringify(m));
+  await put({...manifest,bytes:manifest.bytes+1});
+  await assert.rejects(()=>verifyNativePreview(dir,source),/byte count differs/);
+  await put({...manifest,sha256:'f'.repeat(64)});
+  await assert.rejects(()=>verifyNativePreview(dir,source),/digest differs/);
+  await put({...manifest,extra:true});
+  await assert.rejects(()=>verifyNativePreview(dir,source),/Invalid native preview manifest/);
+  const tampered=Buffer.concat([original,Buffer.from('\n')]);
+  await writeNativeArtifact(html,tampered);
+  await put({...manifest,bytes:tampered.length,sha256:createHash('sha256').update(tampered).digest('hex')});
+  await assert.rejects(()=>verifyNativePreview(dir,source),/fresh deterministic build/);
+  await writeNativeArtifact(html,original);
+  await put(manifest);
+  assert.deepEqual(await verifyNativePreview(dir,source),manifest);
+  await rm(html);
+  await assert.rejects(()=>verifyNativePreview(dir,source),{code:'ENOENT'});
+ }finally{await rm(dir,{recursive:true,force:true});}
 });

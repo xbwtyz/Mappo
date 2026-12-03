@@ -95,3 +95,10 @@ Keep existing full review/main/merge/release CI and legacy build/parity exactly 
 First HK-03 slice should establish a native build parity verifier using the already-existing builder and test surface, without editing the full workflow. Subsequent routing/legacy separation changes require reviewed exact-scope policy and test proof, including real hosted evidence. Retire only genuinely obsolete paths after this contract qualifies and the retention rules are reconciled.
 
 HK-02B is a documented census and proposed boundary, not removal authorization or runtime isolation proof beyond the existing builder. No runtime, workflow, test, schema or package change in this batch.
+
+
+## HK-02B qualified; HK-03A native standalone parity
+
+Exact census head `62b0a7931fdac868fb516276af1daf43316b3473`: [Scout 47022651440](https://github.com/xbwtyz/Mappo/actions/runs/47022651440) 18/18, observed isolated Scout 68 selected files; [draft CI 47022656526](https://github.com/xbwtyz/Mappo/actions/runs/47022656526) success, full suites skipped. Owner green.
+
+HK-03A candidate: existing isolated standalone builder now exports writeNativePreview and verifyNativePreview, with CLI --verify. Re-read actual HTML bytes and exact existing manifest fields, check valid expected source SHA, byte count and digest, and compare against fresh deterministic output. A self-consistent forged HTML/manifest pair fails parity. Local non-CI source null remains supported, hosted workflow independently checks checkout SHA and verifies retained HTML before and after Firefox/Chromium QA. Added temp-directory regression for correct build, source, size, hash, malformed manifest, substituted bundle, missing file and restoration. No manifest format, application runtime, schema, public API, full CI or legacy parity change; native preview scope already admits these exact paths. No legacy smoke or other tests removed. Qualification pending. Next HK-03B: native smoke inventory and explicit separation design, retain existing legacy checks until independently qualified replacement contract.
