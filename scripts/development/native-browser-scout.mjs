@@ -304,7 +304,9 @@ for(const engine of [chromium,firefox]){
   const weldRoot=ww.entities.find(e=>e.id===dcIds.targetId),weldOther=ww.entities.find(e=>e.kind==='road'&&e.id!==dcIds.targetId);
   const weldSource=weldOther.payload.startId,weldTarget=weldRoot.payload.startId;
   await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(weldArchive));
-  await get('nw-all-controls').click();await get('nw-fit').click();
+  // The preceding DC witness can leave Advanced tools either open or
+  // closed. Ensure the actual presentation state, never blind-toggle it.
+  if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
   if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
   await get('nw-kind').selectOption('junction');await get('nw-entity').selectOption(weldSource);
   await get('nw-tool-select').click();await get('nw-unified').check();
@@ -312,15 +314,21 @@ for(const engine of [chromium,firefox]){
   await get('nw-live-snap').uncheck();await get('nw-drag-axis').selectOption('free');
   const weldBase=await snapshot(),weldQ={operation:'junction-weld',sourceId:weldSource,targetId:weldTarget};
   const weldExpected=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},weldQ);
-  const weldFrame=await nwCaptureCameraFrame(async()=>{
-   const event=page.waitForEvent('download');await get('nw-save').click();
-   return JSON.parse((await readFile(await (await event).path())).toString('utf8'));
-  },()=>get('nw-map').boundingBox());
-  const weldFrom=nwFramePoint(weldFrame,entity(weldBase,weldSource).geometry.position),weldTo=nwFramePoint(weldFrame,entity(weldBase,weldTarget).geometry.position);
+  await get('nw-fit').click();
+  // Leave room around both endpoints for the mounted inspector and review
+  // strip, and read the actual camera after each cancel/layout change.
+  await get('nw-zoom-out').click();await get('nw-zoom-out').click();
   const weldDrag=async()=>{
+   const weldFrame=await nwCaptureCameraFrame(async()=>{
+    const event=page.waitForEvent('download');await get('nw-save').click();
+    return JSON.parse((await readFile(await (await event).path())).toString('utf8'));
+   },()=>get('nw-map').boundingBox());
+   const weldFrom=nwFramePoint(weldFrame,entity(weldBase,weldSource).geometry.position),weldTo=nwFramePoint(weldFrame,entity(weldBase,weldTarget).geometry.position);
+   for(const point of [weldFrom,weldTo])assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',point),'weld endpoint obscured');
    await get('nw-map').focus();await page.keyboard.down('q');
    try{
     await page.mouse.move(weldFrom.x,weldFrom.y);await page.mouse.down();await page.mouse.move(weldTo.x,weldTo.y,{steps:5});
+    await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('release to review junction weld'));
     assert.match(await get('nw-live-feedback').textContent(),/release to review junction weld/);
     assert.deepEqual(await snapshot(),weldBase);assert(await get('nw-apply').isDisabled());
     await page.mouse.up();
