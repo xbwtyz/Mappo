@@ -164,11 +164,15 @@ for(const engine of [chromium,firefox]){
   const boundaryEdited=await snapshot();assert.deepEqual(boundaryEdited.project.world.entities.find(e=>e.id===polySettlement.id).geometry.polygons,edited);
   assert.deepEqual(boundaryEdited.project.world.relations,boundaryBase.project.world.relations);
   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,boundaryCreated.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,boundaryEdited.project);
+  // Undo and redo advance revision even when the restored project is identical.
+  const censusBase=await snapshot();assert.deepEqual(censusBase.project,boundaryEdited.project);assert.equal(censusBase.revision,boundaryEdited.revision+2);
   const census=await page.evaluate(id=>window.Mappo.world.getLandCensus(id),polySettlement.id);
-  assert.equal(census.revision,boundaryEdited.revision);assert.equal(census.counts.occupied,0);
+  assert.equal(census.revision,censusBase.revision);assert.equal(census.counts.occupied,0);
+  const censusPicker=get('nw-selection-picker');
+  if((await censusPicker.getAttribute('open'))===null)await censusPicker.locator('summary').click();
   await get('nw-kind').selectOption('settlement');await get('nw-entity').selectOption(polySettlement.id);
   await page.locator('[data-nw-census="query"]').click();assert.match(await get('nw-details').textContent(),/0 occupying buildings/);
-  assert.deepEqual(await snapshot(),boundaryEdited);console.log('ROYAL_CENSUS '+JSON.stringify({engine:engine.name(),acceptedRevision:true,readOnly:true,inspector:true}));
+  assert.deepEqual(await snapshot(),censusBase);console.log('ROYAL_CENSUS '+JSON.stringify({engine:engine.name(),acceptedRevision:true,readOnly:true,inspector:true}));
   await get('nw-kind').selectOption('auto');
   console.log('ROYAL_BOUNDARIES '+JSON.stringify({engine:engine.name(),concave:true,holes:true,multipart:true,apiParity:true,undoRedo:true}));
   await get('nw-open').setInputFiles({name:'rl1-restore.mappo.json',mimeType:'application/json',buffer:saved});
