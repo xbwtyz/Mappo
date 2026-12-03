@@ -1514,3 +1514,26 @@ test('U-08D3: indexed combined frontage edits on disconnected roots remain publi
  assert.deepEqual(after.world.relations,base.world.relations);assert.deepEqual(after.world.allocation,base.world.allocation);
  api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base);
 });
+
+ 
+test('U-09A connectivity policy discovery matches every manifest operation and stays immutable',()=>{
+ const {api,host}=fixture(),base=host.view(),policy=api.edit.connectivityPolicy();
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
+ const supported=[...new Set(manifest.operations.filter(o=>Object.hasOwn(o.requestSchema.properties,'allowAccessLoss')).map(o=>o.operation))].sort();
+ assert.deepEqual([...policy.permissiveOperations].sort(),supported);
+ assert.deepEqual(policy,{defaultMode:'strict',optInField:'allowAccessLoss',permissiveOperations:policy.permissiveOperations,explicitDisconnectOperation:'access-disconnect'});
+ assert(api.capabilities.includes('edit.connectivityPolicy'));assert(Object.isFrozen(policy)&&Object.isFrozen(policy.permissiveOperations));
+ assert.notEqual(api.edit.connectivityPolicy(),policy);assert.equal(host.view(),base);
+});
+test('U-09A public connectivity admission rejects unsupported and malformed flags before dispatch',()=>{
+ const {api,host}=fixture(),base=host.view(),road=api.world.getEntities('road')[0],p=api.world.getEntities('parcel')[0],q={operation:'translate',targetId:p.id,dx:1,dy:0};
+ for(const flag of [true,false])for(const operation of ['road-width','junction-create','translate-direct','access-disconnect','path-point-move']){
+  assert.throws(()=>api.edit.preview({operation,targetId:road.id,width:road.payload.width,x:200,y:200,allowAccessLoss:flag}),e=>e.diagnostic.code==='UNSUPPORTED_CAPABILITY');
+ }
+ for(const value of [undefined,null,0,'true'])assert.throws(()=>api.edit.preview({...q,allowAccessLoss:value}),e=>e.diagnostic.code==='INVALID_INPUT');
+ const getter={...q};Object.defineProperty(getter,'allowAccessLoss',{enumerable:true,get(){throw Error('getter executed');}});
+ assert.throws(()=>api.edit.preview(getter),e=>e.diagnostic.code==='INVALID_INPUT');
+ const strict=api.edit.preview({...q,allowAccessLoss:false});assert(!Object.hasOwn(strict,'connectivity'));assert(!Object.hasOwn(strict.intent,'allowAccessLoss'));api.edit.cancel(strict.reviewId);
+ const permissive=api.edit.preview({...q,allowAccessLoss:true});assert.deepEqual(permissive.connectivity,{mode:'permissive',authorizedLossIds:[]});assert.deepEqual(strict.effects,permissive.effects);api.edit.cancel(permissive.reviewId);
+ assert.equal(host.view(),base);
+});

@@ -8,6 +8,25 @@ import {NwDiagnosticError} from './world-diagnostic.js';
 function nwConnectivityFail(message,code='RELATIONSHIP_CONFLICT',id=null){
  throw new NwDiagnosticError(code,'Native connectivity policy: '+message,id?{affectedRecordIds:[id]}:{},'connectivity-policy');
 }
+// One operation registry for public admission, editor discovery and
+// independently derived dependency scope. Public translate is normalized
+// to coordinated-move by the host; the alias is not a public operation.
+export const NW_CONNECTIVITY_POLICY=Object.freeze({
+ defaultMode:'strict',
+ optInField:'allowAccessLoss',
+ permissiveOperations:Object.freeze(['translate','group-translate','rotate','scale','frontage','vertex-frontage','road-reshape','vertex-move','vertex-delete','vertex-insert','edge-move']),
+ explicitDisconnectOperation:'access-disconnect'
+});
+export function nwValidatePublicConnectivityRequest(request){
+ if(!request||typeof request!=='object')return;
+ const field=Object.getOwnPropertyDescriptor(request,NW_CONNECTIVITY_POLICY.optInField);
+ if(!field)return;
+ if(!field.enumerable||!Object.hasOwn(field,'value')||typeof field.value!=='boolean')
+  nwConnectivityFail('invalid allowAccessLoss (access loss permission)','INVALID_INPUT');
+ const op=Object.getOwnPropertyDescriptor(request,'operation')?.value;
+ if(!NW_CONNECTIVITY_POLICY.permissiveOperations.includes(op))
+  nwConnectivityFail('allowAccessLoss unsupported for this operation','UNSUPPORTED_CAPABILITY');
+}
 function nwConnectivitySame(a,b,m){
  if(a.length!==b.length)return false;
  for(let k=0;k<a.length;k++){m.spend();if(a[k]!==b[k])return false;}
@@ -45,7 +64,7 @@ export function nwAssertExactConnectivityLoss(before,after,declared,m){
 export function nwNormalizeConnectivityPolicy(intent){
  if(!intent||typeof intent!=='object')nwConnectivityFail('missing normalized transaction intent','INTERNAL_VERIFICATION_DEFECT');
  if(intent.allowAccessLoss!==undefined&&typeof intent.allowAccessLoss!=='boolean')nwConnectivityFail('invalid access loss permission','INVALID_INPUT');
- const explicit=intent.operation==='access-disconnect',permissive=explicit||intent.allowAccessLoss===true;
+ const explicit=intent.operation===NW_CONNECTIVITY_POLICY.explicitDisconnectOperation,permissive=explicit||intent.allowAccessLoss===true;
  const scope=permissive?(['group-translate','rotate','scale'].includes(intent.operation)?intent.targetIds:['vertex-frontage','vertex-move','vertex-delete','vertex-insert','edge-move'].includes(intent.operation)?[]:[intent.targetId]):[];
  if(!Array.isArray(scope))nwConnectivityFail('invalid connectivity root scope','INTERNAL_VERIFICATION_DEFECT');
  for(const id of scope)nwParseAddress(id);
@@ -58,7 +77,7 @@ export function nwReviewConnectivity(before,after,intent,declared,effects,m){
  if(ids.length){
   // Derive dependent scope from original paths and actual root geometry,
   // not from a caller-supplied list or the proposed loss declaration.
-  if(policy.mode==='permissive'&&!policy.explicit&&['coordinated-move','group-translate','rotate','scale','frontage','vertex-frontage','road-reshape','vertex-move','vertex-delete','vertex-insert','edge-move'].includes(intent.operation))for(const row of nwInventoryAffectedAccess(before,after,m)){m.spend();scope.add(row.targetId);}
+  if(policy.mode==='permissive'&&!policy.explicit&&(intent.operation==='coordinated-move'||NW_CONNECTIVITY_POLICY.permissiveOperations.includes(intent.operation)))for(const row of nwInventoryAffectedAccess(before,after,m)){m.spend();scope.add(row.targetId);}
   for(const r of before.world.relations){m.spend();if(r.kind==='access-binding')oldBindings.add(r.sourceId);}
   for(const e of effects){m.spend();if(e.kind==='building')effectCounts.set(e.id,(effectCounts.get(e.id)||0)+1);}
  }

@@ -12,6 +12,10 @@
 
 Adds `edit.junctionWeld` and explicit `junction-weld` request with `sourceId` and `targetId`. Destination survives, source junction retires by exact consent, unserved incident roads retain IDs and interior controls. No implicit snap, served-source repair, new allocation or schema change. Qualification pending.
 
+### 0.33.0 development — U-09A connectivity policy
+
+Add discoverable `edit.connectivityPolicy` capability and read-only method; shared operation registry drives flag admission and dependent scope. Strict default and existing review shapes unchanged. Previously ignored connectivity flags on unsupported legacy operations now explicitly refuse; ordinary unknown-field legacy behavior is unchanged. No new edit operation, schema or work budget. Qualification pending.
+
 ## 0.32.0 — Royal Playground
 
 Optional `world.generate` mode `roads-only` creates a connected native road/junction test network with straight and bent roads, without parcels, buildings or access paths. The default `city` preserves the existing generator. Reset retains the last API generation mode. Mounted Playground toggle uses the same public generation method. No new methods, schema, permissions or save format. Qualification pending.

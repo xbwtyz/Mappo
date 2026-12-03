@@ -1,4 +1,5 @@
 import {NW_ACCESS_SERVICE_OPERATIONS,nwNormalizeAccessService} from './world-access-service.js';
+import {NW_CONNECTIVITY_POLICY,nwValidatePublicConnectivityRequest} from './world-connectivity-policy.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import {nwNormalizeReplication} from './world-replication.js';
 import {nwNormalizeFormation} from './world-formation.js';
@@ -146,7 +147,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:12,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.roadCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.roadCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -170,10 +171,12 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   }),
   edit:guard({
    vertexReference(){return vertexReference();},
+   connectivityPolicy(){return nwPublicCopy(NW_CONNECTIVITY_POLICY);},
    lastFault(){return lastFault;},
    diagnosticJournal(){return journal.snapshot();},
    clearDiagnosticJournal(){journal.clear();},
    preview(q,reference){
+    nwValidatePublicConnectivityRequest(q);
     if(q&&['translate-direct','translate-access','translate-adaptive'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value)){
      const i=nwPublicExactFields(q,['operation','targetId','dx','dy']);
      if(typeof i.targetId!=='string'||!Number.isFinite(i.dx)||!Number.isFinite(i.dy)||Math.abs(i.dx)>NW_TRANSLATION_MAX||Math.abs(i.dy)>NW_TRANSLATION_MAX||(!i.dx&&!i.dy))nwPublicFail('invalid translation intent');

@@ -45,6 +45,7 @@
     "edit.customPivot",
     "edit.frontage",
     "edit.accessService",
+    "edit.connectivityPolicy",
     "edit.vertices",
     "edit.vertexTopology",
     "edit.vertexFrontage",
@@ -2057,6 +2058,11 @@
       ],
       "returns": "unsubscribe function",
       "description": "Subscribe to asynchronous accepted-world notices; 64 distinct listeners maximum."
+    },
+    "edit.connectivityPolicy": {
+      "parameters": [],
+      "returns": "ConnectivityPolicy",
+      "description": "Detached immutable discovery of the strict default, supported permissive operation names and explicit disconnect operation."
     }
   },
   "operations": [
@@ -3879,7 +3885,7 @@
         "directOnly": "boolean",
         "attempts": "array",
         "vertexPlan": "record",
-        "connectivity": "record {mode: 'permissive', authorizedLossIds: string[]} (explicit access-disconnect or opt-in movement including groups)",
+        "connectivity": "record {mode: 'permissive', authorizedLossIds: string[]} (explicit access-disconnect or any supported opt-in geometry operation; empty for no new loss)",
         "policyTransfers": "array of records {from,to,actor,action,decision} for explicit access-regenerate policy transfer"
       }
     },
@@ -3975,6 +3981,14 @@
         "reason": "generate|open|apply|undo|redo",
         "revision": "integer",
         "worldId": "string"
+      }
+    },
+    "ConnectivityPolicy": {
+      "fields": {
+        "defaultMode": "'strict'",
+        "optInField": "'allowAccessLoss'",
+        "permissiveOperations": "string[]",
+        "explicitDisconnectOperation": "'access-disconnect'"
       }
     }
   },
