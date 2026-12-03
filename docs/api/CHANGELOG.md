@@ -10,7 +10,7 @@
 
 ## 0.35.0 — Dynamic Crossroads (development candidate)
 
-Strict coordinated road/junction and network-only group translation and strict road reshape may construct multiple exact X/T junctions in one atomic review, including eligible served-provider station remapping and bounded original-provider same-side access repair. Capability `edit.dynamicCrossroads`; no new request fields. Direct-only, permissive access-loss, mixed groups, unsupported/protected routes and unrelated alternate-provider topology remain outside this contract. Previously refused edits can now propose fresh topology identities and companion effects; inspect the entire reviewed ID list. Schema 12 unchanged. Mounted qualification pending.
+Strict coordinated road/junction and network-only group translation and strict road reshape may construct multiple exact X/T junctions in one atomic review, including eligible served-provider station remapping and bounded original-provider same-side access repair. Capability `edit.dynamicCrossroads`; no new request fields. Direct-only, permissive access-loss, mixed groups, unsupported/protected routes and unrelated alternate-provider topology remain outside this contract. Previously refused edits can now propose fresh topology identities and companion effects; inspect the entire reviewed ID list. Schema 12 unchanged. Exact DC-5 mounted Firefox/Chromium and Node Scout 19/19 qualified at `adedefdc93a440acf1717184306838528461de7f` (47068768902); owner hands-on acceptance and release remain separate.
 
 ## 0.34.0 — Royal Highways connected widths
 

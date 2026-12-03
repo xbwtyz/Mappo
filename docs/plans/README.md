@@ -6,7 +6,7 @@
 
 ## Active development — MappoStudio / New World (0.4.0-dev, Schema 12)
 
-The current development line is `feature/new-world-native-foundation` (draft PR #165). U-09A qualified at `032ee6956bf0c66f281f71fbdd90d885a1301c68`. The independent repository transfer is superseded by [Operation Housekeeping](0.4x/operation-housekeeping.md). After organizational cleanup, resume [Royal Access Emancipation](0.4x/royal-access-emancipation.md) at U-09B, then the remaining New World milestones. The entire New World operation, not this campaign alone, is the 0.4.0 release gate.
+The current development line is `feature/new-world-native-foundation` (draft PR #165). Dynamic Crossroads completed automated qualification at `adedefdc93a440acf1717184306838528461de7f`, API 0.35.0, Schema 12. Begin [Great Reconciliation](0.4x/great-reconciliation.md) to reconcile all 113 constitutional decisions against actual native evidence before further feature scheduling. The entire New World operation, not one campaign, is the 0.4.0 release gate. Owner hands-on acceptance and separate release approval remain outstanding.
 
 [Royal Renaissance](0.4x/royal-renaissance.md) · [Royal Instruments II](0.4x/royal-instruments-ii.md) · [Operation Fireproof](0.4x/operation-fireproof.md) · [Connected road width reconciliation](0.4x/connected-road-width-reconciliation.md)
 
