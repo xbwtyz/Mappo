@@ -365,13 +365,15 @@ test('RC-4A access dependency candidates conservatively cover full recovery inve
  const spec=RC_COHORT.find(s=>s.id==='sparse-96'),bytes=rcFixture(spec);
  const h=rcHost('off'),base=h.open(bytes).document.project;
  function verify(label,staged,expectedFallback=null,required=null){
-  const before=digest(staged),referenceMeter=nwCreateStructureMeter(),reference=nwInventoryAffectedAccess(base,staged,referenceMeter);
+  // Staged obstruction/retirement witnesses are deliberately invalid. Compare
+  // raw snapshot bytes for immutability without invoking admission validation.
+  const before=JSON.stringify(staged),referenceMeter=nwCreateStructureMeter(),reference=nwInventoryAffectedAccess(base,staged,referenceMeter);
   const probe=rcAccessDependencyProbe(base,staged);
   assert.equal(probe.fallback,expectedFallback);
   for(const row of reference)assert(probe.candidateIds.includes(row.targetId),label+' missed '+row.targetId);
   if(required)assert(probe.candidateIds.includes(required),label+' missing required dependent');
   assert.deepEqual(rcAccessDependencyProbe(base,staged),probe);
-  assert.equal(digest(staged),before);
+  assert.equal(JSON.stringify(staged),before);
   console.log('ROYAL_DEPENDENCY_CENSUS '+JSON.stringify({label,reference:reference.length,referenceWork:referenceMeter.snapshot().spent,...probe}));
  }
  for(const c of rcCases(base).filter(c=>c.expect==='committed')){
