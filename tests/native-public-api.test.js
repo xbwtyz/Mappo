@@ -1723,10 +1723,12 @@ test('RL-2: polygon land commands preserve unrelated records, reject invalid sha
   const prior=host.view().document.project;apply({operation:op,targetId:id,polygons:changed});const after=host.view().document.project;
   assert.deepEqual(api.world.getEntity(id).geometry.polygons,changed);
   api.edit.undo();assert.deepEqual(host.view().document.project,prior);api.edit.redo();assert.deepEqual(host.view().document.project,after);
-  const bad=structuredClone(changed);bad[0].outer.reverse();assert.throws(()=>api.edit.preview({operation:op,targetId:id,polygons:bad}));assert.equal(host.view().document.project,after);
+  // Redo may reconstruct the accepted view; capture its actual identity before refusal.
+  const replayedView=host.view();
+  const bad=structuredClone(changed);bad[0].outer.reverse();assert.throws(()=>api.edit.preview({operation:op,targetId:id,polygons:bad}));assert.equal(host.view(),replayedView);
   const overlap=structuredClone(changed);overlap[1]=structuredClone(overlap[0]);assert.throws(()=>api.edit.preview({operation:op,targetId:id,polygons:overlap}));
   const outside=structuredClone(changed);outside[0].holes[0]=outside[0].holes[0].map(p=>({x:p.x+1000,y:p.y}));assert.throws(()=>api.edit.preview({operation:op,targetId:id,polygons:outside}));
-  assert.deepEqual(host.view().document.project,after);
+  assert.equal(host.view(),replayedView);assert.deepEqual(host.view().document.project,after);
  }
  const accepted=host.view().document.project;assert.deepEqual(accepted.world.relations,base.world.relations);
  const bytes=api.world.exportArchive();api.world.importArchive({text:bytes,replace:true});assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(accepted));
