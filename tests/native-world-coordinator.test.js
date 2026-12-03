@@ -1,6 +1,9 @@
 import {nwChooseAccessRecovery} from '../src/native/world-access-recovery.js';
 import {nwBuildTranslation} from '../src/native/world-transformation.js';
-import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
+import { nwGetDiagnostic,nwGetDiagnosticCauses } from '../src/native/world-diagnostic.js';
+import {nwValidateRelationships} from '../src/native/world-relationships.js';
+import {nwDisconnectedIds} from '../src/native/world-access-service.js';
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
@@ -270,4 +273,84 @@ test('Unification lifecycle primitive regenerates with old width, monotone new I
  assert.notEqual(path.id,a.path.id);assert.equal(path.payload.width,a.path.payload.width);
  assert.deepEqual(nwCanonicalWorldBytes(nwBuildCoordinated(base,i,plan).project),nwCanonicalWorldBytes(proposal.project));
  assert.deepEqual(nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects),proposal.effects);
+});
+
+
+// U-10A: small paired empirical cohort, no enlarged budget, no demolition.
+// Each division starts from the same deterministic fresh accepted project.
+test('The Access Trials — strict versus permissive paired Scout',()=>{
+ const cases=['short-building-move','blocked-entrance-move','building-rotation','blocked-entrance-resize','two-building-long-move','network-long-move'],rows=[];
+ const digest=p=>createHash('sha256').update(nwCanonicalWorldBytes(p)).digest('hex');
+ const routeStats=p=>{
+  const paths=p.world.entities.filter(e=>e.kind==='accessPath');
+  let length=0,bends=0;
+  for(const path of paths){const pts=path.geometry.points;
+   for(let i=1;i<pts.length;i++)length+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+   for(let i=1;i+1<pts.length;i++){const a=pts[i-1],b=pts[i],c=pts[i+1],x=b.x-a.x,y=b.y-a.y,u=c.x-b.x,v=c.y-b.y;
+    if(Math.abs(x*v-y*u)>1e-8||x*u+y*v<0)bends++;
+   }
+  }
+  return {paths:paths.length,lengthM:Math.round(length*1000)/1000,bends};
+ };
+ for(const id of cases)for(const mode of ['strict','permissive']){
+  const f=unionFixture(),{host:h,base,first,neighbor}=f,prior=h.view(),history=h.history(),baseHash=digest(base);
+  const targetIds=[first.id],permissive=mode==='permissive';
+  let request,preview;
+  if(id==='short-building-move'||id==='blocked-entrance-move'){
+   request=id==='short-building-move'?{targetId:first.id,dx:1,dy:0,allowClearance:false}:accessPocket(f);
+   preview=q=>h.previewCoordinated(q);
+  }else if(id==='building-rotation'){
+   request={operation:'rotate',targetIds,angleDegrees:90};preview=q=>h.previewRotation(q,false);
+  }else if(id==='blocked-entrance-resize'){
+   const factor=.5,t=first.geometry.transform,n=neighbor.geometry.transform,top=Math.max(...neighbor.geometry.polygons[0].outer.map(p=>p.y));
+   const x=n.x+neighbor.payload.ports[0].point.x-first.payload.ports[0].point.x*factor,y=n.y+top+.1;
+   request={operation:'scale',mode:'resize',targetIds,factor,pivot:{x:(x-factor*t.x)/(1-factor),y:(y-factor*t.y)/(1-factor)}};
+   preview=q=>h.previewScale(q);
+  }else{
+   request={operation:'group-translate',targetIds:id==='two-building-long-move'?[first.id,neighbor.id]:base.world.entities.filter(e=>e.kind==='road').map(e=>e.id),dx:id==='two-building-long-move'?250:0,dy:id==='network-long-move'?250:0};
+   preview=q=>h.previewGroup(q,false,false);
+  }
+  const q={...request,...(permissive?{allowAccessLoss:true}:{})};
+  let review=null,diagnostic=null,causes=[];
+  try{review=preview(q);}catch(e){
+   diagnostic=nwGetDiagnostic(e);causes=nwGetDiagnosticCauses(e).map(d=>d.code);
+   if(!diagnostic||!['NO_VERIFIED_CANDIDATE','GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','AUTHORITY_RESTRICTION','RESOURCE_EXHAUSTED','CANDIDATE_UNAVAILABLE','CANDIDATE_UNSUPPORTED'].includes(diagnostic.code))throw e;
+  }
+  assert.equal(h.view(),prior);assert.deepEqual(h.history(),history);
+  assert.equal(h.attemptWork().review.limit,2000000);
+  assert(h.attemptWork().review.spent<=2000000);
+  let after=base,loss=[],effects=[],applyWork=null;
+  if(review){
+   after=apply(h,review);effects=review.effects;
+   const priorLost=nwDisconnectedIds(base,nwCreateStructureMeter()),nextLost=nwDisconnectedIds(after,nwCreateStructureMeter());
+   loss=[...nextLost].filter(id=>!priorLost.has(id)).sort();
+   assert.deepEqual(loss,review.connectivity.authorizedLossIds);
+   if(!permissive)assert.equal(loss.length,0);
+   assert.deepEqual(after.world.policies,base.world.policies);
+   const nextIds=new Set(after.world.entities.map(e=>e.id));
+   assert(base.world.entities.filter(e=>e.kind!=='accessPath').every(e=>nextIds.has(e.id)),'no demolition division');
+   nwValidateRelationships(after,nwCreateStructureMeter());
+   assert.equal(h.attemptWork().apply.limit,4000000);
+   assert(h.attemptWork().apply.spent<=4000000&&h.attemptWork().apply.success);
+   applyWork=h.attemptWork().apply.spent;
+  }else assert.equal(h.attemptWork().review.success,false);
+  const row={caseId:id,mode,baseHash,resultHash:digest(after),outcome:review?(loss.length?'accepted-disconnected':'accepted-connected'):'refused',lossCount:loss.length,strategy:review?.strategy??null,reason:diagnostic?.code??null,causes,reviewWork:h.attemptWork().review.spent,applyWork,pathsCreated:effects.filter(e=>e.kind==='accessPath'&&e.action==='create').length,pathsRetired:effects.filter(e=>e.kind==='accessPath'&&e.action==='retire').length,pathsReshaped:effects.filter(e=>e.kind==='accessPath'&&e.action==='reshape').length,before:routeStats(base),after:routeStats(after)};
+  if(review){
+   const allocation=after.world.allocation,withAllocation=p=>({...p,world:{...p.world,allocation}});
+   assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(withAllocation(base)));
+   assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(after));
+   assert.deepEqual(nwCanonicalWorldBytes(h.open(h.save()).document.project),nwCanonicalWorldBytes(after));
+  }else{assert.equal(h.view(),prior);assert.deepEqual(h.history(),history);}
+  rows.push(row);console.log('NATIVE_ACCESS_TRIAL '+JSON.stringify(row));
+ }
+ assert.equal(rows.length,12);
+ for(const id of cases){const [a,b]=rows.filter(r=>r.caseId===id);assert.equal(a.baseHash,b.baseHash);assert.equal(a.mode,'strict');assert.equal(b.mode,'permissive');}
+ for(const id of ['blocked-entrance-move','blocked-entrance-resize']){
+  const [a,b]=rows.filter(r=>r.caseId===id);assert.equal(a.outcome,'refused');assert.equal(b.outcome,'accepted-disconnected');assert.equal(b.lossCount,1);
+ }
+ const summary=Object.fromEntries(['strict','permissive'].map(mode=>{
+  const r=rows.filter(x=>x.mode===mode),sum=k=>r.reduce((n,x)=>n+(x[k]??0),0);
+  return [mode,{scheduled:r.length,connected:r.filter(x=>x.outcome==='accepted-connected').length,disconnected:r.filter(x=>x.outcome==='accepted-disconnected').length,refused:r.filter(x=>x.outcome==='refused').length,authorityRefusals:r.filter(x=>x.outcome==='refused'&&(x.reason==='AUTHORITY_RESTRICTION'||x.causes.includes('AUTHORITY_RESTRICTION'))).length,exhaustionRefusals:r.filter(x=>x.outcome==='refused'&&(x.reason==='RESOURCE_EXHAUSTED'||x.causes.includes('RESOURCE_EXHAUSTED'))).length,reviewWork:sum('reviewWork'),applyWork:sum('applyWork'),pathsCreated:sum('pathsCreated'),pathsRetired:sum('pathsRetired'),pathsReshaped:sum('pathsReshaped'),lossCount:sum('lossCount')}];
+ }));
+ console.log('NATIVE_ACCESS_TRIAL_SUMMARY '+JSON.stringify({seed:42,preset:'small',pairedCases:cases.length,executed:rows.length,summary}));
 });
