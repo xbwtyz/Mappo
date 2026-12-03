@@ -123,7 +123,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   else nwVerifyTranslationDelta(project,proposal.project,proposal.intent,proposal.effects,m);
   });
   const {plan,bytes}=nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:nwCanonicalWorldBytes(proposal.project,m)}));
-  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
+  const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
   pending={base,review,bytes,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group?nwHostFreeze(reservation):reservation};success=true;return review;
   }finally{lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});}
  }
@@ -191,6 +191,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const bytes=nwRequireIndependentVerification(()=>nwCanonicalWorldBytes(next.project,m));
    if(!sameBytes(bytes,p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed geometry differs from independently verified result');
    if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed effects differ');
+    if(JSON.stringify(next.policyTransfers??[])!==JSON.stringify(review.policyTransfers??[]))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed policy transfers differ');
    const beforeBytes=nwRequireIndependentVerification(()=>nwCanonicalWorldBytes(p.base.document.project,m));
    m.spend(Math.ceil((bytes.length+beforeBytes.length)/64));
    if(beforeBytes.length+bytes.length>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');

@@ -59,3 +59,16 @@ test('AE-1 incomplete/shared/referenced closures stay ineligible; exhaustion and
  w.relations.pop();w.relations.push({id:'synthetic-membership',kind:'member-of',sourceId:path.id,targetId:building.id,payload:{role:'member'}});
  assert.equal(nwInspectAccessPolicy(p,path.id).eligibleForAutomaticLifecycle,false);
 });
+
+test('U-05 authorized lifecycle depends on action permissions, not provenance',()=>{
+ for(const origin of ['authored','imported','duplicated']){
+  const {p,w,path,binding,edge}=accessPolicyFixture();path.origin=origin;
+  const rules=[accessRule(path.id,'retire','allow'),accessRule(path.id,'reconstruct','allow'),...([binding,edge].flatMap(r=>['detach','retire'].map(action=>accessRule(r.id,action,'allow'))))];
+  w.policies.rules.push(...rules);
+  const before=structuredClone(p),r=nwInspectAccessPolicy(p,path.id);
+  assert.equal(r.originClass,'manual');assert.equal(r.eligibleForAutomaticLifecycle,false);assert.equal(r.eligibleForAuthorizedLifecycle,true);
+  assert.equal(r.decisions.reshape.allowed,false);assert.deepEqual(p,before);
+  w.policies.rules.find(r=>r.targetId===edge.id&&r.action==='retire').decision='deny';
+  assert.equal(nwInspectAccessPolicy(p,path.id).eligibleForAuthorizedLifecycle,false);
+ }
+});

@@ -1,7 +1,7 @@
 // AE-4: detached transaction-scoped lifecycle recovery. The operation
 // supplies its own root builder and independent verifier. Intermediate
 // disconnected or regenerated geometry is never published.
-import {nwInspectAccessPolicy} from './world-access-policy.js';
+import {nwInspectAccessPolicy,nwRequireAccessLifecycle} from './world-access-policy.js';
 import {nwBuildAccessService,nwChooseAccessService,nwVerifyAccessServiceDelta,nwDisconnectedIds} from './world-access-service.js';
 import {nwValidateRelationships} from './world-relationships.js';
 import {nwCanonicalWorldBytes} from './world-archive.js';
@@ -26,8 +26,11 @@ function nwRecoveryStart(base,targetId,m){
  for(const e of w.entities){m.spend();if(e.id===binding.targetId)path=e;}
  if(path?.kind!=='accessPath')nwRecoveryFail('unsupported provider','CANDIDATE_UNSUPPORTED');
  const policy=nwInspectAccessPolicy(base,path.id,m);
- if(!policy.exclusive||policy.originClass!=='automatic')nwRecoveryFail('requires exclusive automatic access','CANDIDATE_UNSUPPORTED');
- if(!policy.decisions.disconnect.allowed||!policy.decisions.reconstruct.allowed)nwRecoveryFail('access lifecycle authority denied','AUTHORITY_RESTRICTION');
+ // Permission—not historical origin—controls eligibility. The detached
+ // collection still refuses any direct rule that cannot survive its
+ // intermediate disconnect; explicit service regeneration can transfer.
+ try{nwRequireAccessLifecycle(policy,'disconnect');nwRequireAccessLifecycle(policy,'reconstruct');}
+ catch(e){if(nwIsEngineRefusal(e,'access-policy'))nwRecoveryFail(e.message,e.diagnostic.code);throw e;}
  const disconnect={operation:'access-disconnect',targetId},reconnect={operation:'access-reconnect',targetId};
  return {targetId,disconnect,reconnect,pathId:path.id,width:path.payload.width};
 }

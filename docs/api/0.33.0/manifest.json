@@ -1908,6 +1908,9 @@
                   "targetId": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "transferPolicy": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -3738,7 +3741,7 @@
     },
     {
       "operation": "access-regenerate",
-      "description": "Replace exclusive automatic route with a new reviewed route.",
+      "description": "Replace an authorized exclusive route with a new reviewed route.",
       "referenceRequired": false,
       "requestSchema": {
         "type": "object",
@@ -3749,6 +3752,9 @@
           "targetId": {
             "type": "string",
             "minLength": 1
+          },
+          "transferPolicy": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3757,7 +3763,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Preserve width, building, entrance and unrelated infrastructure; allocate new IDs."
+      "note": "Preserve width, building, entrance and unrelated infrastructure; allocate new IDs. Optional transferPolicy:true explicitly maps direct rules to replacement records; locks still refuse, manual origins need applicable explicit lifecycle authority."
     }
   ],
   "responses": {
@@ -3803,7 +3809,8 @@
         "directOnly": "boolean",
         "attempts": "array",
         "vertexPlan": "record",
-        "connectivity": "record {mode: 'permissive', authorizedLossIds: string[]} (explicit access-disconnect or opt-in movement)"
+        "connectivity": "record {mode: 'permissive', authorizedLossIds: string[]} (explicit access-disconnect or opt-in movement)",
+        "policyTransfers": "array of records {from,to,actor,action,decision} for explicit access-regenerate policy transfer"
       }
     },
     "Effect": {

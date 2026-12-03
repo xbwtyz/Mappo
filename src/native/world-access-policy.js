@@ -70,5 +70,15 @@ export function nwInspectAccessPolicy(project,pathId,m=nwCreateStructureMeter())
  const classification=hard.size||explicit.size?'protected':originClass;
  return Object.freeze({pathId,originClass,classification,exclusive,
   eligibleForAutomaticLifecycle:automatic&&exclusive&&decisions.disconnect.allowed&&decisions.reconstruct.allowed,
+  eligibleForAuthorizedLifecycle:exclusive&&decisions.disconnect.allowed&&decisions.reconstruct.allowed,
   hardProtections:sorted(hard),explicitDenials:sorted(explicit),decisions:Object.freeze(decisions)});
+}
+
+// U-05: permission and supported topology are independent of provenance.
+// This does not grant permission to discard attached rules or locks.
+export function nwRequireAccessLifecycle(policy,action){
+ if(!['disconnect','reconstruct'].includes(action))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Native access policy: invalid lifecycle action',{},'access-policy');
+ const evidence={affectedRecordIds:[policy.pathId]};
+ if(!policy.exclusive)throw new NwDiagnosticError('CANDIDATE_UNSUPPORTED','Native access policy: requires exclusive complete public access closure',evidence,'access-policy');
+ if(!policy.decisions[action].allowed)throw new NwDiagnosticError('AUTHORITY_RESTRICTION','Native access policy: access lifecycle authority denied',evidence,'access-policy');
 }
