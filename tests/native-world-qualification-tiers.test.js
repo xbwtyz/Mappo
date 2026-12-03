@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nativeQualificationTier} from '../scripts/ci-focused.mjs';
+import {successorRequestedTier} from '../scripts/development/native-successor-regression.mjs';
 export const WORLD_KEYS=Object.freeze(['small:42','small:2026','medium:42','medium:2026','large:42','large:2026']);
 const SCOUT=Object.freeze([['longitudinal',0.1],['perpendicular',1],['diagonal',12],['perpendicular',48]].map(Object.freeze));
 const GRAND=Object.freeze(['longitudinal','perpendicular','diagonal'].flatMap(direction=>[0.1,1,12,48].map(distance=>Object.freeze([direction,distance]))));
@@ -35,10 +35,10 @@ test('native displacement tiers have fixed nested complete denominators',()=>{
  }
  for(const key of sets.scout)assert(sets.vanguard.has(key));
  for(const key of sets.vanguard)assert(sets.grand.has(key));
- assert.equal(nativeQualificationTier('[native-foundation]','isolated'),'scout');
- for(const tier of Object.keys(counts))assert.equal(nativeQualificationTier('[native-qualification-'+tier+']','isolated'),tier);
- assert.equal(nativeQualificationTier('[native-qualification-scout]','fallback'),'grand');
- assert.equal(nativeQualificationTier('[native-qualification-scout]','none'),'grand');
- assert.throws(()=>nativeQualificationTier('[native-qualification-scout] [native-qualification-grand]','isolated'),/ambiguous/);
- assert.throws(()=>nativeQualificationTier('[native-qualification-other]','isolated'),/Invalid/);
+ // Exercise the actual native-only hosted selector, not the retired legacy
+ // fallback. The corpus denominators and nesting above are unchanged.
+ assert.equal(successorRequestedTier('ordinary native development'),'scout');
+ assert.equal(successorRequestedTier('[native-successor-scout]'),'scout');
+ assert.equal(successorRequestedTier('[native-successor-full]'),'grand');
+ for(const invalid of ['[native-successor-scout] [native-successor-full]','[native-successor-full] [native-successor-full]','[native-successor-other]'])assert.throws(()=>successorRequestedTier(invalid),/successor request/);
 });
