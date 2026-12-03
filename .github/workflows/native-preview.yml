@@ -9,6 +9,7 @@ on:
       - 'scripts/development/native-browser-helpers.mjs'
       - 'scripts/development/native-browser-scout.mjs'
       - 'scripts/development/native-browser-tiers.mjs'
+      - 'scripts/development/native-browser-rotation.mjs'
       - 'docs/api/**/manifest.json'
       - '.github/workflows/native-preview.yml'
 permissions:
@@ -78,9 +79,10 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: npm install --no-save --no-package-lock playwright@1.56.1
       - name: Verify essential native offline browser witnesses
-        if: needs.route.outputs.mode == 'scout'
+        if: needs.route.outputs.mode == 'scout' || needs.route.outputs.mode == 'vanguard-rotation'
         env:
           HOME: /root
+          MAPPO_PREVIEW_MODE: ${{ needs.route.outputs.mode }}
         run: node scripts/development/native-browser-scout.mjs
       - name: Verify complete native offline browser regression
         if: needs.route.outputs.mode == 'full-browser'
@@ -94,7 +96,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: mappo-new-world-${{ needs.route.outputs.tier }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: mappo-new-world-${{ needs.route.outputs.mode == 'vanguard-rotation' && 'vanguard-rotation' || needs.route.outputs.tier }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/native-preview/
           if-no-files-found: error
           retention-days: 14

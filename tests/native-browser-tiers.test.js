@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {nativePreviewTier,nativePreviewMode,verifyScoutWitnesses,SCOUT_WITNESSES} from '../scripts/development/native-browser-tiers.mjs';
+import {nativePreviewTier,nativePreviewMode,nativePreviewRoute,verifyScoutWitnesses,SCOUT_WITNESSES} from '../scripts/development/native-browser-tiers.mjs';
+import {rotationWorlds,verifyRotationWitnesses} from '../scripts/development/native-browser-rotation.mjs';
 test('Swift Preview defaults to Scout; explicit tiers are distinct and invalid markers fail closed',()=>{
  assert.equal(nativePreviewTier('[native-foundation]'),'scout');
  for(const t of ['forge','scout','vanguard','grand'])assert.equal(nativePreviewTier('[native-preview-'+t+']'),t);
@@ -26,4 +27,29 @@ test('Preview trigger distinguishes runtime and browser inputs from generic Node
  assert(workflow.includes('node scripts/development/native-browser-qa.mjs'));
  assert(workflow.includes('node scripts/development/native-browser-scout.mjs'));
  assert(workflow.includes("needs.route.outputs.mode != 'build-only'"));
+});
+
+
+test('Vanguard rotation is explicit and never silently substitutes for full browser coverage',()=>{
+ assert.deepEqual(nativePreviewRoute('[native-preview-vanguard] [native-browser-rotation]'),{tier:'vanguard',category:'rotation',mode:'vanguard-rotation'});
+ assert.equal(nativePreviewRoute('[native-preview-vanguard]').mode,'full-browser');
+ assert.equal(nativePreviewRoute('[native-preview-grand]').mode,'full-browser');
+ for(const message of ['[native-browser-rotation]','[native-preview-grand] [native-browser-rotation]','[native-preview-vanguard] [native-browser-unknown]','[native-preview-vanguard] [native-browser-rotation] [native-browser-rotation]'])
+  assert.throws(()=>nativePreviewRoute(message),/category/);
+ assert.throws(()=>rotationWorlds('scout'));
+ assert.deepEqual(rotationWorlds('grand'),[['small',42],['medium',2026],['large',42]]);
+ assert.deepEqual(rotationWorlds('vanguard'),[['small',42]]);
+ for(const scope of ['grand','vanguard']){
+  const trials=rotationWorlds(scope).flatMap(([preset,seed])=>['parcels','first-building','last-building','building-provider','roads','junctions'].flatMap(group=>[15,90,-135,180].map(angleDegrees=>({preset,seed,group,angleDegrees,accepted:true,strategy:'direct',effects:[]}))));
+  const results=['chromium','firefox'].map(browser=>({browser,trials:structuredClone(trials)}));
+  assert.equal(verifyRotationWitnesses(results,scope),scope==='grand'?144:48);
+  for(const mutate of [r=>r[0].trials.pop(),r=>r[0].trials[0].angleDegrees=10,r=>r[1].trials[0].accepted=false,r=>r[1].browser='chromium']){
+   const bad=structuredClone(results);mutate(bad);assert.throws(()=>verifyRotationWitnesses(bad,scope));
+  }
+ }
+ const full=readFileSync(new URL('../scripts/development/native-browser-qa.mjs',import.meta.url),'utf8');
+ assert(full.includes("qualifyRotationApi(page,engine.name(),'grand')"));
+ const workflow=readFileSync(new URL('../.github/workflows/native-preview.yml',import.meta.url),'utf8');
+ assert(workflow.includes('native-browser-rotation.mjs'));
+ assert(workflow.includes("needs.route.outputs.mode == 'vanguard-rotation'"));
 });

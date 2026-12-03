@@ -4,12 +4,15 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
 import {nwExpectedApiInventory} from './native-browser-helpers.mjs';
 import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
+import {qualifyRotationApi,verifyRotationWitnesses} from './native-browser-rotation.mjs';
 import {verifyNativePreview} from './native-standalone.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url);
 const manifest=await verifyNativePreview();
 const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
-const inventory=nwExpectedApiInventory(apiContract),results=[];
+const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[];
+const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
+if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
 for(const engine of [chromium,firefox]){
  const browser=await engine.launch({headless:true});
  try{
@@ -64,12 +67,18 @@ for(const engine of [chromium,firefox]){
   await get('nw-open').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.deepEqual(await snapshot(),restored);
+  if(mode==='vanguard-rotation')rotation.push(await qualifyRotationApi(page,engine.name(),'vanguard'));
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   await page.screenshot({path:new URL(engine.name()+'-scout.png',dir).pathname});
   results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true});
  }finally{await browser.close();}
 }
 verifyScoutWitnesses(results);
+if(mode==='vanguard-rotation'){
+ const totalTrials=verifyRotationWitnesses(rotation,'vanguard');
+ await writeFile(new URL('browser-vanguard-rotation.json',dir),JSON.stringify({version:1,tier:'vanguard',category:'rotation',manifest,totalTrials,browsers:rotation},null,2)+'\n');
+ console.log('NATIVE_BROWSER_VANGUARD_ROTATION '+JSON.stringify({totalTrials,browsers:rotation.map(r=>({engine:r.browser,accepted:r.trials.filter(t=>t.accepted).length,refused:r.trials.filter(t=>!t.accepted).length}))}));
+}
 assert.deepEqual(await verifyNativePreview(),manifest);
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
 await writeFile(new URL('browser-scout-evidence.json',dir),JSON.stringify({version:1,tier:'scout',manifest,results},null,2)+'\n');
