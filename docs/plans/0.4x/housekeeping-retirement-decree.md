@@ -30,3 +30,37 @@ Generic reference review so far: scripts/build.mjs and tests/build.test.js use A
 ## Proposed revised order
 
 HK-05C1A finish generic consumer disposition and catalog; HK-05C1B approved bounded retirement routing and adversarial proof (or explicit existing full CI approval); HK-05C1C separately approved full successor implementation/qualification and coverage reconciliation as required; HK-05C2 pilot execution only after all applicable prerequisites and specific authorization, then separate larger proposals; HK-05C3 legacy retirement only after full successor proof and explicit scope. Keep HK-06 packaging and HK-07 qualification. No automatic tournament.
+
+
+## HK-05C1A — Pilot consumer disposition and durable catalog
+
+Exact review head `90f90ebae1018de3dd922391f0214bb8f0d21e34`, tree `796fdccdc94928584fb110df3d000ca743fd8532`. Complete recursive current, archive and historical atlas-linked commit `4297fff94af1a5b262d7ab70b67c25c8572bf80a` trees independently read. Each of the five exact pilot blobs matches in all three. Current and archive have 130 dist paths, historical atlas tree has 104. No changes to pilot contents since original Appraisal. Historical atlas markdown and SVG link to the pinned historical commit; Pass C and legacy-retirement tables record names and hashes rather than requiring live files. New decree records pilot names intentionally. Historical checkpoint artifacts must be accessed at their own exact source, not a later cleaned tip.
+
+| Pilot path | Durable archive link |
+|---|---|
+| dist/mappo-0.1-dev.1.html | [Pinned archive](https://github.com/xbwtyz/Mappo/blob/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9/dist/mappo-0.1-dev.1.html) |
+| dist/mappo-0.1-dev.2.html | [Pinned archive](https://github.com/xbwtyz/Mappo/blob/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9/dist/mappo-0.1-dev.2.html) |
+| dist/mappo-0.1-dev.3a.html | [Pinned archive](https://github.com/xbwtyz/Mappo/blob/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9/dist/mappo-0.1-dev.3a.html) |
+| dist/mappo-0.1-dev.3a1.html | [Pinned archive](https://github.com/xbwtyz/Mappo/blob/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9/dist/mappo-0.1-dev.3a1.html) |
+| dist/mappo-0.1-dev.3a2.html | [Pinned archive](https://github.com/xbwtyz/Mappo/blob/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9/dist/mappo-0.1-dev.3a2.html) |
+
+### All 36 original generic leads — pilot-specific disposition
+
+| Consumer(s) | Finding |
+|---|---|
+| .github/PULL_REQUEST_TEMPLATE.md; AGENTS.md; README.md | Policy and current-version instructions; retention amendment and explicit pilot approval remain binding. |
+| .github/workflows/ci-fast.yml, ci-node-timing.yml, ci.yml, native-successor.yml | Current APP_VERSION pair and clean checkout parity; committed deletions would not themselves dirty the build worktree; existing deletion routing still requires separate qualification. |
+| .github/workflows/pages.yml | Copies entire dist, requires 26+ files. Pilot leaves 125; external URLs at future merge remain a publishing issue. Do not edit or deploy Pages. |
+| .github/workflows/release.yml | Explicit 0.3.0 pair; protected. |
+| .github/workflows/standalone-build.yml | Isolated exact-source build branch and current numeric x.y.z-dev version only; pilot 0.1-dev.* not admitted by version pattern. |
+| index.template.html; src/core/version.js; src/data/migrations.js; src/data/project-format.js | Version template/metadata and save logic, not pilot file loaders. |
+| scripts/build.mjs; tests/build.test.js; scripts/development/manual-acceptance.mjs; tests/dev-opt-work-cycle.test.js | Current APP_VERSION build and parity. Legacy package is 0.3.0; preserve pair. |
+| scripts/building-components-browser-qa.mjs; scripts/courtyard-access-browser-qa.mjs; scripts/inspector-a3-browser-qa.mjs | Explicit 0.2.15, 0.2.16, 0.2.14 and 0.2.19 witnesses held. |
+| scripts/ci-focused.mjs; tests/ci-focused.test.js; tests/ci-archive.test.js | Routing and policy patterns, including 0.2.25 witness; no pilot runtime reads identified. Preserve existing negative tests. |
+| scripts/development/checkpoint.mjs | Verifies artifact identity against version and exact source; a historical checkpoint cannot be resumed on a different head. Keep archived sources; not proof all external checkpoint consumers are absent. |
+| scripts/development/hosted-build-transfer.mjs; tests/dev-opt-hosted-build.test.js | Explicit numeric x.y.z-dev source request and 0.2.25 test; pilot not admitted by request version syntax. |
+| scripts/development/native-browser-qa.mjs; native-browser-scout.mjs; native-group-api-tournament.mjs; native-standalone.mjs (same directory) | Native artifacts/native-preview/mappo-new-world.html, separate from legacy dist. |
+| scripts/road-impact-examples.mjs; tests/schema11-runtime-adoption.test.js | Generic match not a literal pilot distribution loader. |
+| tests/h1-release-policy.test.js; tests/native-preview.test.js; tests/phase7-control-inventory.test.js | 0.3.0 release, native artifact and explicit 3e6 witness respectively. |
+
+Pilot consumer review completed for the known literal and 36 original generic leads; this is not proof of absence of all dynamically constructed references or external consumers. Recheck exact head and changed paths at execution. No permission to retire yet. Next HK-05C1B exact bounded retirement routing candidate with negative proof, preserving the old fallback and full gate. HK-05C1C full successor requirements remain explicitly unresolved; no deletion until applicable authorization and qualification. No workflow/runtime/dependency changes in this catalog slice.
