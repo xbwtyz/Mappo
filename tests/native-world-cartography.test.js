@@ -21,8 +21,8 @@ const digest=p=>hash(nwCanonicalWorldBytes(p));
 const round=n=>Math.round(n*1000)/1000;
 const modes=['off','warm'],repeats=2;
 const permittedRefusal=new Set(['NO_VERIFIED_CANDIDATE','CANDIDATE_UNAVAILABLE','CANDIDATE_UNSUPPORTED','GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','AUTHORITY_RESTRICTION','RESOURCE_EXHAUSTED','INVALID_INPUT']);
-test('Royal Census RC-1A: frozen baseline paired work, outcome and canonical world bytes',()=>{
- const totals=[];
+test('RC-7A final Cartographers Tournament: frozen RC-1A census and unobserved paired repeat',()=>{
+ const totals=[],tournament=[];
  for(const spec of RC_COHORT){
   const bytes=rcFixture(spec),reference=rcHost('off').open(bytes).document.project,baseDigest=digest(reference),cases=rcCases(reference),rows=[];
   const start=performance.now(),full=nwValidateRelationships(reference,nwCreateStructureMeter()),fullMs=round(performance.now()-start);
@@ -30,12 +30,14 @@ test('Royal Census RC-1A: frozen baseline paired work, outcome and canonical wor
   for(const c of cases){
    let expected=null;
    for(const mode of modes)for(let repeat=0;repeat<repeats;repeat++){
-    const h=rcHost(mode),t0=performance.now(),before=h.open(bytes),adoptMs=round(performance.now()-t0),pre=h.factStats(),history=h.history();
+    const pair={};
+    for(const geometryMode of repeat%2===0?['scan','adaptive-seal']:['adaptive-seal','scan']){
+    const h=rc3Host(geometryMode,mode),t0=performance.now(),before=h.open(bytes),adoptMs=round(performance.now()-t0),pre=h.factStats(),history=h.history();
     assert.equal(digest(before.document.project),baseDigest);
-    const mem0=process.memoryUsage().heapUsed;let review=null,after=null,code=null,reviewMs=null,applyMs=null;
+    const mem0=process.memoryUsage().heapUsed;let review=null,after=null,code=null,diagnostic=null,reviewMs=null,applyMs=null;
     const t1=performance.now();
     try{review=h[c.method](c.intent);}catch(e){
-     code=nwGetDiagnostic(e)?.code;
+     code=nwGetDiagnostic(e)?.code;diagnostic={code,message:e.message};
      if(!permittedRefusal.has(code))throw e;
     }finally{reviewMs=round(performance.now()-t1);}
     assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
@@ -53,11 +55,24 @@ test('Royal Census RC-1A: frozen baseline paired work, outcome and canonical wor
     const effectDigest=hash(JSON.stringify(review?.effects||[])),semantic={outcome,code,result:digest(after||reference),effectDigest,strategy:review?.strategy||null};
     // Allow cold budget exhaustion vs warm success, but never an alternate
     // committed result or unexpected refusal on identical cache mode/repeats.
+    if(geometryMode==='scan'){
     if(expected===null)expected=semantic;
     if(expected.outcome===semantic.outcome)assert.deepEqual(semantic,expected,c.id);
     else assert(expected.code==='RESOURCE_EXHAUSTED'||semantic.code==='RESOURCE_EXHAUSTED','non-resource cache outcome mismatch');
     const same=rows.find(r=>r.caseId===c.id&&r.mode===mode);if(same){assert.deepEqual(same.semantic,semantic);assert.deepEqual(same.work,work);}
-    rows.push({caseId:c.id,mode,repeat,intent:c.intent,baseDigest,semantic,effectCount:review?.effects.length||0,work,adoptMs,reviewMs,applyMs,adoptionWork:pre.adoptionWork,maintenanceWork:post.maintenanceWork,hits:post.hits-pre.hits,misses:post.misses-pre.misses,avoidedWork:post.avoidedWork-pre.avoidedWork,cacheEstimatedBytes:post.estimatedBytes,heapDeltaBytes:heapDelta});
+    }
+    const row={caseId:c.id,mode,repeat,intent:c.intent,baseDigest,semantic,effectCount:review?.effects.length||0,work,adoptMs,reviewMs,applyMs,adoptionWork:pre.adoptionWork,maintenanceWork:post.maintenanceWork,hits:post.hits-pre.hits,misses:post.misses-pre.misses,avoidedWork:post.avoidedWork-pre.avoidedWork,cacheEstimatedBytes:post.estimatedBytes,heapDeltaBytes:heapDelta};
+    if(geometryMode==='scan')rows.push(row);
+    pair[geometryMode]={...row,diagnostic,reviewSemantic:review?rc3Semantic(review):null,attempts:review?.attempts?.map(({work,...a})=>a)??null,history:h.history(),allocation:h.view().document.project.world.allocation};
+    }
+    const scan=pair.scan,seal=pair['adaptive-seal'];
+    for(const key of ['semantic','diagnostic','reviewSemantic','attempts','history','allocation','baseDigest'])assert.deepEqual(seal[key],scan[key],c.id+' '+key);
+    assert.equal(seal.adoptionWork,scan.adoptionWork);
+    assert(seal.work.review.spent<=scan.work.review.spent*1.1);
+    if(scan.work.apply)assert(seal.work.apply.spent<=scan.work.apply.spent*1.1);else assert.equal(seal.work.apply,null);
+    if(spec.id==='small-native'){assert.equal(seal.work.review.spent,scan.work.review.spent);assert.equal(seal.work.apply?.spent,scan.work.apply?.spent);}
+    const {reviewSemantic:sr,allocation:sa,...srow}=scan,{reviewSemantic:or,allocation:oa,...orow}=seal;
+    tournament.push({fixture:spec.id,caseId:c.id,factMode:mode,repeat,first:repeat%2===0?'scan':'adaptive-seal',scan:srow,seal:orow});
    }
   }
   assert.equal(rows.length,cases.length*modes.length*repeats);
@@ -69,7 +84,26 @@ test('Royal Census RC-1A: frozen baseline paired work, outcome and canonical wor
  }
  assert.equal(totals.reduce((n,r)=>n+r.scheduled,0),80);
  console.log('ROYAL_CENSUS_TOTAL '+JSON.stringify({version:1,scheduled:80,fixtures:totals}));
+ assert.equal(tournament.length,80);
+ const stable=new Map(),summary=[];
+ for(const r of tournament){
+  const key=[r.fixture,r.caseId,r.factMode].join('|'),previous=stable.get(key);
+  if(previous)for(const k of ['scan','seal']){assert.deepEqual(r[k].semantic,previous[k].semantic);assert.deepEqual(r[k].work,previous[k].work);}
+  else stable.set(key,r);
+  console.log('ROYAL_FINAL_TOURNAMENT '+JSON.stringify(r));
+ }
+ for(const spec of RC_COHORT)for(const factMode of modes){
+  const rs=tournament.filter(r=>r.fixture===spec.id&&r.factMode===factMode),ok=rs.filter(r=>r.scan.semantic.outcome==='committed');
+  assert.equal(rs.length,10);assert.equal(ok.length,8);
+  const stats=k=>({adopt:rcTimeDistribution(rs.map(r=>r[k].adoptMs)),review:rcTimeDistribution(ok.map(r=>r[k].reviewMs)),apply:rcTimeDistribution(ok.map(r=>r[k].applyMs)),refusal:rcTimeDistribution(rs.filter(r=>r.scan.semantic.outcome==='refused').map(r=>r[k].reviewMs)),reviewWork:rcTimeDistribution(ok.map(r=>r[k].work.review.spent)),applyWork:rcTimeDistribution(ok.map(r=>r[k].work.apply.spent)),maintenanceWork:rcTimeDistribution(ok.map(r=>r[k].maintenanceWork)),factCacheEstimatedBytes:rcTimeDistribution(ok.map(r=>r[k].cacheEstimatedBytes))});
+  const scan=stats('scan'),seal=stats('seal'),reviewReduction=1-seal.reviewWork.p50/scan.reviewWork.p50,applyReduction=1-seal.applyWork.p50/scan.applyWork.p50;
+  if(factMode==='warm'&&spec.id!=='small-native'){assert(reviewReduction>=.25,spec.id+' Review target');assert(applyReduction>=.20,spec.id+' Apply target');}
+  summary.push({fixture:spec.id,factMode,matched:rs.length,committed:ok.length,refused:rs.length-ok.length,scan,seal,reviewReduction,applyReduction});
+ }
+ console.log('ROYAL_FINAL_TOURNAMENT_SUMMARY '+JSON.stringify({version:1,node:process.version,platform:process.platform,arch:process.arch,matched:80,executions:160,committedPerMode:64,refusedPerMode:16,semanticDiscrepancies:0,summary,observer:'off',timing:'descriptive paired alternating order, two repeats per case; JIT/GC and single runner remain',memory:'logical fact cache estimate; raw process heap delta not peak'}));
 });
+
+
 
 
 test('RC-1B actual geometry scan telemetry preserves exact meter and validation evidence',()=>{
