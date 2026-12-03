@@ -1246,3 +1246,56 @@ This is a durable **historical reference census**, not current-source or transit
 - `tests/fixtures/ares-p4x-x7-minima.json`
 
 Next: review dynamic leads and active consumer dependencies against current candidate; reconcile legacy test assertions before legacy source/test retirement. First five-file historical distribution pilot remains separately gated by explicit owner authorization and exact permit preconditions. This manifest is not the permit.
+
+
+## Royal Reckoning — dynamic research consumer first pass
+
+Exact inspected head `72f354d7534c7189d8429e9b59a9316a080aab81`; preceding complete-manifest checkpoint passed [Fast Checks 47044620728](https://github.com/xbwtyz/Mappo/actions/runs/47044620728), [Sentinel 47044620714](https://github.com/xbwtyz/Mappo/actions/runs/47044620714), and [draft CI 47044625875](https://github.com/xbwtyz/Mappo/actions/runs/47044625875). All 62 enumerated original generic leads were opened at this head and their research path references inspected. 55 contain evidence reads (including one shared test); seven other leads are listed below. This is a source-level direct-consumer screening, not transitive call graph or exhaustive dynamic runtime proof.
+
+| Consumer group | Leads | Observed contract |
+| --- | ---: | --- |
+| P5 holdout diagnostics/locks and P6 ownership | 11 | Computed holdout/constraint/geometry/topology/embedding/reform/cluster/rotation/plaza and tournament-recovery paths; preserve matched run families and all literal H holds |
+| P7 border broadening | 15 | Historical boundary, topology/envelope/clearance, frontage and terminal registers read prior campaign outputs |
+| P7 boundary and early roadkill | 15 | Boundary family reads by kind/run/morphology; prior fixed, reclaim, expansion, perimeter, royal-rematch and roadkill inputs |
+| P7 remaining roadkill | 10 | Reads single/groups/eligibility/independent/clearance/network/refined evidence |
+| P7 qualification, tournament lock, roadkill replay, shared ci-ares-p7-qualification test | 4 | Exact qualification evidence (H), computed P6/P7 tournament inputs, groups and clearance atlas replay |
+| Other leads | 7 | See below |
+
+Other seven: scripts/ci-archive.mjs validates archive evidence paths and changed evidence content; retain policy and do not infer a retirement exemption. tests/ci-archive.test.js and tests/ci-focused.test.js use synthetic path/selection examples, retain routing coverage. scripts/lare-compare.mjs, scripts/lare-demolition-acceptance.mjs and scripts/lare-preservation-acceptance.mjs read docs/plans/0.2x/milestones/b1r-research/evidence/ outside this manifest; do not retire those dependencies. tests/fixtures/ares-p4x-x7-minima.json names the X7 evidence file; preserve its H hold until fixture consumers are traced.
+
+### Conservative hold overlay
+
+Keep every H record plus every research evidence basename beginning with any prefix below. Prefixes deliberately overhold entire observed run families (especially boundary and roadkill), rather than pretending all variable combinations are known. This is an additional screening hold, not a new automated deletion rule. It can be narrowed only by tracing exact arguments and retained caller closure.
+
+- `holdout-constraints-46099461897-`
+- `holdout-cluster-46101659701-`
+- `holdout-cyclic-46103970615-`
+- `holdout-local-angular-46104206507-`
+- `holdout-rotation-46103464314-`
+- `holdout-reform-46105076686-`
+- `holdout-reform-repair-46105648256-`
+- `holdout-topology-46099035262-`
+- `holdout-geometry-46098228359-`
+- `holdout-embedding-46105864030-`
+- `holdout-plaza-46107302370-`
+- `tournament-recovery-46110819768-`
+- `p6-tournament-46187999003-`
+- `p7-grand-schema11-46238075885-`
+- `p7-boundary-`
+- `p7-virtual-topology-46224939372-`
+- `p7-adaptive-envelope-46225393640-`
+- `p7-envelope-clearance-46226379273-`
+- `p7-border-broadening-46224336088-`
+- `p7-terminal-building-adaptation-46232360093-`
+- `p7-unification-46230178522-`
+- `p7-historical-envelope-46227844590-`
+- `p7-terminal-frontage-46231069541-`
+- `p7-terminal-adaptation-46231965201-`
+- `p7-combined-frontage-46233016301-`
+- `p7-frontage-continuity-46230584084-`
+- `p7-new-lands-46228398211-`
+- `p7-optimized-frontage-46233632223-`
+- `p7-roadkill-`
+- `p7-royal-rematch-46206476668-`
+
+Applied to the complete 920-row manifest, this conservative overlay holds **320 paths (49729310 bytes)**, including 305 formerly N, 4 D, 11 H. Remaining **600 paths (47910941 bytes)** are only candidates for further review, NOT proven unused or authorized deletions. Historical observation source remains the earlier pinned audit; check current-source literals, newer consumers and external URLs before exact batch approval. Shared legacy gate and archive replay consumers remain protected. No active source, tests, workflows, permit or runtime changed. The output-only five-file distribution pilot is independent of these unresolved research/legacy semantic dispositions: full native qualification is recorded; present exact pilot for explicit owner authorization and independently verify permit preconditions before any destructive commit. No automatic broad retirement.
