@@ -27,6 +27,7 @@ export const SUCCESSOR_NATIVE=Object.freeze([
   'tests/native-world-access.test.js',
   'tests/native-world-archive.test.js',
   'tests/native-world-authority.test.js',
+  'tests/native-world-cartography.test.js',
   'tests/native-world-clearance.test.js',
   'tests/native-world-connectivity-policy.test.js',
   'tests/native-world-coordinator.test.js',
