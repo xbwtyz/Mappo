@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {nwEmptyProject,nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwValidateGeometry} from '../src/native/world-geometry.js';
-import {nwInspectCrossroads,nwBuildJunctionWeld,nwVerifyJunctionWeld} from '../src/native/world-crossroads.js';
+import {nwInspectCrossroads,nwSurveyStagedCrossroads,nwBuildJunctionWeld,nwVerifyJunctionWeld} from '../src/native/world-crossroads.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 const ns='0123456789abcdef0123456789abcdef',wn='fedcba9876543210fedcba9876543210';
 const p=(x,y)=>({x,y,z:0});
@@ -110,4 +110,55 @@ test('Crossroads Revisited A1 rejects unresolved overlap after rewiring without 
  road(f,a,b);road(f,c,b);nwValidateRelationships(f);const before=structuredClone(f);
  assert.throws(()=>nwBuildJunctionWeld(f,{sourceId:c.id,targetId:a.id}),/intersection|overlap|duplicate/);
  assert.deepEqual(f,before);
+});
+
+
+test('DC-1 derives changed road scope from staged endpoint closure and inventories each new crossing once',()=>{
+ const f=fixture(),a=junction(f,p(0,0)),b=junction(f,p(60,0)),horizontal=road(f,a,b);
+ const c=junction(f,p(20,-40)),d=junction(f,p(20,-10)),e=junction(f,p(40,-40)),r1=road(f,c,d),r2=road(f,e,d);
+ const extra=road(f,junction(f,p(100,100)),junction(f,p(120,100)));
+ nwValidateRelationships(f);
+ const staged=structuredClone(f);staged.world.entities.find(x=>x.id===d.id).geometry.position.y=20;
+ const prior=structuredClone(f),candidate=structuredClone(staged),r=nwSurveyStagedCrossroads(f,staged);
+ assert.deepEqual(r.roadIds,[r1.id,r2.id].sort());
+ assert.deepEqual(r.sites.map(s=>s.point),[{x:20,y:0}]); // r2 intersects at x=26.666..., which is not exact
+ assert.equal(r.sites[0].disposition,'exact-site');
+ assert.deepEqual(r.sites[0].roadIds,[horizontal.id,r1.id].sort());
+ assert.equal(r.blockedContactIndices.length,1);
+ assert.equal(r.contacts[r.blockedContactIndices[0]].disposition,'unrepresentable-witness');
+ assert.equal(r.contacts.filter(c=>c.kind==='shared-junction').length,1);
+ assert(!r.contacts.some(c=>c.roadIds.includes(extra.id)));
+ assert.deepEqual(f,prior);assert.deepEqual(staged,candidate);
+ assert(Object.isFrozen(r)&&Object.isFrozen(r.sites[0].contactIndices));
+ staged.world.entities.reverse();assert.deepEqual(nwSurveyStagedCrossroads(f,staged),r);
+ assert.throws(()=>nwSurveyStagedCrossroads(f,staged,nwCreateStructureMeter(1)),e=>e.diagnostic?.code==='RESOURCE_EXHAUSTED');
+});
+test('DC-1 collects multiple exact X sites on one bent staged road and ignores near misses',()=>{
+ const f=fixture(),a=junction(f,p(0,0)),b=junction(f,p(60,0)),r=road(f,a,b);
+ const v1=road(f,junction(f,p(20,10)),junction(f,p(20,40)));
+ const v2=road(f,junction(f,p(40,10)),junction(f,p(40,40)));
+ const near=road(f,junction(f,p(55,21)),junction(f,p(55,40)));
+ nwValidateRelationships(f);
+ const staged=structuredClone(f);staged.world.entities.find(e=>e.id===r.id).geometry.interior=[p(10,20),p(50,20)];
+ const s=nwSurveyStagedCrossroads(f,staged);
+ assert.deepEqual(s.roadIds,[r.id]);assert.deepEqual(s.sites.map(x=>x.point),[{x:20,y:20},{x:40,y:20}]);
+ assert.deepEqual(s.sites.map(x=>x.roadIds),[[r.id,v1.id].sort(),[r.id,v2.id].sort()]);
+ assert.deepEqual(s.blockedContactIndices,[]);assert(!s.contacts.some(c=>c.roadIds.includes(near.id)));
+ assert.deepEqual(nwSurveyStagedCrossroads(f,f).sites,[]);
+});
+test('DC-1 coalesces T contacts with both branches of an existing junction into one exact site',()=>{
+ const f=fixture(),j=junction(f,p(20,0)),a=road(f,junction(f,p(0,0)),j),b=road(f,j,junction(f,p(40,0)));
+ const lo=junction(f,p(20,10)),hi=junction(f,p(20,40)),moving=road(f,lo,hi);
+ nwValidateRelationships(f);
+ const staged=structuredClone(f);staged.world.entities.find(e=>e.id===lo.id).geometry.position.y=-20;
+ const r=nwSurveyStagedCrossroads(f,staged);
+ assert.deepEqual(r.sites,[{point:{x:20,y:0},roadIds:[a.id,b.id,moving.id].sort(),junctionIds:[j.id],contactIndices:[0,1],disposition:'exact-site'}]);
+ assert.deepEqual(r.blockedContactIndices,[]);
+ // Endpoint coincidence is not permission to retire one identity.
+ staged.world.entities.find(e=>e.id===lo.id).geometry.position.y=0;
+ const touch=nwSurveyStagedCrossroads(f,staged);assert.deepEqual(touch.sites,[]);
+ assert(touch.contacts.every(c=>c.kind==='endpoint-touch'));assert.deepEqual(touch.blockedContactIndices,[0,1]);
+ // Changed identity inventory is not a geometry-only root stage.
+ const created=structuredClone(f);road(created,junction(created,p(100,0)),junction(created,p(120,0)));
+ assert.throws(()=>nwSurveyStagedCrossroads(f,created),/unchanged road identity inventory/);
 });

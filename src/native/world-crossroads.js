@@ -63,21 +63,30 @@ export function nwInspectCrossroads(project,request,m=nwCreateStructureMeter()){
  const {roadIds,nearMetres}=request;
  if(!Array.isArray(roadIds)||roadIds.length<1||roadIds.length>2||new Set(roadIds).size!==roadIds.length||roadIds.some(id=>typeof id!=='string')||!Number.isFinite(nearMetres)||nearMetres<0||nearMetres>100)nwCrossroadsFail('one or two distinct roads and near radius 0–100 m required');
  nwValidateStructure(project,m);
- const w=project.world,entities=new Map(),roads=[];
- for(const e of w.entities){m.spend();entities.set(e.id,e);}
- for(const id of roadIds)if(entities.get(id)?.kind!=='road')nwCrossroadsFail('selected road missing');
- const selected=new Set(roadIds);
- for(const e of w.entities){
-  m.spend();if(e.kind!=='road'||roadIds.length===2&&!selected.has(e.id))continue;
+ const selected=new Set(roadIds),roads=nwCrossroadsRoads(project,m,roadIds.length===2?selected:null);
+ for(const id of selected){m.spend();if(!roads.has(id))nwCrossroadsFail('selected road missing');}
+ return nwCrossroadsScan(project.world,roads,selected,nearMetres,m);
+}
+// A single prepared inventory and pair classifier for inspection and staged
+// surveys. The caller validates structure; no world admission is implied.
+function nwCrossroadsRoads(project,m,only=null){
+ const entities=new Map(),roads=new Map();
+ for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
+ for(const e of project.world.entities){
+  m.spend();if(e.kind!=='road'||only&&!only.has(e.id))continue;
   const {startId,endId}=e.payload,points=nwRoadCentreline(e,entities);
   for(let i=1;i<points.length;i++){m.spend();if(nwCrossroadsSame(points[i-1],points[i]))nwCrossroadsFail('degenerate road segment','GEOMETRIC_CONFLICT');}
-  roads.push({id:e.id,startId,endId,points});
+  roads.set(e.id,{id:e.id,startId,endId,points});
  }
- // Stable canonical order independent of entity-array ordering and query order.
- roads.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
+ return roads;
+}
+function nwCrossroadsScan(w,roads,selected,nearMetres,m){
  const rows=[],involved=new Set();
- for(let a=0;a<roads.length;a++)for(let b=a+1;b<roads.length;b++){
-  m.spend();const x=roads[a],y=roads[b];if(!selected.has(x.id)&&!selected.has(y.id))continue;
+ // Changed/selected roads versus all roads, once per unordered pair.
+ // Avoid scanning every stationary/stationary pair in a local edit.
+ for(const id of selected)for(const other of roads.values()){
+  m.spend();if(id===other.id||selected.has(other.id)&&id>other.id)continue;
+  const root=roads.get(id),[x,y]=id<other.id?[root,other]:[other,root];
   for(let i=0;i<x.points.length-1;i++)for(let j=0;j<y.points.length-1;j++){
    m.spend();const row=nwCrossroadsClassify(x,y,i,j,nearMetres,m);if(!row)continue;
    if(rows.length===NW_CROSSROADS_CONTACT_LIMIT)nwCrossroadsFail('contact inventory exceeds bounded output','RESOURCE_EXHAUSTED');
@@ -85,6 +94,7 @@ export function nwInspectCrossroads(project,request,m=nwCreateStructureMeter()){
    for(const id of row.junctionIds||[])if(id)involved.add(id);
   }
  }
+ rows.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.roadIds[0],b.roadIds[0])||nwCrossroadsCompare(a.roadIds[1],b.roadIds[1])||a.segmentIndices[0]-b.segmentIndices[0]||a.segmentIndices[1]-b.segmentIndices[1];});
  // Observe records that could matter for a later transaction; never infer
  // permission from an empty inventory. Scope/inherited authority and station
  // remapping must be checked by the later admission/verification operation.
@@ -94,6 +104,48 @@ export function nwInspectCrossroads(project,request,m=nwCreateStructureMeter()){
  for(const l of w.policies.locks){m.spend();if(involved.has(l.targetId))lockTargets.add(l.targetId);}
  const sorted=values=>[...values].sort((a,b)=>{m.spend();return nwCrossroadsCompare(a,b);});
  return nwCrossroadsFreeze({roadIds:sorted(selected),nearMetres,contacts:rows,dependencyIds:sorted(dependencyIds),explicitRuleTargets:sorted(ruleTargets),explicitLockTargets:sorted(lockTargets)});
+}
+
+
+// DC-1: derive the changed network from accepted and staged roots rather
+// than trusting a caller-supplied selected-road list. Road creation/deletion
+// is outside this pre-topology survey; endpoint movement includes every
+// incident road whose represented centreline actually changed.
+export function nwSurveyStagedCrossroads(base,staged,m=nwCreateStructureMeter()){
+ nwValidateStructure(base,m);nwValidateStructure(staged,m);
+ const before=nwCrossroadsRoads(base,m),after=nwCrossroadsRoads(staged,m),changed=new Set();
+ if(before.size!==after.size)nwCrossroadsFail('survey requires unchanged road identity inventory','CANDIDATE_UNSUPPORTED');
+ for(const [id,road] of after){
+  m.spend();const old=before.get(id);
+  if(!old)nwCrossroadsFail('survey requires unchanged road identity inventory','CANDIDATE_UNSUPPORTED');
+  if(old.startId!==road.startId||old.endId!==road.endId||old.points.length!==road.points.length||road.points.some((p,i)=>{m.spend();return !nwCrossroadsSame(p,old.points[i]);}))changed.add(id);
+ }
+ const inventory=nwCrossroadsScan(staged.world,after,changed,0,m),sites=new Map(),blockedContactIndices=[];
+ // Exact X/T contacts at one represented point form one site, retaining
+ // the raw pair/segment witnesses for construction. Existing shared
+ // junctions alone need no edit. Distinct identities require a later
+ // explicit weld contract; never infer retirement from coincidence.
+ const key=p=>JSON.stringify([p.x,p.y]);
+ for(const [i,row] of inventory.contacts.entries()){
+  m.spend();if(row.disposition==='already-connected')continue;
+  if(row.disposition!=='exact-witness'){blockedContactIndices.push(i);continue;}
+  const k=key(row.point);let site=sites.get(k);
+  if(!site){site={point:row.point,roadIds:new Set(),junctionIds:new Set(),contactIndices:[]};sites.set(k,site);}
+  for(const id of row.roadIds){m.spend();site.roadIds.add(id);}
+  for(const id of row.junctionIds||[]){m.spend();if(id)site.junctionIds.add(id);}
+  site.contactIndices.push(i);
+ }
+ // An existing isolated junction at the exact point also matters. Do not
+ // choose a survivor or grant connection rights here.
+ for(const e of staged.world.entities){
+  m.spend();if(e.kind==='junction'){const site=sites.get(key(e.geometry.position));if(site)site.junctionIds.add(e.id);}
+ }
+ const sorted=values=>[...values].sort((a,b)=>{m.spend();return nwCrossroadsCompare(a,b);});
+ const grouped=[...sites.values()].sort((a,b)=>{m.spend();return nwCrossroadsPointOrder(a.point,b.point);}).map(s=>{
+  m.spend();const junctionIds=sorted(s.junctionIds);
+  return {point:s.point,roadIds:sorted(s.roadIds),junctionIds,contactIndices:s.contactIndices,disposition:junctionIds.length>1?'ambiguous-junction-identities':'exact-site'};
+ });
+ return nwCrossroadsFreeze({...inventory,sites:grouped,blockedContactIndices});
 }
 
 
