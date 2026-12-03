@@ -1,5 +1,5 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
-import { nwGeometryWorldPolygons,nwEntranceFacePosition,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
+import { nwGeometryWorldPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { NwDiagnosticError, nwIsEngineRefusal,nwRequireIndependentVerification } from './world-diagnostic.js';
 // NW-06 / RE-2: bounded straight or one-bend access repair with stable consumer/path/edge IDs.
@@ -642,6 +642,21 @@ export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateSt
   if(r.kind==='access-binding'){const rows=bindings.get(r.targetId)||[];rows.push(r);bindings.set(r.targetId,rows);}
   if(r.kind==='connection'){const rows=connections.get(r.sourceId)||[];rows.push(r);connections.set(r.sourceId,rows);if(r.targetId===oldRoad.id)affected.push(r);}
  }
+ // CW-3: widening can obstruct a route belonging to a different provider.
+ // Only actual corridor contact enters the existing same-provider repair.
+ if(widthEdit&&newRoad.payload.width>oldRoad.payload.width){
+  const rp=nwRoadCentreline(newRoad,es);
+  for(const [id,rows] of connections){
+   m.spend();if(rows.some(r=>{m.spend();return r.targetId===oldRoad.id;}))continue;
+   const path=es.get(id);if(path?.kind!=='accessPath')continue;
+   const pp=path.geometry.points,radius=path.payload.width/2+newRoad.payload.width/2;
+   let hit=false;
+   for(let i=1;i<pp.length&&!hit;i++)for(let j=1;j<rp.length&&!hit;j++){
+    m.spend();hit=nwGeometrySegmentsNear(pp[i-1],pp[i],rp[j-1],rp[j],radius,m);
+   }
+   if(hit){if(rows.length!==1)nwRepairFail('obstructed route requires exclusive terminal','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[id,newRoad.id]});affected.push(rows[0]);}
+  }
+ }
  const authority=nwCreateAuthority(w,m),entityChanges=new Map(),relationChanges=new Map(),effects=[];
  const check=(id,action,options={})=>nwRequireAuthority(authority,{id,actor:'automated',action},{defaultAllowed:true,...options});
  for(const edge of affected){
@@ -649,11 +664,17 @@ export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateSt
   const path=es.get(edge.sourceId),bs=bindings.get(edge.sourceId)||[],cs=connections.get(edge.sourceId)||[];
   if(path?.kind!=='accessPath')nwRepairFail('unsupported dependent road route','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[edge.id]});
   const binding=bs[0],exclusive=cs.length===1&&bs.length===1&&binding.payload.providerPort.end!==edge.payload.sourcePort.end,oldStation=edge.payload.targetPort;
+  const provider=es.get(edge.targetId),otherProvider=edge.targetId!==oldRoad.id;
+  if(provider?.kind!=='road'||otherProvider&&!widthEdit)nwRepairFail('unexpected repair provider','INTERNAL_VERIFICATION_DEFECT');
   let station,points=path.geometry.points;
   const eligible=exclusive&&nwIsAutomaticPublicAccess(path)&&points.length<=4;
   if(widthEdit&&!eligible)nwRepairFail('width repair requires an exclusive procedural public access path of at most four points','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[path.id,edge.id]});
   try{
-   if(widthEdit){
+   if(widthEdit&&otherProvider){
+    // The station did not move; validate the original route against the
+    // widened obstruction before using the existing bounded fallback.
+    station=oldStation;nwValidateExclusiveAccessRoute(path,binding,edge,es,m);
+   }else if(widthEdit){
     // Same centreline: the exact cumulative locator remains meaningful.
     // Move only its physical terminal, even for sub-tolerance width changes.
     const witness=nwRoadLocateStation(nwRoadCentreline(newRoad,es),oldStation.distance,oldStation.side,newRoad.payload.width,.001,m);
@@ -675,7 +696,7 @@ export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateSt
    const building=es.get(binding.sourceId),start=binding.payload.providerPort.end==='start',p=points[start?0:points.length-1],q=points[start?1:points.length-2];
    const len=Math.hypot(q.x-p.x,q.y-p.y);
    if(!len)nwRepairFail('invalid dependent departure','INTERNAL_VERIFICATION_DEFECT');
-   const route=nwAccessFrontageProvider(path,binding,edge,newRoad,es,{x:(q.x-p.x)/len||0,y:(q.y-p.y)/len||0},nwAccessConsumerBounds(building,m),m,oldStation.side);
+   const route=nwAccessFrontageProvider(path,binding,edge,provider,es,{x:(q.x-p.x)/len||0,y:(q.y-p.y)/len||0},nwAccessConsumerBounds(building,m),m,oldStation.side);
    station={...oldStation,distance:route.station.distance,side:route.station.side};points=route.points;
   }
   // Key order in an imported archive is not a change of station or point.
@@ -683,7 +704,7 @@ export function nwRepairReshapedRoadDependents(base,oldRoad,newRoad,m=nwCreateSt
   if(!pathChanged)for(let k=0;k<points.length;k++){m.spend();const p=points[k],q=path.geometry.points[k];if(p.x!==q.x||p.y!==q.y||p.z!==q.z)pathChanged=true;}
   const stationChanged=station.distance!==oldStation.distance||station.side!==oldStation.side;
   if(!pathChanged&&!stationChanged)continue;
-  check(oldRoad.id,'rebind',{guard:true});check(edge.id,'rebind',{guard:true});
+  check(provider.id,'rebind',{guard:true});check(edge.id,'rebind',{guard:true});
   if(binding&&exclusive)check(binding.id,'rebind',{guard:true});
   if(pathChanged){check(path.id,'reshape');const replacement={...path,geometry:{...path.geometry,points}};entityChanges.set(path.id,replacement);effects.push({id:path.id,kind:path.kind,action:'reshape',actor:'automated'});}
   if(stationChanged){

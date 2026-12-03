@@ -1543,3 +1543,54 @@ test('U-09A public connectivity admission rejects unsupported and malformed flag
  const permissive=api.edit.preview({...q,allowAccessLoss:true});assert.deepEqual(permissive.connectivity,{mode:'permissive',authorizedLossIds:[]});assert.deepEqual(strict.effects,permissive.effects);api.edit.cancel(permissive.reviewId);
  assert.equal(host.view(),base);
 });
+
+ 
+// CW-3: an unrelated road cap expands into a long straight access path.
+// Keep the original consumer/provider and extend the approach away from
+// the road to leave a verified same-side detour around the cap.
+function cw3ObstructionFixture(){
+ const {api,host,roadId,pathId,buildingId,connectionId}=nwApiBentFrontageFixture();
+ const archive=JSON.parse(api.world.exportArchive()),w=archive.project.world,road=w.entities.find(e=>e.id===roadId),path=w.entities.find(e=>e.id===pathId),building=w.entities.find(e=>e.id===buildingId);
+ const binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===buildingId),entryIndex=binding.payload.providerPort.end==='start'?0:path.geometry.points.length-1;
+ const entry=path.geometry.points[entryIndex],terminal=path.geometry.points[entryIndex===0?path.geometry.points.length-1:0];
+ const sign=Math.sign(entry.y-terminal.y);assert(sign!==0);assert.equal(entry.x,terminal.x);
+ road.geometry.interior=[];w.entities.find(e=>e.id===road.payload.endId).geometry.position={x:48,y:0,z:0};
+ building.geometry.transform.y+=sign*30;entry.y+=sign*30;
+ const y=(entry.y+terminal.y)/2,capX=entry.x-path.payload.width/2-1;
+ const a=w.allocation.namespaces[0],id=()=> 'e:'+a.namespace+':'+(++a.highWater),startId=id(),endId=id(),targetId=id();
+ for(const [jid,x] of [[startId,capX-30],[endId,capX]])w.entities.push({id:jid,kind:'junction',origin:'authored',geometry:{kind:'point',position:{x,y,z:0}},payload:{}});
+ w.entities.push({id:targetId,kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId,endId,width:1,class:'ordinary',rights:'public'}});
+ nwValidateRelationships(archive.project,nwCreateStructureMeter());
+ api.world.importArchive({text:JSON.stringify(archive),replace:true});
+ return {api,host,roadId,pathId,buildingId,connectionId,targetId};
+}
+test('CW-3 widening repairs actually obstructed unrelated access without retiring or reassigning records',()=>{
+ const {api,roadId,pathId,buildingId,connectionId,targetId}=cw3ObstructionFixture();
+ const before=api.world.getSnapshot(),base=before.project,q={operation:'road-width',targetId,width:5};
+ const res=nwReserveRoadEdit(base,q),out=nwBuildRoadEdit(base,q,res);
+ assert.deepEqual(nwVerifyRoadEditDelta(base,out.project,q,res,out.effects),out.effects);
+ assert.deepEqual(out.effects.map(e=>e.id).sort(),[targetId,pathId,connectionId].sort());
+ assert.deepEqual(out.project.world.allocation,base.world.allocation);
+ assert.deepEqual(out.project.world.entities.filter(e=>![pathId,targetId].includes(e.id)),base.world.entities.filter(e=>![pathId,targetId].includes(e.id)));
+ const edge=out.project.world.relations.find(r=>r.id===connectionId),old=base.world.relations.find(r=>r.id===connectionId);
+ assert.equal(edge.targetId,roadId);assert.equal(edge.payload.targetPort.side,old.payload.targetPort.side);
+ assert.notEqual(edge.payload.targetPort.distance,old.payload.targetPort.distance);
+ assert.deepEqual(out.project.world.relations.filter(r=>r.id!==connectionId),base.world.relations.filter(r=>r.id!==connectionId));
+ const commit=r=>api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ let r=api.edit.preview(q);assert.deepEqual(api.world.getSnapshot(),before);api.edit.cancel(r.reviewId);
+ r=api.edit.preview(q);assert.throws(()=>api.edit.apply(r.reviewId,[targetId]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');
+ assert.deepEqual(api.world.getSnapshot(),before);
+ commit(api.edit.preview(q));assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(out.project));
+ api.edit.undo();assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(base));api.edit.redo();
+ api.world.importArchive({text:api.world.exportArchive(),replace:true});
+ assert.deepEqual(nwCanonicalWorldBytes(api.world.getSnapshot().project),nwCanonicalWorldBytes(out.project));
+});
+test('CW-3 protected or authored obstructed access refuses the entire width edit',()=>{
+ const {api,pathId,targetId}=cw3ObstructionFixture(),q={operation:'road-width',targetId,width:5};
+ const r=api.edit.preview({operation:'policy',targetId:pathId,kind:'lock',aspect:'geometry',enabled:true});api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const locked=api.world.getSnapshot();assert.throws(()=>api.edit.preview(q),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');assert.deepEqual(api.world.getSnapshot(),locked);
+ api.edit.undo();
+ const archive=JSON.parse(api.world.exportArchive());archive.project.world.entities.find(e=>e.id===pathId).origin='authored';
+ api.world.importArchive({text:JSON.stringify(archive),replace:true});
+ const authored=api.world.getSnapshot();assert.throws(()=>api.edit.preview(q),/exclusive procedural/);assert.deepEqual(api.world.getSnapshot(),authored);
+});

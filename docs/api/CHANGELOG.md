@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.33.0 development — CW-3 obstructed access candidate
+
+Width widening identifies actual obstruction of other-provider access and reuses existing bounded same-provider/same-side reconstruction and exact delta checks. No new IDs, allocation, loss, provider reassignment or demolition. Protected/unsupported or unrecoverable routes refuse. Pending exact-head qualification.
+
 ## 0.33.0 development — CW-2 connected width candidate
 
 The existing width request admits connected roads subject to the CW-1 witness; unrelated widening clearance, strict access, exact effects and authority remain. Existing eligible same-road access repair is reused. No new methods or request fields. Candidate pending exact-head Scout; neighbour access reconciliation and final API version/compatibility qualification follow in CW-3/4. Pin exact qualified runtime.

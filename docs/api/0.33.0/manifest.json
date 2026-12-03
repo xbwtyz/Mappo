@@ -3739,7 +3739,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Isolated or connected endpoints subject to bounded junction-local corridor validation; eligible exclusive procedural public routes of at most four points. Prefer exact station and side, otherwise bounded same-road same-side reconstruction. Exact automated effects require consent. No allocation or demolition."
+      "note": "Isolated or connected endpoints subject to bounded junction-local corridor validation; eligible exclusive procedural public routes of at most four points. Prefer exact station and side, otherwise bounded same-road same-side reconstruction. Widening also repairs eligible obstructed routes on their existing provider and side. Exact automated effects require consent. No allocation or demolition."
     },
     {
       "operation": "junction-weld",
