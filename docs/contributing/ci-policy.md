@@ -176,3 +176,6 @@ Owner approved Forge/Scout/Vanguard/Grand preview tiers. Exact native-browser-ti
 
 
 Swift Preview C3B: explicit `[native-preview-vanguard] [native-browser-rotation]` selects Scout plus 48 exact rotation trials, with distinct artifact/evidence identity. Category-less Vanguard and Grand retain original full harness; unsupported/ambiguous category markers fail closed. Exact native-browser-rotation.mjs admitted as native preview tooling; no general path exemption or full-gate credit.
+
+
+HK-04C3C/C4A: routine Scout has one known-good accepted mounted rotation per browser (nine witnesses); Vanguard reuses its corresponding case; Grand retains 144 trials. Exact `.github/workflows/native-successor.yml` is admitted as additive infrastructure under pinned draft scope. The successor candidate workflow only executes on matching successor-related push and explicit `[native-successor-scout]`, verifies exact open draft PR, runs fixed Scout, and qualifies Node evidence only. No full/main/review/release credit; no automatic Grand. Combined browser acceptance pending.

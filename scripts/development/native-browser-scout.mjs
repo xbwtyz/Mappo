@@ -10,7 +10,7 @@ import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url);
 const manifest=await verifyNativePreview();
 const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
-const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[];
+const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
 for(const engine of [chromium,firefox]){
@@ -67,13 +67,18 @@ for(const engine of [chromium,firefox]){
   await get('nw-open').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.deepEqual(await snapshot(),restored);
-  if(mode==='vanguard-rotation')rotation.push(await qualifyRotationApi(page,engine.name(),'vanguard'));
+  if(mode==='vanguard-rotation'){
+   const result=await qualifyRotationApi(page,engine.name(),'vanguard');
+   rotation.push(result);
+   representative.push({browser:result.browser,trials:result.trials.filter(t=>t.group==='first-building'&&t.angleDegrees===90)});
+  }else representative.push(await qualifyRotationApi(page,engine.name(),'scout'));
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   await page.screenshot({path:new URL(engine.name()+'-scout.png',dir).pathname});
-  results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true,rotation:true});
  }finally{await browser.close();}
 }
 verifyScoutWitnesses(results);
+verifyRotationWitnesses(representative,'scout');
 if(mode==='vanguard-rotation'){
  const totalTrials=verifyRotationWitnesses(rotation,'vanguard');
  await writeFile(new URL('browser-vanguard-rotation.json',dir),JSON.stringify({version:1,tier:'vanguard',category:'rotation',manifest,totalTrials,browsers:rotation},null,2)+'\n');
@@ -81,5 +86,5 @@ if(mode==='vanguard-rotation'){
 }
 assert.deepEqual(await verifyNativePreview(),manifest);
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
-await writeFile(new URL('browser-scout-evidence.json',dir),JSON.stringify({version:1,tier:'scout',manifest,results},null,2)+'\n');
+await writeFile(new URL('browser-scout-evidence.json',dir),JSON.stringify({version:2,tier:'scout',manifest,results,representativeRotation:representative},null,2)+'\n');
 console.log('NATIVE_BROWSER_SCOUT '+JSON.stringify(results));

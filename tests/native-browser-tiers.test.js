@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {nativePreviewTier,nativePreviewMode,nativePreviewRoute,verifyScoutWitnesses,SCOUT_WITNESSES} from '../scripts/development/native-browser-tiers.mjs';
-import {rotationWorlds,verifyRotationWitnesses} from '../scripts/development/native-browser-rotation.mjs';
+import {rotationWorlds,rotationCases,verifyRotationWitnesses} from '../scripts/development/native-browser-rotation.mjs';
 test('Swift Preview defaults to Scout; explicit tiers are distinct and invalid markers fail closed',()=>{
  assert.equal(nativePreviewTier('[native-foundation]'),'scout');
  for(const t of ['forge','scout','vanguard','grand'])assert.equal(nativePreviewTier('[native-preview-'+t+']'),t);
@@ -52,4 +52,18 @@ test('Vanguard rotation is explicit and never silently substitutes for full brow
  const workflow=readFileSync(new URL('../.github/workflows/native-preview.yml',import.meta.url),'utf8');
  assert(workflow.includes('native-browser-rotation.mjs'));
  assert(workflow.includes("needs.route.outputs.mode == 'vanguard-rotation'"));
+});
+
+
+test('Scout rotation is exactly the previously mandatory accepted building witness, not a tournament',()=>{
+ const cases=rotationCases('scout');
+ assert.deepEqual(cases,[{preset:'small',seed:42,group:'first-building',angleDegrees:90}]);
+ assert.equal(rotationCases('vanguard').length,24);assert.equal(rotationCases('grand').length,72);
+ const results=['chromium','firefox'].map(browser=>({browser,trials:cases.map(c=>({...c,accepted:true,strategy:'direct',effects:[]}))}));
+ assert.equal(verifyRotationWitnesses(results,'scout'),2);
+ for(const row of results)row.trials[0].accepted=false;
+ assert.throws(()=>verifyRotationWitnesses(results,'scout'),/must succeed/);
+ assert(SCOUT_WITNESSES.includes('rotation'));
+ const script=readFileSync(new URL('../scripts/development/native-browser-scout.mjs',import.meta.url),'utf8');
+ assert(script.includes("verifyRotationWitnesses(representative,'scout')"));
 });

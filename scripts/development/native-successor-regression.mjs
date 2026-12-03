@@ -1,5 +1,5 @@
 // HK-04C2: independent successor Node regression contract. No workflow trigger.
-import {readFileSync,writeFileSync,rmSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
@@ -75,7 +75,16 @@ async function cli(mode,args,env=process.env){
  if(mode==='plan'&&args.length===1){
   const plan=deriveSuccessorPlan(inventory,weights,identity);
   writeFileSync(args[0],JSON.stringify(plan,null,2)+'\n');
+  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n');
   console.log('NATIVE_SUCCESSOR_PLAN '+JSON.stringify({source:plan.source,tier:plan.tier,files:plan.tests.length,shards:plan.execution.shards}));
+  return;
+ }
+ if(mode==='lane'&&args.length===2){
+  const plan=verifySuccessorPlan(json(args[0]),inventory,weights,identity);
+  const shard=Number(args[1]),group=plan.execution.groups[shard-1];
+  if(!Number.isSafeInteger(shard)||!group||group.shard!==shard||!env.GITHUB_OUTPUT)throw Error('Invalid successor lane context');
+  appendFileSync(env.GITHUB_OUTPUT,'lane='+group.lane+'\n');
+  console.log('NATIVE_SUCCESSOR_LANE '+JSON.stringify({source:identity.source,shard,lane:group.lane}));
   return;
  }
  if(!['run','complete'].includes(mode)||args.length!==3)throw Error('Invalid successor regression arguments');

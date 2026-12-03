@@ -8,12 +8,15 @@ export function rotationWorlds(scope){
  if(scope==='grand')return [['small',42],['medium',2026],['large',42]];
  throw Error('Invalid rotation witness scope');
 }
+export function rotationCases(scope){
+ if(scope==='scout')return [{preset:'small',seed:42,group:'first-building',angleDegrees:90}];
+ return rotationWorlds(scope).flatMap(([preset,seed])=>
+  ['parcels','first-building','last-building','building-provider','roads','junctions'].flatMap(group=>
+   [15,90,-135,180].map(angleDegrees=>({preset,seed,group,angleDegrees}))));
+}
 export async function qualifyRotationApi(page,browser,scope='grand'){
- const worlds=rotationWorlds(scope);
- const groups=['parcels','first-building','last-building','building-provider','roads','junctions'];
- const angles=[15,90,-135,180];
- const rows=[];
- for(const [preset,seed] of worlds)for(const group of groups)for(const angleDegrees of angles){
+ const cases=rotationCases(scope),rows=[];
+ for(const {preset,seed,group,angleDegrees} of cases){
   const trial=await page.evaluate(({preset,seed,group,angleDegrees})=>{
    const a=window.Mappo;
    a.world.generate({preset,seed,name:'Rotation Qualification',replace:true});
@@ -89,19 +92,18 @@ export async function qualifyRotationApi(page,browser,scope='grand'){
   }
   rows.push({preset,seed,group,angleDegrees,accepted:true,strategy:review.strategy,effects:review.effects.map(e=>({kind:e.kind,action:e.action})),reviewWork:review.work,applyWork:receipt.work.apply.spent,elapsedMs:trial.elapsedMs});
  }
- assert.equal(rows.length,worlds.length*groups.length*angles.length);return {browser,trials:rows};
+ assert.equal(rows.length,cases.length);return {browser,trials:rows};
 }
 
 export function verifyRotationWitnesses(results,scope){
- const expected=rotationWorlds(scope).flatMap(([preset,seed])=>
-  ['parcels','first-building','last-building','building-provider','roads','junctions'].flatMap(group=>
-   [15,90,-135,180].map(angleDegrees=>({preset,seed,group,angleDegrees}))));
+ const expected=rotationCases(scope);
  assert.deepEqual(results.map(r=>r.browser),['chromium','firefox'],'Rotation browser inventory differs');
  const keys=({preset,seed,group,angleDegrees})=>({preset,seed,group,angleDegrees});
  const outcomes=({preset,seed,group,angleDegrees,accepted,code,strategy,effects})=>({preset,seed,group,angleDegrees,accepted,code,strategy,effects});
  for(const r of results){
   assert.deepEqual(r.trials.map(keys),expected,'Rotation trial inventory differs');
   assert(r.trials.every(t=>typeof t.accepted==='boolean'),'Missing rotation outcome');
+  if(scope==='scout')assert.equal(r.trials[0].accepted,true,'Representative mounted building rotation must succeed');
  }
  assert.deepEqual(results[0].trials.map(outcomes),results[1].trials.map(outcomes),'rotation outcomes differ between browsers');
  return expected.length*results.length;

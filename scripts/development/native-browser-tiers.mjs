@@ -3,7 +3,7 @@ import {appendFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 export const PREVIEW_TIERS=Object.freeze(['forge','scout','vanguard','grand']);
-export const SCOUT_WITNESSES=Object.freeze(['offline','generation','render','publicApi','review','history','archive','invalidPreserved']);
+export const SCOUT_WITNESSES=Object.freeze(['offline','generation','render','publicApi','review','history','archive','invalidPreserved','rotation']);
 export function nativePreviewTier(message){
  if(typeof message!=='string')throw Error('Missing native preview commit message');
  const markers=[...message.toLowerCase().matchAll(/\[native-preview-([^\]]+)\]/g)].map(m=>m[1]);

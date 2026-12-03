@@ -505,3 +505,13 @@ test('Swift Preview exact new browser tools retain isolated draft routing',()=>{
  assert.deepEqual(selectTests(tools,inventory,false,false,'isolated').profiles,['native-foundation']);
  assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-browser-unknown.mjs']}),'fallback');
 });
+
+
+test('HK-04C4A exact successor workflow path selects isolated native plus infrastructure coverage',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',path='.github/workflows/native-successor.yml',native=['tests/native-successor-regression.test.js','tests/native-preview.test.js'];
+ const inventory=[...inv,...native];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,path],push:[path],inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests([path],inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
+ assert.equal(nativeFoundationRoute({...args,push:['.github/workflows/native-successor-extra.yml']}),'fallback');
+});

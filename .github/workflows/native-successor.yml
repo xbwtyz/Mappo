@@ -1,0 +1,141 @@
+name: Mappo Native Successor Candidate
+# HK-04C4A: Node evidence only; not an existing full/release gate.
+on:
+  push:
+    branches: ['feature/new-world-native-foundation']
+    paths:
+      - '.github/workflows/native-successor.yml'
+      - 'scripts/development/native-successor-regression.mjs'
+      - 'scripts/development/native-successor-inventory.mjs'
+      - 'docs/plans/0.4x/housekeeping-native-gate.md'
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: native-successor-candidate-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  MAPPO_SUCCESSOR_TIER: scout
+jobs:
+  plan:
+    name: Plan explicitly requested successor Scout
+    if: github.repository == 'xbwtyz/Mappo' && contains(github.event.head_commit.message, '[native-successor-scout]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require exact open draft PR candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api repos/xbwtyz/Mappo/pulls/165 --jq '[.state,.draft,.head.ref,.head.sha] | @tsv' > candidate.tsv
+          test "$(cat candidate.tsv)" = "$(printf 'open\ttrue\tfeature/new-world-native-foundation\t%s' "$GITHUB_SHA")"
+      - name: Derive exact successor plan
+        id: plan
+        run: node scripts/development/native-successor-regression.mjs plan successor-plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: successor-plan.json
+          if-no-files-found: error
+          retention-days: 14
+  node:
+    needs: plan
+    name: Successor Scout Node (shard ${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: successor-plan
+      - name: Reconstruct exact successor build lane
+        id: lane
+        run: node scripts/development/native-successor-regression.mjs lane successor-plan/successor-plan.json ${{ matrix.shard }}
+      - name: Retain legacy build parity for shared consumers
+        if: steps.lane.outputs.lane != 'native'
+        run: |
+          npm run build
+          version=$(node --input-type=module -e "import { APP_VERSION } from './src/core/version.js'; process.stdout.write(APP_VERSION)")
+          git ls-files --error-unmatch index.html "dist/mappo-$version.html"
+          cmp index.html "dist/mappo-$version.html"
+          git diff --exit-code -- index.html dist/
+      - name: Compile and verify exact native standalone
+        run: |
+          node scripts/development/native-standalone.mjs
+          node scripts/development/native-standalone.mjs --verify
+      - name: Execute exact assigned successor tests
+        run: node scripts/development/native-successor-regression.mjs run successor-plan/successor-plan.json ${{ matrix.shard }} successor-${{ matrix.shard }}.json
+      - name: Reverify shared build parity
+        if: steps.lane.outputs.lane != 'native'
+        run: git diff --exit-code -- index.html dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
+          path: successor-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 14
+  complete:
+    name: Successor Scout Node evidence completeness
+    needs: [plan, node]
+    if: always() && needs.plan.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every planned job to pass
+        env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          NODE_RESULT: ${{ needs.node.result }}
+        run: |
+          test "$PLAN_RESULT" = success
+          test "$NODE_RESULT" = success
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: successor-plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: successor-reports
+          merge-multiple: true
+      - name: Independently verify exact Node regression evidence
+        run: |
+          node scripts/development/native-standalone.mjs
+          node scripts/development/native-successor-regression.mjs complete successor-plan/successor-plan.json successor-reports successor-node-evidence.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: successor-node-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: successor-node-evidence.json
+          if-no-files-found: error
+          retention-days: 14

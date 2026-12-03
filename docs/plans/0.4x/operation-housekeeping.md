@@ -165,3 +165,8 @@ Exact C2 `b847ee32631ef5a2a63db052cbe128ddf07dabd2`: [Scout 47028348882](https:/
 ## HK-04C3A qualified; HK-04C3B Vanguard rotation
 
 Exact C3A `0b7cb349d0abf27476d9e793f5143773d1912bd0` passed Scout 18/18 and two-browser Scout; observed 55s elapsed versus 220s previous full browser run. C3B adds explicit bounded 48-trial rotation category and reuses all historical rotation assertions in Grand (144). No runtime changes or legacy deletion. This push requests only bounded Vanguard rotation. See [successor qualification](housekeeping-native-gate.md). Other targeted categories use full fallback pending dedicated extraction; qualification pending.
+
+
+## HK-04C3B qualified; HK-04C3C/C4A
+
+C3B `348b7a250b09aef88ab7e0da3e5b261a7c1c3ddf`: Scout 18/18, bounded Vanguard 48/48 verified outcomes (28 accepted/20 safe refusals), 61s elapsed, draft CI passed. Owner green and approved retaining a representative mounted rotation rather than routine tournament. C3C adds exact one accepted rotation per browser to Scout, no duplicate in Vanguard, Grand unchanged. C4A introduces opt-in Node-only successor Scout candidate workflow and exact plan/lane/report aggregation. Not invoked on this implementation push. C4B combined browser evidence and acceptance next; no full or Grand request, legacy retirement or publishing. [Successor contract](housekeeping-native-gate.md). Qualification pending.

@@ -36,3 +36,14 @@ test('successor rejects narrowed plans, stale reports, wrong lanes and substitut
  const empty=structuredClone(envelopes);empty[0].report.files[0].counts=counts(0);empty[0].report.total.counts=counts(empty[0].report.files.length-1);
  assert.throws(()=>verifySuccessorReports(plan,empty,manifest,inventory,weights,identity),/no executed cases/);
 });
+
+
+test('successor hosted candidate is opt-in Scout only, not a full or release gate',()=>{
+ const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
+ for(const part of ["branches: ['feature/new-world-native-foundation']","'[native-successor-scout]'","MAPPO_SUCCESSOR_TIER: scout","gh api repos/xbwtyz/Mappo/pulls/165","fetch-depth: 0","native-successor-regression.mjs plan","native-successor-regression.mjs lane","native-successor-regression.mjs run","native-successor-regression.mjs complete","needs: [plan, node]","test \"$NODE_RESULT\" = success","steps.lane.outputs.lane != 'native'","npm run build","github.run_attempt"])assert(workflow.includes(part),part);
+ assert(!workflow.includes('workflow_dispatch:'));assert(!workflow.includes('merge_group:'));assert(!workflow.includes('MAPPO_SUCCESSOR_TIER: grand'));
+ const script=readFileSync(new URL('../scripts/development/native-successor-regression.mjs',import.meta.url),'utf8');
+ assert(script.includes("appendFileSync(env.GITHUB_OUTPUT,'matrix='"));
+ assert(script.includes("mode==='lane'"));
+ assert(script.includes("appendFileSync(env.GITHUB_OUTPUT,'lane='+group.lane"));
+});
