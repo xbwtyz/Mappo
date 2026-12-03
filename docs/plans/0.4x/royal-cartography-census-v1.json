@@ -1,0 +1,4036 @@
+{
+  "version": 1,
+  "source": "6f59e598a5b7f987a1ff2260077ec3d4b9a90fb5",
+  "run": 47194526261,
+  "job": 144568930684,
+  "fixtures": [
+    {
+      "version": 1,
+      "fixture": {
+        "id": "small-native",
+        "preset": "small",
+        "seed": 42,
+        "extra": 0,
+        "spacing": 0
+      },
+      "entities": 31,
+      "relations": 33,
+      "archiveBytes": 16936,
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "pairInventory": {
+        "roads": 2,
+        "buildings": 8,
+        "roadRoad": 1,
+        "buildingBuilding": 28,
+        "roadBuilding": 16,
+        "total": 45
+      },
+      "fullValidationWork": 9259,
+      "fullValidationMs": 13.512,
+      "exactPredicateCount": null,
+      "heapMetric": "process heap delta; noisy, not peak memory",
+      "scheduled": 20
+    },
+    {
+      "version": 1,
+      "fixture": {
+        "id": "large-native",
+        "preset": "large",
+        "seed": 42,
+        "extra": 0,
+        "spacing": 0
+      },
+      "entities": 177,
+      "relations": 195,
+      "archiveBytes": 97334,
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "pairInventory": {
+        "roads": 14,
+        "buildings": 48,
+        "roadRoad": 91,
+        "buildingBuilding": 1128,
+        "roadBuilding": 672,
+        "total": 1891
+      },
+      "fullValidationWork": 124731,
+      "fullValidationMs": 27.697,
+      "exactPredicateCount": null,
+      "heapMetric": "process heap delta; noisy, not peak memory",
+      "scheduled": 20
+    },
+    {
+      "version": 1,
+      "fixture": {
+        "id": "sparse-96",
+        "preset": "small",
+        "seed": 42,
+        "extra": 96,
+        "spacing": 48
+      },
+      "entities": 151,
+      "relations": 33,
+      "archiveBytes": 52963,
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "pairInventory": {
+        "roads": 10,
+        "buildings": 104,
+        "roadRoad": 45,
+        "buildingBuilding": 5356,
+        "roadBuilding": 1040,
+        "total": 6441
+      },
+      "fullValidationWork": 70919,
+      "fullValidationMs": 11.333,
+      "exactPredicateCount": null,
+      "heapMetric": "process heap delta; noisy, not peak memory",
+      "scheduled": 20
+    },
+    {
+      "version": 1,
+      "fixture": {
+        "id": "dense-96",
+        "preset": "small",
+        "seed": 42,
+        "extra": 96,
+        "spacing": 8
+      },
+      "entities": 151,
+      "relations": 33,
+      "archiveBytes": 52962,
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "pairInventory": {
+        "roads": 10,
+        "buildings": 104,
+        "roadRoad": 45,
+        "buildingBuilding": 5356,
+        "roadBuilding": 1040,
+        "total": 6441
+      },
+      "fullValidationWork": 70919,
+      "fullValidationMs": 11.172,
+      "exactPredicateCount": null,
+      "heapMetric": "process heap delta; noisy, not peak memory",
+      "scheduled": 20
+    }
+  ],
+  "cases": [
+    {
+      "fixture": "small-native",
+      "caseId": "parcel-local",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "d54cc08a3ca01ed6081e21ddbd05e86a313c5d4602a8d356d64ff9ee21669da3",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 29442,
+          "remaining": 1970558
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 49497,
+          "remaining": 3950503
+        }
+      },
+      "adoptMs": 26.509,
+      "reviewMs": 42.59,
+      "applyMs": 51.016,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 2198152
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "parcel-local",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "d54cc08a3ca01ed6081e21ddbd05e86a313c5d4602a8d356d64ff9ee21669da3",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 29442,
+          "remaining": 1970558
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 49497,
+          "remaining": 3950503
+        }
+      },
+      "adoptMs": 22.666,
+      "reviewMs": 28.748,
+      "applyMs": 16.269,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 836960
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "parcel-local",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "d54cc08a3ca01ed6081e21ddbd05e86a313c5d4602a8d356d64ff9ee21669da3",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 19902,
+          "remaining": 1980098
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 49577,
+          "remaining": 3950423
+        }
+      },
+      "adoptMs": 16.211,
+      "reviewMs": 7.859,
+      "applyMs": 23.875,
+      "adoptionWork": 10522,
+      "maintenanceWork": 80,
+      "hits": 202,
+      "misses": 0,
+      "avoidedWork": 10056,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": 2573608
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "parcel-local",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "d54cc08a3ca01ed6081e21ddbd05e86a313c5d4602a8d356d64ff9ee21669da3",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 19902,
+          "remaining": 1980098
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 49577,
+          "remaining": 3950423
+        }
+      },
+      "adoptMs": 13.544,
+      "reviewMs": 9.444,
+      "applyMs": 15.71,
+      "adoptionWork": 10522,
+      "maintenanceWork": 80,
+      "hits": 202,
+      "misses": 0,
+      "avoidedWork": 10056,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": -2288944
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "building-access",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "e38366b694ee63a87abfd6b1324aa665e2e06442b0636c575a4625e876465531",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 63937,
+          "remaining": 1936063
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 59999,
+          "remaining": 3940001
+        }
+      },
+      "adoptMs": 13.774,
+      "reviewMs": 31.877,
+      "applyMs": 15.03,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 2899192
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "building-access",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "e38366b694ee63a87abfd6b1324aa665e2e06442b0636c575a4625e876465531",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 63937,
+          "remaining": 1936063
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 59999,
+          "remaining": 3940001
+        }
+      },
+      "adoptMs": 6.737,
+      "reviewMs": 28.726,
+      "applyMs": 20.092,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -1856360
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "building-access",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "e38366b694ee63a87abfd6b1324aa665e2e06442b0636c575a4625e876465531",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 42459,
+          "remaining": 1957541
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 60078,
+          "remaining": 3939922
+        }
+      },
+      "adoptMs": 10.792,
+      "reviewMs": 15.051,
+      "applyMs": 14.736,
+      "adoptionWork": 10522,
+      "maintenanceWork": 79,
+      "hits": 447,
+      "misses": 0,
+      "avoidedWork": 22540,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": -1142512
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "building-access",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "e38366b694ee63a87abfd6b1324aa665e2e06442b0636c575a4625e876465531",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 42459,
+          "remaining": 1957541
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 60078,
+          "remaining": 3939922
+        }
+      },
+      "adoptMs": 10.167,
+      "reviewMs": 26.686,
+      "applyMs": 36.242,
+      "adoptionWork": 10522,
+      "maintenanceWork": 79,
+      "hits": 447,
+      "misses": 0,
+      "avoidedWork": 22540,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": -969672
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "group-access",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "b7dd4bf52fd1a2177b3b6d7da7f7bd55db4830c23d0b4af216cbe9d842628cd7",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 59448,
+          "remaining": 1940552
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 61739,
+          "remaining": 3938261
+        }
+      },
+      "adoptMs": 11.813,
+      "reviewMs": 34.451,
+      "applyMs": 25.105,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 5311040
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "group-access",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "b7dd4bf52fd1a2177b3b6d7da7f7bd55db4830c23d0b4af216cbe9d842628cd7",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 59448,
+          "remaining": 1940552
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 61739,
+          "remaining": 3938261
+        }
+      },
+      "adoptMs": 6.819,
+      "reviewMs": 20.493,
+      "applyMs": 10.515,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -3392288
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "group-access",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "b7dd4bf52fd1a2177b3b6d7da7f7bd55db4830c23d0b4af216cbe9d842628cd7",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 39788,
+          "remaining": 1960212
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 61835,
+          "remaining": 3938165
+        }
+      },
+      "adoptMs": 5.414,
+      "reviewMs": 8.73,
+      "applyMs": 11.406,
+      "adoptionWork": 10522,
+      "maintenanceWork": 96,
+      "hits": 342,
+      "misses": 0,
+      "avoidedWork": 20464,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": 6147736
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "group-access",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "b7dd4bf52fd1a2177b3b6d7da7f7bd55db4830c23d0b4af216cbe9d842628cd7",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 39788,
+          "remaining": 1960212
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 61835,
+          "remaining": 3938165
+        }
+      },
+      "adoptMs": 5.435,
+      "reviewMs": 10.818,
+      "applyMs": 19.211,
+      "adoptionWork": 10522,
+      "maintenanceWork": 96,
+      "hits": 342,
+      "misses": 0,
+      "avoidedWork": 20464,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": 6126832
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-local",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "f565d69906c24f3157407654468f37658829cb8354c09f438ca77f405faca412",
+        "effectDigest": "ae8d278d538cafe3706700b252b62c728cde52071bedc1ea3e0a3e16811be183",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 46194,
+          "remaining": 1953806
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 65930,
+          "remaining": 3934070
+        }
+      },
+      "adoptMs": 5.678,
+      "reviewMs": 17.286,
+      "applyMs": 12.313,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 2125552
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-local",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "f565d69906c24f3157407654468f37658829cb8354c09f438ca77f405faca412",
+        "effectDigest": "ae8d278d538cafe3706700b252b62c728cde52071bedc1ea3e0a3e16811be183",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 46194,
+          "remaining": 1953806
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 65930,
+          "remaining": 3934070
+        }
+      },
+      "adoptMs": 5.262,
+      "reviewMs": 11.176,
+      "applyMs": 11.905,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 1842064
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-local",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "f565d69906c24f3157407654468f37658829cb8354c09f438ca77f405faca412",
+        "effectDigest": "ae8d278d538cafe3706700b252b62c728cde52071bedc1ea3e0a3e16811be183",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 31382,
+          "remaining": 1968618
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 66010,
+          "remaining": 3933990
+        }
+      },
+      "adoptMs": 9.067,
+      "reviewMs": 11.947,
+      "applyMs": 19.812,
+      "adoptionWork": 10522,
+      "maintenanceWork": 80,
+      "hits": 350,
+      "misses": 0,
+      "avoidedWork": 15680,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": -2705176
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-local",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "f565d69906c24f3157407654468f37658829cb8354c09f438ca77f405faca412",
+        "effectDigest": "ae8d278d538cafe3706700b252b62c728cde52071bedc1ea3e0a3e16811be183",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 31382,
+          "remaining": 1968618
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 66010,
+          "remaining": 3933990
+        }
+      },
+      "adoptMs": 10.147,
+      "reviewMs": 6.344,
+      "applyMs": 12.48,
+      "adoptionWork": 10522,
+      "maintenanceWork": 80,
+      "hits": 350,
+      "misses": 0,
+      "avoidedWork": 15680,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": 5370776
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-refusal",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 34,
+          "remaining": 1999966
+        },
+        "apply": null
+      },
+      "adoptMs": 5.253,
+      "reviewMs": 0.2,
+      "applyMs": null,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -4490576
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-refusal",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 34,
+          "remaining": 1999966
+        },
+        "apply": null
+      },
+      "adoptMs": 6.177,
+      "reviewMs": 0.126,
+      "applyMs": null,
+      "adoptionWork": 9501,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -4494240
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-refusal",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 34,
+          "remaining": 1999966
+        },
+        "apply": null
+      },
+      "adoptMs": 7.405,
+      "reviewMs": 0.128,
+      "applyMs": null,
+      "adoptionWork": 10522,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": 3675272
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-refusal",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "21a2ed52a81d69d02b5b3f05e42c0a0fd64c2576ae056a556bc1977e9eecf938",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 34,
+          "remaining": 1999966
+        },
+        "apply": null
+      },
+      "adoptMs": 5.919,
+      "reviewMs": 0.135,
+      "applyMs": null,
+      "adoptionWork": 10522,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 20360,
+      "heapDeltaBytes": 3668392
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "parcel-local",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:307",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "70ca4dcedc7d174de6904a0aa4e04ff913f4864c60a1e4112a619850dd62b516",
+        "effectDigest": "5c411be8fdbda2af28721333bb99819053c3589630a36f8d10fa8585136cdd93",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 311500,
+          "remaining": 1688500
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 498091,
+          "remaining": 3501909
+        }
+      },
+      "adoptMs": 73.282,
+      "reviewMs": 61.914,
+      "applyMs": 95.456,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 8877672
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "parcel-local",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:307",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "70ca4dcedc7d174de6904a0aa4e04ff913f4864c60a1e4112a619850dd62b516",
+        "effectDigest": "5c411be8fdbda2af28721333bb99819053c3589630a36f8d10fa8585136cdd93",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 311500,
+          "remaining": 1688500
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 498091,
+          "remaining": 3501909
+        }
+      },
+      "adoptMs": 67.858,
+      "reviewMs": 61.928,
+      "applyMs": 95.535,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 8982440
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "parcel-local",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:307",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "70ca4dcedc7d174de6904a0aa4e04ff913f4864c60a1e4112a619850dd62b516",
+        "effectDigest": "5c411be8fdbda2af28721333bb99819053c3589630a36f8d10fa8585136cdd93",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 172864,
+          "remaining": 1827136
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 498463,
+          "remaining": 3501537
+        }
+      },
+      "adoptMs": 74.28,
+      "reviewMs": 49.14,
+      "applyMs": 90.787,
+      "adoptionWork": 141656,
+      "maintenanceWork": 372,
+      "hits": 5046,
+      "misses": 0,
+      "avoidedWork": 153240,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": -2118944
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "parcel-local",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:307",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "70ca4dcedc7d174de6904a0aa4e04ff913f4864c60a1e4112a619850dd62b516",
+        "effectDigest": "5c411be8fdbda2af28721333bb99819053c3589630a36f8d10fa8585136cdd93",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 172864,
+          "remaining": 1827136
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 498463,
+          "remaining": 3501537
+        }
+      },
+      "adoptMs": 64.401,
+      "reviewMs": 47.136,
+      "applyMs": 91.477,
+      "adoptionWork": 141656,
+      "maintenanceWork": 372,
+      "hits": 5046,
+      "misses": 0,
+      "avoidedWork": 153240,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": -1292968
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "building-access",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:101",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "eda25db93126004f2fe2ef131989daa54c7b9bcfbd6e05904ffe405b71889c77",
+        "effectDigest": "01819365a5feda99a3ea8e01454093db788b5acf74cfaa02f4a851720a861252",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 865036,
+          "remaining": 1134964
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 627953,
+          "remaining": 3372047
+        }
+      },
+      "adoptMs": 59.974,
+      "reviewMs": 188.762,
+      "applyMs": 120.207,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 16855512
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "building-access",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:101",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "eda25db93126004f2fe2ef131989daa54c7b9bcfbd6e05904ffe405b71889c77",
+        "effectDigest": "01819365a5feda99a3ea8e01454093db788b5acf74cfaa02f4a851720a861252",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 865036,
+          "remaining": 1134964
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 627953,
+          "remaining": 3372047
+        }
+      },
+      "adoptMs": 60.278,
+      "reviewMs": 179.111,
+      "applyMs": 132.807,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 715232
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "building-access",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:101",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "eda25db93126004f2fe2ef131989daa54c7b9bcfbd6e05904ffe405b71889c77",
+        "effectDigest": "01819365a5feda99a3ea8e01454093db788b5acf74cfaa02f4a851720a861252",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 528946,
+          "remaining": 1471054
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 628324,
+          "remaining": 3371676
+        }
+      },
+      "adoptMs": 75.782,
+      "reviewMs": 157,
+      "applyMs": 151.832,
+      "adoptionWork": 141656,
+      "maintenanceWork": 371,
+      "hits": 13718,
+      "misses": 0,
+      "avoidedWork": 374152,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": 2548288
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "building-access",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:101",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "eda25db93126004f2fe2ef131989daa54c7b9bcfbd6e05904ffe405b71889c77",
+        "effectDigest": "01819365a5feda99a3ea8e01454093db788b5acf74cfaa02f4a851720a861252",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 528946,
+          "remaining": 1471054
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 628324,
+          "remaining": 3371676
+        }
+      },
+      "adoptMs": 64.948,
+      "reviewMs": 148.905,
+      "applyMs": 119.771,
+      "adoptionWork": 141656,
+      "maintenanceWork": 371,
+      "hits": 13718,
+      "misses": 0,
+      "avoidedWork": 374152,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": 1750392
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "group-access",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:101",
+          "e:00000000000000000000000000000002:102"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "f2e9252ead7c7b6f1b5e2cce45e671323e4a5d2c342d916272b7398daf0ce5e8",
+        "effectDigest": "e41b8dec8519651988979c437a56ed927fcb3b2c32b83fe6c482420c29633737",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 698292,
+          "remaining": 1301708
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 634459,
+          "remaining": 3365541
+        }
+      },
+      "adoptMs": 59.665,
+      "reviewMs": 143.686,
+      "applyMs": 121.94,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -7548560
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "group-access",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:101",
+          "e:00000000000000000000000000000002:102"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "f2e9252ead7c7b6f1b5e2cce45e671323e4a5d2c342d916272b7398daf0ce5e8",
+        "effectDigest": "e41b8dec8519651988979c437a56ed927fcb3b2c32b83fe6c482420c29633737",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 698292,
+          "remaining": 1301708
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 634459,
+          "remaining": 3365541
+        }
+      },
+      "adoptMs": 60.366,
+      "reviewMs": 144.839,
+      "applyMs": 122.006,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 11016408
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "group-access",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:101",
+          "e:00000000000000000000000000000002:102"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "f2e9252ead7c7b6f1b5e2cce45e671323e4a5d2c342d916272b7398daf0ce5e8",
+        "effectDigest": "e41b8dec8519651988979c437a56ed927fcb3b2c32b83fe6c482420c29633737",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 374725,
+          "remaining": 1625275
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 634847,
+          "remaining": 3365153
+        }
+      },
+      "adoptMs": 63.727,
+      "reviewMs": 114.331,
+      "applyMs": 120.488,
+      "adoptionWork": 141656,
+      "maintenanceWork": 388,
+      "hits": 11727,
+      "misses": 0,
+      "avoidedWork": 357236,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": -753384
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "group-access",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:101",
+          "e:00000000000000000000000000000002:102"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "f2e9252ead7c7b6f1b5e2cce45e671323e4a5d2c342d916272b7398daf0ce5e8",
+        "effectDigest": "e41b8dec8519651988979c437a56ed927fcb3b2c32b83fe6c482420c29633737",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 374725,
+          "remaining": 1625275
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 634847,
+          "remaining": 3365153
+        }
+      },
+      "adoptMs": 63.999,
+      "reviewMs": 115.283,
+      "applyMs": 122.073,
+      "adoptionWork": 141656,
+      "maintenanceWork": 388,
+      "hits": 11727,
+      "misses": 0,
+      "avoidedWork": 357236,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": -76176
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-local",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "e45c125c927ffae9d9d6cda899cb58d58c35df98ff314770c1cb340da82847a5",
+        "effectDigest": "bf065f24886c6e97948ab122b392722d9c2dbcfe83bf6e74e1f445d9fb59a2dd",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 475565,
+          "remaining": 1524435
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 660106,
+          "remaining": 3339894
+        }
+      },
+      "adoptMs": 59.761,
+      "reviewMs": 94.399,
+      "applyMs": 127.596,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -1866824
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-local",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "e45c125c927ffae9d9d6cda899cb58d58c35df98ff314770c1cb340da82847a5",
+        "effectDigest": "bf065f24886c6e97948ab122b392722d9c2dbcfe83bf6e74e1f445d9fb59a2dd",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 475565,
+          "remaining": 1524435
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 660106,
+          "remaining": 3339894
+        }
+      },
+      "adoptMs": 59.738,
+      "reviewMs": 94.449,
+      "applyMs": 125.785,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -2150536
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-local",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "e45c125c927ffae9d9d6cda899cb58d58c35df98ff314770c1cb340da82847a5",
+        "effectDigest": "bf065f24886c6e97948ab122b392722d9c2dbcfe83bf6e74e1f445d9fb59a2dd",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 266669,
+          "remaining": 1733331
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 660478,
+          "remaining": 3339522
+        }
+      },
+      "adoptMs": 64.143,
+      "reviewMs": 77.069,
+      "applyMs": 126.968,
+      "adoptionWork": 141656,
+      "maintenanceWork": 372,
+      "hits": 7836,
+      "misses": 0,
+      "avoidedWork": 231336,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": 10216672
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-local",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "e45c125c927ffae9d9d6cda899cb58d58c35df98ff314770c1cb340da82847a5",
+        "effectDigest": "bf065f24886c6e97948ab122b392722d9c2dbcfe83bf6e74e1f445d9fb59a2dd",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 266669,
+          "remaining": 1733331
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 660478,
+          "remaining": 3339522
+        }
+      },
+      "adoptMs": 63.399,
+      "reviewMs": 76.634,
+      "applyMs": 127.03,
+      "adoptionWork": 141656,
+      "maintenanceWork": 372,
+      "hits": 7836,
+      "misses": 0,
+      "avoidedWork": 231336,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": 10689736
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-refusal",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 180,
+          "remaining": 1999820
+        },
+        "apply": null
+      },
+      "adoptMs": 59.611,
+      "reviewMs": 0.176,
+      "applyMs": null,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -7912136
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-refusal",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 180,
+          "remaining": 1999820
+        },
+        "apply": null
+      },
+      "adoptMs": 59.97,
+      "reviewMs": 0.185,
+      "applyMs": null,
+      "adoptionWork": 126135,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 8581112
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-refusal",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 180,
+          "remaining": 1999820
+        },
+        "apply": null
+      },
+      "adoptMs": 64.612,
+      "reviewMs": 0.178,
+      "applyMs": null,
+      "adoptionWork": 141656,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": -7729064
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-refusal",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "cac4eee931d37c0a6f7e9345b26fda46e479980ab76a6a186d17f9495d7ba84c",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 180,
+          "remaining": 1999820
+        },
+        "apply": null
+      },
+      "adoptMs": 63.803,
+      "reviewMs": 0.165,
+      "applyMs": null,
+      "adoptionWork": 141656,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 484096,
+      "heapDeltaBytes": -8171344
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "parcel-local",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "150cb94b87235516b107495e977b310c86cc981a04c08400d7023e4d907c2316",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 184759,
+          "remaining": 1815241
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 297457,
+          "remaining": 3702543
+        }
+      },
+      "adoptMs": 26.009,
+      "reviewMs": 26.057,
+      "applyMs": 40.771,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 2364104
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "parcel-local",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "150cb94b87235516b107495e977b310c86cc981a04c08400d7023e4d907c2316",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 184759,
+          "remaining": 1815241
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 297457,
+          "remaining": 3702543
+        }
+      },
+      "adoptMs": 27.168,
+      "reviewMs": 26.456,
+      "applyMs": 40.529,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 2394256
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "parcel-local",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "150cb94b87235516b107495e977b310c86cc981a04c08400d7023e4d907c2316",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 89011,
+          "remaining": 1910989
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 297777,
+          "remaining": 3702223
+        }
+      },
+      "adoptMs": 28.911,
+      "reviewMs": 12.485,
+      "applyMs": 42.4,
+      "adoptionWork": 81734,
+      "maintenanceWork": 320,
+      "hits": 2602,
+      "misses": 0,
+      "avoidedWork": 102600,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -6590728
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "parcel-local",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "150cb94b87235516b107495e977b310c86cc981a04c08400d7023e4d907c2316",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 89011,
+          "remaining": 1910989
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 297777,
+          "remaining": 3702223
+        }
+      },
+      "adoptMs": 27.914,
+      "reviewMs": 12.255,
+      "applyMs": 40.559,
+      "adoptionWork": 81734,
+      "maintenanceWork": 320,
+      "hits": 2602,
+      "misses": 0,
+      "avoidedWork": 102600,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": 9867368
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "building-access",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "c7332c2b077ca36222bb92910c58389b8ada086b346192c0b4c0914f65143fb1",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 596538,
+          "remaining": 1403462
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 375659,
+          "remaining": 3624341
+        }
+      },
+      "adoptMs": 26.53,
+      "reviewMs": 86.373,
+      "applyMs": 51.81,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -654616
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "building-access",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "c7332c2b077ca36222bb92910c58389b8ada086b346192c0b4c0914f65143fb1",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 596538,
+          "remaining": 1403462
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 375659,
+          "remaining": 3624341
+        }
+      },
+      "adoptMs": 26.257,
+      "reviewMs": 85.922,
+      "applyMs": 52.371,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -659376
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "building-access",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "c7332c2b077ca36222bb92910c58389b8ada086b346192c0b4c0914f65143fb1",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 378462,
+          "remaining": 1621538
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 375978,
+          "remaining": 3624022
+        }
+      },
+      "adoptMs": 28.672,
+      "reviewMs": 53.017,
+      "applyMs": 56.496,
+      "adoptionWork": 81734,
+      "maintenanceWork": 319,
+      "hits": 7930,
+      "misses": 0,
+      "avoidedWork": 236792,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -1797880
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "building-access",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "c7332c2b077ca36222bb92910c58389b8ada086b346192c0b4c0914f65143fb1",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 378462,
+          "remaining": 1621538
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 375978,
+          "remaining": 3624022
+        }
+      },
+      "adoptMs": 29.543,
+      "reviewMs": 56.703,
+      "applyMs": 55.68,
+      "adoptionWork": 81734,
+      "maintenanceWork": 319,
+      "hits": 7930,
+      "misses": 0,
+      "avoidedWork": 236792,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -1969920
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "group-access",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "41f20b619bd05e5ff26d80241f20565b507e43f9ae83289e2561c740cd2e7a2d",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 398396,
+          "remaining": 1601604
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 384039,
+          "remaining": 3615961
+        }
+      },
+      "adoptMs": 31.615,
+      "reviewMs": 64.664,
+      "applyMs": 72.763,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -3178400
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "group-access",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "41f20b619bd05e5ff26d80241f20565b507e43f9ae83289e2561c740cd2e7a2d",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 398396,
+          "remaining": 1601604
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 384039,
+          "remaining": 3615961
+        }
+      },
+      "adoptMs": 26.836,
+      "reviewMs": 63.874,
+      "applyMs": 57.129,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -3770096
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "group-access",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "41f20b619bd05e5ff26d80241f20565b507e43f9ae83289e2561c740cd2e7a2d",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 194608,
+          "remaining": 1805392
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 384375,
+          "remaining": 3615625
+        }
+      },
+      "adoptMs": 28.207,
+      "reviewMs": 27.886,
+      "applyMs": 55.41,
+      "adoptionWork": 81734,
+      "maintenanceWork": 336,
+      "hits": 5238,
+      "misses": 0,
+      "avoidedWork": 216688,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": 1059056
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "group-access",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "41f20b619bd05e5ff26d80241f20565b507e43f9ae83289e2561c740cd2e7a2d",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 194608,
+          "remaining": 1805392
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 384375,
+          "remaining": 3615625
+        }
+      },
+      "adoptMs": 32.274,
+      "reviewMs": 27.156,
+      "applyMs": 53.349,
+      "adoptionWork": 81734,
+      "maintenanceWork": 336,
+      "hits": 5238,
+      "misses": 0,
+      "avoidedWork": 216688,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": 1119200
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-local",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "51e9b5cc5082cdd673d1965cd11702fc9d98e77d732a1b1c10bf12a6dac553a1",
+        "effectDigest": "0525791434ec89140cd2b2b8fe96700d76126e04cfb754df9e94fbb7304f436c",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 285358,
+          "remaining": 1714642
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 395214,
+          "remaining": 3604786
+        }
+      },
+      "adoptMs": 25.866,
+      "reviewMs": 41.304,
+      "applyMs": 56.88,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -159432
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-local",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "51e9b5cc5082cdd673d1965cd11702fc9d98e77d732a1b1c10bf12a6dac553a1",
+        "effectDigest": "0525791434ec89140cd2b2b8fe96700d76126e04cfb754df9e94fbb7304f436c",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 285358,
+          "remaining": 1714642
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 395214,
+          "remaining": 3604786
+        }
+      },
+      "adoptMs": 26.486,
+      "reviewMs": 41.111,
+      "applyMs": 56.234,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -202920
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-local",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "51e9b5cc5082cdd673d1965cd11702fc9d98e77d732a1b1c10bf12a6dac553a1",
+        "effectDigest": "0525791434ec89140cd2b2b8fe96700d76126e04cfb754df9e94fbb7304f436c",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 140178,
+          "remaining": 1859822
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 395534,
+          "remaining": 3604466
+        }
+      },
+      "adoptMs": 28.875,
+      "reviewMs": 21.592,
+      "applyMs": 55.861,
+      "adoptionWork": 81734,
+      "maintenanceWork": 320,
+      "hits": 4478,
+      "misses": 0,
+      "avoidedWork": 156608,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -5733392
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-local",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "51e9b5cc5082cdd673d1965cd11702fc9d98e77d732a1b1c10bf12a6dac553a1",
+        "effectDigest": "0525791434ec89140cd2b2b8fe96700d76126e04cfb754df9e94fbb7304f436c",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 140178,
+          "remaining": 1859822
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 395534,
+          "remaining": 3604466
+        }
+      },
+      "adoptMs": 29.123,
+      "reviewMs": 31.385,
+      "applyMs": 55.75,
+      "adoptionWork": 81734,
+      "maintenanceWork": 320,
+      "hits": 4478,
+      "misses": 0,
+      "avoidedWork": 156608,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -5774368
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-refusal",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 154,
+          "remaining": 1999846
+        },
+        "apply": null
+      },
+      "adoptMs": 28.073,
+      "reviewMs": 0.164,
+      "applyMs": null,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 4632200
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-refusal",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 154,
+          "remaining": 1999846
+        },
+        "apply": null
+      },
+      "adoptMs": 26.705,
+      "reviewMs": 0.181,
+      "applyMs": null,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 4695784
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-refusal",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 154,
+          "remaining": 1999846
+        },
+        "apply": null
+      },
+      "adoptMs": 28.793,
+      "reviewMs": 0.211,
+      "applyMs": null,
+      "adoptionWork": 81734,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": 4782296
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-refusal",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "4335300983c92866cf4056f0d3d7fefe6892a89a3b18148aa06538aaf71f2b7b",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 154,
+          "remaining": 1999846
+        },
+        "apply": null
+      },
+      "adoptMs": 29.651,
+      "reviewMs": 0.171,
+      "applyMs": null,
+      "adoptionWork": 81734,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -11645016
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "parcel-local",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "d5f6e38682154e3d7fd96debca651a00c9a1ad84c7260bd6610a69f8c8eee021",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 184759,
+          "remaining": 1815241
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 297457,
+          "remaining": 3702543
+        }
+      },
+      "adoptMs": 26.283,
+      "reviewMs": 25.926,
+      "applyMs": 44.224,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 2410248
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "parcel-local",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "d5f6e38682154e3d7fd96debca651a00c9a1ad84c7260bd6610a69f8c8eee021",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 184759,
+          "remaining": 1815241
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 297457,
+          "remaining": 3702543
+        }
+      },
+      "adoptMs": 28.053,
+      "reviewMs": 27.033,
+      "applyMs": 42.608,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 2400632
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "parcel-local",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "d5f6e38682154e3d7fd96debca651a00c9a1ad84c7260bd6610a69f8c8eee021",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 89011,
+          "remaining": 1910989
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 297777,
+          "remaining": 3702223
+        }
+      },
+      "adoptMs": 28.677,
+      "reviewMs": 13.062,
+      "applyMs": 40.789,
+      "adoptionWork": 81734,
+      "maintenanceWork": 320,
+      "hits": 2602,
+      "misses": 0,
+      "avoidedWork": 102600,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -6716048
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "parcel-local",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "d5f6e38682154e3d7fd96debca651a00c9a1ad84c7260bd6610a69f8c8eee021",
+        "effectDigest": "1a6fa3255050277b4070ff43ffaf25fd99a44fe25c209bd2f519cf87583265b5",
+        "strategy": "direct"
+      },
+      "effectCount": 1,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 89011,
+          "remaining": 1910989
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 297777,
+          "remaining": 3702223
+        }
+      },
+      "adoptMs": 29.584,
+      "reviewMs": 13.196,
+      "applyMs": 41.585,
+      "adoptionWork": 81734,
+      "maintenanceWork": 320,
+      "hits": 2602,
+      "misses": 0,
+      "avoidedWork": 102600,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -6583208
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "building-access",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "caccd4fd9d64d40eaae03a023adf7f6ae837fff5f08231c65d6e661dd92bd7dc",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 593816,
+          "remaining": 1406184
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 375659,
+          "remaining": 3624341
+        }
+      },
+      "adoptMs": 26.501,
+      "reviewMs": 87.196,
+      "applyMs": 53.496,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -2021904
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "building-access",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "caccd4fd9d64d40eaae03a023adf7f6ae837fff5f08231c65d6e661dd92bd7dc",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 593816,
+          "remaining": 1406184
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 375659,
+          "remaining": 3624341
+        }
+      },
+      "adoptMs": 26.512,
+      "reviewMs": 87.16,
+      "applyMs": 53.179,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 14262768
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "building-access",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "caccd4fd9d64d40eaae03a023adf7f6ae837fff5f08231c65d6e661dd92bd7dc",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 375740,
+          "remaining": 1624260
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 375978,
+          "remaining": 3624022
+        }
+      },
+      "adoptMs": 28.263,
+      "reviewMs": 54.83,
+      "applyMs": 53.231,
+      "adoptionWork": 81734,
+      "maintenanceWork": 319,
+      "hits": 7930,
+      "misses": 0,
+      "avoidedWork": 236792,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": 13199392
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "building-access",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "caccd4fd9d64d40eaae03a023adf7f6ae837fff5f08231c65d6e661dd92bd7dc",
+        "effectDigest": "56ff0ac454c43e968ee8e9a54256fab4c6df013a8bce09c721896db3f14a9228",
+        "strategy": "access"
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 375740,
+          "remaining": 1624260
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 375978,
+          "remaining": 3624022
+        }
+      },
+      "adoptMs": 28.197,
+      "reviewMs": 51.818,
+      "applyMs": 53.185,
+      "adoptionWork": 81734,
+      "maintenanceWork": 319,
+      "hits": 7930,
+      "misses": 0,
+      "avoidedWork": 236792,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -3121576
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "group-access",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "7eca1420d6e515c6b5a6ad368d184f507358535add3eec53e261a3788b2d78e8",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 398396,
+          "remaining": 1601604
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 384039,
+          "remaining": 3615961
+        }
+      },
+      "adoptMs": 26.316,
+      "reviewMs": 61.067,
+      "applyMs": 54.296,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -4032088
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "group-access",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "7eca1420d6e515c6b5a6ad368d184f507358535add3eec53e261a3788b2d78e8",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 398396,
+          "remaining": 1601604
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 384039,
+          "remaining": 3615961
+        }
+      },
+      "adoptMs": 26.37,
+      "reviewMs": 79.127,
+      "applyMs": 64.197,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -3949560
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "group-access",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "7eca1420d6e515c6b5a6ad368d184f507358535add3eec53e261a3788b2d78e8",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 194608,
+          "remaining": 1805392
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 384375,
+          "remaining": 3615625
+        }
+      },
+      "adoptMs": 28.32,
+      "reviewMs": 26.84,
+      "applyMs": 52.686,
+      "adoptionWork": 81734,
+      "maintenanceWork": 336,
+      "hits": 5238,
+      "misses": 0,
+      "avoidedWork": 216688,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": 1056544
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "group-access",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "group-translate",
+        "targetIds": [
+          "e:00000000000000000000000000000002:17",
+          "e:00000000000000000000000000000002:18"
+        ],
+        "dx": 1,
+        "dy": 0
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "7eca1420d6e515c6b5a6ad368d184f507358535add3eec53e261a3788b2d78e8",
+        "effectDigest": "0c83d5c75fc516b849e5ab01ceeb94ab2caa04b1c4c7770849b1dfe9f12c00c2",
+        "strategy": "same-provider"
+      },
+      "effectCount": 6,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 194608,
+          "remaining": 1805392
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 384375,
+          "remaining": 3615625
+        }
+      },
+      "adoptMs": 28.601,
+      "reviewMs": 27.111,
+      "applyMs": 53.818,
+      "adoptionWork": 81734,
+      "maintenanceWork": 336,
+      "hits": 5238,
+      "misses": 0,
+      "avoidedWork": 216688,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": 1404784
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-local",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "c1b171ae4e3a96df617a525225a0fea03b2ea6b11ea151b14db8f60b9c4bdd52",
+        "effectDigest": "0525791434ec89140cd2b2b8fe96700d76126e04cfb754df9e94fbb7304f436c",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 284566,
+          "remaining": 1715434
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 394686,
+          "remaining": 3605314
+        }
+      },
+      "adoptMs": 26.328,
+      "reviewMs": 56.932,
+      "applyMs": 53.768,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -907904
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-local",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "c1b171ae4e3a96df617a525225a0fea03b2ea6b11ea151b14db8f60b9c4bdd52",
+        "effectDigest": "0525791434ec89140cd2b2b8fe96700d76126e04cfb754df9e94fbb7304f436c",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 284566,
+          "remaining": 1715434
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 394686,
+          "remaining": 3605314
+        }
+      },
+      "adoptMs": 28.77,
+      "reviewMs": 40.25,
+      "applyMs": 54.688,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -939768
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-local",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "c1b171ae4e3a96df617a525225a0fea03b2ea6b11ea151b14db8f60b9c4bdd52",
+        "effectDigest": "0525791434ec89140cd2b2b8fe96700d76126e04cfb754df9e94fbb7304f436c",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 139386,
+          "remaining": 1860614
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 395006,
+          "remaining": 3604994
+        }
+      },
+      "adoptMs": 27.755,
+      "reviewMs": 20.286,
+      "applyMs": 55.943,
+      "adoptionWork": 81734,
+      "maintenanceWork": 320,
+      "hits": 4478,
+      "misses": 0,
+      "avoidedWork": 156608,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -6268704
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-local",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "committed",
+        "code": null,
+        "result": "c1b171ae4e3a96df617a525225a0fea03b2ea6b11ea151b14db8f60b9c4bdd52",
+        "effectDigest": "0525791434ec89140cd2b2b8fe96700d76126e04cfb754df9e94fbb7304f436c",
+        "strategy": null
+      },
+      "effectCount": 3,
+      "work": {
+        "review": {
+          "success": true,
+          "limit": 2000000,
+          "spent": 139386,
+          "remaining": 1860614
+        },
+        "apply": {
+          "success": true,
+          "limit": 4000000,
+          "spent": 395006,
+          "remaining": 3604994
+        }
+      },
+      "adoptMs": 28.77,
+      "reviewMs": 20.319,
+      "applyMs": 67.547,
+      "adoptionWork": 81734,
+      "maintenanceWork": 320,
+      "hits": 4478,
+      "misses": 0,
+      "avoidedWork": 156608,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": -6797104
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-refusal",
+      "mode": "off",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 154,
+          "remaining": 1999846
+        },
+        "apply": null
+      },
+      "adoptMs": 36.245,
+      "reviewMs": 0.168,
+      "applyMs": null,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": 4633408
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-refusal",
+      "mode": "off",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 154,
+          "remaining": 1999846
+        },
+        "apply": null
+      },
+      "adoptMs": 25.875,
+      "reviewMs": 0.189,
+      "applyMs": null,
+      "adoptionWork": 72217,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 0,
+      "heapDeltaBytes": -11442680
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-refusal",
+      "mode": "warm",
+      "repeat": 0,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 154,
+          "remaining": 1999846
+        },
+        "apply": null
+      },
+      "adoptMs": 46.677,
+      "reviewMs": 0.162,
+      "applyMs": null,
+      "adoptionWork": 81734,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": 4648264
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-refusal",
+      "mode": "warm",
+      "repeat": 1,
+      "intent": {
+        "operation": "road-draw",
+        "nodes": [
+          {
+            "x": 500,
+            "y": 500
+          },
+          {
+            "x": 540,
+            "y": 500
+          },
+          {
+            "x": 500,
+            "y": 500
+          }
+        ],
+        "width": 6
+      },
+      "baseDigest": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+      "semantic": {
+        "outcome": "refused",
+        "code": "INVALID_INPUT",
+        "result": "aa683eeaff9a5c91ee83698c8b614e28a463777867c182ccd400f1c5d421b56c",
+        "effectDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "strategy": null
+      },
+      "effectCount": 0,
+      "work": {
+        "review": {
+          "success": false,
+          "limit": 2000000,
+          "spent": 154,
+          "remaining": 1999846
+        },
+        "apply": null
+      },
+      "adoptMs": 30.509,
+      "reviewMs": 0.18,
+      "applyMs": null,
+      "adoptionWork": 81734,
+      "maintenanceWork": 0,
+      "hits": 0,
+      "misses": 0,
+      "avoidedWork": 0,
+      "cacheEstimatedBytes": 266064,
+      "heapDeltaBytes": 4833992
+    }
+  ],
+  "total": {
+    "version": 1,
+    "scheduled": 80,
+    "fixtures": [
+      {
+        "fixture": "small-native",
+        "scheduled": 20,
+        "committed": 16,
+        "refused": 4
+      },
+      {
+        "fixture": "large-native",
+        "scheduled": 20,
+        "committed": 16,
+        "refused": 4
+      },
+      {
+        "fixture": "sparse-96",
+        "scheduled": 20,
+        "committed": 16,
+        "refused": 4
+      },
+      {
+        "fixture": "dense-96",
+        "scheduled": 20,
+        "committed": 16,
+        "refused": 4
+      }
+    ]
+  }
+}

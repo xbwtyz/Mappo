@@ -382,7 +382,10 @@ export function nwRoadLocateStation(points,distance,side,width,tolerance,m){
 }
 // Checks structure + geometry. Relationship meaning, route continuity,
 // permissions and host transition authorization remain distinct stages.
-export function nwValidateGeometry(project,m=nwCreateStructureMeter()){
+// Optional research counters: actual outer pair visits and narrow-phase dispatches.
+// Default callers retain the same evidence shape, work charges and exact predicates.
+export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelemetry=false}={}){
+ const counts=pairTelemetry?{roadRoad:0,buildingBuilding:0,roadBuilding:0,roadRoadNarrow:0,buildingBuildingNarrow:0,roadBuildingNarrow:0}:null;
  const structure=nwValidateStructure(project,m),entities=new Map(),roads=[],buildings=[];
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
  for(const e of entities.values()){
@@ -403,20 +406,20 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter()){
   }
  }
  for(let i=0;i<roads.length;i++)for(let j=i+1;j<roads.length;j++){
-  m.spend();if(nwGeoBoxesMeet(roads[i].box,roads[j].box))nwGeoRoadsMeet(roads[i],roads[j],m);
+  m.spend();if(counts)counts.roadRoad++;if(nwGeoBoxesMeet(roads[i].box,roads[j].box)){if(counts)counts.roadRoadNarrow++;nwGeoRoadsMeet(roads[i],roads[j],m);}
  }
  for(let i=0;i<buildings.length;i++)for(let j=i+1;j<buildings.length;j++){
-  m.spend();const a=buildings[i],b=buildings[j];
+  m.spend();if(counts)counts.buildingBuilding++;const a=buildings[i],b=buildings[j];
   if(nwGeoBoxesMeet(a.box,b.box))for(const p of a.polygons)for(const q of b.polygons){
-   m.spend();if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
+   m.spend();if(counts)counts.buildingBuildingNarrow++;if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
   }
  }
  for(const road of roads)for(const building of buildings){
-  m.spend();if(nwGeoBoxesMeet(road.box,building.box,road.radius))for(const p of building.polygons){
-   m.spend();if(nwGeoRoadHitsPolygon(road,p,m))nwGeoFail('road intersects building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id,building.id]});
+  m.spend();if(counts)counts.roadBuilding++;if(nwGeoBoxesMeet(road.box,building.box,road.radius))for(const p of building.polygons){
+   m.spend();if(counts)counts.roadBuildingNarrow++;if(nwGeoRoadHitsPolygon(road,p,m))nwGeoFail('road intersects building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id,building.id]});
   }
  }
- return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot()});
+ return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot(),...(counts?{pairTelemetry:Object.freeze(counts)}:{})});
 }
 
 // Native relationship-stage helpers. Call only on structurally validated records.

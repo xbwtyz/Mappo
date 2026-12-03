@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {RC_COHORT,rcHost,rcFixture,rcCases,rcFullPairInventory} from '../scripts/development/native-cartography-cohort.mjs';
-import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
+import {nwCanonicalWorldBytes,nwEncodeNativeDocument} from '../src/native/world-archive.js';
+import {nwValidateGeometry} from '../src/native/world-geometry.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 import {nwGetDiagnostic} from '../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
@@ -60,4 +61,43 @@ test('Royal Census RC-1A: frozen baseline paired work, outcome and canonical wor
  }
  assert.equal(totals.reduce((n,r)=>n+r.scheduled,0),80);
  console.log('ROYAL_CENSUS_TOTAL '+JSON.stringify({version:1,scheduled:80,fixtures:totals}));
+});
+
+
+test('RC-1B actual geometry scan telemetry preserves exact meter and validation evidence',()=>{
+ for(const spec of RC_COHORT){
+  const p=rcHost('off').open(rcFixture(spec)).document.project,plain=nwValidateGeometry(p,nwCreateStructureMeter()),observed=nwValidateGeometry(p,nwCreateStructureMeter(),{pairTelemetry:true});
+  const {pairTelemetry,...rest}=observed;assert.deepEqual(rest,plain);assert(!Object.hasOwn(plain,'pairTelemetry'));
+  const expected=rcFullPairInventory(p);
+  for(const k of ['roadRoad','buildingBuilding','roadBuilding'])assert.equal(pairTelemetry[k],expected[k]);
+  assert(Object.values(pairTelemetry).every(n=>Number.isSafeInteger(n)&&n>=0));
+  assert(pairTelemetry.roadRoadNarrow<=pairTelemetry.roadRoad);
+  console.log('ROYAL_CENSUS_NARROW '+JSON.stringify({fixture:spec.id,...pairTelemetry,geometryWork:plain.work.spent,primitivePredicateCount:null}));
+ }
+});
+
+test('RC-1B negative-coordinate crossing across proposed cell boundary and protected companion refusal',()=>{
+ const spec=RC_COHORT.find(s=>s.id==='sparse-96'),bytes=rcFixture(spec),source=rcHost('off').open(bytes).document;
+ const w=source.project.world,oldRoad=w.entities.find(e=>e.kind==='road'&&w.entities.some(j=>j.id===e.payload.startId&&j.geometry.position.x===-200&&j.geometry.position.y===400));
+ assert(oldRoad);
+ // Cross a remote road at (-150,400) and straddle y=400. This is not an
+ // organizational boundary; candidate index cell boundaries are not schema.
+ const q={operation:'road-draw',nodes:[{x:-150,y:380},{x:-150,y:420}],width:4};
+ const locked=structuredClone(source);locked.project.world.policies.locks.push({targetId:oldRoad.id,aspect:'geometry'});
+ const lockedBytes=nwEncodeNativeDocument(locked);let oracle=null;
+ for(const mode of modes){
+  const h=rcHost(mode),before=h.open(bytes),t0=performance.now(),r=h.previewRoad(q),reviewMs=round(performance.now()-t0);
+  assert.equal(h.view(),before);assert.equal(r.effects.filter(e=>e.action==='create').length,6);
+  assert(r.effects.some(e=>e.id===oldRoad.id&&e.action==='reshape'));
+  const t1=performance.now(),out=h.applyMove(r,r.effects.map(e=>e.id)).document.project,applyMs=round(performance.now()-t1);
+  nwValidateRelationships(out,nwCreateStructureMeter(),{strictConnectivity:true});
+  const site=out.world.entities.find(e=>e.kind==='junction'&&e.geometry.position.x===-150&&e.geometry.position.y===400);
+  assert(site);assert.equal(out.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(site.id)).length,4);
+  const semantic={baseDigest:digest(before.document.project),result:digest(out),effects:r.effects};if(oracle)assert.deepEqual(semantic,oracle);else oracle=semantic;
+  console.log('ROYAL_CENSUS_BOUNDARY '+JSON.stringify({mode,outcome:'committed',intent:q,...semantic,work:h.attemptWork(),reviewMs,applyMs}));
+  const guard=rcHost(mode),prior=guard.open(lockedBytes),history=guard.history();
+  assert.throws(()=>guard.previewRoad(q),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');
+  assert.equal(guard.view(),prior);assert.deepEqual(guard.history(),history);
+  console.log('ROYAL_CENSUS_BOUNDARY '+JSON.stringify({mode,outcome:'refused',intent:q,code:'AUTHORITY_RESTRICTION',baseDigest:digest(prior.document.project),work:guard.attemptWork()}));
+ }
 });
