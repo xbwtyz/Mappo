@@ -165,3 +165,8 @@ Each row lists current Git blob SHA and byte count. All are protected today; "ca
 ## Owner decision
 
 Approve preparing a native-only development tip and successor native full gate, with legacy main and pinned archive retained? If approved, first qualify the successor gate without deleting tests, then present a bounded reference-audited retirement batch under an explicit retention amendment. Existing retention rules are unchanged until such approval. No merge, release, Pages, force push, tag or irreversible deletion requested.
+
+
+### Approved archive and scope — 2026-12-02 Pacific
+
+Owner explicitly approved the proposed archival approach and native-focused development tip. [Archive branch](https://github.com/xbwtyz/Mappo/tree/archive/mappo-0.3.0) created and independently verified at `66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9`, tree `15fe5eded449e8c59d25cdd9b3abfec64c856609`. Legacy main unchanged; do not move/delete archive. Branch protection is not yet configured/verified. This approval permits preparation of successor and reference-audited retirement batches under the retention amendment; does not authorize individual unreviewed deletions or full/Grand run, publication, merging, or Pages changes. See [successor qualification](housekeeping-native-gate.md).
