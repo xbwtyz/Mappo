@@ -2605,7 +2605,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring. Optional allowAccessLoss:true enables shared verified lifecycle recovery for connected exclusive access consumers; exact selected face, port and vertex lineage remain authoritative. Strict default unchanged; policy-bearing/shared closures remain protected."
+      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring. Optional allowAccessLoss:true enables shared verified lifecycle recovery for connected exclusive access consumers; exact selected face, port and vertex lineage remain authoritative. Strict default unchanged; policy-bearing/shared closures remain protected. Already disconnected buildings may select a unique exterior face accommodating the default 1 m reconnect width in either policy mode; only the named port changes. No route or allocation is created and explicit access-reconnect remains separate."
     },
     {
       "operation": "land-create",

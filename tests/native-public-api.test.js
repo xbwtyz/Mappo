@@ -1494,3 +1494,12 @@ test('U-08D1: public polygon lifecycle opt-in matches manifest and keeps strict 
  const review=indexed(api,{...q,allowAccessLoss:true});assert.equal(review.intent.allowAccessLoss,true);assert.deepEqual(review.connectivity,{mode:'permissive',authorizedLossIds:[]});assert.equal(host.view(),base);
  api.edit.apply(review.reviewId,review.effects.map(e=>e.id));assert.notEqual(host.view(),base);
 });
+
+ 
+test('U-08D2: public indexed frontage on a disconnected building creates no access or new loss',()=>{
+ const {api}=fixture(),b=api.world.getEntities('building')[0],cut=api.edit.preview({operation:'access-disconnect',targetId:b.id});
+ api.edit.apply(cut.reviewId,cut.effects.map(e=>e.id));const base=api.world.getSnapshot().project,q={operation:'frontage',targetId:b.id,polygonIndex:0,edgeIndex:1,allowAccessLoss:true};
+ const r=indexed(api,q);assert.deepEqual(r.effects,[{id:b.id,kind:'building',action:'rebind',actor:'manual'}]);assert.deepEqual(r.connectivity,{mode:'permissive',authorizedLossIds:[]});
+ api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const after=api.world.getSnapshot().project;
+ assert.deepEqual(after.world.relations,base.world.relations);assert.deepEqual(after.world.allocation,base.world.allocation);assert.deepEqual(api.world.getEntity(b.id).geometry,b.geometry);
+});

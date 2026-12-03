@@ -8,11 +8,14 @@ export function nwFrontageGuide(view,id){
  const w=view.document.project.world,b=w.entities.find(e=>e.id===id);
  if(b?.kind!=='building'||b.payload.functionalClass!=='access-required'||b.payload.ports.length!==1)return null;
  const bindings=w.relations.filter(r=>r.kind==='access-binding'&&r.sourceId===id);
- if(bindings.length!==1)return null;
- const binding=bindings[0],port=b.payload.ports[0],path=w.entities.find(e=>e.id===binding.targetId);
- if(path?.kind!=='accessPath'||binding.payload.entrance.key!==port.key||
-    w.relations.filter(r=>r.kind==='access-binding'&&r.targetId===path.id).length!==1||
-    w.relations.filter(r=>r.kind==='connection'&&r.sourceId===path.id).length!==1)return null;
+ if(bindings.length>1)return null;
+ const port=b.payload.ports[0];
+ if(bindings.length===1){
+  const binding=bindings[0],path=w.entities.find(e=>e.id===binding.targetId);
+  if(path?.kind!=='accessPath'||binding.payload.entrance.key!==port.key||
+     w.relations.filter(r=>r.kind==='access-binding'&&r.targetId===path.id).length!==1||
+     w.relations.filter(r=>r.kind==='connection'&&r.sourceId===path.id).length!==1)return null;
+ }
  const area=view.plan.areas.find(a=>a.id===id);if(!area)return null;
  const m=nwCreateStructureMeter(),edges=[],matches=[];
  const on=(a,d,p)=>!!nwEntranceFacePosition(a,d,p,m);

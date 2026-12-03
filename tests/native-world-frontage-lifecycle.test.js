@@ -65,3 +65,39 @@ test('U-08B valid frontage preservation still qualifies and invalid flag refuses
  assert.deepEqual(get(strict.proposal.project,id),get(permissive.proposal.project,id));
  assert.throws(()=>nwChooseFrontage(base,{...q,allowAccessLoss:'yes'},meter()),code('INVALID_INPUT'));
 });
+
+ 
+import {nwFrontageGuide} from '../src/native/preview-frontage.js';
+test('U-08D2: already disconnected frontage changes only the named port and supports exact host history',()=>{
+ const {h,id}=fixture(),cut=h.previewAccessService({operation:'access-disconnect',targetId:id});
+ h.applyMove(cut,cut.effects.map(e=>e.id));const before=h.view(),base=before.document.project,old=get(base,id),q=req(id,1),ring=old.geometry.polygons[0].outer;
+ const guide=nwFrontageGuide(before,id);assert(guide&&guide.current&&guide.edges.length===ring.length);
+ const {proposal,plan}=nwChooseFrontage(base,q,meter());assert.deepEqual(plan,{strategy:'disconnected-frontage'});
+ assert.deepEqual(proposal.effects,[{id,kind:'building',action:'rebind',actor:'manual'}]);
+ assert.deepEqual(get(proposal.project,id),{...old,payload:{...old.payload,ports:[{...old.payload.ports[0],point:{x:(ring[1].x+ring[2].x)/2,y:(ring[1].y+ring[2].y)/2}}]}});
+ assert.deepEqual(proposal.project.world.relations,base.world.relations);assert.deepEqual(proposal.project.world.allocation,base.world.allocation);
+ assert.deepEqual(nwBuildReviewedFrontage(base,q,plan,meter()).project,proposal.project);
+ assert.deepEqual(nwVerifyFrontageDelta(base,proposal.project,q,plan,proposal.effects,meter()),proposal.effects);
+ const altered=structuredClone(proposal.project);get(altered,id).payload.height+=1;
+ assert.throws(()=>nwVerifyFrontageDelta(base,altered,q,plan,proposal.effects,meter()),code('INTERNAL_VERIFICATION_DEFECT'));
+ assert.throws(()=>nwVerifyFrontageDelta(base,proposal.project,q,{...plan,distance:5},proposal.effects,meter()),code('INTERNAL_VERIFICATION_DEFECT'));
+ const r=h.previewFrontage({...q,allowAccessLoss:true});assert.deepEqual(r.connectivity.authorizedLossIds,[]);assert.equal(h.view(),before);
+ assert.throws(()=>h.applyMove(r,[]),code('CONSENT_REQUIRED'));assert.equal(h.view(),before);
+ const fresh=h.previewFrontage(q),after=h.applyMove(fresh,fresh.effects.map(e=>e.id));
+ assert.deepEqual(bytes(after.document.project),bytes(proposal.project));assert.equal(nwFrontageGuide(after,id).current.edgeIndex,1);
+ assert.deepEqual(bytes(h.undo().document.project),bytes(base));assert.deepEqual(bytes(h.redo().document.project),bytes(proposal.project));
+ const reopened=h.open(h.save());assert.deepEqual(bytes(reopened.document.project),bytes(proposal.project));
+ const back=h.previewFrontage(req(id,guide.current.edgeIndex));h.applyMove(back,back.effects.map(e=>e.id));
+ const reconnect=h.previewAccessService({operation:'access-reconnect',targetId:id});const on=h.applyMove(reconnect,reconnect.effects.map(e=>e.id));
+ assert(on.document.project.world.relations.some(e=>e.kind==='access-binding'&&e.sourceId===id));
+});
+test('U-08D2: disconnected frontage retains authority, no-op, exact face and exhaustion checks',()=>{
+ const {h,id}=fixture(),cut=h.previewAccessService({operation:'access-disconnect',targetId:id});
+ const base=h.applyMove(cut,cut.effects.map(e=>e.id)).document.project,q=req(id,1),locked=structuredClone(base);
+ locked.world.policies.locks.push({targetId:id,aspect:'function'});
+ assert.throws(()=>nwChooseFrontage(locked,q,meter()),code('AUTHORITY_RESTRICTION'));
+ assert.throws(()=>nwChooseFrontage(base,req(id,99),meter()),code('INVALID_INPUT'));
+ assert.throws(()=>nwChooseFrontage(base,q,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+ const edited=nwChooseFrontage(base,q,meter()).proposal.project;
+ assert.throws(()=>nwChooseFrontage(edited,q,meter()),code('INVALID_INPUT'));
+});

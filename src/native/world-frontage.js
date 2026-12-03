@@ -2,7 +2,8 @@ import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerif
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
 import { NW_LIMITS,nwParseAddress } from './world-structure.js';
 import { nwPoseBasis } from './world-pose.js';
-import { nwGeometryWorldPolygons } from './world-geometry.js';
+import { nwGeometryWorldPolygons,nwEntranceFacePosition } from './world-geometry.js';
+import { NW_DEFAULT_RECONNECT_WIDTH } from './world-access-service.js';
 import { nwAccessFrontageProvider,nwAccessRouteScore,nwCompareAccessScores } from './world-access.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
@@ -148,8 +149,53 @@ function nwVerifyFrontLifecycle(base,after,face,stage,plan,reported,m){
  const [roots,build,verify]=nwFrontLifecycleArgs(base,face,stage);
  return nwVerifyAccessRecoveryCollection(base,after,roots,build,verify,plan,reported,m,true);
 }
+// A disconnected building has a real named port but no former route width
+// or station to replay. Admission is independent of the loss-policy flag.
+function nwFrontIsDisconnected(base,intent,m){
+ const b=base.world.entities.find(e=>{m.spend();return e.id===intent.targetId;});
+ return b?.kind==='building'&&b.payload.functionalClass==='access-required'&&!base.world.relations.some(r=>{m.spend();return r.kind==='access-binding'&&r.sourceId===b.id;});
+}
+function nwDisconnectedFrontRoot(base,request,m){
+ const intent=nwNormalizeFrontage(request,m),w=base.world;
+ if(!nwFrontIsDisconnected(base,intent,m))nwFrontFail('disconnected frontage requires an unbound functional building','INTERNAL_VERIFICATION_DEFECT',intent.targetId);
+ const b=w.entities.find(e=>{m.spend();return e.id===intent.targetId;});
+ if(b.payload.ports.length!==1)nwFrontFail('one named entrance required','UNSUPPORTED_CAPABILITY',b.id);
+ const ring=b.geometry.polygons[intent.polygonIndex]?.outer;
+ if(!ring||intent.edgeIndex>=ring.length)nwFrontFail('selected exterior edge does not exist','INVALID_INPUT',b.id);
+ const a=ring[intent.edgeIndex],d=ring[(intent.edgeIndex+1)%ring.length],port=b.payload.ports[0],point={x:(a.x+d.x)/2||0,y:(a.y+d.y)/2||0};
+ if(nwFrontEq(port.point,point,m))nwFrontFail('entrance already at selected midpoint');
+ const selected=nwEntranceFacePosition(a,d,point,m),radius=NW_DEFAULT_RECONNECT_WIDTH/2;
+ if(!selected||selected.along<=radius+selected.roundoff||selected.len-selected.along<=radius+selected.roundoff)nwFrontFail('chosen edge cannot contain the default reconnect width','GEOMETRIC_CONFLICT',b.id);
+ let matches=0;
+ for(const poly of b.geometry.polygons)for(const r of [poly.outer,...poly.holes])for(let i=0;i<r.length;i++){m.spend();if(nwEntranceFacePosition(r[i],r[(i+1)%r.length],point,m))matches++;}
+ if(matches!==1)nwFrontFail('chosen entrance is not on a unique exterior face','GEOMETRIC_CONFLICT',b.id);
+ const auth=nwCreateAuthority(w,m);
+ nwRequireAuthority(auth,{id:b.id,actor:'manual',action:'rebind'},{defaultAllowed:true});
+ for(const r of w.relations){m.spend();if(r.sourceId===b.id||r.targetId===b.id)nwRequireAuthority(auth,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
+ return {intent,building:b,point,effects:[{id:b.id,kind:'building',action:'rebind',actor:'manual'}]};
+}
+function nwDisconnectedFrontBuild(base,request,m){
+ const {intent,building,point,effects}=nwDisconnectedFrontRoot(base,request,m);
+ const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===building.id?{...e,payload:{...e.payload,ports:[{...e.payload.ports[0],point}]}}:e;})}};
+ return {project,intent,effects,evidence:nwValidateRelationships(project,m)};
+}
+function nwRequireDisconnectedFrontPlan(plan){
+ if(!plan||Reflect.ownKeys(plan).length!==1||plan.strategy!=='disconnected-frontage')nwFrontFail('invalid disconnected frontage plan','INTERNAL_VERIFICATION_DEFECT');
+}
+function nwVerifyDisconnectedFront(base,after,request,plan,reported,m){
+ nwRequireDisconnectedFrontPlan(plan);
+ const {building,point,effects}=nwDisconnectedFrontRoot(base,request,m),a=base.world,b=after.world;
+ const fail=()=>nwFrontFail('disconnected frontage delta differs','INTERNAL_VERIFICATION_DEFECT',building.id);
+ if(!nwFrontEq({...base,world:{...a,entities:[]}},{...after,world:{...b,entities:[]}},m)||a.entities.length!==b.entities.length||!nwFrontEq(effects,reported,m))fail();
+ for(let i=0;i<a.entities.length;i++){
+  m.spend();const old=a.entities[i],expected=old.id===building.id?{...old,payload:{...old.payload,ports:[{...old.payload.ports[0],point}]}}:old;
+  if(!nwFrontEq(expected,b.entities[i],m))fail();
+ }
+ nwValidateRelationships(after,m);return effects;
+}
 export function nwChooseFrontage(base,request,m){
  const intent=nwNormalizeFrontage(request,m);
+ if(nwFrontIsDisconnected(base,intent,m))return {proposal:nwDisconnectedFrontBuild(base,intent,m),plan:Object.freeze({strategy:'disconnected-frontage'})};
  return intent.allowAccessLoss?nwChooseFrontLifecycle(base,intent,null,m):nwChooseFrontContext(nwFrontContext(base,intent,m),m);
 }
 function nwChooseFrontContext(c,m){
@@ -179,12 +225,14 @@ function nwFrontReplay(c,plan,m){
  return chosen;
 }
 export function nwBuildReviewedFrontage(base,request,plan,m){
+ if(plan?.strategy==='disconnected-frontage'){nwRequireDisconnectedFrontPlan(plan);return nwDisconnectedFrontBuild(base,request,m);}
  if(plan?.strategy==='access-lifecycle-collection')return nwBuildFrontLifecycle(base,request,null,plan,m);
  const c=nwFrontContext(base,request,m);return nwFrontProposal(c,nwFrontReplay(c,plan,m),m);
 }
 // Derive exact permitted records from accepted face and fixed provider,
 // then inspect every actual record, identity, relation and metadata field.
 export function nwVerifyFrontageDelta(base,after,request,plan,reported,m){
+ if(plan?.strategy==='disconnected-frontage')return nwVerifyDisconnectedFront(base,after,request,plan,reported,m);
  if(plan?.strategy==='access-lifecycle-collection')return nwVerifyFrontLifecycle(base,after,request,null,plan,reported,m);
  return nwVerifyFrontContext(nwFrontContext(base,request,m),after,plan,reported,m);
 }

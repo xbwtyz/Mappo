@@ -8,6 +8,8 @@ import {nwValidateRelationships} from './world-relationships.js';
 import {NwDiagnosticError,nwIsEngineRefusal,nwDiagnosticCodeIs} from './world-diagnostic.js';
 import {NW_ACCESS_TREASURY,nwAccessTuning} from './world-access-treasury.js';
 
+// Shared width for explicit reconnects with no surviving route.
+export const NW_DEFAULT_RECONNECT_WIDTH=1;
 export const NW_ACCESS_SERVICE_OPERATIONS=Object.freeze(['access-disconnect','access-reconnect','access-regenerate']);
 function nwServiceFail(s,code='INVALID_INPUT',id){
  throw new NwDiagnosticError(code,'Native access service: '+s,id?{affectedRecordIds:[id]}:{},'access-service');
@@ -83,7 +85,7 @@ function nwServiceRecords(c,road,points,station,m){
  if(!road||road.kind!=='road'||road.payload.rights!=='public')nwServiceFail('ineligible public provider','RELATIONSHIP_CONFLICT',c.building.id);
  c.check(road.id,'rebind','automated',true);c.check(road.id,'create');c.check(road.id,'connect');
  const id=key=>c.reservation.addresses.find(a=>a.key===key).id;
- const path={id:id('path'),kind:'accessPath',origin:'reconstructed',geometry:{kind:'freePath',points},payload:{width:c.path?.payload.width??c.reconnectWidth??1,rights:'public'}};
+ const path={id:id('path'),kind:'accessPath',origin:'reconstructed',geometry:{kind:'freePath',points},payload:{width:c.path?.payload.width??c.reconnectWidth??NW_DEFAULT_RECONNECT_WIDTH,rights:'public'}};
  const binding={id:id('binding'),kind:'access-binding',sourceId:c.building.id,targetId:path.id,payload:{slot:'pedestrian',entrance:{kind:'port',key:c.port.key},providerPort:{kind:'endpoint',end:'start'},mode:'pedestrian'}};
  const connection={id:id('connection'),kind:'connection',sourceId:path.id,targetId:road.id,payload:{sourcePort:{kind:'endpoint',end:'end'},targetPort:station,mode:'pedestrian'}};
  for(const record of [path,binding,connection]){m.spend();c.check(record.id,'create','automated',false,record);}
