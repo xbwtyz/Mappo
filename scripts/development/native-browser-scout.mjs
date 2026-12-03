@@ -13,6 +13,24 @@ import {nwCreateEditorHost} from '../../src/native/preview-host.js';
 import {RC_COHORT,rcFixture} from './native-cartography-cohort.mjs';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url);
 const manifest=await verifyNativePreview();
+// Test-only oracle from the exact verified artifact. Never modify or upload
+// the artifact, nor expose a host/mode switch in the mounted editor.
+// JavaScript sort comparator counts are implementation-dependent; compare
+// deterministic charged work within the same runtime, not Node vs browser.
+const royalHtml=await readFile(new URL('mappo-new-world.html',dir),'utf8');
+const royalBundleStart=royalHtml.lastIndexOf('<script>'),royalBundleEnd=royalHtml.lastIndexOf('</script>');
+assert(royalBundleStart>=0&&royalBundleEnd>royalBundleStart);
+const royalBundle=royalHtml.slice(royalBundleStart+'<script>'.length,royalBundleEnd),royalMount='\nnwMountPreview();\n})();';
+assert(royalBundle.endsWith(royalMount));assert.equal(royalBundle.split(royalMount).length,2);
+const royalOracleScript=royalBundle.slice(0,-royalMount.length)+`
+globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].map(geometryMode=>{
+ let n=0;const h=nwCreateEditorHost({geometryMode,entropy:()=>String(++n).padStart(32,'0')});
+ h.open(new Uint8Array(bytes));const base=h.view().document.project;
+ const ledger=nwCreateRoyalLedger(),r=ledger.observe(()=>h.previewRoad(intent)),reviewStages=ledger.stats().events;
+ const out=ledger.observe(()=>h.applyMove(r,r.effects.map(e=>e.id))),applyStages=ledger.stats().events;
+ return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
+});
+})();`;
 const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.36.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
@@ -427,14 +445,27 @@ for(const engine of [chromium,firefox]){
   // reference result, exact production work and unchanged receipt shape.
   const royalBytes=rcFixture(RC_COHORT[2]),royalIntent={operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6};
   const royalHosts=['scan','adaptive-seal'].map(geometryMode=>nwCreateEditorHost({geometryMode}));
-  const royalExpected=royalHosts.map(h=>{h.open(royalBytes);const r=h.previewRoad(royalIntent),out=h.applyMove(r,r.effects.map(e=>e.id));return {review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects};});
+  const royalNode=royalHosts.map(h=>{h.open(royalBytes);const r=h.previewRoad(royalIntent),out=h.applyMove(r,r.effects.map(e=>e.id));return {review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects};});
+  assert(royalNode[1].review<royalNode[0].review&&royalNode[1].apply<royalNode[0].apply);
+  const oraclePage=await browser.newPage({offline:true});let royalExpected;
+  try{
+   await oraclePage.addScriptTag({content:royalOracleScript});
+   royalExpected=await oraclePage.evaluate(q=>globalThis.__royalRatificationOracle(q),{bytes:Array.from(royalBytes),intent:royalIntent});
+  }finally{await oraclePage.close();}
   assert(royalExpected[1].review<royalExpected[0].review&&royalExpected[1].apply<royalExpected[0].apply);
+  for(let i=0;i<2;i++){
+   assert.deepEqual(royalExpected[i].effects,royalNode[i].effects);
+   assert.deepEqual(nwCanonicalWorldBytes(royalExpected[i].project),nwCanonicalWorldBytes(royalNode[i].project));
+  }
+  assert.deepEqual(nwCanonicalWorldBytes(royalExpected[0].project),nwCanonicalWorldBytes(royalExpected[1].project));
+  const stages=events=>events.filter(e=>e.parent===null).map(({kind,work})=>({kind,work}));
+  console.log('ROYAL_RATIFICATION_ORACLE '+JSON.stringify({engine:engine.name(),node:royalNode.map(({review,apply})=>({review,apply})),browser:royalExpected.map(({review,apply,reviewStages,applyStages})=>({review,apply,reviewStages:stages(reviewStages),applyStages:stages(applyStages)}))}));
   await get('nw-open').setInputFiles({name:'royal-ratification.mappo.json',mimeType:'application/json',buffer:Buffer.from(royalBytes)});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   const royalBase=await snapshot(),royalReview=await page.evaluate(q=>window.Mappo.edit.preview(q),royalIntent);
-  assert.deepEqual(await snapshot(),royalBase);assert.deepEqual(royalReview.effects,royalExpected[1].effects);assert.equal(royalReview.work,royalExpected[1].review);
+  assert.deepEqual(await snapshot(),royalBase);assert.deepEqual(nwCanonicalWorldBytes(royalBase.project),nwCanonicalWorldBytes(royalExpected[1].base));assert.deepEqual(royalReview.effects,royalExpected[1].effects);assert.equal(royalReview.work,royalExpected[1].review,'mounted Review must equal same-browser optimized oracle');
   const royalReceipt=await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),royalReview);
-  assert.deepEqual(Object.keys(royalReceipt.work).sort(),['apply','review']);assert.equal(royalReceipt.work.apply.spent,royalExpected[1].apply);
+  assert.deepEqual(Object.keys(royalReceipt.work).sort(),['apply','review']);assert.equal(royalReceipt.work.apply.spent,royalExpected[1].apply,'mounted Apply must equal same-browser optimized oracle');
   const royalAfter=await snapshot();assert.deepEqual(nwCanonicalWorldBytes(royalAfter.project),nwCanonicalWorldBytes(royalExpected[0].project));
   await get('nw-undo').click();assert.deepEqual((await snapshot()).project.world.entities,royalBase.project.world.entities);
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,royalAfter.project);
