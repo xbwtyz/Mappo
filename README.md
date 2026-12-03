@@ -15,7 +15,9 @@
 | Documentation | [Documentation index](docs/README.md) |
 | Latest qualified checkpoint | [Native Preview artifact](https://github.com/xbwtyz/Mappo/actions/runs/47018614927/artifacts/15677638031), [Scout](https://github.com/xbwtyz/Mappo/actions/runs/47018615106) |
 
-## Development builds
+## Native development builds (primary)
+
+Build MappoStudio from the repository root with `npm --prefix src/native run build`, then `npm --prefix src/native run verify`. Open `artifacts/native-preview/mappo-new-world.html` directly in Firefox or Chromium. The native package is private, dependency-free and versioned independently of the historical root package. Hosted GitHub qualification remains authoritative; these commands are build entrypoints, not a request to duplicate CI locally.
 
 The native build is isolated from the legacy runtime. The hosted Native Preview workflow builds and tests a dependency-free standalone HTML file in Firefox and Chromium; open the extracted HTML locally. The artifact link above identifies a qualified checkpoint and may expire. Use the current exact-head artifact for later candidates. The legacy root `index.html`, `package.json` and `dist/` are not the native preview distribution. No automatic migration of Schema 11 or older saves is authorized.
 
@@ -23,7 +25,7 @@ Current native development supports reviewed geometry transformations, polygon a
 
 ## Historical Mappo
 
-Existing main, tags, published releases, Git history, legacy research and historical build links remain intact. This branch's organization is being revised incrementally; no wholesale deletion or production promotion is implied.
+Existing main, tags, published releases, Git history, legacy research and historical build links remain intact. Legacy maintenance is frozen in the pinned archive; remaining legacy build/test plumbing exists solely for the still-operative shared and production gates. Do not extend legacy runtime or save compatibility. Further legacy deletion is deferred until those gates are deliberately replaced.
 
 - [Legacy main baseline and README](https://github.com/xbwtyz/Mappo/blob/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9/README.md)
 - [Published releases](https://github.com/xbwtyz/Mappo/releases)

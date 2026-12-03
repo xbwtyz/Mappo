@@ -20,7 +20,7 @@ import {nwNormalizeLandIntent} from './world-land.js';
 import {nwNormalizePolicy} from './world-authority.js';
 import {nwNormalizeClearance} from './world-clearance.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
-const NW_PUBLIC_API_VERSION='0.33.0';
+import {NW_PUBLIC_API_VERSION,NW_SCHEMA_VERSION} from './version.js';
 const NW_PUBLIC_KINDS=Object.freeze(['settlement','region','junction','road','parcel','building','accessPath']);
 function nwPublicFreeze(value){
  if(value&&typeof value==='object'){for(const v of Object.values(value))nwPublicFreeze(v);Object.freeze(value);}
@@ -144,7 +144,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
  }
  const api=Object.freeze({
   apiVersion:NW_PUBLIC_API_VERSION,
-  schemaVersion:12,
+  schemaVersion:NW_SCHEMA_VERSION,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
   capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadSplit','edit.roadCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),

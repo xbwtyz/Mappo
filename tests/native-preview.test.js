@@ -38,7 +38,7 @@ test('camera fits and inverts Y exactly once; render reads native geometry',()=>
 });
 test('native standalone is deterministic, self-contained and executable syntax',async()=>{
  const a=await buildNativePreview(),b=await buildNativePreview();
- assert.equal(a,b);assert.match(a,/Mappo — New World/);
+ assert.equal(a,b);assert.match(a,/<title>MappoStudio 0\.4\.0-dev<\/title>/);assert.match(a,/MappoStudio — New World 0\.4\.0-dev/);
  assert.doesNotMatch(a,/<script[^>]+src=|<link[^>]+href=|https?:\/\//i);
  const script=a.match(/<script>([\s\S]*?)<\/script>/)[1];
  new vm.Script(script);
@@ -342,4 +342,13 @@ test('Housekeeping native artifact verifies exact bytes, source and fresh build 
   await rm(html);
   await assert.rejects(()=>verifyNativePreview(dir,source),{code:'ENOENT'});
  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('Royal Forge native package owns development identity independently of legacy package',async()=>{
+ const {NW_APP_NAME,NW_APP_VERSION,NW_PUBLIC_API_VERSION,NW_SCHEMA_VERSION}=await import('../src/native/version.js');
+ const p=JSON.parse(await readNativeArtifact(new URL('../src/native/package.json',import.meta.url),'utf8'));
+ assert.equal(p.name,NW_APP_NAME.toLowerCase());assert.equal(p.version,NW_APP_VERSION);
+ assert.equal(p.private,true);assert.equal(p.type,'module');assert.equal(NW_SCHEMA_VERSION,12);assert.equal(NW_PUBLIC_API_VERSION,'0.33.0');
+ assert.deepEqual(p.scripts,{build:'node ../../scripts/development/native-standalone.mjs',verify:'node ../../scripts/development/native-standalone.mjs --verify'});
+ for(const key of ['dependencies','devDependencies','optionalDependencies','peerDependencies'])assert(!Object.hasOwn(p,key));
 });

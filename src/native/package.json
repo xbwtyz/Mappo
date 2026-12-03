@@ -1,0 +1,14 @@
+{
+  "name": "mappostudio",
+  "version": "0.4.0-dev",
+  "private": true,
+  "type": "module",
+  "description": "Native Schema 12 offline city editor",
+  "scripts": {
+    "build": "node ../../scripts/development/native-standalone.mjs",
+    "verify": "node ../../scripts/development/native-standalone.mjs --verify"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
