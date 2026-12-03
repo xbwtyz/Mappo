@@ -53,3 +53,45 @@ HK-01 `b9f750f53d828c24472407f322920e42fdf44bad` changed only Markdown, but root
 | Releases/Pages | manual workflows; historical distributions, release and retention policy | Archive/protected; no deployment or deletion |
 
 A broad inventory does not establish individual files as dead. A bulk test-import scan hit connector call limits; full transitive dependency and dynamic path/fixture audit remains HK-02 work. Do not start deletions or claim full separation based on this reconnaissance. Next: finish native test and CI dependency mapping with bounded batches and design the native-first build/verification path (HK-03). Keep legacy full gates intact until replacement is separately authorized and qualified.
+
+
+## HK-02A qualification and HK-02B census
+
+HK-02A exact head `31306c89d3c104252fc4b6e487c8d94c39184070`: [Fast Checks 47021870710](https://github.com/xbwtyz/Mappo/actions/runs/47021870710) 18/18, [draft CI 47021878258](https://github.com/xbwtyz/Mappo/actions/runs/47021878258) route only; observed CI_FOCUS nativeFoundation=isolated, qualificationTier=scout, 82 selected files across 16 shards (infrastructure + native-foundation). Owner green. Native runtime unchanged from qualified departure; do not relabel the old browser run.
+
+### Native test consumer census (60/60 inspected)
+
+All 59 native-specific top-level Node test files plus schema-12-nw01-calibration.test.js were retrieved at the exact HK-02A commit, in four batches of 15. Scanned relative string literals and file/process access calls; this is static reconnaissance, not a dynamic coverage proof.
+
+| Outside native runtime | Direct consumer(s) / reason |
+| --- | --- |
+| scripts/development/native-standalone.mjs | native-preview.test.js builds the standalone |
+| scripts/development/native-browser-helpers.mjs | native-fireproof.test.js; browser harness support |
+| docs/api/0.33.0/{manifest.json,reference.md,quickstart.md} | native-public-api.test.js; fireproof reads manifest |
+| scripts/ci-focused.mjs | native-world-qualification-tiers.test.js; also consumed via native displacement and Grand helpers |
+| src/core/geometry.js; src/core/reconciliation-budget.js | schema-12-nw01-calibration.test.js; both modules contain no relative imports detected in scan |
+| Native test helpers | displacement-support.test.js, qualification-tiers.test.js; tests themselves are active |
+| Other explicit relative paths outside native runtime | None detected in remaining inspected native tests |
+
+No legacy save fixture reads were found in those 60 tests. This does not mean the existing legacy smoke/CI infrastructure is independent.
+
+### Mandatory smoke and CI dependencies
+
+The seven exact smoke names from ci-focused.mjs are build, core, persistence, ci-trigger, road-preview, c7-junction-preview-worker and c7-p2-worker-cancellation. Six are legacy-dependent; ci-trigger tests shared workflow routing and reads ci.yml/ci-fast.yml. The first four are explicitly required by selectTests.
+
+- build: legacy version, water/river and district/city models, worker bundler, index.html and versioned dist pair, historical save fixture and schema10 helper.
+- core: legacy geometry, PRNG, city model, survey generator, renderer camera, version.
+- persistence: legacy format, validation, recovery, project-files, file IO, city model, geometry adapter, version, historical fixture files.
+- road-preview and C7 worker checks: legacy road/city/editor/worker modules and helper/format paths.
+- ci-focused imports ci-full-contract and ci-node-timing; timing uses tracked top-level tests and ci-node-weights.json. Legacy build/parity is performed in preflight and parallel runners even for the native isolated route.
+- The infrastructure profile additionally selects CI/dev-opt/release policy tests. Their legacy paths must remain available until audited and explicitly separated; no claim that all are native-only.
+
+The census establishes the direct native and mandatory smoke boundary. Deletion safety still requires transitive closure and verification of dynamic consumers; legacy full-gate paths remain deliberately retained.
+
+### HK-03 proposed native-first contract (next owner-green implementation boundary)
+
+Keep existing full review/main/merge/release CI and legacy build/parity exactly intact initially. Add a separately identified, exact-head native lane for draft development only: build deterministic standalone twice and compare bytes, validate manifest SHA and offline browser evidence, retain native/schema12 test inventory, exact selection/replay and completeness plus a qualified shared routing/contract set. Do not equate a successful native lane with full CI. Preserve historical smoke/calibration and legacy checks in the existing lane; before any reduction of duplicated legacy builds, explicitly establish what those checks protect and qualify a replacement/unchanged legacy evidence contract. No arbitrary root-path admission, no missing/deleted-test bypass, no Grand runs or full CI merely to clean documentation.
+
+First HK-03 slice should establish a native build parity verifier using the already-existing builder and test surface, without editing the full workflow. Subsequent routing/legacy separation changes require reviewed exact-scope policy and test proof, including real hosted evidence. Retire only genuinely obsolete paths after this contract qualifies and the retention rules are reconciled.
+
+HK-02B is a documented census and proposed boundary, not removal authorization or runtime isolation proof beyond the existing builder. No runtime, workflow, test, schema or package change in this batch.
