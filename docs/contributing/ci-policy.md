@@ -179,3 +179,6 @@ Swift Preview C3B: explicit `[native-preview-vanguard] [native-browser-rotation]
 
 
 HK-04C3C/C4A: routine Scout has one known-good accepted mounted rotation per browser (nine witnesses); Vanguard reuses its corresponding case; Grand retains 144 trials. Exact `.github/workflows/native-successor.yml` is admitted as additive infrastructure under pinned draft scope. The successor candidate workflow only executes on matching successor-related push and explicit `[native-successor-scout]`, verifies exact open draft PR, runs fixed Scout, and qualifies Node evidence only. No full/main/review/release credit; no automatic Grand. Combined browser acceptance pending.
+
+
+HK-04C4B: bounded successor Scout completion independently checks original Node reports and same-source/run/attempt browser evidence v3, exact downloaded offline HTML parity and both browser witnesses/representative rotation. All three job groups must pass. Explicitly no full browser/experimental or legacy gate credit. First opt-in Scout proof requested; full/Grand remain separately authorized.

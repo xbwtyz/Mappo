@@ -1,5 +1,5 @@
 name: Mappo Native Successor Candidate
-# HK-04C4A: Node evidence only; not an existing full/release gate.
+# HK-04C4B: bounded Node + browser Scout candidate; not an existing full/release gate.
 on:
   push:
     branches: ['feature/new-world-native-foundation']
@@ -98,9 +98,49 @@ jobs:
           path: successor-${{ matrix.shard }}.json
           if-no-files-found: error
           retention-days: 14
+  browser:
+    name: Successor Scout offline browser witnesses
+    needs: plan
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile exact native standalone
+        run: |
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/development/native-standalone.mjs
+          node scripts/development/native-standalone.mjs --verify
+      - name: Install matching test-only browser package
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Execute bounded same-run browser Scout
+        env:
+          HOME: /root
+          MAPPO_PREVIEW_MODE: scout
+        run: node scripts/development/native-browser-scout.mjs
+      - name: Reverify exact browser artifact
+        run: |
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/development/native-standalone.mjs --verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/native-preview/
+          if-no-files-found: error
+          retention-days: 14
   complete:
-    name: Successor Scout Node evidence completeness
-    needs: [plan, node]
+    name: Successor Scout combined evidence completeness
+    needs: [plan, node, browser]
     if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -109,9 +149,11 @@ jobs:
         env:
           PLAN_RESULT: ${{ needs.plan.result }}
           NODE_RESULT: ${{ needs.node.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
         run: |
           test "$PLAN_RESULT" = success
           test "$NODE_RESULT" = success
+          test "$BROWSER_RESULT" = success
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -129,13 +171,17 @@ jobs:
           pattern: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-*
           path: successor-reports
           merge-multiple: true
-      - name: Independently verify exact Node regression evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/native-preview
+      - name: Independently verify exact combined regression evidence
         run: |
-          node scripts/development/native-standalone.mjs
-          node scripts/development/native-successor-regression.mjs complete successor-plan/successor-plan.json successor-reports successor-node-evidence.json
+          node scripts/development/native-standalone.mjs --verify
+          node scripts/development/native-successor-regression.mjs combined successor-plan/successor-plan.json successor-reports artifacts/native-preview/browser-scout-evidence.json successor-combined-evidence.json
       - uses: actions/upload-artifact@v4
         with:
-          name: successor-node-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: successor-node-evidence.json
+          name: successor-combined-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: successor-combined-evidence.json
           if-no-files-found: error
           retention-days: 14

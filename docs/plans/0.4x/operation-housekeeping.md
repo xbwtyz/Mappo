@@ -170,3 +170,8 @@ Exact C3A `0b7cb349d0abf27476d9e793f5143773d1912bd0` passed Scout 18/18 and two-
 ## HK-04C3B qualified; HK-04C3C/C4A
 
 C3B `348b7a250b09aef88ab7e0da3e5b261a7c1c3ddf`: Scout 18/18, bounded Vanguard 48/48 verified outcomes (28 accepted/20 safe refusals), 61s elapsed, draft CI passed. Owner green and approved retaining a representative mounted rotation rather than routine tournament. C3C adds exact one accepted rotation per browser to Scout, no duplicate in Vanguard, Grand unchanged. C4A introduces opt-in Node-only successor Scout candidate workflow and exact plan/lane/report aggregation. Not invoked on this implementation push. C4B combined browser evidence and acceptance next; no full or Grand request, legacy retirement or publishing. [Successor contract](housekeeping-native-gate.md). Qualification pending.
+
+
+## HK-04C3C/C4A qualified; HK-04C4B combined candidate
+
+Exact C4A `e7ba4d054619fac1e8de7cb32bdc3fe719f0fcfc` passed 18/18 Node Scout, browser nine witnesses each engine (56s elapsed, 3.7s actual QA), draft; successor workflow correctly skipped without marker. Owner green. C4B connects same-run browser artifact/witnesses to independently reconstructed Node reports and explicitly bounded combined evidence. Opt-in successor Scout requested this push, no Grand/full, no legacy gate replacement or deletion. [Contract](housekeeping-native-gate.md). Qualification pending.

@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {LEGACY_ANCHOR,LEGACY_TREE,SUCCESSOR_NATIVE,SUCCESSOR_SHARED} from '../scripts/development/native-successor-inventory.mjs';
-import {deriveSuccessorPlan,verifySuccessorPlan,verifySuccessorReports} from '../scripts/development/native-successor-regression.mjs';
+import {deriveSuccessorPlan,verifySuccessorPlan,verifySuccessorReports,verifySuccessorCombined} from '../scripts/development/native-successor-regression.mjs';
+import {SCOUT_WITNESSES} from '../scripts/development/native-browser-tiers.mjs';
+import {rotationCases} from '../scripts/development/native-browser-rotation.mjs';
 const source='a'.repeat(40),identity={source,runId:'42',attempt:'1',tier:'scout'};
 const inventory={version:1,head:source,legacyAnchor:LEGACY_ANCHOR,legacyTree:LEGACY_TREE,native:SUCCESSOR_NATIVE,shared:SUCCESSOR_SHARED,historical:['tests/old-engine.test.js']};
 const weights=JSON.parse(readFileSync(new URL('../scripts/ci-node-weights.json',import.meta.url),'utf8'));
@@ -40,10 +42,29 @@ test('successor rejects narrowed plans, stale reports, wrong lanes and substitut
 
 test('successor hosted candidate is opt-in Scout only, not a full or release gate',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
- for(const part of ["branches: ['feature/new-world-native-foundation']","'[native-successor-scout]'","MAPPO_SUCCESSOR_TIER: scout","gh api repos/xbwtyz/Mappo/pulls/165","fetch-depth: 0","native-successor-regression.mjs plan","native-successor-regression.mjs lane","native-successor-regression.mjs run","native-successor-regression.mjs complete","needs: [plan, node]","test \"$NODE_RESULT\" = success","steps.lane.outputs.lane != 'native'","npm run build","github.run_attempt"])assert(workflow.includes(part),part);
+ for(const part of ["branches: ['feature/new-world-native-foundation']","'[native-successor-scout]'","MAPPO_SUCCESSOR_TIER: scout","gh api repos/xbwtyz/Mappo/pulls/165","fetch-depth: 0","native-successor-regression.mjs plan","native-successor-regression.mjs lane","native-successor-regression.mjs run","native-successor-regression.mjs combined","needs: [plan, node, browser]","test \"$NODE_RESULT\" = success","steps.lane.outputs.lane != 'native'","npm run build","github.run_attempt"])assert(workflow.includes(part),part);
  assert(!workflow.includes('workflow_dispatch:'));assert(!workflow.includes('merge_group:'));assert(!workflow.includes('MAPPO_SUCCESSOR_TIER: grand'));
  const script=readFileSync(new URL('../scripts/development/native-successor-regression.mjs',import.meta.url),'utf8');
  assert(script.includes("appendFileSync(env.GITHUB_OUTPUT,'matrix='"));
  assert(script.includes("mode==='lane'"));
  assert(script.includes("appendFileSync(env.GITHUB_OUTPUT,'lane='+group.lane"));
+});
+
+
+test('combined successor evidence independently binds Node and browser Scout to the same source, run, attempt and artifact',()=>{
+ const browser={version:3,...identity,mode:'scout',manifest:{...manifest},
+  results:['chromium','firefox'].map(engine=>({engine,...Object.fromEntries(SCOUT_WITNESSES.map(k=>[k,true]))})),
+  representativeRotation:['chromium','firefox'].map(browser=>({browser,trials:rotationCases('scout').map(c=>({...c,accepted:true,strategy:'direct',effects:[]}))}))};
+ const proof=verifySuccessorCombined(plan,envelopes,browser,manifest,inventory,weights,identity);
+ assert.equal(proof.node.activeFiles,plan.tests.length);
+ assert.equal(proof.browser.representativeTrials,2);
+ assert.deepEqual(proof.browser.engines,['chromium','firefox']);
+ assert.equal(proof.fullBrowserCoverage,false);assert.equal(proof.fullExperimentalCorpus,false);assert.equal(proof.legacyGateCredit,false);
+ for(const mutate of [b=>b.version=2,b=>b.mode='vanguard-rotation',b=>b.source='d'.repeat(40),b=>b.runId='43',b=>b.attempt='2',b=>b.manifest.sha256='c'.repeat(64),b=>b.results.pop(),b=>b.results[0].archive=false,b=>b.representativeRotation[0].trials[0].accepted=false]){
+  const bad=structuredClone(browser);mutate(bad);assert.throws(()=>verifySuccessorCombined(plan,envelopes,bad,manifest,inventory,weights,identity));
+ }
+ assert.throws(()=>verifySuccessorCombined(plan,envelopes.slice(1),browser,manifest,inventory,weights,identity));
+ assert.throws(()=>verifySuccessorCombined(plan,envelopes,browser,manifest,inventory,weights,{...identity,tier:'grand'}),/Scout tier/);
+ const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
+ for(const part of ['MAPPO_PREVIEW_MODE: scout','browser-scout-evidence.json','successor-browser-','successor-combined-evidence.json','node scripts/development/native-standalone.mjs --verify','test "$BROWSER_RESULT" = success'])assert(workflow.includes(part),part);
 });

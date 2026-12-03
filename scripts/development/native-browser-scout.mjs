@@ -86,5 +86,5 @@ if(mode==='vanguard-rotation'){
 }
 assert.deepEqual(await verifyNativePreview(),manifest);
 await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
-await writeFile(new URL('browser-scout-evidence.json',dir),JSON.stringify({version:2,tier:'scout',manifest,results,representativeRotation:representative},null,2)+'\n');
+await writeFile(new URL('browser-scout-evidence.json',dir),JSON.stringify({version:3,tier:'scout',mode,source:manifest.source,runId:process.env.GITHUB_RUN_ID||null,attempt:process.env.GITHUB_RUN_ATTEMPT||null,manifest,results,representativeRotation:representative},null,2)+'\n');
 console.log('NATIVE_BROWSER_SCOUT '+JSON.stringify(results));

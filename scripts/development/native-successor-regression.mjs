@@ -7,6 +7,8 @@ import {inspectSuccessorInventory,LEGACY_ANCHOR,LEGACY_TREE,SUCCESSOR_NATIVE,SUC
 import {adaptiveFocusGroups,focusedShardBuildLane} from '../ci-focused.mjs';
 import {verifyTimingReports,runTimedSelection} from '../ci-node-timing.mjs';
 import {verifyNativePreview} from './native-standalone.mjs';
+import {verifyScoutWitnesses,SCOUT_WITNESSES} from './native-browser-tiers.mjs';
+import {verifyRotationWitnesses} from './native-browser-rotation.mjs';
 
 const sha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s)&&!/^0+$/.test(s);
 const positive=s=>typeof s==='string'&&/^[1-9]\d*$/.test(s);
@@ -60,6 +62,22 @@ export function verifySuccessorReports(plan,envelopes,manifest,inventory,weights
   manifest:{...manifest},historicalCount:expected.historical.length,activeFiles:expected.tests.length,
   fullExperimentalCorpus:expected.tier==='grand',node:evidence};
 }
+// Combined candidate evidence is intentionally Scout-only. Reconstruct Node
+// evidence from original envelopes rather than trusting a summary artifact.
+export function verifySuccessorCombined(plan,envelopes,browser,manifest,inventory,weights,identity){
+ if(identity.tier!=='scout')throw Error('Combined candidate requires explicit Scout tier');
+ const node=verifySuccessorReports(plan,envelopes,manifest,inventory,weights,identity);
+ if(browser?.version!==3||browser.tier!=='scout'||browser.mode!=='scout'||
+    browser.source!==identity.source||browser.runId!==identity.runId||browser.attempt!==identity.attempt||
+    !same(browser.manifest,manifest))
+  throw Error('Stale or mismatched successor browser evidence');
+ verifyScoutWitnesses(browser.results);
+ const representativeTrials=verifyRotationWitnesses(browser.representativeRotation,'scout');
+ return {version:1,kind:'native-successor-scout-candidate',source:identity.source,runId:identity.runId,
+  attempt:identity.attempt,tier:'scout',manifest:{...manifest},node,
+  browser:{engines:browser.results.map(r=>r.engine),witnesses:[...SCOUT_WITNESSES],representativeTrials},
+  fullBrowserCoverage:false,fullExperimentalCorpus:false,legacyGateCredit:false};
+}
 const json=p=>JSON.parse(readFileSync(p,'utf8'));
 function context(env){
  const identity={source:env.GITHUB_SHA,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,tier:env.MAPPO_SUCCESSOR_TIER};
@@ -87,7 +105,7 @@ async function cli(mode,args,env=process.env){
   console.log('NATIVE_SUCCESSOR_LANE '+JSON.stringify({source:identity.source,shard,lane:group.lane}));
   return;
  }
- if(!['run','complete'].includes(mode)||args.length!==3)throw Error('Invalid successor regression arguments');
+ if(!['run','complete','combined'].includes(mode)||args.length!==(mode==='combined'?4:3))throw Error('Invalid successor regression arguments');
  const plan=verifySuccessorPlan(json(args[0]),inventory,weights,identity);
  const manifest=await verifyNativePreview(undefined,identity.source);
  if(mode==='run'){
@@ -105,9 +123,16 @@ async function cli(mode,args,env=process.env){
   writeFileSync(args[2],JSON.stringify(envelope,null,2)+'\n');
  }else{
   const names=readdirSync(args[1]).filter(n=>/^successor-\d+\.json$/.test(n)).sort();
-  const evidence=verifySuccessorReports(plan,names.map(n=>json(resolve(args[1],n))),manifest,inventory,weights,identity);
-  writeFileSync(args[2],JSON.stringify(evidence,null,2)+'\n');
-  console.log('NATIVE_SUCCESSOR_REGRESSION '+JSON.stringify({source:evidence.source,tier:evidence.tier,files:evidence.activeFiles,tests:evidence.node.tests}));
+  const reports=names.map(n=>json(resolve(args[1],n)));
+  if(mode==='combined'){
+   const evidence=verifySuccessorCombined(plan,reports,json(args[2]),manifest,inventory,weights,identity);
+   writeFileSync(args[3],JSON.stringify(evidence,null,2)+'\n');
+   console.log('NATIVE_SUCCESSOR_COMBINED '+JSON.stringify({source:evidence.source,tier:evidence.tier,files:evidence.node.activeFiles,tests:evidence.node.node.tests,engines:evidence.browser.engines,witnesses:evidence.browser.witnesses.length,representativeTrials:evidence.browser.representativeTrials}));
+  }else{
+   const evidence=verifySuccessorReports(plan,reports,manifest,inventory,weights,identity);
+   writeFileSync(args[2],JSON.stringify(evidence,null,2)+'\n');
+   console.log('NATIVE_SUCCESSOR_REGRESSION '+JSON.stringify({source:evidence.source,tier:evidence.tier,files:evidence.activeFiles,tests:evidence.node.tests}));
+  }
  }
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)await cli(process.argv[2],process.argv.slice(3));
