@@ -11,7 +11,7 @@ import {verifyNativePreview} from './native-standalone.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url);
 const manifest=await verifyNativePreview();
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.35.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.36.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
