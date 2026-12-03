@@ -1,0 +1,104 @@
+// HK-04C2: independent successor Node regression contract. No workflow trigger.
+import {readFileSync,writeFileSync,rmSync,readdirSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
+import {inspectSuccessorInventory,LEGACY_ANCHOR,LEGACY_TREE,SUCCESSOR_NATIVE,SUCCESSOR_SHARED} from './native-successor-inventory.mjs';
+import {adaptiveFocusGroups,focusedShardBuildLane} from '../ci-focused.mjs';
+import {verifyTimingReports,runTimedSelection} from '../ci-node-timing.mjs';
+import {verifyNativePreview} from './native-standalone.mjs';
+
+const sha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s)&&!/^0+$/.test(s);
+const positive=s=>typeof s==='string'&&/^[1-9]\d*$/.test(s);
+const file=p=>typeof p==='string'&&/^tests\/[^/]+\.test\.js$/.test(p);
+const tiers=Object.freeze(['scout','vanguard','grand']);
+const same=(a,b)=>isDeepStrictEqual(a,b);
+export function deriveSuccessorPlan(inventory,weights,{source,runId,attempt,tier}){
+ if(!sha(source)||!positive(runId)||!positive(attempt)||!tiers.includes(tier)||
+    inventory?.version!==1||inventory.head!==source||inventory.legacyAnchor!==LEGACY_ANCHOR||inventory.legacyTree!==LEGACY_TREE||
+    !same(inventory.native,SUCCESSOR_NATIVE)||!same(inventory.shared,SUCCESSOR_SHARED)||
+    !Array.isArray(inventory.historical)||!inventory.historical.length)
+  throw Error('Invalid successor regression identity or inventory');
+ const all=[...inventory.native,...inventory.shared,...inventory.historical];
+ if(all.some(p=>!file(p))||new Set(all).size!==all.length||
+    !same(inventory.historical,[...inventory.historical].sort()))
+  throw Error('Invalid successor regression classification');
+ const tests=[...inventory.native,...inventory.shared].sort();
+ const execution=adaptiveFocusGroups(weights,tests,{nativeFoundation:'isolated'});
+ const shape={nativeFoundation:'isolated',profiles:['native-foundation'],execution};
+ const groups=execution.groups.map(g=>({...g,lane:execution.shards===1?'shared':focusedShardBuildLane(shape,g.shard)}));
+ return {version:1,source,runId,attempt,tier,legacyAnchor:LEGACY_ANCHOR,legacyTree:LEGACY_TREE,
+  tests,historical:[...inventory.historical],execution:{...execution,groups}};
+}
+export function verifySuccessorPlan(plan,inventory,weights,identity){
+ const expected=deriveSuccessorPlan(inventory,weights,identity);
+ if(!same(plan,expected))throw Error('Successor plan differs from exact inventory and run identity');
+ return expected;
+}
+function manifestValid(m,source){
+ return m&&same(Object.keys(m).sort(),['bytes','sha256','source','stage'])&&m.source===source&&
+  typeof m.sha256==='string'&&/^[a-f0-9]{64}$/.test(m.sha256)&&Number.isSafeInteger(m.bytes)&&m.bytes>0&&
+  m.stage==='NW-09 development preview';
+}
+export function verifySuccessorReports(plan,envelopes,manifest,inventory,weights,identity){
+ const expected=verifySuccessorPlan(plan,inventory,weights,identity);
+ if(!manifestValid(manifest,expected.source)||!Array.isArray(envelopes)||envelopes.length!==expected.execution.shards)
+  throw Error('Invalid successor build or report inventory');
+ for(const e of envelopes){
+  if(e?.version!==1||e.source!==expected.source||e.runId!==expected.runId||e.attempt!==expected.attempt||
+    e.tier!==expected.tier||!same(e.manifest,manifest)||!Number.isSafeInteger(e.shard))
+   throw Error('Stale or mismatched successor shard evidence');
+  const g=expected.execution.groups[e.shard-1];
+  if(!g||g.shard!==e.shard||e.lane!==g.lane||e.report?.shard!==e.shard||
+     !Array.isArray(e.report.files)||!same(e.report.files.map(r=>r.file).sort(),g.files))
+   throw Error('Successor shard assignment differs');
+ }
+ const evidence=verifyTimingReports(envelopes.map(e=>e.report),{
+  inventory:expected.tests,source:expected.source,runId:expected.runId,attempt:expected.attempt,shards:expected.execution.shards});
+ if(evidence.files.some(r=>r.tests<1))throw Error('Successor test file has no executed cases');
+ return {version:1,source:expected.source,runId:expected.runId,attempt:expected.attempt,tier:expected.tier,
+  manifest:{...manifest},historicalCount:expected.historical.length,activeFiles:expected.tests.length,
+  fullExperimentalCorpus:expected.tier==='grand',node:evidence};
+}
+const json=p=>JSON.parse(readFileSync(p,'utf8'));
+function context(env){
+ const identity={source:env.GITHUB_SHA,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,tier:env.MAPPO_SUCCESSOR_TIER};
+ if(env.GITHUB_REF_NAME!=='feature/new-world-native-foundation'||!sha(identity.source)||
+    !positive(identity.runId)||!positive(identity.attempt)||!tiers.includes(identity.tier))
+  throw Error('Successor requires explicit hosted draft branch identity and tier');
+ const inventory=inspectSuccessorInventory(process.cwd(),identity.source);
+ const weights=json('scripts/ci-node-weights.json');
+ return {identity,inventory,weights};
+}
+async function cli(mode,args,env=process.env){
+ const {identity,inventory,weights}=context(env);
+ if(mode==='plan'&&args.length===1){
+  const plan=deriveSuccessorPlan(inventory,weights,identity);
+  writeFileSync(args[0],JSON.stringify(plan,null,2)+'\n');
+  console.log('NATIVE_SUCCESSOR_PLAN '+JSON.stringify({source:plan.source,tier:plan.tier,files:plan.tests.length,shards:plan.execution.shards}));
+  return;
+ }
+ if(!['run','complete'].includes(mode)||args.length!==3)throw Error('Invalid successor regression arguments');
+ const plan=verifySuccessorPlan(json(args[0]),inventory,weights,identity);
+ const manifest=await verifyNativePreview(undefined,identity.source);
+ if(mode==='run'){
+  const shard=Number(args[1]),group=plan.execution.groups[shard-1];
+  if(!Number.isSafeInteger(shard)||!group||group.shard!==shard)throw Error('Invalid successor shard');
+  // The later hosted workflow retains legacy build parity for shared groups.
+  process.env.MAPPO_NATIVE_QUALIFICATION_TIER=identity.tier;
+  const reportPath=resolve('artifacts/ci-timings/node-'+shard+'.json');
+  rmSync(reportPath,{force:true});rmSync(args[2],{force:true});
+  runTimedSelection({selected:group.files,shard,shards:plan.execution.shards,commit:identity.source});
+  if(process.exitCode)return;
+  const after=await verifyNativePreview(undefined,identity.source);
+  if(!same(manifest,after))throw Error('Native artifact changed during successor tests');
+  const envelope={version:1,...identity,shard,lane:group.lane,manifest,report:json(reportPath)};
+  writeFileSync(args[2],JSON.stringify(envelope,null,2)+'\n');
+ }else{
+  const names=readdirSync(args[1]).filter(n=>/^successor-\d+\.json$/.test(n)).sort();
+  const evidence=verifySuccessorReports(plan,names.map(n=>json(resolve(args[1],n))),manifest,inventory,weights,identity);
+  writeFileSync(args[2],JSON.stringify(evidence,null,2)+'\n');
+  console.log('NATIVE_SUCCESSOR_REGRESSION '+JSON.stringify({source:evidence.source,tier:evidence.tier,files:evidence.activeFiles,tests:evidence.node.tests}));
+ }
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)await cli(process.argv[2],process.argv.slice(3));

@@ -102,7 +102,7 @@ const nativeTournamentTool=path=>['scripts/development/native-group-api-tourname
 // Owner-approved exact non-runtime Renaissance documentation admission.
 const nativeDesignDocs=new Set(['AGENTS.md','README.md','docs/designs/royal-renaissance/desktop.svg','docs/designs/royal-renaissance/ultrawide.svg']);
 const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||nativePreviewTool(path)||nativeTournamentTool(path)||nativeDesignDocs.has(path)||
-  path==='scripts/ci-focused.mjs'||path==='scripts/development/native-successor-inventory.mjs'||path==='.github/workflows/ci-fast.yml'||/^docs\/.+\.md$/.test(path)||
+  path==='scripts/ci-focused.mjs'||path==='scripts/development/native-successor-inventory.mjs'||path==='scripts/development/native-successor-regression.mjs'||path==='.github/workflows/ci-fast.yml'||/^docs\/.+\.md$/.test(path)||
   /^docs\/development\/checkpoints\/schema-12-nw10-cohort-v[12]\.json$/.test(path)||
   /^docs\/api\/(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\/manifest\.json$/.test(path);
 export function nativeFoundationRoute({requested,base,mainTip,baseline,cumulative,push,inventory}){

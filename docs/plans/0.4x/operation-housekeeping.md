@@ -150,3 +150,8 @@ Next HK-04C: implement additive successor native qualification contract, initial
 ## HK-04B qualified; HK-04C1 successor inventory
 
 Exact archive-policy head `c321a77faab73fdd7c6524d9e3e01ed223541a6b`: [Scout 47027036628](https://github.com/xbwtyz/Mappo/actions/runs/47027036628) 18/18, isolated Scout 68 files; [draft 47027046780](https://github.com/xbwtyz/Mappo/actions/runs/47027046780) passed. Owner green. HK-04C1 implements explicit native/shared inventory and exact archive-blob historical classification, independently derived from current tracked files and pinned archive tree. All 1,228 existing test files retained; new dedicated test adds one. No legacy files deleted, no actual gate replacement or full/Grand request. See [successor contract](housekeeping-native-gate.md). Qualification pending.
+
+
+## HK-04C1 qualified; HK-04C2 regression contract
+
+Exact C1 `0134901f0f60e264e9e833decd492e48a36c0891`: [Scout 47027592176](https://github.com/xbwtyz/Mappo/actions/runs/47027592176) 18/18, isolated Scout 83 files; [Native Preview 47027592153](https://github.com/xbwtyz/Mappo/actions/runs/47027592153) passed, [playable artifact](https://github.com/xbwtyz/Mappo/actions/runs/47027592153/artifacts/15682650855); [draft 47027598561](https://github.com/xbwtyz/Mappo/actions/runs/47027598561) passed. Owner green. C2 adds independent successor Node plan/run/complete evidence and negative regression tests; no successor hosted run yet, no legacy retirement, no runtime change. See [contract](housekeeping-native-gate.md). Qualification pending.

@@ -485,3 +485,13 @@ test('Housekeeping successor inventory tool is the exact admitted native draft i
  assert(native.every(f=>selection.tests.includes(f)));
  assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-successor-inventory-extra.mjs']}),'fallback');
 });
+
+
+test('Housekeeping exact successor regression script admits additive native and infrastructure tests',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',path='scripts/development/native-successor-regression.mjs',native=['tests/native-successor-regression.test.js','tests/native-preview.test.js'];
+ const inventory=[...inv,...native];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,path],push:[path],inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests([path],inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
+ assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-successor-regression-extra.mjs']}),'fallback');
+});

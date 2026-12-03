@@ -14,6 +14,7 @@ export const SUCCESSOR_NATIVE=Object.freeze([
   'tests/native-preview.test.js',
   'tests/native-public-api.test.js',
   'tests/native-successor-inventory.test.js',
+  'tests/native-successor-regression.test.js',
   'tests/native-town-generator.test.js',
   'tests/native-workbench.test.js',
   'tests/native-world-access-policy.test.js',

@@ -165,3 +165,7 @@ Owner green on HK-03C1. Admit exact `.github/workflows/ci-fast.yml` path to the 
 
 ## Housekeeping successor inventory admission (HK-04C1)
 Exact `scripts/development/native-successor-inventory.mjs` is admitted to the pinned isolated native draft route, with additive infrastructure profile and mandatory native inventory regression. No arbitrary successor script exemption. This tool only classifies a no-deletion checkout against the pinned archive tree; no changes to actual existing selection or full gates beyond the new test. Unknown/unclassified or missing files fail closed in the successor inventory. No full/Grand run authorized.
+
+
+## Housekeeping successor regression admission (HK-04C2)
+Exact `scripts/development/native-successor-regression.mjs` admitted to pinned isolated draft route, additive native/infrastructure checks. Successor plan/run/complete CLI requires explicit hosted branch/source/run/attempt/tier and complete exact inventory; no automatic invocation or change to existing full gates. Shared legacy parity remains mandatory in later hosted workflow. Full experimental corpus only with explicit Grand authorization. Qualification pending.
