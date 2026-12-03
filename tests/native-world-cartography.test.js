@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {RC_COHORT,rcHost,rcFixture,rcCases,rcFullPairInventory} from '../scripts/development/native-cartography-cohort.mjs';
 import {nwCanonicalWorldBytes,nwEncodeNativeDocument} from '../src/native/world-archive.js';
-import {nwValidateGeometry,nwCreateGeometryIndexContext,nwResetGeometryIndexContext} from '../src/native/world-geometry.js';
+import {nwValidateGeometry,nwCreateGeometryIndexContext,nwResetGeometryIndexContext,nwOpenGeometryReview,nwWithGeometryCandidate,nwValidateGeometryForReview} from '../src/native/world-geometry.js';
 import {RC_INDEX_OPTIONS,rcIndexRows,rcContest} from '../scripts/development/native-cartography-index-contest.mjs';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 import {nwGetDiagnostic} from '../src/native/world-diagnostic.js';
@@ -269,7 +269,7 @@ function rc3Semantic(review){
  return semantic;
 }
 test('RC-3C matched host Review and independent Apply across frozen fixture intents',()=>{
- let indexedCalls=0,scheduled=0;
+ let indexedCalls=0,scheduled=0;const coordinatorCoverage=new Map();
  for(const spec of RC_COHORT){
   const bytes=rcFixture(spec),reference=rc3Host('scan').open(bytes).document.project;
   for(const c of rcCases(reference))for(const factMode of modes){
@@ -298,10 +298,15 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
    // Apply is intentionally unchanged, independent and uncached.
    assert.deepEqual(adaptive.apply,scan.apply,c.id+' independent Apply');
    scheduled++;
+   if(['parcel-local','building-access','group-access'].includes(c.id)&&spec.id!=='small-native'){
+    const key=c.id;
+    coordinatorCoverage.set(key,(coordinatorCoverage.get(key)||0)+adaptive.index.coordinatorCompleted);
+   }
    console.log('ROYAL_CARTOGRAPHER_TRANSACTION '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,code:scan.code,scan:scan.reviewWork.spent,adaptive:adaptive.reviewWork.spent,apply:scan.apply?.spent??null,index:adaptive.index}));
   }
  }
  assert.equal(scheduled,40);assert(indexedCalls>0,'adaptive path must actually execute');
+ for(const id of ['parcel-local','building-access','group-access'])assert(coordinatorCoverage.get(id)>0,id+' must execute indexed candidate validation');
 });
 test('RC-3C host lifecycle: actual commit, undo, redo, load, refusal, cancel and independent context',()=>{
  const bytes=rcFixture(RC_COHORT.find(s=>s.id==='sparse-96')),scan=rc3Host('scan'),adaptive=rc3Host('adaptive'),other=rc3Host('adaptive');
@@ -332,4 +337,24 @@ test('RC-3C host lifecycle: actual commit, undo, redo, load, refusal, cancel and
  const locked=nwEncodeNativeDocument(protectedDoc);
  for(const h of hosts){const before=h.open(locked),history=h.history();assert.throws(()=>h.previewRoad({operation:'road-draw',nodes:[{x:-150,y:380},{x:-150,y:420}],width:4}),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');assert.equal(h.view(),before);assert.deepEqual(h.history(),history);}
  parity();
+});
+
+
+test('RC-3E coordinator scope ends before independent proof and after thrown candidate',()=>{
+ const p=rcHost('off').open(rcFixture(RC_COHORT.find(s=>s.id==='sparse-96'))).document.project;
+ const root=nwCreateStructureMeter(),child=nwCreateStructureMeter(),context=nwCreateGeometryIndexContext(),review=nwOpenGeometryReview(root,context);
+ try{
+  const indexed=nwWithGeometryCandidate(root,child,()=>nwValidateGeometryForReview(p,child));
+  assert.equal(indexed.indexLifecycle.buildings,'rebuilt');
+  assert.equal(review.stats().coordinatorCompleted,1);
+  const reference=nwValidateGeometryForReview(p,child);
+  assert.equal(reference.indexLifecycle,undefined);
+  assert.equal(review.stats().calls,1);
+  const fault=new Error('detached candidate failure');
+  assert.throws(()=>nwWithGeometryCandidate(root,child,()=>{throw fault;}),e=>e===fault);
+  assert.equal(nwValidateGeometryForReview(p,child).indexLifecycle,undefined);
+  assert.equal(review.stats().calls,1);
+ }finally{review.close();}
+ assert.equal(nwValidateGeometryForReview(p,root).indexLifecycle,undefined);
+ assert.equal(nwWithGeometryCandidate(root,child,()=>nwValidateGeometryForReview(p,child)).indexLifecycle,undefined);
 });

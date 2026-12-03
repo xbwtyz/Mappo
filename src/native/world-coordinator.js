@@ -11,6 +11,7 @@ import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transa
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
+import { nwWithGeometryCandidate } from './world-geometry.js';
 import {nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads} from './world-crossroads.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import { nwInheritFacts } from './world-facts.js';
@@ -202,7 +203,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  function attempt(label,build){
   const before=m.snapshot().spent;
   try{
-   m.spend();const {plan,proposal}=build();
+   m.spend();const {plan,proposal}=nwWithGeometryCandidate(root,m,build);
    // Only complete verified candidates qualify. Failure of an independent
    // delta assertion is a defect, not a reason to try a different engine.
    try{nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m);}
@@ -365,7 +366,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
  function attempt(label,build,optional=false){
   const before=m.snapshot().spent;
   try{
-   m.spend();const {plan,proposal}=build();
+   m.spend();const {plan,proposal}=nwWithGeometryCandidate(root,m,build);
    try{nwVerifyGroupDelta(base,proposal.project,intent,plan,proposal.effects,m,allowClearance);}
    catch(e){if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;nwCoordFail('independent group verification failed: '+String(e?.message??e));}
    // Retain the detached candidate result vocabulary for existing callers;

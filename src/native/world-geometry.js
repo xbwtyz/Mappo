@@ -180,23 +180,36 @@ function nwGeoBoxesMeet(a,b,pad=0){
 // Every validation prepares fresh boxes and reconciles membership before use.
 // The exact box predicate still runs in the original canonical pair order.
 const NW_GEO_INDEX_CONTEXTS=new WeakMap(),NW_GEO_REVIEW_METERS=new WeakMap();
-// Root Review meter only; no implicit propagation to child strategy meters.
-// Explicit close before host independent proof. Apply never attaches.
+// Root Review and explicitly scoped coordinator candidate construction.
+// No implicit propagation through leases; separate candidate verification,
+// host independent proof and Apply do not attach.
 export function nwOpenGeometryReview(m,token){
  if(!NW_GEO_INDEX_CONTEXTS.has(token)||NW_GEO_REVIEW_METERS.has(m))nwGeoFail('invalid internal review index scope','INVALID_INPUT');
- const counts={calls:0,completed:0,rebuilt:0,reused:0,updated:0,scan:0};
+ const counts={calls:0,completed:0,rebuilt:0,reused:0,updated:0,scan:0,coordinatorCalls:0,coordinatorCompleted:0};
  const scope={token,counts};NW_GEO_REVIEW_METERS.set(m,scope);
  return Object.freeze({
   close(){if(NW_GEO_REVIEW_METERS.get(m)===scope)NW_GEO_REVIEW_METERS.delete(m);},
   stats(){return Object.freeze({...counts});}
  });
 }
+// The coordinator borrows the existing review index only for the synchronous
+// candidate builder. Both meters still charge the original bounded lease.
+// Do not extend this to independent verification or unrelated sub-meters.
+export function nwWithGeometryCandidate(root,m,build){
+ const parent=NW_GEO_REVIEW_METERS.get(root);
+ if(!parent)return build();
+ if(root===m||NW_GEO_REVIEW_METERS.has(m))nwGeoFail('invalid internal candidate index scope','INVALID_INPUT');
+ const scope={token:parent.token,counts:parent.counts,coordinator:true};
+ NW_GEO_REVIEW_METERS.set(m,scope);
+ try{return build();}
+ finally{NW_GEO_REVIEW_METERS.delete(m);}
+}
 export function nwValidateGeometryForReview(project,m){
  const scope=NW_GEO_REVIEW_METERS.get(m);
  if(!scope)return nwValidateGeometry(project,m);
- scope.counts.calls++;
+ scope.counts.calls++;if(scope.coordinator)scope.counts.coordinatorCalls++;
  const evidence=nwValidateGeometry(project,m,{broadPhase:'adaptive',indexContext:scope.token});
- scope.counts.completed++;
+ scope.counts.completed++;if(scope.coordinator)scope.counts.coordinatorCompleted++;
  for(const mode of Object.values(evidence.indexLifecycle))scope.counts[mode]++;
  return evidence;
 }
