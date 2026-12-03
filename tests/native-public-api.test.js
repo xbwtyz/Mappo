@@ -516,7 +516,7 @@ async function calamityHostFactory(){
  let source=await readFile(url,'utf8');
  source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,url).href));
  function inject(anchor,replacement){assert.equal(source.split(anchor).length,2,'fault anchor changed: '+anchor);source=source.replace(anchor,replacement);}
- inject("factMode='warm'}={})","factMode='warm',calamity=()=>{}}={})");
+ inject("geometryMode='scan'}={})","geometryMode='scan',calamity=()=>{}}={})");
  inject('const reservation=service||vertex||frontage','calamity("review-after-choice",m);\n  const reservation=service||vertex||frontage');
  inject('if(service)nwVerifyAccessServiceDelta(project,proposal.project','calamity("review-verifier",m);\n  if(service)nwVerifyAccessServiceDelta(project,proposal.project');
  inject('const project=p.base.document.project;','const project=p.base.document.project;calamity("apply-before-replay",m);');
