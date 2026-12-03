@@ -348,3 +348,159 @@ Ratified source blob `0a9cb92f6ba5007666a52a46c7ecffec914a97d0`, exact qualified
 - Living Canvas: real mounted behavior qualified for existing scope; do not claim 60fps across large cities or universal future tools. Audit actual pointer capture, stale draft discard, reuse of drawing descriptors and frame metrics when touching interaction. Existing RB-3A exact T mouse projection remains open.
 - D69 editor-valid disconnected state vs strict-world completion is an owner policy decision from GR-3; keep both current behavior and constitutional authority distinct.
 - GR-5 consolidates all 108 numbered decisions + five safeguards and Living Canvas with scoped dispositions, mandatory release blockers, bounded B demonstrations, deferred/excluded work and dependency-ordered proposed packages. Explicit owner scope approval required before major implementation, Full/Grand, merge or release. No claims of full release readiness.
+
+
+## GR-5 — The Royal Verdict: consolidated audit and proposed release scope
+
+Exact GR-4 baseline [644fc5e522ab0bb01a6b0bf39d8d09f396f90eaa](https://github.com/xbwtyz/Mappo/tree/644fc5e522ab0bb01a6b0bf39d8d09f396f90eaa), native API 0.36.0 / Schema 12. Scout [47191804801](https://github.com/xbwtyz/Mappo/actions/runs/47191804801), Sentinel 47191804887, draft CI 47191829447 all passed. Ratified authority blob `0a9cb92f6ba5007666a52a46c7ecffec914a97d0`. All 108 decisions, five safeguards, Living Canvas and four additional mixed-clause rows = 118 distinct rows. The earlier GR-2, GR-3 and GR-4 tables retain actual source/test evidence, pinned revisions and limitations; this index does not upgrade evidence or replace the Constitution. Audit completed, not 0.4.0 release acceptance. Counts: Partial 48; Verified 47; Missing evidence 17; Deferred C 4; Excluded 2. 65 open rows mapped to one primary workstream each. No numerical implementation-completion percentage.
+
+### Consolidated decision register
+
+| Clause | Level | Disposition | Evidence section | Primary next workstream |
+| --- | --- | --- | --- | --- |
+| D01 | A | Partial | GR-2 | RL |
+| D02 | A | Verified | GR-2 | Retain regression |
+| D03 | A | Verified | GR-2 | Retain regression |
+| D04 | A | Verified | GR-2 | Retain regression |
+| D05 | A | Missing evidence | GR-2 | RL |
+| D06 | A | Missing evidence | GR-2 | RL |
+| D07 | A | Verified | GR-2 | Retain regression |
+| D08 | A | Partial | GR-2 | RL |
+| D09 | A | Partial | GR-2 | RN |
+| D10 | A | Partial | GR-2 | RL |
+| D11 | A | Verified | GR-2 | Retain regression |
+| D12 | A | Verified | GR-2 | Retain regression |
+| D13 | A | Verified | GR-2 | Retain regression |
+| D14 | A | Missing evidence | GR-2 | RC |
+| D15 | B | Missing evidence | GR-2 | RC |
+| D16 | A | Partial | GR-2 | RC |
+| D17 | A | Partial | GR-2 | RC |
+| D18 | B | Missing evidence | GR-2 | RT |
+| D19 | A | Verified | GR-2 | Retain regression |
+| D20 | C | Deferred C | GR-2 | Defer |
+| D21 | B | Missing evidence | GR-2 | RT |
+| D22 A | A | Partial | GR-2 | RT |
+| D22 C | C | Deferred C | GR-2 | Defer |
+| D23 | A | Partial | GR-2 | RC |
+| D24 | A | Verified | GR-2 | Retain regression |
+| D25 | A | Partial | GR-2 | RL |
+| D26 | A | Partial | GR-2 | RL |
+| D27 | A | Partial | GR-2 | RL |
+| D28 | B | Missing evidence | GR-2 | RL |
+| D29 | B | Missing evidence | GR-2 | RN |
+| D30 | A | Verified | GR-2 | Retain regression |
+| D31 | A | Verified | GR-2 | Retain regression |
+| D32 B | B | Missing evidence | GR-2 | RN |
+| D32 C | C | Deferred C | GR-2 | Defer |
+| D33 | A | Partial | GR-2 | RW |
+| D34 | A | Verified | GR-2 | Retain regression |
+| D35 | A | Verified | GR-3 | Retain regression |
+| D36 | A | Verified | GR-3 | Retain regression |
+| D37 | A | Partial | GR-3 | RL |
+| D38 | A | Partial | GR-3 | RW |
+| D39 | A | Partial | GR-3 | RW |
+| D40 | B | Missing evidence | GR-3 | RA |
+| D41 | B | Missing evidence | GR-3 | RA |
+| D42 | A | Partial | GR-3 | RT |
+| D43 A | A | Verified | GR-3 | Retain regression |
+| D43 C | C | Deferred C | GR-3 | Defer |
+| D44 | A | Partial | GR-3 | RT |
+| D45 | A | Partial | GR-3 | RW |
+| D46 | A | Partial | GR-3 | RP |
+| D47 | A | Verified | GR-3 | Retain regression |
+| D48 | A | Verified | GR-3 | Retain regression |
+| D49 | A | Verified | GR-3 | Retain regression |
+| D50 | A | Partial | GR-3 | RC |
+| D51 | A | Partial | GR-3 | RW |
+| D52 | A | Verified | GR-3 | Retain regression |
+| D53 | A | Partial | GR-3 | RC |
+| D54 | A | Partial | GR-3 | RL |
+| D55 | B | Missing evidence | GR-3 | RW |
+| D56 | A | Verified | GR-3 | Retain regression |
+| D57 | A | Verified | GR-3 | Retain regression |
+| D58 | A | Partial | GR-3 | RW |
+| D59 | A | Verified | GR-3 | Retain regression |
+| D60 | A | Verified | GR-3 | Retain regression |
+| D61 | A | Verified | GR-3 | Retain regression |
+| D62 | A | Partial | GR-3 | RW |
+| D63 | A | Partial | GR-3 | RW |
+| D64 | A | Verified | GR-3 | Retain regression |
+| D65 | A | Verified | GR-3 | Retain regression |
+| D66 | A | Partial | GR-3 | RW |
+| D67 | A | Partial | GR-3 | RW |
+| D68 | A | Verified | GR-3 | Retain regression |
+| D69 | A | Partial — policy reconciliation | GR-3 | RP |
+| D70 | A | Partial | GR-3 | RW |
+| D71 | A | Partial | GR-3 | RC |
+| D72 | A | Verified | GR-3 | Retain regression |
+| D73 | A | Partial | GR-3 | RC |
+| D74 | A | Partial | GR-3 | RT |
+| D75 | A | Partial | GR-3 | RW |
+| D76 | B | Missing evidence | GR-3 | RT |
+| D77 | A | Verified | GR-3 | Retain regression |
+| D78 | A | Verified | GR-3 | Retain regression |
+| D79 A | A | Verified | GR-3 | Retain regression |
+| D79 B | B | Missing evidence | GR-3 | RT |
+| D80 | A | Partial | GR-3 | RT |
+| D81 | A | Partial | GR-3 | RT |
+| D82 | A | Verified | GR-3 | Retain regression |
+| D83 | B | Verified | GR-3 | Retain regression |
+| D84 | A | Verified | GR-4 | Retain regression |
+| D85 | Excluded | Excluded | GR-4 | Explicit exclusion |
+| D86 | Excluded | Excluded | GR-4 | Explicit exclusion |
+| D87 | A | Partial | GR-4 | RA |
+| D88 | A | Verified | GR-4 | Retain regression |
+| D89 | A | Verified | GR-4 | Retain regression |
+| D90 | A | Missing evidence | GR-4 | RA |
+| D91 | A | Verified | GR-4 | Retain regression |
+| D92 | A | Partial | GR-4 | RP |
+| D93 | B | Missing evidence | GR-4 | RS |
+| D94 | B | Missing evidence | GR-4 | RA |
+| D95 | A | Verified | GR-4 | Retain regression |
+| D96 | A | Verified | GR-4 | Retain regression |
+| D97 | A | Verified | GR-4 | Retain regression |
+| D98 | A | Partial | GR-4 | RQ |
+| D99 | A | Partial | GR-4 | RQ |
+| D100 | A | Partial | GR-4 | RC |
+| D101 | A | Partial | GR-4 | RQ |
+| D102 | A | Partial | GR-4 | RQ |
+| D103 | A | Partial | GR-4 | RC |
+| D104 | B | Partial | GR-4 | RQ |
+| D105 | A | Verified | GR-4 | Retain regression |
+| D106 | A | Partial | GR-4 | RQ |
+| D107 | A | Verified | GR-4 | Retain regression |
+| D108 | A | Partial | GR-4 | RQ |
+| AC01 | Safeguard | Verified | GR-4 | Retain regression |
+| AC02 | Safeguard | Verified | GR-4 | Retain regression |
+| AC03 | Safeguard | Verified | GR-4 | Retain regression |
+| AC04 | Safeguard | Verified | GR-4 | Retain regression |
+| AC05 | Safeguard | Verified | GR-4 | Retain regression |
+| LC | Supplement | Partial | GR-4 | LC |
+
+### Dependency-ordered release workstreams (proposal, not scope approval)
+
+| Workstream | Scope | Open clauses | Acceptance focus |
+| --- | --- | --- | --- |
+| RC | Royal Cartography — local computation | D14, D15, D16, D17, D23, D50, D53, D71, D73, D100, D103 | Matched baseline and index demonstration; bounded spatial/dependency queries, exact full-reference parity and instrumentation. D100 also needs worker proof. |
+| RP | Royal Protection — persistence and integrity | D46, D69, D92 | Owner connectivity decision first; latest/previous recovery, quota/interrupted-write/corrupt-newest tests and portable backup independence. |
+| RT | Royal Treasury II — bounded computation demonstrations | D18, D21, D22 A, D42, D44, D74, D76, D79 B, D80, D81 | Minimal worker/cancel/LOD/reuse proofs, deterministic equal-work comparisons, progress and termination. No persistent scheduler or streaming. |
+| RL | Royal Lands — world and land authoring | D01, D05, D06, D08, D10, D25, D26, D27, D28, D37, D54 | Second settlement, independent container/boundary lifecycle, irregular and multipart land and bounded shared-edge proof; explicit split/merge/attachment/detachment. |
+| RW | Royal Law II — typed lifecycle and authority | D33, D38, D39, D45, D51, D55, D58, D62, D63, D66, D67, D70, D75 | Resolve scoped composition, typed functional semantics, policies/provenance, alternatives and common contracts using existing engines; verify permissions before widening authoring. |
+| RA | Royal Assets — definitions and portable extension contract | D40, D41, D87, D90, D94 | Small shared asset definition/instance proof, independent customization, portable references, typed optional/required extension metadata and strict rejection. No executable mods. |
+| RN | Natural Kingdom — geometry demonstrations | D09, D29, D32 B | Minimal native curves and vertical/grade-separated occupation. Terrain/water/bridges product scope requires separate domain contracts and owner approval; no full 3D. |
+| RS | Royal Scribe — save-size demonstration | D93 | Matched plain vs lossless compression benchmark; retain plain export. Adoption only on measured benefit and separate format decision. |
+| LC | Living Canvas / road usability | LC | Real gesture reuse and stale/cancel behavior, frame measurement, projected T snap as separately scoped UI follow-up; qualify new tools as mounted. |
+| RQ | Royal Qualification / Coronation admission | D98, D99, D101, D102, D104, D106, D108 | Native authored preservation, full mandatory negative/worker proofs, comparable historical semantic cohort, explicit denominators, B proof register, full gate and scope freeze. Separate authorization for broad runs, merge and release. |
+
+Dependencies: RC baseline and local-index parity before larger-world or new-domain breadth; RP integrity/persistence decision can be taken independently and should precede release acceptance. RW record and permission contracts before dependent RL/RA implementation where needed; land and natural-domain breadth after spatial/local dependency proof. RT B demonstrations and remaining A compute obligations require measured native workloads and shared treasury. LC applies throughout mounted changes. RS depends on representative save fixtures, RA if assets participate. RQ consumes all completed evidence and requires separate approval for deeper runs. Kingdom Awakens generation diversity, broad terrain/water/bridge editing and any further feature campaigns are proposed product scope, not implied by minimal B demonstrations or this audit. No full generation redesign or automatic rollout of prototype features. RC entry and seven packages: [Royal Cartography](royal-cartography.md).
+
+### Owner decisions before implementation and release
+
+1. Ratify proposed RC scope and evidence-based numerical targets after RC-1/RC-2, not speculative performance guarantees. Preserve 2M Review / 4M Apply and exact independent validation; no Full/Grand without explicit approval.
+2. Ratify D46/D69 interpretation: recommendation is editable world can deliberately retain explicitly reported disconnected buildings; strict connected-world validation remains separately available. Portable draft save must preserve truthful state. Decide whether connected-world status is required for any future export/publication/use case, not silently override owner-approved Access Emancipation. Preserve current strict default (no new unauthorized loss), no automatic demolition or reconnect. No constitutional amendment made here.
+3. A-level open obligations are release blockers until qualified or explicitly ratified scope change; B-level minimum executable demos are also required unless explicitly reclassified by owner. No forced full product implementation of B. C stays deferred, D85/D86 excluded; no migration. AC and verified rows retain regression. Owner must approve the final bounded acceptance baseline and any semantic changes for historical comparisons.
+4. Preserve offline distribution, versioned API/manifest/tutorial discipline, no legacy reintegration or premature release. Reuse existing proof routes, exact head and aggregate; current draft Scout is not full release proof. Final owner hands-on acceptance and separate merge/release/Pages decisions required.
+
+### Exit
+
+GR-1 through GR-5 documentation complete; GR-5 pending ordinary exact-head draft qualification. Royal Cartography proposed next, awaiting owner approval for implementation. All workstream IDs are planning labels, not completed implementations. No runtime, schema, budget, CI policy, merge, deployment or release change in GR-5.

@@ -6,7 +6,7 @@
 
 ## Active development — MappoStudio / New World (0.4.0-dev, Schema 12)
 
-The current development line is `feature/new-world-native-foundation` (draft PR #165). Dynamic Crossroads completed automated qualification at `adedefdc93a440acf1717184306838528461de7f`, API 0.35.0, Schema 12. Begin [Great Reconciliation](0.4x/great-reconciliation.md) to reconcile all 113 constitutional decisions against actual native evidence before further feature scheduling. The entire New World operation, not one campaign, is the 0.4.0 release gate. Owner hands-on acceptance and separate release approval remain outstanding.
+The current development line is `feature/new-world-native-foundation` (draft PR #165), API 0.36.0 / native Schema 12. Royal Roadbuilder qualified on c93fc47b8791847db333504d8a3b1a1c188c222c; version closeout 4e1dbc6126e53373ddce59019ad9bb1c02a7b5ab qualified. [Great Reconciliation](0.4x/great-reconciliation.md) GR-5 consolidates all 118 clause dispositions; documentation qualification pending. [Royal Cartography](0.4x/royal-cartography.md) is proposed next (RC-1 through RC-7), pending owner implementation scope approval. The full New World acceptance scope remains the 0.4.0 gate, not any single campaign. Owner connectivity interpretation, recovery gap, remaining A obligations/B proofs and separate final acceptance/merge/release approvals remain open.
 
 [Royal Renaissance](0.4x/royal-renaissance.md) · [Royal Instruments II](0.4x/royal-instruments-ii.md) · [Operation Fireproof](0.4x/operation-fireproof.md) · [Connected road width reconciliation](0.4x/connected-road-width-reconciliation.md)
 

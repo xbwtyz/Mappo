@@ -6,10 +6,10 @@
 
 | Area | Start here |
 | --- | --- |
-| Current campaign | [Royal Access Emancipation](plans/0.4x/royal-access-emancipation.md) |
+| Current campaign | [Great Reconciliation](plans/0.4x/great-reconciliation.md) · [Royal Cartography (proposed)](plans/0.4x/royal-cartography.md) |
 | Organization | [Operation Housekeeping](plans/0.4x/operation-housekeeping.md) |
 | Architecture and engineering | [Open Kingdom developer charter](plans/0.4x/open-kingdom-developer-charter.md) · [Operation Fireproof](plans/0.4x/operation-fireproof.md) |
-| Public API | [Version 0.33.0 reference](api/0.33.0/reference.md) · [Manifest](api/0.33.0/manifest.json) · [Changelog](api/CHANGELOG.md) |
+| Public API | [Version 0.36.0 reference](api/0.36.0/reference.md) · [Manifest](api/0.36.0/manifest.json) · [Changelog](api/CHANGELOG.md) |
 | Native editing | [Royal Instruments II](plans/0.4x/royal-instruments-ii.md) · [Royal Renaissance](plans/0.4x/royal-renaissance.md) |
 | Network work | [Connected road width reconciliation](plans/0.4x/connected-road-width-reconciliation.md) |
 | Governance and CI | [Development rules](contributing/development-rules.md) · [CI policy](contributing/ci-policy.md) · [Bounded work cycle](contributing/dev-opt-work-cycle.md) |
