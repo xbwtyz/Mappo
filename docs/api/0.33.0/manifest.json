@@ -1268,6 +1268,9 @@
                     "type": "number",
                     "minimum": -100,
                     "maximum": 100
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -1316,6 +1319,9 @@
                     },
                     "minItems": 1,
                     "uniqueItems": true
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -1362,6 +1368,9 @@
                     "type": "number",
                     "exclusiveMinimum": 0,
                     "exclusiveMaximum": 1
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -1414,6 +1423,9 @@
                     "type": "number",
                     "minimum": -100,
                     "maximum": 100
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -3047,6 +3059,9 @@
             "type": "number",
             "minimum": -100,
             "maximum": 100
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3056,7 +3071,8 @@
           "dy"
         ],
         "additionalProperties": false
-      }
+      },
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage."
     },
     {
       "operation": "vertex-delete",
@@ -3100,6 +3116,9 @@
             },
             "minItems": 1,
             "uniqueItems": true
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3107,7 +3126,8 @@
           "vertices"
         ],
         "additionalProperties": false
-      }
+      },
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage."
     },
     {
       "operation": "vertex-insert",
@@ -3151,6 +3171,9 @@
             "type": "number",
             "exclusiveMinimum": 0,
             "exclusiveMaximum": 1
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3159,7 +3182,8 @@
           "fraction"
         ],
         "additionalProperties": false
-      }
+      },
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage."
     },
     {
       "operation": "edge-move",
@@ -3208,6 +3232,9 @@
             "type": "number",
             "minimum": -100,
             "maximum": 100
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3217,7 +3244,8 @@
           "dy"
         ],
         "additionalProperties": false
-      }
+      },
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage."
     },
     {
       "operation": "vertex-frontage",

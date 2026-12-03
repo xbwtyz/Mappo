@@ -1,7 +1,7 @@
 // RE-12G1: a single dispatcher for detached vertex families.
 // No caller-supplied stage or route plan is accepted at review time.
 import { NwDiagnosticError } from './world-diagnostic.js';
-import { nwBuildComplexVertexEdit,nwVerifyComplexVertexDelta,nwChooseVertexFrontage,nwBuildReviewedVertexFrontage,nwVerifyVertexFrontageDelta } from './world-vertices.js';
+import { nwBuildComplexVertexEdit,nwVerifyComplexVertexDelta,nwChooseComplexVertexLifecycle,nwBuildReviewedComplexVertexLifecycle,nwVerifyComplexVertexLifecycleDelta,nwChooseVertexFrontage,nwBuildReviewedVertexFrontage,nwVerifyVertexFrontageDelta } from './world-vertices.js';
 import { nwBuildPathPointEdit,nwVerifyPathPointDelta } from './world-path-vertices.js';
 const pathOps=['path-point-insert','path-point-delete','path-point-move'];
 const polygonOps=['vertex-insert','vertex-delete','vertex-move','edge-move'];
@@ -31,6 +31,10 @@ export function nwChooseVertexEdit(base,q,m){
   const {proposal,plan}=nwChooseVertexFrontage(base,q,m);
   return {proposal,plan:Object.freeze({family:kind,station:plan,lineage:proposal.lineage})};
  }
+ if(kind==='polygon'&&field(q,'allowAccessLoss')===true){
+  const {proposal,plan}=nwChooseComplexVertexLifecycle(base,q,m);
+  return {proposal,plan:Object.freeze({family:kind,...plan})};
+ }
  const proposal=kind==='path'?nwBuildPathPointEdit(base,q,m):nwBuildComplexVertexEdit(base,q,m);
  return {proposal,plan:Object.freeze({family:kind,...(kind==='polygon'?{lineage:proposal.lineage}:{})})};
 }
@@ -41,9 +45,11 @@ function requireFamily(q,plan){
 }
 export function nwBuildReviewedVertexEdit(base,q,plan,m){
  const kind=requireFamily(q,plan);
+ if(kind==='polygon'&&plan.lifecycle)return nwBuildReviewedComplexVertexLifecycle(base,q,plan,m);
  return kind==='frontage'?nwBuildReviewedVertexFrontage(base,q,plan.station,m):kind==='path'?nwBuildPathPointEdit(base,q,m):nwBuildComplexVertexEdit(base,q,m);
 }
 export function nwVerifyVertexEditDelta(base,after,q,plan,reported,m){
  const kind=requireFamily(q,plan);
+ if(kind==='polygon'&&plan.lifecycle)return nwVerifyComplexVertexLifecycleDelta(base,after,q,plan,reported,m);
  return kind==='frontage'?nwVerifyVertexFrontageDelta(base,after,q,plan.station,reported,plan.lineage,m):kind==='path'?nwVerifyPathPointDelta(base,after,q,reported,m):nwVerifyComplexVertexDelta(base,after,q,reported,plan.lineage,m);
 }

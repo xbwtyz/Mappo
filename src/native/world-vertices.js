@@ -1,7 +1,9 @@
 // RE-12A: detached, read-only addressing and entrance-face witnesses.
 // All indices refer to one validated accepted project; not persistent IDs,
 // selection authority, geometry validation, or permission to edit.
-import { NwDiagnosticError } from './world-diagnostic.js';
+import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
+import { nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection } from './world-access-recovery.js';
+import { nwRecoveryEqual } from './world-access-inventory.js';
 import { NW_LIMITS,nwParseAddress,nwCreateStructureMeter } from './world-structure.js';
 import { nwOrientation,nwValidateAreaShape,nwEntranceFacePosition,nwInteriorSplitPoint } from './world-geometry.js';
 import { nwChooseReshapedFrontage,nwBuildReviewedReshapedFrontage,nwVerifyReshapedFrontageDelta } from './world-frontage.js';
@@ -371,7 +373,9 @@ function nwComplexVertexContext(base,q,m){
  const op=Object.getOwnPropertyDescriptor(q,'operation');
  if(!op?.enumerable||!Object.hasOwn(op,'value'))nwVertexFail('invalid complex operation');
  const operation=op.value,keys=operation==='vertex-insert'?['operation','edge','fraction']:operation==='vertex-delete'?['operation','vertices']:operation==='vertex-move'?['operation','vertices','dx','dy']:operation==='edge-move'?['operation','edge','dx','dy']:null;
+ if(keys&&Object.hasOwn(q,'allowAccessLoss'))keys.push('allowAccessLoss');
  if(!keys||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwVertexFail('invalid complex edit fields');
+ if(Object.hasOwn(q,'allowAccessLoss')&&typeof q.allowAccessLoss!=='boolean')nwVertexFail('invalid access loss permission');
  const selection=nwResolveVertexSelection(base,operation.startsWith('vertex-')&&operation!=='vertex-insert'?q.vertices:[q.edge],m);
  const entity=nwVertexEntity(base,selection[0].address.targetId,m),id=entity.id,edits=new Map();
  const authority=nwCreateAuthority(base.world,m);
@@ -404,7 +408,7 @@ function nwComplexVertexContext(base,q,m){
   }
   if(moving&&front&&c.polygonIndex===front.polygonIndex&&c.ringIndex===0&&(c.indices.has(front.edgeIndex)||c.indices.has((front.edgeIndex+1)%n)))nwVertexFail('complex footprint entrance movement requires recovery','UNSUPPORTED_CAPABILITY',id);
  }
- const intent=Object.freeze({operation,...(operation==='vertex-delete'||operation==='vertex-move'?{vertices:Object.freeze(selection.map(v=>v.address))}:{edge:selection[0].address}),...(moving?{dx:q.dx||0,dy:q.dy||0}:operation==='vertex-insert'?{fraction:q.fraction}:{})});
+ const intent=Object.freeze({operation,...(operation==='vertex-delete'||operation==='vertex-move'?{vertices:Object.freeze(selection.map(v=>v.address))}:{edge:selection[0].address}),...(moving?{dx:q.dx||0,dy:q.dy||0}:operation==='vertex-insert'?{fraction:q.fraction}:{}),...(q.allowAccessLoss===true?{allowAccessLoss:true}:{})});
  return {entity,id,edits,intent,dx,dy,front};
 }
 function nwComplexLineage(c,m){
@@ -467,4 +471,68 @@ export function nwVerifyComplexVertexDelta(base,after,q,reported,lineage,m=nwCre
  const effects=[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}];
  if(!eq(effects,reported))fail();
  nwComplexFront(c,after,expectedLineage,m);nwValidateRelationships(after,m);return effects;
+}
+
+
+// U-08D1: preserve the original functional face witness and independent
+// lineage reconstruction, even when the shared collection detaches access.
+// A staged polygon is never accepted without the ordinary root validation.
+function nwComplexLifecycleArgs(original,q){
+ const root=(base,m,verify=false)=>{
+  const c=nwComplexVertexContext(original,q,m);
+  if(c.intent.allowAccessLoss!==true)nwVertexFail('polygon lifecycle not authorized','CONSENT_REQUIRED',c.id);
+  const geometry=nwComplexGeometry(c,m,verify),lineage=nwComplexLineage(c,m),record={...c.entity,geometry};
+  nwValidateAreaShape(record,m);
+  const replace=p=>({...p,world:{...p.world,entities:p.world.entities.map(e=>{m.spend();return e.id===c.id?record:e;})}});
+  // Keep the original graph solely as a frontage witness, never as a
+  // candidate after detachment. The named port and its edge ancestry
+  // cannot be inferred from a missing or regenerated binding.
+  const witness=replace(original);
+  nwComplexFront(c,witness,lineage,m);
+  if(c.front){
+   const next=nwVertexFrontageWitness(witness,c.id,m),ring=geometry.polygons[next.polygonIndex].outer;
+   const width=nwVertexEntity(original,c.front.pathId,m).payload.width;
+   if(!nwVertexFaceContains(ring[next.edgeIndex],ring[(next.edgeIndex+1)%ring.length],record.payload.ports[0].point,width,m))
+    nwVertexFail('continuing frontage cannot contain the original entrance width','GEOMETRIC_CONFLICT',c.id);
+  }
+  const current=nwVertexEntity(base,c.id,m);
+  if(!nwRecoveryEqual(current,c.entity,m))nwVertexFail('detached polygon root differs','INTERNAL_VERIFICATION_DEFECT',c.id);
+  const authority=nwCreateAuthority(base.world,m);
+  nwRequireAuthority(authority,{id:c.id,actor:'manual',action:'reshape'});
+  for(const r of base.world.relations){m.spend();if(r.sourceId===c.id||r.targetId===c.id)nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
+  return {project:base===original?witness:replace(base),intent:c.intent,lineage,effects:[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}]};
+ };
+ const stage=(p,m)=>root(p,m).project;
+ const build=(p,m)=>{const result=root(p,m);return {...result,evidence:nwValidateRelationships(result.project,m)};};
+ const verify=(p,a,e,m)=>{
+  const expected=root(p,m,true);
+  if(!nwRecoveryEqual(expected.project,a,m)||!nwRecoveryEqual(expected.effects,e,m))nwVertexFail('exact detached polygon delta differs','INTERNAL_VERIFICATION_DEFECT');
+  nwValidateRelationships(a,m);return expected.effects;
+ };
+ return {stage,build,verify,root};
+}
+export function nwChooseComplexVertexLifecycle(base,q,m){
+ const {stage,build,verify,root}=nwComplexLifecycleArgs(base,q);
+ const selected=nwChooseTransformAccessLifecycle(base,stage,build,verify,(p,m)=>{
+  // Shape, original face and authority admission occur outside the catch.
+  const proposal=root(p,m);
+  try{return {proposal:{...proposal,evidence:nwValidateRelationships(proposal.project,m)},plan:{lineage:proposal.lineage}};}
+  catch(e){
+   if(nwIsEngineRefusal(e,'geometry','relationships','access'))throw nwCreateCandidateFailure('Native polygon: no verified preservation candidate',[nwGetDiagnostic(e)]);
+   throw e;
+  }
+ },(p,a,plan,e,m)=>nwVerifyComplexVertexDelta(p,a,q,e,plan.lineage,m),m);
+ const lineage=selected.plan.lineage??root(base,m,true).lineage;
+ return {proposal:{...selected.proposal,lineage},plan:{lineage,...(selected.plan.strategy==='access-lifecycle-collection'?{lifecycle:selected.plan}:{})}};
+}
+export function nwBuildReviewedComplexVertexLifecycle(base,q,plan,m){
+ const {stage,build,root}=nwComplexLifecycleArgs(base,q);
+ const expected=root(base,m,true);
+ if(!nwRecoveryEqual(expected.lineage,plan.lineage,m))nwVertexFail('reviewed polygon lineage differs','INTERNAL_VERIFICATION_DEFECT');
+ return {...nwBuildAccessRecoveryCollection(base,stage,build,plan.lifecycle,m,true),lineage:expected.lineage};
+}
+export function nwVerifyComplexVertexLifecycleDelta(base,after,q,plan,reported,m){
+ const {stage,build,verify,root}=nwComplexLifecycleArgs(base,q);
+ if(!nwRecoveryEqual(root(base,m,true).lineage,plan.lineage,m))nwVertexFail('reviewed polygon lineage differs','INTERNAL_VERIFICATION_DEFECT');
+ return nwVerifyAccessRecoveryCollection(base,after,stage,build,verify,plan.lifecycle,reported,m,true);
 }

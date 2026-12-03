@@ -330,3 +330,27 @@ test('slanted exterior insertion and bent path insertion use represented geometr
  assert.deepEqual(nwVerifyPathPointDelta(bent,inserted.project,split,inserted.effects),inserted.effects);
  nwValidateRelationships(inserted.project);
 });
+
+ 
+import {nwChooseVertexEdit,nwBuildReviewedVertexEdit,nwVerifyVertexEditDelta} from '../src/native/world-vertex-edit.js';
+import {nwReviewConnectivity} from '../src/native/world-connectivity-policy.js';
+test('U-08D1: unrelated corridor obstruction uses shared recovery and exact polygon lineage',()=>{
+ const {base,path}=pathFixture(),w=base.world,ns=w.allocation.namespaces[0].namespace;
+ path.origin='generated';
+ const blocker={id:'e:'+ns+':8',kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:4,y:0},{x:4,y:4},{x:0,y:4}],holes:[]}],transform:{x:24,y:4,z:0,rotation:0}},payload:{functionalClass:'decorative',height:3,ports:[]}};
+ w.entities.push(blocker);w.allocation.namespaces[0].highWater=8;
+ nwValidateRelationships(base);const before=structuredClone(base),q={operation:'edge-move',edge:address(blocker,1),dx:3,dy:0},m=()=>nwCreateStructureMeter(2000000);
+ assert.throws(()=>nwChooseVertexEdit(base,q,m()),e=>['GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT'].includes(e.diagnostic?.code));
+ const intent={...q,allowAccessLoss:true},chosen=nwChooseVertexEdit(base,intent,m()),{proposal,plan}=chosen;
+ assert.equal(plan.lifecycle.strategy,'access-lifecycle-collection');
+ assert.deepEqual(proposal.project.world.entities.find(e=>e.id===blocker.id).geometry.polygons[0].outer,[{x:0,y:0},{x:7,y:0},{x:7,y:4},{x:0,y:4}]);
+ assert.deepEqual(nwBuildReviewedVertexEdit(base,intent,plan,m()).project,proposal.project);
+ assert.deepEqual(nwVerifyVertexEditDelta(base,proposal.project,intent,plan,proposal.effects,m()),proposal.effects);
+ assert.deepEqual(nwReviewConnectivity(base,proposal.project,proposal.intent,proposal.accessLossIds,proposal.effects,m()).authorizedLossIds,proposal.accessLossIds);
+ assert.throws(()=>nwVerifyVertexEditDelta(base,proposal.project,intent,{...plan,lineage:[]},proposal.effects,m()),code('INTERNAL_VERIFICATION_DEFECT'));
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:path.id,aspect:'existence'});
+ assert.throws(()=>nwChooseVertexEdit(locked,intent,m()),code('AUTHORITY_RESTRICTION'));
+ assert.throws(()=>nwChooseVertexEdit(base,{...q,allowAccessLoss:'true'},m()),code('INVALID_INPUT'));
+ assert.throws(()=>nwChooseVertexEdit(base,intent,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
+ assert.deepEqual(base,before);
+});

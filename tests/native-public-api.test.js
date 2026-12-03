@@ -1484,3 +1484,13 @@ test('U-08A public road and junction movement accepts connectivity opt-in',()=>{
   assert.equal(r.intent.allowAccessLoss,true);assert.equal(r.connectivity.mode,'permissive');assert.equal(host.view(),base);api.edit.cancel(r.reviewId);
  }
 });
+
+ 
+test('U-08D1: public polygon lifecycle opt-in matches manifest and keeps strict default',()=>{
+ const {api,host}=fixture(),base=host.view(),parcel=api.world.getEntities('parcel')[0],q={operation:'vertex-insert',edge:{targetId:parcel.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5};
+ const manifest=JSON.parse(nwReadApiManifestFile(new URL('../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
+ assert(nwManifestAccepts(manifest.methods['edit.preview'].parameters[0].schema,{...q,allowAccessLoss:true}));
+ const strict=indexed(api,q);assert(!Object.hasOwn(strict.intent,'allowAccessLoss'));api.edit.cancel(strict.reviewId);
+ const review=indexed(api,{...q,allowAccessLoss:true});assert.equal(review.intent.allowAccessLoss,true);assert.deepEqual(review.connectivity,{mode:'permissive',authorizedLossIds:[]});assert.equal(host.view(),base);
+ api.edit.apply(review.reviewId,review.effects.map(e=>e.id));assert.notEqual(host.view(),base);
+});
