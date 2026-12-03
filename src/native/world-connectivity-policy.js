@@ -58,7 +58,7 @@ export function nwReviewConnectivity(before,after,intent,declared,effects,m){
  if(ids.length){
   // Derive dependent scope from original paths and actual root geometry,
   // not from a caller-supplied list or the proposed loss declaration.
-  if(policy.mode==='permissive'&&!policy.explicit&&['coordinated-move','group-translate','rotate','scale','frontage','vertex-frontage'].includes(intent.operation))for(const row of nwInventoryAffectedAccess(before,after,m)){m.spend();scope.add(row.targetId);}
+  if(policy.mode==='permissive'&&!policy.explicit&&['coordinated-move','group-translate','rotate','scale','frontage','vertex-frontage','road-reshape'].includes(intent.operation))for(const row of nwInventoryAffectedAccess(before,after,m)){m.spend();scope.add(row.targetId);}
   for(const r of before.world.relations){m.spend();if(r.kind==='access-binding')oldBindings.add(r.sourceId);}
   for(const e of effects){m.spend();if(e.kind==='building')effectCounts.set(e.id,(effectCounts.get(e.id)||0)+1);}
  }

@@ -1829,6 +1829,9 @@
                       ],
                       "additionalProperties": false
                     }
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -3661,6 +3664,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3670,7 +3676,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "World-space metres, no Z; empty list straightens. Preserve valid continuing access; remap cumulative station or reconstruct eligible exclusive procedural route on the same provider and side. Exact automated effects require consent. No allocation or retirement. Invalid or protected results refuse."
+      "note": "World-space metres, no Z; empty list straightens. Preserve valid continuing access; remap cumulative station or reconstruct eligible exclusive procedural route on the same provider and side. Exact automated effects require consent. Strict default has no allocation or retirement. Optional allowAccessLoss:true uses shared affected-consumer lifecycle recovery and optional connected route comparison; exact road identity/endpoints/width and non-edited fields stay fixed. Reconstructed access receives new IDs; bounded no-route losses require exact consent. Invalid or protected results refuse."
     },
     {
       "operation": "road-width",

@@ -1,4 +1,5 @@
-import { NwDiagnosticError } from './world-diagnostic.js';
+import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
+import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { nwInspectCrossroads,nwPlanJunctionWeld,nwBuildJunctionWeld,nwVerifyJunctionWeld } from './world-crossroads.js';
 // RD-1: explicit creation between existing junctions and unserved road retirement.
 // No implied land deletion, new junctions, or provider retirement cascade.
@@ -24,9 +25,10 @@ export function nwNormalizeRoadEdit(q){
   return Object.freeze({operation:q.operation,targetId:q.targetId,width:q.width});
  }
  if(q.operation==='road-reshape'){
-  const keys=['operation','targetId','interior'];
+  const keys=['operation','targetId','interior',...(Object.hasOwn(q,'allowAccessLoss')?['allowAccessLoss']:[])];
   const exact=(v,ks)=>v&&[Object.prototype,null].includes(Object.getPrototypeOf(v))&&Reflect.ownKeys(v).length===ks.length&&ks.every(k=>{const d=Object.getOwnPropertyDescriptor(v,k);return d?.enumerable&&Object.hasOwn(d,'value');});
   if(!exact(q,keys)||typeof q.targetId!=='string'||!q.targetId)nwRoadEditFail('exact road reshape intent fields required');
+  if(Object.hasOwn(q,'allowAccessLoss')&&typeof q.allowAccessLoss!=='boolean')nwRoadEditFail('invalid access loss permission');
   const rows=q.interior;
   if(!Array.isArray(rows)||Object.getPrototypeOf(rows)!==Array.prototype||rows.length>NW_LIMITS.path-2||Reflect.ownKeys(rows).length!==rows.length+1)nwRoadEditFail('bounded interior point array required');
   const interior=[];
@@ -37,7 +39,7 @@ export function nwNormalizeRoadEdit(q){
    if(![x,y].every(n=>Number.isFinite(n)&&Math.abs(n)<=NW_LIMITS.coordinate&&!Object.is(n,-0)))nwRoadEditFail('finite interior coordinates in metres required');
    interior.push(Object.freeze({x,y}));
   }
-  return Object.freeze({operation:q.operation,targetId:q.targetId,interior:Object.freeze(interior)});
+  return Object.freeze({operation:q.operation,targetId:q.targetId,interior:Object.freeze(interior),...(q.allowAccessLoss===true?{allowAccessLoss:true}:{})});
  }
  if(q.operation==='road-merge'){
   const keys=['operation','targetId'];
@@ -386,6 +388,35 @@ function nwVerifyRoadWidth(base,after,plan,reported,m){
  nwValidateRelationships(after,m);return effects;
 }
 
+// U-08C: stage only the requested road interior. The shared inventory
+// detects changed provider geometry and unrelated obstructed access.
+// Endpoint identity, width, class, rights, authority and allocation are
+// kept by the existing root planner and its independent delta verifier.
+export function nwStageRoadReshapeAccessRecovery(base,i,m){
+ const plan=nwRoadReshapePlan(base,i,m);
+ return {...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===plan.target.id?plan.record:e;})}};
+}
+function nwRoadReshapeLifecycleArgs(i){
+ return [(p,m)=>nwStageRoadReshapeAccessRecovery(p,i,m),
+ (p,m)=>{const plan=nwRoadReshapePlan(p,i,m);return nwBuildRoadReshape(p,i,plan.reservation,plan,m);},
+ (p,a,e,m)=>nwVerifyRoadReshape(p,a,nwRoadReshapePlan(p,i,m),e,m)];
+}
+export function nwChooseRoadReshapeLifecycle(base,request,m=nwCreateStructureMeter()){
+ const i=nwNormalizeRoadEdit(request);
+ if(i.operation!=='road-reshape'||i.allowAccessLoss!==true)nwRoadEditFail('road reshape lifecycle not authorized','CONSENT_REQUIRED');
+ const [stage,build,verify]=nwRoadReshapeLifecycleArgs(i);
+ return nwChooseTransformAccessLifecycle(base,stage,build,verify,(p,m)=>{
+  // The original planner validates request shape and root authority
+  // outside the candidate catch; these must not trigger recovery.
+  const plan=nwRoadReshapePlan(p,i,m);
+  try{return {plan:plan.reservation,proposal:nwBuildRoadReshape(p,i,plan.reservation,plan,m)};}
+  catch(e){
+   if(nwIsEngineRefusal(e,'geometry','relationships','access'))
+    throw nwCreateCandidateFailure('Native road reshape: no verified preservation candidate',[nwGetDiagnostic(e)]);
+   throw e;
+  }
+ },(p,a,res,e,m)=>nwVerifyRoadEditDelta(p,a,i,res,e,m),m);
+}
 export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
  if(i.operation==='junction-weld'){
   nwPlanJunctionWeld(base,{sourceId:i.sourceId,targetId:i.targetId},m);
@@ -410,6 +441,12 @@ function nwRoadEditNew(i,res){
  return {id:res.addresses[0].id,kind:'road',origin:'authored',geometry:{kind:'path',interior:[]},payload:{startId:i.startId,endId:i.endId,width:i.width,class:'ordinary',rights:'public'}};
 }
 export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
+ if(res?.strategy==='access-lifecycle-collection'){
+  const intent=nwNormalizeRoadEdit(i);
+  if(intent.operation!=='road-reshape'||intent.allowAccessLoss!==true)nwRoadEditFail('road reshape lifecycle not authorized','CONSENT_REQUIRED');
+  const [stage,build]=nwRoadReshapeLifecycleArgs(intent);
+  return nwBuildAccessRecoveryCollection(base,stage,build,res,m,true);
+ }
  const w=base.world,plan=i.operation==='road-create-crossroads'?nwCrossroadsPlan(base,i,m):i.operation==='road-merge'?nwRoadMergePlan(base,i,m):i.operation==='road-reshape'?nwRoadReshapePlan(base,i,m):i.operation==='road-width'?nwRoadWidthPlan(base,i,m):null,expected=plan?plan.reservation:nwReserveRoadEdit(base,i,m);
  if(!nwRoadEditEq(expected,res,m))nwRoadEditFail('reservation differs','INTERNAL_VERIFICATION_DEFECT');
  if(i.operation==='junction-weld')return {...nwBuildJunctionWeld(base,{sourceId:i.sourceId,targetId:i.targetId},m),intent:i};
@@ -434,6 +471,12 @@ export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
  return {project,intent:i,effects,evidence};
 }
 export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStructureMeter()){
+ if(res?.strategy==='access-lifecycle-collection'){
+  const intent=nwNormalizeRoadEdit(i);
+  if(intent.operation!=='road-reshape'||intent.allowAccessLoss!==true)nwRoadEditFail('road reshape lifecycle not authorized','CONSENT_REQUIRED');
+  const [stage,build,verify]=nwRoadReshapeLifecycleArgs(intent);
+  return nwVerifyAccessRecoveryCollection(base,after,stage,build,verify,res,reported,m,true);
+ }
  const a=base.world,b=after.world,plan=i.operation==='road-create-crossroads'?nwCrossroadsPlan(base,i,m):i.operation==='road-merge'?nwRoadMergePlan(base,i,m):i.operation==='road-reshape'?nwRoadReshapePlan(base,i,m):i.operation==='road-width'?nwRoadWidthPlan(base,i,m):null,expected=plan?plan.reservation:nwReserveRoadEdit(base,i,m),eq=(x,y)=>nwRoadEditEq(x,y,m);
  if(!eq(expected,res)||!eq(b.allocation,expected.allocation))nwRoadEditFail('allocation differs','INTERNAL_VERIFICATION_DEFECT');
  if(i.operation==='junction-weld')return nwVerifyJunctionWeld(base,after,{sourceId:i.sourceId,targetId:i.targetId},reported,m);

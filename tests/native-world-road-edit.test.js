@@ -1,9 +1,10 @@
+import {nwChooseAccessRecoveryCollection,nwInventoryAccessRecovery} from '../src/native/world-access-recovery.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation,nwOrientation,nwBoundedStraightInterior,nwConstructRoadSplitPoint,NW_ROAD_CONSTRUCTION_DEVIATION } from '../src/native/world-geometry.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
-import { nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta } from '../src/native/world-road-edit.js';
+import { nwNormalizeRoadEdit,nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta,nwChooseRoadReshapeLifecycle,nwStageRoadReshapeAccessRecovery } from '../src/native/world-road-edit.js';
 import { nwCanonicalWorldBytes,nwDecodeNativeDocument } from '../src/native/world-archive.js';
 function fixture(){
  let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
@@ -428,4 +429,49 @@ test('angled one-metre road split is an atomic reviewed edit with stable endpoin
  const merge=h.previewRoad({operation:'road-merge',targetId:jid}),merged=apply(h,merge);
  assert(!merged.world.entities.some(e=>e.id===jid));
  assert.equal(merged.world.entities.filter(e=>e.kind==='road'&&[a,b].includes(e.payload.startId)&&[a,b].includes(e.payload.endId)).length,1);
+});
+
+
+// U-08C uses an existing qualified served-road fixture. Replay the
+// collection independently even when the preservation agenda wins.
+test('U-08C road reshaping uses exact staged provider inventory and fixed lifecycle replay',()=>{
+ const {base,served}=fixture(),get=(p,id)=>p.world.entities.find(e=>e.id===id),a=get(base,served.payload.startId).geometry.position,b=get(base,served.payload.endId).geometry.position;
+ const i=nwNormalizeRoadEdit({operation:'road-reshape',targetId:served.id,interior:[{x:(a.x+b.x)/2,y:(a.y+b.y)/2+.5}],allowAccessLoss:true}),m=nwCreateStructureMeter();
+ const stage=(p,m)=>nwStageRoadReshapeAccessRecovery(p,i,m),build=(p,m)=>nwBuildRoadEdit(p,i,nwReserveRoadEdit(p,i,m),m);
+ const rows=nwInventoryAccessRecovery(base,stage(base,m),m);
+ assert(rows.length>0);assert(rows.some(r=>r.causes.includes('provider')));
+ const chosen=nwChooseAccessRecoveryCollection(base,stage,build,m,true),p=chosen.proposal.project;
+ assert.equal(chosen.plan.rows.length,rows.length);
+ assert.deepEqual(get(p,served.id),{...served,geometry:{...served.geometry,interior:i.interior.map(v=>({...v,z:0}))}});
+ assert.deepEqual(nwCanonicalWorldBytes(nwBuildRoadEdit(base,i,chosen.plan).project),nwCanonicalWorldBytes(p));
+ assert.deepEqual(nwVerifyRoadEditDelta(base,p,i,chosen.plan,chosen.proposal.effects),chosen.proposal.effects);
+ assert.throws(()=>nwBuildRoadEdit(base,{...i,allowAccessLoss:false},chosen.plan),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:rows[0].pathId,aspect:'existence'});
+ assert.throws(()=>nwBuildRoadEdit(locked,i,chosen.plan),e=>e.diagnostic?.code==='AUTHORITY_RESTRICTION');
+ const altered=structuredClone(p);get(altered,served.id).payload.width+=.1;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,altered,i,chosen.plan,chosen.proposal.effects));
+});
+test('U-08C host road reshape preserves exact roots and truthful access outcomes',()=>{
+ const {host:h,base,served}=fixture(),get=(p,id)=>p.world.entities.find(e=>e.id===id),a=get(base,served.payload.startId).geometry.position,b=get(base,served.payload.endId).geometry.position;
+ const q={operation:'road-reshape',targetId:served.id,interior:[{x:(a.x+b.x)/2,y:(a.y+b.y)/2+.5}],allowAccessLoss:true},before=h.view();
+ const chosen=nwChooseRoadReshapeLifecycle(base,q),r=h.previewRoad(q);
+ assert.equal(r.intent.allowAccessLoss,true);assert.equal(r.connectivity.mode,'permissive');
+ assert.equal(h.view(),before);
+ assert.throws(()=>h.applyMove(r,r.effects.slice(1).map(e=>e.id)),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
+ assert.equal(h.view(),before);
+ const after=apply(h,h.previewRoad(q));
+ assert.deepEqual(nwCanonicalWorldBytes(after),nwCanonicalWorldBytes(chosen.proposal.project));
+ const lost=base.world.entities.filter(e=>e.kind==='building'&&!after.world.relations.some(x=>x.kind==='access-binding'&&x.sourceId===e.id)).map(e=>e.id).sort();
+ assert.deepEqual(lost,r.connectivity.authorizedLossIds);
+ const undone=h.undo().document.project;assert.deepEqual(undone.world.entities,base.world.entities);assert.deepEqual(undone.world.relations,base.world.relations);
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(after));
+});
+test('U-08C invalid root geometry, protected root and invalid opt-in never become recovery successes',()=>{
+ const {host:h,base,served}=fixture(),a=base.world.entities.find(e=>e.id===served.payload.startId).geometry.position,b=base.world.entities.find(e=>e.id===served.payload.endId).geometry.position;
+ const q={operation:'road-reshape',targetId:served.id,interior:[{x:(a.x+b.x)/2,y:(a.y+b.y)/2+.5}],allowAccessLoss:true},before=h.view();
+ assert.throws(()=>h.previewRoad({...q,allowAccessLoss:'yes'}),e=>e.diagnostic?.code==='INVALID_INPUT');
+ assert.throws(()=>h.previewRoad({...q,interior:[{x:a.x,y:a.y}]}));assert.equal(h.view(),before);
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:served.id,aspect:'geometry'});
+ assert.throws(()=>nwChooseRoadReshapeLifecycle(locked,q),e=>e.diagnostic?.code==='AUTHORITY_RESTRICTION');
+ assert.throws(()=>nwChooseRoadReshapeLifecycle(base,q,nwCreateStructureMeter(600001)),e=>e.diagnostic?.code==='RESOURCE_EXHAUSTED');
 });

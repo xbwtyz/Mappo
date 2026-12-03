@@ -275,3 +275,8 @@ Opt-in `allowAccessLoss:true` on coordinated translate, group-translate and rota
 ### U-08B functional frontage and vertex frontage
 
 `frontage` and `vertex-frontage` accept optional boolean `allowAccessLoss` (default false). The original connected entrance witness determines the exact chosen face, named port and any vertex lineage before detachment. The shared lifecycle engine can regenerate routes or authorize a genuine bounded no-route outcome; the detached root independently verifies the full world delta and exact port/geometry. Reference requirements and exact effects consent remain unchanged. Direct path-point editing, general polygon editing and road reshape are unchanged at this gate. Shared and policy-bearing automatic closures remain unsupported; selecting a new frontage on an already disconnected building is a separate follow-up.
+
+
+### U-08C road reshape
+
+`road-reshape` accepts optional boolean `allowAccessLoss` (default false). Opt-in uses the common recovery treasury and staged interior geometry, including changed-provider and unrelated obstruction consumers. Existing road reshape validation and independent root delta checks remain authoritative. A review exposes `strategy` (`road-reshape-preservation` or `access-lifecycle-collection`) and exact `connectivity.authorizedLossIds`; fixed replay may allocate replacement access identities, never change road identity, endpoints, width, class or rights. Strict requests retain the previous reservation/effect contract. Invalid geometry, missing permissions and exhaustion still refuse. Road width, topology edits, shared access and general polygon lifecycle remain separate gates.
