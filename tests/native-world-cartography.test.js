@@ -403,3 +403,41 @@ test('RC-4A access dependency candidates conservatively cover full recovery inve
  const locked=structuredClone(base);locked.world.policies.locks.push({targetId:road.id,aspect:'geometry'});
  verify('policy-fallback',locked,'policy-change',binding.sourceId);
 });
+
+
+test('RC-4B opt-in route obstruction bounds retain exact relationship outcomes and measure setup',()=>{
+ for(const spec of RC_COHORT){
+  const p=rcHost('off').open(rcFixture(spec)).document.project,before=digest(p);
+  const scan=nwValidateRelationships(p,nwCreateStructureMeter(),{strictConnectivity:true,obstructionTelemetry:true});
+  const filtered=nwValidateRelationships(p,nwCreateStructureMeter(),{strictConnectivity:true,obstructionMode:'bounds',obstructionTelemetry:true});
+  const {work:sw,obstructionTelemetry:st,...se}=scan,{work:fw,obstructionTelemetry:ft,...fe}=filtered;
+  assert.deepEqual(fe,se);assert.equal(digest(p),before);
+  assert.equal(ft.buildingVisits,st.buildingVisits);assert.equal(ft.roadVisits,st.roadVisits);
+  assert.equal(ft.filtered,st.buildingExact+st.roadExact-ft.buildingExact-ft.roadExact);
+  if(spec.id==='small-native'){assert.equal(sw.spent,fw.spent);assert.equal(ft.filtered,0);}
+  else assert(ft.filtered>0);
+  console.log('ROYAL_DEPENDENCY_OBSTRUCTIONS '+JSON.stringify({fixture:spec.id,scan:sw.spent,filtered:fw.spent,reference:st,bounds:ft}));
+ }
+});
+test('RC-4B unrelated building and road obstruction retain first exact refusal',()=>{
+ const base=rcHost('off').open(rcFixture(RC_COHORT.find(s=>s.id==='sparse-96'))).document.project;
+ const decorate=base.world.entities.find(e=>e.kind==='building'&&e.payload.functionalClass==='decorative'&&e.geometry.transform.x<=-400);
+ assert(decorate);
+ function witness(label,points,width,message){
+  const p=structuredClone(base),w=p.world,a=w.allocation.namespaces[0];
+  const id='e:'+a.namespace+':'+(++a.highWater);
+  w.entities.push({id,kind:'accessPath',origin:'authored',geometry:{kind:'freePath',points:points.map(([x,y])=>({x,y,z:0}))},payload:{width,rights:'public'}});
+  const before=JSON.stringify(p);
+  function refuse(obstructionMode){
+   try{nwValidateRelationships(p,nwCreateStructureMeter(),{obstructionMode});}
+   catch(e){const diagnostic=nwGetDiagnostic(e);assert.equal(diagnostic?.code,'RELATIONSHIP_CONFLICT');assert(e.message.includes(message),label+' '+e.message);return {message:e.message,diagnostic};}
+   assert.fail(label+' must refuse');
+  }
+  assert.deepEqual(refuse('bounds'),refuse('scan'));assert.equal(JSON.stringify(p),before);
+ }
+ const {x,y}=decorate.geometry.transform;
+ witness('through building',[[x-2,y+2],[x+6,y+2]],1,'access route obstructed by building');
+ witness('building radius boundary',[[x-2,y-1],[x+6,y-1]],2,'access route obstructed by building');
+ witness('road crossing',[[-150,390],[-150,410]],2,'access route intersects unrelated road');
+ witness('road corridor boundary',[[-160,404],[-140,404]],2,'access route intersects unrelated road');
+});

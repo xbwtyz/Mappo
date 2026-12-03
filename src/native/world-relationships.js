@@ -167,11 +167,27 @@ export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,
  }
  return true;
 }
-export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false}={}){
+// RC-4B: opt-in conservative route obstruction filter. Envelopes can only
+// rule out contact; entrances, terminals, exact predicates and authority
+// remain untouched. Bounds use represented coordinates and outward margin.
+function nwLawObstructionBox(rings,m){
+ const b={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
+ for(const ring of rings){m.spend();for(const p of ring){m.spend();b.minX=Math.min(b.minX,p.x);b.minY=Math.min(b.minY,p.y);b.maxX=Math.max(b.maxX,p.x);b.maxY=Math.max(b.maxY,p.y);}}
+ return b;
+}
+function nwLawObstructionMayMeet(a,b,pad){
+ const r=pad+1e-7;
+ return a.maxX+r>=b.minX&&b.maxX+r>=a.minX&&a.maxY+r>=b.minY&&b.maxY+r>=a.minY;
+}
+export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode='scan',obstructionTelemetry=false}={}){
+ if(!['scan','bounds'].includes(obstructionMode))nwLawFail('unsupported internal obstruction mode','INVALID_INPUT');
+ const counters=obstructionTelemetry?{buildingVisits:0,buildingExact:0,roadVisits:0,roadExact:0,filtered:0,setupWork:0}:null;
+ let pathCount=0;
  const geometry=nwValidateGeometryForReview(project,m),es=new Map(),owners=new Map(),members=new Set(),bindings=new Map(),connections=new Map(),connectionKeys=new Set(),buildingPolys=new Map(),roads=[];
  for(const e of project.world.entities){m.spend();es.set(e.id,e);
   if(e.kind==='building')buildingPolys.set(e.id,nwGeometryWorldPolygons(e,m));
   if(e.kind==='road')roads.push(e);
+  if(e.kind==='accessPath')pathCount++;
  }
  for(const r of project.world.relations){
   m.spend();const a=es.get(r.sourceId),b=es.get(r.targetId),p=r.payload;
@@ -221,6 +237,21 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
   m.spend();const a=pathConsumers.get(binding.path.id)||[];
   a.push({consumer,end:binding.end,entrance:binding.entrance});pathConsumers.set(binding.path.id,a);
  }
+ // Small or empty inventories retain the reference path; threshold is
+ // provisional and direct tests measure the complete charged setup cost.
+ const filter=obstructionMode==='bounds'&&pathCount>=2&&buildingPolys.size+roads.length>=32;
+ const buildingBoxes=new Map(),roadBoxes=new Map();
+ if(filter){
+  const startWork=m.snapshot().spent;
+  for(const [id,polygons] of buildingPolys){
+   m.spend();buildingBoxes.set(id,nwLawObstructionBox(polygons.map(p=>{m.spend();return p.outer;}),m));
+  }
+  for(const road of roads){
+   m.spend();const points=nwRoadCentreline(road,es);
+   roadBoxes.set(road.id,{points,box:nwLawObstructionBox([points],m)});
+  }
+  if(counters)counters.setupWork=m.snapshot().spent-startWork;
+ }
  for(const path of es.values()){
   m.spend();if(path.kind!=='accessPath')continue;
   const consumers=pathConsumers.get(path.id)||[],radius=path.payload.width/2;
@@ -230,20 +261,28 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
   const consumer=consumers[0],terminal=start||end;
   if(consumer&&(!terminal||(consumer.end==='start'?!!start:!!end)))nwLawFail('required route does not terminate at eligible road');
   if(terminal){const ordered=nwLawPathFrom(path,start?'end':'start');nwLawRoadClear(ordered,radius,terminal.station,terminal.road,es,m);}
+  const pathBox=filter?nwLawObstructionBox([path.geometry.points],m):null;
   for(const [id,polygons] of buildingPolys){
-   m.spend();
-   if(consumer?.consumer===id)nwLawBuildingEntranceClear(nwLawPathFrom(path,consumer.end),radius,es.get(id),consumer.entrance,polygons,m);
-   else if(nwGeometryPathHitsPolygons(path.geometry.points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,id]});
+   m.spend();if(counters)counters.buildingVisits++;
+   if(consumer?.consumer===id){if(counters)counters.buildingExact++;nwLawBuildingEntranceClear(nwLawPathFrom(path,consumer.end),radius,es.get(id),consumer.entrance,polygons,m);}
+   else{
+    if(filter&&!nwLawObstructionMayMeet(pathBox,buildingBoxes.get(id),radius)){if(counters)counters.filtered++;continue;}
+    if(counters)counters.buildingExact++;
+    if(nwGeometryPathHitsPolygons(path.geometry.points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,id]});
+   }
   }
   for(const road of roads){
-   m.spend();if(terminal?.road.id===road.id)continue;
-   const rp=nwRoadCentreline(road,es),pp=path.geometry.points,rr=radius+road.payload.width/2;
+   m.spend();if(counters)counters.roadVisits++;if(terminal?.road.id===road.id)continue;
+   const pp=path.geometry.points,rr=radius+road.payload.width/2,prepared=filter?roadBoxes.get(road.id):null;
+   if(prepared&&!nwLawObstructionMayMeet(pathBox,prepared.box,rr)){if(counters)counters.filtered++;continue;}
+   if(counters)counters.roadExact++;
+   const rp=prepared?prepared.points:nwRoadCentreline(road,es);
    for(let i=0;i<pp.length-1;i++)for(let j=0;j<rp.length-1;j++){
     m.spend();if(nwGeometrySegmentsNear(pp[i],pp[i+1],rp[j],rp[j+1],rr,m))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,road.id]});
    }
   }
  }
- return Object.freeze({stage:'relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:bindings.size,work:m.snapshot()});
+ return Object.freeze({stage:'relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:bindings.size,work:m.snapshot(),...(counters?{obstructionTelemetry:Object.freeze(counters)}:{})});
 }
 const NW_LAW_ACTIONS=Object.freeze({
  translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],
