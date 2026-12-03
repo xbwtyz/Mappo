@@ -155,3 +155,8 @@ Exact archive-policy head `c321a77faab73fdd7c6524d9e3e01ed223541a6b`: [Scout 470
 ## HK-04C1 qualified; HK-04C2 regression contract
 
 Exact C1 `0134901f0f60e264e9e833decd492e48a36c0891`: [Scout 47027592176](https://github.com/xbwtyz/Mappo/actions/runs/47027592176) 18/18, isolated Scout 83 files; [Native Preview 47027592153](https://github.com/xbwtyz/Mappo/actions/runs/47027592153) passed, [playable artifact](https://github.com/xbwtyz/Mappo/actions/runs/47027592153/artifacts/15682650855); [draft 47027598561](https://github.com/xbwtyz/Mappo/actions/runs/47027598561) passed. Owner green. C2 adds independent successor Node plan/run/complete evidence and negative regression tests; no successor hosted run yet, no legacy retirement, no runtime change. See [contract](housekeeping-native-gate.md). Qualification pending.
+
+
+## HK-04C2 qualified; HK-04C3A Swift Preview
+
+Exact C2 `b847ee32631ef5a2a63db052cbe128ddf07dabd2`: [Scout 47028348882](https://github.com/xbwtyz/Mappo/actions/runs/47028348882) 18/18, [Native Preview 47028349855](https://github.com/xbwtyz/Mappo/actions/runs/47028349855) success, [artifact](https://github.com/xbwtyz/Mappo/actions/runs/47028349855/artifacts/15681364687), [draft 47028356083](https://github.com/xbwtyz/Mappo/actions/runs/47028356083) success. Owner green and approved tiered browser qualification. C3A separates Forge/Scout from full browser suite, narrows triggers and retains Grand unchanged; Vanguard conservative full fallback pending scenario partition. No legacy gates changed or files removed. See [successor plan](housekeeping-native-gate.md). Qualification pending.

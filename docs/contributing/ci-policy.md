@@ -169,3 +169,7 @@ Exact `scripts/development/native-successor-inventory.mjs` is admitted to the pi
 
 ## Housekeeping successor regression admission (HK-04C2)
 Exact `scripts/development/native-successor-regression.mjs` admitted to pinned isolated draft route, additive native/infrastructure checks. Successor plan/run/complete CLI requires explicit hosted branch/source/run/attempt/tier and complete exact inventory; no automatic invocation or change to existing full gates. Shared legacy parity remains mandatory in later hosted workflow. Full experimental corpus only with explicit Grand authorization. Qualification pending.
+
+
+## Swift Preview browser cadence (HK-04C3A)
+Owner approved Forge/Scout/Vanguard/Grand preview tiers. Exact native-browser-tiers.mjs and native-browser-scout.mjs are admitted native preview tools under existing pinned scope. Native Preview default Scout for relevant browser/runtime/build/API-manifest changes, generic Node-only tests no longer trigger. Forge build-only never browser qualification; explicit Vanguard conservative full suite until targeted partition qualifies; explicit Grand entire existing harness. Preserve full historical browser assertions and final successor full acceptance, do not equate Scout with full coverage. Artifacts explicitly identify tier. Existing main/review/full/release workflows untouched. No automatic Grand invocation.

@@ -1,0 +1,76 @@
+// Swift Preview Scout: independent mounted smoke in both offline browsers.
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {chromium,firefox} from 'playwright';
+import {nwExpectedApiInventory} from './native-browser-helpers.mjs';
+import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
+import {verifyNativePreview} from './native-standalone.mjs';
+import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
+const dir=new URL('../../artifacts/native-preview/',import.meta.url);
+const manifest=await verifyNativePreview();
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
+const inventory=nwExpectedApiInventory(apiContract),results=[];
+for(const engine of [chromium,firefox]){
+ const browser=await engine.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1600,height:900},offline:true,acceptDownloads:true});
+  page.setDefaultTimeout(15000);
+  const errors=[],network=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
+  await page.goto(new URL('mappo-new-world.html',dir).href);
+  assert.deepEqual(errors,[]);
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
+  const get=id=>page.locator('#'+id),snapshot=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+  await get('nw-all-controls').click();
+  assert.match(await get('nw-counts').textContent(),/7 roads · 24 buildings · 24 parcels/);
+  const pixels=await page.evaluate(()=>{
+   const c=document.getElementById('nw-map'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,colors=new Set();
+   for(let i=0;i<d.length;i+=400)colors.add([d[i],d[i+1],d[i+2]].join(','));
+   return colors.size;
+  });
+  assert(pixels>=4);
+  const surface=await page.evaluate(({methods,capabilities})=>{
+   const a=window.Mappo;
+   return {apiVersion:a.apiVersion,schemaVersion:a.schemaVersion,diagnosticVersion:a.diagnosticVersion,frozen:Object.isFrozen(a),
+    methods:methods.every(n=>{const [group,key]=n.split('.');return typeof a[group]?.[key]==='function';}),
+    capabilities:capabilities.every(n=>a.capabilities.includes(n))};
+  },inventory);
+  assert.deepEqual(surface,{apiVersion:apiContract.apiVersion,schemaVersion:apiContract.schemaVersion,diagnosticVersion:apiContract.diagnosticVersion,frozen:true,methods:true,capabilities:true});
+  const base=await snapshot(),pending=page.waitForEvent('download');
+  await get('nw-save').click();
+  const saved=await readFile(await (await pending).path()),archive=JSON.parse(saved.toString('utf8'));
+  assert.equal(archive.project.schemaVersion,12);
+  assert.deepEqual(nwCanonicalWorldBytes(archive.project),nwCanonicalWorldBytes(base.project));
+  await page.evaluate(()=>{
+   const a=window.Mappo,p=a.world.getEntities('parcel')[0];
+   window.__scoutParcel=p.id;
+   const r=a.edit.preview({operation:'translate',targetId:p.id,dx:1,dy:0});
+   if(!r.requiresConsent||r.strategy!=='direct')throw Error('Scout expected direct consent-bound review');
+  });
+  assert.deepEqual(await snapshot(),base);
+  assert(await get('nw-apply').isEnabled());
+  await get('nw-cancel').click();assert.deepEqual(await snapshot(),base);
+  await page.evaluate(()=>window.Mappo.edit.preview({operation:'translate',targetId:window.__scoutParcel,dx:1,dy:0}));
+  await get('nw-apply').click();
+  const moved=await snapshot();
+  assert.equal(moved.revision,base.revision+1);assert.notDeepEqual(moved.project,base.project);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,base.project);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,moved.project);
+  await get('nw-open').setInputFiles({name:'native-scout.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  const restored=await snapshot();
+  assert.deepEqual(nwCanonicalWorldBytes(restored.project),nwCanonicalWorldBytes(base.project));
+  await get('nw-open').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
+  await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
+  assert.deepEqual(await snapshot(),restored);
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+  await page.screenshot({path:new URL(engine.name()+'-scout.png',dir).pathname});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true});
+ }finally{await browser.close();}
+}
+verifyScoutWitnesses(results);
+assert.deepEqual(await verifyNativePreview(),manifest);
+await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
+await writeFile(new URL('browser-scout-evidence.json',dir),JSON.stringify({version:1,tier:'scout',manifest,results},null,2)+'\n');
+console.log('NATIVE_BROWSER_SCOUT '+JSON.stringify(results));

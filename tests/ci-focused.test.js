@@ -495,3 +495,13 @@ test('Housekeeping exact successor regression script admits additive native and 
  assert.deepEqual(selectTests([path],inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
  assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-successor-regression-extra.mjs']}),'fallback');
 });
+
+
+test('Swift Preview exact new browser tools retain isolated draft routing',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',native=['tests/native-browser-tiers.test.js','tests/native-preview.test.js'];
+ const inventory=[...inv,...native],tools=['scripts/development/native-browser-tiers.mjs','scripts/development/native-browser-scout.mjs'];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,...tools],push:tools,inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests(tools,inventory,false,false,'isolated').profiles,['native-foundation']);
+ assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-browser-unknown.mjs']}),'fallback');
+});

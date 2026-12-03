@@ -6,7 +6,10 @@ on:
       - 'src/native/**'
       - 'scripts/development/native-standalone.mjs'
       - 'scripts/development/native-browser-qa.mjs'
-      - 'tests/native-*.test.js'
+      - 'scripts/development/native-browser-helpers.mjs'
+      - 'scripts/development/native-browser-scout.mjs'
+      - 'scripts/development/native-browser-tiers.mjs'
+      - 'docs/api/**/manifest.json'
       - '.github/workflows/native-preview.yml'
 permissions:
   contents: read
@@ -14,8 +17,44 @@ concurrency:
   group: native-preview-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  route:
+    name: Resolve native preview tier
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tier: ${{ steps.route.outputs.tier }}
+      mode: ${{ steps.route.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source and resolve explicit preview tier
+        id: route
+        env:
+          PREVIEW_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/development/native-browser-tiers.mjs
+      - name: Forge standalone without browser qualification
+        if: steps.route.outputs.mode == 'build-only'
+        run: |
+          node scripts/development/native-standalone.mjs
+          node scripts/development/native-standalone.mjs --verify
+      - uses: actions/upload-artifact@v4
+        if: steps.route.outputs.mode == 'build-only'
+        with:
+          name: mappo-new-world-forge-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/native-preview/
+          if-no-files-found: error
+          retention-days: 14
   native-browser:
     name: Native offline browser and standalone artifact
+    needs: route
+    if: needs.route.outputs.mode != 'build-only'
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.56.1-noble
@@ -38,7 +77,13 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: npm install --no-save --no-package-lock playwright@1.56.1
-      - name: Verify native offline generation, rendering and archives
+      - name: Verify essential native offline browser witnesses
+        if: needs.route.outputs.mode == 'scout'
+        env:
+          HOME: /root
+        run: node scripts/development/native-browser-scout.mjs
+      - name: Verify complete native offline browser regression
+        if: needs.route.outputs.mode == 'full-browser'
         env:
           HOME: /root
         run: node scripts/development/native-browser-qa.mjs
@@ -49,7 +94,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: mappo-new-world-${{ github.run_id }}-${{ github.run_attempt }}
+          name: mappo-new-world-${{ needs.route.outputs.tier }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/native-preview/
           if-no-files-found: error
           retention-days: 14

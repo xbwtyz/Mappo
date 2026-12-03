@@ -7,6 +7,7 @@ import {trackedNodeInventory} from '../ci-node-timing.mjs';
 export const LEGACY_ANCHOR='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
 export const LEGACY_TREE='15fe5eded449e8c59d25cdd9b3abfec64c856609';
 export const SUCCESSOR_NATIVE=Object.freeze([
+  'tests/native-browser-tiers.test.js',
   'tests/native-editor-commands.test.js',
   'tests/native-fireproof.test.js',
   'tests/native-preview-diagnostics.test.js',
