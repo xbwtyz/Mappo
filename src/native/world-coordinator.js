@@ -13,7 +13,7 @@ import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,n
 import { nwValidateRelationships } from './world-relationships.js';
 import { nwInheritFacts } from './world-facts.js';
 import { nwBuildReconstruction,nwVerifyReconstructionDelta } from './world-reconstruction.js';
-const NW_COORD_SEARCH=1400000;
+import {nwAccessSearchLease} from './world-access-treasury.js';
 function nwCoordFail(s,code='INTERNAL_VERIFICATION_DEFECT',evidence={}){throw new NwDiagnosticError(code,('Native coordination: '+s).slice(0,1000),evidence,'coordination');}
 function nwCoordEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 function nwCoordSort(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
@@ -25,13 +25,7 @@ export function nwNormalizeCoordinated(q){
  if(q.allowAccessLoss!==undefined&&typeof q.allowAccessLoss!=='boolean')nwCoordFail('invalid access loss permission','INVALID_INPUT');
  return Object.freeze({operation:'coordinated-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0,allowClearance:q.allowClearance,...(q.allowReconstruction?{allowReconstruction:true}:{}),...(q.allowAccessLoss?{allowAccessLoss:true}:{})});
 }
-function nwCoordSearchMeter(root){
- // Search cannot consume the final 600k of the existing 2M Review share.
- // The 4M Apply share remains separate; no refills or per-engine budgets.
- const initial=root.snapshot().remaining,limit=Math.min(NW_COORD_SEARCH,Math.max(0,initial-600000));
- let spent=0;
- return nwInheritFacts(root,Object.freeze({spend(n=1){if(!Number.isSafeInteger(n)||n<1)nwCoordFail('search work exhausted');if(n>limit-spent)nwCoordFail('search work exhausted','RESOURCE_EXHAUSTED',{work:{spent,budget:limit}});root.spend(n);spent+=n;},snapshot(){return {spent,remaining:limit-spent};}}));
-}
+function nwCoordSearchMeter(root){return nwAccessSearchLease(root);}
 function nwCoordCombinedPlan(base,i,route,m){
  if(!i.allowClearance)nwCoordFail('clearance not authorized','CONSENT_REQUIRED');
  const points=nwAccessRoutePoints(base,nwCoordAccessIntent(i),route,m,true),clearance=nwPlanClearance(base,nwCoordClearIntent(i),m,points);

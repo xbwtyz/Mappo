@@ -7,6 +7,8 @@ import {nwValidateRelationships} from './world-relationships.js';
 import {nwCanonicalWorldBytes} from './world-archive.js';
 import {nwRoadCentreline,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear} from './world-geometry.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
+import {nwAccessRoadDistance,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows} from './world-access.js';
+import {NW_ACCESS_TREASURY,nwAccessTuning,nwAccessSearchLease} from './world-access-treasury.js';
 import {nwAssertExactConnectivityLoss} from './world-connectivity-policy.js';
 import {NwDiagnosticError,nwIsEngineRefusal,nwDiagnosticCodeIs} from './world-diagnostic.js';
 function nwRecoveryFail(message,code='INTERNAL_VERIFICATION_DEFECT'){
@@ -157,9 +159,9 @@ function nwRecoveryReviewedRows(c,rows,m){
   if(!row||Object.keys(row).length!==2||row.targetId!==c.contexts[k].targetId||!Object.hasOwn(row,'route')||row.route===undefined)nwRecoveryFail('reviewed consumer inventory differs');
  }
 }
-function nwRecoveryRun(base,ids,buildRoot,m,{rows=null,allowAccessLoss=false,verifyRoot=null,after=null,reported=null,stage=null}={}){
+function nwRecoveryRun(base,ids,buildRoot,m,{rows=null,allowAccessLoss=false,verifyRoot=null,after=null,reported=null,stage=null,tuning=NW_ACCESS_TREASURY}={}){
  if(typeof allowAccessLoss!=='boolean')nwRecoveryFail('invalid loss permission','INVALID_INPUT');
- const verify=verifyRoot!==null,c=nwRecoveryCollectionStart(base,ids,m,verify);
+ const start=m.snapshot().spent,config=nwAccessTuning(tuning),verify=verifyRoot!==null,c=nwRecoveryCollectionStart(base,ids,m,verify),detachWork=m.snapshot().spent-start;
  if(rows!==null)nwRecoveryReviewedRows(c,rows,m);
  const moved=nwRecoveryMove(c,buildRoot,m);
  nwRecoveryUnselectedAuthority(base,c,moved,m);
@@ -173,14 +175,16 @@ function nwRecoveryRun(base,ids,buildRoot,m,{rows=null,allowAccessLoss=false,ver
   for(const [id,e] of next){m.spend();if(e.kind!=='accessPath'&&!before.has(id))nwRecoveryFail('unexpected staged root');}
  }
  if(verify)verifyRoot(c.project,rows.every(r=>r.route===null)?after:moved.project,moved.effects,m);
- let project=moved.project;const restored=[],reviewed=[];
+ const rootWork=m.snapshot().spent-start-detachWork;
+ let project=moved.project;const restored=[],reviewed=[],consumerWork=[];
  for(let k=0;k<c.contexts.length;k++){
-  m.spend();const row=c.contexts[k];let route=null,step=null;
+  const consumerStart=m.snapshot().spent;
+  m.spend();const row=c.contexts[k];let route=null,step=null,search=null;
   if(rows!==null){
    route=rows[k].route;
    if(route!==null)step=nwBuildAccessService(project,row.reconnect,route,m,row.width);
   }else{
-   try{const chosen=nwChooseAccessService(project,row.reconnect,m,row.width);route=chosen.plan;step=chosen.proposal;}
+   try{const chosen=nwChooseAccessService(project,row.reconnect,m,row.width,config);route=chosen.plan;step=chosen.proposal;search=chosen.search;}
    catch(error){
     // Only the qualified service planner's bounded no-route result.
     if(!nwIsEngineRefusal(error,'access-service')||!nwDiagnosticCodeIs(error,'CANDIDATE_UNAVAILABLE'))throw error;
@@ -193,6 +197,7 @@ function nwRecoveryRun(base,ids,buildRoot,m,{rows=null,allowAccessLoss=false,ver
    project=step.project;
   }
   restored.push(step);reviewed.push({targetId:row.targetId,route});
+  consumerWork.push({targetId:row.targetId,connected:route!==null,work:m.snapshot().spent-consumerStart,search});
  }
  const proposal=nwRecoveryFinish(base,c,moved,restored,reviewed,m);
  if(verify){
@@ -203,7 +208,7 @@ function nwRecoveryRun(base,ids,buildRoot,m,{rows=null,allowAccessLoss=false,ver
   nwAssertExactConnectivityLoss(base,after,proposal.accessLossIds,m);
   nwValidateRelationships(after,m);
  }
- return {rows:reviewed,proposal};
+ return {rows:reviewed,proposal,research:{work:m.snapshot().spent-start,detachWork,rootWork,consumers:consumerWork}};
 }
 // Collection entry points are internal detached capability proof. A future
 // host integration must authorize the independently derived affected set,
@@ -212,10 +217,10 @@ function nwRecoveryCollectionInputs(base,stageRoots,m){
  const stage=stageRoots(base,m),inventory=nwInventoryAccessRecovery(base,stage,m);
  return {stage,ids:inventory.map(r=>r.targetId)};
 }
-export function nwChooseAccessRecoveryCollection(base,stageRoots,buildRoot,m,allowAccessLoss=false){
- const {stage,ids}=nwRecoveryCollectionInputs(base,stageRoots,m);
- const result=nwRecoveryRun(base,ids,buildRoot,m,{stage,allowAccessLoss});
- return {plan:{strategy:'access-lifecycle-collection',rows:result.rows},proposal:result.proposal};
+export function nwChooseAccessRecoveryCollection(base,stageRoots,buildRoot,m,allowAccessLoss=false,tuning=NW_ACCESS_TREASURY){
+ const config=nwAccessTuning(tuning),{stage,ids}=nwRecoveryCollectionInputs(base,stageRoots,m);
+ const result=nwRecoveryRun(base,ids,buildRoot,m,{stage,allowAccessLoss,tuning:config});
+ return {plan:{strategy:'access-lifecycle-collection',rows:result.rows},proposal:result.proposal,research:result.research};
 }
 function nwRecoveryCollectionPlan(plan){
  if(!plan||plan.strategy!=='access-lifecycle-collection'||Object.keys(plan).length!==2||!Array.isArray(plan.rows))nwRecoveryFail('invalid reviewed collection plan');
@@ -234,7 +239,7 @@ export function nwVerifyAccessRecoveryCollection(base,after,stageRoots,buildRoot
 // runner; no second route search or second allocation implementation.
 export function nwChooseAccessRecovery(base,targetId,buildRoot,m){
  const result=nwRecoveryRun(base,[targetId],buildRoot,m,{allowAccessLoss:true});
- return {plan:{strategy:'access-lifecycle',route:result.rows[0].route},proposal:result.proposal};
+ return {plan:{strategy:'access-lifecycle',route:result.rows[0].route},proposal:result.proposal,research:result.research};
 }
 function nwRecoveryPlan(plan){
  if(!plan||plan.strategy!=='access-lifecycle'||Object.keys(plan).length!==2||!Object.hasOwn(plan,'route')||plan.route===undefined)nwRecoveryFail('invalid reviewed lifecycle plan');
@@ -246,4 +251,71 @@ export function nwBuildAccessRecovery(base,targetId,plan,buildRoot,m){
 export function nwVerifyAccessRecovery(base,after,targetId,plan,reported,buildRoot,verifyRoot,m){
  nwRecoveryPlan(plan);
  return nwRecoveryRun(base,[targetId],buildRoot,m,{rows:[{targetId,route:plan.route}],allowAccessLoss:true,verifyRoot,after,reported}).proposal.effects;
+}
+
+
+// U-04: compare already verified candidates by original consumer identity,
+// not replaceable path IDs. No candidate authority is granted by scoring.
+export function nwRecoveryCandidateScores(base,project,inventory,m){
+ const original=nwRecoveryIndex(base,m),current=nwRecoveryIndex(project,m),scores=new Map();
+ for(const row of inventory){
+  m.spend();const id=row.targetId,b=current.bindings.get(id),old=original.bindings.get(id);
+  if(!old||current.es.get(id)?.kind!=='building'||scores.has(id))nwRecoveryFail('invalid comparison consumer inventory');
+  if(!b){scores.set(id,null);continue;}
+  const path=current.es.get(b.targetId),connections=current.connections.get(b.targetId)||[],oldConnections=original.connections.get(old.targetId)||[];
+  if(path?.kind!=='accessPath'||connections.length!==1||oldConnections.length!==1)nwRecoveryFail('unsupported comparison closure','CANDIDATE_UNSUPPORTED');
+  const road=current.es.get(connections[0].targetId),entry=b.payload.providerPort.end==='start'?path.geometry.points[0]:path.geometry.points.at(-1);
+  const score=nwAccessRouteScore(path.geometry.points,road.id,oldConnections[0].targetId,m,nwAccessRoadDistance(entry,road,current.es,m));
+  scores.set(id,{score,entry,retained:b.targetId===old.targetId});
+ }
+ return {scores,entities:current.es};
+}
+export function nwRecoveryCandidateImproves(before,after,m){
+ if(before.scores.size!==after.scores.size)nwRecoveryFail('comparison consumer inventory differs');
+ let better=false;
+ for(const [id,a] of before.scores){
+  m.spend();if(!after.scores.has(id))nwRecoveryFail('comparison consumer missing');
+  const b=after.scores.get(id);
+  if(a&&!b)return false;
+  if(!a&&b){better=true;continue;}
+  if(!a)continue;
+  const c=nwCompareAccessScores(b.score,a.score);
+  if(c>0)return false;
+  if(c<0)better=true;
+ }
+ // Equal route quality does not justify gratuitous retirement.
+ return better;
+}
+export function nwRecoveryMayImprove(incumbent,m){
+ for(const a of incumbent.scores.values()){
+  m.spend();if(!a)return true;
+  if(a.score.length>a.score.proximity||a.score.bends>0)return true;
+  for(const {road,proximity} of nwAccessProviderRows(incumbent.entities,a.entry,m)){
+   m.spend();if(road.id!==a.score.roadId&&(proximity<a.score.proximity||proximity===a.score.proximity&&a.score.continuity!==0))return true;
+  }
+ }
+ return false;
+}
+// Detached selection seam for U-06. A preservation builder and independent
+// verifier are operation supplied. Every considered candidate uses one
+// shared outer search lease. Fixed lifecycle verification, never rediscovery.
+export function nwChooseAccessRecoveryStrategy(base,stageRoots,buildRoot,verifyRoot,preserve,verifyPreserved,root,allowAccessLoss=false,tuning=NW_ACCESS_TREASURY){
+ const config=nwAccessTuning(tuning),m=nwAccessSearchLease(root,config),{stage,ids}=nwRecoveryCollectionInputs(base,stageRoots,m);
+ const inventory=nwInventoryAccessRecovery(base,stage,m),begin=m.snapshot().spent;
+ let incumbent=null,scores=null;
+ try{incumbent=preserve(base,m);}
+ catch(e){if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','authority','coordination','access-recovery'))throw e;if(nwDiagnosticCodeIs(e,'AUTHORITY_RESTRICTION'))throw e;}
+ if(incumbent){
+  verifyPreserved(base,incumbent.proposal.project,incumbent.plan,incumbent.proposal.effects,m);
+  nwAssertExactConnectivityLoss(base,incumbent.proposal.project,[],m);
+  scores=nwRecoveryCandidateScores(base,incumbent.proposal.project,inventory,m);
+  if(!nwRecoveryMayImprove(scores,m)||m.snapshot().remaining<=2*(m.snapshot().spent-begin))return {...incumbent,selection:{regenerationAttempted:false,work:m.snapshot().spent}};
+ }
+ let result;
+ try{result=nwRecoveryRun(base,ids,buildRoot,m,{stage,allowAccessLoss,tuning:config});}
+ catch(e){if(incumbent&&nwIsEngineRefusal(e,'access-service','access-recovery','authority','relationships','geometry','group','move','access'))return {...incumbent,selection:{regenerationAttempted:true,work:m.snapshot().spent}};throw e;}
+ const plan={strategy:'access-lifecycle-collection',rows:result.rows},proposal=result.proposal;
+ nwVerifyAccessRecoveryCollection(base,proposal.project,stageRoots,buildRoot,verifyRoot,plan,proposal.effects,m,allowAccessLoss);
+ if(incumbent&&!nwRecoveryCandidateImproves(scores,nwRecoveryCandidateScores(base,proposal.project,inventory,m),m))return {...incumbent,selection:{regenerationAttempted:true,work:m.snapshot().spent,research:result.research}};
+ return {plan,proposal,research:result.research,selection:{regenerationAttempted:true,work:m.snapshot().spent}};
 }

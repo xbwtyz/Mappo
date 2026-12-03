@@ -8,8 +8,8 @@ import { nwCreateStructureMeter } from './world-structure.js';
 import { nwIsAutomaticPublicAccess } from './world-access-policy.js';
 import { nwValidateRelationships,nwValidateExclusiveAccessRoute,nwRetainRoadStation } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
-import { nwInheritFacts } from './world-facts.js';
-const NW_ACCESS_CANDIDATES=8;
+import {NW_ACCESS_TREASURY,nwAccessSearchLease} from './world-access-treasury.js';
+const NW_ACCESS_CANDIDATES=NW_ACCESS_TREASURY.retainedCandidates;
 function nwRepairFail(s,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native access repair: '+s).slice(0,1000),evidence,'access');}
 function nwRepairEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 function nwRepairSort(es){return [...es].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);}
@@ -760,12 +760,8 @@ export function nwTransformAccessPaths(base,affected,m){
 // group search. No refill or new budget. Required candidate search remains
 // unchanged. Explicit resource exhaustion and verifier faults propagate.
 export function nwImproveTransformAccess(base,incumbent,root,initialWork,inventory,build,verify,refusal){
- if(incumbent.strategy==='alternate-provider'||root.snapshot().remaining<=600000+2*initialWork)return incumbent;
- const limit=Math.min(1400000,root.snapshot().remaining-600000);let spent=0;
- const m=nwInheritFacts(root,Object.freeze({
-  spend(n=1){if(!Number.isSafeInteger(n)||n<1)nwRepairFail('invalid comparison charge','INTERNAL_VERIFICATION_DEFECT');if(n>limit-spent)nwRepairFail('transform comparison work exhausted','RESOURCE_EXHAUSTED',{work:{spent,budget:limit}});root.spend(n);spent+=n;},
-  snapshot(){return {spent,remaining:limit-spent};}
- }));
+ if(incumbent.strategy==='alternate-provider'||root.snapshot().remaining<=NW_ACCESS_TREASURY.verificationReserve+2*initialWork)return incumbent;
+ const m=nwAccessSearchLease(root);
  const paths=inventory(m);if(!paths)return incumbent;
  let scores=nwGroupRouteScores(paths,incumbent.proposal.project,m),verified=false;
  const strategies=incumbent.strategy==='direct'?['same-provider','alternate-provider']:['alternate-provider'];
