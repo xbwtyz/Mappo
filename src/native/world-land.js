@@ -11,6 +11,21 @@ function nwLandBounds(q){
  return b;
 }
 function nwLandRectangle(b){return {kind:'area',z:0,polygons:[{outer:[{x:b.minX,y:b.minY},{x:b.maxX,y:b.minY},{x:b.maxX,y:b.maxY},{x:b.minX,y:b.maxY}],holes:[]}]};}
+// Detached bounded copy; existing native geometry validation checks topology.
+function nwLandFields(v,keys){
+ if(!v||typeof v!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(v))||Reflect.ownKeys(v).length!==keys.length)nwLandFail('invalid polygon fields');
+ return keys.map(k=>{const d=Object.getOwnPropertyDescriptor(v,k);if(!d?.enumerable||!Object.hasOwn(d,'value'))nwLandFail('invalid polygon field '+k);return d.value;});
+}
+function nwLandArray(v,min,max,copy){
+ if(!Array.isArray(v)||Object.getPrototypeOf(v)!==Array.prototype||v.length<min||v.length>max||Reflect.ownKeys(v).length!==v.length+1)nwLandFail('invalid polygon array');
+ const out=[];for(let i=0;i<v.length;i++){const d=Object.getOwnPropertyDescriptor(v,String(i));if(!d?.enumerable||!Object.hasOwn(d,'value'))nwLandFail('invalid polygon item');out.push(copy(d.value));}return Object.freeze(out);
+}
+function nwLandPolygons(v){
+ const ring=r=>nwLandArray(r,3,NW_LIMITS.vertices,p=>{const [x,y]=nwLandFields(p,['x','y']);return Object.freeze({x:nwLandNumber(x),y:nwLandNumber(y)});});
+ return nwLandArray(v,1,NW_LIMITS.polygons,p=>{const [outer,holes]=nwLandFields(p,['outer','holes']);return Object.freeze({outer:ring(outer),holes:nwLandArray(holes,0,NW_LIMITS.rings-1,ring)});});
+}
+function nwLandShape(q){const d=Object.getOwnPropertyDescriptor(q,'polygons');if(!d)return nwLandBounds(q);if(!d.enumerable||!Object.hasOwn(d,'value'))nwLandFail('invalid polygons');return {polygons:nwLandPolygons(d.value)};}
+function nwLandGeometry(q){return Object.hasOwn(q,'polygons')?{kind:'area',z:0,polygons:q.polygons}:nwLandRectangle(q);}
 function nwLandExistingRectangle(e){
  const ps=e.geometry.polygons;if(ps.length!==1||ps[0].holes.length||ps[0].outer.length!==4)nwLandFail('subdivision requires an axis-aligned rectangle without holes','UNSUPPORTED_CAPABILITY');
  const p=ps[0].outer,b=nwLandBounds({minX:Math.min(...p.map(v=>v.x)),minY:Math.min(...p.map(v=>v.y)),maxX:Math.max(...p.map(v=>v.x)),maxY:Math.max(...p.map(v=>v.y))});
@@ -46,10 +61,10 @@ function nwLandScope(w,target,split,m){
 const NW_CONTAINER_OPERATIONS=['container-create','container-reshape','container-retire'];
 function nwLandContainerIntent(q){
  const op=q.operation,create=op==='container-create',retire=op==='container-retire';
- const keys=['operation',...(create?['containerKind']:['targetId']),...(!retire?['minX','minY','maxX','maxY']:[])];
+ const keys=['operation',...(create?['containerKind']:['targetId']),...(!retire?(Object.hasOwn(q,'polygons')?['polygons']:['minX','minY','maxX','maxY']):[])];
  if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwLandFail('invalid container request fields');
  if(create&&!['settlement','region'].includes(q.containerKind)||!create&&(typeof q.targetId!=='string'||!q.targetId))nwLandFail('invalid container target or kind');
- return Object.freeze({operation:op,...(create?{containerKind:q.containerKind}:{targetId:q.targetId}),...(!retire?nwLandBounds(q):{})});
+ return Object.freeze({operation:op,...(create?{containerKind:q.containerKind}:{targetId:q.targetId}),...(!retire?nwLandShape(q):{})});
 }
 function nwLandContainerScope(w,i,m){
  if(i.operation==='container-create'){nwLandScope(w,null,false,m);return {target:null,incident:[]};}
@@ -78,8 +93,8 @@ function nwLandContainerReserve(base,i,m){
 }
 function nwLandContainerBuild(base,i,res,m){
  const w=base.world,{target,incident}=nwLandContainerScope(w,i,m),create=i.operation==='container-create',retire=i.operation==='container-retire',effects=[],entities=[],relations=[],removed=new Set(incident.map(r=>r.id));
- const addition=create?{id:nwLandId(res,'container'),kind:i.containerKind,origin:'authored',geometry:nwLandRectangle(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}}:null;
- const continuation=!create&&!retire?{...target,geometry:nwLandRectangle(i)}:null;
+ const addition=create?{id:nwLandId(res,'container'),kind:i.containerKind,origin:'authored',geometry:nwLandGeometry(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}}:null;
+ const continuation=!create&&!retire?{...target,geometry:nwLandGeometry(i)}:null;
  if(continuation&&JSON.stringify(continuation.geometry)===JSON.stringify(target.geometry))nwLandFail('no actual reshape');
  for(const e of w.entities){m.spend();if(retire&&e.id===target.id)continue;entities.push(continuation&&e.id===target.id?continuation:e);}
  if(addition)entities.push(addition);
@@ -101,10 +116,10 @@ function nwLandContainerVerify(before,after,i,res,reported,m){
  for(const e of b.entities){m.spend();if(seen.has(e.id))fail('duplicate entity');seen.add(e.id);const prior=old.get(e.id);
   if(prior){
    if(retire&&e.id===target.id)fail('retired container retained');
-   if(!create&&!retire&&e.id===target.id){if(eq(e,prior)||!eq(e,{...prior,geometry:nwLandRectangle(i)}))fail('incorrect boundary');effects.push({id:e.id,kind:e.kind,action:'reshape',actor:'manual'});}
+   if(!create&&!retire&&e.id===target.id){if(eq(e,prior)||!eq(e,{...prior,geometry:nwLandGeometry(i)}))fail('incorrect boundary');effects.push({id:e.id,kind:e.kind,action:'reshape',actor:'manual'});}
    else if(!eq(e,prior))fail('unrelated entity changed');
   }else{
-   if(!create||e.id!==newId||!eq(e,{id:newId,kind:i.containerKind,origin:'authored',geometry:nwLandRectangle(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}}))fail('unexpected new entity');
+   if(!create||e.id!==newId||!eq(e,{id:newId,kind:i.containerKind,origin:'authored',geometry:nwLandGeometry(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}}))fail('unexpected new entity');
    effects.push({id:e.id,kind:e.kind,action:'create',actor:'manual'});
   }
  }
@@ -126,7 +141,7 @@ export function nwNormalizeLandIntent(q){
   if(!['x','y'].includes(q.axis))nwLandFail('invalid cut axis');
   return Object.freeze({operation,targetId,axis:q.axis,cut:nwLandNumber(q.cut)});
  }
- return Object.freeze({operation,targetId,...nwLandBounds(q)});
+ return Object.freeze({operation,targetId,...nwLandShape(q)});
 }
 // Reservation is computed only by the trusted host against its exact base.
 export function nwReserveLand(base,intent,m){
@@ -148,8 +163,8 @@ export function nwBuildLand(base,intent,reservation,m=nwCreateStructureMeter()){
  const w=base.world,target=intent.operation==='create'?null:nwLandTarget(w,intent.targetId,m);
  const incident=nwLandScope(w,target,intent.operation==='split',m),effects=[],entities=[],relations=[...w.relations];
  let continuation=null,addition=null;
- if(intent.operation==='reshape')continuation={...target,geometry:nwLandRectangle(intent)};
- if(intent.operation==='create')addition={id:nwLandId(reservation,'parcel'),kind:'parcel',origin:'authored',geometry:nwLandRectangle(intent),payload:{role:'independent'}};
+ if(intent.operation==='reshape')continuation={...target,geometry:nwLandGeometry(intent)};
+ if(intent.operation==='create')addition={id:nwLandId(reservation,'parcel'),kind:'parcel',origin:'authored',geometry:nwLandGeometry(intent),payload:{role:'independent'}};
  if(intent.operation==='split'){
   const [first,second]=nwLandHalves(target,intent);
   continuation={...target,geometry:first};addition={...target,id:nwLandId(reservation,'parcel'),origin:'authored',geometry:second};
@@ -176,7 +191,7 @@ export function nwVerifyLandDelta(before,after,intent,reservation,reported,m=nwC
  const newId=nwLandId(reservation,'parcel'),ownerId=nwLandId(reservation,'owner');
  const old=new Map(a.entities.map(e=>[e.id,e])),seen=new Set(),effects=[];
  let first=null,second=null;
- if(intent.operation==='reshape'||intent.operation==='create')first=nwLandRectangle(intent);
+ if(intent.operation==='reshape'||intent.operation==='create')first=nwLandGeometry(intent);
  if(intent.operation==='split'){
   // Independently reconstruct the two expected rectangular extents.
   const bounds=nwLandExistingRectangle(target),k=intent.axis;

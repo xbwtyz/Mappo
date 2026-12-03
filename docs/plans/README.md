@@ -46,3 +46,5 @@ Historical implementation artifacts and QA notes are retained in [`docs/history/
 All new feature changes require scoped design, a branch, passing full Node/Chromium/Firefox CI, byte-identical standalone output and separate owner merge approval. A future data schema change requires its own approved design, but **support for every older save is optional in future releases**; current v0.2.0 migration code remains. Issues [#44/#46](../history/0.2/release/h3-performance-audit.md) were closed after performance review; [#79](https://github.com/xbwtyz/Mappo/issues/79) remains open. The [AI-agent rules](../contributing/development-rules.md) govern future work. No next milestone has been approved.
 
 Earlier roadmap versions and planning branches retain their historical meanings; the **current** milestone labels above are authoritative for new work.
+
+Royal Lands: RL-1 corrective Scout qualified at `f6d3d5cd8b1f90e6b4dff502c876a09bea6454f4`; RL-2 polygon authoring submitted, API 0.38.0; qualification pending. Next RL-2B Royal Census of Lands; hierarchy remains deferred.

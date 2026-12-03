@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.38.0 — Royal Boundaries (candidate)
+
+- Adds four polygon authoring requests and `edit.landPolygons`; retains rectangle contracts and Schema 12. Native concave, holed and multipart geometry; exact consent and authority unchanged. Qualification pending.
+
 ## Policy
 
 - API version, application version and native schema version are distinct contracts.

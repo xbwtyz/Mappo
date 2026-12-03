@@ -31,7 +31,7 @@ globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].
  return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
 });
 })();`;
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.37.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.38.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -152,6 +152,19 @@ for(const engine of [chromium,firefox]){
   await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),rr);
   const landsRetired=await snapshot();assert.deepEqual(landsRetired.project.world.entities,landsBase.project.world.entities.filter(e=>e.id!==originalRegion.id));
   assert.deepEqual(landsRetired.project.world.relations,landsBase.project.world.relations.filter(r=>!incident.some(x=>x.id===r.id)));
+  const boundaryBase=await snapshot(),polygons=[{outer:[{x:5000,y:5000},{x:5100,y:5000},{x:5100,y:5100},{x:5050,y:5050},{x:5000,y:5100}],holes:[[{x:5010,y:5010},{x:5010,y:5020},{x:5020,y:5020},{x:5020,y:5010}]]},{outer:[{x:5200,y:5000},{x:5220,y:5000},{x:5220,y:5020},{x:5200,y:5020}],holes:[]}];
+  await get('nw-land-operation').selectOption('settlement-create-polygon');
+  await get('nw-land-polygons').fill(JSON.stringify(polygons));await get('nw-land-preview').click();
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),boundaryBase);
+  await get('nw-apply').click();const boundaryCreated=await snapshot(),polySettlement=boundaryCreated.project.world.entities.find(e=>!boundaryBase.project.world.entities.some(x=>x.id===e.id));
+  assert.deepEqual(polySettlement.geometry.polygons,polygons);
+  const edited=structuredClone(polygons);edited[1].outer[1].x+=5;edited[1].outer[2].x+=5;
+  const br=await page.evaluate(q=>window.Mappo.edit.preview(q),{operation:'container-reshape-polygon',targetId:polySettlement.id,polygons:edited});
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),br);
+  const boundaryEdited=await snapshot();assert.deepEqual(boundaryEdited.project.world.entities.find(e=>e.id===polySettlement.id).geometry.polygons,edited);
+  assert.deepEqual(boundaryEdited.project.world.relations,boundaryBase.project.world.relations);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,boundaryCreated.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,boundaryEdited.project);
+  console.log('ROYAL_BOUNDARIES '+JSON.stringify({engine:engine.name(),concave:true,holes:true,multipart:true,apiParity:true,undoRedo:true}));
   await get('nw-open').setInputFiles({name:'rl1-restore.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
   console.log('ROYAL_NEW_SETTLEMENTS '+JSON.stringify({engine:engine.name(),secondSettlement:true,farBoundary:true,populatedRetirement:true,contentsPreserved:true,undoRedo:true,apiParity:true}));

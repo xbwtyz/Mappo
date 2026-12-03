@@ -34,7 +34,15 @@ function nwPublicExactFields(q,fields){
 }
 function nwPublicLandPolicyIntent(q){
  const op=q.operation;
- if(['container-create','container-reshape','container-retire'].includes(op))return nwNormalizeLandIntent(q);
+ if(['land-create-polygon','land-reshape-polygon','container-create-polygon','container-reshape-polygon'].includes(op)){
+  const create=op.includes('-create-'),container=op.startsWith('container-');
+  const fields=['operation',...(create?(container?['containerKind']:[]):['targetId']),'polygons'];
+  return nwNormalizeLandIntent({...nwPublicExactFields(q,fields),operation:container?op.slice(0,-8):op.slice(5,-8)});
+ }
+ if(['container-create','container-reshape','container-retire'].includes(op)){
+  const fields=['operation',...(op==='container-create'?['containerKind']:['targetId']),...(op==='container-retire'?[]:['minX','minY','maxX','maxY'])];
+  return nwNormalizeLandIntent(nwPublicExactFields(q,fields));
+ }
  if(op==='land-create'||op==='land-reshape'||op==='land-split'){
   const operation=op.slice(5),fields=operation==='split'?['operation','targetId','axis','cut']:['operation',...(operation==='reshape'?['targetId']:[]),'minX','minY','maxX','maxY'];
   return nwNormalizeLandIntent({...nwPublicExactFields(q,fields),operation});
@@ -148,7 +156,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:NW_SCHEMA_VERSION,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.containers','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.containers','edit.landPolygons','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -183,7 +191,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
      if(typeof i.targetId!=='string'||!Number.isFinite(i.dx)||!Number.isFinite(i.dy)||Math.abs(i.dx)>NW_TRANSLATION_MAX||Math.abs(i.dy)>NW_TRANSLATION_MAX||(!i.dx&&!i.dy))nwPublicFail('invalid translation intent');
      return startReview(i);
     }
-    if(q&&['land-create','land-reshape','land-split','container-create','container-reshape','container-retire','retire','group-retire','policy'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value))return startReview(nwPublicLandPolicyIntent(q));
+    if(q&&['land-create','land-reshape','land-split','land-create-polygon','land-reshape-polygon','container-create-polygon','container-reshape-polygon','container-create','container-reshape','container-retire','retire','group-retire','policy'].includes(Object.getOwnPropertyDescriptor(q,'operation')?.value))return startReview(nwPublicLandPolicyIntent(q));
     if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(q))){requireReference(reference);return startReview(q);}
     if(NW_ACCESS_SERVICE_OPERATIONS.includes(Object.getOwnPropertyDescriptor(q??{},'operation')?.value))return startReview(nwNormalizeAccessService(q));
     if(q?.operation==='frontage'){requireReference(reference);return startReview(nwNormalizeFrontage(q,nwCreateStructureMeter()));}

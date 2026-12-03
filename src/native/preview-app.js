@@ -1121,6 +1121,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const e=host.view().document.project.world.entities.find(e=>e.id===selectedId);
    if(!['parcel','settlement','region'].includes(e?.kind))throw new NwDiagnosticError('INVALID_INPUT','Select a parcel, settlement or region first',{},'editor');
+   el('nw-land-polygons').value=JSON.stringify(e.geometry.polygons,null,2);
    const points=e.geometry.polygons.flatMap(p=>p.outer);
    for(const [id,value] of [['nw-land-minx',Math.min(...points.map(p=>p.x))],['nw-land-maxx',Math.max(...points.map(p=>p.x))],['nw-land-miny',Math.min(...points.map(p=>p.y))],['nw-land-maxy',Math.max(...points.map(p=>p.y))]])el(id).value=String(value);
    el('nw-land-cut').value=String((Number(el('nw-land-minx').value)+Number(el('nw-land-maxx').value))/2);
@@ -1132,6 +1133,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   try{
    const number=id=>{const s=el(id).value;if(!s.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter land coordinates',{},'editor');return Number(s);};
    const operation=el('nw-land-operation').value;
+   if(operation.endsWith('-polygon')){
+    const raw=el('nw-land-polygons').value;
+    if(raw.length>1048576)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Polygon input exceeds 1 MiB',{},'editor');
+    let polygons;try{polygons=JSON.parse(raw);}catch{throw new NwDiagnosticError('INVALID_INPUT','Enter valid polygon JSON',{},'editor');}
+    const q=operation==='settlement-create-polygon'||operation==='region-create-polygon'?{operation:'container-create-polygon',containerKind:operation.split('-')[0],polygons}:operation==='container-reshape-polygon'?{operation,targetId:selectedId,polygons}:operation==='reshape-polygon'?{operation:'land-reshape-polygon',targetId:selectedId,polygons}:{operation:'land-create-polygon',polygons};
+    previewEditorRequest(q);return;
+   }
    const op='land-'+operation;
    const bounds=()=>({minX:number('nw-land-minx'),minY:number('nw-land-miny'),maxX:number('nw-land-maxx'),maxY:number('nw-land-maxy')});
    const request=operation==='container-retire'?{operation,targetId:selectedId}:operation==='container-reshape'?{operation,targetId:selectedId,...bounds()}:['settlement-create','region-create'].includes(operation)?{operation:'container-create',containerKind:operation.split('-')[0],...bounds()}:operation==='split'?{operation:op,targetId:selectedId,axis:el('nw-land-axis').value,cut:number('nw-land-cut')}:{operation:op,...(operation==='reshape'?{targetId:selectedId}:{}),...bounds()};
@@ -1221,7 +1229,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  });
  el('nw-road-retire').addEventListener('click',()=>editorCommands.run('retire'));
  for(const id of ['nw-road-start','nw-road-end','nw-road-width'])el(id).addEventListener('input',()=>{clearReview();paint();});
- for(const id of ['nw-land-operation','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut'])el(id).addEventListener('input',()=>{clearReview();paint();});
+ for(const id of ['nw-land-operation','nw-land-polygons','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut'])el(id).addEventListener('input',()=>{clearReview();paint();});
  for(const id of ['nw-dx','nw-dy'])el(id).addEventListener('input',()=>{clearReview();paint();});
  function cancelReviewedFromUI(){
   try{
