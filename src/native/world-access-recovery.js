@@ -288,7 +288,7 @@ export function nwComparePreservedAccessRecovery(base,incumbent,stageRoots,build
   return {winner:{plan,proposal},attempted,reason:'improved'};
  }catch(error){
   if(lease.isCap(error))return {winner:incumbent,attempted,reason:'optional-cap'};
-  if(!verifiedCandidate&&nwIsEngineRefusal(error,'access-service','access-recovery','authority','relationships','geometry','group','move','access','access-policy'))return {winner:incumbent,attempted,reason:'optional-refusal'};
+  if(!verifiedCandidate&&nwIsEngineRefusal(error,'access-service','access-recovery','authority','relationships','geometry','group','move','access','access-policy','frontage','vertices','rotation','scale-edit'))return {winner:incumbent,attempted,reason:'optional-refusal'};
   if(verifiedCandidate&&!nwDiagnosticCodeIs(error,'RESOURCE_EXHAUSTED','INTERNAL_VERIFICATION_DEFECT'))nwRecoveryFail('independent optional comparison verification failed: '+String(error?.message??error).slice(0,700));
   throw error;
  }

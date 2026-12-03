@@ -867,6 +867,9 @@
                   "edgeIndex": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -1638,6 +1641,9 @@
                   "replacementEdge": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -2571,6 +2577,9 @@
           "edgeIndex": {
             "type": "integer",
             "minimum": 0
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2581,7 +2590,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring."
+      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring. Optional allowAccessLoss:true enables shared verified lifecycle recovery for connected exclusive access consumers; exact selected face, port and vertex lineage remain authoritative. Strict default unchanged; policy-bearing/shared closures remain protected."
     },
     {
       "operation": "land-create",
@@ -3428,6 +3437,9 @@
           "replacementEdge": {
             "type": "integer",
             "minimum": 0
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3436,7 +3448,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring."
+      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring. Optional allowAccessLoss:true enables shared verified lifecycle recovery for connected exclusive access consumers; exact selected face, port and vertex lineage remain authoritative. Strict default unchanged; policy-bearing/shared closures remain protected."
     },
     {
       "operation": "path-point-move",

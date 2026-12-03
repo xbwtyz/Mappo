@@ -281,9 +281,10 @@ function nwVertexFaceContains(a,b,p,width,m){
 }
 function nwVertexRecoveryStage(base,q,m){
  m.spend();
- const keys=['operation','edit',...(q&&Object.hasOwn(q,'replacementEdge')?['replacementEdge']:[])];
+ const keys=['operation','edit',...(q&&Object.hasOwn(q,'replacementEdge')?['replacementEdge']:[]),...(q&&Object.hasOwn(q,'allowAccessLoss')?['allowAccessLoss']:[])];
  if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');})||q.operation!=='vertex-frontage')
   nwVertexFail('invalid vertex frontage intent');
+ if(Object.hasOwn(q,'allowAccessLoss')&&typeof q.allowAccessLoss!=='boolean')nwVertexFail('invalid access loss permission');
  const op=Object.getOwnPropertyDescriptor(q.edit||{},'operation');
  if(!op?.enumerable||!Object.hasOwn(op,'value'))nwVertexFail('invalid nested edit operation');
  let c,outer,lineage;
@@ -341,7 +342,7 @@ function nwVertexRecoveryStage(base,q,m){
  }
  if(!nwVertexFaceContains(outer[edgeIndex],outer[(edgeIndex+1)%outer.length],point,width,m))
   nwVertexFail('selected frontage cannot contain an exactly represented full-width entrance','GEOMETRIC_CONFLICT',id);
- const intent=Object.freeze({operation:'vertex-frontage',edit:c.intent,...(explicit?{replacementEdge:edgeIndex}:{})});
+ const intent=Object.freeze({operation:'vertex-frontage',edit:c.intent,...(explicit?{replacementEdge:edgeIndex}:{}),...(q.allowAccessLoss===true?{allowAccessLoss:true}:{})});
  const face={operation:'frontage',targetId:id,polygonIndex:0,edgeIndex};
  return {face,stage:{geometry,point,intent},lineage};
 }

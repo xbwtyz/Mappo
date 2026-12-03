@@ -270,3 +270,8 @@ Opt-in building/parcel movement now also compares feasible regeneration with ver
 ### U-08A network transformations
 
 Opt-in `allowAccessLoss:true` on coordinated translate, group-translate and rotate includes road and junction roots. Shared endpoint/incident road closure is staged exactly as the existing transformation contract (selected bent road interiors move, unselected interiors stay fixed). The affected access inventory includes consumers of changed roads and original unrelated corridors intersected by new road geometry. Required fallback occurs before authorized clearance; optional comparisons never degrade connectivity. Root delta, original lifecycle permissions, fixed replay, exact consent, and unchanged strict defaults remain mandatory. Frontage, vertex/road reshape, welding, connected width, and shared topology are separate integration work.
+
+
+### U-08B functional frontage and vertex frontage
+
+`frontage` and `vertex-frontage` accept optional boolean `allowAccessLoss` (default false). The original connected entrance witness determines the exact chosen face, named port and any vertex lineage before detachment. The shared lifecycle engine can regenerate routes or authorize a genuine bounded no-route outcome; the detached root independently verifies the full world delta and exact port/geometry. Reference requirements and exact effects consent remain unchanged. Direct path-point editing, general polygon editing and road reshape are unchanged at this gate. Shared and policy-bearing automatic closures remain unsupported; selecting a new frontage on an already disconnected building is a separate follow-up.

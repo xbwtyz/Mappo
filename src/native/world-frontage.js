@@ -1,3 +1,4 @@
+import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
 import { NW_LIMITS,nwParseAddress } from './world-structure.js';
 import { nwPoseBasis } from './world-pose.js';
@@ -18,19 +19,20 @@ function nwFrontEq(a,b,m){
 }
 export function nwNormalizeFrontage(request,m){
  m.spend();
- const keys=['operation','targetId','polygonIndex','edgeIndex'];
+ const keys=['operation','targetId','polygonIndex','edgeIndex',...(request&&Object.hasOwn(request,'allowAccessLoss')?['allowAccessLoss']:[])];
  if(!request||typeof request!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(request))||
    Reflect.ownKeys(request).length!==keys.length||keys.some(k=>{
     const d=Object.getOwnPropertyDescriptor(request,k);return !d?.enumerable||!Object.hasOwn(d,'value');
    }))nwFrontFail('invalid intent fields');
+ if(Object.hasOwn(request,'allowAccessLoss')&&typeof request.allowAccessLoss!=='boolean')nwFrontFail('invalid access loss permission');
  const {operation,targetId,polygonIndex,edgeIndex}=request;
  if(operation!=='frontage')nwFrontFail('unsupported operation','UNSUPPORTED_CAPABILITY');
  nwParseAddress(targetId);
  for(const [v,max] of [[polygonIndex,NW_LIMITS.polygons],[edgeIndex,NW_LIMITS.vertices]])
   if(!Number.isSafeInteger(v)||Object.is(v,-0)||v<0||v>=max)nwFrontFail('invalid exterior edge index');
- return Object.freeze({operation,targetId,polygonIndex,edgeIndex});
+ return Object.freeze({operation,targetId,polygonIndex,edgeIndex,...(request.allowAccessLoss===true?{allowAccessLoss:true}:{})});
 }
-function nwFrontContext(base,request,m,stage=null){
+function nwFrontContext(base,request,m,stage=null,rootOnly=false){
  const intent=nwNormalizeFrontage(request,m),w=base.world,es=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  const building=es.get(intent.targetId);
@@ -66,7 +68,7 @@ function nwFrontContext(base,request,m,stage=null){
  const require=(id,action,actor='automated',options={})=>nwRequireAuthority(authority,{id,action,actor},{defaultAllowed:true,...options});
  if(stage)require(building.id,'reshape','manual');
  require(building.id,'rebind','manual');
- require(path.id,'reshape');
+ if(!rootOnly)require(path.id,'reshape');
  for(const id of [binding.id,connection.targetId])require(id,'rebind','automated',{guard:true});
  return {base,w,intent:stage?.intent||intent,es,building,nextBuilding,path,binding,connection,direction,bounds,authority,require,reshaped:!!stage};
 }
@@ -98,7 +100,58 @@ function nwFrontProposal(c,chosen,m){
 function nwFrontPlan(route){return Object.freeze({roadId:route.roadId,side:route.station.side,distance:route.station.distance});}
 // Length dominates complexity and continuity; stable ties only.
 export function nwCompareFrontageRoutes(a,b){const score=x=>({proximity:0,length:x.length,bends:x.n,continuity:x.old,roadId:x.roadId});return nwCompareAccessScores(score(a),score(b));}
-export function nwChooseFrontage(base,request,m){return nwChooseFrontContext(nwFrontContext(base,request,m),m);}
+// The root is derived from the original connected frontage witness, not a
+// caller-provided replacement record. The detached builder cannot search
+// for a different face, change the footprint or change the named port key.
+function nwFrontLifecycleArgs(original,face,stage){
+ const root=(p,m)=>{
+  const c=nwFrontContext(original,face,m,stage,true),old=p.world.entities.find(e=>{m.spend();return e.id===c.building.id;});
+  if(!nwFrontEq(old,c.building,m))nwFrontFail('original frontage root differs','INTERNAL_VERIFICATION_DEFECT');
+  const effects=[{id:c.building.id,kind:'building',action:c.reshaped?'reshape':'rebind',actor:'manual'}];
+  const authority=nwCreateAuthority(p.world,m);
+  if(c.reshaped)nwRequireAuthority(authority,{id:old.id,actor:'manual',action:'reshape'},{defaultAllowed:true});
+  nwRequireAuthority(authority,{id:old.id,actor:'manual',action:'rebind'},{defaultAllowed:true});
+  for(const r of p.world.relations){m.spend();if(r.sourceId===old.id||r.targetId===old.id)nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
+  return {intent:c.intent,effects,project:{...p,world:{...p.world,entities:p.world.entities.map(e=>{m.spend();return e.id===old.id?c.nextBuilding:e;})}}};
+ };
+ const stageRoots=(p,m)=>root(p,m).project;
+ const build=(p,m)=>{const r=root(p,m);return {...r,evidence:nwValidateRelationships(r.project,m)};};
+ const verify=(p,after,reported,m)=>{
+  const expected=root(p,m);
+  if(!nwFrontEq(expected.project,after,m)||!nwFrontEq(expected.effects,reported,m))nwFrontFail('exact detached frontage root differs','INTERNAL_VERIFICATION_DEFECT');
+  nwValidateRelationships(after,m);return expected.effects;
+ };
+ return [stageRoots,build,verify];
+}
+function nwChooseFrontLifecycle(base,face,stage,m){
+ const [roots,build,verify]=nwFrontLifecycleArgs(base,face,stage);
+ return nwChooseTransformAccessLifecycle(base,roots,build,verify,(p,m)=>{
+  try{return nwChooseFrontContext(nwFrontContext(p,face,m,stage),m);}
+  catch(e){
+   // Final preserved-route validation can fail after provider selection.
+   // Authenticate only the geometry/relationship candidate failures.
+   if(nwIsEngineRefusal(e,'geometry','relationships','access','frontage')&&nwGetDiagnostic(e).code!=='AUTHORITY_RESTRICTION')
+    throw nwCreateCandidateFailure('Native frontage: no verified preservation candidate',[nwGetDiagnostic(e)]);
+   throw e;
+  }
+ },(p,a,plan,e,m)=>nwVerifyFrontContext(nwFrontContext(p,face,m,stage),a,plan,e,m),m);
+}
+function nwBuildFrontLifecycle(base,face,stage,plan,m){
+ const c=nwFrontContext(base,face,m,stage,true);
+ if(c.intent.allowAccessLoss!==true)nwFrontFail('frontage lifecycle not authorized','CONSENT_REQUIRED');
+ const [roots,build]=nwFrontLifecycleArgs(base,face,stage);
+ return nwBuildAccessRecoveryCollection(base,roots,build,plan,m,true);
+}
+function nwVerifyFrontLifecycle(base,after,face,stage,plan,reported,m){
+ const c=nwFrontContext(base,face,m,stage,true);
+ if(c.intent.allowAccessLoss!==true)nwFrontFail('frontage lifecycle not authorized','CONSENT_REQUIRED');
+ const [roots,build,verify]=nwFrontLifecycleArgs(base,face,stage);
+ return nwVerifyAccessRecoveryCollection(base,after,roots,build,verify,plan,reported,m,true);
+}
+export function nwChooseFrontage(base,request,m){
+ const intent=nwNormalizeFrontage(request,m);
+ return intent.allowAccessLoss?nwChooseFrontLifecycle(base,intent,null,m):nwChooseFrontContext(nwFrontContext(base,intent,m),m);
+}
 function nwChooseFrontContext(c,m){
  const causes=[];
  let best=null;
@@ -126,11 +179,15 @@ function nwFrontReplay(c,plan,m){
  return chosen;
 }
 export function nwBuildReviewedFrontage(base,request,plan,m){
+ if(plan?.strategy==='access-lifecycle-collection')return nwBuildFrontLifecycle(base,request,null,plan,m);
  const c=nwFrontContext(base,request,m);return nwFrontProposal(c,nwFrontReplay(c,plan,m),m);
 }
 // Derive exact permitted records from accepted face and fixed provider,
 // then inspect every actual record, identity, relation and metadata field.
-export function nwVerifyFrontageDelta(base,after,request,plan,reported,m){return nwVerifyFrontContext(nwFrontContext(base,request,m),after,plan,reported,m);}
+export function nwVerifyFrontageDelta(base,after,request,plan,reported,m){
+ if(plan?.strategy==='access-lifecycle-collection')return nwVerifyFrontLifecycle(base,after,request,null,plan,reported,m);
+ return nwVerifyFrontContext(nwFrontContext(base,request,m),after,plan,reported,m);
+}
 function nwVerifyFrontContext(c,after,plan,reported,m){
  const base=c.base,chosen=nwFrontReplay(c,plan,m),w=after.world;
  const eq=(a,b)=>nwFrontEq(a,b,m),bad=msg=>nwFrontFail(msg,'INTERNAL_VERIFICATION_DEFECT');
@@ -154,11 +211,13 @@ function nwVerifyFrontContext(c,after,plan,reported,m){
 // independently at preview/replay/verification; never accept a caller's
 // staged root at the public API or host boundary.
 export function nwChooseReshapedFrontage(base,face,stage,m){
- return nwChooseFrontContext(nwFrontContext(base,face,m,stage),m);
+ return stage.intent.allowAccessLoss?nwChooseFrontLifecycle(base,face,stage,m):nwChooseFrontContext(nwFrontContext(base,face,m,stage),m);
 }
 export function nwBuildReviewedReshapedFrontage(base,face,stage,plan,m){
+ if(plan?.strategy==='access-lifecycle-collection')return nwBuildFrontLifecycle(base,face,stage,plan,m);
  const c=nwFrontContext(base,face,m,stage);return nwFrontProposal(c,nwFrontReplay(c,plan,m),m);
 }
 export function nwVerifyReshapedFrontageDelta(base,after,face,stage,plan,reported,m){
+ if(plan?.strategy==='access-lifecycle-collection')return nwVerifyFrontLifecycle(base,after,face,stage,plan,reported,m);
  return nwVerifyFrontContext(nwFrontContext(base,face,m,stage),after,plan,reported,m);
 }
