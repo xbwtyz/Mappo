@@ -68,3 +68,20 @@ test('combined successor evidence independently binds Node and browser Scout to 
  const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
  for(const part of ['MAPPO_PREVIEW_MODE: scout','browser-scout-evidence.json','successor-browser-','successor-combined-evidence.json','node scripts/development/native-standalone.mjs --verify','test "$BROWSER_RESULT" = success'])assert(workflow.includes(part),part);
 });
+
+
+test('Royal Guard rejects skip-only, TODO, inconsistent per-file and aggregate outcome evidence',()=>{
+ const bads=[
+  r=>{r.files[0].counts.passed=0;r.files[0].counts.skipped=1;r.total.counts.passed--;r.total.counts.skipped++;},
+  r=>{r.files[0].counts.passed=0;r.files[0].counts.todo=1;r.total.counts.passed--;r.total.counts.todo++;},
+  r=>{r.files[0].counts.passed=0;r.total.counts.passed--;},
+  r=>{r.files[0].counts.passed=2;r.total.counts.passed++;},
+  r=>{r.total.counts.passed--;r.total.counts.skipped++;},
+  r=>{r.total.counts.todo=1;}
+ ];
+ for(const mutate of bads){
+  const bad=structuredClone(envelopes);mutate(bad[0].report);
+  assert.throws(()=>verifySuccessorReports(plan,bad,manifest,inventory,weights,identity),/Unexecuted or inconsistent|outcome counts differ/);
+ }
+ assert.equal(verifySuccessorReports(plan,envelopes,manifest,inventory,weights,identity).node.tests,plan.tests.length);
+});

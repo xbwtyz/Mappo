@@ -58,6 +58,17 @@ export function verifySuccessorReports(plan,envelopes,manifest,inventory,weights
  const evidence=verifyTimingReports(envelopes.map(e=>e.report),{
   inventory:expected.tests,source:expected.source,runId:expected.runId,attempt:expected.attempt,shards:expected.execution.shards});
  if(evidence.files.some(r=>r.tests<1))throw Error('Successor test file has no executed cases');
+ // The bounded cohort is selected before execution. Skipped/TODO tests
+ // are not proof of qualification; no exception is currently approved.
+ const keys=['tests','passed','failed','cancelled','skipped','todo'];
+ for(const {report:r} of envelopes){
+  for(const row of r.files){
+   if(row.counts.passed!==row.counts.tests||row.counts.skipped!==0||row.counts.todo!==0)
+    throw Error('Unexecuted or inconsistent successor test cases: '+row.file);
+  }
+  if(keys.some(k=>r.files.reduce((sum,row)=>sum+row.counts[k],0)!==r.total.counts[k]))
+   throw Error('Successor file/aggregate outcome counts differ');
+ }
  return {version:1,source:expected.source,runId:expected.runId,attempt:expected.attempt,tier:expected.tier,
   manifest:{...manifest},historicalCount:expected.historical.length,activeFiles:expected.tests.length,
   fullExperimentalCorpus:expected.tier==='grand',node:evidence};

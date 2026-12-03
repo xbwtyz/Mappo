@@ -182,3 +182,7 @@ HK-04C3C/C4A: routine Scout has one known-good accepted mounted rotation per bro
 
 
 HK-04C4B: bounded successor Scout completion independently checks original Node reports and same-source/run/attempt browser evidence v3, exact downloaded offline HTML parity and both browser witnesses/representative rotation. All three job groups must pass. Explicitly no full browser/experimental or legacy gate credit. First opt-in Scout proof requested; full/Grand remain separately authorized.
+
+
+## Royal Guard security amendment (owner approved)
+[Operation Royal Guard](../plans/0.4x/operation-royal-guard.md) precedes legacy retirement. Successor selected cases must pass rather than skip/TODO; independently reconcile all outcome totals. Explicit tier and exact-source proof do not substitute for protected trusted control plane. Preserve existing full acceptance; review broader coverage for geometry/relationship, archive, authority, API and CI/build changes, obtain deeper qualification approval before claiming completion. No automatic Grand, no silent production gate changes. Repository rules require owner-side configuration; do not claim protection before verification.

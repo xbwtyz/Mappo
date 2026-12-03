@@ -175,3 +175,10 @@ C3B `348b7a250b09aef88ab7e0da3e5b261a7c1c3ddf`: Scout 18/18, bounded Vanguard 48
 ## HK-04C3C/C4A qualified; HK-04C4B combined candidate
 
 Exact C4A `e7ba4d054619fac1e8de7cb32bdc3fe719f0fcfc` passed 18/18 Node Scout, browser nine witnesses each engine (56s elapsed, 3.7s actual QA), draft; successor workflow correctly skipped without marker. Owner green. C4B connects same-run browser artifact/witnesses to independently reconstructed Node reports and explicitly bounded combined evidence. Opt-in successor Scout requested this push, no Grand/full, no legacy gate replacement or deletion. [Contract](housekeeping-native-gate.md). Qualification pending.
+
+
+## HK-04C4B qualified; Royal Guard detour approved
+
+Exact C4B `71f9834d9ceeb43ab70672ffcefe7b3ff1072860`: [successor 47031478221](https://github.com/xbwtyz/Mappo/actions/runs/47031478221) 19/19, 85 files, 668 actual passes, zero skipped/TODO/fail/cancel, 16 shard reports independently checked, 12 native/4 shared builds; both browser Scout engines and nine witnesses, [Fast 47031478195](https://github.com/xbwtyz/Mappo/actions/runs/47031478195) 18/18, Native Preview and draft success. HK-04C5 bounded proof accepted; not full successor replacement or retirement admission.
+
+Owner approved [Operation Royal Guard](operation-royal-guard.md) before legacy retirement. RG-01 adds strict successor no-skip/no-TODO outcome evidence and false-green negatives, with baseline security findings. RG-02 settings require owner action: main and archive unprotected, rulesets list empty, connector cannot configure. Remaining RG-03–06 supply chain, adversarial evidence, coverage charter and security sentinel. No retirement or gate replacement until coverage reconciliation and explicit bounded approval. No full/Grand requested. RG-01 qualification pending.

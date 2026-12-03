@@ -72,3 +72,6 @@ Use the [DEV-OPT bounded work-cycle policy](docs/contributing/dev-opt-work-cycle
 
 ## Current ARES policy amendment
 [Project Deregulation](docs/plans/0.3x/ares-project-deregulation.md) is owner-approved on PR164 for R01–R04/R06–R09. R05/Schema 12 is separate and excluded. Refer to this amendment for bounded generated-content reconstruction, early strategy scheduling, experimental budgets, cohesive batching, staged CI/evidence and isolated experimental integration. Keep SAFE-01–15, authored/hard infrastructure protection, exact intent, independent verification, full review-ready/main gates and separate production/merge/publication authorization. New tooling is not active until independently qualified.
+
+
+**Royal Guard (owner approved):** read [Operation Royal Guard](docs/plans/0.4x/operation-royal-guard.md) before CI/retirement changes. Candidate-owned verification is not a substitute for protected repository settings. No skipped/TODO successor qualification credit, no routine Grand, preserve full acceptance and review coverage before deleting historical files. Report unverified protection explicitly.
