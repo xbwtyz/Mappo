@@ -514,3 +514,20 @@ test('CW-2 refuses connected corridor recontact and insufficient local separatio
   assert.equal(h.view(),before);h.cancelMove();
  }
 });
+
+
+test('DC-3A host review atomically applies multiple exact crossings and preserves allocation through undo',()=>{
+ const {host:h}=fixture(),add=q=>{const r=h.previewRoad(q);apply(h,r);return r.effects.find(e=>e.action==='create').id;};
+ const j=(x,y)=>add({operation:'junction-create',x,y});
+ const r=add({operation:'road-create',startId:j(400,400),endId:j(500,400),width:6});
+ for(const x of [430,470])add({operation:'road-create',startId:j(x,410),endId:j(x,470),width:6});
+ const before=h.view(),q={operation:'road-reshape',targetId:r,interior:[{x:410,y:440},{x:490,y:440}]};
+ let review=h.previewRoad(q);assert.equal(h.view(),before);assert.equal(review.effects.filter(e=>e.action==='create').length,6);
+ h.cancelMove();assert.equal(h.view(),before);assert.throws(()=>apply(h,review),/Stale/);
+ review=h.previewRoad(q);assert.throws(()=>h.applyMove(review,[r]),/consent/);assert.equal(h.view(),before);
+ const after=apply(h,h.previewRoad(q)),allocation=after.world.allocation;
+ assert.equal(allocation.namespaces[0].highWater,before.document.project.world.allocation.namespaces[0].highWater+6);
+ assert.deepEqual(h.undo().document.project,{...before.document.project,world:{...before.document.project.world,allocation}});
+ assert.deepEqual(h.redo().document.project,after);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(after));
+});
