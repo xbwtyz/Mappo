@@ -175,31 +175,72 @@ function nwGeoBoxesMeet(a,b,pad=0){
  const r=pad+1e-8;
  return a.maxX+r>=b.minX&&b.maxX+r>=a.minX&&a.maxY+r>=b.minY&&b.maxY+r>=a.minY;
 }
-// RC-3A: validation-local broad phase only. No state survives this invocation.
+// RC-3B: optional caller-owned, bounded runtime index context. Only cell
+// membership and ordered record IDs survive; no validation receipts or geometry.
+// Every validation prepares fresh boxes and reconciles membership before use.
 // The exact box predicate still runs in the original canonical pair order.
+const NW_GEO_INDEX_CONTEXTS=new WeakMap();
+export function nwCreateGeometryIndexContext(){
+ const token=Object.freeze({});NW_GEO_INDEX_CONTEXTS.set(token,null);return token;
+}
+export function nwResetGeometryIndexContext(token){
+ if(!NW_GEO_INDEX_CONTEXTS.has(token))nwGeoFail('invalid internal index context','INVALID_INPUT');
+ NW_GEO_INDEX_CONTEXTS.set(token,null);
+}
 const NW_GEO_GRID_SIZE=16,NW_GEO_GRID_QUERY_CAP=256,NW_GEO_GRID_MIN_ROWS=32,NW_GEO_GRID_ENTRY_CAP=32768;
 function nwGeoGridRange(b,pad=0){
  return [Math.floor((b.minX-pad)/NW_GEO_GRID_SIZE),Math.floor((b.maxX+pad)/NW_GEO_GRID_SIZE),Math.floor((b.minY-pad)/NW_GEO_GRID_SIZE),Math.floor((b.maxY+pad)/NW_GEO_GRID_SIZE)];
 }
 function nwGeoGridCells(r){return (r[1]-r[0]+1)*(r[3]-r[2]+1);}
 function nwGeoGridEach(r,fn){for(let x=r[0];x<=r[1];x++)for(let y=r[2];y<=r[3];y++)fn(x+','+y);}
-function nwGeoGridBuild(rows,m){
- if(rows.length<NW_GEO_GRID_MIN_ROWS)return null;
- // Bound storage and decline expensive inventories before allocating buckets.
- let entries=0;const ranges=[];
- for(const row of rows){
-  m.spend();const r=nwGeoGridRange(row.box),n=nwGeoGridCells(r);
-  entries+=n>NW_GEO_GRID_QUERY_CAP?1:n;
-  if(entries>Math.min(NW_GEO_GRID_ENTRY_CAP,rows.length*16))return null;
-  ranges.push(r);
- }
- const buckets=new Map(),overflow=[];
+function nwGeoGridBuild(rows,m,prior=null,retain=false){
+ if(rows.length<NW_GEO_GRID_MIN_ROWS)return {index:null,mode:'scan'};
+ // Reconcile fresh membership for every record; never infer it from an
+ // edit intent or object identity. Bound storage before touching old buckets.
+ let entries=0,compatible=!!prior&&prior.ids.length===rows.length;const ranges=[],changed=[];
  for(let i=0;i<rows.length;i++){
-  m.spend();const r=ranges[i];
-  if(nwGeoGridCells(r)>NW_GEO_GRID_QUERY_CAP){overflow.push(i);continue;}
-  nwGeoGridEach(r,key=>{m.spend();let bucket=buckets.get(key);if(!bucket){bucket=[];buckets.set(key,bucket);}bucket.push(i);});
+  m.spend();const row=rows[i],r=nwGeoGridRange(row.box),n=nwGeoGridCells(r);
+  entries+=n>NW_GEO_GRID_QUERY_CAP?1:n;
+  if(entries>Math.min(NW_GEO_GRID_ENTRY_CAP,rows.length*16))return {index:null,mode:'scan'};
+  ranges.push(r);
+  if(compatible){
+   m.spend();
+   if(prior.ids[i]!==row.id)compatible=false;
+   else if(r.some((v,j)=>v!==prior.ranges[i][j]))changed.push(i);
+   if(changed.length>8)compatible=false;
+  }
  }
- return {buckets,overflow};
+ // Reuse only the exact same ordered inventory. A changed geometry inside
+ // the same cell range needs no bucket update, but still uses fresh boxes
+ // and the exact narrow-phase predicates on the current candidate.
+ function add(index,i,r){
+  m.spend();
+  if(nwGeoGridCells(r)>NW_GEO_GRID_QUERY_CAP){index.overflow.push(i);return;}
+  nwGeoGridEach(r,key=>{m.spend();let bucket=index.buckets.get(key);if(!bucket){bucket=[];index.buckets.set(key,bucket);}bucket.push(i);});
+ }
+ function removeAt(bucket,i){
+  const j=bucket.findIndex(v=>{m.spend();return v===i;});
+  if(j<0)nwGeoFail('internal index membership mismatch','INTERNAL_VERIFICATION_DEFECT');
+  m.spend(bucket.length-j);bucket.splice(j,1);
+ }
+ if(compatible){
+  for(const i of changed){
+   m.spend();const old=prior.ranges[i];
+   if(nwGeoGridCells(old)>NW_GEO_GRID_QUERY_CAP)removeAt(prior.overflow,i);
+   else nwGeoGridEach(old,key=>{
+    m.spend();const bucket=prior.buckets.get(key);
+    if(!bucket)nwGeoFail('internal index bucket missing','INTERNAL_VERIFICATION_DEFECT');
+    removeAt(bucket,i);if(!bucket.length)prior.buckets.delete(key);
+   });
+  }
+  for(const i of changed)add(prior,i,ranges[i]);
+  prior.ranges=ranges;
+  return {index:prior,mode:changed.length?'updated':'reused'};
+ }
+ const index={buckets:new Map(),overflow:[]};
+ for(let i=0;i<rows.length;i++)add(index,i,ranges[i]);
+ if(retain){index.ranges=ranges;index.ids=rows.map(row=>{m.spend();return row.id;});}
+ return {index,mode:'rebuilt'};
 }
 function nwGeoGridQuery(index,b,pad,min,m){
  if(!index)return null;
@@ -423,8 +464,15 @@ export function nwRoadLocateStation(points,distance,side,width,tolerance,m){
 // permissions and host transition authorization remain distinct stages.
 // Optional research counters: actual outer pair visits and narrow-phase dispatches.
 // Default callers retain the same evidence shape, work charges and exact predicates.
-export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelemetry=false,broadPhase='scan'}={}){
+export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelemetry=false,broadPhase='scan',indexContext=null}={}){
  if(broadPhase!=='scan'&&broadPhase!=='adaptive')nwGeoFail('unsupported internal broad phase','INVALID_INPUT');
+ // Detach the previous state before any validation or mutation. A refusal,
+ // exhaustion or unexpected throw leaves an empty context, never partial state.
+ let previous=null;
+ if(indexContext!==null){
+  if(broadPhase!=='adaptive'||!NW_GEO_INDEX_CONTEXTS.has(indexContext))nwGeoFail('invalid internal index context','INVALID_INPUT');
+  previous=NW_GEO_INDEX_CONTEXTS.get(indexContext);NW_GEO_INDEX_CONTEXTS.set(indexContext,null);
+ }
  const counts=pairTelemetry?{roadRoad:0,buildingBuilding:0,roadBuilding:0,roadRoadNarrow:0,buildingBuildingNarrow:0,roadBuildingNarrow:0}:null;
  const structure=nwValidateStructure(project,m),entities=new Map(),roads=[],buildings=[];
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
@@ -445,7 +493,9 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelem
    if(e.kind==='road')roads.push({id:e.id,startId:e.payload.startId,endId:e.payload.endId,points,radius:e.payload.width/2,box:nwGeoBox(points,m)});
   }
  }
- const ri=broadPhase==='adaptive'?nwGeoGridBuild(roads,m):null,bi=broadPhase==='adaptive'?nwGeoGridBuild(buildings,m):null;
+ const rState=broadPhase==='adaptive'?nwGeoGridBuild(roads,m,previous?.roads,indexContext!==null):{index:null,mode:'scan'};
+ const bState=broadPhase==='adaptive'?nwGeoGridBuild(buildings,m,previous?.buildings,indexContext!==null):{index:null,mode:'scan'};
+ const ri=rState.index,bi=bState.index;
  for(let i=0;i<roads.length;i++){
   const js=nwGeoGridQuery(ri,roads[i].box,0,i+1,m);
   for(let k=0,j=js?js[0]:i+1;js?k<js.length:j<roads.length;k++,j=js?js[k]:j+1){
@@ -470,7 +520,8 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelem
    }
   }
  }
- return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot(),...(counts?{pairTelemetry:Object.freeze(counts)}:{})});
+ if(indexContext!==null)NW_GEO_INDEX_CONTEXTS.set(indexContext,{roads:ri,buildings:bi});
+ return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot(),...(counts?{pairTelemetry:Object.freeze(counts)}:{}),...(indexContext!==null?{indexLifecycle:Object.freeze({roads:rState.mode,buildings:bState.mode})}:{})});
 }
 
 // Native relationship-stage helpers. Call only on structurally validated records.

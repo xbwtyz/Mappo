@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {RC_COHORT,rcHost,rcFixture,rcCases,rcFullPairInventory} from '../scripts/development/native-cartography-cohort.mjs';
 import {nwCanonicalWorldBytes,nwEncodeNativeDocument} from '../src/native/world-archive.js';
-import {nwValidateGeometry} from '../src/native/world-geometry.js';
+import {nwValidateGeometry,nwCreateGeometryIndexContext,nwResetGeometryIndexContext} from '../src/native/world-geometry.js';
 import {RC_INDEX_OPTIONS,rcIndexRows,rcContest} from '../scripts/development/native-cartography-index-contest.mjs';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 import {nwGetDiagnostic} from '../src/native/world-diagnostic.js';
@@ -207,4 +207,48 @@ test('RC-3A opt-in native adaptive broad phase: frozen geometry parity and deter
   if(spec.id==='sparse-96'||spec.id==='dense-96')assert(first.adaptivePairs<first.scanPairs);
   console.log('ROYAL_CARTOGRAPHER_NATIVE '+JSON.stringify({fixture:spec.id,...first}));
  }
+});
+
+
+test('RC-3B runtime context reconciles current membership, reversal, inventory change and failure',()=>{
+ const base=rcHost('off').open(rcFixture(RC_COHORT.find(s=>s.id==='sparse-96'))).document.project;
+ const context=nwCreateGeometryIndexContext(),other=nwCreateGeometryIndexContext();
+ const moved=structuredClone(base),decor=moved.world.entities.filter(e=>e.kind==='building'&&e.payload.functionalClass==='decorative'&&e.geometry.transform.x<=-400);
+ assert(decor.length>=2);
+ const first=decor[0],second=decor[1],id=first.id;
+ first.geometry.transform.x+=16;
+ function check(p,expected,token=context){
+  const before=digest(p);
+  const scan=nwValidateGeometry(p,nwCreateStructureMeter(),{pairTelemetry:true});
+  const cold=nwValidateGeometry(p,nwCreateStructureMeter(),{pairTelemetry:true,broadPhase:'adaptive'});
+  const warm=nwValidateGeometry(p,nwCreateStructureMeter(),{pairTelemetry:true,broadPhase:'adaptive',indexContext:token});
+  const {work, pairTelemetry,indexLifecycle,...semantic}=warm,{work:sw,pairTelemetry:st,...reference}=scan;
+  assert.deepEqual(semantic,reference);assert.deepEqual(pairTelemetry,cold.pairTelemetry);
+  for(const k of ['roadRoad','buildingBuilding','roadBuilding'])assert.equal(pairTelemetry[k+'Narrow'],st[k+'Narrow']);
+  assert.equal(indexLifecycle.buildings,expected);assert.equal(digest(p),before);
+  console.log('ROYAL_CARTOGRAPHER_LIFECYCLE '+JSON.stringify({expected,scan:sw.spent,cold:cold.work.spent,context:work.spent}));
+ }
+ check(base,'rebuilt');check(base,'reused');check(moved,'updated');check(base,'updated');check(moved,'updated');
+ check(base,'rebuilt',other);check(base,'reused',other);
+ // Changed geometry must not reuse an acceptance result. Move into a
+ // neighboring building and verify refusal.
+ const bad=structuredClone(moved),b=bad.world.entities.find(e=>e.id===id);
+ b.geometry.transform.x=second.geometry.transform.x;b.geometry.transform.y=second.geometry.transform.y;
+ function refusal(options){
+  try{nwValidateGeometry(bad,nwCreateStructureMeter(),options);}
+  catch(e){const diagnostic=nwGetDiagnostic(e);assert.equal(diagnostic?.code,'GEOMETRIC_CONFLICT');return {message:e.message,diagnostic};}
+  assert.fail('overlap must be refused');
+ }
+ assert.deepEqual(refusal({broadPhase:'adaptive',indexContext:context}),refusal({}));
+ check(base,'rebuilt');check(base,'reused');
+ // A partially processed validation cannot leave a reusable index.
+ assert.throws(()=>nwValidateGeometry(moved,nwCreateStructureMeter(1),{broadPhase:'adaptive',indexContext:context}),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ check(base,'rebuilt');
+ // Retire a decorative record and restore it: ordered inventory mismatch
+ // forces fresh construction, not positional reuse of stale buckets.
+ const retired=structuredClone(base);retired.world.entities=retired.world.entities.filter(e=>e.id!==id);
+ check(retired,'rebuilt');check(base,'rebuilt');
+ nwResetGeometryIndexContext(context);check(base,'rebuilt');
+ check(base,'reused',other);
+ assert.throws(()=>nwValidateGeometry(base,nwCreateStructureMeter(),{broadPhase:'adaptive',indexContext:{}}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
