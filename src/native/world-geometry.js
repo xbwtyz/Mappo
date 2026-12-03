@@ -185,7 +185,7 @@ const NW_GEO_INDEX_CONTEXTS=new WeakMap(),NW_GEO_REVIEW_METERS=new WeakMap();
 // host independent proof and Apply do not attach.
 export function nwOpenGeometryReview(m,token){
  if(!NW_GEO_INDEX_CONTEXTS.has(token)||NW_GEO_REVIEW_METERS.has(m))nwGeoFail('invalid internal review index scope','INVALID_INPUT');
- const counts={calls:0,completed:0,rebuilt:0,reused:0,updated:0,scan:0,coordinatorCalls:0,coordinatorCompleted:0};
+ const counts={calls:0,completed:0,rebuilt:0,reused:0,updated:0,scan:0,coordinatorCalls:0,coordinatorCompleted:0,obstructionCalls:0,obstructionCompleted:0,obstructionFiltered:0,obstructionSetupWork:0};
  const scope={token,counts};NW_GEO_REVIEW_METERS.set(m,scope);
  return Object.freeze({
   close(){if(NW_GEO_REVIEW_METERS.get(m)===scope)NW_GEO_REVIEW_METERS.delete(m);},
@@ -203,6 +203,22 @@ export function nwWithGeometryCandidate(root,m,build){
  NW_GEO_REVIEW_METERS.set(m,scope);
  try{return build();}
  finally{NW_GEO_REVIEW_METERS.delete(m);}
+}
+// Share the same explicit candidate scope; no new meter or budget. The
+// default reference validator remains available even inside a scope.
+export function nwReviewObstructionMode(m){
+ return NW_GEO_REVIEW_METERS.has(m)?'bounds':'scan';
+}
+export function nwRecordReviewObstructions(m,counts){
+ const scope=NW_GEO_REVIEW_METERS.get(m);
+ if(!scope)return;
+ scope.counts.obstructionCompleted++;
+ scope.counts.obstructionFiltered+=counts.filtered;
+ scope.counts.obstructionSetupWork+=counts.setupWork;
+}
+export function nwBeginReviewObstructions(m){
+ const scope=NW_GEO_REVIEW_METERS.get(m);
+ if(scope)scope.counts.obstructionCalls++;
 }
 export function nwValidateGeometryForReview(project,m){
  const scope=NW_GEO_REVIEW_METERS.get(m);

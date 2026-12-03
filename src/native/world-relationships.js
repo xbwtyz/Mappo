@@ -3,7 +3,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
 import { nwCreateStructureMeter } from './world-structure.js';
-import { nwValidateGeometryForReview,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
+import { nwValidateGeometryForReview,nwReviewObstructionMode,nwRecordReviewObstructions,nwBeginReviewObstructions,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
 
 const NW_ACCESS_TOL=0.001;
 function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
@@ -179,9 +179,11 @@ function nwLawObstructionMayMeet(a,b,pad){
  const r=pad+1e-7;
  return a.maxX+r>=b.minX&&b.maxX+r>=a.minX&&a.maxY+r>=b.minY&&b.maxY+r>=a.minY;
 }
-export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode='scan',obstructionTelemetry=false}={}){
+export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
  if(!['scan','bounds'].includes(obstructionMode))nwLawFail('unsupported internal obstruction mode','INVALID_INPUT');
- const counters=obstructionTelemetry?{buildingVisits:0,buildingExact:0,roadVisits:0,roadExact:0,filtered:0,setupWork:0}:null;
+ const scoped=nwReviewObstructionMode(m)==='bounds'&&obstructionMode==='bounds';
+ if(scoped)nwBeginReviewObstructions(m);
+ const counters=(obstructionTelemetry||scoped)?{buildingVisits:0,buildingExact:0,roadVisits:0,roadExact:0,filtered:0,setupWork:0}:null;
  let pathCount=0;
  const geometry=nwValidateGeometryForReview(project,m),es=new Map(),owners=new Map(),members=new Set(),bindings=new Map(),connections=new Map(),connectionKeys=new Set(),buildingPolys=new Map(),roads=[];
  for(const e of project.world.entities){m.spend();es.set(e.id,e);
@@ -282,7 +284,8 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
    }
   }
  }
- return Object.freeze({stage:'relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:bindings.size,work:m.snapshot(),...(counters?{obstructionTelemetry:Object.freeze(counters)}:{})});
+ if(scoped)nwRecordReviewObstructions(m,counters);
+ return Object.freeze({stage:'relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:bindings.size,work:m.snapshot(),...(obstructionTelemetry?{obstructionTelemetry:Object.freeze(counters)}:{})});
 }
 const NW_LAW_ACTIONS=Object.freeze({
  translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],

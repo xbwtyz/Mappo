@@ -270,7 +270,7 @@ function rc3Semantic(review){
  return semantic;
 }
 test('RC-3C matched host Review and independent Apply across frozen fixture intents',()=>{
- let indexedCalls=0,scheduled=0;const coordinatorCoverage=new Map();
+ let indexedCalls=0,scheduled=0,filtered=0;const coordinatorCoverage=new Map();
  for(const spec of RC_COHORT){
   const bytes=rcFixture(spec),reference=rc3Host('scan').open(bytes).document.project;
   for(const c of rcCases(reference))for(const factMode of modes){
@@ -281,7 +281,7 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
     try{review=host[c.method](c.intent);}catch(e){code=nwGetDiagnostic(e)?.code;if(!permittedRefusal.has(code))throw e;}
     assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
     const attempt=host.attemptWork(),index=attempt.indexReview;
-    if(index)indexedCalls+=index.calls;
+    if(index){indexedCalls+=index.calls;filtered+=index.obstructionFiltered;}
     if(c.expect==='refused'){assert.equal(code,'INVALID_INPUT');assert.equal(review,null);}
     else assert(review,c.id+' '+geometryMode+' '+code);
     const semantic=review?rc3Semantic(review):null;
@@ -306,7 +306,7 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
    console.log('ROYAL_CARTOGRAPHER_TRANSACTION '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,code:scan.code,scan:scan.reviewWork.spent,adaptive:adaptive.reviewWork.spent,apply:scan.apply?.spent??null,index:adaptive.index}));
   }
  }
- assert.equal(scheduled,40);assert(indexedCalls>0,'adaptive path must actually execute');
+ assert.equal(scheduled,40);assert(indexedCalls>0,'adaptive path must actually execute');assert(filtered>0,'scoped relationship filtering must actually execute');
  for(const id of ['parcel-local','building-access','group-access'])assert(coordinatorCoverage.get(id)>0,id+' must execute indexed candidate validation');
 });
 test('RC-3C host lifecycle: actual commit, undo, redo, load, refusal, cancel and independent context',()=>{
@@ -440,4 +440,22 @@ test('RC-4B unrelated building and road obstruction retain first exact refusal',
  witness('building radius boundary',[[x-2,y-1],[x+6,y-1]],2,'access route obstructed by building');
  witness('road crossing',[[-150,390],[-150,410]],2,'access route intersects unrelated road');
  witness('road corridor boundary',[[-160,404],[-140,404]],2,'access route intersects unrelated road');
+});
+
+
+test('RC-4C scoped obstruction filtering is absent from independent proof and closed scope',()=>{
+ const p=rcHost('off').open(rcFixture(RC_COHORT.find(s=>s.id==='sparse-96'))).document.project;
+ const root=nwCreateStructureMeter(),child=nwCreateStructureMeter(),context=nwCreateGeometryIndexContext(),review=nwOpenGeometryReview(root,context);
+ try{
+  const scoped=nwWithGeometryCandidate(root,child,()=>nwValidateRelationships(p,child,{obstructionTelemetry:true}));
+  assert(scoped.obstructionTelemetry.filtered>0);
+  const counts=review.stats();assert.equal(counts.obstructionCalls,1);assert.equal(counts.obstructionCompleted,1);
+  assert.equal(counts.obstructionFiltered,scoped.obstructionTelemetry.filtered);
+  const independent=nwValidateRelationships(p,child,{obstructionTelemetry:true});
+  assert.equal(independent.obstructionTelemetry.filtered,0);assert.deepEqual(review.stats(),counts);
+  const fault=new Error('candidate failed');
+  assert.throws(()=>nwWithGeometryCandidate(root,child,()=>{throw fault;}),e=>e===fault);
+  assert.equal(nwValidateRelationships(p,child,{obstructionTelemetry:true}).obstructionTelemetry.filtered,0);
+ }finally{review.close();}
+ assert.equal(nwValidateRelationships(p,root,{obstructionTelemetry:true}).obstructionTelemetry.filtered,0);
 });
