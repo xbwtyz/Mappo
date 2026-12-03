@@ -62,3 +62,24 @@ test('invalid cuts, protected parcels and unresolved scoped policies refuse atom
  const scoped=structuredClone(base);scoped.world.policies.rules.push({targetId:scoped.world.entities.find(e=>e.kind==='region').id,actor:'manual',action:'create',decision:'deny'});
  assert.throws(()=>nwReserveLand(scoped,nwNormalizeLandIntent(create),nwCreateStructureMeter()),/permission/);
 });
+
+test('RL-1 independent container boundary and retirement proofs, no cascading changes',()=>{
+ const {host:h,base}=fixture(),region=base.world.entities.find(e=>e.kind==='region'),settlement=base.world.entities.find(e=>e.kind==='settlement');
+ const q={operation:'container-create',containerKind:'settlement',minX:90000,minY:90000,maxX:90050,maxY:90050};
+ const p=apply(h,q),id=p.world.entities.find(e=>!get(base,e.id)).id;
+ assert.equal(get(p,id).kind,'settlement');assert.equal(high(p),high(base)+1);assert.equal(p.world.id,base.world.id);
+ assert.deepEqual(p.world.entities.filter(e=>e.id!==id),base.world.entities);
+ const reshaped=apply(h,{operation:'container-reshape',targetId:region.id,minX:80000,minY:80000,maxX:80100,maxY:80100});
+ assert.deepEqual(reshaped.world.entities.filter(e=>e.id!==region.id),p.world.entities.filter(e=>e.id!==region.id));assert.deepEqual(reshaped.world.relations,p.world.relations);
+ const i=nwNormalizeLandIntent({operation:'container-retire',targetId:settlement.id}),res=nwReserveLand(reshaped,i,nwCreateStructureMeter()),r=nwBuildLand(reshaped,i,res);
+ assert.deepEqual(nwVerifyLandDelta(reshaped,r.project,i,res,r.effects),r.effects);assert.deepEqual(r.project.world.entities,reshaped.world.entities.filter(e=>e.id!==settlement.id));
+ const bad=structuredClone(r.project);bad.world.entities.find(e=>e.kind==='building').geometry.transform.x++;
+ assert.throws(()=>nwVerifyLandDelta(reshaped,bad,i,res,r.effects),/unrelated/);
+ assert.throws(()=>nwVerifyLandDelta(reshaped,r.project,i,res,r.effects.slice(1)),/inventory/);
+ const locked=structuredClone(reshaped);locked.world.policies.locks.push({targetId:region.id,aspect:'function'});
+ assert.throws(()=>nwReserveLand(locked,i,nwCreateStructureMeter()),e=>e.diagnostic?.code==='AUTHORITY_RESTRICTION');
+ const scoped=structuredClone(reshaped);scoped.world.policies.rules.push({targetId:region.id,actor:'automated',action:'translate',decision:'deny'});
+ assert.throws(()=>nwReserveLand(scoped,i,nwCreateStructureMeter()),/policy reconciliation/);
+ const done=apply(h,i);assert.deepEqual(done,r.project);assert.deepEqual(h.undo().document.project,reshaped);assert.deepEqual(h.redo().document.project,done);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(done));
+});

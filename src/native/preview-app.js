@@ -948,7 +948,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(request.targetIds.length!==selectedIds.length||!request.targetIds.every(id=>selectedIds.includes(id)))inspectSelection(request.targetIds);
     review=host.previewClearance(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — group deletion';return review;
    }
-   if(['create','reshape','split','retire','policy'].includes(request.operation)){
+   if(['create','reshape','split','container-create','container-reshape','container-retire','retire','policy'].includes(request.operation)){
     if(request.targetId&&request.operation!=='policy'&&selectedId!==request.targetId)inspect(request.targetId);
     review=request.operation==='policy'?host.previewPolicy(request):request.operation==='retire'?host.previewClearance(request):host.previewLand(request);
     displayRoadReview(true);return review;
@@ -1120,11 +1120,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   clearReview();
   try{
    const e=host.view().document.project.world.entities.find(e=>e.id===selectedId);
-   if(e?.kind!=='parcel')throw new NwDiagnosticError('INVALID_INPUT','Select a parcel first',{},'editor');
+   if(!['parcel','settlement','region'].includes(e?.kind))throw new NwDiagnosticError('INVALID_INPUT','Select a parcel, settlement or region first',{},'editor');
    const points=e.geometry.polygons.flatMap(p=>p.outer);
    for(const [id,value] of [['nw-land-minx',Math.min(...points.map(p=>p.x))],['nw-land-maxx',Math.max(...points.map(p=>p.x))],['nw-land-miny',Math.min(...points.map(p=>p.y))],['nw-land-maxy',Math.max(...points.map(p=>p.y))]])el(id).value=String(value);
    el('nw-land-cut').value=String((Number(el('nw-land-minx').value)+Number(el('nw-land-maxx').value))/2);
-   paint();status('Selected parcel bounds loaded; edit values to review');
+   paint();status('Selected '+e.kind+' bounds loaded; edit values to review');
   }catch(e){reportError(e);}
  });
  function previewLand(){
@@ -1133,7 +1133,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const number=id=>{const s=el(id).value;if(!s.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter land coordinates',{},'editor');return Number(s);};
    const operation=el('nw-land-operation').value;
    const op='land-'+operation;
-   const request=operation==='split'?{operation:op,targetId:selectedId,axis:el('nw-land-axis').value,cut:number('nw-land-cut')}:{operation:op,...(operation==='reshape'?{targetId:selectedId}:{}),minX:number('nw-land-minx'),minY:number('nw-land-miny'),maxX:number('nw-land-maxx'),maxY:number('nw-land-maxy')};
+   const bounds=()=>({minX:number('nw-land-minx'),minY:number('nw-land-miny'),maxX:number('nw-land-maxx'),maxY:number('nw-land-maxy')});
+   const request=operation==='container-retire'?{operation,targetId:selectedId}:operation==='container-reshape'?{operation,targetId:selectedId,...bounds()}:['settlement-create','region-create'].includes(operation)?{operation:'container-create',containerKind:operation.split('-')[0],...bounds()}:operation==='split'?{operation:op,targetId:selectedId,axis:el('nw-land-axis').value,cut:number('nw-land-cut')}:{operation:op,...(operation==='reshape'?{targetId:selectedId}:{}),...bounds()};
    previewEditorRequest(request);
   }catch(e){reportError(e);}
  }

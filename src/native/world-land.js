@@ -43,7 +43,82 @@ function nwLandScope(w,target,split,m){
  if(split&&incident.some(r=>r.kind!=='admin-owner'||r.sourceId!==target.id))nwLandFail('unsupported subdivision relationship','UNSUPPORTED_CAPABILITY');
  return incident;
 }
+const NW_CONTAINER_OPERATIONS=['container-create','container-reshape','container-retire'];
+function nwLandContainerIntent(q){
+ const op=q.operation,create=op==='container-create',retire=op==='container-retire';
+ const keys=['operation',...(create?['containerKind']:['targetId']),...(!retire?['minX','minY','maxX','maxY']:[])];
+ if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwLandFail('invalid container request fields');
+ if(create&&!['settlement','region'].includes(q.containerKind)||!create&&(typeof q.targetId!=='string'||!q.targetId))nwLandFail('invalid container target or kind');
+ return Object.freeze({operation:op,...(create?{containerKind:q.containerKind}:{targetId:q.targetId}),...(!retire?nwLandBounds(q):{})});
+}
+function nwLandContainerScope(w,i,m){
+ if(i.operation==='container-create'){nwLandScope(w,null,false,m);return {target:null,incident:[]};}
+ let target=null;const records=new Map(),scopes=new Set();
+ for(const e of w.entities){m.spend();records.set(e.id,e);if(['settlement','region'].includes(e.kind))scopes.add(e.id);if(e.id===i.targetId)target=e;}
+ if(!target||!scopes.has(target.id))nwLandFail('select a settlement or region');
+ const authority=nwCreateAuthority(w,m),retire=i.operation==='container-retire',incident=[];
+ nwRequireAuthority(authority,{id:target.id,actor:'manual',action:retire?'retire':'reshape'});
+ if(!retire)return {target,incident};
+ for(const r of w.relations){m.spend();if(r.sourceId!==target.id&&r.targetId!==target.id)continue;
+  if(!['admin-owner','member-of'].includes(r.kind))nwLandFail('unsupported container dependency','UNSUPPORTED_CAPABILITY');
+  const other=r.sourceId===target.id?r.targetId:r.sourceId;
+  if(!records.has(other))nwLandFail('missing administrative endpoint','INTERNAL_VERIFICATION_DEFECT');
+  nwRequireAuthority(authority,{id:r.id,actor:'manual',action:'detach'},{guard:true});
+  nwRequireAuthority(authority,{id:other,actor:'manual',action:'detach'},{guard:true});
+  incident.push(r);
+ }
+ const removed=new Set([target.id,...incident.map(r=>r.id)]),incoming=incident.some(r=>r.targetId===target.id);
+ // Scope-policy-bearing graphs need explicit reconciliation before detachment.
+ for(const row of [...w.policies.rules,...w.policies.locks]){m.spend();if(removed.has(row.targetId)||incoming&&scopes.has(row.targetId))nwLandFail('container policy reconciliation required','AUTHORITY_RESTRICTION',{affectedRecordIds:[row.targetId]});}
+ return {target,incident};
+}
+function nwLandContainerReserve(base,i,m){
+ nwLandContainerScope(base.world,i,m);
+ return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,i.operation==='container-create'?['container']:[],m);
+}
+function nwLandContainerBuild(base,i,res,m){
+ const w=base.world,{target,incident}=nwLandContainerScope(w,i,m),create=i.operation==='container-create',retire=i.operation==='container-retire',effects=[],entities=[],relations=[],removed=new Set(incident.map(r=>r.id));
+ const addition=create?{id:nwLandId(res,'container'),kind:i.containerKind,origin:'authored',geometry:nwLandRectangle(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}}:null;
+ const continuation=!create&&!retire?{...target,geometry:nwLandRectangle(i)}:null;
+ if(continuation&&JSON.stringify(continuation.geometry)===JSON.stringify(target.geometry))nwLandFail('no actual reshape');
+ for(const e of w.entities){m.spend();if(retire&&e.id===target.id)continue;entities.push(continuation&&e.id===target.id?continuation:e);}
+ if(addition)entities.push(addition);
+ for(const r of w.relations){m.spend();if(!removed.has(r.id))relations.push(r);else effects.push({id:r.id,kind:r.kind,action:'retire',actor:'manual'});}
+ effects.push({id:(addition||target).id,kind:(addition||target).kind,action:create?'create':retire?'retire':'reshape',actor:'manual'});
+ effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+ const project={...base,world:{...w,entities,relations,allocation:create?res.allocation:w.allocation}};
+ return {project,intent:i,effects,evidence:nwValidateRelationships(project,m)};
+}
+function nwLandContainerVerify(before,after,i,res,reported,m){
+ const a=before.world,b=after.world,fail=s=>nwLandFail('container delta '+s,'INTERNAL_VERIFICATION_DEFECT');
+ const eq=(x,y)=>{if(x===y)return true;const u=JSON.stringify(x),v=JSON.stringify(y);m.spend(1+Math.ceil((u.length+v.length)/32));return u===v;};
+ const {target,incident}=nwLandContainerScope(a,i,m),create=i.operation==='container-create',retire=i.operation==='container-retire';
+ const expected=nwLandContainerReserve(before,i,m),newId=nwLandId(expected,'container');
+ if(!eq(res,expected)||!eq(b.allocation,create?expected.allocation:a.allocation))fail('allocation differs');
+ if(!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null}))fail('unrelated metadata changed');
+ const old=new Map(),seen=new Set(),effects=[],removed=new Map(incident.map(r=>[r.id,r]));
+ for(const e of a.entities){m.spend();old.set(e.id,e);}
+ for(const e of b.entities){m.spend();if(seen.has(e.id))fail('duplicate entity');seen.add(e.id);const prior=old.get(e.id);
+  if(prior){
+   if(retire&&e.id===target.id)fail('retired container retained');
+   if(!create&&!retire&&e.id===target.id){if(eq(e,prior)||!eq(e,{...prior,geometry:nwLandRectangle(i)}))fail('incorrect boundary');effects.push({id:e.id,kind:e.kind,action:'reshape',actor:'manual'});}
+   else if(!eq(e,prior))fail('unrelated entity changed');
+  }else{
+   if(!create||e.id!==newId||!eq(e,{id:newId,kind:i.containerKind,origin:'authored',geometry:nwLandRectangle(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}}))fail('unexpected new entity');
+   effects.push({id:e.id,kind:e.kind,action:'create',actor:'manual'});
+  }
+ }
+ for(const e of a.entities){m.spend();if(!seen.has(e.id)){if(!retire||e.id!==target.id)fail('missing preserved entity');effects.push({id:e.id,kind:e.kind,action:'retire',actor:'manual'});}}
+ if(create&&!seen.has(newId))fail('missing new container');
+ const priorRelations=new Map(a.relations.map(r=>[r.id,r])),seenRelations=new Set();
+ for(const r of b.relations){m.spend();if(seenRelations.has(r.id)||removed.has(r.id)||!priorRelations.has(r.id)||!eq(r,priorRelations.get(r.id)))fail('unexpected relationship');seenRelations.add(r.id);}
+ for(const r of a.relations){m.spend();if(!seenRelations.has(r.id)){if(!removed.has(r.id))fail('missing preserved relationship');effects.push({id:r.id,kind:r.kind,action:'retire',actor:'manual'});}}
+ effects.sort((x,y)=>{m.spend();return x.id<y.id?-1:x.id>y.id?1:0;});
+ if(!eq(effects,reported))fail('effect inventory differs');
+ nwValidateRelationships(after,m);return effects;
+}
 export function nwNormalizeLandIntent(q){
+ if(q&&NW_CONTAINER_OPERATIONS.includes(q.operation))return nwLandContainerIntent(q);
  if(!q||!['create','reshape','split'].includes(q.operation))nwLandFail('unsupported land operation','UNSUPPORTED_CAPABILITY');
  const operation=q.operation,targetId=operation==='create'?null:q.targetId;
  if(operation!=='create'&&typeof targetId!=='string')nwLandFail('select an independent parcel');
@@ -55,6 +130,7 @@ export function nwNormalizeLandIntent(q){
 }
 // Reservation is computed only by the trusted host against its exact base.
 export function nwReserveLand(base,intent,m){
+ if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerReserve(base,intent,m);
  const w=base.world,target=intent.operation==='create'?null:nwLandTarget(w,intent.targetId,m);
  const incident=nwLandScope(w,target,intent.operation==='split',m);
  const keys=intent.operation==='reshape'?[]:['parcel',...(intent.operation==='split'&&incident.length?['owner']:[])];
@@ -68,6 +144,7 @@ function nwLandHalves(target,intent){
  return [nwLandRectangle({...b,[hi]:intent.cut}),nwLandRectangle({...b,[lo]:intent.cut})];
 }
 export function nwBuildLand(base,intent,reservation,m=nwCreateStructureMeter()){
+ if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerBuild(base,intent,reservation,m);
  const w=base.world,target=intent.operation==='create'?null:nwLandTarget(w,intent.targetId,m);
  const incident=nwLandScope(w,target,intent.operation==='split',m),effects=[],entities=[],relations=[...w.relations];
  let continuation=null,addition=null;
@@ -88,6 +165,7 @@ export function nwBuildLand(base,intent,reservation,m=nwCreateStructureMeter()){
 }
 // Independently inspect the actual delta and intent, not the proposal write list.
 export function nwVerifyLandDelta(before,after,intent,reservation,reported,m=nwCreateStructureMeter()){
+ if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerVerify(before,after,intent,reservation,reported,m);
  const a=before.world,b=after.world;
  const eq=(x,y)=>{if(x===y)return true;const s=JSON.stringify(x),t=JSON.stringify(y);m.spend(1+Math.ceil((s.length+t.length)/32));return s===t;};
  const fail=s=>nwLandFail('delta '+s,'INTERNAL_VERIFICATION_DEFECT');

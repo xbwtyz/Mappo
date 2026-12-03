@@ -31,7 +31,7 @@ globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].
  return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
 });
 })();`;
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.36.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.37.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -129,6 +129,32 @@ for(const engine of [chromium,firefox]){
    await get('nw-recovery-enable').evaluate(el=>{el.closest('details').open=false;});
   }
   console.log('ROYAL_VAULT_MOUNTED '+JSON.stringify({engine:engine.name(),storageAvailable:vaultAvailable,previous:vaultAvailable,latest:vaultAvailable,corruptFallback:vaultAvailable,acceptedOnly:vaultAvailable,portableIndependent:vaultAvailable}));
+  // RL-1: mounted creation, independent reshape and populated retirement.
+  if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
+  const landsBase=await snapshot();
+  await get('nw-land-operation').selectOption('settlement-create');
+  for(const [id,v] of [['nw-land-minx',5000],['nw-land-miny',5000],['nw-land-maxx',5100],['nw-land-maxy',5100]])await get(id).fill(String(v));
+  await get('nw-land-preview').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),landsBase);
+  await get('nw-apply').click();const landsCreated=await snapshot(),newSettlement=landsCreated.project.world.entities.find(e=>e.kind==='settlement'&&!landsBase.project.world.entities.some(x=>x.id===e.id));
+  assert(newSettlement);assert.equal(landsCreated.project.world.id,landsBase.project.world.id);
+  assert.deepEqual(landsCreated.project.world.entities.filter(e=>e.id!==newSettlement.id),landsBase.project.world.entities);assert.deepEqual(landsCreated.project.world.relations,landsBase.project.world.relations);
+  const ls=await page.evaluate(id=>window.Mappo.edit.preview({operation:'container-reshape',targetId:id,minX:4990,minY:4990,maxX:5120,maxY:5120}),newSettlement.id);
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),ls);
+  const landsReshaped=await snapshot();assert.notDeepEqual(landsReshaped.project.world.entities.find(e=>e.id===newSettlement.id),newSettlement);
+  const lr=await page.evaluate(id=>window.Mappo.edit.preview({operation:'container-retire',targetId:id}),newSettlement.id);
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),lr);
+  assert.deepEqual((await snapshot()).project.world.entities,landsBase.project.world.entities);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,landsReshaped.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project.world.entities,landsBase.project.world.entities);
+  const originalRegion=landsBase.project.world.entities.find(e=>e.kind==='region'),incident=landsBase.project.world.relations.filter(r=>r.sourceId===originalRegion.id||r.targetId===originalRegion.id);
+  assert(incident.length>0);
+  const rr=await page.evaluate(id=>window.Mappo.edit.preview({operation:'container-retire',targetId:id}),originalRegion.id);
+  assert.deepEqual(rr.effects.map(e=>e.id).sort(),[originalRegion.id,...incident.map(r=>r.id)].sort());
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),rr);
+  const landsRetired=await snapshot();assert.deepEqual(landsRetired.project.world.entities,landsBase.project.world.entities.filter(e=>e.id!==originalRegion.id));
+  assert.deepEqual(landsRetired.project.world.relations,landsBase.project.world.relations.filter(r=>!incident.some(x=>x.id===r.id)));
+  await get('nw-open').setInputFiles({name:'rl1-restore.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  console.log('ROYAL_NEW_SETTLEMENTS '+JSON.stringify({engine:engine.name(),secondSettlement:true,farBoundary:true,populatedRetirement:true,contentsPreserved:true,undoRedo:true,apiParity:true}));
   // U-09B3: mounted editor policy parity, isolated from the rotation cohort.
   const checkbox=get('nw-allow-access-loss'),panel=get('nw-connectivity-review');
   assert.equal(await checkbox.isChecked(),false);
