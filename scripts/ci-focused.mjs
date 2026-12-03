@@ -81,7 +81,7 @@ const nativePreviewTool=path=>['scripts/development/native-standalone.mjs','scri
 // Frozen Royal Procession browser-only diagnostics, not a general tooling exemption.
 const nativeTournamentTool=path=>['scripts/development/native-group-api-tournament.mjs','.github/workflows/royal-procession.yml','docs/development/checkpoints/schema-12-royal-procession-cohort-v1.json'].includes(path);
 // Owner-approved exact non-runtime Renaissance documentation admission.
-const nativeDesignDocs=new Set(['AGENTS.md','docs/designs/royal-renaissance/desktop.svg','docs/designs/royal-renaissance/ultrawide.svg']);
+const nativeDesignDocs=new Set(['AGENTS.md','README.md','docs/designs/royal-renaissance/desktop.svg','docs/designs/royal-renaissance/ultrawide.svg']);
 const nativeAllowed=path=>nativeSource(path)||nativeTest(path)||nativePreviewTool(path)||nativeTournamentTool(path)||nativeDesignDocs.has(path)||
   path==='scripts/ci-focused.mjs'||/^docs\/.+\.md$/.test(path)||
   /^docs\/development\/checkpoints\/schema-12-nw10-cohort-v[12]\.json$/.test(path)||

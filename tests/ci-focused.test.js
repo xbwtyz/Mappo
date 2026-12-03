@@ -366,3 +366,22 @@ test('Fireproof exact browser helper retains isolated Scout across cumulative an
  assert.deepEqual(selectTests(correction,inventory,true,false,'isolated').tests,[...inventory].sort());
  assert.deepEqual(selectTests([...correction,'tests/native-deleted.test.js'],inventory,false,false,'isolated').tests,[...inventory].sort());
 });
+
+
+test('Housekeeping exact root README retains isolated Scout without admitting shared production paths',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
+ const native=['tests/native-preview.test.js','tests/native-public-api.test.js'];
+ const inventory=[...inv,...native],correction=['scripts/ci-focused.mjs','tests/ci-focused.test.js'];
+ const cumulative=['src/native/preview-app.js',...native,'README.md',...correction];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative,push:correction,inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ const selected=selectTests(correction,inventory,false,false,'isolated');
+ assert.deepEqual(selected.profiles,['infrastructure','native-foundation']);assert(native.every(f=>selected.tests.includes(f)));
+ assert.equal(nativeFoundationRoute({...args,push:['README.md']}),'isolated');
+ assert.deepEqual(selectTests(['README.md'],inventory,false,false,'isolated').profiles,['native-foundation']);
+ for(const path of ['README.html','README-other.md','package.json','src/core/geometry.js','scripts/build.mjs','.github/workflows/unknown.yml']){
+  assert.equal(nativeFoundationRoute({...args,cumulative:[...cumulative,path]}),'fallback');
+  assert.equal(nativeFoundationRoute({...args,push:[path]}),'fallback');
+ }
+ for(const change of [{mainTip:head},{baseline:head},{base:null},{inventory:inventory.filter(p=>p!==native[0])}])assert.equal(nativeFoundationRoute({...args,...change}),'fallback');
+});
