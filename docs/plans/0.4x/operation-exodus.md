@@ -1,4 +1,6 @@
-# Operation Exodus — independent New World repository
+# Operation Exodus — independent repository proposal (superseded)
+
+> Owner superseded this transfer on 2026-12-02 Pacific; continue in the existing Mappo repository under [Operation Housekeeping](operation-housekeeping.md). MappoStudio is the application name. No transfer completion is claimed. The original proposal below is retained as historical context.
 
 Owner authorized 2026-12-02 Pacific. Source: xbwtyz/Mappo, feature/new-world-native-foundation, draft PR #165. Destination: xbwtyz/Mappo-New-World. Preserve the qualified branch's entire ancestral Git history, exact committed tree and permanent IDs; no migration of Schema 11 or older saves, no release of Mappo 0.4.0 until all New World work completes. Repository separation is not a release, and does not authorize changes to legacy main.
 
@@ -21,3 +23,5 @@ Use an independent empty repository, not a fork. Existing Git history is preserv
 Initial connector supports existing-repository reads and Git object/ref writes, but not independent repository creation or cross-repository Git pack transfer. Owner may create the empty destination and perform ordinary Git push using their authenticated Git client. Reconnect/authorize destination for subsequent development. Do not claim migration until refs and content are verified.
 
 EX-01 pending corrective Scout. EX-02–EX-07 pending. Continue only after exact departure qualification.
+
+EX-01 ultimately qualified at `032ee6956bf0c66f281f71fbdd90d885a1301c68` (Scout 18/18, Native Preview and draft CI passed). EX-02 onward superseded, not completed.

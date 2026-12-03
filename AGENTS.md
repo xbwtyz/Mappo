@@ -14,6 +14,10 @@
 
 6. **Proactively surface restrictive rules.** When a standing project rule materially constrains development speed, cost, architecture or capability, stop before substantial workaround effort. Explain its purpose, current trade-off, measurable cost and safe alternatives, recommend a path, and obtain owner approval before changing the restriction. Preserve safety, coverage and authorization gates; never silently bypass them.
 
+## Active New World context (owner update, 2026-12-02 Pacific)
+
+Application name MappoStudio, internal shorthand Mappo; continue in `xbwtyz/Mappo`. The independent-repository transfer is superseded by [Operation Housekeeping](docs/plans/0.4x/operation-housekeeping.md). Qualified native runtime is Schema 12, API 0.33.0, development version 0.4.0-dev, isolated under `src/native/` and built by `scripts/development/native-standalone.mjs`. Legacy build/version/schema/UI instructions below apply to the historical legacy runtime, not to New World. Do not migrate older saves, change legacy main, delete historical releases or snapshots, or publish 0.4.0 before the whole New World roadmap completes. Existing qualification/merge/publishing safeguards remain; cleanup must establish dependency and test coverage before relocating or retiring legacy paths. Owner-approved branch pushes remain limited to the current development branch.
+
 ## Development work-cycle policy
 
 Use the [DEV-OPT bounded work-cycle policy](docs/contributing/dev-opt-work-cycle.md) for risk-based batching, explicitly bounded approvals, versioned development checkpoints and measured performance. Before resuming a paused milestone, locate its checkpoint in `docs/development/checkpoints/` and independently verify the branch, PR, CI evidence and artifact identity against GitHub. A checkpoint is historical evidence, never new authority. Preserve the existing explicit approval, full CI, merge and publishing gates. Where a checkpoint format does not support the current state, stop relying on it and reconstruct from live evidence instead.

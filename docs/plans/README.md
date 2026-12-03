@@ -4,7 +4,13 @@
 
 [Home](../../README.md) · [Published 0.2.0 notes](../releases/v0.2.0.md) · [Completed 0.2 roadmap](../history/0.2/README.md) · [Agent policy](../contributing/development-rules.md)
 
-For current development milestones and proposed work, see the [0.2.x planning index](0.2x/README.md) and [status table](0.2x/ROADMAP_0_2X.md).
+## Active development — MappoStudio / New World (0.4.0-dev, Schema 12)
+
+The current development line is `feature/new-world-native-foundation` (draft PR #165). U-09A qualified at `032ee6956bf0c66f281f71fbdd90d885a1301c68`. The independent repository transfer is superseded by [Operation Housekeeping](0.4x/operation-housekeeping.md). After organizational cleanup, resume [Royal Access Emancipation](0.4x/royal-access-emancipation.md) at U-09B, then the remaining New World milestones. The entire New World operation, not this campaign alone, is the 0.4.0 release gate.
+
+[Royal Renaissance](0.4x/royal-renaissance.md) · [Royal Instruments II](0.4x/royal-instruments-ii.md) · [Operation Fireproof](0.4x/operation-fireproof.md) · [Connected road width reconciliation](0.4x/connected-road-width-reconciliation.md)
+
+The following earlier milestones and [0.2.x planning index](0.2x/README.md) are historical references, not the active roadmap.
 
 ## Mappo 0.1.0 — First stable release (historical)
 
