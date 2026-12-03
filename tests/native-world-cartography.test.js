@@ -743,3 +743,99 @@ test('RC-6A timekeeper distribution labels sample count and nearest-rank tail',(
  assert.deepEqual(rcTimeDistribution([4,1,3,2]),{n:4,p50:2.5,p95:4});
  assert.deepEqual(rcTimeDistribution([0]),{n:1,p50:0,p95:0});
 });
+
+// RC-6B: sequential adversarial transactions on the same two live hosts.
+// No independent full tournament, no new allowance and no extra edit authority.
+test('RC-6B Royal Calamity: optimized network edits, authority, consent and lifecycle',()=>{
+ const bytes=rcFixture(RC_COHORT[2]),hosts=['scan','adaptive-seal'].map(mode=>rc3Host(mode)),rows=[];
+ hosts.forEach(h=>h.open(bytes));
+ const canonical=h=>nwCanonicalWorldBytes(h.view().document.project);
+ function parity(){
+  assert.deepEqual(canonical(hosts[0]),canonical(hosts[1]));
+  assert.deepEqual(hosts[0].history(),hosts[1].history());
+  assert.deepEqual(hosts[0].view().document.project.world.allocation,hosts[1].view().document.project.world.allocation);
+ }
+ function review(method,intent){
+  const before=hosts.map(h=>h.view()),history=hosts.map(h=>h.history());
+  const r=hosts.map(h=>h[method](intent));
+  assert.deepEqual(rc3Semantic(r[0]),rc3Semantic(r[1]));
+  assert.deepEqual(r[0].attempts?.map(({work,...a})=>a),r[1].attempts?.map(({work,...a})=>a));
+  hosts.forEach((h,i)=>{assert.equal(h.view(),before[i]);assert.deepEqual(h.history(),history[i]);assert(h.attemptWork().review.spent<=2000000);});
+  return r;
+ }
+ function commit(label,method,intent,check){
+  const r=review(method,intent),before=hosts.map(h=>h.view());
+  hosts.forEach((h,i)=>{
+   h.applyMove(r[i],r[i].effects.map(e=>e.id));assert.notEqual(h.view(),before[i]);
+   assert(h.attemptWork().apply.spent<=4000000);
+   nwValidateRelationships(h.view().document.project,nwCreateStructureMeter(),{strictConnectivity:true});
+  });
+  parity();check?.(r[1],hosts[1]);
+  rows.push({label,outcome:'committed',scan:hosts[0].attemptWork(),optimized:hosts[1].attemptWork()});
+  return r[0];
+ }
+ function refuse(label,fn,expected){
+  const before=hosts.map(h=>h.view()),history=hosts.map(h=>h.history()),diagnostics=[];
+  hosts.forEach((h,i)=>{
+   assert.throws(()=>fn(h,i),e=>{const code=nwGetDiagnostic(e)?.code;assert(code,label);if(expected)assert.equal(code,expected);diagnostics.push({code,message:e.message});return true;});
+   assert.equal(h.view(),before[i]);assert.deepEqual(h.history(),history[i]);
+  });
+  assert.deepEqual(diagnostics[0],diagnostics[1]);parity();rows.push({label,outcome:'refused',diagnostic:diagnostics[0]});
+ }
+ const crossing={operation:'road-draw',nodes:[{x:-150,y:380},{x:-150,y:420}],width:4};
+ const original=hosts[0].view().document.project.world.entities.find(e=>e.kind==='road'&&hosts[0].view().document.project.world.entities.some(j=>j.id===e.payload.startId&&j.geometry.position.x===-200&&j.geometry.position.y===400));assert(original);
+ commit('protect original road','previewPolicy',{operation:'policy',kind:'lock',targetId:original.id,aspect:'geometry',enabled:true});
+ refuse('protected crossing',h=>h.previewRoad(crossing),'AUTHORITY_RESTRICTION');
+ commit('release protection','previewPolicy',{operation:'policy',kind:'lock',targetId:original.id,aspect:'geometry',enabled:false});
+ commit('actual four-way crossing','previewRoad',crossing,(r,h)=>{
+  const w=h.view().document.project.world,j=w.entities.find(e=>e.kind==='junction'&&e.geometry.position.x===-150&&e.geometry.position.y===400);
+  assert(j);assert.equal(w.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(j.id)).length,4);assert(h.attemptWork().indexApply.filtered>0);
+ });
+ const q={operation:'road-draw',nodes:[{x:500,y:500},{x:560,y:500}],width:12};
+ const first=review('previewRoad',q),second=review('previewRoad',q);
+ refuse('superseded review',(h,i)=>h.applyMove(first[i],first[i].effects.map(e=>e.id)),'STALE_REVIEW');
+ // Stale Apply consumes pending; get a new genuine Review.
+ const fresh=review('previewRoad',q);
+ refuse('incomplete creation consent',(h,i)=>h.applyMove(fresh[i],fresh[i].effects.slice(1).map(e=>e.id)),'CONSENT_REQUIRED');
+ const wide=commit('wide independent road','previewRoad',q),id=wide.effects.find(e=>e.kind==='road'&&e.action==='create').id;
+ commit('bent corridor reshape','previewRoad',{operation:'road-reshape',targetId:id,interior:[{x:530,y:510}]});
+ commit('wide bent corridor','previewRoad',{operation:'road-width',targetId:id,width:16});
+ commit('retire independent road','previewRoad',{operation:'road-retire',targetId:id},(r,h)=>assert(!h.view().document.project.world.entities.some(e=>e.id===id)));
+ hosts.forEach(h=>h.undo());parity();assert(hosts[1].view().document.project.world.entities.some(e=>e.id===id));
+ hosts.forEach(h=>h.redo());parity();assert(!hosts[1].view().document.project.world.entities.some(e=>e.id===id));
+ const nextQ={operation:'road-draw',nodes:[{x:-99900,y:-99900},{x:-99840,y:-99900}],width:8};
+ const stale=review('previewRoad',nextQ);
+ const saved=hosts.map(h=>h.save());assert.deepEqual(saved[0],saved[1]);
+ hosts.forEach((h,i)=>h.open(saved[i]));parity();
+ refuse('stale after archive reload',(h,i)=>h.applyMove(stale[i],stale[i].effects.map(e=>e.id)),'STALE_REVIEW');
+ commit('large negative-coordinate road after reload','previewRoad',nextQ,(r,h)=>assert(h.attemptWork().indexApply.filtered>0));
+ console.log('ROYAL_CALAMITY_CARTOGRAPHY '+JSON.stringify({rows,atomic:true,canonicalParity:true,historyParity:true}));
+});
+test('RC-6B huge courtyard envelope, index overflow and collision ordering',()=>{
+ const base=rc3Host('scan').open(rcFixture(RC_COHORT[3])).document.project,staged=structuredClone(base),decor=staged.world.entities.filter(e=>e.kind==='building'&&e.payload.functionalClass==='decorative'&&e.geometry.transform.x<=-400);
+ assert(decor.length>=2);const [outer,inner]=decor;
+ const rect=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+ outer.geometry.transform={x:-5000,y:-5000,z:0,rotation:0};
+ outer.geometry.polygons=[{outer:rect(0,0,1024,1024),holes:[rect(32,32,960,960).reverse()]}];
+ inner.geometry.transform={x:-4500,y:-4500,z:0,rotation:0};
+ const valid=JSON.stringify(staged);
+ rc5ProofPair('huge courtyard overflow with contained detached building',m=>rc5Relationship(staged,m));
+ assert.equal(JSON.stringify(staged),valid);
+ // Force a real collision with the same oversized envelope; must not
+ // lose overflow candidates or mistake a fresh proof for old acceptance.
+ inner.geometry.transform.x=-4999;inner.geometry.transform.y=-4999;
+ rc5ProofPair('huge courtyard wall conflict',m=>rc5Relationship(staged,m),'GEOMETRIC_CONFLICT');
+ rc5ProofPair('huge courtyard early exhaustion',m=>rc5Relationship(staged,m),'RESOURCE_EXHAUSTED',1);
+});
+test('RC-6B Royal Seal does not transfer between meters or survive a failed encode',()=>{
+ const base=rc3Host('scan').open(rcFixture(RC_COHORT[2])).document.project,m=nwCreateStructureMeter(),other=nwCreateStructureMeter(),token=nwCreateGeometryIndexContext(),token2=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token),scope2=nwOpenGeometryReview(other,token2);
+ const ledger=nwCreateRoyalLedger(),bytes=nwCanonicalWorldBytes(base);
+ try{
+  const wrong=ledger.observe(()=>nwWithCanonicalSeal(base,m,()=>nwValidateRelationships(base,other),()=>nwCanonicalWorldBytes(base,m)));
+  assert.equal(wrong.used,false);assert.deepEqual(wrong.encoded,bytes);
+  assert.throws(()=>nwWithCanonicalSeal(base,m,()=>nwValidateRelationships(base,m),()=>{nwCanonicalWorldBytes(base,m);throw Error('encode failed');}),/encode failed/);
+  assert.deepEqual(ledger.observe(()=>nwCanonicalWorldBytes(base,m)),bytes);
+  assert.equal(ledger.stats().events.filter(e=>e.kind==='canonical-seal').length,0);
+  const fresh=nwWithCanonicalSeal(base,m,()=>nwValidateRelationships(base,m),()=>nwCanonicalWorldBytes(base,m));assert.equal(fresh.used,true);assert.deepEqual(fresh.encoded,bytes);
+ }finally{scope.close();scope2.close();nwResetGeometryIndexContext(token);nwResetGeometryIndexContext(token2);}
+});
