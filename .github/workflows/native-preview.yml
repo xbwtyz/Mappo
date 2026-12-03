@@ -82,7 +82,8 @@ jobs:
         run: |
           npm ci --prefix scripts/development/native-browser-deps --include=dev --omit=optional --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
           ln -s native-browser-deps/node_modules scripts/development/node_modules
-          git diff --exit-code -- scripts/development/native-browser-deps/package.json scripts/development/native-browser-deps/package-lock.json
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          git -c safe.directory="$GITHUB_WORKSPACE" diff --exit-code HEAD -- scripts/development/native-browser-deps/package.json scripts/development/native-browser-deps/package-lock.json
       - name: Verify essential native offline browser witnesses
         if: needs.route.outputs.mode == 'scout' || needs.route.outputs.mode == 'vanguard-rotation'
         env:

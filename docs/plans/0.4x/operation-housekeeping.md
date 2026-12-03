@@ -192,3 +192,8 @@ Exact RG-01 `5f12250f6b12bba64f817ed6e62515e3ee2ccc08` qualified isolated Scout 
 ## RG-03A qualified; RG-03B test-only dependency isolation
 
 Exact RG-03A `46255f2b862aea44e8afa7649873a07c374c4c9b` passed 18/18 and browser Scout, verified pinned Docker digest and action identities, draft green. RG-03B adds private Playwright lock and integrity-checked scriptless npm ci in two active browser workflows, optional macOS dependency omitted, root runtime unchanged, exact routing and graph regressions. Direct registry verification pending actual hosted install. No Grand, full or successor request. [Royal Guard](operation-royal-guard.md). Qualification pending.
+
+
+## RG-03B1 correction
+
+Exact RG-03B `d4969fad0fc9b8081d897d9ed6ff371cdefea961` Fast and draft green, Preview red (47035461493): npm ci installed two packages successfully; container Git diff compared two different manifest files instead of committed versions. Correct exact-source/scoped safe.directory and explicit HEAD comparison in both browser workflows; regression added. No weakening integrity or runtime changes, no Grand. Qualification pending; RG-03C deferred.

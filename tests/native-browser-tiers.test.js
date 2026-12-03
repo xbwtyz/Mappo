@@ -91,6 +91,8 @@ test('Royal Guard test-only Playwright graph is locked, scriptless and separated
   const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
   assert(workflow.includes('npm ci --prefix scripts/development/native-browser-deps --include=dev --omit=optional --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/'));
   assert(workflow.includes('ln -s native-browser-deps/node_modules scripts/development/node_modules'));
+  assert(workflow.includes('git -c safe.directory="$GITHUB_WORKSPACE" diff --exit-code HEAD -- scripts/development/native-browser-deps/package.json scripts/development/native-browser-deps/package-lock.json'));
+  assert(!workflow.includes('git diff --exit-code -- scripts/development/native-browser-deps/package.json'));
   assert(!workflow.includes('npm install --no-save --no-package-lock playwright'));
  }
  const workflow=readFileSync(new URL('../.github/workflows/native-preview.yml',import.meta.url),'utf8');
