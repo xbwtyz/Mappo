@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {literalNames,referenceClass,auditDistReferences,emitAudit} from '../scripts/development/native-dist-reference-audit.mjs';
 import {credentialKinds,workflowFindings,auditCounts} from '../scripts/development/native-security-sentinel.mjs';
 import { nativeFoundationRoute, changeRange, selectTests, verifiedMainRun, MAIN_JOBS, adaptiveFocusGroups, verifyFocusPlan, verifyFocusReports, NATIVE_SMOKE_TESTS, verifyNativeSmoke, nativeBuildLane, partitionNativeGroups, focusedShardBuildLane } from '../scripts/ci-focused.mjs';
 const head='a'.repeat(40),before='b'.repeat(40),main='c'.repeat(40),old='d'.repeat(40);
@@ -588,4 +590,30 @@ test('Royal Guard Sentinel has exact isolated infrastructure admission',()=>{
  assert.equal(nativeFoundationRoute(args),'isolated');
  assert.deepEqual(selectTests(tools,inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
  assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-security-sentinel-other.mjs']}),'fallback');
+});
+
+
+test('HK-05B1 reference audit exact path admission and literal matching',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',native=['tests/native-preview.test.js'],inventory=[...inv,...native],path='scripts/development/native-dist-reference-audit.mjs';
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,path],push:[path],inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ assert.deepEqual(selectTests([path],inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
+ assert.equal(nativeFoundationRoute({...args,push:[path+'.extra']}),'fallback');
+ const names=['mappo-0.1.0.html','mappo-0.2.0.html'];
+ assert.deepEqual(literalNames('../dist/MAPPO-0.1.0.HTML and mappo-0.2.0.html',names),names);
+ assert.deepEqual(literalNames('mappo-0.1.0Xhtml',names),[]);
+ assert.equal(referenceClass('dist/mappo-0.1.0.html'),'generated');
+ assert.equal(referenceClass('docs/history.md'),'documentation-or-evidence');
+ assert.equal(referenceClass('tests/ci-focused.test.js'),'potential-active-consumer');
+});
+test('HK-05B1 explicitly requested hosted distribution reference census',()=>{
+ // Never add a recurring repository-wide scan to ordinary Scout or full CI.
+ if(process.env.GITHUB_ACTIONS!=='true')return;
+ const message=execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'});
+ if(!message.includes('[native-dist-audit]'))return;
+ assert.equal(execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),process.env.GITHUB_SHA);
+ const report=auditDistReferences();
+ assert.equal(report.rows.length,130);
+ assert.equal(report.rows.filter(r=>!r.protected).length,128);
+ emitAudit(report);
 });
