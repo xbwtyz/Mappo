@@ -12,7 +12,7 @@ import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transa
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships } from './world-relationships.js';
-import { nwWithGeometryCandidate } from './world-geometry.js';
+import { nwWithGeometryCandidate,nwWithCoordinatorProof } from './world-geometry.js';
 import {nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads} from './world-crossroads.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import { nwInheritFacts } from './world-facts.js';
@@ -207,7 +207,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    m.spend();const {plan,proposal}=nwLedgerMeasure(m,'coordinator-candidate',()=>nwWithGeometryCandidate(root,m,build));
    // Only complete verified candidates qualify. Failure of an independent
    // delta assertion is a defect, not a reason to try a different engine.
-   try{nwLedgerMeasure(m,'coordinator-proof',()=>nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m));}
+   try{nwLedgerMeasure(m,'coordinator-proof',()=>nwWithCoordinatorProof(root,m,!i.allowAccessLoss&&!i.allowClearance&&!i.allowReconstruction&&['direct','access'].includes(plan.strategy),()=>nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m)));}
    catch(e){if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;nwCoordFail('independent verification failed: '+String(e?.message??e));}
    attempts.push(nwLedgerAttempt({strategy:label,result:'verified',work:m.snapshot().spent-before}));
    return {plan,proposal,attempts};
@@ -368,7 +368,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   const before=m.snapshot().spent;
   try{
    m.spend();const {plan,proposal}=nwLedgerMeasure(m,'coordinator-candidate',()=>nwWithGeometryCandidate(root,m,build));
-   try{nwLedgerMeasure(m,'coordinator-proof',()=>nwVerifyGroupDelta(base,proposal.project,intent,plan,proposal.effects,m,allowClearance));}
+   try{nwLedgerMeasure(m,'coordinator-proof',()=>nwWithCoordinatorProof(root,m,!intent.allowAccessLoss&&!allowClearance&&['direct','same-provider','alternate-provider'].includes(plan.strategy),()=>nwVerifyGroupDelta(base,proposal.project,intent,plan,proposal.effects,m,allowClearance)));}
    catch(e){if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;nwCoordFail('independent group verification failed: '+String(e?.message??e));}
    // Retain the detached candidate result vocabulary for existing callers;
    // admission now requires independent verification, not merely geometry.

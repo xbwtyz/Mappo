@@ -1,0 +1,708 @@
+{
+  "version": 1,
+  "head": "16efc58887b2fce128c153b31e6d85f2940a8f3d",
+  "run": 47210733153,
+  "job": 144627289530,
+  "rows": [
+    {
+      "label": "complex courtyard, multipart and bent road",
+      "code": null,
+      "scan": 74319,
+      "adaptive": 46227,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 920,
+        "obstructionSetupWork": 793
+      }
+    },
+    {
+      "label": "courtyard collision ordering",
+      "code": "GEOMETRIC_CONFLICT",
+      "scan": 44997,
+      "adaptive": 41200,
+      "counts": {
+        "calls": 1,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "through building",
+      "code": "RELATIONSHIP_CONFLICT",
+      "scan": 70986,
+      "adaptive": 44311,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "building radius boundary",
+      "code": "RELATIONSHIP_CONFLICT",
+      "scan": 70999,
+      "adaptive": 44324,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "road crossing",
+      "code": "RELATIONSHIP_CONFLICT",
+      "scan": 73565,
+      "adaptive": 44394,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "road corridor boundary",
+      "code": "RELATIONSHIP_CONFLICT",
+      "scan": 73833,
+      "adaptive": 44398,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "small-native parcel-local",
+      "code": null,
+      "scan": 192,
+      "adaptive": 192,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "small-native building-access",
+      "code": null,
+      "scan": 10123,
+      "adaptive": 10123,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 2,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "small-native group-access",
+      "code": null,
+      "scan": 10990,
+      "adaptive": 10990,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 2,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "small-native forged effects",
+      "code": "INTERNAL_VERIFICATION_DEFECT",
+      "scan": 1711,
+      "adaptive": 1711,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "small-native mutated group candidate",
+      "code": "INTERNAL_VERIFICATION_DEFECT",
+      "scan": 199,
+      "adaptive": 199,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "small-native road-local",
+      "code": null,
+      "scan": 13214,
+      "adaptive": 13214,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 2,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "large-native parcel-local",
+      "code": null,
+      "scan": 938,
+      "adaptive": 938,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "large-native building-access",
+      "code": null,
+      "scan": 128374,
+      "adaptive": 51214,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 2880,
+        "obstructionSetupWork": 392
+      }
+    },
+    {
+      "label": "large-native group-access",
+      "code": null,
+      "scan": 131624,
+      "adaptive": 54464,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 2880,
+        "obstructionSetupWork": 392
+      }
+    },
+    {
+      "label": "large-native forged effects",
+      "code": "INTERNAL_VERIFICATION_DEFECT",
+      "scan": 6873,
+      "adaptive": 6873,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "large-native mutated group candidate",
+      "code": "INTERNAL_VERIFICATION_DEFECT",
+      "scan": 842,
+      "adaptive": 842,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "large-native road-local",
+      "code": null,
+      "scan": 146355,
+      "adaptive": 67523,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 2928,
+        "obstructionSetupWork": 396
+      }
+    },
+    {
+      "label": "sparse-96 parcel-local",
+      "code": null,
+      "scan": 672,
+      "adaptive": 672,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "sparse-96 building-access",
+      "code": null,
+      "scan": 75223,
+      "adaptive": 48545,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 896,
+        "obstructionSetupWork": 768
+      }
+    },
+    {
+      "label": "sparse-96 group-access",
+      "code": null,
+      "scan": 79410,
+      "adaptive": 52728,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 896,
+        "obstructionSetupWork": 768
+      }
+    },
+    {
+      "label": "sparse-96 forged effects",
+      "code": "INTERNAL_VERIFICATION_DEFECT",
+      "scan": 8471,
+      "adaptive": 8471,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "sparse-96 mutated group candidate",
+      "code": "INTERNAL_VERIFICATION_DEFECT",
+      "scan": 1980,
+      "adaptive": 1980,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "sparse-96 road-local",
+      "code": null,
+      "scan": 86190,
+      "adaptive": 59144,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 904,
+        "obstructionSetupWork": 772
+      }
+    },
+    {
+      "label": "dense-96 parcel-local",
+      "code": null,
+      "scan": 672,
+      "adaptive": 672,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "dense-96 building-access",
+      "code": null,
+      "scan": 75223,
+      "adaptive": 49913,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 896,
+        "obstructionSetupWork": 768
+      }
+    },
+    {
+      "label": "dense-96 group-access",
+      "code": null,
+      "scan": 79410,
+      "adaptive": 54096,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 896,
+        "obstructionSetupWork": 768
+      }
+    },
+    {
+      "label": "dense-96 forged effects",
+      "code": "INTERNAL_VERIFICATION_DEFECT",
+      "scan": 8471,
+      "adaptive": 8471,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "dense-96 mutated group candidate",
+      "code": "INTERNAL_VERIFICATION_DEFECT",
+      "scan": 1980,
+      "adaptive": 1980,
+      "counts": {
+        "calls": 0,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 0,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "dense-96 road-local",
+      "code": null,
+      "scan": 85926,
+      "adaptive": 60248,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 904,
+        "obstructionSetupWork": 772
+      }
+    },
+    {
+      "label": "large negative coordinates",
+      "code": null,
+      "scan": 70919,
+      "adaptive": 44238,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 896,
+        "obstructionSetupWork": 768
+      }
+    },
+    {
+      "label": "mutated after successful fresh proof",
+      "code": "GEOMETRIC_CONFLICT",
+      "scan": 38663,
+      "adaptive": 39098,
+      "counts": {
+        "calls": 1,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "same tiny budget",
+      "code": "RESOURCE_EXHAUSTED",
+      "scan": 0,
+      "adaptive": 0,
+      "counts": {
+        "calls": 1,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "inherited authority hard lock",
+      "code": "AUTHORITY_RESTRICTION",
+      "scan": 71114,
+      "adaptive": 44436,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 896,
+        "obstructionSetupWork": 768
+      }
+    },
+    {
+      "label": "fresh proof after failures",
+      "code": null,
+      "scan": 70919,
+      "adaptive": 44241,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 896,
+        "obstructionSetupWork": 768
+      }
+    }
+  ]
+}

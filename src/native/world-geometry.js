@@ -182,16 +182,33 @@ function nwGeoBoxesMeet(a,b,pad=0){
 // The exact box predicate still runs in the original canonical pair order.
 const NW_GEO_INDEX_CONTEXTS=new WeakMap(),NW_GEO_REVIEW_METERS=new WeakMap();
 // Root Review and explicitly scoped coordinator candidate construction.
-// No implicit propagation through leases; separate candidate verification,
-// host independent proof and Apply do not attach.
-export function nwOpenGeometryReview(m,token){
+// No implicit propagation through leases; independent Review proofs may
+// explicitly open separate fresh contexts. Apply does not attach.
+export function nwOpenGeometryReview(m,token,{proofEnabled=false}={}){
  if(!NW_GEO_INDEX_CONTEXTS.has(token)||NW_GEO_REVIEW_METERS.has(m))nwGeoFail('invalid internal review index scope','INVALID_INPUT');
  const counts={calls:0,completed:0,rebuilt:0,reused:0,updated:0,scan:0,coordinatorCalls:0,coordinatorCompleted:0,obstructionCalls:0,obstructionCompleted:0,obstructionFiltered:0,obstructionSetupWork:0};
- const scope={token,counts};NW_GEO_REVIEW_METERS.set(m,scope);
+ if(proofEnabled)Object.assign(counts,{proofScopes:0,proofCalls:0,proofCompleted:0,proofFiltered:0,proofReused:0});
+ const scope={token,counts,proofEnabled};NW_GEO_REVIEW_METERS.set(m,scope);
  return Object.freeze({
   close(){if(NW_GEO_REVIEW_METERS.get(m)===scope)NW_GEO_REVIEW_METERS.delete(m);},
+  proof(meter,eligible,run){return proofEnabled&&eligible?nwFreshGeometryProof(meter,counts,run):run();},
   stats(){return Object.freeze({...counts});}
  });
+}
+// Each independent proof creates and discards its own index. It retains the
+// original meter/lease and never inherits the candidate index or approval.
+function nwFreshGeometryProof(m,counts,run){
+ const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+ counts.proofScopes++;
+ try{return run();}
+ finally{
+  scope.close();nwResetGeometryIndexContext(token);
+  const stats=scope.stats();counts.proofCalls+=stats.calls;counts.proofCompleted+=stats.completed;counts.proofFiltered+=stats.obstructionFiltered;counts.proofReused+=stats.reused;
+ }
+}
+export function nwWithCoordinatorProof(root,m,eligible,run){
+ const parent=NW_GEO_REVIEW_METERS.get(root);
+ return parent?.proofEnabled&&eligible?nwFreshGeometryProof(m,parent.counts,run):run();
 }
 // The coordinator borrows the existing review index only for the synchronous
 // candidate builder. Both meters still charge the original bounded lease.

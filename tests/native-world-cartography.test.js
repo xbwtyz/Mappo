@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {RC_COHORT,rcHost,rcFixture,rcCases,rcFullPairInventory} from '../scripts/development/native-cartography-cohort.mjs';
 import {nwCanonicalWorldBytes,nwEncodeNativeDocument} from '../src/native/world-archive.js';
-import {nwValidateGeometry,nwCreateGeometryIndexContext,nwResetGeometryIndexContext,nwOpenGeometryReview,nwWithGeometryCandidate,nwValidateGeometryForReview} from '../src/native/world-geometry.js';
+import {nwValidateGeometry,nwCreateGeometryIndexContext,nwResetGeometryIndexContext,nwOpenGeometryReview,nwWithGeometryCandidate,nwWithCoordinatorProof,nwValidateGeometryForReview} from '../src/native/world-geometry.js';
 import {RC_INDEX_OPTIONS,rcIndexRows,rcContest,rcAccessDependencyProbe} from '../scripts/development/native-cartography-index-contest.mjs';
 import {nwInventoryAffectedAccess} from '../src/native/world-access-inventory.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
@@ -282,7 +282,7 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
   const bytes=rcFixture(spec),reference=rc3Host('scan').open(bytes).document.project;
   for(const c of rcCases(reference))for(const factMode of modes){
    const results=[];
-   for(const geometryMode of ['scan','adaptive']){
+   for(const geometryMode of ['scan','adaptive','adaptive-proof']){
     const host=rc3Host(geometryMode,factMode),base=host.open(bytes),history=host.history();
     const ledger=nwCreateRoyalLedger();let review=null,code=null;
     try{review=ledger.observe(()=>host[c.method](c.intent));}catch(e){code=nwGetDiagnostic(e)?.code;if(!permittedRefusal.has(code))throw e;}
@@ -299,10 +299,18 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
      final=digest(after.document.project);apply=host.attemptWork().apply;applyLedger=ledger.stats();rcLedgerCheck(applyLedger,apply.spent);
      nwValidateRelationships(after.document.project,nwCreateStructureMeter(),{strictConnectivity:true});
     }
-    console.log('ROYAL_LEDGER '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,geometryMode,review:rcLedgerSummarize(reviewLedger,attempt.review.spent),apply:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null}));
-    results.push({code,semantic,final,apply,reviewWork:attempt.review,index});
+    if(geometryMode!=='adaptive-proof')console.log('ROYAL_LEDGER '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,geometryMode,review:rcLedgerSummarize(reviewLedger,attempt.review.spent),apply:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null}));
+    results.push({code,semantic,final,apply,reviewWork:attempt.review,index,attempts:review?.attempts?.map(({work,...rest})=>rest),ledger:rcLedgerSummarize(reviewLedger,attempt.review.spent)});
    }
-   const [scan,adaptive]=results;
+   const [scan,adaptive,proof]=results;
+   assert.deepEqual(proof.semantic,scan.semantic,c.id+' proof semantics');
+   assert.deepEqual(proof.attempts,scan.attempts,c.id+' exact attempt ordering');
+   assert.equal(proof.code,scan.code);assert.equal(proof.final,scan.final);assert.deepEqual(proof.apply,scan.apply,c.id+' proof independent Apply');
+   assert(proof.reviewWork.spent<=scan.reviewWork.spent*1.1,c.id+' regression ceiling');
+   if(c.expect==='committed'&&spec.id!=='small-native')assert(proof.index.proofCalls>0,c.id+' proof must execute');
+   if(c.expect==='refused')assert.equal(proof.index.proofCalls,0);
+   assert.equal(proof.index.proofCalls,proof.index.proofCompleted);
+   console.log('ROYAL_REVIEW_TREASURY '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,code:scan.code,scan:scan.reviewWork.spent,candidate:adaptive.reviewWork.spent,proof:proof.reviewWork.spent,apply:scan.apply?.spent??null,index:proof.index,ledger:proof.ledger}));
    assert.deepEqual(adaptive.semantic,scan.semantic,c.id);
    assert.equal(adaptive.code,scan.code);assert.equal(adaptive.final,scan.final);
    // Apply is intentionally unchanged, independent and uncached.
@@ -320,13 +328,13 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
 });
 test('RC-3C host lifecycle: actual commit, undo, redo, load, refusal, cancel and independent context',()=>{
  const bytes=rcFixture(RC_COHORT.find(s=>s.id==='sparse-96')),scan=rc3Host('scan'),adaptive=rc3Host('adaptive'),other=rc3Host('adaptive');
- const hosts=[scan,adaptive];for(const h of [...hosts,other])h.open(bytes);
+ const proof=rc3Host('adaptive-proof'),hosts=[scan,adaptive,proof];for(const h of [...hosts,other])h.open(bytes);
  const q={operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6};
- function parity(){assert.equal(digest(scan.view().document.project),digest(adaptive.view().document.project));assert.deepEqual(scan.history(),adaptive.history());}
+ function parity(){for(const h of [adaptive,proof]){assert.equal(digest(scan.view().document.project),digest(h.view().document.project));assert.deepEqual(scan.history(),h.history());}}
  function preview(){
   const reviews=hosts.map(h=>h.previewRoad(q));
-  assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[1]));
-  assert(adaptive.attemptWork().indexReview.calls>0);
+  assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[1]));assert.deepEqual(rc3Semantic(reviews[0]),rc3Semantic(reviews[2]));
+  assert(proof.attemptWork().indexReview.proofCalls>0);assert(adaptive.attemptWork().indexReview.calls>0);
   return reviews;
  }
  const reviews=preview();
@@ -615,4 +623,29 @@ test('RC-5B fresh proof rejects inherited locks, exhaustion and changed geometry
  // A new scope after a thrown proof must still build fresh state.
  const next=rc5ProofPair('fresh proof after failures',m=>rc5Relationship(base,m));
  assert(next.adaptive.counts.rebuilt>0);assert.equal(next.adaptive.counts.reused,0);
+});
+
+test('RC-5C independent Review scopes are fresh and close on refusal, exhaustion and success',()=>{
+ const p=rcHost('off').open(rcFixture(RC_COHORT[2])).document.project;
+ const root=nwCreateStructureMeter(),child=nwCreateStructureMeter(),context=nwCreateGeometryIndexContext(),review=nwOpenGeometryReview(root,context,{proofEnabled:true});
+ try{
+  const candidate=nwWithGeometryCandidate(root,child,()=>nwValidateGeometryForReview(p,child));
+  assert.equal(candidate.indexLifecycle.buildings,'rebuilt');
+  const first=nwWithCoordinatorProof(root,child,true,()=>nwValidateGeometryForReview(p,child));
+  const second=nwWithCoordinatorProof(root,child,true,()=>nwValidateGeometryForReview(p,child));
+  assert.equal(first.indexLifecycle.buildings,'rebuilt');assert.equal(second.indexLifecycle.buildings,'rebuilt');
+  assert.equal(review.stats().proofReused,0);assert.equal(review.stats().proofCalls,2);
+  assert.equal(nwValidateGeometryForReview(p,child).indexLifecycle,undefined);
+  const fault=new Error('proof failure');
+  assert.throws(()=>nwWithCoordinatorProof(root,child,true,()=>{throw fault;}),e=>e===fault);
+  assert.equal(nwValidateGeometryForReview(p,child).indexLifecycle,undefined);
+  assert.equal(nwWithCoordinatorProof(root,child,false,()=>nwValidateGeometryForReview(p,child)).indexLifecycle,undefined);
+ }finally{review.close();}
+ const tiny=nwCreateStructureMeter(1);
+ assert.throws(()=>review.proof(tiny,true,()=>nwValidateGeometryForReview(p,tiny)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ assert.equal(nwValidateGeometryForReview(p,root).indexLifecycle,undefined);
+ const hostProof=review.proof(root,true,()=>nwValidateGeometryForReview(p,root));
+ assert.equal(hostProof.indexLifecycle.buildings,'rebuilt');
+ assert.equal(nwValidateGeometryForReview(p,root).indexLifecycle,undefined);
+ assert.equal(review.stats().proofReused,0);
 });
