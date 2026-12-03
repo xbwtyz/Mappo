@@ -15,6 +15,8 @@ const positive=s=>typeof s==='string'&&/^[1-9]\d*$/.test(s);
 const file=p=>typeof p==='string'&&/^tests\/[^/]+\.test\.js$/.test(p);
 const tiers=Object.freeze(['scout','vanguard','grand']);
 const same=(a,b)=>isDeepStrictEqual(a,b);
+const exactKeys=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&same(Object.keys(value).sort(),[...keys].sort());
+const integerWithin=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 export function deriveSuccessorPlan(inventory,weights,{source,runId,attempt,tier}){
  if(!sha(source)||!positive(runId)||!positive(attempt)||!tiers.includes(tier)||
     inventory?.version!==1||inventory.head!==source||inventory.legacyAnchor!==LEGACY_ANCHOR||inventory.legacyTree!==LEGACY_TREE||
@@ -47,9 +49,12 @@ export function verifySuccessorReports(plan,envelopes,manifest,inventory,weights
  if(!manifestValid(manifest,expected.source)||!Array.isArray(envelopes)||envelopes.length!==expected.execution.shards)
   throw Error('Invalid successor build or report inventory');
  for(const e of envelopes){
-  if(e?.version!==1||e.source!==expected.source||e.runId!==expected.runId||e.attempt!==expected.attempt||
+  if(!exactKeys(e,['version','source','runId','attempt','tier','shard','lane','manifest','report'])||
+    e.version!==1||e.source!==expected.source||e.runId!==expected.runId||e.attempt!==expected.attempt||
     e.tier!==expected.tier||!same(e.manifest,manifest)||!Number.isSafeInteger(e.shard))
    throw Error('Stale or mismatched successor shard evidence');
+  if(e.report?.node!=='v22.23.5'||e.report.platform!=='linux'||e.report.arch!=='x64')
+   throw Error('Unqualified successor execution environment');
   const g=expected.execution.groups[e.shard-1];
   if(!g||g.shard!==e.shard||e.lane!==g.lane||e.report?.shard!==e.shard||
      !Array.isArray(e.report.files)||!same(e.report.files.map(r=>r.file).sort(),g.files))
@@ -78,12 +83,24 @@ export function verifySuccessorReports(plan,envelopes,manifest,inventory,weights
 export function verifySuccessorCombined(plan,envelopes,browser,manifest,inventory,weights,identity){
  if(identity.tier!=='scout')throw Error('Combined candidate requires explicit Scout tier');
  const node=verifySuccessorReports(plan,envelopes,manifest,inventory,weights,identity);
- if(browser?.version!==3||browser.tier!=='scout'||browser.mode!=='scout'||
+ if(!exactKeys(browser,['version','tier','mode','source','runId','attempt','manifest','results','representativeRotation'])||
+    browser.version!==3||browser.tier!=='scout'||browser.mode!=='scout'||
     browser.source!==identity.source||browser.runId!==identity.runId||browser.attempt!==identity.attempt||
     !same(browser.manifest,manifest))
   throw Error('Stale or mismatched successor browser evidence');
  verifyScoutWitnesses(browser.results);
  const representativeTrials=verifyRotationWitnesses(browser.representativeRotation,'scout');
+ // The mounted representative trial is more than a boolean assertion:
+ // require its actual bounded-work and effect receipt fields.
+ for(const row of browser.representativeRotation){
+  if(!exactKeys(row,['browser','trials']))throw Error('Malformed representative browser row');
+  const t=row.trials[0];
+  if(!exactKeys(t,['preset','seed','group','angleDegrees','accepted','strategy','effects','reviewWork','applyWork','elapsedMs'])||
+    typeof t.strategy!=='string'||!t.strategy.length||!Array.isArray(t.effects)||!t.effects.length||
+    t.effects.some(e=>!exactKeys(e,['kind','action'])||![e.kind,e.action].every(v=>typeof v==='string'&&v.length)||['retire','create'].includes(e.action))||
+    !integerWithin(t.reviewWork,2000000)||!integerWithin(t.applyWork,4000000)||!Number.isFinite(t.elapsedMs)||t.elapsedMs<0)
+   throw Error('Malformed or over-budget representative rotation receipt');
+ }
  return {version:1,kind:'native-successor-scout-candidate',source:identity.source,runId:identity.runId,
   attempt:identity.attempt,tier:'scout',manifest:{...manifest},node,
   browser:{engines:browser.results.map(r=>r.engine),witnesses:[...SCOUT_WITNESSES],representativeTrials},
@@ -133,7 +150,9 @@ async function cli(mode,args,env=process.env){
   const envelope={version:1,...identity,shard,lane:group.lane,manifest,report:json(reportPath)};
   writeFileSync(args[2],JSON.stringify(envelope,null,2)+'\n');
  }else{
-  const names=readdirSync(args[1]).filter(n=>/^successor-\d+\.json$/.test(n)).sort();
+  const names=readdirSync(args[1]).sort();
+  const expectedNames=plan.execution.groups.map(g=>'successor-'+g.shard+'.json').sort();
+  if(!same(names,expectedNames))throw Error('Unexpected or missing successor report artifact names');
   const reports=names.map(n=>json(resolve(args[1],n)));
   if(mode==='combined'){
    const evidence=verifySuccessorCombined(plan,reports,json(args[2]),manifest,inventory,weights,identity);

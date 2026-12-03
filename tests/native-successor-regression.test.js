@@ -12,7 +12,7 @@ const plan=deriveSuccessorPlan(inventory,weights,identity);
 const manifest={source,sha256:'b'.repeat(64),bytes:123,stage:'NW-09 development preview'};
 const counts=n=>({tests:n,passed:n,failed:0,cancelled:0,skipped:0,todo:0});
 const envelopes=plan.execution.groups.map(g=>({version:1,...identity,shard:g.shard,lane:g.lane,manifest:{...manifest},
- report:{version:1,source,runId:'42',attempt:'1',shard:g.shard,shards:plan.execution.shards,node:'v22',platform:'linux',arch:'x64',parallelism:4,exitCode:0,
+ report:{version:1,source,runId:'42',attempt:'1',shard:g.shard,shards:plan.execution.shards,node:'v22.23.5',platform:'linux',arch:'x64',parallelism:4,exitCode:0,
   files:g.files.map(file=>({file,duration_ms:1,success:true,counts:counts(1)})),total:{success:true,duration_ms:1,counts:counts(g.files.length)}}}));
 test('successor regression plans all native and shared files, not historical candidates',()=>{
  assert.deepEqual(plan.tests,[...SUCCESSOR_NATIVE,...SUCCESSOR_SHARED].sort());
@@ -54,7 +54,7 @@ test('successor hosted candidate is opt-in Scout only, not a full or release gat
 test('combined successor evidence independently binds Node and browser Scout to the same source, run, attempt and artifact',()=>{
  const browser={version:3,...identity,mode:'scout',manifest:{...manifest},
   results:['chromium','firefox'].map(engine=>({engine,...Object.fromEntries(SCOUT_WITNESSES.map(k=>[k,true]))})),
-  representativeRotation:['chromium','firefox'].map(browser=>({browser,trials:rotationCases('scout').map(c=>({...c,accepted:true,strategy:'direct',effects:[]}))}))};
+  representativeRotation:['chromium','firefox'].map(browser=>({browser,trials:rotationCases('scout').map(c=>({...c,accepted:true,strategy:'direct',effects:[{kind:'building',action:'rotate'}],reviewWork:1,applyWork:1,elapsedMs:1}))}))};
  const proof=verifySuccessorCombined(plan,envelopes,browser,manifest,inventory,weights,identity);
  assert.equal(proof.node.activeFiles,plan.tests.length);
  assert.equal(proof.browser.representativeTrials,2);
@@ -84,4 +84,20 @@ test('Royal Guard rejects skip-only, TODO, inconsistent per-file and aggregate o
   assert.throws(()=>verifySuccessorReports(plan,bad,manifest,inventory,weights,identity),/Unexecuted or inconsistent|outcome counts differ/);
  }
  assert.equal(verifySuccessorReports(plan,envelopes,manifest,inventory,weights,identity).node.tests,plan.tests.length);
+});
+
+
+test('Royal Inquisition: rejects foreign environments, contradictory evidence and incomplete rotation receipts',()=>{
+ const browser={version:3,...identity,mode:'scout',manifest:{...manifest},
+  results:['chromium','firefox'].map(engine=>({engine,...Object.fromEntries(SCOUT_WITNESSES.map(k=>[k,true]))})),
+  representativeRotation:['chromium','firefox'].map(browser=>({browser,trials:rotationCases('scout').map(c=>({...c,accepted:true,strategy:'direct',effects:[{kind:'building',action:'rotate'}],reviewWork:1,applyWork:1,elapsedMs:1}))}))};
+ assert.equal(verifySuccessorCombined(plan,envelopes,browser,manifest,inventory,weights,identity).browser.representativeTrials,2);
+ for(const mutate of [r=>r.forEach(e=>e.report.node='v22.0.0'),r=>r.forEach(e=>e.report.platform='win32'),r=>r.forEach(e=>e.report.arch='arm64'),r=>r[0].fullBrowserCoverage=true,r=>r[0].report=null]){
+  const bad=structuredClone(envelopes);mutate(bad);
+  assert.throws(()=>verifySuccessorCombined(plan,bad,browser,manifest,inventory,weights,identity));
+ }
+ for(const mutate of [b=>b.fullBrowserCoverage=true,b=>b.representativeRotation[0].extra=true,b=>delete b.representativeRotation[0].trials[0].reviewWork,b=>b.representativeRotation[0].trials[0].applyWork=4000001,b=>b.representativeRotation[0].trials[0].reviewWork=-1,b=>b.representativeRotation[0].trials[0].elapsedMs=-1,b=>b.representativeRotation.forEach(r=>r.trials[0].effects=[]),b=>b.representativeRotation.forEach(r=>r.trials[0].effects[0].action='retire'),b=>b.representativeRotation.forEach(r=>r.trials[0].strategy='')]){
+  const bad=structuredClone(browser);mutate(bad);
+  assert.throws(()=>verifySuccessorCombined(plan,envelopes,bad,manifest,inventory,weights,identity));
+ }
 });

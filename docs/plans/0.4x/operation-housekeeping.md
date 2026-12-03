@@ -202,3 +202,8 @@ Exact RG-03B `d4969fad0fc9b8081d897d9ed6ff371cdefea961` Fast and draft green, Pr
 ## RG-03B1 qualified; RG-03C exact Node toolchain
 
 Exact correction `6bfa6cb4de6c61e6215d777d757fa817798f334a` Fast 18/18, locked npm ci and browser Scout both engines passed, draft green. Owner green. RG-03C pins nine active draft setup-node sites to qualified Node 22.23.5 / npm 10.9.9, verifies each, adds exact contract tests. Complete 15-workflow census records 12 remaining tag-based workflows for separate retirement/hardening. No runtime/full/release/Pages changes, no Grand. [Royal Guard](operation-royal-guard.md). Qualification pending.
+
+
+## RG-03C qualified; RG-04 Royal Inquisition
+
+Exact RG-03C `554c4036b79b1c9346af15b28af5f0b10e182dc3` Fast 18/18, 85 files, both browsers nine witnesses, pinned toolchain verified, draft green. Owner green. RG-04 tightens exact evidence identities, filenames, receipt and environment checks, adds adversarial cases and requests one bounded combined successor Scout. No full/Grand or deletion. [Royal Guard](operation-royal-guard.md). Qualification pending. Next RG-05, RG-06, coverage/retirement reconciliation, bounded authorized archive cleanup, packaging and final qualification, then resume U09B.
