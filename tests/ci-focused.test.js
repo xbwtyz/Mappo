@@ -515,3 +515,19 @@ test('HK-04C4A exact successor workflow path selects isolated native plus infras
  assert.deepEqual(selectTests([path],inventory,false,false,'isolated').profiles,['infrastructure','native-foundation']);
  assert.equal(nativeFoundationRoute({...args,push:['.github/workflows/native-successor-extra.yml']}),'fallback');
 });
+
+
+test('Royal Guard active draft workflow external actions and browser containers are immutable',()=>{
+ const refs={"checkout":"11d5960a326750d5838078e36cf38b85af677262","setup-node":"49933ea5288caeca8642d1e84afbd3f7d6820020","upload-artifact":"ea165f8d65b6e75b540449e92b4886f43607fa02","download-artifact":"d3f86a106a0bac45b974a628896c90dbdf5c8093"};
+ for(const name of ['ci-fast.yml','native-preview.yml','native-successor.yml']){
+  const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
+  const actions=[...workflow.matchAll(/\buses:\s*([^\s#]+)/g)].map(m=>m[1]);
+  assert(actions.length>0,name);
+  for(const action of actions){
+   const m=/^actions\/([^@]+)@([0-9a-f]{40})$/.exec(action);
+   assert(m&&refs[m[1]]===m[2],name+': unreviewed action '+action);
+  }
+  const images=[...workflow.matchAll(/^\s*image:\s*(\S+)/gm)].map(m=>m[1]);
+  assert.deepEqual(images,name==='ci-fast.yml'?[]:['mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a']);
+ }
+});

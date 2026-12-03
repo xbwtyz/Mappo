@@ -37,3 +37,15 @@ Design lightweight hosted dependency, secret and workflow scanning; establish ac
 ## Exit condition
 
 Royal Guard protection verified or explicitly accepted outstanding by owner; reviewed immutable dependency plan and bounded proof; false-green negatives qualified; coverage charter and lightweight security checks documented and exercised where supported. Any remaining limitations disclosed. Then resume HK-05 preparation, not automatic deletion. No main, release, Pages or archive ref mutations by this campaign.
+
+
+## RG-01 qualified; RG-03A immutable active draft dependencies
+
+Exact RG-01 `5f12250f6b12bba64f817ed6e62515e3ee2ccc08`: [Scout 47032183147](https://github.com/xbwtyz/Mappo/actions/runs/47032183147) 18/18, isolated Scout, 85 files; [draft 47032190855](https://github.com/xbwtyz/Mappo/actions/runs/47032190855) success. Owner green. Successor 47032183028 correctly skipped without opt-in; the stricter verifier has passed its synthetic regression tests, not a new combined hosted run. RG-02 remains owner-side open.
+
+RG-03A pins only active draft workflows ci-fast, native-preview, native-successor: 34 external action references, four upstream actions, 2 browser container references. Exact upstream v4 tag refs resolved through GitHub API, commit verification returned true, and matched actual qualified RG-01 runner downloads (checkout/setup/upload first job and download-artifact shard). Review means checked upstream commit identity and provenance, not a source-code supply-chain audit. Playwright digest observed in [qualified Native Preview 47031478173](https://github.com/xbwtyz/Mappo/actions/runs/47031478173) Docker pull: `mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a`. Retains existing version compatibility, no version upgrades. Regression locks exact allowed pins in these three files and rejects tag-only/new unreviewed actions. No main/full/release workflow edits. Actual digest-pinned pull and updated action runs pending hosted proof. Node runtime patch version, Playwright npm package/transitives, broader historical/full/release workflows and repository-level enforcement remain RG-03 follow-up; immutable digests do not guarantee absence of vulnerabilities.
+
+- [actions/checkout@11d5960a3267](https://github.com/actions/checkout/commit/11d5960a326750d5838078e36cf38b85af677262)
+- [actions/setup-node@49933ea5288c](https://github.com/actions/setup-node/commit/49933ea5288caeca8642d1e84afbd3f7d6820020)
+- [actions/upload-artifact@ea165f8d65b6](https://github.com/actions/upload-artifact/commit/ea165f8d65b6e75b540449e92b4886f43607fa02)
+- [actions/download-artifact@d3f86a106a0b](https://github.com/actions/download-artifact/commit/d3f86a106a0bac45b974a628896c90dbdf5c8093)

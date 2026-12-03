@@ -25,12 +25,12 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (reviewed immutable commit)
         with:
           node-version: '22'
       - name: Require exact open draft PR candidate
@@ -43,7 +43,7 @@ jobs:
       - name: Derive exact successor plan
         id: plan
         run: node scripts/development/native-successor-regression.mjs plan successor-plan.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
         with:
           name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
           path: successor-plan.json
@@ -60,15 +60,15 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (reviewed immutable commit)
         with:
           node-version: '22'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (reviewed immutable commit)
         with:
           name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
           path: successor-plan
@@ -92,7 +92,7 @@ jobs:
       - name: Reverify shared build parity
         if: steps.lane.outputs.lane != 'native'
         run: git diff --exit-code -- index.html dist/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
         with:
           name: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           path: successor-${{ matrix.shard }}.json
@@ -103,15 +103,15 @@ jobs:
     needs: plan
     runs-on: ubuntu-24.04
     container:
-      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
       options: --ipc=host
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (reviewed immutable commit)
         with:
           node-version: '22'
       - name: Compile exact native standalone
@@ -132,7 +132,7 @@ jobs:
         run: |
           test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
           node scripts/development/native-standalone.mjs --verify
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
         with:
           name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/native-preview/
@@ -154,24 +154,24 @@ jobs:
           test "$PLAN_RESULT" = success
           test "$NODE_RESULT" = success
           test "$BROWSER_RESULT" = success
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (reviewed immutable commit)
         with:
           node-version: '22'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (reviewed immutable commit)
         with:
           name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
           path: successor-plan
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (reviewed immutable commit)
         with:
           pattern: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-*
           path: successor-reports
           merge-multiple: true
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (reviewed immutable commit)
         with:
           name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/native-preview
@@ -179,7 +179,7 @@ jobs:
         run: |
           node scripts/development/native-standalone.mjs --verify
           node scripts/development/native-successor-regression.mjs combined successor-plan/successor-plan.json successor-reports artifacts/native-preview/browser-scout-evidence.json successor-combined-evidence.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
         with:
           name: successor-combined-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: successor-combined-evidence.json
