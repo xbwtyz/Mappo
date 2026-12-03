@@ -40,8 +40,14 @@ test('The Many: two staged group roots, cumulative new IDs, deterministic fixed 
  const shuffled=structuredClone(base);shuffled.world.entities.reverse();shuffled.world.relations.reverse();
  const again=nwChooseAccessRecoveryCollection(shuffled,stage,build,meter());
  assert.deepEqual(again.plan,plan);assert.deepEqual(nwCanonicalWorldBytes(again.proposal.project),nwCanonicalWorldBytes(proposal.project));
+ // Invalid geometry must be rejected even before canonical comparison.
  const bad=structuredClone(proposal.project);bad.world.entities.find(e=>e.id===north[0].id).geometry.transform.x+=1;
- assert.throws(()=>nwVerifyAccessRecoveryCollection(base,bad,stage,build,verify,plan,proposal.effects,meter()),/final candidate differs/);
+ assert.throws(()=>nwVerifyAccessRecoveryCollection(base,bad,stage,build,verify,plan,proposal.effects,meter()),e=>code('RELATIONSHIP_CONFLICT')(e)&&/entrance and path endpoint do not coincide/.test(e.message));
+ // A geometrically valid but unreviewed payload change must reach the
+ // exact final-candidate comparison rather than the relationship guard.
+ const changed=structuredClone(proposal.project);changed.world.entities.find(e=>e.id===north[0].id).payload.height+=1;
+ assert.notDeepEqual(nwCanonicalWorldBytes(changed),nwCanonicalWorldBytes(proposal.project));
+ assert.throws(()=>nwVerifyAccessRecoveryCollection(base,changed,stage,build,verify,plan,proposal.effects,meter()),e=>code('INTERNAL_VERIFICATION_DEFECT')(e)&&/final candidate differs/.test(e.message));
  assert.throws(()=>nwBuildAccessRecoveryCollection(base,stage,build,{...plan,rows:[...plan.rows].reverse()},meter()),/inventory differs/);
  assert.throws(()=>nwVerifyAccessRecoveryCollection(base,proposal.project,stage,build,verify,plan,proposal.effects.slice(1),meter()),/inventory differs/);
  assert.throws(()=>nwChooseAccessRecoveryCollection(base,stage,build,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
