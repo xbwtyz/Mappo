@@ -387,3 +387,13 @@ test('editor permissive preference preserves strict single-parcel movement and a
  assert.equal(nwEditorConnectivityRequest(q,true,NW_CONNECTIVITY_POLICY,'parcel'),q);
  for(const kind of ['building','road','junction'])assert.deepEqual(nwEditorConnectivityRequest(q,true,NW_CONNECTIVITY_POLICY,kind),{...q,allowAccessLoss:true});
 });
+
+test('disconnected render plan shows a non-color warning glyph only for disconnected buildings',()=>{
+ const v=host().generate(opts),a=v.plan.areas.find(a=>a.kind==='building'),calls=[];
+ const ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>calls.push([k,...args])),set:(o,k,v)=>(o[k]=v,true)});
+ const camera=nwFitCamera(v.plan.bounds,1600,800);
+ nwDrawNative(ctx,v.plan,camera,1600,800);assert(!calls.some(c=>c[0]==='fillText'&&c[1]==='!'));
+ calls.length=0;
+ nwDrawNative(ctx,{...v.plan,areas:v.plan.areas.map(x=>x.id===a.id?{...x,disconnected:true}:x)},camera,1600,800);
+ assert.equal(calls.filter(c=>c[0]==='fillText'&&c[1]==='!').length,1);
+});

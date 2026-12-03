@@ -49,7 +49,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,weldPick=null;
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
- let inspectorInfo=null,inspectorRoots=[];
+ let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[];
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
  const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
  function previewEditorRequest(request,reference){
@@ -353,6 +353,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   weldButton.textContent=weldPick?'Cancel weld':'Weld to junction';weldButton.setAttribute('aria-pressed',String(!!weldPick));
   el('nw-weld-hint').textContent=weldPick?'Source junction '+weldPick.sourceId.split(':').at(-1)+' · choose a distinct destination on map · Esc cancels':review?.intent.operation==='junction-weld'?'Review weld · E applies · Esc cancels':'';
   const busy=!!review||!!gesture,groupChosen=!!el('nw-saved-groups').value;
+  el('nw-next-disconnected').disabled=busy||!disconnectedIds.length;
   for(const button of el('nw-details').querySelectorAll('[data-nw-access-service]'))button.disabled=busy;
   el('nw-group-save').disabled=busy||!selectedIds.length;el('nw-group-recall').disabled=busy||!groupChosen;el('nw-group-delete').disabled=busy||!groupChosen;el('nw-select-related').disabled=busy||!selectedIds.length;el('nw-focus-selection').disabled=!!gesture||!selectedIds.length;
   if(!live)showFacts();
@@ -522,6 +523,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   surveyReset(true);savedGroups.adopt(view.session);adminCloseMenu();layerCache=null;filterCache=null;
   const priorIds=selectedIds;
   const w=view.document.project.world,counts={};for(const e of w.entities)counts[e.kind]=(counts[e.kind]||0)+1;
+  disconnectedIds=view.plan.areas.filter(a=>a.kind==='building'&&a.disconnected).map(a=>a.id).sort();
+  const nextDisconnected=el('nw-next-disconnected');nextDisconnected.textContent=disconnectedIds.length+' disconnected'+(disconnectedIds.length?' · Find next':'');nextDisconnected.dataset.count=String(disconnectedIds.length);
   el('nw-title').textContent=w.name;
   el('nw-counts').textContent=(counts.road||0)+' roads · '+(counts.building||0)+' buildings · '+(counts.parcel||0)+' parcels';
   el('nw-identity').textContent=w.id;
@@ -1012,6 +1015,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-angle').addEventListener('input',()=>{clearReview();paint();});
  el('nw-rotation-clearance').addEventListener('change',()=>{clearReview();paint();});
  el('nw-allow-access-loss').addEventListener('change',()=>{clearReview();paint();});
+ el('nw-next-disconnected').addEventListener('click',()=>{
+  if(!adminIdle()||!disconnectedIds.length)return;
+  const index=(disconnectedIds.indexOf(selectedId)+1)%disconnectedIds.length;
+  inspect(disconnectedIds[index]);adminFocus();status('Disconnected building '+(index+1)+' of '+disconnectedIds.length+' · Reconnect access in inspector');
+ });
  el('nw-preview').addEventListener('click',preview);
  el('nw-adaptive').addEventListener('change',()=>{if(el('nw-adaptive').checked)el('nw-access-repair').checked=false;syncClearanceOption();clearReview();paint();});
  el('nw-reconstruct').addEventListener('change',()=>{clearReview();paint();});

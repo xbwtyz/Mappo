@@ -57,6 +57,16 @@ export function nwDrawNative(ctx,plan,camera,width,height,selectedId=null,live=n
  // One scan for the entire group; no per-selection full-scene search.
  if(!live&&hoverId&&!selected.has(hoverId))outline(new Set([hoverId]),'#c46b10','#f6e1af',2);
  if(selected.size)outline(selected,'#087b83','#cce9df',3);
+ // Use a screen-space warning glyph as well as color; never infer loss
+ // from unvalidated live geometry. The renderer's plan carries the facts.
+ for(const a of plan.areas)if(a.kind==='building'&&a.disconnected){
+  const ring=a.polygons[0]?.outer;if(!ring?.length)continue;
+  let x=0,y=0;for(const p of ring){x+=p.x;y+=p.y;}
+  const p=xy({x:x/ring.length,y:y/ring.length});
+  if(p.x<-10||p.y<-10||p.x>width+10||p.y>height+10)continue;
+  ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,9,0,2*Math.PI);ctx.fillStyle='#9d4019';ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',p.x,p.y);ctx.restore();
+ }
  if(marquee){
   const x=Math.min(marquee.start.x,marquee.end.x),y=Math.min(marquee.start.y,marquee.end.y),w=Math.abs(marquee.end.x-marquee.start.x),h=Math.abs(marquee.end.y-marquee.start.y);
   ctx.save();ctx.fillStyle='rgba(8,123,131,.12)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#087b83';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);ctx.strokeRect(x,y,w,h);ctx.restore();

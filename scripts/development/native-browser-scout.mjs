@@ -127,24 +127,29 @@ for(const engine of [chromium,firefox]){
   await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(building.id);
   const connected=()=>page.evaluate(id=>window.Mappo.world.getSnapshot().project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===id),building.id);
   assert(await connected());
+  const nextDisconnected=get('nw-next-disconnected');assert.equal(await nextDisconnected.getAttribute('data-count'),'0');assert(await nextDisconnected.isDisabled());
   await page.locator('[data-nw-access-service="access-disconnect"]').click();
+  assert(await nextDisconnected.isDisabled());
   assert.match(await panel.textContent(),/Explicit disconnect/);assert(await get('nw-apply').isEnabled());
   assert.deepEqual(await snapshot(),unchanged);
   await get('nw-apply').click();assert.equal(await connected(),false);
   assert.match(await get('nw-details').textContent(),/Disconnected/);
   const disconnected=await snapshot();
+  assert.equal(await nextDisconnected.getAttribute('data-count'),'1');assert(await nextDisconnected.isEnabled());
+  await get('nw-clear').click();await nextDisconnected.click();assert.equal(await get('nw-selected-id').textContent(),building.id);assert.deepEqual(await snapshot(),disconnected);
   await page.locator('[data-nw-access-service="access-reconnect"]').click();
   assert.match(await panel.textContent(),/Reconnect access/);assert(await get('nw-apply').isEnabled());
   assert.deepEqual(await snapshot(),disconnected);
   await get('nw-apply').click();assert(await connected());
   const reconnected=(await snapshot()).project,allocation=reconnected.world.allocation;
+  assert.equal(await nextDisconnected.getAttribute('data-count'),'0');assert(await nextDisconnected.isDisabled());
   // History restores records, not spent identities. The three newly
   // allocated access records must never be recycled after undo.
   const priorAllocation=unchanged.project.world.allocation;
   assert.deepEqual(allocation,{...priorAllocation,namespaces:priorAllocation.namespaces.map(n=>({...n,highWater:n.highWater+3}))});
   const withAllocation=project=>({...project,world:{...project.world,allocation}});
   await get('nw-undo').click();assert.equal(await connected(),false);
-  assert.deepEqual((await snapshot()).project,withAllocation(disconnected.project));
+  assert.deepEqual((await snapshot()).project,withAllocation(disconnected.project));assert.equal(await nextDisconnected.getAttribute('data-count'),'1');
   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,withAllocation(unchanged.project));
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,withAllocation(disconnected.project));
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,reconnected);
