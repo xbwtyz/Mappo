@@ -1,3 +1,4 @@
+import {nwLedgerMeasure,nwLedgerAttempt} from './world-ledger.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import {nwChooseAccessRecovery,nwBuildAccessRecovery,nwVerifyAccessRecovery,nwInventoryAccessRecovery,nwChooseAccessRecoveryCollection,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection,nwComparePreservedAccessRecovery} from './world-access-recovery.js';
 import { NwDiagnosticError, nwGetDiagnostic, nwCreateCandidateFailure, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
@@ -203,17 +204,17 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  function attempt(label,build){
   const before=m.snapshot().spent;
   try{
-   m.spend();const {plan,proposal}=nwWithGeometryCandidate(root,m,build);
+   m.spend();const {plan,proposal}=nwLedgerMeasure(m,'coordinator-candidate',()=>nwWithGeometryCandidate(root,m,build));
    // Only complete verified candidates qualify. Failure of an independent
    // delta assertion is a defect, not a reason to try a different engine.
-   try{nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m);}
+   try{nwLedgerMeasure(m,'coordinator-proof',()=>nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m));}
    catch(e){if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;nwCoordFail('independent verification failed: '+String(e?.message??e));}
-   attempts.push({strategy:label,result:'verified',work:m.snapshot().spent-before});
+   attempts.push(nwLedgerAttempt({strategy:label,result:'verified',work:m.snapshot().spent-before}));
    return {plan,proposal,attempts};
   }catch(e){
    if(!nwIsEngineRefusal(e,'move','geometry','relationships','structure','authority','access','clearance','coordination','access-service','access-recovery','crossroads'))throw e;
    if(label==='access-lifecycle-collection'&&nwDiagnosticCodeIs(e,'AUTHORITY_RESTRICTION'))throw e;
-   attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
+   attempts.push(nwLedgerAttempt({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)}));
    return null;
   }
  }
@@ -231,18 +232,18 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    proposal={...r,intent:i,effects:nwCoordSort([...winner.proposal.effects,...r.effects])};
   }catch(e){
    if(!nwDiagnosticCodeIs(e,'OPTIONAL_RECONSTRUCTION_CAP')&&!nwIsEngineRefusal(e,'reconstruction','geometry','relationships','structure','authority','coordination'))throw e;
-   attempts.push({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
+   attempts.push(nwLedgerAttempt({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)}));
    return winner;
   }
-  try{nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,optional);}
+  try{nwLedgerMeasure(optional,'coordinator-proof',()=>nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,optional));}
   catch(e){
    if(nwDiagnosticCodeIs(e,'OPTIONAL_RECONSTRUCTION_CAP')){
-    attempts.push({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message,diagnostic:nwGetDiagnostic(e)});return winner;
+    attempts.push(nwLedgerAttempt({strategy:plan.strategy,result:'refused',work:m.snapshot().spent-before,reason:e.message,diagnostic:nwGetDiagnostic(e)}));return winner;
    }
    if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;
    nwCoordFail('independent verification failed: '+String(e?.message??e));
   }
-  attempts.push({strategy:plan.strategy,result:'verified',work:m.snapshot().spent-before});
+  attempts.push(nwLedgerAttempt({strategy:plan.strategy,result:'verified',work:m.snapshot().spent-before}));
   return {plan,proposal,attempts};
  }
  function finishPreserved(winner){
@@ -251,7 +252,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   if(comparison.winner===winner){
    attempts.at(-1).work+=m.snapshot().spent-start;return winner;
   }
-  attempts.push({strategy:'access-lifecycle-collection',result:'verified',work:m.snapshot().spent-start});
+  attempts.push(nwLedgerAttempt({strategy:'access-lifecycle-collection',result:'verified',work:m.snapshot().spent-start}));
   return {...comparison.winner,proposal:{...comparison.winner.proposal,intent:i},attempts};
  }
  const run=plan=>({plan,proposal:nwBuildCoordinated(base,i,plan,m)});
@@ -301,7 +302,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
   try{
    routes=nwAccessPlans(base,nwCoordAccessIntent(i),m);
    if(!routes.length&&!directWinner)throw new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Native access repair: no eligible locally validated road station',{},'access');
-  }catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;attempts.push({strategy:'access',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});}
+  }catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;attempts.push(nwLedgerAttempt({strategy:'access',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)}));}
   if(directWinner){
    let better;
    try{better=nwAccessBetterThanDirect(base,nwCoordAccessIntent(i),directWinner.proposal.project,routes,m);}catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;return finishPreserved(directWinner);}
@@ -331,7 +332,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
    // stations. Keep its discovery and cold replay on the same old contract.
    const before=m.snapshot().spent;
    try{routes=nwAccessPlans(base,nwCoordAccessIntent(i),m,true);}
-   catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;routes=[];attempts.push({strategy:'clearance-route-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});}
+   catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;routes=[];attempts.push(nwLedgerAttempt({strategy:'clearance-route-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)}));}
   }
   for(const route of routes){winner=attempt('combined',()=>run(nwCoordCombinedPlan(base,i,route,m)));if(winner)return winner;}
  }
@@ -366,12 +367,12 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
  function attempt(label,build,optional=false){
   const before=m.snapshot().spent;
   try{
-   m.spend();const {plan,proposal}=nwWithGeometryCandidate(root,m,build);
-   try{nwVerifyGroupDelta(base,proposal.project,intent,plan,proposal.effects,m,allowClearance);}
+   m.spend();const {plan,proposal}=nwLedgerMeasure(m,'coordinator-candidate',()=>nwWithGeometryCandidate(root,m,build));
+   try{nwLedgerMeasure(m,'coordinator-proof',()=>nwVerifyGroupDelta(base,proposal.project,intent,plan,proposal.effects,m,allowClearance));}
    catch(e){if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;nwCoordFail('independent group verification failed: '+String(e?.message??e));}
    // Retain the detached candidate result vocabulary for existing callers;
    // admission now requires independent verification, not merely geometry.
-   attempts.push({strategy:label,result:'candidate',work:m.snapshot().spent-before});
+   attempts.push(nwLedgerAttempt({strategy:label,result:'candidate',work:m.snapshot().spent-before}));
    return {plan,proposal,attempts};
   }catch(e){
    // Optional improvements cannot force a valid incumbent to fail on a
@@ -379,7 +380,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
    // Never swallow structural, programming, verification or budget faults.
    if(!nwIsEngineRefusal(e,'move','group','geometry','relationships','access','clearance','access-service','access-recovery','crossroads','coordination')&&!(optional&&nwIsEngineRefusal(e,'authority')))throw e;
    if(label==='access-lifecycle-collection'&&nwDiagnosticCodeIs(e,'AUTHORITY_RESTRICTION'))throw e;
-   attempts.push({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
+   attempts.push(nwLedgerAttempt({strategy:label,result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)}));
    return null;
   }
  }
@@ -397,7 +398,7 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   const stage=(p,m)=>nwStageGroupAccessRecovery(p,intent,m),build=(p,m)=>nwBuildGroupTranslation(p,intent,m),verify=(p,a,e,m)=>nwVerifyGroupMovementDelta(p,a,intent,{strategy:'direct'},e,m);
   const compared=nwComparePreservedAccessRecovery(base,winner,stage,build,verify,m);
   if(compared.winner===winner){attempts.at(-1).work+=m.snapshot().spent-start;return winner;}
-  attempts.push({strategy:'access-lifecycle-collection',result:'candidate',work:m.snapshot().spent-start});
+  attempts.push(nwLedgerAttempt({strategy:'access-lifecycle-collection',result:'candidate',work:m.snapshot().spent-start}));
   return {...compared.winner,attempts};
  }
  // Root-family eligibility is charged to the preceding attempt, not
@@ -462,11 +463,11 @@ export function nwChooseGroupCandidate(base,intent,root=nwCreateStructureMeter(2
   try{m.spend();clearance=nwPlanGroupClearance(base,intent,true,m);}
   catch(e){
    if(!nwIsEngineRefusal(e,'clearance'))throw e;
-   attempts.push({strategy:'clearance-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)});
+   attempts.push(nwLedgerAttempt({strategy:'clearance-discovery',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)}));
   }
   if(clearance){
    const stripped=nwClearStrip(base,clearance,m);
-   attempts.push({strategy:'clearance-discovery',result:'planned',work:m.snapshot().spent-before});
+   attempts.push(nwLedgerAttempt({strategy:'clearance-discovery',result:'planned',work:m.snapshot().spent-before}));
    for(const strategy of strategies){
     const winner=attempt('clearance-'+strategy,()=>{
      // Use original-world authority even after stripping; retirement itself

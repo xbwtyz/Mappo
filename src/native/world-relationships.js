@@ -1,3 +1,4 @@
+import {nwLedgerMeasure} from './world-ledger.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
@@ -180,6 +181,7 @@ function nwLawObstructionMayMeet(a,b,pad){
  return a.maxX+r>=b.minX&&b.maxX+r>=a.minX&&a.maxY+r>=b.minY&&b.maxY+r>=a.minY;
 }
 export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
+ return nwLedgerMeasure(m,'relationships',()=>{
  if(!['scan','bounds'].includes(obstructionMode))nwLawFail('unsupported internal obstruction mode','INVALID_INPUT');
  const scoped=nwReviewObstructionMode(m)==='bounds'&&obstructionMode==='bounds';
  if(scoped)nwBeginReviewObstructions(m);
@@ -286,6 +288,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
  }
  if(scoped)nwRecordReviewObstructions(m,counters);
  return Object.freeze({stage:'relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:bindings.size,work:m.snapshot(),...(obstructionTelemetry?{obstructionTelemetry:Object.freeze(counters)}:{})});
+ },project);
 }
 const NW_LAW_ACTIONS=Object.freeze({
  translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],

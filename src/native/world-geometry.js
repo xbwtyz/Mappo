@@ -1,3 +1,4 @@
+import {nwLedgerMeasure} from './world-ledger.js';
 import { nwPosePoint } from './world-pose.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-01c B: native geometry and flat physical interaction stage.
@@ -514,6 +515,7 @@ export function nwRoadLocateStation(points,distance,side,width,tolerance,m){
 // Optional research counters: actual outer pair visits and narrow-phase dispatches.
 // Default callers retain the same evidence shape, work charges and exact predicates.
 export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelemetry=false,broadPhase='scan',indexContext=null}={}){
+ return nwLedgerMeasure(m,'geometry',()=>{
  if(broadPhase!=='scan'&&broadPhase!=='adaptive')nwGeoFail('unsupported internal broad phase','INVALID_INPUT');
  // Detach the previous state before any validation or mutation. A refusal,
  // exhaustion or unexpected throw leaves an empty context, never partial state.
@@ -571,6 +573,7 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelem
  }
  if(indexContext!==null)NW_GEO_INDEX_CONTEXTS.set(indexContext,{roads:ri,buildings:bi});
  return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot(),...(counts?{pairTelemetry:Object.freeze(counts)}:{}),...(indexContext!==null?{indexLifecycle:Object.freeze({roads:rState.mode,buildings:bState.mode})}:{})});
+ });
 }
 
 // Native relationship-stage helpers. Call only on structurally validated records.

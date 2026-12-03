@@ -1,3 +1,4 @@
+import {nwCreateRoyalLedger,nwLedgerMeasure} from '../src/native/world-ledger.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -277,20 +278,22 @@ test('RC-3C matched host Review and independent Apply across frozen fixture inte
    const results=[];
    for(const geometryMode of ['scan','adaptive']){
     const host=rc3Host(geometryMode,factMode),base=host.open(bytes),history=host.history();
-    let review=null,code=null;
-    try{review=host[c.method](c.intent);}catch(e){code=nwGetDiagnostic(e)?.code;if(!permittedRefusal.has(code))throw e;}
+    const ledger=nwCreateRoyalLedger();let review=null,code=null;
+    try{review=ledger.observe(()=>host[c.method](c.intent));}catch(e){code=nwGetDiagnostic(e)?.code;if(!permittedRefusal.has(code))throw e;}
     assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
-    const attempt=host.attemptWork(),index=attempt.indexReview;
+    const attempt=host.attemptWork(),index=attempt.indexReview,reviewLedger=ledger.stats();
+    rcLedgerCheck(reviewLedger,attempt.review.spent);
     if(index){indexedCalls+=index.calls;filtered+=index.obstructionFiltered;}
     if(c.expect==='refused'){assert.equal(code,'INVALID_INPUT');assert.equal(review,null);}
     else assert(review,c.id+' '+geometryMode+' '+code);
     const semantic=review?rc3Semantic(review):null;
-    let final=digest(base.document.project),apply=null;
+    let final=digest(base.document.project),apply=null,applyLedger=null;
     if(review){
-     const after=host.applyMove(review,review.effects.map(e=>e.id));
-     final=digest(after.document.project);apply=host.attemptWork().apply;
+     const after=ledger.observe(()=>host.applyMove(review,review.effects.map(e=>e.id)));
+     final=digest(after.document.project);apply=host.attemptWork().apply;applyLedger=ledger.stats();rcLedgerCheck(applyLedger,apply.spent);
      nwValidateRelationships(after.document.project,nwCreateStructureMeter(),{strictConnectivity:true});
     }
+    console.log('ROYAL_LEDGER '+JSON.stringify({fixture:spec.id,caseId:c.id,factMode,geometryMode,review:rcLedgerSummarize(reviewLedger,attempt.review.spent),apply:applyLedger?rcLedgerSummarize(applyLedger,apply.spent):null}));
     results.push({code,semantic,final,apply,reviewWork:attempt.review,index});
    }
    const [scan,adaptive]=results;
@@ -458,4 +461,48 @@ test('RC-4C scoped obstruction filtering is absent from independent proof and cl
   assert.equal(nwValidateRelationships(p,child,{obstructionTelemetry:true}).obstructionTelemetry.filtered,0);
  }finally{review.close();}
  assert.equal(nwValidateRelationships(p,root,{obstructionTelemetry:true}).obstructionTelemetry.filtered,0);
+});
+
+function rcLedgerCheck(report,total){
+ assert.equal(report.dropped,0,'ledger event cap');assert.equal(report.skippedSnapshots,0,'frozen cohort snapshot cap');
+ let top=0;report.events.forEach((e,i)=>{
+  assert(Number.isSafeInteger(e.work)&&e.work>=0);
+  if(e.parent===null)top+=e.work;else{assert(e.parent<i);assert(e.work<=report.events[e.parent].work);}
+ });
+ assert(top<=total,'root stage spans must not double count charged work');
+}
+function rcLedgerSummarize(report,total){
+ const stages={},snapshots={};let top=0;
+ for(const e of report.events){
+  const key=e.kind,stage=stages[key]??={calls:0,failed:0,work:0};
+  stage.calls++;stage.failed+=Number(!e.success);stage.work+=e.work;
+  if(e.parent===null)top+=e.work;
+  if(e.snapshot!==null){const row=snapshots[e.snapshot]??={calls:0,work:0,parents:[]};row.calls++;row.work+=e.work;row.parents.push(e.parent===null?'root':report.events[e.parent].kind);}
+ }
+ const repeated=Object.values(snapshots).filter(x=>x.calls>1);
+ const relationshipOnly=(stages.relationships?.work??0)-report.events.filter(e=>e.kind==='geometry'&&e.parent!==null&&report.events[e.parent].kind==='relationships').reduce((n,e)=>n+e.work,0);
+ return {total,unattributed:total-top,stages,relationshipOnly,repeated,distinctSnapshots:report.distinctSnapshots,failedAttempts:report.attempts.filter(a=>a.result==='refused'),dropped:report.dropped,skippedSnapshots:report.skippedSnapshots};
+}
+test('RC-5A Royal Ledger observes without changing work, outcomes or history',()=>{
+ for(const geometryMode of ['scan','adaptive']){
+  const bytes=rcFixture(RC_COHORT[1]),plain=rc3Host(geometryMode),observed=rc3Host(geometryMode),ledger=nwCreateRoyalLedger();
+  plain.open(bytes);observed.open(bytes);
+  const c=rcCases(plain.view().document.project)[1],q=plain[c.method](c.intent),r=ledger.observe(()=>observed[c.method](c.intent));
+  assert.deepEqual(r,q);assert.deepEqual(observed.attemptWork(),plain.attemptWork());
+  const review=ledger.stats();rcLedgerCheck(review,q.work);
+  for(const k of ['review-candidate','coordinator-candidate','coordinator-proof','review-proof','canonical','render-plan','relationships','geometry'])assert(review.events.some(e=>e.kind===k),k);
+  const a=plain.applyMove(q,q.effects.map(e=>e.id)),b=ledger.observe(()=>observed.applyMove(r,r.effects.map(e=>e.id)));
+  assert.deepEqual(b,a);assert.deepEqual(observed.attemptWork(),plain.attemptWork());assert.deepEqual(observed.history(),plain.history());
+  const apply=ledger.stats();rcLedgerCheck(apply,observed.attemptWork().apply.spent);
+  for(const k of ['apply-reconstruction','apply-proof','canonical','render-plan','relationships','geometry'])assert(apply.events.some(e=>e.kind===k),k);
+  assert(rcLedgerSummarize(apply,observed.attemptWork().apply.spent).repeated.length>0,'observe exact repeated raw snapshots');
+  const bad=rcCases(a.document.project).at(-1),before=observed.view();
+  for(const h of [plain,observed])assert.throws(()=>h===observed?ledger.observe(()=>h[bad.method](bad.intent)):h[bad.method](bad.intent),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+  assert.equal(observed.view(),before);assert.deepEqual(observed.attemptWork(),plain.attemptWork());
+  assert.deepEqual(observed.factStats(),plain.factStats());
+ }
+ const ledger=nwCreateRoyalLedger(),m=nwCreateStructureMeter(2);
+ assert.throws(()=>ledger.observe(()=>nwLedgerMeasure(m,'failure-witness',()=>{m.spend();m.spend(2);})),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ assert.deepEqual(ledger.stats().events,[{kind:'failure-witness',parent:null,work:1,success:false,snapshot:null}]);
+ assert.equal(ledger.observe(()=>42),42);assert.equal(ledger.stats().events.length,0);
 });

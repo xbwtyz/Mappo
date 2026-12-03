@@ -1,7 +1,9 @@
+import {nwLedgerMeasure} from './world-ledger.js';
 // Native first mounted renderer. One read-only derived render view.
 import { nwCreateStructureMeter,NW_LIMITS } from './world-structure.js';
 import { nwGeometryWorldPolygons,nwRoadCentreline } from './world-geometry.js';
 export function nwRenderPlan(project,m=nwCreateStructureMeter()){
+ return nwLedgerMeasure(m,'render-plan',()=>{
  const entities=new Map(),areas=[],roads=[],paths=[],junctions=[],bound=new Set();
  for(const r of project.world.relations){m.spend();if(r.kind==='access-binding')bound.add(r.sourceId);}
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
@@ -22,6 +24,7 @@ export function nwRenderPlan(project,m=nwCreateStructureMeter()){
  }
  const bounds=Number.isFinite(minX)?{minX,minY,maxX,maxY}:{minX:-10,minY:-10,maxX:10,maxY:10};
  return {areas,roads,paths,junctions,bounds};
+ });
 }
 export function nwFitCamera(bounds,width,height){
  const spanX=Math.max(1,bounds.maxX-bounds.minX),spanY=Math.max(1,bounds.maxY-bounds.minY);

@@ -1,3 +1,4 @@
+import {nwLedgerMeasure} from './world-ledger.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-02 B: native portable persistence, never an accepted-world publisher.
 // Closed first-slice envelope; no legacy import, regeneration or repair.
@@ -168,8 +169,10 @@ function nwArchiveWrite(root,m){
  return bytes;
 }
 export function nwCanonicalWorldBytes(project,m=nwCreateStructureMeter()){
+ return nwLedgerMeasure(m,'canonical',()=>{
  nwValidateRelationships(project,m);
  return nwArchiveWrite(nwArchiveCanonicalProject(project,m),m);
+ });
 }
 export function nwEncodeNativeDocument(document,m=nwCreateStructureMeter()){
  nwArchiveEnvelope(document,m);
