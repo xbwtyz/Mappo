@@ -313,3 +313,364 @@ Exact `80b6d9b2a051b6a95ecd6fcd5bd984ff1c53f2d4`: [Native Qualification](https:/
 ### U-09C2 qualified; U-10A The Access Trials
 
 Exact `b833e41da1937d4965a1938b213a9e999b18e1f8`: [Native Qualification](https://github.com/xbwtyz/Mappo/actions/runs/47055505852), [Sentinel](https://github.com/xbwtyz/Mappo/actions/runs/47055505992), [draft](https://github.com/xbwtyz/Mappo/actions/runs/47055520651) passed. [Playable](https://github.com/xbwtyz/Mappo/actions/runs/47055505852/artifacts/15695051644). Owner green. U-09 complete. U-10A adds one bounded paired Scout research test to existing coordinator inventory: seed42 small, six scenarios (short and blocked building moves, rotation, blocked resize, two-building 250m move, road network 250m move) x strict/permissive = 12 fresh identical-world transactions. Equal existing 2M Review/4M Apply caps, no clearance, no Grand, no additional workflow. Report per-case canonical hashes, accepted-connected/accepted-disconnected/refused, typed causes, loss count, path creation/retirement/reshape, whole-city route lengths and bend counts, work. Apply failures or unexpected diagnostics fail the test, not ordinary refusals; verify exact loss, no demolition, canonical history with monotone allocation and archive. Two known blocked fixtures must remain strict refusals/permissive successes. This is a targeted comparison not a representative city population; deterministic repeat evidence and final scope/default decision remain U-10B. Results pending hosted Scout. No runtime/UI/API changes.
+
+
+### U-10A qualified; U-10B campaign closure candidate
+
+Exact `5adb963cc6cf79fa1d33c81eac0a1040a540b683`: [Native Qualification](https://github.com/xbwtyz/Mappo/actions/runs/47056045260) 19/19, [Sentinel](https://github.com/xbwtyz/Mappo/actions/runs/47056045277), [draft CI](https://github.com/xbwtyz/Mappo/actions/runs/47056057771) passed. [Exact trial log](https://github.com/xbwtyz/Mappo/actions/runs/47056045260/job/144079741553), [playable](https://github.com/xbwtyz/Mappo/actions/runs/47056045260/artifacts/15695540271). Owner green. All twelve fresh-world trials completed; zero resource/authority refusals in this particular cohort, zero building demolition. Strict 3 connected / 0 disconnected / 3 refused; permissive 4 connected / 2 disconnected / 0 refused. Review + Apply work 419366 versus 2490972 (5.94x across the entire cohort, which includes three extra completed edits). This is six cases from small seed42, not a population estimate.
+
+| Case | Policy | Outcome | New loss | Review work | Apply work | Created/retired/reshaped paths | Whole-city route m | Bends |
+|---|---|---|---:|---:|---:|---|---:|---:|
+| short-building-move | strict | accepted-connected | 0 | 38253 | 60951 | 0/0/1 | 49 | 0 |
+| short-building-move | permissive | accepted-connected | 0 | 38894 | 60951 | 0/0/1 | 49 | 0 |
+| blocked-entrance-move | strict | refused | 0 | 12102 | — | 0/0/0 | 49 | 0 |
+| blocked-entrance-move | permissive | accepted-disconnected | 1 | 150599 | 144086 | 0/1/0 | 44 | 0 |
+| building-rotation | strict | accepted-connected | 0 | 33440 | 63359 | 0/0/1 | 55 | 1 |
+| building-rotation | permissive | accepted-connected | 0 | 195232 | 185029 | 1/1/0 | 53.51 | 1 |
+| blocked-entrance-resize | strict | refused | 0 | 7511 | — | 0/0/0 | 49 | 0 |
+| blocked-entrance-resize | permissive | accepted-disconnected | 1 | 156246 | 149430 | 0/1/0 | 44 | 0 |
+| two-building-long-move | strict | accepted-connected | 0 | 111201 | 88919 | 0/0/2 | 400.141 | 4 |
+| two-building-long-move | permissive | accepted-connected | 0 | 144160 | 88919 | 0/0/2 | 400.141 | 4 |
+| network-long-move | strict | refused | 0 | 3630 | — | 0/0/0 | 49 | 0 |
+| network-long-move | permissive | accepted-connected | 0 | 604451 | 572975 | 8/8/0 | 2013.16 | 16 |
+
+Baseline world: 8 paths, 49 m, 0 bends. The 250m whole-road-network move remains connected but produces 2013.16 m and 16 bends. Record route quality and extreme lengths as an explicit later tuning consideration, not a new hard restriction or solver expansion. Rotation's permissive result is 1.49 m shorter at the whole-city level, with path replacement rather than preservation. The two common connected move fixtures have identical result hashes across policies.
+
+#### Immutable comparative ledger for repeat verification
+
+The following is the actual hosted evidence, not expected outcomes invented before the run. On the next normal Scout compare all twelve rows (including work, canonical hashes and route metrics) with this snapshot. No additional trials, workflow or Grand required. Intentional future engine changes may supersede this baseline with recorded evidence; do not freeze all future behavior by treating this historical comparison as a permanent gate.
+
+```json
+[
+  {
+    "caseId": "short-building-move",
+    "mode": "strict",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "62982fdccd98a342cfc10297dd96333fc1355ff8599e28867b2b5e9aec2b487b",
+    "outcome": "accepted-connected",
+    "lossCount": 0,
+    "strategy": "access",
+    "reason": null,
+    "causes": [],
+    "reviewWork": 38253,
+    "applyWork": 60951,
+    "pathsCreated": 0,
+    "pathsRetired": 0,
+    "pathsReshaped": 1,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    }
+  },
+  {
+    "caseId": "short-building-move",
+    "mode": "permissive",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "62982fdccd98a342cfc10297dd96333fc1355ff8599e28867b2b5e9aec2b487b",
+    "outcome": "accepted-connected",
+    "lossCount": 0,
+    "strategy": "access",
+    "reason": null,
+    "causes": [],
+    "reviewWork": 38894,
+    "applyWork": 60951,
+    "pathsCreated": 0,
+    "pathsRetired": 0,
+    "pathsReshaped": 1,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    }
+  },
+  {
+    "caseId": "blocked-entrance-move",
+    "mode": "strict",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "outcome": "refused",
+    "lossCount": 0,
+    "strategy": null,
+    "reason": "NO_VERIFIED_CANDIDATE",
+    "causes": [
+      "RELATIONSHIP_CONFLICT",
+      "CANDIDATE_UNAVAILABLE"
+    ],
+    "reviewWork": 12102,
+    "applyWork": null,
+    "pathsCreated": 0,
+    "pathsRetired": 0,
+    "pathsReshaped": 0,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    }
+  },
+  {
+    "caseId": "blocked-entrance-move",
+    "mode": "permissive",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "5ee2c25b892f4143d83a8e992f6b3a3427d19087c1053196041e1873424c60e0",
+    "outcome": "accepted-disconnected",
+    "lossCount": 1,
+    "strategy": "access-lifecycle",
+    "reason": null,
+    "causes": [],
+    "reviewWork": 150599,
+    "applyWork": 144086,
+    "pathsCreated": 0,
+    "pathsRetired": 1,
+    "pathsReshaped": 0,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 7,
+      "lengthM": 44,
+      "bends": 0
+    }
+  },
+  {
+    "caseId": "building-rotation",
+    "mode": "strict",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "b59385a146d17236baaa1353eb30459af66c512bbe5a98c807433252eaf93eb7",
+    "outcome": "accepted-connected",
+    "lossCount": 0,
+    "strategy": "same-provider",
+    "reason": null,
+    "causes": [],
+    "reviewWork": 33440,
+    "applyWork": 63359,
+    "pathsCreated": 0,
+    "pathsRetired": 0,
+    "pathsReshaped": 1,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 55,
+      "bends": 1
+    }
+  },
+  {
+    "caseId": "building-rotation",
+    "mode": "permissive",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "62044696bb609145283988ba105b2761511435c9ec60859956611e427f59407e",
+    "outcome": "accepted-connected",
+    "lossCount": 0,
+    "strategy": "access-lifecycle-collection",
+    "reason": null,
+    "causes": [],
+    "reviewWork": 195232,
+    "applyWork": 185029,
+    "pathsCreated": 1,
+    "pathsRetired": 1,
+    "pathsReshaped": 0,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 53.51,
+      "bends": 1
+    }
+  },
+  {
+    "caseId": "blocked-entrance-resize",
+    "mode": "strict",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "outcome": "refused",
+    "lossCount": 0,
+    "strategy": null,
+    "reason": "NO_VERIFIED_CANDIDATE",
+    "causes": [
+      "RELATIONSHIP_CONFLICT",
+      "RELATIONSHIP_CONFLICT",
+      "CANDIDATE_UNAVAILABLE"
+    ],
+    "reviewWork": 7511,
+    "applyWork": null,
+    "pathsCreated": 0,
+    "pathsRetired": 0,
+    "pathsReshaped": 0,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    }
+  },
+  {
+    "caseId": "blocked-entrance-resize",
+    "mode": "permissive",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "a563850b4fc6c18bf8a4ec22fc868212e123852ef8b9cb777454986e3162cd2c",
+    "outcome": "accepted-disconnected",
+    "lossCount": 1,
+    "strategy": "access-lifecycle-collection",
+    "reason": null,
+    "causes": [],
+    "reviewWork": 156246,
+    "applyWork": 149430,
+    "pathsCreated": 0,
+    "pathsRetired": 1,
+    "pathsReshaped": 0,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 7,
+      "lengthM": 44,
+      "bends": 0
+    }
+  },
+  {
+    "caseId": "two-building-long-move",
+    "mode": "strict",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "562f9b021a8b5824e2b1eca6525555f04b2b6cf2efb8e4aaeaca23856cc0c2cd",
+    "outcome": "accepted-connected",
+    "lossCount": 0,
+    "strategy": "alternate-provider",
+    "reason": null,
+    "causes": [],
+    "reviewWork": 111201,
+    "applyWork": 88919,
+    "pathsCreated": 0,
+    "pathsRetired": 0,
+    "pathsReshaped": 2,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 400.141,
+      "bends": 4
+    }
+  },
+  {
+    "caseId": "two-building-long-move",
+    "mode": "permissive",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "562f9b021a8b5824e2b1eca6525555f04b2b6cf2efb8e4aaeaca23856cc0c2cd",
+    "outcome": "accepted-connected",
+    "lossCount": 0,
+    "strategy": "alternate-provider",
+    "reason": null,
+    "causes": [],
+    "reviewWork": 144160,
+    "applyWork": 88919,
+    "pathsCreated": 0,
+    "pathsRetired": 0,
+    "pathsReshaped": 2,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 400.141,
+      "bends": 4
+    }
+  },
+  {
+    "caseId": "network-long-move",
+    "mode": "strict",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "outcome": "refused",
+    "lossCount": 0,
+    "strategy": null,
+    "reason": "NO_VERIFIED_CANDIDATE",
+    "causes": [
+      "MOVE_STATION_CONFLICT",
+      "RELATIONSHIP_CONFLICT",
+      "RELATIONSHIP_CONFLICT"
+    ],
+    "reviewWork": 3630,
+    "applyWork": null,
+    "pathsCreated": 0,
+    "pathsRetired": 0,
+    "pathsReshaped": 0,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    }
+  },
+  {
+    "caseId": "network-long-move",
+    "mode": "permissive",
+    "baseHash": "13f74398ec3130d438fe6ff307a6108d6ca6a895a5e3473159cabd0ac8582853",
+    "resultHash": "c2951d7de02ce7b428c48268ece9628a5a0e77ae4b6ccffca0d924f9e6771dbd",
+    "outcome": "accepted-connected",
+    "lossCount": 0,
+    "strategy": "access-lifecycle-collection",
+    "reason": null,
+    "causes": [],
+    "reviewWork": 604451,
+    "applyWork": 572975,
+    "pathsCreated": 8,
+    "pathsRetired": 8,
+    "pathsReshaped": 0,
+    "before": {
+      "paths": 8,
+      "lengthM": 49,
+      "bends": 0
+    },
+    "after": {
+      "paths": 8,
+      "lengthM": 2013.16,
+      "bends": 16
+    }
+  }
+]
+```
+
+#### Closure disposition and Royal Highways handoff
+
+- Retain explicit opt-in access-loss checkbox and existing strict API defaults. AE-D14's intended permissive editor default still requires owner hands-on acceptance and explicit default decision; green CI alone does not authorize that change. No runtime change here.
+- Existing supported single/group movement, rotation, scaling, frontage/vertices and qualified road operations use the common reviewed policy where admitted. Exact path-point editing and unsupported root/operation combinations remain strict. Connected-width, weld/shared topology and dynamic crossroads are not implicitly unlocked. Original locks and rule authority, exact consent, monotone allocation, bounded work and no old-save migration remain mandatory.
+- Next normal Scout repeats the same cohort for deterministic closure; independently inspect paired log rows and mounted browser proof. After exact-head green, begin CW-1 under the existing [connected road-width plan](connected-road-width-reconciliation.md), with geometry/contact contract and fixtures before allowing connected width transactions. Do not turn the route-quality observation into a detour without owner direction.
+- Automated campaign closure candidate only; owner manual usability acceptance, default choice, native release gate and full New World completion remain outstanding. No merge/release/publish, no extra full or Grand. No visible app or API changes in U-10B.
