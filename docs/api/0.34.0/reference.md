@@ -1,0 +1,293 @@
+# Mappo public JavaScript API — 0.34.0
+
+Development reference for Schema 12, application 0.4.0-dev. [Machine-readable manifest](manifest.json). [Compatibility and changelog](../CHANGELOG.md). Source baseline: parent `12787fc8095d78b5c3e519bcdab448b67e6d8249`; Royal Highways A2 candidate.
+
+## Contract and safety
+
+Use `window.Mappo` after the offline editor has loaded. The facade, accepted snapshots and receipts are detached/frozen; there is no public host handle. The API is synchronous except event delivery. This is a local trusted same-page JavaScript API, not HTTP, remote execution or a sandbox for untrusted mods. No executable mod runtime is supported. Every mutation is independently verified; requests may be refused even if their syntax is valid. Do not assume a capability implies every target/geometry combination works. Only accepted state is exported. Coordinates and displacements use meters in the Cartesian XYZ world, planar edits use X/Y, angles use degrees, scale factors are dimensionless. IDs are opaque; indices are zero based, ring 0 exterior, subsequent rings holes; indexed edits require the current session/revision. Review replaces the previous review; selection/control changes may also invalidate it. Inspect effects and explicitly approve the complete ordered ID list (including any proposed demolition or dependent records) before Apply. Do not blindly approve effects in production integrations. A failed commit must not be retried automatically; inspect current revision and diagnostics, re-review if appropriate. Undo/redo is bounded; archive import or generation clears history. Import requires explicit replace consent and accepts only native Schema 12, no migration. API versions are independent of schema and app versions; pre-1.0 changes can break compatibility, check version and capabilities rather than assume. Request schemas document canonical inputs, not every runtime cross-field or geometric condition. Some legacy normalizers ignore unknown fields; don't depend on that.
+
+## Methods
+
+| Method | Arguments | Returns | Behavior |
+|---|---|---|---|
+| `world.generate` | request: { preset: "small" / "medium" / "large", seed: integer, name: string, replace: true, mode?: "city" / "roads-only" } | Receipt | Create fresh world; explicit replacement. Initial base revision 0. |
+| `world.reset` | request: { replace: true } | Receipt | Regenerate last successful API generation with fresh identity; unavailable after archive adoption. |
+| `world.exportArchive` | workspace?: { schemaVersion: 2, view: { camera: { x: number, y: number, zoom: number }, fitOnLoad: boolean } } | string | Export accepted native JSON, optionally overriding saved camera workspace. Never exports an uncommitted candidate. |
+| `world.importArchive` | request: { text: string, replace: true } | Receipt | Validate and atomically adopt native archive; byte limit 20 MiB, no migration; reset generation/history. |
+| `world.getSnapshot` | None | Snapshot | Detached accepted project and revision. |
+| `world.getVertexSnapshot` | None | VertexSnapshot | Detached accepted project and session/revision reference. |
+| `world.getEntities` | kind?: "settlement" / "region" / "junction" / "road" / "parcel" / "building" / "accessPath" | Entity[] | Read all entities or filter by kind. |
+| `world.getEntity` | id: string | Entity\|null | Read one entity, null if missing. |
+| `edit.vertexReference` | None | Reference | Current session/revision pair. |
+| `edit.connectivityPolicy` | None | ConnectivityPolicy | Discover strict default, opt-in field, supported operations and explicit disconnect operation; immutable detached record. |
+| `edit.lastFault` | None | Fault\|null | Latest runtime/presentation/subscriber fault. |
+| `edit.diagnosticJournal` | None | Journal | Bounded detached diagnostic journal. |
+| `edit.clearDiagnosticJournal` | None | undefined | Clear observational journal only. |
+| `edit.preview` | request: operation record; reference?: { session: string, revision: integer } | Review | Build and independently verify candidate; indexed operations require reference. |
+| `edit.apply` | reviewId: string; approvedIds: string[] | Receipt | Commit exact current review with ordered affected-record consent. |
+| `edit.cancel` | reviewId: string | CancelReceipt | Cancel current review without changing accepted world. |
+| `edit.history` | None | History | Current undo/redo counts and byte limits. |
+| `edit.lastAttempt` | None | Attempt\|null | Last host review/apply attempt evidence; early admission errors may retain prior attempt. |
+| `edit.undo` | None | Receipt | Undo last retained edit. |
+| `edit.redo` | None | Receipt | Redo last retained undo. |
+| `events.on` | type: "worldChanged"; callback: JavaScript function | unsubscribe function | Subscribe to asynchronous accepted-world notices; 64 distinct listeners maximum. |
+
+## Preview operations
+
+Pass the operation record to `edit.preview(request, reference?)`. Flags and optional fields are marked `?`. Translation and formation use the maximum possible native coordinate separation (200,000 m per axis); actual destination coordinates must remain within ±100,000 m. Vertex/path-point and replication displacement remain limited to 100 m per axis. Native geometry and work checks can refuse otherwise syntactically valid operations. Land operations currently support rectangles; network-wide duplication and arbitrary road curvature are not promised. Road/path point editing preserves endpoints, with dedicated lifecycle operations for junction changes. Road-targeted point edits can also remap stations and repair eligible dependent access; accessPath-targeted point edits retain both fixed terminals. Vertex recovery is limited to supported functional entrance geometry.
+
+| Operation | Fields (besides operation) | Reference? | Behavior |
+|---|---|---|---|
+| `translate` | targetId: string; dx: number; dy: number; allowClearance?: boolean; allowReconstruction?: boolean; allowAccessLoss?: boolean | No | Coordinated single-root translation. Exclusive building access uses the shared stationary-network validated station/turn recovery, including eligible opposite-side reconnection. Recovery flags default false; reconstruction requires clearance. Optional `allowAccessLoss: true` currently enables single-building lifecycle recovery after preservation fails: retire eligible exclusive automatic access, move the building, try bounded regeneration with the previous width, or return an explicitly reviewed disconnected result if no route is found. Protected, manual or shared access is not silently retired; authority, geometry and exhaustion remain refusal conditions. Exact consent covers the building and retired/created IDs. Both offsets cannot be zero; target type and authority constrain recovery. |
+| `translate-direct` | targetId: string; dx: number; dy: number | No | Direct translation without adaptive recovery.  |
+| `translate-access` | targetId: string; dx: number; dy: number | No | Building translation with access repair.  |
+| `translate-adaptive` | targetId: string; dx: number; dy: number | No | Building translation using adaptive clearance.  |
+| `group-translate` | targetIds: string[]; dx: number; dy: number; allowClearance?: boolean; directOnly?: boolean | No | Group translation. Eligible stationary-road recovery may explicitly rebind to the opposite side of the same road when its former side is invalid, or to another eligible provider; all effects require review. Both flags default false; directOnly and allowClearance are mutually exclusive. |
+| `rotate` | targetIds: string[]; angleDegrees: number; allowClearance?: boolean; pivot?: { x: number, y: number } | No | Rotate eligible roots about default or custom pivot. Angles normalize to [-180,180); zero-equivalent rotation refused. Clearance defaults false. |
+| `scale` | mode: "resize" / "group" / "spacing"; targetIds: string[]; factor: number; pivot?: { x: number, y: number } | No | Resize one area, group-scale or scale spacing. Resize requires one parcel/building; group and spacing require at least two. |
+| `scale` (independent) | mode: "resize" / "group"; targetIds: string[]; factorX: number; factorY: number; pivot?: { x: number, y: number } | No | Positive factors 0.01–100, at least one different from 1. Supply both instead of factor. Optional `axisSpace: "local"` for single-building resize derives axes from its accepted pose; otherwise world axes. Reshape footprint and ports, retain rotation/height/IDs; geometry and access recovery may refuse. |
+| `formation` | mode: "left" / "center-x" / "right" / "bottom" / "center-y" / "top" / "centers-x" / "centers-y" / "gaps-x" / "gaps-y"; targetIds: string[] | No | Align or distribute areas. Distributions require at least 3 areas; 12 maximum. |
+| `replicate` | mode: "copy" / "copy-mirror-x" / "copy-mirror-y" / "mirror-x" / "mirror-y"; targetIds: string[]; dx: number; dy: number | No | Copy or mirror parcels/buildings. In-place mirror requires zero offsets; ordinary copy requires nonzero offset. |
+| `frontage` | targetId: string; polygonIndex: integer; edgeIndex: integer | Required | Relocate functional entrance to exterior edge.  |
+| `land-create` | minX: number; minY: number; maxX: number; maxY: number | No | Create independent rectangular parcel.  |
+| `land-reshape` | targetId: string; minX: number; minY: number; maxX: number; maxY: number | No | Reshape supported rectangular parcel.  |
+| `land-split` | targetId: string; axis: "x" / "y"; cut: number | No | Split rectangular parcel at interior coordinate.  |
+| `retire` | targetId: string | No | Review demolition of parcel/building.  |
+| `group-retire` | targetIds: string[] | No | Atomic retirement of 2–4096 distinct parcel/building/road/junction roots. Exclusive procedural access companions retire automatically; surviving required dependencies, incident roads, locks or explicit policies refuse the entire request. No implied additional demolition roots. Exact consent and one-step undo/redo. |
+| `junction-create` | x: number; y: number | No | Create junction.  |
+| `junction-retire` | targetId: string | No | Review junction retirement.  |
+| `road-create` | startId: string; endId: string; width: number | No | Create road between existing distinct junctions.  |
+| `road-create-crossroads` | startId: string; endId: string; width: number; targetId: string | No | Explicit selected straight road, one exact T/X intersection; preserves width, splits segments and reuses or creates junction. Refuses overlaps, protected records, invalid access and further incompatible contacts. No demolition. |
+| `road-merge` | targetId: string (junction) | No | Merge two compatible straight roads at a degree-two junction, within a 1 nm perpendicular construction bound from the joined centreline. Prefer authored retained road, then canonical ID; explicitly retire other road and junction, remap access stations and preserve existing geometry. No allocation. |
+| `junction-weld` | sourceId: string, targetId: string | No | Explicitly retire the source junction and rewire unserved incident road endpoints to the surviving destination. Preserve road IDs, width and interior controls; reject loops, overlap, protected and dependent source records. No allocation. |
+| `road-width` | targetId: string (road); width: number (0.01–100000 metres) | No | Change absolute width of an isolated or connected road, subject to bounded junction-local corridor validation. Preserve centreline and identity; adjust eligible exclusive procedural public access terminals, preserving station where valid or reconstructing on the same road and side. Review exact automated effects. Widening also attempts eligible same-provider/same-side repair of access paths obstructed by the changed corridor. Unsupported or protected paths and invalid geometry refuse. No allocation or demolition. |
+| `road-reshape` | targetId: string (road); interior: array of 0–126 exact `{x,y}` points in metres | No | Replace ordered interior control points, retaining endpoints and width. Empty array straightens. Preserves valid access; remaps stations or repairs eligible exclusive procedural paths on the same road and side. Exact effects require consent. No allocation or retirement; invalid or protected results refuse. |
+| `road-retire` | targetId: string | No | Review road retirement.  |
+| `road-split` | targetId: string; distance: number | No | Split a straight road at distance from start. Construct a shared junction within 1 nm of the original centreline and requested segment lengths, then independently verify resulting geometry, connectivity and eligible access-station remapping. Intersection predicates remain exact. |
+| `policy` | targetId: string; kind: "rule"; actor: "manual" / "automated"; action: "rotate" / "translate" / "reshape" / "connect" / "detach" / "rebind" / "create" / "retire" / "reconstruct"; decision: "allow" / "deny" / "inherit" | No | Set or remove an authority rule.  |
+| `policy` | targetId: string; kind: "lock"; aspect: "pose" / "geometry" / "existence" / "function"; enabled: boolean | No | Set or remove a protection lock.  |
+| `vertex-move` | vertices: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }[]; dx: number; dy: number; allowAccessLoss?: boolean | Required | Move polygon vertices.  |
+| `vertex-delete` | vertices: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }[]; allowAccessLoss?: boolean | Required | Delete polygon vertices.  |
+| `vertex-insert` | edge: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }; fraction: number; allowAccessLoss?: boolean | Required | Insert polygon vertex along edge.  |
+| `edge-move` | edge: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }; dx: number; dy: number; allowAccessLoss?: boolean | Required | Move polygon edge.  |
+| `vertex-frontage` | edit: one of documented request records; replacementEdge?: integer | Required | Edit polygon with functional frontage recovery.  |
+| `path-point-move` | targetId: string; pointIndices: integer[]; dx: number; dy: number | Required | Move interior path points.  |
+| `path-point-delete` | targetId: string; pointIndices: integer[] | Required | Delete interior path points.  |
+| `path-point-insert` | targetId: string; segmentIndex: integer; fraction: number | Required | Insert a point within a path segment.  |
+
+## Response records
+
+Field descriptions below are informational; the runtime owns exact effects and receipts. Do not fabricate any review token, geometry reference or effects list.
+
+### Reference
+
+`session` (string); `revision` (integer).
+
+### Snapshot
+
+`revision` (integer); `project` (Schema 12 project).
+
+### VertexSnapshot
+
+`reference` (Reference); `project` (Schema 12 project).
+
+### Entity
+
+`id` (string); `kind` (entity kind); `origin` (string); `geometry` (native geometry); `payload` (kind-specific record).
+
+### Review
+
+`reviewId` (opaque string); `baseRevision` (integer); `intent` (normalized intent); `effects` (Effect[]); `work` (number); `requiresConsent` (true). Optional: `strategy` (string); `allowClearance` (boolean); `directOnly` (boolean); `attempts` (array); `vertexPlan` (record); `connectivity` (record, exposed for explicit disconnect or permissive opt-in: `{ mode: 'permissive', authorizedLossIds: string[] }`, exact newly disconnected existing consumers, sorted; empty if none). This is reviewed evidence, not persisted state or a permission override. The usual exact affected-record consent still applies.
+
+### Effect
+
+`id` (string); `kind` (string); `action` (string). Optional: `actor` (string).
+
+### Receipt
+
+`reason` (generate|open|apply|undo|redo); `baseRevision` (integer); `revision` (integer); `worldId` (string); `effects` (Effect[]); `history` (History). Optional: `work` (review/apply meter records (apply only)); `presentationFault` (Fault).
+
+### CancelReceipt
+
+`canceled` (true); `revision` (integer).
+
+### History
+
+`undo` (integer); `redo` (integer); `limit` (integer); `bytes` (integer); `byteLimit` (integer).
+
+### Attempt
+
+`stage` (review|apply); `baseRevision` (integer); `success` (boolean); `work` (meter record|null). Optional: `message` (string); `diagnostic` (Diagnostic); `diagnosticCauses` (Diagnostic[]).
+
+### Fault
+
+`stage` (string); `committed` (boolean); `revision` (integer|null); `kind` (string); `message` (string). Optional: `diagnostic` (Diagnostic).
+
+### Journal
+
+`version` (1); `entries` (observations[]); `bytes` (integer); `limits` (record).
+
+### Diagnostic
+
+`version` (1); `code` (diagnostic code); `category` (string); `message` (string); `affectedRecordIds` (string[]); `recoverability` (string). Optional: `geometryRefs` (record[]); `work` (record).
+
+### WorldChanged
+
+`type` (worldChanged); `reason` (generate|open|apply|undo|redo); `revision` (integer); `worldId` (string).
+
+## Diagnostic codes (version 1)
+
+Errors are thrown; native diagnostic details are available when `error.diagnostic` exists. A presentation failure after a verified commit can be reported in a successful receipt; do not repeat the committed edit. Unexpected runtime faults can lack a native diagnostic. `lastAttempt()` is observational, not a guarantee that an early refused request reached the host.
+
+| Code | Category | Recovery classification |
+|---|---|---|
+| `INVALID_INPUT` | invalid-input | user-action |
+| `UNSUPPORTED_CAPABILITY` | unsupported-capability | none |
+| `GEOMETRIC_CONFLICT` | geometry | candidate-recovery |
+| `RELATIONSHIP_CONFLICT` | relationship | candidate-recovery |
+| `AUTHORITY_RESTRICTION` | authority | user-action |
+| `RESOURCE_EXHAUSTED` | resource | none |
+| `STALE_REVIEW` | transaction | user-action |
+| `CONSENT_REQUIRED` | transaction | user-action |
+| `INTERNAL_VERIFICATION_DEFECT` | internal | none |
+| `CANDIDATE_UNSUPPORTED` | unsupported-capability | candidate-recovery |
+| `CANDIDATE_UNAVAILABLE` | candidate | candidate-recovery |
+| `MOVE_STATION_CONFLICT` | relationship | candidate-recovery |
+| `MOVE_ALTERNATE_CONFLICT` | relationship | candidate-recovery |
+| `OPTIONAL_RECONSTRUCTION_CAP` | resource | none |
+| `NO_VERIFIED_CANDIDATE` | candidate | user-action |
+
+## Capabilities
+
+- `world.read`
+- `world.generate`
+- `world.reset`
+- `world.archiveExport`
+- `world.archiveImport`
+- `world.archiveWorkspace`
+- `world.initialGenerate`
+- `edit.land`
+- `edit.retire`
+- `edit.policy`
+- `edit.translationModes`
+- `edit.requestReview`
+- `edit.roadLifecycle`
+- `edit.junctionLifecycle`
+- `edit.roadSplit`
+- `edit.roadCrossroads`
+- `edit.roadMerge`
+- `edit.junctionWeld`
+- `edit.roadReshape`
+- `edit.roadWidth`
+- `edit.groupTranslate`
+- `edit.formation`
+- `edit.replication`
+- `edit.groupDirectOnly`
+- `edit.attemptEvidence`
+- `edit.structuredDiagnostics`
+- `edit.rotate`
+- `edit.rotationClearance`
+- `edit.scale`
+- `edit.resize`
+- `edit.groupScale`
+- `edit.spacingScale`
+- `edit.customPivot`
+- `edit.frontage`
+- `edit.vertices`
+- `edit.vertexTopology`
+- `edit.vertexFrontage`
+- `edit.pathPoints`
+- `edit.revisionBoundReferences`
+- `edit.presentationFaults`
+- `edit.diagnosticJournal`
+- `edit.preciseDiagnosticRefs`
+- `edit.applyReviewed`
+- `edit.cancelReview`
+- `edit.history`
+- `events.worldChanged`
+
+## Resource ceilings
+
+- `coordinateMeters`: 100,000
+- `displacementMetersPerAxis`: 200,000 (translation/formation; destination envelope still applies)
+- `vertexDisplacementMetersPerAxis`: 100
+- `replicationDisplacementMetersPerAxis`: 100
+- `entities`: 4,096
+- `relations`: 8,192
+- `verticesPerRing`: 128
+- `ringsPerPolygon`: 16
+- `polygonsPerEntity`: 8
+- `pathPoints`: 128
+- `archiveBytes`: 20,971,520
+- `reviewWork`: 2,000,000
+- `applyWork`: 4,000,000
+- `historyEntries`: 32
+- `historyBytes`: 16,777,216
+- `subscribers`: 64
+- `journalRecords`: 64
+- `journalBytes`: 131,072
+- `localRecoveryBytes`: 1,048,576
+
+See the native validators for dependent geometry and policy limits. A capability is not permission or a promise of successful recovery. See the [Royal Handbook](quickstart.md) for executable examples and the [Royal Workshop](integration.md) for integration guidance. Release publication remains separately authorized.
+
+Single-road translation moves all interior controls and both junctions rigidly; single-junction translation keeps incident road interiors fixed. Bent-road direct remapping requires a unique continuing station, and coordinated translation/rotation can attempt eligible same-provider access repair. Bent-road alternate-provider translation, clearance and group network translation remain deferred.
+
+Group translation admits selected bent roads and moves every selected interior control and shared endpoint once. Unselected incident interiors remain fixed. Co-moving access is rigid; same-provider repair and continuing stations are supported where valid. Bent-road clearance and moving-bent alternate-provider translation remain deferred.
+
+Royal Access A: movement discovery ranks public roads by physical corridor proximity, then actual route length, bends, continuity and stable ID. Frontage and functional vertex frontage retain length-first priority using the same score. Candidate validity and authority remain mandatory. Other recovery callers retain their qualified policies until Access B.
+
+Royal Access B1: group/rotation/resize and road-induced alternate recovery share route ranking; replication uses length-first shared score. Coordinated building translation can replace a verified direct candidate with a strictly better verified repair, including equal-proximity shorter routes. Existing preservation-first strategy admission, bounded route families and bent alternate restrictions remain.
+
+### Group route quality (0.34.0)
+
+Nondestructive group translation may compare additional verified candidates after initial success. A replacement improves at least one affected access route under the shared proximity/length/bends/continuity/ID score and worsens none. Direct-only skips recovery; rigid co-moving paths retain their stations. Clearance is only a fallback. Attempt evidence can include multiple verified candidates, and its work includes comparisons. No new request/response fields.
+
+### Rotation and scale route quality (0.34.0)
+
+Rotation and scaling now also compare optional nondestructive candidates when meaningful improvement is possible. At least one affected route must improve and none worsen. Rigid co-rotation and clearance fallback retain their prior semantics; existing resource, authority and exact replay rules apply.
+
+### Royal Playground
+
+`world.generate({preset:'medium',seed:42,name:'Road Playground',mode:'roads-only',replace:true})` creates a fresh connected native road network with straight and bent roads, no buildings, parcels or access paths. Administrative settlement/region records remain. `mode` defaults to `city`; `world.reset({replace:true})` retains the last API generation mode. Save/import uses ordinary native archives. No new world schema or edit permissions.
+
+
+## Access service — Royal Access Emancipation
+
+Capability `edit.accessService`. Use `edit.preview` with `{operation: "access-disconnect" | "access-reconnect" | "access-regenerate", targetId: buildingId}`, then exact `edit.apply` consent. Disconnect removes the exclusive automatic path and its two relations, retaining the building, required function and named entrance. Reconnect creates a validated route with new IDs and a default 1 m width. Regenerate replaces an eligible authorized exclusive path and retains its width, with a new permanent path and relation identity. Authored/imported/duplicated paths remain preservation-preferred by default; applicable explicit automated retirement, reconstruction and relationship detach/retire permissions must all resolve to allow. With `transferPolicy: true` on `access-regenerate` only, direct rules on the old path/binding/connection are transferred one-to-one to their reviewed replacement IDs, preserving actor/action/decision. Review exposes `policyTransfers: {from,to,actor,action,decision}[]`; affected-record consent covers the old and replacement IDs. Locks cannot transfer or be overridden. Both original and transferred creation permissions are checked; new path origin is `reconstructed`, never a relabeling of the old path. No implicit policy deletion; without a successor (disconnect) direct policy rows still block retirement. Preview does not change the accepted city; cancel, stale review, permission and resource failures leave it unchanged. Manual/protected/shared/externally referenced paths and explicit retired-record policy rows are not automatically erased. The automatic movement collection cannot yet transfer policy through a detached intermediate state; the explicit service is the first qualified transfer surface. No provider search during Apply. Derive connectivity from the presence of the building's outgoing access-binding in a validated snapshot; zero means disconnected, one means connected. Earlier Schema 12 builds reject disconnected archives. Existing editing operations do not yet automatically disconnect a building when repair fails; explicit access service is required until Unification. No new stored connectivity flag.
+
+
+### U-06 movement connectivity policy
+
+`edit.preview({operation:'group-translate', targetIds, dx, dy, allowAccessLoss:true})` opts in to the detached shared lifecycle recovery fallback for building/parcel groups. `directOnly:true` conflicts with `allowAccessLoss:true`. Strict default and existing preservation strategies are unchanged. Single-building opt-in also discovers unrelated corridors affected by staged geometry and may use the collection strategy. Any new disconnection must be an exact independently verified affected consumer, not an arbitrary ID list. Review exposes `connectivity.authorizedLossIds`; exact effect consent remains mandatory. Road/junction lifecycle fallback, movement-induced policy transfer, and dedicated UI mode controls remain later gates.
+
+Opt-in building/parcel movement now also compares feasible regeneration with verified preservation if represented route quality may improve; a bounded optional comparison may retain the incumbent without new disconnections. Exact effects, policy, independent verification and strict legacy behavior are unchanged. The optional comparison uses a nonrenewable sublease of the same search treasury, not additional compute.
+
+
+### U-07 transformation connectivity policy
+
+`rotate` and all `scale` variants accept optional boolean `allowAccessLoss` (default false). Opt-in building/parcel transforms use the shared staged-geometry access inventory, preservation comparison and bounded lifecycle fallback; the exact normalized pivot, angle, affine footprint, entrance and root verification stay authoritative. A connected incumbent cannot be replaced by a disconnected candidate. Only genuine bounded no-route results may produce reviewed access loss; original and final authority, exact affected-record consent, independent replay and history remain mandatory. Road/junction rotation remains on the existing preservation contract until U-08. No change to local/world axis math or scale limits. UI mode controls remain U-09.
+
+
+### U-08A network transformations
+
+Opt-in `allowAccessLoss:true` on coordinated translate, group-translate and rotate includes road and junction roots. Shared endpoint/incident road closure is staged exactly as the existing transformation contract (selected bent road interiors move, unselected interiors stay fixed). The affected access inventory includes consumers of changed roads and original unrelated corridors intersected by new road geometry. Required fallback occurs before authorized clearance; optional comparisons never degrade connectivity. Root delta, original lifecycle permissions, fixed replay, exact consent, and unchanged strict defaults remain mandatory. Frontage, vertex/road reshape, welding, connected width, and shared topology are separate integration work.
+
+
+### U-08B functional frontage and vertex frontage
+
+`frontage` and `vertex-frontage` accept optional boolean `allowAccessLoss` (default false). The original connected entrance witness determines the exact chosen face, named port and any vertex lineage before detachment. The shared lifecycle engine can regenerate routes or authorize a genuine bounded no-route outcome; the detached root independently verifies the full world delta and exact port/geometry. Reference requirements and exact effects consent remain unchanged. Direct path-point editing, general polygon editing and road reshape are unchanged at this gate. Shared and policy-bearing automatic closures remain unsupported; selecting a new frontage on an already disconnected building is a separate follow-up.
+
+
+### U-08C road reshape
+
+`road-reshape` accepts optional boolean `allowAccessLoss` (default false). Opt-in uses the common recovery treasury and staged interior geometry, including changed-provider and unrelated obstruction consumers. Existing road reshape validation and independent root delta checks remain authoritative. A review exposes `strategy` (`road-reshape-preservation` or `access-lifecycle-collection`) and exact `connectivity.authorizedLossIds`; fixed replay may allocate replacement access identities, never change road identity, endpoints, width, class or rights. Strict requests retain the previous reservation/effect contract. Invalid geometry, missing permissions and exhaustion still refuse. Road width, topology edits, shared access and general polygon lifecycle remain separate gates.
+
+`vertex-move`, `vertex-delete`, `vertex-insert` and `edge-move` accept optional boolean `allowAccessLoss` (default false). The shared recovery engine may regenerate or explicitly disconnect eligible affected access consumers, including unrelated obstructed corridors. Original exact polygon, continuing named port and independently reconstructed edge lineage remain authoritative. Requests that require an explicit frontage replacement still use `vertex-frontage`. No change to path-point operations or already disconnected frontage admission. Editor controls remain U-09.
+
+U-08D2: `frontage` also accepts an already disconnected access-required building with one named entrance, in either policy mode. Select an existing unique exterior edge midpoint with clearance for the existing default explicit reconnect width (1 m); no former corridor width or station is inferred. Only the port point changes, not the footprint, relation inventory or allocation. The building remains disconnected, with no newly authorized loss. Use a separate `access-reconnect` review to attempt a route. The existing frontage picker supports this state. Combined disconnected `vertex-frontage` remains a separate parity audit item.
+
+U-08D3: ordinary polygon edits and simple exterior-ring `vertex-frontage` also accept already disconnected single-port functional buildings with a unique exterior entrance. Existing port identity and edge ancestry are checked without inventing a binding or path. Ordinary edits retain the continuing port; combined edits derive an exact continued or explicitly selected face, with the default 1 m reconnect clearance. In permissive mode, the common collection may recover other connected consumers whose corridors are obstructed; the already disconnected root stays disconnected, and is not counted as new loss. Strict requests still require no new disconnections. Complex/multipart combined entrance relocation and ambiguous original frontage remain separate capability limits.
+
+### U-09A — Discoverable connectivity policy
+
+Capability `edit.connectivityPolicy` exposes `edit.connectivityPolicy()` returning `{defaultMode:'strict', optInField:'allowAccessLoss', permissiveOperations:string[], explicitDisconnectOperation:'access-disconnect'}`. Omit the flag or pass false on a listed operation for strict behavior; true opts in to the existing verified lifecycle policy, not unrestricted demolition. Unsupported operations reject the flag even when false; invalid booleans, hidden fields and accessors refuse before host dispatch. This includes legacy road normalizers that previously silently ignored unknown connectivity flags. Ordinary strict review response shape is unchanged; permissive and explicit disconnect reviews expose exact `connectivity.authorizedLossIds` (empty if no new loss). The editor and mods can discover the same supported surfaces; target geometry, authority, consent and work limits still apply. No persistent preference or change of default; direct-only group requests cannot opt in. The nested edit of `vertex-frontage` never accepts a separate policy; set it on the outer operation. Additive capability within unreleased 0.34.0 development contract; pin exact qualified runtime.

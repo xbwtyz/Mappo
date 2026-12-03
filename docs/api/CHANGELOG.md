@@ -8,6 +8,10 @@
 - For each new or changed public contract, in the same bounded batch update its versioned reference, machine-readable manifest, quickstart/example or regression proof, and this changelog. Explicitly identify removed or changed behavior and compatibility effects. Preserve existing versioned documents. Documentation-only corrections do not change runtime API version.
 - Do not publish or deploy documentation without explicit owner release authorization. Never add executable mod loading or persistent extension fields by documentation alone.
 
+## 0.34.0 — Royal Highways connected widths
+
+CW-1 through CW-3 qualified on the respective exact development heads. CW-4 candidate advances the development contract and adds mounted connected bent/served width witnesses in routine offline Scout. The existing `road-width` request and capability are unchanged structurally: independent narrowing/widening can now admit connected roads subject to junction-local contact, existing authority, strict access and exact companion effects. Widening may repair an eligible other-provider obstruction on the same provider and side. No new methods, variants, capabilities, allocation, demolition, schema or treasury. Integrations that relied on blanket connected-road refusal must instead inspect actual review effects and diagnostic results. Pin 0.34.0 after exact-head qualification; earlier versioned documents retained.
+
 ## 0.33.0 development — CW-3 obstructed access candidate
 
 Width widening identifies actual obstruction of other-provider access and reuses existing bounded same-provider/same-side reconstruction and exact delta checks. No new IDs, allocation, loss, provider reassignment or demolition. Protected/unsupported or unrecoverable routes refuse. Pending exact-head qualification.

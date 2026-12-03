@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
-import {nwExpectedApiInventory,nwCaptureCameraFrame,nwFramePoint} from './native-browser-helpers.mjs';
+import {nwExpectedApiInventory,nwCaptureCameraFrame,nwFramePoint,nwExpectedEffectText} from './native-browser-helpers.mjs';
 import {nwRenderPlan} from '../../src/native/preview-renderer.js';
 import {nwAreaHandleLayout} from '../../src/native/preview-handles.js';
 import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
@@ -11,7 +11,7 @@ import {verifyNativePreview} from './native-standalone.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url);
 const manifest=await verifyNativePreview();
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.33.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.34.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -206,6 +206,67 @@ for(const engine of [chromium,firefox]){
   await drag(scale,{x:center.x+(scale.x-center.x)*.75,y:center.y+(scale.y-center.y)*.75},'resize corner');
   await checkbox.uncheck();
   console.log('NATIVE_EDITOR_CONNECTIVITY_POINTER '+JSON.stringify({engine:engine.name(),qDrag:true,rotationGrip:true,resizeCorner:true,liveImmutable:true,cancel:true}));
+  // CW-4: one mounted served bent road with an unequal-width continuation.
+  // Use the qualified seed-42 public API fixture, not a random city corpus.
+  await get('nw-preset').selectOption('small');await get('nw-seed').fill('42');await get('nw-generate').click();
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
+  const cw=await page.evaluate(()=>{
+   const a=window.Mappo,archive=JSON.parse(a.world.exportArchive()),w=archive.project.world;
+   const building=w.entities.find(e=>e.kind==='building'),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id);
+   const path=w.entities.find(e=>e.id===binding.targetId),connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id),road=w.entities.find(e=>e.id===connection.targetId);
+   const start=w.entities.find(e=>e.id===road.payload.startId),end=w.entities.find(e=>e.id===road.payload.endId);
+   if(start.geometry.position.x!==0||start.geometry.position.y!==0||connection.payload.targetPort.distance>=24)throw Error('CW fixture seed mismatch');
+   const keep=new Set([building.id,path.id,road.id,start.id,end.id,...w.entities.filter(e=>e.kind==='settlement'||e.kind==='region').map(e=>e.id)]);
+   w.entities=w.entities.filter(e=>keep.has(e.id));w.relations=w.relations.filter(r=>keep.has(r.sourceId)&&keep.has(r.targetId));
+   road.geometry.interior=[{x:24,y:0,z:0}];end.geometry.position={x:24,y:35,z:0};
+   a.world.importArchive({text:JSON.stringify(archive),replace:true});
+   const apply=q=>{const r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;};
+   const j=apply({operation:'junction-create',x:24,y:75}),neighbor=apply({operation:'road-create',startId:end.id,endId:j,width:4});
+   return {targetId:road.id,pathId:path.id,buildingId:building.id,neighbor};
+  });
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('road');await get('nw-entity').selectOption(cw.targetId);
+  // Exercise the actual compact road-shape control, not just the facade.
+  await get('nw-all-controls').click();await get('nw-tool-road-shape').click();
+  assert(await get('nw-road-shape-panel').isVisible());
+  const cwBase=await snapshot(),entity=(s,id)=>s.project.world.entities.find(e=>e.id===id);
+  const oldWidth=entity(cwBase,cw.targetId).payload.width;
+  const previewWidth=async width=>{await get('nw-road-edit-width').fill(String(width));await get('nw-road-width-preview').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());};
+  const width=oldWidth+.2;
+  const apiWidth=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},{operation:'road-width',targetId:cw.targetId,width});
+  assert.deepEqual(apiWidth.effects.map(e=>e.id).sort(),[cw.targetId,cw.pathId].sort());
+  await previewWidth(width);
+  assert.equal(await get('nw-effects').textContent(),nwExpectedEffectText(apiWidth.effects,{legacyPrefix:true}));
+  assert.deepEqual(await snapshot(),cwBase);await get('nw-cancel').click();assert.deepEqual(await snapshot(),cwBase);
+  await previewWidth(width);await get('nw-map').focus();await page.keyboard.press('e');
+  const cwWide=await snapshot();
+  assert.equal(entity(cwWide,cw.targetId).payload.width,width);
+  assert.deepEqual(entity(cwWide,cw.targetId).geometry,entity(cwBase,cw.targetId).geometry);
+  assert.notDeepEqual(entity(cwWide,cw.pathId),entity(cwBase,cw.pathId));
+  assert.deepEqual(cwWide.project.world.entities.filter(e=>![cw.targetId,cw.pathId].includes(e.id)),cwBase.project.world.entities.filter(e=>![cw.targetId,cw.pathId].includes(e.id)));
+  assert.deepEqual(cwWide.project.world.relations,cwBase.project.world.relations);
+  assert.deepEqual(cwWide.project.world.allocation,cwBase.project.world.allocation);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,cwBase.project);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,cwWide.project);
+  await previewWidth(oldWidth-.2);await get('nw-apply').click();
+  const cwNarrow=await snapshot();assert.equal(entity(cwNarrow,cw.targetId).payload.width,oldWidth-.2);
+  assert.deepEqual(entity(cwNarrow,cw.neighbor),entity(cwBase,cw.neighbor));
+  const cwDownload=page.waitForEvent('download');await get('nw-save').click();
+  const cwArchive=await readFile(await (await cwDownload).path());
+  await get('nw-open').setInputFiles({name:'cw4-width.mappo.json',mimeType:'application/json',buffer:cwArchive});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(cwNarrow.project));
+  await page.evaluate(id=>{const a=window.Mappo,r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},cw.pathId);
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('road');await get('nw-entity').selectOption(cw.targetId);await get('nw-tool-road-shape').click();
+  const cwLocked=await snapshot();
+  await get('nw-road-edit-width').fill(String(width));await get('nw-road-width-preview').click();
+  assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),cwLocked);
+  console.log('ROYAL_HIGHWAYS_CW4 '+JSON.stringify({engine:engine.name(),connectedBent:true,unequalWidths:true,apiParity:true,access:true,cancel:true,keyboardApply:true,undoRedo:true,narrow:true,archive:true,protectedRefusal:true}));
+  // Restore the original city before the existing rotation evidence.
+  await get('nw-open').setInputFiles({name:'cw4-restore.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  await get('nw-all-controls').click();
   if(mode==='vanguard-rotation'){
    const result=await qualifyRotationApi(page,engine.name(),'vanguard');
    rotation.push(result);
