@@ -503,8 +503,13 @@ export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStruct
   return nwVerifyAccessRecoveryCollection(base,after,stage,build,verify,res,reported,m,true);
  }
  const a=base.world,b=after.world,plan=i.operation==='road-create-crossroads'?nwCrossroadsPlan(base,i,m):i.operation==='road-merge'?nwRoadMergePlan(base,i,m):i.operation==='road-reshape'?nwRoadReshapePlan(base,i,m):i.operation==='road-width'?nwRoadWidthPlan(base,i,m):null,expected=plan?plan.reservation:nwReserveRoadEdit(base,i,m),eq=(x,y)=>nwRoadEditEq(x,y,m);
- if(!eq(expected,res)||!eq(b.allocation,expected.allocation))nwRoadEditFail('allocation differs','INTERNAL_VERIFICATION_DEFECT');
+ if(!eq(expected,res))nwRoadEditFail('allocation reservation differs','INTERNAL_VERIFICATION_DEFECT');
+ // A weld consumes no addresses. Its dedicated verifier compares the
+ // entire preserved world metadata (including allocation) to the actual
+ // accepted base, not to a reconstructed allocation's property order.
+ // The exact empty reservation is still independently rederived above.
  if(i.operation==='junction-weld')return nwVerifyJunctionWeld(base,after,{sourceId:i.sourceId,targetId:i.targetId},reported,m);
+ if(!eq(b.allocation,expected.allocation))nwRoadEditFail('allocation differs','INTERNAL_VERIFICATION_DEFECT');
  if(i.operation==='road-width')return nwVerifyRoadWidth(base,after,plan,reported,m);
  if(i.operation==='road-reshape')return nwVerifyRoadReshape(base,after,plan,reported,m);
  if(i.operation==='road-merge')return nwVerifyRoadMerge(base,after,plan,reported,m);

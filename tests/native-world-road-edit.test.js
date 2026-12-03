@@ -555,3 +555,30 @@ test('DC-4A dynamic crossroads retains stationary served-road paths and remaps d
  assert.deepEqual(h.undo().document.project.world.relations,base.world.relations);
  assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(after));
 });
+
+
+test('junction weld of a reopened native archive preserves allocation and verifies exact consent',()=>{
+ const {h,a,c,add}=crossroadsFixture(),end=add(180,180);
+ const r=h.previewRoad({operation:'road-create',startId:c,endId:end,width:4});apply(h,r);
+ const roadId=r.effects[0].id,q=nwNormalizeRoadEdit({operation:'junction-weld',sourceId:c,targetId:a});
+ // Canonical archive serialization orders object keys differently from
+ // nwPlanAddresses. A no-allocation weld must preserve the accepted bytes.
+ h.open(h.save());
+ const before=h.view(),base=before.document.project,res=nwReserveRoadEdit(base,q),out=nwBuildRoadEdit(base,q,res);
+ assert.deepEqual(res.addresses,[]);
+ assert.notEqual(JSON.stringify(base.world.allocation),JSON.stringify(res.allocation));
+ assert.deepEqual(out.project.world.allocation,base.world.allocation);
+ assert.deepEqual(nwVerifyRoadEditDelta(base,out.project,q,res,out.effects),out.effects);
+ const altered=structuredClone(out.project);altered.world.allocation.namespaces[0].highWater++;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,altered,q,res,out.effects),e=>e.diagnostic?.code==='INTERNAL_VERIFICATION_DEFECT');
+ const falseReservation=structuredClone(res);falseReservation.allocation.namespaces[0].highWater++;
+ assert.throws(()=>nwVerifyRoadEditDelta(base,out.project,q,falseReservation,out.effects),/allocation reservation differs/);
+ const review=h.previewRoad(q);assert.equal(h.view(),before);
+ assert.throws(()=>h.applyMove(review,[roadId]),/consent/);assert.equal(h.view(),before);
+ const committed=apply(h,h.previewRoad(q));
+ assert(!committed.world.entities.some(e=>e.id===c));
+ assert.equal(committed.world.entities.find(e=>e.id===roadId).payload.startId,a);
+ assert.deepEqual(committed.world.allocation,base.world.allocation);
+ assert.deepEqual(nwCanonicalWorldBytes(h.undo().document.project),nwCanonicalWorldBytes(base));
+ assert.deepEqual(nwCanonicalWorldBytes(h.redo().document.project),nwCanonicalWorldBytes(committed));
+});
