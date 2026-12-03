@@ -216,3 +216,80 @@ Assessment below supersedes GR-1 initial status for D01–D34 only. 34 decisions
 4. Audit representation equality and road lifecycle repair parity under GR-3; the recent archive weld bug proves green direct-engine tests do not substitute for mounted archive/public API witnesses.
 
 Next GR-3 Chapters V–VIII. Continue audit only; no implementation approval for proposed backlog, no schema changes, migration, Full/Grand, merge, deployment or release.
+
+
+## GR-3 — Chapters V–VIII: Royal Law
+
+Ratified Constitution blob `0a9cb92f6ba5007666a52a46c7ecffec914a97d0`; exact native baseline [4e1dbc6126e53373ddce59019ad9bb1c02a7b5ab](https://github.com/xbwtyz/Mappo/tree/4e1dbc6126e53373ddce59019ad9bb1c02a7b5ab), API 0.36.0, Schema 12. Scout [47186280039](https://github.com/xbwtyz/Mappo/actions/runs/47186280039) 19/19, Sentinel 47186279468 and draft CI 47186305944 passed. [Playable](https://github.com/xbwtyz/Mappo/actions/runs/47186280039/artifacts/15766390708). RB-3A real mouse witness passed both browsers; owner acceptance separate. 49 decisions D35–D83 / 51 clause rows (D43 and D79 split). Same scoped classifications as GR-2; 'missing evidence' means no qualifying witness in inspected native code/tests, not proof of repository-wide absence. Source/test references below are actual inspected implementations/assertions or prior pinned mounted evidence. No new tests, runtime changes or benchmark claims in this audit.
+
+| Decision | Disposition | Existing evidence | Remaining scope / obligation |
+| --- | --- | --- | --- |
+| D35 | Verified | structure shared ID space and monotone allocation; land mixed history and group-host exact bytes/save/reopen tests. | Stable existing record IDs and original identity restored by undo. |
+| D36 | Verified | coordinator road reconstruction creates fresh replacement IDs; reconstruction verifier checks exact fresh inventory; service regeneration and explicit retire/create effects. | Supported replacement recipes only. |
+| D37 | Partial | land subdivision retains low-side ID and owner; road split/merge and junction-weld tests; RB-2 preserves start-side road IDs. | Populated irregular property split/merge and explicit dependency transfers not demonstrated generally. |
+| D38 | Partial | structure provenance vocabulary generated/authored/imported/duplicated/reconstructed; authority distinguishes manual and automated; replication copy currently marks authored. | Confirm intended duplicated provenance and policy semantics; migrated origin excluded under no migration decree. |
+| D39 | Partial | multipart localArea geometry and component vertex edits; no native composition relationship or hierarchical component inventory in structural vocabulary. | Independent nested component identity, whole-object transforms and selective removal proof outstanding. |
+| D40 | Missing evidence | No asset definition/instance record in native structure kinds. | Minimal shared-definition transformed instance roundtrip, not marketplace. |
+| D41 | Missing evidence | Replication creates separate geometry, not definition/instance customization witness. | One instance customization isolation and explicit definition-change behavior. |
+| D42 | Partial | preview-host pending candidate detached; group-host stale/canceled/incomplete consent tests and mounted roadbuilder immutable draft. | Actual interruption of running recovery is D22 gap; no claim of synchronous interruption. |
+| D43 A | Verified | preview-host 32 entries / 16 MiB history with bounded eviction; coordinator repeated reconstruction fresh IDs and no active retired records. | Allocator high water remains intentionally monotone. |
+| D43 C | Deferred C | No permanent historical simulation required. | Do not retain all retired geometry. |
+| D44 | Partial | structure reservation deterministic across request order; land/group history no reuse; access collection cumulative fresh IDs fixed replay. | Worker-order equivalence not yet demonstrated (D76). |
+| D45 | Partial | structure/relationships implement admin-owner, member-of, access-binding, connection; road endpoint IDs authoritative in payload; archives roundtrip. | Attachment, composition, support and broader district edits incomplete; avoid speculative universal graph. |
+| D46 | Partial | membership is optional; functional class and access binding law; explicit disconnect produces truthful unmet requirement state. | Distinguish preferred vs mandatory in contract; reconcile disconnected editor state with final integrity requirement. |
+| D47 | Verified | coordinator road reassignment retains building and transfers entrance to adjacent valid road; protection tests and service guard. | Only supported geometry and provider contracts; no implicit permission. |
+| D48 | Verified | native relationship validators require public access path/connection, matching named ports, station and obstruction checks; service/crossing regressions preserve indirect access. | Exclusive paths demonstrated, shared multi-consumer route breadth remains limited. |
+| D49 | Verified | structure access-required/decorative conditional class; relationships enforce binding compatibility; strict admission detects missing access. | Explicitly disconnected state distinguished, see D69. |
+| D50 | Partial | access inventory detects provider endpoint motion and unrelated actual corridor obstruction; collection shared meter and deterministic consumer IDs. | No proof of avoiding full-world dependency scans; D14/D16/Cartography. |
+| D51 | Partial | ownership cycles reject, membership cycles allowed; native roads support connected cycles. | Composition cycle rule unimplemented because composition absent. |
+| D52 | Verified | coordinator combined strategy where direct/access/clearance all fail; attempts inventory, shared search lease and exact replay; collection tests mixed regeneration/disconnect. | Explicit authorized scope; no general global recovery. |
+| D53 | Partial | archive canonical authoritative relations and workspace separation; group-host save/reopen exact bytes; runtime pure fact cache. | Spatial index rebuild and post-load parity pending Cartography. |
+| D54 | Partial | service disconnect/reconnect/regenerate exact loss/consent and undo; retirement guards incident relationships. | General optional membership detachment and inseparable component policy not demonstrated. |
+| D55 | Missing evidence | Collection stages multiple consumers and compares preserved vs regenerated candidate; no matched joint-provider-choice vs sequential witness found. | Bounded joint selection proof only; no ARES restoration. |
+| D56 | Verified | authority scopes relation endpoints; access service and crossroads guard rebind and path/binding protection; collection refuses partial retirement. | Conservative refusal acceptable; no arbitrary protected relationship override. |
+| D57 | Verified | NW_AUTH_ACTIONS distinguishes translate, rotate, reshape, connect/detach/rebind, create/retire/reconstruct; aspect hard locks; transform/authority tests. | Resize uses reshape; exact root/companion authority required. |
+| D58 | Partial | authority derives region/settlement scope through ownership/membership; direct rules and overlapping scope tie tests. | World-wide explicit rule scope and full district authoring proof absent; do not conflate spatial containment with membership. |
+| D59 | Verified | nwNormalizePolicy supports inherit/allow/deny; policy edit removes explicit row for inherit; resolver direct/nearest scope behavior. | Dynamic inherited policy, no default duplication. |
+| D60 | Verified | authority nearest wins, incomparable deny tie, hard lock checked first; actual tests vary membership/rule order. | No geometric proximity inferred for scopes. |
+| D61 | Verified | authority distinct actor rules; actual geometry inherited deny, override and actor separation test. | Both actors honor hard locks. |
+| D62 | Partial | procedural origin guards automatic retirement/reconstruction; author/import conservative; resolver explicit allow/deny and separate actor. | Audit configurable origin defaults across all engines, not just clearance; D38 provenance consistency. |
+| D63 | Partial | native policy profile and request opt-ins; preservation first and authorized adaptive/reconstruction in coordinator. | Demonstrate selectable profiles through same resolver; no new UI preset without contract. |
+| D64 | Verified | coordinator road clearance retires exact obstruction and route; reconstruction optional and open space allowed; test preserves survivors. | No mandatory replacement; protected and required survivor functions remain guarded. |
+| D65 | Verified | review intent allowClearance/allowReconstruction/allowAccessLoss exact consent, no persistent rule changes; group-host stale/incomplete consent refusal. | Transaction flags not arbitrary temporary lock bypass. |
+| D66 | Partial | road/land split refuses explicit policy-bearing transfers; access-service U-05 explicit rule transfer verified; undo restores policy; replication refuses unsupported transfer. | Complete split/merge/duplicate/replacement inheritance contract missing; conservative refusal not proof of all supported transfers. |
+| D67 | Partial | coordinator and collection check affected building/path/edge; frontage and vertex operations protect exact root geometry. | Hierarchical component/wing permissions await D39. |
+| D68 | Verified | preview-host pending.base identity and review token; apply reconstructs and independently verifies; policy changes invalidate prior review, group-host forged/stale tests. | No receipt can bypass newly accepted policy. |
+| D69 | Partial — policy reconciliation | nwValidateRelationships strictConnectivity rejects missing required binding; default editor admission permits explicit disconnected state; connectivity review verifies exact authorized loss, prior disconnection not new loss. | Owner must ratify editor-valid vs release/export/strict-world integrity distinction or change policy. No silently mark mandatory function as satisfied; no auto-reconnect or demolition. |
+| D70 | Partial | preview-host common prepare/apply/history dispatch, coordinator combined road/access/clearance, Roadbuilder root + Forge shared. | Engines still family-specific orchestration; define minimal common contract before wider domains, no rewrite. |
+| D71 | Partial | normalized intent, reviewed effects, diagnostics, work, per-family reservations and fixed plan replay exposed in host/facade. | Standardize dependency/scope/cost evidence across engines; preserve bounded contracts. |
+| D72 | Verified | coordinator fixed normalized displacement, strategy attempts, preserves exact root; group-host direct/recovery and lifecycle exact tests. | No relaxation of requested root to win recovery. |
+| D73 | Partial | host freezes accepted/candidate project, compares canonical bytes, pure fact cache immutable keys; group-host detached review. | Memory-saving representation benchmark remains; no speculative copy-on-write infrastructure. |
+| D74 | Partial | direct first, bounded access lease, optional comparison cap leaves required work; treasury tests compare actual candidate improvements. | Matched progress-based scheduling vs baseline benchmark not yet sufficient. |
+| D75 | Partial | consumer-keyed route scoring and connectivity/preservation preference; treasury test shorter regeneration beats preserved detour. | Configurable candidate objectives and profile differentiation not demonstrated. |
+| D76 | Missing evidence | Stable reservation/sort and fixed replay are sequential; no actual runtime worker recovery comparison. | D18/D76 paired minimal deterministic worker demo; equal budgets. |
+| D77 | Verified | preview-host independently rebuilds/reverifies and compares canonical bytes before accepted pointer change; group-host incomplete consent/stale tests; RB-3A mounted immutable draft/commit. | All required effects one commit, no partial publication. |
+| D78 | Verified | group-host one undo entry exact bytes, history and archive; Roadbuilder mounted undo/redo; monotone allocation preserved. | Bounded history, intentional nonrollback of high water. |
+| D79 A | Verified | host pending base revision/current receipt guard, stale/forged/canceled group tests. | Reject even unrelated accepted-world changes conservatively. |
+| D79 B | Missing evidence | No safe reviewed-candidate reuse after unrelated revision demonstrated; pure cache is not a candidate receipt. | Minimal independently revalidated reuse proof only. |
+| D80 | Partial | typed diagnostic codes, work evidence, candidate refusal classification, stale review, consent, internal defect distinction; exhaustion propagates in tests. | Actual running-computation cancellation outcome tied D22; standardize across families. |
+| D81 | Partial | bounded provider attempts/retained candidates, nonrenewable lease, fixed replay and distinct allocation; collection deterministic processing. | Prove equivalent-state dedup and loop prevention across chained future engines, not budget alone. |
+| D82 | Verified | native qualification plan/16 Node shards/mounted Chromium+Firefox/combined evidence; exact RB-3A and 0.36.0 qualified; group-host archive/consent and protection negatives. | Per-scope qualification, not all future domains or release signoff. |
+| D83 | Verified | network-lifecycle group endpoint/consumer replay and 250m outcomes, mixed network rotation, group-host dynamic crossroads; exact undo restores entities/relations/policies. | Bounded demonstrated network plus access effects; no universal mixed-root topology claim. |
+
+### GR-3 totals
+
+- Verified: 21
+- Partial: 23
+- Missing evidence: 5
+- Deferred C: 1
+- Partial — policy reconciliation: 1
+
+### Decisions and dependencies for GR-5
+
+- Mandatory functional integrity (D46/D69): strict editing rejects new unauthorized loss, explicit authorized disconnection is valid editor state, strict relationship admission rejects missing required access. Preserve Access Emancipation's owner-approved editing contract; do not silently rewrite ratified constitutional text or weaken strict admission. Obtain explicit owner decision about editor-valid vs strict/export/release completeness, and any visible disconnected-state reporting needed. No automatic reconnection or demolition.
+- Prioritize local dependency inventory (D50), index derivation/reopen parity (D53), matched scheduling (D74) and instrumentation (D71) with proposed Royal Cartography D14–D17/D23; no budget expansion. RC-1 through RC-7 remain provisional until GR-5.
+- Lifecycle scope: populated parcel split/merge, administrative detach, explicit provenance/defaults and policy inheritance (D37/D38/D54/D62/D66), composition and component protections (D39/D67), asset instance/customization B proof (D40/D41). Resolve record semantics first. No blanket general-purpose engine or legacy imports.
+- B proofs D55 joint alternatives, D76 worker determinism, D79 unrelated-change reuse remain independently bounded; reuse real native fixtures and reference validators. Group coordinated editing D83 already has a scoped witness. D42/D73/D80 interruption/memory/accounting overlap GR-2 computation findings.
+- Roadbuilder follow-up: projected T pointer snap remains missing; explicit T supported by API. No new road scope automatically approved by this audit.
+
+Next GR-4: Chapters IX–X, AC01–05 and Living Canvas. GR-5 consolidates and requests implementation scope decisions. No schema migration, Full/Grand, merge, deployment or release.
