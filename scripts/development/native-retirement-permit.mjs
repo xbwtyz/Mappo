@@ -1,6 +1,7 @@
 // HK-05C1B: historical-output-only permit, dormant until separately authorized.
 // Not a production gate exemption or authorization to delete.
-export const PILOT_APPROVAL=null;
+// Owner explicitly authorized this exact five-file pilot after full native qualification.
+export const PILOT_APPROVAL='8319348fb47f8ea38adba91a87bb19788c12565c';
 export const PILOT_ARCHIVE='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9';
 export const PILOT_ARCHIVE_TREE='15fe5eded449e8c59d25cdd9b3abfec64c856609';
 export const PILOT_FILES=Object.freeze({
