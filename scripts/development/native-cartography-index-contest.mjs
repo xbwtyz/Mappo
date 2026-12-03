@@ -4,6 +4,7 @@
 import {nwGeometryWorldPolygons,nwRoadCentreline} from '../../src/native/world-geometry.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
 import {performance} from 'node:perf_hooks';
+import {nwRecoveryIndex,nwRecoveryEqual} from '../../src/native/world-access-inventory.js';
 
 const EPS=1e-8,GUARD=1e-7,CELL_CAP=256;
 export const RC_INDEX_OPTIONS=Object.freeze(['scan','sorted-x','grid-16','grid-48','grid-128']);
@@ -121,4 +122,58 @@ export function rcContest(rows,kind,repeats=3,previous=null){
   result={pairs,stats};samples.push(sample);
  }
  return {kind,pairs:result.pairs,buildWork:buildMeter.snapshot().spent,buildMs,...(update?{update}:{}),storage:{entries:ri.stats.entries+bi.stats.entries,cells:ri.stats.cells+bi.stats.cells,overflow:ri.stats.overflow+bi.stats.overflow},samples};
+}
+
+
+// RC-4A detached access dependency census. No runtime imports from this
+// research module. Full inventory is still authoritative. This intentionally
+// includes old and new obstacle envelopes, not just the destination.
+// It is a conservative candidate set, not proof of unaffected relationships.
+export function rcAccessDependencyProbe(base,staged,m=nwCreateStructureMeter()){
+ const before=nwRecoveryIndex(base,m),after=nwRecoveryIndex(staged,m);
+ const targets=new Set(),byProvider=new Map(),routes=[],all=new Set();
+ const padded=(b,r)=>({minX:b.minX-r,minY:b.minY-r,maxX:b.maxX+r,maxY:b.maxY+r});
+ const boxes=(e,es)=>{
+  if(e.kind==='building')return box(nwGeometryWorldPolygons(e,m).flatMap(p=>p.outer),m);
+  if(e.kind==='road')return padded(box(nwRoadCentreline(e,es),m),e.payload.width/2);
+  return null;
+ };
+ function link(provider,target){m.spend();let list=byProvider.get(provider);if(!list){list=new Set();byProvider.set(provider,list);}list.add(target);}
+ for(const [id,binding] of before.bindings){
+  m.spend();if(!after.es.has(id))continue;
+  all.add(id);const path=before.es.get(binding.targetId);
+  link(binding.targetId,id);
+  for(const c of before.connections.get(binding.targetId)||[])link(c.targetId,id);
+  if(path?.kind==='accessPath')routes.push({id,box:padded(box(path.geometry.points,m),path.payload.width/2)});
+ }
+ // Policy and relationship changes are out of scope for this proof;
+ // conservative full candidate fallback, not a claim of validated authority.
+ let fallback=null;
+ if(!nwRecoveryEqual(base.world.policies,staged.world.policies,m))fallback='policy-change';
+ else if(!nwRecoveryEqual(base.world.relations,staged.world.relations,m))fallback='relationship-change';
+ const obstacles=[],ids=new Set([...before.es.keys(),...after.es.keys()]);let changed=0;
+ if(!fallback)for(const id of ids){
+  m.spend();const a=before.es.get(id),b=after.es.get(id),kind=(b||a).kind;
+  if(a&&b&&a.kind!==b.kind){fallback='kind-change';break;}
+  if(kind==='road'){
+   // Junction motion can alter a road without changing the road record.
+   if(a&&b&&nwRecoveryEqual(a,b,m)&&nwRecoveryEqual(nwRoadCentreline(a,before.es),nwRoadCentreline(b,after.es),m))continue;
+  }else if(nwRecoveryEqual(a,b,m))continue;
+  changed++;
+  if(kind==='settlement'||kind==='region'){fallback='scope-change';break;}
+  if(all.has(id))targets.add(id);
+  for(const target of byProvider.get(id)||[]){m.spend();targets.add(target);}
+  if(kind==='building'||kind==='road'){
+   for(const [e,es] of [[a,before.es],[b,after.es]])if(e)obstacles.push({id,box:boxes(e,es)});
+  }
+ }
+ let boxVisits=0;
+ if(!fallback)for(const obstacle of obstacles)for(const route of routes){
+  m.spend();boxVisits++;
+  // The original access path/obstacle exact tests remain the oracle.
+  // Extra candidates (including old footprints) are deliberately allowed.
+  if(meets(obstacle.box,route.box,1e-7))targets.add(route.id);
+ }
+ const candidateIds=[...(fallback?all:targets)].sort((a,b)=>{m.spend();return a<b?-1:a>b?1:0;});
+ return {candidateIds,fallback,bindings:all.size,changed,obstacleEnvelopes:obstacles.length,boxVisits,work:m.snapshot().spent};
 }

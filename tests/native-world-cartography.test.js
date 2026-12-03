@@ -5,7 +5,8 @@ import {performance} from 'node:perf_hooks';
 import {RC_COHORT,rcHost,rcFixture,rcCases,rcFullPairInventory} from '../scripts/development/native-cartography-cohort.mjs';
 import {nwCanonicalWorldBytes,nwEncodeNativeDocument} from '../src/native/world-archive.js';
 import {nwValidateGeometry,nwCreateGeometryIndexContext,nwResetGeometryIndexContext,nwOpenGeometryReview,nwWithGeometryCandidate,nwValidateGeometryForReview} from '../src/native/world-geometry.js';
-import {RC_INDEX_OPTIONS,rcIndexRows,rcContest} from '../scripts/development/native-cartography-index-contest.mjs';
+import {RC_INDEX_OPTIONS,rcIndexRows,rcContest,rcAccessDependencyProbe} from '../scripts/development/native-cartography-index-contest.mjs';
+import {nwInventoryAffectedAccess} from '../src/native/world-access-inventory.js';
 import {nwValidateRelationships} from '../src/native/world-relationships.js';
 import {nwGetDiagnostic} from '../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
@@ -357,4 +358,46 @@ test('RC-3E coordinator scope ends before independent proof and after thrown can
  }finally{review.close();}
  assert.equal(nwValidateGeometryForReview(p,root).indexLifecycle,undefined);
  assert.equal(nwWithGeometryCandidate(root,child,()=>nwValidateGeometryForReview(p,child)).indexLifecycle,undefined);
+});
+
+
+test('RC-4A access dependency candidates conservatively cover full recovery inventory',()=>{
+ const spec=RC_COHORT.find(s=>s.id==='sparse-96'),bytes=rcFixture(spec);
+ const h=rcHost('off'),base=h.open(bytes).document.project;
+ function verify(label,staged,expectedFallback=null,required=null){
+  const before=digest(staged),referenceMeter=nwCreateStructureMeter(),reference=nwInventoryAffectedAccess(base,staged,referenceMeter);
+  const probe=rcAccessDependencyProbe(base,staged);
+  assert.equal(probe.fallback,expectedFallback);
+  for(const row of reference)assert(probe.candidateIds.includes(row.targetId),label+' missed '+row.targetId);
+  if(required)assert(probe.candidateIds.includes(required),label+' missing required dependent');
+  assert.deepEqual(rcAccessDependencyProbe(base,staged),probe);
+  assert.equal(digest(staged),before);
+  console.log('ROYAL_DEPENDENCY_CENSUS '+JSON.stringify({label,reference:reference.length,referenceWork:referenceMeter.snapshot().spent,...probe}));
+ }
+ for(const c of rcCases(base).filter(c=>c.expect==='committed')){
+  const host=rcHost('off');host.open(bytes);
+  const r=host[c.method](c.intent),staged=host.applyMove(r,r.effects.map(e=>e.id)).document.project;
+  // Creation or connection station changes may alter relationships.
+  const changedRelations=JSON.stringify(base.world.relations)!==JSON.stringify(staged.world.relations);
+  verify(c.id,staged,changedRelations?'relationship-change':null);
+ }
+ const binding=base.world.relations.find(r=>r.kind==='access-binding'&&base.world.entities.some(e=>e.id===r.targetId&&e.kind==='accessPath'));
+ assert(binding);
+ const path=base.world.entities.find(e=>e.id===binding.targetId),terminal=base.world.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id);
+ assert(terminal);
+ const road=base.world.entities.find(e=>e.id===terminal.targetId);
+ const obstacle=base.world.entities.find(e=>e.kind==='building'&&e.payload.functionalClass==='decorative'&&e.geometry.transform.x<=-400);
+ assert(obstacle);
+ // Detached deliberately invalid staged geometry: test newly obstructing
+ // a route owned by a different building, not an accepted edit.
+ const collision=structuredClone(base),block=collision.world.entities.find(e=>e.id===obstacle.id),p=path.geometry.points[0];
+ block.geometry.transform.x=p.x-2;block.geometry.transform.y=p.y-2;
+ verify('unrelated-building-obstruction',collision,null,binding.sourceId);
+ const movedJunction=structuredClone(base),junction=movedJunction.world.entities.find(e=>e.id===road.payload.startId);
+ junction.geometry.position.x+=1;
+ verify('provider-junction-movement',movedJunction,null,binding.sourceId);
+ const retired=structuredClone(base);retired.world.entities=retired.world.entities.filter(e=>e.id!==road.id);
+ verify('provider-retirement',retired,null,binding.sourceId);
+ const locked=structuredClone(base);locked.world.policies.locks.push({targetId:road.id,aspect:'geometry'});
+ verify('policy-fallback',locked,'policy-change',binding.sourceId);
 });
