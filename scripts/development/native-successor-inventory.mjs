@@ -14,6 +14,7 @@ export const SUCCESSOR_NATIVE=Object.freeze([
   'tests/native-preview-handles.test.js',
   'tests/native-preview.test.js',
   'tests/native-public-api.test.js',
+  'tests/native-security.test.js',
   'tests/native-successor-inventory.test.js',
   'tests/native-successor-regression.test.js',
   'tests/native-town-generator.test.js',
@@ -70,31 +71,7 @@ export const SUCCESSOR_NATIVE=Object.freeze([
   'tests/native-world-transformation.test.js',
   'tests/native-world-vertices.test.js'
 ]);
-export const SUCCESSOR_SHARED=Object.freeze([
-  'tests/build.test.js',
-  'tests/c7-junction-preview-worker.test.js',
-  'tests/c7-p2-worker-cancellation.test.js',
-  'tests/ci-adaptive-execution.test.js',
-  'tests/ci-archive.test.js',
-  'tests/ci-ares-p7-qualification.test.js',
-  'tests/ci-browser-suites.test.js',
-  'tests/ci-focused.test.js',
-  'tests/ci-node-timing.test.js',
-  'tests/ci-trigger.test.js',
-  'tests/core.test.js',
-  'tests/dev-opt-ci-diagnostics.test.js',
-  'tests/dev-opt-diagnostics.test.js',
-  'tests/dev-opt-hosted-build.test.js',
-  'tests/dev-opt-research-shards.test.js',
-  'tests/dev-opt-research.test.js',
-  'tests/dev-opt-sre-four-shards.test.js',
-  'tests/dev-opt-sre-pilot.test.js',
-  'tests/dev-opt-work-cycle.test.js',
-  'tests/h1-release-policy.test.js',
-  'tests/persistence.test.js',
-  'tests/road-preview.test.js',
-  'tests/schema-12-nw01-calibration.test.js'
-]);
+export const SUCCESSOR_SHARED=Object.freeze(['tests/ci-node-timing.test.js']);
 const isPath=p=>typeof p==='string'&&/^tests\/[^/]+\.test\.js$/.test(p);
 const isSha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s)&&!/^0+$/.test(s);
 function indexRows(rows){
@@ -107,21 +84,14 @@ function indexRows(rows){
  }
  return map;
 }
-// Archived classification requires exact legacy blob identity. This means
-// historical candidate, not proven unused; no legacy file may be absent yet.
+// Every retained test executes. Legacy tests exist only in the pinned archive.
 export function classifySuccessorInventory(current,archive){
  const now=indexRows(current),old=indexRows(archive);
  const native=new Set(SUCCESSOR_NATIVE),shared=new Set(SUCCESSOR_SHARED);
  if([...native].some(p=>shared.has(p)))throw Error('Overlapping successor categories');
  for(const path of [...native,...shared])if(!now.has(path))throw Error('Missing active successor test: '+path);
- for(const path of old.keys())if(!now.has(path))throw Error('Missing legacy test before retirement approval: '+path);
- const historical=[];
- for(const [path,sha] of now){
-  if(native.has(path)||shared.has(path))continue;
-  if(old.get(path)!==sha)throw Error('Unclassified or changed legacy test: '+path);
-  historical.push(path);
- }
- return {native:[...native].sort(),shared:[...shared].sort(),historical:historical.sort()};
+ for(const path of now.keys())if(!native.has(path)&&!shared.has(path))throw Error('Unclassified active test: '+path);
+ return {native:[...native].sort(),shared:[...shared].sort(),historical:[...old.keys()].filter(p=>!now.has(p)).sort()};
 }
 function git(root,args){
  return execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});

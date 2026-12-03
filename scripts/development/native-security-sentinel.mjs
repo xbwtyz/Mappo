@@ -58,7 +58,7 @@ function main(){
   const kinds=credentialKinds(text);
   if(kinds.length)secrets.push({path:nameKinds.length?'[redacted filename]':path,kinds});
  }
- const workflows=['ci-fast.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml'];
+ const workflows=['ci.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml','royal-procession.yml'];
  const policy=workflows.flatMap(name=>workflowFindings(readFileSync('.github/workflows/'+name,'utf8')).map(kind=>({workflow:name,kind})));
  console.log('NATIVE_SECURITY_LOCAL '+JSON.stringify({source,scanned,excluded,credentialFindings:secrets,workflowFindings:policy}));
  const audit=spawnSync('npm',['audit','--package-lock-only','--include=dev','--omit=optional','--ignore-scripts','--json','--audit-level=high','--registry=https://registry.npmjs.org/'],{cwd:'scripts/development/native-browser-deps',encoding:'utf8',timeout:90000,maxBuffer:4*1024*1024,stdio:['ignore','pipe','pipe']});

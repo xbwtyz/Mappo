@@ -22,6 +22,7 @@ concurrency:
 jobs:
   route:
     name: Resolve native preview tier
+    if: contains(github.event.head_commit.message, '[native-preview-') || contains(github.event.head_commit.message, '[native-browser-')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:

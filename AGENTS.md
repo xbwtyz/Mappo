@@ -1,4 +1,7 @@
-# Mappo — Agent Instructions
+# MappoStudio — Agent Instructions
+
+> **Latest owner decree: native-only cutover.** On the current development branch, the native root package and `src/native/` are authoritative. Legacy runtime, historical distributions, old tests and research live in the pinned archive and pre-cutover history. Historical build/version/retention/routing instructions below apply to archived Mappo, not the native draft. Use routine native Scout (16 Node shards, exact same-run aggregate and both browsers) and Security Sentinel; deeper qualification is opt-in. Do not migrate old saves, modify main/archive, merge or publish. Review-ready promotion is blocked until the separate native release gate is approved.
+
 
 > **Owner-approved Mappo agent instructions.** Effective once the separately reviewed documentation PR is merged. No code, data schema, CI, release or Pages changes are authorized by adopting this policy.
 

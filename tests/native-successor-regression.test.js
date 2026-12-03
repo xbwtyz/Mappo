@@ -40,9 +40,9 @@ test('successor rejects narrowed plans, stale reports, wrong lanes and substitut
 });
 
 
-test('successor hosted candidate is explicitly opt-in, not a legacy full or release gate',()=>{
+test('native Scout is the routine draft gate; deeper qualification remains explicit',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/native-successor.yml',import.meta.url),'utf8');
- for(const part of ["branches: ['feature/new-world-native-foundation']","'[native-successor-scout]'","'[native-successor-full]'","MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}","gh api repos/xbwtyz/Mappo/pulls/165","fetch-depth: 0","native-successor-regression.mjs plan","native-successor-regression.mjs lane","native-successor-regression.mjs run","native-successor-regression.mjs combined","needs: [plan, node, browser]","test \"$NODE_RESULT\" = success","steps.lane.outputs.lane != 'native'","npm run build","github.run_attempt"])assert(workflow.includes(part),part);
+ for(const part of ["branches: ['feature/new-world-native-foundation']","'[native-successor-full]'","MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}","gh api repos/xbwtyz/Mappo/pulls/165","fetch-depth: 0","native-successor-regression.mjs plan","native-successor-regression.mjs lane","native-successor-regression.mjs run","native-successor-regression.mjs combined","needs: [plan, node, browser]","test \"$NODE_RESULT\" = success","github.run_attempt"])assert(workflow.includes(part),part);
  assert(!workflow.includes('workflow_dispatch:'));assert(!workflow.includes('merge_group:'));assert(!workflow.includes('MAPPO_SUCCESSOR_TIER: grand'));assert(workflow.includes("if: needs.plan.outputs.tier == 'grand'"));
  const script=readFileSync(new URL('../scripts/development/native-successor-regression.mjs',import.meta.url),'utf8');
  assert(script.includes("appendFileSync(env.GITHUB_OUTPUT,'matrix='"));
@@ -106,7 +106,8 @@ test('Royal Inquisition: rejects foreign environments, contradictory evidence an
 test('full successor request is exclusive and never inferred from a Scout or default',()=>{
  assert.equal(successorRequestedTier('x [native-successor-scout]'),'scout');
  assert.equal(successorRequestedTier('x [native-successor-full]'),'grand');
- for(const bad of ['', '[native-successor-grand]', '[native-successor-full] [native-successor-scout]', '[native-successor-full] [native-successor-full]'])assert.throws(()=>successorRequestedTier(bad));
+ assert.equal(successorRequestedTier('ordinary development commit'),'scout');
+ for(const bad of ['[native-successor-grand]', '[native-successor-full] [native-successor-scout]', '[native-successor-full] [native-successor-full]'])assert.throws(()=>successorRequestedTier(bad));
 });
 test('full successor candidate independently binds full native Node and both complete browser cohorts',()=>{
  const id={...identity,tier:'grand'},p=deriveSuccessorPlan(inventory,weights,id),reports=envelopes.map(e=>({...e,tier:'grand'}));

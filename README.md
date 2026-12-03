@@ -1,35 +1,18 @@
 # MappoStudio
 
-**MappoStudio** (Mappo internally) is an offline-first city generation and editing application. This development branch contains Operation New World, the native Schema 12 engine for Mappo 0.4.0-dev. It is not a public release.
+Native Schema 12 city generation and editing, version 0.4.0-dev. This is a development branch, not a public release.
 
-> **Current development:** Royal Access Emancipation, U-09A qualified. Operation Housekeeping is a bounded organizational campaign before U-09B. Mappo 0.4.0 will not release until the entire New World operation is complete.
+## Native development
 
-## Start here
+- `npm run build` produces `artifacts/native-preview/mappo-new-world.html`.
+- `npm run verify` verifies the exact deterministic offline artifact.
+- Open the HTML in Firefox or Chromium. The hosted [native qualification](https://github.com/xbwtyz/Mappo/actions/workflows/native-successor.yml) provides the exact-head playable artifact and combined Node/browser evidence.
+- [Native source](src/native/) · [Public API 0.33.0](docs/api/0.33.0/reference.md) · [Renaissance](docs/plans/0.4x/royal-renaissance.md) · [Housekeeping](docs/plans/0.4x/operation-housekeeping.md)
 
-| Area | Current source |
-| --- | --- |
-| New World native engine | [src/native](src/native/) |
-| Public JavaScript API | [0.33.0 reference](docs/api/0.33.0/reference.md), [manifest](docs/api/0.33.0/manifest.json), [changelog](docs/api/CHANGELOG.md) |
-| Development | [Active plans](docs/plans/README.md), [agent instructions](AGENTS.md), [Fireproof](docs/plans/0.4x/operation-fireproof.md) |
-| Repository organization | [Operation Housekeeping](docs/plans/0.4x/operation-housekeeping.md) |
-| Documentation | [Documentation index](docs/README.md) |
-| Latest qualified checkpoint | [Native Preview artifact](https://github.com/xbwtyz/Mappo/actions/runs/47018614927/artifacts/15677638031), [Scout](https://github.com/xbwtyz/Mappo/actions/runs/47018615106) |
+Routine pushes run bounded native Scout across the entire active test inventory and both offline browsers, plus Security Sentinel. Full native qualification requires the explicit `[native-successor-full]` marker and owner approval. Browser-only diagnostics remain opt-in. No local CI duplication is required.
 
-## Native development builds (primary)
+## Archive and release boundaries
 
-Build MappoStudio from the repository root with `npm --prefix src/native run build`, then `npm --prefix src/native run verify`. Open `artifacts/native-preview/mappo-new-world.html` directly in Firefox or Chromium. The native package is private, dependency-free and versioned independently of the historical root package. Hosted GitHub qualification remains authoritative; these commands are build entrypoints, not a request to duplicate CI locally.
+The legacy 0.3.0 engine, builds, tests, fixtures and research are archived at [archive/mappo-0.3.0](https://github.com/xbwtyz/Mappo/tree/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9). [Pre-cutover development history](https://github.com/xbwtyz/Mappo/tree/18870b60646b8e50bd46416c8da13737544b3904) preserves later work as well. Schema 11 and older saves are not migrated. Main, releases and Pages are untouched. No merge or release is authorized; new native release and publishing contracts must be qualified separately. Draft routing fails closed on review-ready promotion.
 
-The native build is isolated from the legacy runtime. The hosted Native Preview workflow builds and tests a dependency-free standalone HTML file in Firefox and Chromium; open the extracted HTML locally. The artifact link above identifies a qualified checkpoint and may expire. Use the current exact-head artifact for later candidates. The legacy root `index.html`, `package.json` and `dist/` are not the native preview distribution. No automatic migration of Schema 11 or older saves is authorized.
-
-Current native development supports reviewed geometry transformations, polygon and frontage editing, road/junction operations, access lifecycle, authority, undo/redo, native archives and an immutable public API. Capability and target restrictions remain documented in the API reference. The native editor is unfinished.
-
-## Historical Mappo
-
-Existing main, tags, published releases, Git history, legacy research and historical build links remain intact. Legacy maintenance is frozen in the pinned archive; remaining legacy build/test plumbing exists solely for the still-operative shared and production gates. Do not extend legacy runtime or save compatibility. Further legacy deletion is deferred until those gates are deliberately replaced.
-
-- [Legacy main baseline and README](https://github.com/xbwtyz/Mappo/blob/66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9/README.md)
-- [Published releases](https://github.com/xbwtyz/Mappo/releases)
-- [Existing Pages deployment](https://xbwtyz.github.io/Mappo/) — not the New World preview
-- [Historical documentation](docs/history/README.md)
-
-The proposed independent repository transfer has been superseded by in-place organization. No merge, tag, release or Pages deployment is authorized by this change.
+Internal shorthand: Mappo.

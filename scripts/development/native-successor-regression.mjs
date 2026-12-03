@@ -5,8 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {inspectSuccessorInventory,LEGACY_ANCHOR,LEGACY_TREE,SUCCESSOR_NATIVE,SUCCESSOR_SHARED} from './native-successor-inventory.mjs';
-import {adaptiveFocusGroups,focusedShardBuildLane} from '../ci-focused.mjs';
-import {verifyTimingReports,runTimedSelection} from '../ci-node-timing.mjs';
+import {verifyTimingReports,runTimedSelection,measuredAssignments} from '../ci-node-timing.mjs';
 import {verifyNativePreview} from './native-standalone.mjs';
 import {verifyScoutWitnesses,SCOUT_WITNESSES} from './native-browser-tiers.mjs';
 import {verifyRotationWitnesses} from './native-browser-rotation.mjs';
@@ -29,9 +28,8 @@ export function deriveSuccessorPlan(inventory,weights,{source,runId,attempt,tier
     !same(inventory.historical,[...inventory.historical].sort()))
   throw Error('Invalid successor regression classification');
  const tests=[...inventory.native,...inventory.shared].sort();
- const execution=adaptiveFocusGroups(weights,tests,{nativeFoundation:'isolated'});
- const shape={nativeFoundation:'isolated',profiles:['native-foundation'],execution};
- const groups=execution.groups.map(g=>({...g,lane:execution.shards===1?'shared':focusedShardBuildLane(shape,g.shard)}));
+ const execution={shards:16,groups:measuredAssignments(weights,tests,16)};
+ const groups=execution.groups.map(g=>({...g,lane:'native'}));
  return {version:1,source,runId,attempt,tier,legacyAnchor:LEGACY_ANCHOR,legacyTree:LEGACY_TREE,
   tests,historical:[...inventory.historical],execution:{...execution,groups}};
 }
@@ -112,7 +110,7 @@ export const FULL_BROWSER_WITNESSES=Object.freeze(["offline","generation","rende
 export function successorRequestedTier(message){
  if(typeof message!=='string')throw Error('Missing successor request');
  const markers=[...message.matchAll(/\[native-successor-([^\]]+)\]/g)].map(m=>m[1]);
- if(markers.length!==1||!['scout','full'].includes(markers[0]))throw Error('Require exactly one successor request');
+ if(markers.length>1||markers.some(m=>!['scout','full'].includes(m)))throw Error('Require exactly one successor request');
  return markers[0]==='full'?'grand':'scout';
 }
 export function verifyFullBrowserPayload(results,rotation){
@@ -189,7 +187,7 @@ async function cli(mode,args,env=process.env){
  if(mode==='run'){
   const shard=Number(args[1]),group=plan.execution.groups[shard-1];
   if(!Number.isSafeInteger(shard)||!group||group.shard!==shard)throw Error('Invalid successor shard');
-  // The later hosted workflow retains legacy build parity for shared groups.
+  // Every active test now runs against native-only packaging.
   process.env.MAPPO_NATIVE_QUALIFICATION_TIER=identity.tier;
   const reportPath=resolve('artifacts/ci-timings/node-'+shard+'.json');
   rmSync(reportPath,{force:true});rmSync(args[2],{force:true});

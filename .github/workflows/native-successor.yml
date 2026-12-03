@@ -1,13 +1,8 @@
-name: Mappo Native Successor Candidate
+name: Mappo Native Qualification
 # Explicit Scout or full native candidate; never the existing legacy full/release gate.
 on:
   push:
     branches: ['feature/new-world-native-foundation']
-    paths:
-      - '.github/workflows/native-successor.yml'
-      - 'scripts/development/native-successor-regression.mjs'
-      - 'scripts/development/native-successor-inventory.mjs'
-      - 'docs/plans/0.4x/housekeeping-native-gate.md'
 permissions:
   contents: read
   pull-requests: read
@@ -16,8 +11,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   plan:
-    name: Plan explicitly requested successor qualification
-    if: github.repository == 'xbwtyz/Mappo' && (contains(github.event.head_commit.message, '[native-successor-scout]') || contains(github.event.head_commit.message, '[native-successor-full]'))
+    name: Plan exact native qualification
+    if: github.repository == 'xbwtyz/Mappo'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
@@ -86,23 +81,12 @@ jobs:
       - name: Reconstruct exact successor build lane
         id: lane
         run: node scripts/development/native-successor-regression.mjs lane successor-plan/successor-plan.json ${{ matrix.shard }}
-      - name: Retain legacy build parity for shared consumers
-        if: steps.lane.outputs.lane != 'native'
-        run: |
-          npm run build
-          version=$(node --input-type=module -e "import { APP_VERSION } from './src/core/version.js'; process.stdout.write(APP_VERSION)")
-          git ls-files --error-unmatch index.html "dist/mappo-$version.html"
-          cmp index.html "dist/mappo-$version.html"
-          git diff --exit-code -- index.html dist/
       - name: Compile and verify exact native standalone
         run: |
           node scripts/development/native-standalone.mjs
           node scripts/development/native-standalone.mjs --verify
       - name: Execute exact assigned successor tests
         run: node scripts/development/native-successor-regression.mjs run successor-plan/successor-plan.json ${{ matrix.shard }} successor-${{ matrix.shard }}.json
-      - name: Reverify shared build parity
-        if: steps.lane.outputs.lane != 'native'
-        run: git diff --exit-code -- index.html dist/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
         with:
           name: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}

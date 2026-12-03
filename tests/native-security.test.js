@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {credentialKinds,workflowFindings,auditCounts} from '../scripts/development/native-security-sentinel.mjs';
+test('Royal Guard active draft workflow external actions and browser containers are immutable',()=>{
+ const refs={"checkout":"11d5960a326750d5838078e36cf38b85af677262","setup-node":"49933ea5288caeca8642d1e84afbd3f7d6820020","upload-artifact":"ea165f8d65b6e75b540449e92b4886f43607fa02","download-artifact":"d3f86a106a0bac45b974a628896c90dbdf5c8093"};
+ for(const name of ['ci.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml','royal-procession.yml']){
+  const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
+  const actions=[...workflow.matchAll(/\buses:\s*([^\s#]+)/g)].map(m=>m[1]);
+  assert(actions.length>0,name);
+  for(const action of actions){
+   const m=/^actions\/([^@]+)@([0-9a-f]{40})$/.exec(action);
+   assert(m&&refs[m[1]]===m[2],name+': unreviewed action '+action);
+  }
+  const images=[...workflow.matchAll(/^\s*image:\s*(\S+)/gm)].map(m=>m[1]);
+  assert.deepEqual(images,['ci.yml','native-security-sentinel.yml'].includes(name)?[]:['mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a']);
+ }
+});
+
+
+
+test('Royal Guard every active CI setup-node step pins and verifies the exact toolchain',()=>{
+ for(const [name,count] of [['native-preview.yml',2],['native-successor.yml',4],['native-security-sentinel.yml',1],['royal-procession.yml',1]]){
+  const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
+  assert.equal([...workflow.matchAll(/^\s*node-version:\s*'22\.23\.5'\s*$/gm)].length,count,name);
+  assert.equal([...workflow.matchAll(/^\s*node-version:/gm)].length,count,name);
+  const verified=[...workflow.matchAll(/node-version: '22\.23\.5'\n      - name: Verify qualified Node and npm toolchain\n        run: \|\n          test "\$\(node --version\)" = v22\.23\.5\n          test "\$\(npm --version\)" = 10\.9\.9/g)];
+  assert.equal(verified.length,count,name);
+ }
+});
+
+
+
+test('Royal Guard Sentinel recognizes credential patterns without emitting token values',()=>{
+ const tokens=[['github-token','gh'+'p_'+'a'.repeat(36)],['aws-access-key','AK'+'IA'+'A'.repeat(16)],['private-key','-----BEGIN '+'PRIVATE KEY-----'],['stripe-live-secret','sk_'+'live_'+'a'.repeat(24)],['openai-project-key','sk-'+'proj-'+'a'.repeat(40)],['slack-token','xox'+'b-'+'a'.repeat(24)],['resend-key','re_'+'a'.repeat(8)+'_'+'b'.repeat(24)]];
+ for(const [kind,token] of tokens)assert.deepEqual(credentialKinds(token),[kind]);
+ assert.deepEqual(credentialKinds('ordinary documentation and a fake placeholder'),[]);
+});
+
+test('Royal Guard Sentinel checks active workflows and fails closed on malformed audit responses',()=>{
+ for(const name of ['ci.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml','royal-procession.yml']){
+  const text=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
+  assert.deepEqual(workflowFindings(text),[],name);
+  assert(workflowFindings(text.replace(/actions\/checkout@[a-f0-9]{40}/,'actions/checkout@v4')).includes('unapproved-action-reference'));
+  assert(workflowFindings(text.replace('contents: read','contents: write')).includes('non-readonly-permissions'));
+  assert(workflowFindings(text.replace('persist-credentials: false','persist-credentials: true')).includes('checkout-credential-persistence'));
+ }
+ // Block permission declarations must not consume the first read-only entry.
+ const base=readFileSync(new URL('../.github/workflows/native-security-sentinel.yml',import.meta.url),'utf8');
+ for(const prefix of ['permissions:\n','permissions:  \n','permissions:\r\n'])
+  assert.deepEqual(workflowFindings(base.replace('permissions:\n',prefix)),[]);
+ for(const value of ['write-all','read-all','{contents: write}','{}'])
+  assert(workflowFindings(base.replace('permissions:\n  contents: read','permissions: '+value)).includes('non-readonly-permissions'));
+ assert(workflowFindings(base.replace('permissions:\n  contents: read','permissions:\n  contents: write')).includes('non-readonly-permissions'));
+ assert(workflowFindings(base.replace('permissions:\n  contents: read','')).includes('non-readonly-permissions'));
+ const v={info:0,low:0,moderate:1,high:0,critical:0,total:1};
+ const report={auditReportVersion:2,metadata:{vulnerabilities:v}};
+ assert.deepEqual(auditCounts(report),v);
+ for(const bad of [null,{}, {...report,error:{}},{...report,metadata:{vulnerabilities:{...v,total:0}}}])assert.throws(()=>auditCounts(bad));
+});
