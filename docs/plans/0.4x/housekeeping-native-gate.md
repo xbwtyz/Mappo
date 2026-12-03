@@ -23,3 +23,10 @@ The successor full lane must not claim the historical legacy gate. Before retiri
 ## Invariants
 
 No legacy deletion yet. Archive source `66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9` and historical tree retained. New World Schema 12 and API contracts, no older save migration, no premature 0.4.0 publication. No broad CI fallback bypass or weakening of existing full gate. New native tests must enter exact inventory; unknown consumers fail closed until classified. Actual retirement and eventual production gate replacement are separate decisions.
+
+
+## HK-04C1 — exact no-deletion inventory
+
+The new `scripts/development/native-successor-inventory.mjs` independently derives tracked and actual Node files, exact checkout tree entries and the pinned legacy tree. It classifies all 1,229 files after adding its own test: 60 explicitly registered native tests, 23 shared/legacy-dependent contracts (including six legacy smoke tests, 16 CI/release infrastructure tests and NW01 historical calibration), 1,146 historical candidates with exact legacy blob identity. No missing archive file is permitted yet. Unknown new files, modified unclassified files, duplicate rows, invalid modes, dirty tracked tests or missing active files fail closed. Historical status is not proof of safe deletion or executed native coverage. The shared list intentionally retains existing infrastructure until successor contracts are independently qualified. The new inventory test itself is mandatory in the native successor list; exact script admission is additive infrastructure + native Scout. No existing workflow, test execution, runtime or release gate change.
+
+Next HK-04C2: connect this inventory to an exact source/run/attempt evidence contract. No Grand or full workflow automatically invoked.

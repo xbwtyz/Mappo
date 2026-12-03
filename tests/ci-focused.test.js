@@ -473,3 +473,15 @@ test('Housekeeping exact reconstructed shard lane admits only audited native iso
  assert(planner.indexOf('Focused plan differs from exact push evidence')<planner.indexOf("mode==='build-lane'"));
  assert(planner.includes('focusedShardBuildLane(independentlyDerived,shard)'));
 });
+
+
+test('Housekeeping successor inventory tool is the exact admitted native draft infrastructure path',()=>{
+ const pin='66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9',path='scripts/development/native-successor-inventory.mjs',native=['tests/native-successor-inventory.test.js','tests/native-preview.test.js'];
+ const inventory=[...inv,...native];
+ const args={requested:true,base:before,mainTip:pin,baseline:pin,cumulative:['src/native/preview-app.js',...native,path],push:[path],inventory};
+ assert.equal(nativeFoundationRoute(args),'isolated');
+ const selection=selectTests([path],inventory,false,false,'isolated');
+ assert.deepEqual(selection.profiles,['infrastructure','native-foundation']);
+ assert(native.every(f=>selection.tests.includes(f)));
+ assert.equal(nativeFoundationRoute({...args,push:['scripts/development/native-successor-inventory-extra.mjs']}),'fallback');
+});

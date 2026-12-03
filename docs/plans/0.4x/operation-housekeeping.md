@@ -145,3 +145,8 @@ Created and independently read back [archive/mappo-0.3.0](https://github.com/xbw
 Approved direction: preserve legacy archive and history; make development tip native-first via normal commits; qualify successor native full gate before retirement; explicit bounded reference-audited batches, not blanket deletion. Retention amendment recorded. No main, release, Pages, tag, force push or irreversible deletion authorization. No files retired in HK-04B.
 
 Next HK-04C: implement additive successor native qualification contract, initially separate from existing full gate, with opt-in hosted qualification rather than automatic Grand/full invocation. [Successor design](housekeeping-native-gate.md). Actual legacy retirement follows evidence and bounded batch approval, not merely this document.
+
+
+## HK-04B qualified; HK-04C1 successor inventory
+
+Exact archive-policy head `c321a77faab73fdd7c6524d9e3e01ed223541a6b`: [Scout 47027036628](https://github.com/xbwtyz/Mappo/actions/runs/47027036628) 18/18, isolated Scout 68 files; [draft 47027046780](https://github.com/xbwtyz/Mappo/actions/runs/47027046780) passed. Owner green. HK-04C1 implements explicit native/shared inventory and exact archive-blob historical classification, independently derived from current tracked files and pinned archive tree. All 1,228 existing test files retained; new dedicated test adds one. No legacy files deleted, no actual gate replacement or full/Grand request. See [successor contract](housekeeping-native-gate.md). Qualification pending.

@@ -161,3 +161,7 @@ On the exact independently established isolated native draft route only, partiti
 
 ## Housekeeping independently verified native shard build (HK-03C2)
 Owner green on HK-03C1. Admit exact `.github/workflows/ci-fast.yml` path to the pinned isolated route for this scoped implementation; other unknown workflows and shared files remain conservative. The fast workflow preflight and single-runner legacy parity remain mandatory. Parallel runner build lane is derived only after independent reconstruction of the exact push, plan, inventory, assignments and tier. A wholly audited native assignment in isolated non-broad native-foundation routing uses native standalone build and fresh byte verification; all other runners retain legacy build and clean parity. Missing/invalid shard fails, absent/non-native output is conservative legacy. Preserve same-attempt selected inventory and completeness, all existing tests, and full/main/review/merge/release gates. No general CI exemption. Qualification pending.
+
+
+## Housekeeping successor inventory admission (HK-04C1)
+Exact `scripts/development/native-successor-inventory.mjs` is admitted to the pinned isolated native draft route, with additive infrastructure profile and mandatory native inventory regression. No arbitrary successor script exemption. This tool only classifies a no-deletion checkout against the pinned archive tree; no changes to actual existing selection or full gates beyond the new test. Unknown/unclassified or missing files fail closed in the successor inventory. No full/Grand run authorized.
