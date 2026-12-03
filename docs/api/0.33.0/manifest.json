@@ -3072,7 +3072,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage."
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
     },
     {
       "operation": "vertex-delete",
@@ -3127,7 +3127,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage."
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
     },
     {
       "operation": "vertex-insert",
@@ -3183,7 +3183,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage."
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
     },
     {
       "operation": "edge-move",
@@ -3245,7 +3245,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage."
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
     },
     {
       "operation": "vertex-frontage",
@@ -3479,7 +3479,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring. Optional allowAccessLoss:true enables shared verified lifecycle recovery for connected exclusive access consumers; exact selected face, port and vertex lineage remain authoritative. Strict default unchanged; policy-bearing/shared closures remain protected."
+      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring. Optional allowAccessLoss:true enables shared verified lifecycle recovery for connected exclusive access consumers; exact selected face, port and vertex lineage remain authoritative. Strict default unchanged; policy-bearing/shared closures remain protected. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
     },
     {
       "operation": "path-point-move",

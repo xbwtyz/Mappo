@@ -1503,3 +1503,14 @@ test('U-08D2: public indexed frontage on a disconnected building creates no acce
  api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const after=api.world.getSnapshot().project;
  assert.deepEqual(after.world.relations,base.world.relations);assert.deepEqual(after.world.allocation,base.world.allocation);assert.deepEqual(api.world.getEntity(b.id).geometry,b.geometry);
 });
+
+ 
+test('U-08D3: indexed combined frontage edits on disconnected roots remain public and atomic',()=>{
+ const {api}=fixture(),b=api.world.getEntities('building')[0],cut=api.edit.preview({operation:'access-disconnect',targetId:b.id});
+ api.edit.apply(cut.reviewId,cut.effects.map(e=>e.id));const base=api.world.getSnapshot().project;
+ const q={operation:'vertex-frontage',edit:{operation:'edge-move',edge:{targetId:b.id,polygonIndex:0,ringIndex:0,vertexIndex:0},dx:0,dy:.25},replacementEdge:2,allowAccessLoss:true};
+ const r=indexed(api,q);assert.deepEqual(r.connectivity,{mode:'permissive',authorizedLossIds:[]});assert.deepEqual(r.effects,[{id:b.id,kind:'building',action:'reshape',actor:'manual'}]);
+ api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const after=api.world.getSnapshot().project;
+ assert.deepEqual(after.world.relations,base.world.relations);assert.deepEqual(after.world.allocation,base.world.allocation);
+ api.edit.undo();assert.deepEqual(api.world.getSnapshot().project,base);
+});

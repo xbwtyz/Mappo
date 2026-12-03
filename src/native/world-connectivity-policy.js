@@ -39,9 +39,9 @@ export function nwAssertExactConnectivityLoss(before,after,declared,m){
  }
  return actual;
 }
-// Current qualified public authorization is limited to an explicit service
-// disconnect or opt-in single-root intent. U-03 will establish the verified
-// multi-consumer dependency scope; do not infer it from caller-supplied IDs.
+// Explicit service disconnect or opt-in transaction. Affected dependent
+// scope is independently derived below from original access and final root
+// geometry, never inferred from a caller-supplied consumer list.
 export function nwNormalizeConnectivityPolicy(intent){
  if(!intent||typeof intent!=='object')nwConnectivityFail('missing normalized transaction intent','INTERNAL_VERIFICATION_DEFECT');
  if(intent.allowAccessLoss!==undefined&&typeof intent.allowAccessLoss!=='boolean')nwConnectivityFail('invalid access loss permission','INVALID_INPUT');

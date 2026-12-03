@@ -100,13 +100,16 @@ Owner approved the architectural review and requested that these goals and the n
 
 | Boundary today | Intended removal condition |
 | --- | --- |
-| One consumer per lifecycle transaction | Deterministic bounded collection planning; exact closure, overlap/deduplication, cumulative allocation, complete consent, independent replay and multi-consumer verification qualified |
-| Translation-specific host access-loss exception | Common independently verified transaction policy proves exact authorized loss set; unapproved loss and fault cases still refuse |
-| Exclusive automatic path lifecycle only | Complete affected closure and explicit action-sensitive authorization for authored paths; shared paths require a separately verified topology/ownership/consumer contract and any required schema approval |
-| Fixed eight-provider service search | Central validated tuning within existing ceilings; deterministic results, comparable work and verification reserve demonstrated |
-| Strict default and single-building opt-in | All intended editing surfaces and common policy qualified, accessible UI/diagnostics, backward-compatible API behavior documented, owner hands-on acceptance |
-| Existing per-operation recovery paths | Common coordinator reaches equivalent or improved connected outcomes with no regression in permissions, geometry, history or compute; migrate and remove duplication incrementally |
-| Explicit policy rows on retired infrastructure | Reviewed retain/transfer/retire contract with original authority and exact policy effects; never silently discard rows |
+| One consumer per lifecycle transaction | Removed: shared bounded collection, U-03; exact affected consent and replay remain mandatory |
+| Translation-specific host access-loss exception | Removed: centralized connectivity policy, U-02/U-03, extended through U-08 |
+| Exclusive automatic path lifecycle only | Partially removed: explicit action-sensitive authored permission admission U-05. Shared paths remain deferred to a separate topology/ownership/consumer contract |
+| Fixed eight-provider service search | U-04 centralized validated tuning; default cap retained as an intentional budget boundary. Change only with comparable work/quality and verification reserve evidence |
+| Strict default and single-building opt-in | Root-family limit removed for qualified U-06–U-08 surfaces. Strict default remains until U-09 instruments, U-10 evidence and owner acceptance |
+| Existing per-operation recovery paths | Shared collection now integrated in qualified geometry families; retain valid incumbent strategies and root-specific verifiers. Remove duplication only with parity evidence; U-09A policy harmonization |
+| Explicit policy rows on retired infrastructure | Explicit service regeneration supports reviewed transfer U-05. Automatic detached movement transfer deferred; never erase rules implicitly |
+| Disconnected ordinary polygon and simple combined frontage editing | U-08D3 candidate; qualify exact port/lineage, original disconnected state, unrelated corridor recovery, authority and replay |
+| Complex/multipart combined functional frontage and ambiguous original face | Future explicit geometry/entrance lineage contract, including replacement admission; not solved by deleting guards |
+| Path-point edits, connected road width, welding and shared topology | Exact path-point editing remains strict; topology/width changes require qualified Royal Highways root contracts before common lifecycle integration |
 
 Permanent: valid physical geometry and positive connection witnesses; protected authority and exact affected-record consent; identity/provenance integrity; bounded computation and independent verification; truthful disconnected status; atomic publication and history. No automatic Schema 11 migration. No increase to approved compute ceilings.
 
@@ -244,3 +247,10 @@ Exact runtime `7fffb9b242d3bdcd25c5301603c339e627d586d0`: [Scout 47014886061](ht
 U-08D2 candidate: direct frontage selection on an already disconnected single-port functional building; no invented old route, no implicit reconnection, no loss declaration. Use the existing explicit reconnect default width of 1 m as a face-fit admission reference, not a persisted corridor; share the constant with access service. Independent full delta verification, exact consent and existing frontage guide. Combined vertex-frontage on disconnected roots remains a U-08D3 parity/restriction audit item. Strict/permissive defaults, schema, operation count and budget unchanged. Qualification pending.
 
 **Owner release directive (2026-12-02 Pacific): Mappo 0.4.0 is not released until the entire Operation New World is complete.** Unification closure, Royal Highways, network work and UI renovation are intermediate campaigns, not a complete New World roadmap or release authorization. Reconcile all remaining approved New World milestones before release planning; no merge, tag, release or deployment implied by any campaign's completion.
+
+
+### U-08D2 qualification; U-08D3 geometry parity and restriction audit
+
+Exact runtime `f1ec367330cab3b5f7393d17814ea77081df4932`: [Scout 47015949064](https://github.com/xbwtyz/Mappo/actions/runs/47015949064) 18/18, [Native Preview 47015948930](https://github.com/xbwtyz/Mappo/actions/runs/47015948930) and [draft 47015956016](https://github.com/xbwtyz/Mappo/actions/runs/47015956016) successful; owner green. [Playable](https://github.com/xbwtyz/Mappo/actions/runs/47015948930/artifacts/15678200370).
+
+U-08D3 candidate: allow genuine unbound unique exterior entrance witness (null path/binding, unchanged connected witness shape), ordinary polygon editing and existing simple combined vertex-frontage on disconnected roots. Use U-08D2 default reconnect width for changed frontage, never invent a former route. Reuse the shared lifecycle coordinator for unrelated obstructed connected consumers in permissive mode; exact detached root/port/lineage and independent verification. Strict ordinary edits retain existing unchanged-port semantics. Register above reconciled with actual campaign qualification; preserve explicit scope limits and removal conditions. New tests for direct/opt-in polygon and combined edits, exact history, no new loss, protected geometry/function, and public indexed path. No new solver, operation, schema, treasury, UI redesign or CI policy. Qualification pending; U-09A follows.

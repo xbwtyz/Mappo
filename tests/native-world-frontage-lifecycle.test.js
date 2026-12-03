@@ -101,3 +101,42 @@ test('U-08D2: disconnected frontage retains authority, no-op, exact face and exh
  const edited=nwChooseFrontage(base,q,meter()).proposal.project;
  assert.throws(()=>nwChooseFrontage(edited,q,meter()),code('INVALID_INPUT'));
 });
+
+ 
+import {nwVertexFrontageWitness} from '../src/native/world-vertices.js';
+import {nwChooseVertexEdit,nwBuildReviewedVertexEdit,nwVerifyVertexEditDelta} from '../src/native/world-vertex-edit.js';
+test('U-08D3: disconnected ordinary polygon edits preserve the port and do not invent access',()=>{
+ const {h,id}=fixture(),cut=h.previewAccessService({operation:'access-disconnect',targetId:id});
+ const base=h.applyMove(cut,cut.effects.map(e=>e.id)).document.project,b=get(base,id),front=nwVertexFrontageWitness(base,id,meter()),n=b.geometry.polygons[0].outer.length;
+ assert.equal(front.status,'unique-exterior');assert.equal(front.pathId,null);assert.equal(front.bindingId,null);
+ const q={operation:'vertex-insert',edge:{targetId:id,polygonIndex:0,ringIndex:0,vertexIndex:(front.edgeIndex+2)%n},fraction:.5};
+ const strict=nwChooseVertexEdit(base,q,meter()),permissive=nwChooseVertexEdit(base,{...q,allowAccessLoss:true},meter());
+ assert.deepEqual(bytes(strict.proposal.project),bytes(permissive.proposal.project));
+ for(const [request,r] of [[q,strict],[{...q,allowAccessLoss:true},permissive]]){
+  assert.deepEqual(get(r.proposal.project,id).payload,b.payload);
+  assert.deepEqual(r.proposal.project.world.relations,base.world.relations);assert.deepEqual(r.proposal.accessLossIds??[],[]);
+  assert.deepEqual(bytes(nwBuildReviewedVertexEdit(base,request,r.plan,meter()).project),bytes(r.proposal.project));
+  assert.deepEqual(nwVerifyVertexEditDelta(base,r.proposal.project,request,r.plan,r.proposal.effects,meter()),r.proposal.effects);
+ }
+});
+test('U-08D3: disconnected combined vertex frontage has exact shape, named port, history and no new loss',()=>{
+ const {h,id}=fixture(),cut=h.previewAccessService({operation:'access-disconnect',targetId:id});
+ const base=h.applyMove(cut,cut.effects.map(e=>e.id)).document.project,b=get(base,id),ring=b.geometry.polygons[0].outer,front=nwVertexFrontageWitness(base,id,meter());
+ const q={operation:'vertex-frontage',edit:{operation:'edge-move',edge:{targetId:id,polygonIndex:0,ringIndex:0,vertexIndex:0},dx:0,dy:.25},replacementEdge:2};
+ const strict=nwChooseVertexFrontage(base,q,meter()),intent={...q,allowAccessLoss:true},r=nwChooseVertexFrontage(base,intent,meter());
+ assert.deepEqual(r.plan,{strategy:'disconnected-frontage'});assert.deepEqual(bytes(strict.proposal.project),bytes(r.proposal.project));
+ const next=get(r.proposal.project,id);
+ assert.deepEqual(next.geometry.polygons[0].outer,ring.map((v,i)=>i<2?{...v,y:v.y+.25}:v));
+ const witness=nwVertexFrontageWitness(r.proposal.project,id,meter());
+ assert.equal(witness.edgeIndex,2);assert.equal(witness.portKey,front.portKey);assert.equal(witness.pathId,null);
+ assert.deepEqual(r.proposal.project.world.relations,base.world.relations);assert.deepEqual(r.proposal.project.world.allocation,base.world.allocation);
+ assert.deepEqual(bytes(nwBuildReviewedVertexFrontage(base,intent,r.plan,meter()).project),bytes(r.proposal.project));
+ assert.deepEqual(nwVerifyVertexFrontageDelta(base,r.proposal.project,intent,r.plan,r.proposal.effects,r.proposal.lineage,meter()),r.proposal.effects);
+ assert.throws(()=>nwVerifyVertexFrontageDelta(base,r.proposal.project,intent,r.plan,r.proposal.effects,[],meter()),code('INTERNAL_VERIFICATION_DEFECT'));
+ for(const aspect of ['geometry','function']){
+  const locked=structuredClone(base);locked.world.policies.locks.push({targetId:id,aspect});assert.throws(()=>nwChooseVertexFrontage(locked,intent,meter()),code('AUTHORITY_RESTRICTION'));
+ }
+ const review=h.previewVertex(intent);assert.deepEqual(review.connectivity.authorizedLossIds,[]);
+ const after=h.applyMove(review,review.effects.map(e=>e.id)).document.project;assert.deepEqual(bytes(after),bytes(r.proposal.project));
+ assert.deepEqual(bytes(h.undo().document.project),bytes(base));assert.deepEqual(bytes(h.redo().document.project),bytes(after));
+});

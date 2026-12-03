@@ -8,6 +8,7 @@ import { NW_LIMITS,nwParseAddress,nwCreateStructureMeter } from './world-structu
 import { nwOrientation,nwValidateAreaShape,nwEntranceFacePosition,nwInteriorSplitPoint } from './world-geometry.js';
 import { nwChooseReshapedFrontage,nwBuildReviewedReshapedFrontage,nwVerifyReshapedFrontageDelta } from './world-frontage.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
+import { NW_DEFAULT_RECONNECT_WIDTH } from './world-access-service.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 function nwVertexFail(message,code='INVALID_INPUT',id,geometryRefs){
@@ -77,12 +78,17 @@ export function nwVertexFrontageWitness(project,id,m=nwCreateStructureMeter()){
   return Object.freeze({status:'unsupported'});
  const port=e.payload.ports[0],bindings=[];
  for(const r of project.world.relations){m.spend();if(r.kind==='access-binding'&&r.sourceId===id)bindings.push(r);}
- if(bindings.length!==1||bindings[0].payload.entrance.key!==port.key)return Object.freeze({status:'unsupported'});
- const path=nwVertexEntity(project,bindings[0].targetId,m);
- if(path.kind!=='accessPath')return Object.freeze({status:'unsupported'});
- let consumers=0,terminals=0;
- for(const r of project.world.relations){m.spend();if(r.kind==='access-binding'&&r.targetId===path.id)consumers++;if(r.kind==='connection'&&r.sourceId===path.id)terminals++;}
- if(consumers!==1||terminals!==1)return Object.freeze({status:'unsupported'});
+ if(bindings.length>1)return Object.freeze({status:'unsupported'});
+ const binding=bindings[0]??null;
+ let path=null;
+ if(binding){
+  if(binding.payload.entrance.key!==port.key)return Object.freeze({status:'unsupported'});
+  path=nwVertexEntity(project,binding.targetId,m);
+  if(path.kind!=='accessPath')return Object.freeze({status:'unsupported'});
+  let consumers=0,terminals=0;
+  for(const r of project.world.relations){m.spend();if(r.kind==='access-binding'&&r.targetId===path.id)consumers++;if(r.kind==='connection'&&r.sourceId===path.id)terminals++;}
+  if(consumers!==1||terminals!==1)return Object.freeze({status:'unsupported'});
+ }
  const p=port.point,matches=[];
  for(const [polygonIndex,poly] of e.geometry.polygons.entries()){
   for(const [ringIndex,ring] of [poly.outer,...poly.holes].entries()){
@@ -96,7 +102,7 @@ export function nwVertexFrontageWitness(project,id,m=nwCreateStructureMeter()){
  }
  if(matches.length!==1||matches[0].ringIndex!==0)return Object.freeze({status:'replacement-required'});
  const face=matches[0];
- return Object.freeze({status:'unique-exterior',targetId:id,portKey:port.key,bindingId:bindings[0].id,pathId:path.id,...face});
+ return Object.freeze({status:'unique-exterior',targetId:id,portKey:port.key,bindingId:binding?.id??null,pathId:path?.id??null,...face});
 }
 
 
@@ -312,7 +318,7 @@ function nwVertexRecoveryStage(base,q,m){
  if(c.entity.kind!=='building'||front?.status!=='unique-exterior')nwVertexFail('one functional exterior frontage required','UNSUPPORTED_CAPABILITY',id);
  const geometry={...c.entity.geometry,polygons:[{outer,holes:[]}]};
  nwValidateAreaShape({...c.entity,geometry},m);
- const port=c.entity.payload.ports[0].point,width=nwVertexEntity(base,front.pathId,m).payload.width;
+ const port=c.entity.payload.ports[0].point,width=front.pathId===null?NW_DEFAULT_RECONNECT_WIDTH:nwVertexEntity(base,front.pathId,m).payload.width;
  const same=(a,b)=>a.x===b.x&&a.y===b.y,lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t||0,y:a.y+(b.y-a.y)*t||0});
  let edgeIndex,point;
  const explicit=Object.hasOwn(q,'replacementEdge');
@@ -489,7 +495,7 @@ function nwComplexLifecycleArgs(original,q){
   // cannot be inferred from a missing or regenerated binding.
   const witness=replace(original);
   nwComplexFront(c,witness,lineage,m);
-  if(c.front){
+  if(c.front&&c.front.pathId!==null){
    const next=nwVertexFrontageWitness(witness,c.id,m),ring=geometry.polygons[next.polygonIndex].outer;
    const width=nwVertexEntity(original,c.front.pathId,m).payload.width;
    if(!nwVertexFaceContains(ring[next.edgeIndex],ring[(next.edgeIndex+1)%ring.length],record.payload.ports[0].point,width,m))

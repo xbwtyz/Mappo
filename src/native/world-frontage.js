@@ -155,40 +155,45 @@ function nwFrontIsDisconnected(base,intent,m){
  const b=base.world.entities.find(e=>{m.spend();return e.id===intent.targetId;});
  return b?.kind==='building'&&b.payload.functionalClass==='access-required'&&!base.world.relations.some(r=>{m.spend();return r.kind==='access-binding'&&r.sourceId===b.id;});
 }
-function nwDisconnectedFrontRoot(base,request,m){
+function nwDisconnectedFrontRoot(base,request,m,stage=null){
  const intent=nwNormalizeFrontage(request,m),w=base.world;
  if(!nwFrontIsDisconnected(base,intent,m))nwFrontFail('disconnected frontage requires an unbound functional building','INTERNAL_VERIFICATION_DEFECT',intent.targetId);
  const b=w.entities.find(e=>{m.spend();return e.id===intent.targetId;});
  if(b.payload.ports.length!==1)nwFrontFail('one named entrance required','UNSUPPORTED_CAPABILITY',b.id);
- const ring=b.geometry.polygons[intent.polygonIndex]?.outer;
+ const geometry=stage?.geometry??b.geometry,ring=geometry.polygons[intent.polygonIndex]?.outer;
  if(!ring||intent.edgeIndex>=ring.length)nwFrontFail('selected exterior edge does not exist','INVALID_INPUT',b.id);
- const a=ring[intent.edgeIndex],d=ring[(intent.edgeIndex+1)%ring.length],port=b.payload.ports[0],point={x:(a.x+d.x)/2||0,y:(a.y+d.y)/2||0};
- if(nwFrontEq(port.point,point,m))nwFrontFail('entrance already at selected midpoint');
+ const a=ring[intent.edgeIndex],d=ring[(intent.edgeIndex+1)%ring.length],port=b.payload.ports[0],point=stage?.point??{x:(a.x+d.x)/2||0,y:(a.y+d.y)/2||0};
+ if(!stage&&nwFrontEq(port.point,point,m))nwFrontFail('entrance already at selected midpoint');
  const selected=nwEntranceFacePosition(a,d,point,m),radius=NW_DEFAULT_RECONNECT_WIDTH/2;
  if(!selected||selected.along<=radius+selected.roundoff||selected.len-selected.along<=radius+selected.roundoff)nwFrontFail('chosen edge cannot contain the default reconnect width','GEOMETRIC_CONFLICT',b.id);
  let matches=0;
- for(const poly of b.geometry.polygons)for(const r of [poly.outer,...poly.holes])for(let i=0;i<r.length;i++){m.spend();if(nwEntranceFacePosition(r[i],r[(i+1)%r.length],point,m))matches++;}
+ for(const poly of geometry.polygons)for(const r of [poly.outer,...poly.holes])for(let i=0;i<r.length;i++){m.spend();if(nwEntranceFacePosition(r[i],r[(i+1)%r.length],point,m))matches++;}
  if(matches!==1)nwFrontFail('chosen entrance is not on a unique exterior face','GEOMETRIC_CONFLICT',b.id);
  const auth=nwCreateAuthority(w,m);
+ if(stage)nwRequireAuthority(auth,{id:b.id,actor:'manual',action:'reshape'},{defaultAllowed:true});
  nwRequireAuthority(auth,{id:b.id,actor:'manual',action:'rebind'},{defaultAllowed:true});
  for(const r of w.relations){m.spend();if(r.sourceId===b.id||r.targetId===b.id)nwRequireAuthority(auth,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
- return {intent,building:b,point,effects:[{id:b.id,kind:'building',action:'rebind',actor:'manual'}]};
+ return {intent:stage?.intent??intent,building:b,geometry,point,effects:[{id:b.id,kind:'building',action:stage?'reshape':'rebind',actor:'manual'}]};
 }
-function nwDisconnectedFrontBuild(base,request,m){
- const {intent,building,point,effects}=nwDisconnectedFrontRoot(base,request,m);
- const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===building.id?{...e,payload:{...e.payload,ports:[{...e.payload.ports[0],point}]}}:e;})}};
- return {project,intent,effects,evidence:nwValidateRelationships(project,m)};
+function nwDisconnectedFrontStage(base,request,m,stage=null){
+ const {intent,building,geometry,point,effects}=nwDisconnectedFrontRoot(base,request,m,stage);
+ const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===building.id?{...e,geometry,payload:{...e.payload,ports:[{...e.payload.ports[0],point}]}}:e;})}};
+ return {project,intent,effects};
+}
+function nwDisconnectedFrontBuild(base,request,m,stage=null){
+ const result=nwDisconnectedFrontStage(base,request,m,stage);
+ return {...result,evidence:nwValidateRelationships(result.project,m)};
 }
 function nwRequireDisconnectedFrontPlan(plan){
  if(!plan||Reflect.ownKeys(plan).length!==1||plan.strategy!=='disconnected-frontage')nwFrontFail('invalid disconnected frontage plan','INTERNAL_VERIFICATION_DEFECT');
 }
-function nwVerifyDisconnectedFront(base,after,request,plan,reported,m){
+function nwVerifyDisconnectedFront(base,after,request,plan,reported,m,stage=null){
  nwRequireDisconnectedFrontPlan(plan);
- const {building,point,effects}=nwDisconnectedFrontRoot(base,request,m),a=base.world,b=after.world;
+ const {building,geometry,point,effects}=nwDisconnectedFrontRoot(base,request,m,stage),a=base.world,b=after.world;
  const fail=()=>nwFrontFail('disconnected frontage delta differs','INTERNAL_VERIFICATION_DEFECT',building.id);
  if(!nwFrontEq({...base,world:{...a,entities:[]}},{...after,world:{...b,entities:[]}},m)||a.entities.length!==b.entities.length||!nwFrontEq(effects,reported,m))fail();
  for(let i=0;i<a.entities.length;i++){
-  m.spend();const old=a.entities[i],expected=old.id===building.id?{...old,payload:{...old.payload,ports:[{...old.payload.ports[0],point}]}}:old;
+  m.spend();const old=a.entities[i],expected=old.id===building.id?{...old,geometry,payload:{...old.payload,ports:[{...old.payload.ports[0],point}]}}:old;
   if(!nwFrontEq(expected,b.entities[i],m))fail();
  }
  nwValidateRelationships(after,m);return effects;
@@ -258,14 +263,46 @@ function nwVerifyFrontContext(c,after,plan,reported,m){
 // derive the geometry, face, point and intent from the accepted request
 // independently at preview/replay/verification; never accept a caller's
 // staged root at the public API or host boundary.
+// A disconnected root stays disconnected; only original connected consumers
+// whose corridors are obstructed by its new footprint can enter recovery.
+const nwDisconnectedFrontPlan=()=>Object.freeze({strategy:'disconnected-frontage'});
+function nwDisconnectedReshapeArgs(face,stage){
+ return [(p,m)=>nwDisconnectedFrontStage(p,face,m,stage).project,
+ (p,m)=>nwDisconnectedFrontBuild(p,face,m,stage),
+ (p,a,e,m)=>nwVerifyDisconnectedFront(p,a,face,nwDisconnectedFrontPlan(),e,m,stage)];
+}
 export function nwChooseReshapedFrontage(base,face,stage,m){
+ if(nwFrontIsDisconnected(base,face,m)){
+  if(!stage.intent.allowAccessLoss)return {proposal:nwDisconnectedFrontBuild(base,face,m,stage),plan:nwDisconnectedFrontPlan()};
+  const [roots,build,verify]=nwDisconnectedReshapeArgs(face,stage);
+  return nwChooseTransformAccessLifecycle(base,roots,build,verify,(p,m)=>{
+   const proposal=nwDisconnectedFrontStage(p,face,m,stage);
+   try{return {proposal:{...proposal,evidence:nwValidateRelationships(proposal.project,m)},plan:nwDisconnectedFrontPlan()};}
+   catch(e){
+    if(nwIsEngineRefusal(e,'geometry','relationships','access'))throw nwCreateCandidateFailure('Native disconnected frontage: no verified preservation candidate',[nwGetDiagnostic(e)]);
+    throw e;
+   }
+  },(p,a,plan,e,m)=>nwVerifyDisconnectedFront(p,a,face,plan,e,m,stage),m);
+ }
  return stage.intent.allowAccessLoss?nwChooseFrontLifecycle(base,face,stage,m):nwChooseFrontContext(nwFrontContext(base,face,m,stage),m);
 }
 export function nwBuildReviewedReshapedFrontage(base,face,stage,plan,m){
+ if(plan?.strategy==='disconnected-frontage'){nwRequireDisconnectedFrontPlan(plan);return nwDisconnectedFrontBuild(base,face,m,stage);}
+ if(plan?.strategy==='access-lifecycle-collection'&&nwFrontIsDisconnected(base,face,m)){
+  if(stage.intent.allowAccessLoss!==true)nwFrontFail('frontage lifecycle not authorized','CONSENT_REQUIRED');
+  const [roots,build]=nwDisconnectedReshapeArgs(face,stage);
+  return nwBuildAccessRecoveryCollection(base,roots,build,plan,m,true);
+ }
  if(plan?.strategy==='access-lifecycle-collection')return nwBuildFrontLifecycle(base,face,stage,plan,m);
  const c=nwFrontContext(base,face,m,stage);return nwFrontProposal(c,nwFrontReplay(c,plan,m),m);
 }
 export function nwVerifyReshapedFrontageDelta(base,after,face,stage,plan,reported,m){
+ if(plan?.strategy==='disconnected-frontage')return nwVerifyDisconnectedFront(base,after,face,plan,reported,m,stage);
+ if(plan?.strategy==='access-lifecycle-collection'&&nwFrontIsDisconnected(base,face,m)){
+  if(stage.intent.allowAccessLoss!==true)nwFrontFail('frontage lifecycle not authorized','CONSENT_REQUIRED');
+  const [roots,build,verify]=nwDisconnectedReshapeArgs(face,stage);
+  return nwVerifyAccessRecoveryCollection(base,after,roots,build,verify,plan,reported,m,true);
+ }
  if(plan?.strategy==='access-lifecycle-collection')return nwVerifyFrontLifecycle(base,after,face,stage,plan,reported,m);
  return nwVerifyFrontContext(nwFrontContext(base,face,m,stage),after,plan,reported,m);
 }

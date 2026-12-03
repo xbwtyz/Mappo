@@ -354,3 +354,24 @@ test('U-08D1: unrelated corridor obstruction uses shared recovery and exact poly
  assert.throws(()=>nwChooseVertexEdit(base,intent,nwCreateStructureMeter(1)),code('RESOURCE_EXHAUSTED'));
  assert.deepEqual(base,before);
 });
+
+ 
+test('U-08D3: disconnected frontage root can obstruct another corridor without reconnecting itself',()=>{
+ const {base,path}=pathFixture(),w=base.world,ns=w.allocation.namespaces[0].namespace;
+ path.origin='generated';
+ const blocker={id:'e:'+ns+':8',kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:4,y:0},{x:4,y:4},{x:0,y:4}],holes:[]}],transform:{x:24,y:4,z:0,rotation:0}},payload:{functionalClass:'access-required',height:3,ports:[{key:'entry',point:{x:2,y:4},role:'entrance'}]}};
+ w.entities.push(blocker);w.allocation.namespaces[0].highWater=8;
+ nwValidateRelationships(base);const before=structuredClone(base),m=()=>nwCreateStructureMeter(2000000);
+ const q={operation:'vertex-frontage',edit:{operation:'edge-move',edge:address(blocker,1),dx:3,dy:0},replacementEdge:3};
+ assert.throws(()=>nwChooseVertexEdit(base,q,m()),e=>['GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT'].includes(e.diagnostic?.code));
+ const intent={...q,allowAccessLoss:true},{proposal,plan}=nwChooseVertexEdit(base,intent,m());
+ assert.equal(plan.station.strategy,'access-lifecycle-collection');
+ assert.equal(nwVertexFrontageWitness(proposal.project,blocker.id,m()).pathId,null);
+ assert(!proposal.accessLossIds.includes(blocker.id));
+ assert.deepEqual(proposal.project.world.entities.find(e=>e.id===blocker.id).geometry.polygons[0].outer,[{x:0,y:0},{x:7,y:0},{x:7,y:4},{x:0,y:4}]);
+ assert.deepEqual(nwBuildReviewedVertexEdit(base,intent,plan,m()).project,proposal.project);
+ assert.deepEqual(nwVerifyVertexEditDelta(base,proposal.project,intent,plan,proposal.effects,m()),proposal.effects);
+ assert.deepEqual(nwReviewConnectivity(base,proposal.project,proposal.intent,proposal.accessLossIds,proposal.effects,m()).authorizedLossIds,proposal.accessLossIds);
+ assert.throws(()=>nwBuildReviewedVertexEdit(base,q,plan,m()),code('CONSENT_REQUIRED'));
+ assert.deepEqual(base,before);
+});
