@@ -9,6 +9,8 @@ import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
 import {qualifyRotationApi,verifyRotationWitnesses} from './native-browser-rotation.mjs';
 import {verifyNativePreview} from './native-standalone.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
+import {nwCreateEditorHost} from '../../src/native/preview-host.js';
+import {RC_COHORT,rcFixture} from './native-cartography-cohort.mjs';
 const dir=new URL('../../artifacts/native-preview/',import.meta.url);
 const manifest=await verifyNativePreview();
 const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.36.0/manifest.json',import.meta.url),'utf8'));
@@ -420,6 +422,23 @@ for(const engine of [chromium,firefox]){
   const site=crossedNew.find(e=>e.kind==='junction'&&Math.abs(e.geometry.position.y)<1e-8);
   assert(site);assert.equal(crossed.project.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(site.id)).length,4);
   console.log('ROYAL_ROADBUILDER '+JSON.stringify({engine:engine.name(),standalone:true,independentChain:true,existingJunction:true,crossroads:true,apiParity:true,cancel:true,liveImmutable:true,undoRedo:true,archive:true}));
+  // RC-7B: prove the actual compiled editor uses the ratified path, not
+  // merely the test host. Same fixture, real public Review/Apply, exact
+  // reference result, exact production work and unchanged receipt shape.
+  const royalBytes=rcFixture(RC_COHORT[2]),royalIntent={operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6};
+  const royalHosts=['scan','adaptive-seal'].map(geometryMode=>nwCreateEditorHost({geometryMode}));
+  const royalExpected=royalHosts.map(h=>{h.open(royalBytes);const r=h.previewRoad(royalIntent),out=h.applyMove(r,r.effects.map(e=>e.id));return {review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects};});
+  assert(royalExpected[1].review<royalExpected[0].review&&royalExpected[1].apply<royalExpected[0].apply);
+  await get('nw-open').setInputFiles({name:'royal-ratification.mappo.json',mimeType:'application/json',buffer:Buffer.from(royalBytes)});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  const royalBase=await snapshot(),royalReview=await page.evaluate(q=>window.Mappo.edit.preview(q),royalIntent);
+  assert.deepEqual(await snapshot(),royalBase);assert.deepEqual(royalReview.effects,royalExpected[1].effects);assert.equal(royalReview.work,royalExpected[1].review);
+  const royalReceipt=await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),royalReview);
+  assert.deepEqual(Object.keys(royalReceipt.work).sort(),['apply','review']);assert.equal(royalReceipt.work.apply.spent,royalExpected[1].apply);
+  const royalAfter=await snapshot();assert.deepEqual(nwCanonicalWorldBytes(royalAfter.project),nwCanonicalWorldBytes(royalExpected[0].project));
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project.world.entities,royalBase.project.world.entities);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,royalAfter.project);
+  console.log('ROYAL_RATIFICATION_MOUNTED '+JSON.stringify({engine:engine.name(),review:[royalExpected[0].review,royalReview.work],apply:[royalExpected[0].apply,royalReceipt.work.apply.spent],canonicalParity:true,receiptStable:true,undoRedo:true}));
   // Restore the original city before the existing rotation evidence.
   await get('nw-open').setInputFiles({name:'cw4-restore.mappo.json',mimeType:'application/json',buffer:saved});
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');

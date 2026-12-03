@@ -13,7 +13,7 @@ import { nwVertexGuide,nwVertexPick,nwVertexVisual,nwDrawVertexGuide } from './p
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
-import { nwCreatePreviewHost } from './preview-host.js';
+import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from './preview-inspection.js';
 import { NW_LIMITS } from './world-structure.js';
@@ -52,13 +52,13 @@ export function nwEditorConnectivityText(review){
 }
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
- const host=nwCreatePreviewHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
+ const host=nwCreateEditorHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,weldPick=null,roadDraft=null,roadContextPoint=null;
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[],presentedConnectivity=null;
  let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>host.attemptWork(),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>nwEditorHostWork(host),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
  function previewEditorRequest(request,reference){
   return integration.api.edit.preview(nwEditorConnectivityRequest(request,el('nw-allow-access-loss').checked,integration.api.edit.connectivityPolicy(),request.operation==='translate'?host.view().document.project.world.entities.find(e=>e.id===request.targetId)?.kind:undefined),reference);
  }

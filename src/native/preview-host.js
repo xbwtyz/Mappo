@@ -42,7 +42,30 @@ export function nwSecureNamespace(){
  if(!crypto||typeof crypto.getRandomValues!=='function')throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Secure entropy unavailable');
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',geometryMode='scan'}={}){
+// RC-7B production admission is narrower than research. The raw host
+// remains a reference oracle; both mounted hosts use the ratified factory.
+// No retry, new budget, persisted switch or external API mode selector.
+export function nwCreateEditorHost({geometryMode='adaptive-seal',...options}={}){
+ return nwCreatePreviewHost({...options,qualifiedOnly:true,geometryMode});
+}
+export function nwEditorHostWork(host){
+ const {review,apply}=host.attemptWork();
+ return Object.freeze({review,apply});
+}
+function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
+ if(kind==='road')return intent.operation==='road-draw';
+ if(kind!=='coordinated'&&kind!=='group')return false;
+ if(intent.allowAccessLoss||intent.allowClearance||intent.allowReconstruction||allowGroupClearance)return false;
+ const ids=kind==='group'?intent.targetIds:[intent.targetId];
+ m.spend(1+ids.length);const remaining=new Set(ids);
+ for(const e of project.world.entities){
+  m.spend();if(!remaining.has(e.id))continue;
+  if(e.kind!=='building'&&(kind!=='coordinated'||e.kind!=='parcel'))return false;
+  remaining.delete(e.id);if(!remaining.size)return true;
+ }
+ return false;
+}
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan'}={}){
  if(!['off','demand','warm'].includes(factMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid native fact mode');
  if(!['scan','adaptive','adaptive-proof','adaptive-apply','adaptive-seal'].includes(geometryMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid internal geometry mode');
  const indexContext=geometryMode!=='scan'?nwCreateGeometryIndexContext():null;
@@ -108,11 +131,13 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
   const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
   lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;lastIndexApply=null;let success=false;
-  const indexReview=indexContext?nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'||optimizedApply}):null;
+  const openIndexReview=()=>nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'||optimizedApply});
+  let indexReview=indexContext&&!qualifiedOnly?openIndexReview():null;
   try{
   const service=kind==='service',vertex=kind==='vertex',frontage=kind==='frontage',scale=kind==='scale',rotation=kind==='rotation',land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group',formation=kind==='formation',replication=kind==='replication';
   if(group&&(typeof allowGroupClearance!=='boolean'||typeof directOnly!=='boolean'||directOnly&&allowGroupClearance))throw new NwDiagnosticError('INVALID_INPUT','Invalid group recovery permission');
   const intent=service?nwNormalizeAccessService(request):frontage?nwNormalizeFrontage(request,m):scale?nwNormalizeScaleIntent(request,m):rotation?nwNormalizeRotationIntent(request,m):formation?nwNormalizeFormation(request,m):replication?nwNormalizeReplication(request,m):group?nwNormalizeGroupIntent(request,m):road?nwNormalizeRoadEdit(request):land?nwNormalizeLandIntent(request):clearance?nwNormalizeClearance(request):access?nwNormalizeAccess(request):policy?nwNormalizePolicy(request):coordinated?nwNormalizeCoordinated(request):null;
+  if(indexContext&&qualifiedOnly&&nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m))indexReview=openIndexReview();
   const roadLifecycle=road&&intent.operation==='road-reshape'&&intent.allowAccessLoss===true;
   const {chosen,reservation,proposal}=nwLedgerMeasure(m,'review-candidate',()=>{
   const chosen=roadLifecycle?nwChooseRoadReshapeLifecycle(project,intent,m):service?nwChooseAccessService(project,intent,m):vertex?nwChooseVertexEdit(project,request,m):frontage?nwChooseFrontage(project,intent,m):scale?nwChooseScale(project,intent,m):rotation?nwChooseRotation(project,intent,m,allowGroupClearance):group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):formation?nwChooseFormation(project,intent,m):replication?nwChooseReplication(project,intent,m):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
@@ -145,11 +170,11 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   return connectivity;
   }));
   const encodeReview=()=>nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:reviewProof(()=>nwCanonicalWorldBytes(proposal.project,m))}));
-  const sealEligible=sealMode&&proofEligible&&proposal.project.world.entities.length>=64&&(road||group||coordinated&&reservation.strategy==='access');
+  const sealEligible=sealMode&&!!indexReview&&proofEligible&&proposal.project.world.entities.length>=64&&(road||group||coordinated&&reservation.strategy==='access');
   const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(proposal.project),m,verifyReview,encodeReview):{proof:verifyReview(),encoded:encodeReview(),used:false};
   const connectivity=sealed.proof,{plan,bytes}=sealed.encoded;
   const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
-  pending={base,review,bytes,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
+  pending={base,review,bytes,indexEligible:!!indexReview,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
   }finally{indexReview?.close();lastIndexReview=indexReview?.stats()??null;if(!success)resetIndex();lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});}
  }
  return Object.freeze({
@@ -190,7 +215,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const expected=review.effects.map(e=>e.id);
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw new NwDiagnosticError('CONSENT_REQUIRED','Exact affected-record consent required');
    const m=nwCreateStructureMeter(APPLY_WORK);let success=false;
-   const eligible=optimizedApply&&nwHostProofEligible({...p,intent:review.intent});
+   const eligible=optimizedApply&&p.indexEligible&&nwHostProofEligible({...p,intent:review.intent});
    // Apply never borrows Review state, facts, index or approval. Each phase
    // gets a fresh context using the original Apply meter, then discards it.
    const applyStats=optimizedApply?{scopes:0,calls:0,completed:0,filtered:0,rebuilt:0,reused:0}:null;

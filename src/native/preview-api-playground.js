@@ -1,4 +1,4 @@
-import {nwCreatePreviewHost} from './preview-host.js';
+import {nwCreateEditorHost,nwEditorHostWork} from './preview-host.js';
 import {nwCreatePublicApi} from './public-api.js';
 import {NW_VERTEX_OPERATIONS,nwVertexOperation} from './world-vertex-edit.js';
 import {NwDiagnosticError} from './world-diagnostic.js';
@@ -6,7 +6,7 @@ import {nwFitCamera,nwDrawNative} from './preview-renderer.js';
 
 // Private sandbox adapter. No main editor host, facade, storage or DOM references.
 export function nwCreatePlaygroundSession(){
- const host=nwCreatePreviewHost();let pending=null;
+ const host=nwCreateEditorHost();let pending=null;
  const accepted=(view,reason)=>{pending=null;integration.publish(reason);return view;};
  function requestReview(q){
   pending=null;host.cancelMove();
@@ -34,7 +34,7 @@ export function nwCreatePlaygroundSession(){
   requestApply:(r,ids)=>{try{return accepted(host.applyMove(r,ids),'apply');}finally{pending=null;}},
   requestCancel:()=>{host.cancelMove();pending=null;},
   requestHistory:direction=>{pending=null;return accepted(host[direction](),direction);},
-  getHistory:()=>host.history(),getWork:()=>host.attemptWork(),
+  getHistory:()=>host.history(),getWork:()=>nwEditorHostWork(host),
   requestGenerate:q=>accepted(host.generate(q),'generate'),
   requestOpen:bytes=>accepted(host.open(bytes),'open'),requestSave:workspace=>host.save(workspace)
  });

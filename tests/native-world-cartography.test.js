@@ -15,7 +15,7 @@ import {nwInventoryAffectedAccess} from '../src/native/world-access-inventory.js
 import {nwValidateRelationships,nwWithCanonicalSeal} from '../src/native/world-relationships.js';
 import {nwGetDiagnostic} from '../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
-import {nwCreatePreviewHost} from '../src/native/preview-host.js';
+import {nwCreatePreviewHost,nwCreateEditorHost,nwEditorHostWork} from '../src/native/preview-host.js';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const digest=p=>hash(nwCanonicalWorldBytes(p));
 const round=n=>Math.round(n*1000)/1000;
@@ -872,4 +872,32 @@ test('RC-6B Royal Seal does not transfer between meters or survive a failed enco
   assert.equal(ledger.stats().events.filter(e=>e.kind==='canonical-seal').length,0);
   const fresh=nwWithCanonicalSeal(base,m,()=>nwValidateRelationships(base,m),()=>nwCanonicalWorldBytes(base,m));assert.equal(fresh.used,true);assert.deepEqual(fresh.encoded,bytes);
  }finally{scope.close();scope2.close();nwResetGeometryIndexContext(token);nwResetGeometryIndexContext(token2);}
+});
+
+test('RC-7B ratified editor default, qualified admission and explicit reference fallback',()=>{
+ const bytes=rcFixture(RC_COHORT[2]);
+ function editor(geometryMode){let n=0;return nwCreateEditorHost({...geometryMode?{geometryMode}:{},entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-03T00:00:00.000Z'});}
+ const rows=[];
+ for(const c of rcCases(rc3Host('scan').open(bytes).document.project).filter(c=>c.expect==='committed')){
+  const scan=editor('scan'),live=editor();scan.open(bytes);live.open(bytes);
+  const a=scan[c.method](c.intent),b=live[c.method](c.intent);
+  assert.deepEqual(rc3Semantic(a),rc3Semantic(b));assert(b.work<a.work,c.id);
+  assert(live.attemptWork().indexReview.calls>0);
+  const x=scan.applyMove(a,a.effects.map(e=>e.id)),y=live.applyMove(b,b.effects.map(e=>e.id));
+  assert.deepEqual(nwCanonicalWorldBytes(x.document.project),nwCanonicalWorldBytes(y.document.project));assert.deepEqual(scan.history(),live.history());
+  assert(live.attemptWork().indexApply.filtered>0);assert(live.attemptWork().apply.spent<scan.attemptWork().apply.spent);
+  assert.deepEqual(Object.keys(nwEditorHostWork(live)).sort(),['apply','review']);assert.deepEqual(nwEditorHostWork(live).apply,live.attemptWork().apply);
+  rows.push({caseId:c.id,review:[a.work,b.work],apply:[scan.attemptWork().apply.spent,live.attemptWork().apply.spent]});
+ }
+ const scan=editor('scan'),live=editor();scan.open(bytes);live.open(bytes);
+ const w=scan.view().document.project.world,road=w.entities.find(e=>e.kind==='road'&&w.entities.some(j=>j.id===e.payload.startId&&j.geometry.position.x===-200&&j.geometry.position.y===400));
+ assert(road);
+ const q={operation:'road-width',targetId:road.id,width:8},a=scan.previewRoad(q),b=live.previewRoad(q);
+ assert.deepEqual(a,b);assert.equal(live.attemptWork().indexReview,null);
+ scan.applyMove(a,a.effects.map(e=>e.id));live.applyMove(b,b.effects.map(e=>e.id));
+ assert.deepEqual(nwEditorHostWork(live),nwEditorHostWork(scan));assert.equal(live.attemptWork().indexApply.scopes,0);
+ assert.deepEqual(nwCanonicalWorldBytes(live.view().document.project),nwCanonicalWorldBytes(scan.view().document.project));
+ const group=rcCases(scan.view().document.project).find(c=>c.id==='group-access'),r=live.previewGroup(group.intent,true);
+ assert.equal(live.attemptWork().indexReview,null);live.cancelMove();assert(!live.isReviewCurrent(r));
+ console.log('ROYAL_RATIFICATION '+JSON.stringify({rows,referenceFallback:true,unqualifiedWidth:true,clearanceFallback:true,publicReceiptStable:true}));
 });
