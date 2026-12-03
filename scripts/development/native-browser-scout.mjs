@@ -89,6 +89,46 @@ for(const engine of [chromium,firefox]){
   await get('nw-open').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.deepEqual(await snapshot(),restored);
+  // RP-2 mounted local Vault: actual storage and explicit restore, with
+  // accepted-only archive, previous generation and corrupted newest fallback.
+  const vaultKeys=['mappo.native.recovery.v1','mappo.native.recovery.alternate.v2'];
+  const vaultAvailable=await page.evaluate(()=>{try{localStorage.setItem('mappo-vault-probe','1');localStorage.removeItem('mappo-vault-probe');return true;}catch{return false;}});
+  if(vaultAvailable){
+   const slots=()=>page.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),vaultKeys);
+   await page.evaluate(keys=>keys.forEach(k=>localStorage.removeItem(k)),vaultKeys);
+   await get('nw-recovery-enable').evaluate(el=>{el.closest('details').open=true;});
+   await get('nw-recovery-enable').check();
+   await page.waitForFunction(()=>document.getElementById('nw-recovery-status').textContent.includes('checkpoint saved'));
+   const old=await slots();assert(old[0]&&!old[1]);
+   const vaultBase=await snapshot(),vaultParcel=vaultBase.project.world.entities.find(e=>e.kind==='parcel');
+   const move={operation:'translate',targetId:vaultParcel.id,dx:1,dy:0};
+   const vp=await page.evaluate(q=>window.Mappo.edit.preview(q),move);assert.deepEqual(await slots(),old);assert.deepEqual(await snapshot(),vaultBase);
+   await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),vp);
+   const accepted=await snapshot();
+   await page.evaluate(q=>window.Mappo.edit.preview(q),move);
+   await page.waitForFunction(keys=>keys.every(k=>localStorage.getItem(k)),vaultKeys);
+   const two=await slots();assert.equal(two[0],old[0]);assert(two[1].startsWith('mappo-recovery-v2:2\n'));
+   const savedAccepted=JSON.parse(two[1].slice(two[1].indexOf('\n')+1));
+   assert.deepEqual(nwCanonicalWorldBytes(savedAccepted.project),nwCanonicalWorldBytes(accepted.project));assert.deepEqual(await snapshot(),accepted);
+   await get('nw-cancel').click();
+   await get('nw-recovery-previous').click();assert.match(await get('nw-recovery-status').textContent(),/Confirm/);assert.deepEqual(await snapshot(),accepted);
+   await get('nw-recovery-consent').check();await get('nw-recovery-previous').click();
+   assert.match(await get('nw-recovery-status').textContent(),/Previous checkpoint restored/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(vaultBase.project));assert.deepEqual(await slots(),two);
+   await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+   assert.match(await get('nw-recovery-status').textContent(),/Latest checkpoint restored/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(accepted.project));assert.deepEqual(await slots(),two);
+   await page.evaluate(k=>localStorage.setItem(k,'corrupt newest'),vaultKeys[1]);
+   await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+   assert.match(await get('nw-recovery-status').textContent(),/surviving checkpoint/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(vaultBase.project));
+   const survivor=await snapshot();await page.evaluate(k=>localStorage.setItem(k,'corrupt previous'),vaultKeys[0]);
+   await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+   assert.match(await get('nw-recovery-status').textContent(),/Recovery refused/);assert.deepEqual(await snapshot(),survivor);
+   await get('nw-recovery-clear').click();assert.deepEqual(await slots(),[null,null]);assert(!(await get('nw-recovery-enable').isChecked()));
+   await get('nw-open').setInputFiles({name:'rp2-portable-backup.mappo.json',mimeType:'application/json',buffer:saved});
+   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(base.project));
+   await get('nw-recovery-enable').evaluate(el=>{el.closest('details').open=false;});
+  }
+  console.log('ROYAL_VAULT_MOUNTED '+JSON.stringify({engine:engine.name(),storageAvailable:vaultAvailable,previous:vaultAvailable,latest:vaultAvailable,corruptFallback:vaultAvailable,acceptedOnly:vaultAvailable,portableIndependent:vaultAvailable}));
   // U-09B3: mounted editor policy parity, isolated from the rotation cohort.
   const checkbox=get('nw-allow-access-loss'),panel=get('nw-connectivity-review');
   assert.equal(await checkbox.isChecked(),false);

@@ -479,7 +479,7 @@ test('subscriber exceptions and rejected promises are observational and do not c
 });
 
 
-import {nwCreateDiagnosticJournal,nwCreateRecoverySlot,NW_CHECKPOINT_KEY,NW_CHECKPOINT_LIMIT,NW_JOURNAL_LIMITS} from '../src/native/preview-intelligence.js';
+import {nwCreateDiagnosticJournal,nwCreateRecoverySlot,NW_CHECKPOINT_KEY,NW_CHECKPOINT_ALTERNATE_KEY,NW_CHECKPOINT_LIMIT,NW_JOURNAL_LIMITS} from '../src/native/preview-intelligence.js';
 test('journal is bounded, redacted, detached and observational; reports omit world unless explicitly supplied',()=>{
  const journal=nwCreateDiagnosticJournal(),id='e:'+'a'.repeat(32)+':1',error=new NwDiagnosticError('GEOMETRIC_CONFLICT','secret@example.com',{affectedRecordIds:[id],geometryRefs:[{recordId:id,part:'edge',polygonIndex:0,ringIndex:0,index:1}]});
  for(let i=0;i<100;i++)journal.record({stage:'review',operation:'vertex-move',revision:i,session:'a'.repeat(32),error,work:{spent:50,limit:100}});
@@ -1654,4 +1654,37 @@ test('RC-5D optimized Apply: genuine late failures preserve accepted world and h
  const r=host.previewRoad(q);host.applyMove(r,r.effects.map(e=>e.id));assert(host.attemptWork().indexApply.filtered>0);nwValidateRelationships(host.view().document.project);assert.equal(host.history().undo,1);assert.equal(host.history().redo,0);
  console.log('ROYAL_APPLY_CALAMITY '+JSON.stringify({geometryMode,cases:rows.length,rows,atomic:true,recovered:true}));
  }
+});
+
+test('RP-2 Royal Vault: alternating atomic publication, old checkpoint compatibility and independent valid fallback',()=>{
+ const {api,host}=fixture(),store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},vault=nwCreateRecoverySlot(()=>storage);
+ const key=NW_CHECKPOINT_KEY,alt=NW_CHECKPOINT_ALTERNATE_KEY,first=host.save(),project=host.view().document.project;
+ store.set(key,new TextDecoder().decode(first));assert.deepEqual(vault.read(),first);assert.equal(vault.readInfo().generation,0);
+ const parcel=api.world.getEntities('parcel')[0];
+ const move=()=>{const r=api.edit.preview({operation:'translate',targetId:parcel.id,dx:1,dy:0});api.edit.apply(r.reviewId,r.effects.map(e=>e.id));return host.save();};
+ const second=move();assert.deepEqual(vault.write(second),{generation:1,valid:2});assert.deepEqual(vault.read(),second);assert.deepEqual(vault.readInfo(true).bytes,first);
+ const third=move(),before=[...store],originalSet=storage.setItem;
+ for(const reason of ['quota','interrupted before atomic publication']){
+  storage.setItem=()=>{throw Error(reason);};assert.throws(()=>vault.write(third),e=>e.message===reason);assert.deepEqual([...store],before);assert.deepEqual(vault.read(),second);assert.deepEqual(vault.readInfo(true).bytes,first);
+ }
+ storage.setItem=originalSet;
+ assert.throws(()=>vault.write(new TextEncoder().encode('corrupt input')));assert.deepEqual([...store],before);
+ assert.deepEqual(vault.write(third),{generation:2,valid:2});assert.deepEqual(vault.read(),third);assert.deepEqual(vault.readInfo(true).bytes,second);
+ const latest=store.get(key);store.set(key,'corrupt newest');assert.deepEqual(vault.readInfo(),{bytes:second,generation:1,source:'fallback',damaged:1});assert.throws(()=>vault.readInfo(true),/previous valid/);
+ const fourth=move();assert.deepEqual(vault.write(fourth),{generation:2,valid:2});assert.deepEqual(vault.read(),fourth);assert.deepEqual(vault.readInfo(true).bytes,second);
+ const stable=host.view(),backup=api.world.exportArchive(),raw=store.get(key);
+ storage.getItem=k=>{if(k===alt)throw Error('storage unavailable');return store.get(k)??null;};assert.throws(()=>vault.write(first),/unavailable/);assert.equal(store.get(key),raw);assert.throws(()=>vault.read(),/unavailable/);
+ storage.getItem=k=>store.get(k)??null;store.set(key,'corrupt');store.set(alt,'corrupt');assert.throws(()=>vault.read(),/No valid/);assert.equal(host.view(),stable);
+ vault.clear();assert.equal(vault.read(),null);assert.equal(store.size,0);api.world.importArchive({text:backup,replace:true});assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(stable.document.project));
+ assert.notDeepEqual(nwCanonicalWorldBytes(project),nwCanonicalWorldBytes(stable.document.project));assert.equal(typeof latest,'string');
+});
+test('RP-2 Royal Vault: disconnected draft, accepted-only save and stale review after restore',()=>{
+ const {api,host}=fixture(),store=new Map(),vault=nwCreateRecoverySlot(()=>({getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}));
+ const b=api.world.getEntities('building').find(e=>e.payload.functionalClass==='access-required'),r=api.edit.preview({operation:'access-disconnect',targetId:b.id});api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const accepted=host.view(),parcel=api.world.getEntities('parcel')[0],pending=api.edit.preview({operation:'translate',targetId:parcel.id,dx:1,dy:0});
+ vault.write(host.save());assert.equal(host.view(),accepted);
+ api.world.importArchive({text:new TextDecoder().decode(vault.read()),replace:true});
+ assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(accepted.document.project));assert.equal(host.history().undo,0);
+ assert.throws(()=>api.edit.apply(pending.reviewId,pending.effects.map(e=>e.id)),/stale/i);
+ assert.throws(()=>nwValidateRelationships(host.view().document.project,nwCreateStructureMeter(),{strictConnectivity:true}),e=>e.diagnostic?.code==='RELATIONSHIP_CONFLICT');
 });

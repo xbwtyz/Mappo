@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {nwCreatePreviewHost} from '../src/native/preview-host.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwChooseAccessService} from '../src/native/world-access-service.js';
+import {nwValidateRelationships} from '../src/native/world-relationships.js';
+import {nwCanonicalWorldBytes,nwEncodeNativeDocument,nwDecodeNativeDocument} from '../src/native/world-archive.js';
 import {nwNormalizeConnectivityPolicy,nwNewConnectivityLossIds,nwAssertExactConnectivityLoss,nwReviewConnectivity,nwVerifyConnectivityReview} from '../src/native/world-connectivity-policy.js';
 const meter=()=>nwCreateStructureMeter(),code=c=>e=>e.diagnostic?.code===c;
 function fixture(){
@@ -50,4 +52,19 @@ test('Common Law: prior disconnection is not new loss; retiring the consumer is 
  const created=structuredClone(one.project);created.world.entities.push({...a,id:b.id.replace(/:\d+$/,':999999')});
  const id=created.world.entities.at(-1).id;
  assert.throws(()=>nwReviewConnectivity(one.project,created,{targetId:id,allowAccessLoss:true},[id],[{id,kind:'building',action:'create'}],meter()),code('RELATIONSHIP_CONFLICT'));
+});
+
+test('RP-1 ratified draft validity differs from strict functional completeness, not structural integrity',()=>{
+ const {base,a,one}=fixture();
+ nwValidateRelationships(base,meter(),{strictConnectivity:true});nwValidateRelationships(one.project,meter());
+ assert.equal(one.project.world.entities.find(e=>e.id===a.id).payload.functionalClass,'access-required');
+ assert.throws(()=>nwValidateRelationships(one.project,meter(),{strictConnectivity:true}),code('RELATIONSHIP_CONFLICT'));
+ let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0')});
+ const generated=host.generate({preset:'small',seed:42,name:'Royal Protection'}).document;
+ const bytes=nwEncodeNativeDocument({...generated,project:one.project}),decoded=nwDecodeNativeDocument(bytes).document;
+ assert.deepEqual(nwCanonicalWorldBytes(decoded.project),nwCanonicalWorldBytes(one.project));
+ const invalid=structuredClone(one.project),decor=invalid.world.entities.filter(e=>e.kind==='building');
+ decor[0].geometry.transform.x=decor[1].geometry.transform.x;decor[0].geometry.transform.y=decor[1].geometry.transform.y;
+ assert.throws(()=>nwValidateRelationships(invalid,meter()),code('GEOMETRIC_CONFLICT'));
+ assert.throws(()=>nwEncodeNativeDocument({...generated,project:invalid}),code('GEOMETRIC_CONFLICT'));
 });

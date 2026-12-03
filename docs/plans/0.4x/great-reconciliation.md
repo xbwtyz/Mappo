@@ -504,3 +504,8 @@ Dependencies: RC baseline and local-index parity before larger-world or new-doma
 ### Exit
 
 GR-1 through GR-5 documentation complete; GR-5 pending ordinary exact-head draft qualification. Royal Cartography proposed next, awaiting owner approval for implementation. All workstream IDs are planning labels, not completed implementations. No runtime, schema, budget, CI policy, merge, deployment or release change in GR-5.
+
+
+## Royal Protection owner ruling (RP-1)
+
+Owner expressly approved the [Royal Connectivity Decree](royal-protection.md): editable drafts may retain explicitly authorized unsatisfied functional access requirements, never invalid structural geometry/references/authority or hidden loss. Strict functional completeness remains distinct; ordinary portable archives and recovery retain truthful disconnected state, future access-dependent export/simulation must require strict functional validation. Existing strict edit default retained. D46/D69 policy conflict resolved by owner ruling; executable RP-1 witness pending exact-head qualification, broader preferred relationship semantics remain scoped separately. D92 RP-2 two-generation recovery implementation pending qualification. Preserve original audit rows as historical findings; update verified dispositions only against actual evidence.
