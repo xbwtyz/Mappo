@@ -162,6 +162,18 @@ test('RC-2B native courtyard, multipart building, bent road and detached fixed-i
  es.get(inner.id).geometry.transform.x+=8;es.get(bent.id).geometry.interior[0].y-=16;
  const after=nwValidateRelationships(staged,nwCreateStructureMeter(),{strictConnectivity:true});assert.equal(after.stage,'relationships');
  const next=rcIndexRows(staged),full=rcContest(next,'scan',3);
+ const complex=rc3GeometryParity(staged);
+ console.log('ROYAL_CARTOGRAPHER_NATIVE '+JSON.stringify({fixture:'native-complex',...complex}));
+ // Move the inner building into the courtyard wall. The two validators
+ // must refuse with identical first diagnostic, not only identical counts.
+ const conflict=structuredClone(staged),bad=conflict.world.entities.find(e=>e.id===inner.id);
+ bad.geometry.transform.x=-1200;
+ function refusal(broadPhase){
+  try{nwValidateGeometry(conflict,nwCreateStructureMeter(),{broadPhase});}
+  catch(e){const diagnostic=nwGetDiagnostic(e);assert.equal(diagnostic?.code,'GEOMETRIC_CONFLICT');return {message:e.message,diagnostic};}
+  assert.fail('overlap must be refused');
+ }
+ assert.deepEqual(refusal('adaptive'),refusal('scan'));
  const telemetry=nwValidateGeometry(staged,nwCreateStructureMeter(),{pairTelemetry:true}).pairTelemetry;
  for(const k of ['roadRoad','buildingBuilding','roadBuilding'])assert.equal(full.samples[0].narrow[k],telemetry[k+'Narrow']);
  for(const kind of ['grid-16','grid-48','grid-128']){
@@ -172,4 +184,27 @@ test('RC-2B native courtyard, multipart building, bent road and detached fixed-i
  }
  const invalid={roads:next.roads,buildings:next.buildings.slice(1)};
  assert.throws(()=>rcContest(invalid,'grid-16',1,baseRows),/fixed-inventory/);
+});
+
+
+// RC-3A direct native validation opt-in: compare exact stage evidence and
+// narrow dispatch counts; compare resource work separately, not as semantics.
+function rc3GeometryParity(p){
+ const before=digest(p);
+ const scan=nwValidateGeometry(p,nwCreateStructureMeter(),{pairTelemetry:true});
+ const indexed=nwValidateGeometry(p,nwCreateStructureMeter(),{pairTelemetry:true,broadPhase:'adaptive'});
+ const {work:sw,pairTelemetry:st,...se}=scan,{work:iw,pairTelemetry:it,...ie}=indexed;
+ assert.deepEqual(ie,se);
+ for(const k of ['roadRoad','buildingBuilding','roadBuilding'])assert.equal(it[k+'Narrow'],st[k+'Narrow'],k);
+ assert.equal(digest(p),before);
+ return {scan:sw.spent,adaptive:iw.spent,scanPairs:st.roadRoad+st.buildingBuilding+st.roadBuilding,adaptivePairs:it.roadRoad+it.buildingBuilding+it.roadBuilding};
+}
+test('RC-3A opt-in native adaptive broad phase: frozen geometry parity and deterministic work',()=>{
+ for(const spec of RC_COHORT){
+  const p=rcHost('off').open(rcFixture(spec)).document.project;
+  const first=rc3GeometryParity(p);assert.deepEqual(rc3GeometryParity(p),first);
+  if(spec.id==='small-native'){assert.equal(first.scan,first.adaptive);assert.equal(first.scanPairs,first.adaptivePairs);}
+  if(spec.id==='sparse-96'||spec.id==='dense-96')assert(first.adaptivePairs<first.scanPairs);
+  console.log('ROYAL_CARTOGRAPHER_NATIVE '+JSON.stringify({fixture:spec.id,...first}));
+ }
 });

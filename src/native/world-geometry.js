@@ -175,6 +175,45 @@ function nwGeoBoxesMeet(a,b,pad=0){
  const r=pad+1e-8;
  return a.maxX+r>=b.minX&&b.maxX+r>=a.minX&&a.maxY+r>=b.minY&&b.maxY+r>=a.minY;
 }
+// RC-3A: validation-local broad phase only. No state survives this invocation.
+// The exact box predicate still runs in the original canonical pair order.
+const NW_GEO_GRID_SIZE=16,NW_GEO_GRID_QUERY_CAP=256,NW_GEO_GRID_MIN_ROWS=32,NW_GEO_GRID_ENTRY_CAP=32768;
+function nwGeoGridRange(b,pad=0){
+ return [Math.floor((b.minX-pad)/NW_GEO_GRID_SIZE),Math.floor((b.maxX+pad)/NW_GEO_GRID_SIZE),Math.floor((b.minY-pad)/NW_GEO_GRID_SIZE),Math.floor((b.maxY+pad)/NW_GEO_GRID_SIZE)];
+}
+function nwGeoGridCells(r){return (r[1]-r[0]+1)*(r[3]-r[2]+1);}
+function nwGeoGridEach(r,fn){for(let x=r[0];x<=r[1];x++)for(let y=r[2];y<=r[3];y++)fn(x+','+y);}
+function nwGeoGridBuild(rows,m){
+ if(rows.length<NW_GEO_GRID_MIN_ROWS)return null;
+ // Bound storage and decline expensive inventories before allocating buckets.
+ let entries=0;const ranges=[];
+ for(const row of rows){
+  m.spend();const r=nwGeoGridRange(row.box),n=nwGeoGridCells(r);
+  entries+=n>NW_GEO_GRID_QUERY_CAP?1:n;
+  if(entries>Math.min(NW_GEO_GRID_ENTRY_CAP,rows.length*16))return null;
+  ranges.push(r);
+ }
+ const buckets=new Map(),overflow=[];
+ for(let i=0;i<rows.length;i++){
+  m.spend();const r=ranges[i];
+  if(nwGeoGridCells(r)>NW_GEO_GRID_QUERY_CAP){overflow.push(i);continue;}
+  nwGeoGridEach(r,key=>{m.spend();let bucket=buckets.get(key);if(!bucket){bucket=[];buckets.set(key,bucket);}bucket.push(i);});
+ }
+ return {buckets,overflow};
+}
+function nwGeoGridQuery(index,b,pad,min,m){
+ if(!index)return null;
+ // Native coordinates are bounded to 100000; the additional 1e-7 guard
+ // covers binary64 rounding of the conservative 1e-8 exact box margin.
+ m.spend();const r=nwGeoGridRange(b,pad+1e-8+1e-7);
+ if(nwGeoGridCells(r)>NW_GEO_GRID_QUERY_CAP)return null;
+ const out=new Set();
+ const visit=i=>{m.spend();if(i>=min)out.add(i);};
+ for(const i of index.overflow)visit(i);
+ nwGeoGridEach(r,key=>{m.spend();for(const i of index.buckets.get(key)||[])visit(i);});
+ const ordered=[];for(const i of out){m.spend();ordered.push(i);}
+ return ordered.sort((a,b)=>{m.spend();return a-b;});
+}
 function nwGeoPointNearSegment(p,a,b,r,m){
  m.spend(NW_GEOMETRY_LIMITS.exactSurcharge);
  const v=nwGeoVec(a,b),w=nwGeoVec(a,p),length=nwGeoDot(v,v),dot=nwGeoDot(v,w);
@@ -384,7 +423,8 @@ export function nwRoadLocateStation(points,distance,side,width,tolerance,m){
 // permissions and host transition authorization remain distinct stages.
 // Optional research counters: actual outer pair visits and narrow-phase dispatches.
 // Default callers retain the same evidence shape, work charges and exact predicates.
-export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelemetry=false}={}){
+export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelemetry=false,broadPhase='scan'}={}){
+ if(broadPhase!=='scan'&&broadPhase!=='adaptive')nwGeoFail('unsupported internal broad phase','INVALID_INPUT');
  const counts=pairTelemetry?{roadRoad:0,buildingBuilding:0,roadBuilding:0,roadRoadNarrow:0,buildingBuildingNarrow:0,roadBuildingNarrow:0}:null;
  const structure=nwValidateStructure(project,m),entities=new Map(),roads=[],buildings=[];
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
@@ -405,18 +445,29 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelem
    if(e.kind==='road')roads.push({id:e.id,startId:e.payload.startId,endId:e.payload.endId,points,radius:e.payload.width/2,box:nwGeoBox(points,m)});
   }
  }
- for(let i=0;i<roads.length;i++)for(let j=i+1;j<roads.length;j++){
-  m.spend();if(counts)counts.roadRoad++;if(nwGeoBoxesMeet(roads[i].box,roads[j].box)){if(counts)counts.roadRoadNarrow++;nwGeoRoadsMeet(roads[i],roads[j],m);}
- }
- for(let i=0;i<buildings.length;i++)for(let j=i+1;j<buildings.length;j++){
-  m.spend();if(counts)counts.buildingBuilding++;const a=buildings[i],b=buildings[j];
-  if(nwGeoBoxesMeet(a.box,b.box))for(const p of a.polygons)for(const q of b.polygons){
-   m.spend();if(counts)counts.buildingBuildingNarrow++;if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
+ const ri=broadPhase==='adaptive'?nwGeoGridBuild(roads,m):null,bi=broadPhase==='adaptive'?nwGeoGridBuild(buildings,m):null;
+ for(let i=0;i<roads.length;i++){
+  const js=nwGeoGridQuery(ri,roads[i].box,0,i+1,m);
+  for(let k=0,j=js?js[0]:i+1;js?k<js.length:j<roads.length;k++,j=js?js[k]:j+1){
+   m.spend();if(counts)counts.roadRoad++;if(nwGeoBoxesMeet(roads[i].box,roads[j].box)){if(counts)counts.roadRoadNarrow++;nwGeoRoadsMeet(roads[i],roads[j],m);}
   }
  }
- for(const road of roads)for(const building of buildings){
-  m.spend();if(counts)counts.roadBuilding++;if(nwGeoBoxesMeet(road.box,building.box,road.radius))for(const p of building.polygons){
-   m.spend();if(counts)counts.roadBuildingNarrow++;if(nwGeoRoadHitsPolygon(road,p,m))nwGeoFail('road intersects building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id,building.id]});
+ for(let i=0;i<buildings.length;i++){
+  const a=buildings[i],js=nwGeoGridQuery(bi,a.box,0,i+1,m);
+  for(let k=0,j=js?js[0]:i+1;js?k<js.length:j<buildings.length;k++,j=js?js[k]:j+1){
+   m.spend();if(counts)counts.buildingBuilding++;const b=buildings[j];
+   if(nwGeoBoxesMeet(a.box,b.box))for(const p of a.polygons)for(const q of b.polygons){
+    m.spend();if(counts)counts.buildingBuildingNarrow++;if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
+   }
+  }
+ }
+ for(const road of roads){
+  const js=nwGeoGridQuery(bi,road.box,road.radius,0,m);
+  for(let k=0,j=js?js[0]:0;js?k<js.length:j<buildings.length;k++,j=js?js[k]:j+1){
+   const building=buildings[j];
+   m.spend();if(counts)counts.roadBuilding++;if(nwGeoBoxesMeet(road.box,building.box,road.radius))for(const p of building.polygons){
+    m.spend();if(counts)counts.roadBuildingNarrow++;if(nwGeoRoadHitsPolygon(road,p,m))nwGeoFail('road intersects building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id,building.id]});
+   }
   }
  }
  return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:roads.length,buildings:buildings.length,work:m.snapshot(),...(counts?{pairTelemetry:Object.freeze(counts)}:{})});
