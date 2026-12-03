@@ -280,3 +280,40 @@ test('DC-4B moved served road forges crossing and repairs only original access a
  assert.deepEqual(group.proposal.project,out.project);assert.deepEqual(nwVerifyGroupDelta(f,group.proposal.project,g,group.plan,group.proposal.effects),group.proposal.effects);
  assert.deepEqual(f,before);
 });
+
+
+test('DC corrective: ordinary fractional pointer translation constructs one bounded perpendicular crossing',()=>{
+ const f=fixture(),r=road(f,junction(f,p(0,0)),junction(f,p(100,0)));
+ const v=road(f,junction(f,p(40,10)),junction(f,p(40,90)));
+ nwValidateRelationships(f);
+ const q=nwNormalizeCoordinated({targetId:r.id,dx:.123456789,dy:20.123456789,allowClearance:false});
+ const before=structuredClone(f),winner=nwChooseCoordinated(f,q),out=winner.proposal;
+ assert.equal(winner.plan.strategy,'dynamic-crossroads');assert.equal(out.effects.filter(e=>e.action==='create').length,3);
+ const site=out.project.world.entities.find(e=>e.kind==='junction'&&!f.world.entities.some(x=>x.id===e.id));
+ assert.deepEqual(site.geometry.position,p(40,q.dy));
+ assert.deepEqual(nwVerifyCoordinatedDelta(f,out.project,q,winner.plan,out.effects),out.effects);
+ assert.deepEqual(f,before);
+});
+test('DC corrective: non-dyadic slanted intersection uses existing bounded construction, not a global tolerance',()=>{
+ const f=fixture(),r=road(f,junction(f,p(0,0)),junction(f,p(80,40)));
+ const v=road(f,junction(f,p(0,50)),junction(f,p(40,10)));
+ r.payload.width=2;v.payload.width=2;
+ // Move the second road from an initially disjoint position.
+ for(const id of [v.payload.startId,v.payload.endId])f.world.entities.find(e=>e.id===id).geometry.position.y+=100;
+ nwValidateRelationships(f);const staged=structuredClone(f);
+ for(const id of [v.payload.startId,v.payload.endId])staged.world.entities.find(e=>e.id===id).geometry.position.y-=100;
+ assert.equal(nwSurveyStagedCrossroads(f,staged).contacts[0].disposition,'unrepresentable-witness');
+ const survey=nwSurveyStagedCrossroads(f,staged,nwCreateStructureMeter(),true);
+ assert.equal(survey.sites[0].disposition,'bounded-site');
+ const result=nwBuildStagedCrossroads(f,staged);
+ assert.deepEqual(nwVerifyStagedCrossroads(f,staged,result.project,result.effects),result.effects);
+ const bad=structuredClone(result.project);bad.world.entities.find(e=>e.id===result.junctionId).geometry.position.x+=.00001;
+ assert.throws(()=>nwVerifyStagedCrossroads(f,staged,bad,result.effects),/entity delta differs/);
+ nwValidateRelationships(result.project);
+});
+test('DC corrective: overlapping roads remain refused with actionable blocker evidence',()=>{
+ const f=fixture(),a=road(f,junction(f,p(0,0)),junction(f,p(80,0))),b=road(f,junction(f,p(20,20)),junction(f,p(100,20)));
+ nwValidateRelationships(f);const staged=structuredClone(f);
+ for(const id of [b.payload.startId,b.payload.endId])staged.world.entities.find(e=>e.id===id).geometry.position.y=0;
+ assert.throws(()=>nwBuildStagedCrossroads(f,staged),e=>/ambiguous-overlap/.test(e.message)&&e.diagnostic.affectedRecordIds.includes(a.id)&&e.diagnostic.affectedRecordIds.includes(b.id));
+});

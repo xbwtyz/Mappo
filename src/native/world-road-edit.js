@@ -429,10 +429,10 @@ export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
  if(i.operation==='road-reshape'){
   const plan=nwRoadReshapePlan(base,i,m);
   if(i.allowAccessLoss!==true){
-   const staged=nwStageRoadReshapeAccessRecovery(base,i,m),survey=nwSurveyStagedCrossroads(base,staged,m);
+   const staged=nwStageRoadReshapeAccessRecovery(base,i,m),survey=nwSurveyStagedCrossroads(base,staged,m,true);
    // Only actual exact contact enters topology construction. Ordinary
    // non-crossing edits retain their existing reservation and builder.
-   if(survey.sites.length&&!survey.blockedContactIndices.length&&survey.sites.every(s=>s.disposition==='exact-site'))return {strategy:'road-reshape-crossroads'};
+   if(survey.sites.length&&!survey.blockedContactIndices.length&&survey.sites.every(s=>['exact-site','bounded-site'].includes(s.disposition)))return {strategy:'road-reshape-crossroads'};
   }
   return plan.reservation;
  }

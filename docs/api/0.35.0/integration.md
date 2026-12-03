@@ -69,3 +69,5 @@ Road playgrounds use `world.generate` with optional `mode: 'roads-only'`, the ex
 
 
 Dynamic Crossroads: discover `edit.dynamicCrossroads`. Strict `translate` on a road/junction, network-only `group-translate`, and strict `road-reshape` may propose exact represented X/T construction on multiple sites. Review all effects; the start-side fragment retains the road ID, new fragments/junctions allocate fresh IDs, eligible served routes retain or repair their original access identities and same-side stations. No proximity weld, unrelated provider search, retirement, permissive access loss or mixed-group topology. Ordinary access preservation remains preferred for station-only refusals. Protected, ambiguous and infeasible edits refuse. Undo preserves allocator high water.
+
+Development drag correction: dynamic crossroads may admit a proper X crossing with a bounded represented junction using the existing 1e-9 m split construction rule. Exact final geometry and access validation still apply. Ambiguous overlaps, endpoint identities, near misses and unresolved multiple approximate contacts remain refused; diagnostic includes blocker type and implicated road IDs.

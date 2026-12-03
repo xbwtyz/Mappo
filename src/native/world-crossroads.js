@@ -6,9 +6,9 @@ import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships,nwRetainRoadStation,nwValidateExclusiveAccessRoute } from './world-relationships.js';
 import {nwMoveBentStation} from './world-transformation.js';
 import {nwRepairCrossroadsAccess} from './world-access.js';
-import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline,nwValidateRoadCorridorContact } from './world-geometry.js';
+import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline,nwValidateRoadCorridorContact,nwBoundedStraightInterior,NW_ROAD_CONSTRUCTION_DEVIATION } from './world-geometry.js';
 const NW_CROSSROADS_CONTACT_LIMIT=256;
-const nwCrossroadsFail=(message,code='INVALID_INPUT')=>{throw new NwDiagnosticError(code,'Native crossroads: '+message,{},'crossroads');};
+const nwCrossroadsFail=(message,code='INVALID_INPUT',evidence={})=>{throw new NwDiagnosticError(code,'Native crossroads: '+message,evidence,'crossroads');};
 const nwCrossroadsSame=(a,b)=>a.x===b.x&&a.y===b.y;
 const nwCrossroadsXY=p=>({x:p.x||0,y:p.y||0});
 const nwCrossroadsCompare=(a,b)=>a<b?-1:a>b?1:0;
@@ -33,7 +33,26 @@ function nwCrossroadsWitness(a,b,c,d,m){
  if(!Number.isFinite(t)||t<=0||t>=1||!Number.isFinite(p.x)||!Number.isFinite(p.y)||[a,b,c,d].some(q=>nwCrossroadsSame(q,p))||!nwCrossroadsOn(p,a,b,m)||!nwCrossroadsOn(p,c,d,m))return null;
  return p;
 }
-function nwCrossroadsClassify(a,b,i,j,radius,m){
+// Only a proven proper crossing is eligible. Construct one common
+// represented junction using independent interpolation from both segments;
+// the shared road split kernel verifies a strict interior and an exact
+// dyadic perpendicular error bound on each. No near-miss snapping.
+function nwCrossroadsConstruct(a,b,c,d,m){
+ m.spend();
+ const ux=b.x-a.x,uy=b.y-a.y,vx=d.x-c.x,vy=d.y-c.y,den=ux*vy-uy*vx;
+ if(!Number.isFinite(den)||den===0)return null;
+ const t=((c.x-a.x)*vy-(c.y-a.y)*vx)/den,k=((c.x-a.x)*uy-(c.y-a.y)*ux)/den;
+ if(!(t>0&&t<1&&k>0&&k<1))return null;
+ const p=nwCrossroadsXY({x:a.x+t*ux,y:a.y+t*uy}),q=nwCrossroadsXY({x:c.x+k*vx,y:c.y+k*vy}),bound=NW_ROAD_CONSTRUCTION_DEVIATION;
+ if(![p.x,p.y,q.x,q.y].every(Number.isFinite)||Math.hypot(p.x-q.x,p.y-q.y)>bound)return null;
+ // Prefer exactly represented constant axes when available.
+ const point=nwCrossroadsXY({x:ux===0?a.x:vx===0?c.x:p.x,y:uy===0?a.y:vy===0?c.y:p.y});
+ if(Math.hypot(point.x-p.x,point.y-p.y)>bound||Math.hypot(point.x-q.x,point.y-q.y)>bound||
+    [a,b,c,d].some(z=>nwCrossroadsSame(z,point))||
+    !nwBoundedStraightInterior(a,b,point,m)||!nwBoundedStraightInterior(c,d,point,m))return null;
+ return point;
+}
+function nwCrossroadsClassify(a,b,i,j,radius,m,construct=false){
  const p=a.points[i],q=a.points[i+1],u=b.points[j],v=b.points[j+1];
  if(!nwCrossroadsBoxNear(p,q,u,v,radius))return null;
  const relation=nwSegmentRelation(p,q,u,v,m);
@@ -45,7 +64,9 @@ function nwCrossroadsClassify(a,b,i,j,radius,m){
  if(relation==='overlap')return {...row,kind:'overlap',disposition:'ambiguous-overlap'};
  if(relation==='cross'){
   const point=nwCrossroadsWitness(p,q,u,v,m);
-  return {...row,kind:'x-crossing',point,disposition:point?'exact-witness':'unrepresentable-witness'};
+  if(point)return {...row,kind:'x-crossing',point,disposition:'exact-witness'};
+  const represented=construct?nwCrossroadsConstruct(p,q,u,v,m):null;
+  return {...row,kind:'x-crossing',point:represented,disposition:represented?'bounded-witness':'unrepresentable-witness'};
  }
  const contacts=[p,q,u,v].filter(z=>nwCrossroadsOn(z,p,q,m)&&nwCrossroadsOn(z,u,v,m)).sort(nwCrossroadsPointOrder);
  if(!contacts.length||contacts.some(z=>!nwCrossroadsSame(z,contacts[0])))nwCrossroadsFail('touch witness inconsistent','INTERNAL_VERIFICATION_DEFECT');
@@ -82,7 +103,7 @@ function nwCrossroadsRoads(project,m,only=null){
  }
  return roads;
 }
-function nwCrossroadsScan(w,roads,selected,nearMetres,m){
+function nwCrossroadsScan(w,roads,selected,nearMetres,m,construct=false){
  const rows=[],involved=new Set();
  // Changed/selected roads versus all roads, once per unordered pair.
  // Avoid scanning every stationary/stationary pair in a local edit.
@@ -90,7 +111,7 @@ function nwCrossroadsScan(w,roads,selected,nearMetres,m){
   m.spend();if(id===other.id||selected.has(other.id)&&id>other.id)continue;
   const root=roads.get(id),[x,y]=id<other.id?[root,other]:[other,root];
   for(let i=0;i<x.points.length-1;i++)for(let j=0;j<y.points.length-1;j++){
-   m.spend();const row=nwCrossroadsClassify(x,y,i,j,nearMetres,m);if(!row)continue;
+   m.spend();const row=nwCrossroadsClassify(x,y,i,j,nearMetres,m,construct);if(!row)continue;
    if(rows.length===NW_CROSSROADS_CONTACT_LIMIT)nwCrossroadsFail('contact inventory exceeds bounded output','RESOURCE_EXHAUSTED');
    rows.push(row);involved.add(x.id);involved.add(y.id);
    for(const id of row.junctionIds||[])if(id)involved.add(id);
@@ -113,7 +134,7 @@ function nwCrossroadsScan(w,roads,selected,nearMetres,m){
 // than trusting a caller-supplied selected-road list. Road creation/deletion
 // is outside this pre-topology survey; endpoint movement includes every
 // incident road whose represented centreline actually changed.
-export function nwSurveyStagedCrossroads(base,staged,m=nwCreateStructureMeter()){
+export function nwSurveyStagedCrossroads(base,staged,m=nwCreateStructureMeter(),construct=false){
  nwValidateStructure(base,m);nwValidateStructure(staged,m);
  const before=nwCrossroadsRoads(base,m),after=nwCrossroadsRoads(staged,m),changed=new Set();
  if(before.size!==after.size)nwCrossroadsFail('survey requires unchanged road identity inventory','CANDIDATE_UNSUPPORTED');
@@ -122,7 +143,7 @@ export function nwSurveyStagedCrossroads(base,staged,m=nwCreateStructureMeter())
   if(!old)nwCrossroadsFail('survey requires unchanged road identity inventory','CANDIDATE_UNSUPPORTED');
   if(old.startId!==road.startId||old.endId!==road.endId||old.points.length!==road.points.length||road.points.some((p,i)=>{m.spend();return !nwCrossroadsSame(p,old.points[i]);}))changed.add(id);
  }
- const inventory=nwCrossroadsScan(staged.world,after,changed,0,m),sites=new Map(),blockedContactIndices=[];
+ const inventory=nwCrossroadsScan(staged.world,after,changed,0,m,construct),sites=new Map(),blockedContactIndices=[];
  // Exact X/T contacts at one represented point form one site, retaining
  // the raw pair/segment witnesses for construction. Existing shared
  // junctions alone need no edit. Distinct identities require a later
@@ -130,7 +151,7 @@ export function nwSurveyStagedCrossroads(base,staged,m=nwCreateStructureMeter())
  const key=p=>JSON.stringify([p.x,p.y]);
  for(const [i,row] of inventory.contacts.entries()){
   m.spend();if(row.disposition==='already-connected')continue;
-  if(row.disposition!=='exact-witness'){blockedContactIndices.push(i);continue;}
+  if(!['exact-witness','bounded-witness'].includes(row.disposition)){blockedContactIndices.push(i);continue;}
   const k=key(row.point);let site=sites.get(k);
   if(!site){site={point:row.point,roadIds:new Set(),junctionIds:new Set(),contactIndices:[]};sites.set(k,site);}
   for(const id of row.roadIds){m.spend();site.roadIds.add(id);}
@@ -145,7 +166,7 @@ export function nwSurveyStagedCrossroads(base,staged,m=nwCreateStructureMeter())
  const sorted=values=>[...values].sort((a,b)=>{m.spend();return nwCrossroadsCompare(a,b);});
  const grouped=[...sites.values()].sort((a,b)=>{m.spend();return nwCrossroadsPointOrder(a.point,b.point);}).map(s=>{
   m.spend();const junctionIds=sorted(s.junctionIds);
-  return {point:s.point,roadIds:sorted(s.roadIds),junctionIds,contactIndices:s.contactIndices,disposition:junctionIds.length>1?'ambiguous-junction-identities':'exact-site'};
+  return {point:s.point,roadIds:sorted(s.roadIds),junctionIds,contactIndices:s.contactIndices,disposition:junctionIds.length>1?'ambiguous-junction-identities':s.contactIndices.some(i=>inventory.contacts[i].disposition==='bounded-witness')?(s.contactIndices.length===1&&!junctionIds.length?'bounded-site':'ambiguous-bounded-site'):'exact-site'};
  });
  return nwCrossroadsFreeze({...inventory,sites:grouped,blockedContactIndices});
 }
@@ -221,8 +242,12 @@ export function nwVerifyJunctionWeld(base,after,request,reported,m=nwCreateStruc
 // from a separately authorized/verified root engine in the future host.
 // This seam deliberately neither approves root movement nor publishes it.
 function nwForgePlan(base,staged,m){
- const survey=nwSurveyStagedCrossroads(base,staged,m);
- if(survey.blockedContactIndices.length||!survey.sites.length||survey.sites.some(s=>s.disposition!=='exact-site'))nwCrossroadsFail('forge requires one unambiguous exact site or more with no unresolved contacts','CANDIDATE_UNSUPPORTED');
+ const survey=nwSurveyStagedCrossroads(base,staged,m,true);
+ if(survey.blockedContactIndices.length||!survey.sites.length||survey.sites.some(s=>!['exact-site','bounded-site'].includes(s.disposition))){
+  const blocked=survey.blockedContactIndices.map(i=>survey.contacts[i]),ambiguous=survey.sites.filter(s=>!['exact-site','bounded-site'].includes(s.disposition)),reasons=[...new Set([...blocked.map(c=>c.disposition),...ambiguous.map(s=>s.disposition)])];
+  const affectedRecordIds=[...new Set([...blocked,...ambiguous].flatMap(c=>c.roadIds))].slice(0,32);
+  nwCrossroadsFail('forge requires one unambiguous exact site or bounded crossing with no unresolved contacts'+(reasons.length?': '+reasons.join(', '):': no crossing site'),'CANDIDATE_UNSUPPORTED',{affectedRecordIds});
+ }
  const w=staged.world,es=new Map(),old=new Map(),scopes=new Set();
  for(const e of base.world.entities){m.spend();old.set(e.id,e);if(['region','settlement'].includes(e.kind))scopes.add(e.id);}
  for(const e of w.entities){m.spend();es.set(e.id,e);}
@@ -248,7 +273,12 @@ function nwForgePlan(base,staged,m){
     guard(id,'connect');continue;
    }
    let cut=null;
-   for(let i=1;i<points.length;i++){
+   if(site.disposition==='bounded-site'){
+    const contact=survey.contacts[site.contactIndices[0]],segment=contact.segmentIndices[contact.roadIds.indexOf(id)];
+    if(!Number.isInteger(segment)||!points[segment+1]||!nwBoundedStraightInterior(points[segment],points[segment+1],point,m))nwCrossroadsFail('missing bounded split witness','INTERNAL_VERIFICATION_DEFECT');
+    cut={segment,vertex:false,point,index};
+   }
+   for(let i=1;!cut&&i<points.length;i++){
     m.spend();
     if(nwCrossroadsSame(points[i],point)){cut={segment:i-1,vertex:true,point,index};break;}
     if(!nwCrossroadsSame(points[i-1],point)&&nwCrossroadsOn(point,points[i-1],points[i],m)){
