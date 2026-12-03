@@ -135,8 +135,17 @@ for(const engine of [chromium,firefox]){
   assert.match(await panel.textContent(),/Reconnect access/);assert(await get('nw-apply').isEnabled());
   assert.deepEqual(await snapshot(),disconnected);
   await get('nw-apply').click();assert(await connected());
+  const reconnected=(await snapshot()).project,allocation=reconnected.world.allocation;
+  // History restores records, not spent identities. The three newly
+  // allocated access records must never be recycled after undo.
+  const priorAllocation=unchanged.project.world.allocation;
+  assert.deepEqual(allocation,{...priorAllocation,namespaces:priorAllocation.namespaces.map(n=>({...n,highWater:n.highWater+3}))});
+  const withAllocation=project=>({...project,world:{...project.world,allocation}});
   await get('nw-undo').click();assert.equal(await connected(),false);
-  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,unchanged.project);
+  assert.deepEqual((await snapshot()).project,withAllocation(disconnected.project));
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,withAllocation(unchanged.project));
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,withAllocation(disconnected.project));
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,reconnected);
   console.log('NATIVE_EDITOR_CONNECTIVITY_LIFECYCLE '+JSON.stringify({engine:engine.name(),compactPolicy:true,compactReview:true,vertexInsert:true,disconnectApply:true,reconnectApply:true,undo:true}));
   console.log('NATIVE_EDITOR_CONNECTIVITY '+JSON.stringify({engine:engine.name(),numericMove:true,keyboardMove:true,rotation:true,resize:true,strictApi:true,preferenceCancels:true,disconnect:true,regenerateTransfer:true}));
   if(mode==='vanguard-rotation'){
