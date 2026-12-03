@@ -293,3 +293,58 @@ Ratified Constitution blob `0a9cb92f6ba5007666a52a46c7ecffec914a97d0`; exact nat
 - Roadbuilder follow-up: projected T pointer snap remains missing; explicit T supported by API. No new road scope automatically approved by this audit.
 
 Next GR-4: Chapters IX–X, AC01–05 and Living Canvas. GR-5 consolidates and requests implementation scope decisions. No schema migration, Full/Grand, merge, deployment or release.
+
+
+## GR-4 — Chapters IX–X, safeguards and Living Canvas: Royal Inspection
+
+Ratified source blob `0a9cb92f6ba5007666a52a46c7ecffec914a97d0`, exact qualified baseline [a49c459119e15c7d8ecebd3b6669c9e2a486a9f5](https://github.com/xbwtyz/Mappo/tree/a49c459119e15c7d8ecebd3b6669c9e2a486a9f5), API 0.36.0 / Schema 12. Scout [47190827521](https://github.com/xbwtyz/Mappo/actions/runs/47190827521), Sentinel 47190827395 and draft CI 47190848171 passed. Documentation-only GR-3; use earlier RB-3A/3B mounted evidence rather than imply new full browser testing. 25 numbered decisions D84–D108, five safeguards and one supplement, 31 rows. Scoped classifications as prior packages; missing evidence is not proof of absence. No new execution claims or engine changes.
+
+| Decision | Disposition | Inspected evidence | Remaining obligation / scope |
+| --- | --- | --- | --- |
+| D84 | Verified | version.js app 0.4.0-dev/API 0.36.0/Schema 12; world-archive formatVersion 1 and workspace schemaVersion 2 checked independently; archive negative tests. | No gratuitous format change. |
+| D85 | Excluded | Ratified no migration directive supersedes original obligation. | No legacy conversion now or implied future commitment. |
+| D86 | Excluded | Ratified legacy upgrade exclusion; archive unsupported format refusal. | Native recovery remains D92. |
+| D87 | Partial | world-archive self-contained native envelope, mounted save/reopen and offline standalone; archive tests all presets. | Required portable asset definitions depend on D40/D94; cross-machine portability proof not full asset workflow. |
+| D88 | Verified | Canonical world includes entities, relations, allocation, policies; optional workspace separate; fact cache runtime-only; archive exact ordering and metadata tests. | Asset/extension additions separately reviewed, no persisted runtime index. |
+| D89 | Verified | Strict finite numeric parsing, lexical canonical object keys, sorted unordered collections, preserved geometry order; save/load/save and altered ordered geometry tests. | Do not round coordinates for serialization. |
+| D90 | Missing evidence | world-archive exact envelope and world-structure exact record keys refuse unsupported fields; no namespaced extension payload contract demonstrated. | Bounded optional metadata vs required semantic capability contract; no executable plugins or universal registry. |
+| D91 | Verified | world-archive 20 MiB, depth 64, values 1.2M, token 4096 bounds, duplicate/dangerous key and invalid Unicode rejection; host malformed UTF8 test leaves accepted view intact. | No decompression supported; compression limits if later introduced. |
+| D92 | Partial | preview-intelligence nwCreateRecoverySlot validates bytes before atomic setItem of one bounded slot; app schedules accepted-only recovery, portable save independent. | Constitution asks latest/previous recovery; current single slot is not two recoverable versions. Prove failed/interrupted writes, quota and corrupted newest fallback; no promise of permanent storage. |
+| D93 | Missing evidence | Archive tests meter plain encoding/decoding and compare bytes; no representative matched compression benchmark located. | Plain saves retained, compare lossless size/time/memory and malformed limits before adoption. |
+| D94 | Missing evidence | Native archive has no reusable definition/instance record contract. | Pair bounded portable asset demonstration with D40/D41, missing reference negatives. |
+| D95 | Verified | Native format/version checks and API 0.36.0 integration/reference pin supported schema and rejection; versioned docs preserved. | No older-save conversion. |
+| D96 | Verified | NW-01a exact qualified Schema 11 main 66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9 / CI 46535922985, GA decision inventory and blob reconciliation; GR-1 pinned 113 decisions. | GR-5 completes current native disposition matrix; historical evidence unchanged. |
+| D97 | Verified | NW-02 deterministic native generator, NW-10 native vertical-slice qualification, current group-host/roadbuilder mounted generate/edit/render/archive/history evidence. | Bounded current domains, not terrain/asset completeness. |
+| D98 | Partial | Archive malformed/invalid native cases; geometry courtyard, protected access, vertex lifecycle and mounted roadbuilder archives; native-only fixtures. | Integrated authored complex courtyard/region archive cohort and owner hands-on evidence need explicit qualification. |
+| D99 | Partial | Geometry, relationship, authority, stale/cancel, metered exhaustion and independent delta negative tests; mounted invalid preservation. | Actual worker failure and active computation interruption await D18/D22; no claim exhaustive zero-defect proof. |
+| D100 | Partial | Native-town-generator deterministic seeds/identity injection, NW-10 warm/cold canonical outcome tests, independent replay. | Incremental/full and equal-work worker equivalence pending D16/D76. |
+| D101 | Partial | Historical ARES checkpoints retained; Royal Procession frozen native 432 scenario ledger / 1296 division trials per browser at 525902900bb3070e674377eace0a882399e68e60; NW-10 cohort records exact seeds/digests/work. | Native cohort not matched historical 100 cases. Compact ledger lacks full raw geometry/diagnostics/work; retention risk for raw artifacts. No conversion or claim of preserved historical wins. Define comparable native semantic cases and ratify mismatches. |
+| D102 | Partial | Native displacement and Grand tests log scheduled/executed/committed/refused, metered attempts and exact retirements; internal failures excluded from ordinary refusals. | Extend comparable outcome classes for reconstruct/open land/disconnection, protected regressions and reason inventory across all cohorts. |
+| D103 | Partial | Work telemetry and bounded fact stats, matched cold/warm tests, displacement/Grand groups; browser QA records frame costs. | Dense/sparse/cross-boundary matched scaling, elapsed distributions, memory and affected scope targets before optimization. No promised speedup. |
+| D104 | Partial | D83 group/network demo scoped; other B demonstrations tracked in GR-2/3/4. | Separate minimal executable proofs for each remaining B obligation; no silent reclassification. |
+| D105 | Verified | Native-only source and GR audit deferrals; no streaming/mesh/planetary/history engine in current inventory. | Scope expansion separate owner approval. |
+| D106 | Partial | Deterministic single HTML build and verification, offline Chromium/Firefox mounted Scout, 2560x720 QA path, exact native draft route and Sentinel; coverage charter separates routine vs Grand. | Final review/main gate and current ultrawide/full suite not credited from Scout. No broad CI without owner approval. |
+| D107 | Verified | Royal Coverage Charter exact-head evidence by change class; GR audit and Roadbuilder closeout distinguish candidate vs release; PR #165 remains draft. | GR-5 records final acceptance backlog; release and publication require separate authorization. |
+| D108 | Partial | Constitution and bounded roadmap, explicit scope exclusions; GR-1 through GR-4 traceability. | GR-5 freezes proposed 0.4.0 target and noncritical later items; owner ratifies release scope and blockers. |
+| AC01 | Verified | Ratified A/B/C classification and GR-2/3/4 split mixed clauses; no credit for deferred systems. | Preserve classification, seek approval for any change. |
+| AC02 | Verified | GR matrix distinguishes actual executable evidence from partial/missing; coverage charter and exact mounted witness. | Open proof obligations remain, not all implemented. |
+| AC03 | Verified | Bounded native engines, pure cache and shared treasury; roadbuilder reuses Forge; Cartography design is provisional. | Measure before adding infrastructure. |
+| AC04 | Verified | Canonical archive separates runtime facts, camera workspace and accepted world; no persisted runtime indexes/worker state. | Future indexes rebuild from world. |
+| AC05 | Verified | Constitution permits justified incremental schema evolution; versioned native APIs and archive rejection. | No speculative schema bump or legacy migration. |
+| LC | Partial | preview-live immutable translation/group/transform/control/draw descriptors; preview-app requestAnimationFrame coalescing, pointer capture, detached render and public review/commit; RB-3A mounted drawing and weld. QA includes frame costs and ultrawide path. | Road drawing has separate visual draft, not fully reusable descriptor; per-tool stale/capture/cancel and actual performance across dense scenes need matched evidence. 60fps target not guarantee. Future domains not implemented. |
+
+### GR-4 totals
+
+- Verified: 14
+- Excluded: 2
+- Partial: 12
+- Missing evidence: 3
+
+### Key release dependencies for GR-5
+
+- Recovery gap D92: current implementation has one atomically replaced validated slot, not explicit latest/previous generations. Keep downloadable archives independent; qualify dual-slot failure/corruption/quota and recovery semantics before declaring D92 complete. No legacy migration.
+- D101 historical corpus: preserve original results and references, distinguish native frozen cohort from historical ARES results; retain durable matched scenario evidence without converting legacy files. D102/D103 and D14–D17/D23/D50 provide measurement requirements for proposed Royal Cartography. Establish baseline and owner-approved targets before optimization, preserve current 2M Review/4M Apply limits and reference validation.
+- D90 typed optional extension contract and D94 portable asset proof depend on explicit record semantics; no speculative mod loader, required unknown semantics must refuse.
+- Living Canvas: real mounted behavior qualified for existing scope; do not claim 60fps across large cities or universal future tools. Audit actual pointer capture, stale draft discard, reuse of drawing descriptors and frame metrics when touching interaction. Existing RB-3A exact T mouse projection remains open.
+- D69 editor-valid disconnected state vs strict-world completion is an owner policy decision from GR-3; keep both current behavior and constitutional authority distinct.
+- GR-5 consolidates all 108 numbered decisions + five safeguards and Living Canvas with scoped dispositions, mandatory release blockers, bounded B demonstrations, deferred/excluded work and dependency-ordered proposed packages. Explicit owner scope approval required before major implementation, Full/Grand, merge or release. No claims of full release readiness.
