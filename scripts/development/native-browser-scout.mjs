@@ -67,6 +67,42 @@ for(const engine of [chromium,firefox]){
   await get('nw-open').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
   await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
   assert.deepEqual(await snapshot(),restored);
+  // U-09B3: mounted editor policy parity, isolated from the rotation cohort.
+  const checkbox=get('nw-allow-access-loss'),panel=get('nw-connectivity-review');
+  assert.equal(await checkbox.isChecked(),false);
+  const building=await page.evaluate(()=>window.Mappo.world.getEntities('building').find(e=>e.payload.functionalClass==='access-required'));
+  const picker=get('nw-selection-picker');
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('building');
+  await get('nw-entity').selectOption(building.id);
+  await get('nw-unified').check();
+  await checkbox.check();
+  const unchanged=await snapshot();
+  const reviewed=async(label,pattern=/Permissive recovery|Access loss/)=>{
+   assert(await get('nw-apply').isEnabled(),label+': '+await get('nw-status').textContent());
+   assert.match(await panel.textContent(),pattern,label);
+   assert.deepEqual(await snapshot(),unchanged,label+' changed accepted state');
+   await get('nw-cancel').click();
+  };
+  await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();
+  await reviewed('numeric move');
+  await get('nw-nudge-step').fill('1');await get('nw-map').focus();await page.keyboard.press('ArrowRight');
+  await reviewed('keyboard move');
+  await get('nw-angle').fill('90');await get('nw-rotate').click();
+  await reviewed('numeric rotation');
+  await get('nw-scale-factor').fill('0.75');await get('nw-resize').click();
+  await reviewed('numeric resize');
+  await page.evaluate(id=>window.Mappo.edit.preview({operation:'translate',targetId:id,dx:1,dy:0}),building.id);
+  await reviewed('external API remains strict',/Strict connectivity preservation/);
+  await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();
+  assert(await get('nw-apply').isEnabled());
+  await checkbox.uncheck();assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),unchanged);
+  // Explicit access-service buttons must not inherit the permissive edit flag.
+  await page.locator('[data-nw-access-service="access-disconnect"]').click();
+  await reviewed('explicit disconnect',/Explicit disconnect/);
+  await page.locator('[data-nw-access-service="access-regenerate-transfer"]').click();
+  await reviewed('explicit regenerate and transfer',/Regenerate access.*No direct rules to transfer/);
+  console.log('NATIVE_EDITOR_CONNECTIVITY '+JSON.stringify({engine:engine.name(),numericMove:true,keyboardMove:true,rotation:true,resize:true,strictApi:true,preferenceCancels:true,disconnect:true,regenerateTransfer:true}));
   if(mode==='vanguard-rotation'){
    const result=await qualifyRotationApi(page,engine.name(),'vanguard');
    rotation.push(result);

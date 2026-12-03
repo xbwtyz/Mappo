@@ -381,3 +381,9 @@ test('editor service review distinguishes explicit operations and shows exact tr
  assert.match(nwEditorConnectivityText({intent:{operation:'access-disconnect'},connectivity:{mode:'permissive',authorizedLossIds:['building:1']}}),/Explicit disconnect.*building:1/);
  assert.deepEqual(nwEditorConnectivityRequest({operation:'access-regenerate',targetId:'building:1',transferPolicy:true},true,NW_CONNECTIVITY_POLICY),{operation:'access-regenerate',targetId:'building:1',transferPolicy:true});
 });
+
+test('editor permissive preference preserves strict single-parcel movement and admits building/network roots',()=>{
+ const q={operation:'translate',targetId:'entity:1',dx:1,dy:0};
+ assert.equal(nwEditorConnectivityRequest(q,true,NW_CONNECTIVITY_POLICY,'parcel'),q);
+ for(const kind of ['building','road','junction'])assert.deepEqual(nwEditorConnectivityRequest(q,true,NW_CONNECTIVITY_POLICY,kind),{...q,allowAccessLoss:true});
+});
