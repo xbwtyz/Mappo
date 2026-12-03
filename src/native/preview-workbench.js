@@ -18,7 +18,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  header{display:block;padding:8px max(16px,calc((100vw - 1888px)/2));border-bottom:1px solid #b8c0ac}
  .nw-document,.nw-tools,.nw-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
  .nw-document h1{font-size:16px;margin-right:auto}.nw-tools{margin-top:7px}.nw-options{margin-top:6px;font-size:12px}
- .nw-options label{display:flex;gap:5px;margin:0}.nw-options input{width:76px}.nw-options select{max-width:150px}
+ .nw-options label{display:flex;gap:5px;margin:0}.nw-options input{width:76px}.nw-options input[type=checkbox]{width:auto} #nw-connectivity-review{font-weight:600;overflow-wrap:anywhere;max-height:8em;overflow:auto}.nw-options select{max-width:150px}
  .nw-options button,.nw-options input,.nw-options select{padding:4px 6px}
  body.nw-show-all #nw-generation{display:contents}body.nw-show-all #nw-generation>summary{display:none}body.nw-show-all #nw-generation>div{position:static;display:flex;gap:8px;width:auto;padding:0;border:0;box-shadow:none}body.nw-show-all #nw-generation label{display:flex;margin:0}body.nw-show-all #nw-generation input{width:110px}
  header button{padding:5px 9px}.nw-tools button[aria-pressed=true]{background:#285e4e;color:white}
@@ -65,7 +65,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  }
  for(const id of ['nw-fit','nw-zoom-out','nw-zoom-in','nw-zoom'])take(id,toolbar);toolbar.append(hint);
  const options=make('div','nw-move-options');options.className='nw-options';
- for(const id of ['nw-dx','nw-dy','nw-nudge-step','nw-drag-axis','nw-preview'])take(id,options);
+ for(const id of ['nw-dx','nw-dy','nw-nudge-step','nw-drag-axis','nw-preview','nw-allow-access-loss'])take(id,options);
  const weldNodes=['nw-junction-weld','nw-weld-hint'].map(get);
  header.replaceChildren(documentRow,toolbar,options);
  // Keep the old sections intact and reachable until their own migration.
@@ -86,7 +86,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  const strip=make('section','nw-review-strip');strip.setAttribute('aria-label','Current edit');
  const row=make('div','nw-review-main'),state=make('span','nw-review-state','Accepted city');state.setAttribute('role','status');row.append(state);
  for(const id of ['nw-cancel','nw-apply'])take(id,row);strip.append(row);
- for(const id of ['nw-preview-label','nw-live-feedback'])take(id,strip);
+ for(const id of ['nw-preview-label','nw-live-feedback','nw-connectivity-review'])take(id,strip);
  const effects=make('details','nw-review-details');effects.append(make('summary',null,'Affected records and exact effects'));take('nw-effects',effects);strip.append(effects);take('nw-diagnostic',strip);map.append(strip);take('nw-hover',map);
  const technical=make('details');technical.append(make('summary',null,'Runtime diagnostics'));for(const id of ['nw-facts','nw-pref-help','nw-pref-nudge-help','nw-pref-axis-help'])take(id,technical);legacy.prepend(technical);
  legacy.append(...weldNodes);
