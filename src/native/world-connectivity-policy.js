@@ -46,7 +46,7 @@ export function nwNormalizeConnectivityPolicy(intent){
  if(!intent||typeof intent!=='object')nwConnectivityFail('missing normalized transaction intent','INTERNAL_VERIFICATION_DEFECT');
  if(intent.allowAccessLoss!==undefined&&typeof intent.allowAccessLoss!=='boolean')nwConnectivityFail('invalid access loss permission','INVALID_INPUT');
  const explicit=intent.operation==='access-disconnect',permissive=explicit||intent.allowAccessLoss===true;
- const scope=permissive?(intent.operation==='group-translate'?intent.targetIds:[intent.targetId]):[];
+ const scope=permissive?(['group-translate','rotate','scale'].includes(intent.operation)?intent.targetIds:[intent.targetId]):[];
  if(!Array.isArray(scope))nwConnectivityFail('invalid connectivity root scope','INTERNAL_VERIFICATION_DEFECT');
  for(const id of scope)nwParseAddress(id);
  return Object.freeze({mode:permissive?'permissive':'strict',scope:Object.freeze([...scope]),explicit});
@@ -58,7 +58,7 @@ export function nwReviewConnectivity(before,after,intent,declared,effects,m){
  if(ids.length){
   // Derive dependent scope from original paths and actual root geometry,
   // not from a caller-supplied list or the proposed loss declaration.
-  if(policy.mode==='permissive'&&!policy.explicit&&['coordinated-move','group-translate'].includes(intent.operation))for(const row of nwInventoryAffectedAccess(before,after,m)){m.spend();scope.add(row.targetId);}
+  if(policy.mode==='permissive'&&!policy.explicit&&['coordinated-move','group-translate','rotate','scale'].includes(intent.operation))for(const row of nwInventoryAffectedAccess(before,after,m)){m.spend();scope.add(row.targetId);}
   for(const r of before.world.relations){m.spend();if(r.kind==='access-binding')oldBindings.add(r.sourceId);}
   for(const e of effects){m.spend();if(e.kind==='building')effectCounts.set(e.id,(effectCounts.get(e.id)||0)+1);}
  }

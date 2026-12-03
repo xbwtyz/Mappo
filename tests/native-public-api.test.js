@@ -1465,3 +1465,13 @@ test('U-06 public group connectivity opt-in is normalized, strict defaults uncha
  assert.deepEqual(r.effects,strict.effects);assert.equal(host.view(),base);
  api.edit.apply(r.reviewId,r.effects.map(e=>e.id));assert.equal(host.history().undo,1);
 });
+
+test('U-07 transformation API normalizes opt-in and leaves default strict',()=>{
+ const {api,host}=fixture(),base=host.view(),b=api.world.getEntities('building')[0];
+ for(const q of [{operation:'rotate',targetIds:[b.id],angleDegrees:10},{operation:'scale',mode:'resize',targetIds:[b.id],factor:.8}]){
+  assert.throws(()=>api.edit.preview({...q,allowAccessLoss:'true'}),/access loss permission/);
+  const strict=api.edit.preview(q);assert(!Object.hasOwn(strict.intent,'allowAccessLoss'));api.edit.cancel(strict.reviewId);
+  const r=api.edit.preview({...q,allowAccessLoss:true});
+  assert.equal(r.intent.allowAccessLoss,true);assert.equal(r.connectivity.mode,'permissive');assert.equal(host.view(),base);api.edit.cancel(r.reviewId);
+ }
+});

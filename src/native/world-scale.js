@@ -16,10 +16,12 @@ export function nwNormalizeScaleIntent(request,m){
  const keys=['operation','mode','targetIds',...(independent?['factorX','factorY']:['factor'])];
  if(request&&Object.hasOwn(request,'pivot'))keys.push('pivot');
  if(independent&&Object.hasOwn(request,'axisSpace'))keys.push('axisSpace');
+ if(request&&Object.hasOwn(request,'allowAccessLoss'))keys.push('allowAccessLoss');
  if(!request||typeof request!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(request))||
    Reflect.ownKeys(request).length!==keys.length||keys.some(k=>{
     const d=Object.getOwnPropertyDescriptor(request,k);return !d?.enumerable||!Object.hasOwn(d,'value');
    }))throw fail('invalid intent fields');
+ if(Object.hasOwn(request,'allowAccessLoss')&&typeof request.allowAccessLoss!=='boolean')throw fail('invalid access loss permission');
  const {operation,mode,targetIds,factor,factorX,factorY}=request;
  if(operation!=='scale'||!['resize','group','spacing'].includes(mode))throw fail('unsupported scale mode','UNSUPPORTED_CAPABILITY');
  const valid=f=>Number.isFinite(f)&&f>=NW_SCALE_MIN&&f<=NW_SCALE_MAX;
@@ -40,7 +42,7 @@ export function nwNormalizeScaleIntent(request,m){
   if(unique.has(d.value))throw fail('duplicate selected root','INVALID_INPUT',d.value);
   unique.add(d.value);
  }
- return Object.freeze({operation,mode,targetIds:Object.freeze(nwGroupCanonicalSort(unique,id=>id,m)),...(independent?{factorX,factorY,...(Object.hasOwn(request,'axisSpace')?{axisSpace:request.axisSpace}:{})}:{factor}),...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,m)}:{})});
+ return Object.freeze({operation,mode,targetIds:Object.freeze(nwGroupCanonicalSort(unique,id=>id,m)),...(independent?{factorX,factorY,...(Object.hasOwn(request,'axisSpace')?{axisSpace:request.axisSpace}:{})}:{factor}),...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,m)}:{}),...(request.allowAccessLoss===true?{allowAccessLoss:true}:{})});
 }
 // Initial root family: parcels and buildings only. Other geometry families
 // need explicit width, endpoint closure and dependency semantics before admission.

@@ -1,5 +1,6 @@
+import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure } from './world-diagnostic.js';
-import { nwStageScaleRoots } from './world-scale.js';
+import { nwStageScaleRoots,nwNormalizeScaleIntent } from './world-scale.js';
 import { nwGeometryWorldPolygons } from './world-geometry.js';
 import { nwPosePoint } from './world-pose.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed,nwTransformAccessPaths,nwImproveTransformAccess } from './world-access.js';
@@ -94,7 +95,17 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
  const evidence=nwValidateRelationships(project,m);
  return {project,intent:stage.intent,effects:list,evidence,reassignments};
 }
+function nwScaleRecoveryArgs(request){
+ return [(p,m)=>nwStageScaleRoots(p,request,m).project,(p,m)=>nwBuildScale(p,request,m),(p,a,e,m)=>nwVerifyReviewedScaleDelta(p,a,request,{strategy:'direct',reassignments:[]},e,m)];
+}
 export function nwChooseScale(base,request,m){
+ if(request?.allowAccessLoss!==true)return nwChooseScalePreservation(base,request,m);
+ const intent=nwNormalizeScaleIntent(request,m),[stage,build,verify]=nwScaleRecoveryArgs(intent);
+ return nwChooseTransformAccessLifecycle(base,stage,build,verify,
+  (p,m)=>nwChooseScalePreservation(p,intent,m),
+  (p,a,plan,e,m)=>nwVerifyReviewedScaleDelta(p,a,intent,plan,e,m),m);
+}
+function nwChooseScalePreservation(base,request,m){
  const causes=[],refusal=error=>nwIsEngineRefusal(error,'geometry','relationships','access','scale-edit');
  const build=(strategy,meter,better=false)=>{const proposal=nwBuildScale(base,request,meter,strategy,null,better);return {strategy,proposal,plan:{strategy,reassignments:proposal.reassignments}};};
  for(const strategy of ['direct','same-provider','alternate-provider']){
@@ -126,6 +137,10 @@ function scalePlan(plan,m){
  return rows;
 }
 export function nwBuildReviewedScale(base,request,plan,m){
+ if(plan?.strategy==='access-lifecycle-collection'){
+  const intent=nwNormalizeScaleIntent(request,m);if(!intent.allowAccessLoss)fail('scale lifecycle not authorized','CONSENT_REQUIRED');
+  const [stage,build]=nwScaleRecoveryArgs(intent);return nwBuildAccessRecoveryCollection(base,stage,build,plan,m,true);
+ }
  scalePlan(plan,m);
  return nwBuildScale(base,request,m,plan.strategy,plan.strategy==='alternate-provider'?plan.reassignments:null);
 }
@@ -133,6 +148,10 @@ export function nwBuildReviewedScale(base,request,plan,m){
 // independently inventory exact permitted record differences. Share only
 // detached geometry arithmetic and the fixed-station access primitives.
 export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
+ if(plan?.strategy==='access-lifecycle-collection'){
+  const intent=nwNormalizeScaleIntent(request,m);if(!intent.allowAccessLoss)fail('scale lifecycle not authorized','CONSENT_REQUIRED');
+  const [stage,build,verify]=nwScaleRecoveryArgs(intent);return nwVerifyAccessRecoveryCollection(base,after,stage,build,verify,plan,reported,m,true);
+ }
  const rows=scalePlan(plan,m),stage=nwStageScaleRoots(base,request,m),a=base.world,b=after.world,axisScale=Object.hasOwn(stage.intent,'factorX');
  const eq=(x,y)=>equal(x,y,m),bad=(msg,id)=>fail(msg,'INTERNAL_VERIFICATION_DEFECT',id);
  if(!eq({...base,world:null},{...after,world:null})||

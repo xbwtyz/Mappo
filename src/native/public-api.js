@@ -190,10 +190,10 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
      if(![Object.prototype,null].includes(Object.getPrototypeOf(q)))nwPublicFail('invalid rotation request');
      for(const key of Reflect.ownKeys(q)){
       const d=Object.getOwnPropertyDescriptor(q,key);
-      if(!['operation','targetIds','angleDegrees','allowClearance','pivot'].includes(key)||!d.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('unsupported rotation field');
+      if(!['operation','targetIds','angleDegrees','allowClearance','pivot','allowAccessLoss'].includes(key)||!d.enumerable||!Object.hasOwn(d,'value'))nwPublicFail('unsupported rotation field');
      }
      if(Object.hasOwn(q,'allowClearance')&&typeof q.allowClearance!=='boolean')nwPublicFail('invalid rotation clearance permission');
-     const intent=nwNormalizeRotationIntent({operation:q.operation,targetIds:q.targetIds,angleDegrees:q.angleDegrees,...(Object.hasOwn(q,'pivot')?{pivot:q.pivot}:{})},nwCreateStructureMeter());
+     const intent=nwNormalizeRotationIntent({operation:q.operation,targetIds:q.targetIds,angleDegrees:q.angleDegrees,...(Object.hasOwn(q,'pivot')?{pivot:q.pivot}:{}),...(Object.hasOwn(q,'allowAccessLoss')?{allowAccessLoss:q.allowAccessLoss}:{})},nwCreateStructureMeter());
      return startReview({...intent,allowClearance:q.allowClearance===true});
     }
     if(q?.operation==='group-translate'){

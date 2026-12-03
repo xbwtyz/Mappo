@@ -24,6 +24,7 @@ export function nwNormalizeRotationIntent(request, meter) {
   meter.spend();
   const keys = ['operation', 'targetIds', 'angleDegrees'];
   if(request&&Object.hasOwn(request,'pivot'))keys.push('pivot');
+  if(request&&Object.hasOwn(request,'allowAccessLoss'))keys.push('allowAccessLoss');
   if (!request || typeof request !== 'object' ||
       ![Object.prototype, null].includes(Object.getPrototypeOf(request)) ||
       Reflect.ownKeys(request).length !== keys.length || keys.some(key => {
@@ -31,6 +32,7 @@ export function nwNormalizeRotationIntent(request, meter) {
         return !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value');
       })) nwRotationFail('invalid intent fields');
 
+  if(Object.hasOwn(request,'allowAccessLoss')&&typeof request.allowAccessLoss!=='boolean')nwRotationFail('invalid access loss permission');
   const { operation, targetIds, angleDegrees } = request;
   if (operation !== 'rotate') nwRotationFail('unsupported operation', 'UNSUPPORTED_CAPABILITY');
   if (!Number.isFinite(angleDegrees) || Math.abs(angleDegrees) > 360) {
@@ -56,7 +58,7 @@ export function nwNormalizeRotationIntent(request, meter) {
     unique.add(id);
   }
   const ids = Object.freeze(nwGroupCanonicalSort(unique, id => id, meter));
-  return Object.freeze({ operation, targetIds: ids, angleDegrees: angle,...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,meter)}:{}) });
+  return Object.freeze({ operation, targetIds: ids, angleDegrees: angle,...(Object.hasOwn(request,'pivot')?{pivot:nwNormalizeTransformPivot(request.pivot,meter)}:{}),...(request.allowAccessLoss===true?{allowAccessLoss:true}:{}) });
 }
 
 // Resolve the pivot from selected roots in the accepted project. Companions

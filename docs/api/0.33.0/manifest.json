@@ -609,6 +609,9 @@
                       "y"
                     ],
                     "additionalProperties": false
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -668,6 +671,9 @@
                       "y"
                     ],
                     "additionalProperties": false
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -732,6 +738,9 @@
                   },
                   "axisSpace": {
                     "const": "local"
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -2274,6 +2283,9 @@
               "y"
             ],
             "additionalProperties": false
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2283,7 +2295,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Angles normalize to [-180,180); zero-equivalent rotation refused. Clearance defaults false. Single selected bent road transforms interior controls and endpoints; single junction translation keeps incident controls fixed. Eligible same-provider repair for coordinated edits; group bent-road translation and bent-road clearance deferred.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Optional nondestructive candidates are compared by shared route score; strict improvement on at least one affected route, none worse. Fixed replay and existing treasury."
+      "note": "Angles normalize to [-180,180); zero-equivalent rotation refused. Clearance defaults false. Single selected bent road transforms interior controls and endpoints; single junction translation keeps incident controls fixed. Eligible same-provider repair for coordinated edits; group bent-road translation and bent-road clearance deferred.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Optional nondestructive candidates are compared by shared route score; strict improvement on at least one affected route, none worse. Fixed replay and existing treasury. Optional allowAccessLoss:true enables shared verified lifecycle recovery for building/parcel transforms; strict defaults unchanged, network recovery deferred. No extra permission to alter geometry, roots or protections."
     },
     {
       "operation": "scale",
@@ -2339,6 +2351,9 @@
               "y"
             ],
             "additionalProperties": false
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2349,7 +2364,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "Resize requires one parcel/building; group and spacing require at least two.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Optional nondestructive candidates are compared by shared route score; strict improvement on at least one affected route, none worse. Fixed replay and existing treasury."
+      "note": "Resize requires one parcel/building; group and spacing require at least two.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Optional nondestructive candidates are compared by shared route score; strict improvement on at least one affected route, none worse. Fixed replay and existing treasury. Optional allowAccessLoss:true enables shared verified lifecycle recovery for building/parcel transforms; strict defaults unchanged, network recovery deferred. No extra permission to alter geometry, roots or protections."
     },
     {
       "operation": "scale",
@@ -2409,6 +2424,9 @@
           },
           "axisSpace": {
             "const": "local"
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2435,7 +2453,7 @@
           ]
         }
       },
-      "note": "Both factorX and factorY instead of factor; at least one differs from 1. No spacing mode; optional world pivot. Rotation and height retained, ports transform with footprint. Exact validation, recovery and consent. Optional axisSpace:'local' requires resize of one building and derives axes from accepted pose; absent means world. Runtime enforces root kind and mode."
+      "note": "Both factorX and factorY instead of factor; at least one differs from 1. No spacing mode; optional world pivot. Rotation and height retained, ports transform with footprint. Exact validation, recovery and consent. Optional axisSpace:'local' requires resize of one building and derives axes from accepted pose; absent means world. Runtime enforces root kind and mode. Optional allowAccessLoss:true enables shared verified lifecycle recovery for building/parcel transforms; strict defaults unchanged, network recovery deferred. No extra permission to alter geometry, roots or protections."
     },
     {
       "operation": "formation",

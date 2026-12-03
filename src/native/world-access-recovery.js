@@ -10,7 +10,7 @@ import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import {nwAccessRoadDistance,nwAccessRouteScore,nwCompareAccessScores,nwAccessProviderRows} from './world-access.js';
 import {NW_ACCESS_TREASURY,nwAccessTuning,nwAccessSearchLease,nwOptionalAccessComparisonLease} from './world-access-treasury.js';
 import {nwAssertExactConnectivityLoss} from './world-connectivity-policy.js';
-import {NwDiagnosticError,nwIsEngineRefusal,nwDiagnosticCodeIs} from './world-diagnostic.js';
+import {NwDiagnosticError,nwIsEngineRefusal,nwDiagnosticCodeIs,nwGetDiagnosticCauses,nwRequireIndependentVerification} from './world-diagnostic.js';
 function nwRecoveryFail(message,code='INTERNAL_VERIFICATION_DEFECT'){
  throw new NwDiagnosticError(code,'Native access recovery: '+message,{},'access-recovery');
 }
@@ -292,4 +292,39 @@ export function nwComparePreservedAccessRecovery(base,incumbent,stageRoots,build
   if(verifiedCandidate&&!nwDiagnosticCodeIs(error,'RESOURCE_EXHAUSTED','INTERNAL_VERIFICATION_DEFECT'))nwRecoveryFail('independent optional comparison verification failed: '+String(error?.message??error).slice(0,700));
   throw error;
  }
+}
+
+
+// U-07: shared transform integration. A geometry operation supplies its
+// own staged roots, qualified builder and independent verifier. Only
+// ordinary candidate refusals may enter lifecycle recovery; clearance is
+// an explicitly authorized last resort, not a way to swallow faults.
+export function nwChooseTransformAccessLifecycle(base,stage,build,verify,preserve,verifyPreserved,root,clearance=null){
+ const m=nwAccessSearchLease(root);
+ let incumbent=null,preservationFailure=null;
+ try{incumbent=preserve(base,m);}
+ catch(error){
+  if(!nwDiagnosticCodeIs(error,'NO_VERIFIED_CANDIDATE')||!nwIsEngineRefusal(error,'coordination')||
+     nwGetDiagnosticCauses(error).some(d=>d.code==='AUTHORITY_RESTRICTION'))throw error;
+  preservationFailure=error;
+ }
+ if(incumbent){
+  nwRequireIndependentVerification(()=>verifyPreserved(base,incumbent.proposal.project,incumbent.plan,incumbent.proposal.effects,m));
+  nwAssertExactConnectivityLoss(base,incumbent.proposal.project,[],m);
+  const compared=nwComparePreservedAccessRecovery(base,incumbent,stage,build,verify,m);
+  if(compared.winner===incumbent)return incumbent;
+  return {...compared.winner,strategy:compared.winner.plan.strategy};
+ }
+ const staged=stage(base,m),inventory=nwInventoryAccessRecovery(base,staged,m);
+ if(!inventory.length){if(clearance)return clearance(base,m);throw preservationFailure;}
+ let chosen;
+ try{chosen=nwChooseAccessRecoveryCollection(base,stage,build,m,true);}
+ catch(error){
+  if(!nwIsEngineRefusal(error,'geometry','relationships','access','access-service','access-recovery','rotation','scale-edit'))throw error;
+  if(nwDiagnosticCodeIs(error,'AUTHORITY_RESTRICTION'))throw error;
+  if(clearance)return clearance(base,m);
+  throw error;
+ }
+ nwRequireIndependentVerification(()=>nwVerifyAccessRecoveryCollection(base,chosen.proposal.project,stage,build,verify,chosen.plan,chosen.proposal.effects,m,true));
+ return {...chosen,strategy:chosen.plan.strategy};
 }

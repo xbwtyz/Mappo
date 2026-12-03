@@ -1,3 +1,4 @@
+import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import { nwGeometryWorldPolygons } from './world-geometry.js';
 import { nwPlanRotationClearance,nwClearStrip } from './world-clearance.js';
 import { nwPosePoint } from './world-pose.js';
@@ -133,7 +134,25 @@ function nwRotationStage(base,context,m,strategy,reviewed=null,preferBetter=fals
  if(strategy==='alternate-provider'&&!reassignments.length)nwRotationEditFail('no alternate provider required','CANDIDATE_UNAVAILABLE');
  return {reassignments,entities:entities.map(e=>{m.spend();return after.get(e.id);}),relations:base.world.relations.map(r=>{m.spend();return replacements.get(r.id)||r;})};
 }
+function nwRotationRecoveryStage(base,request,m){
+ const c=nwRotationEditContext(base,request,m);
+ for(const id of c.selected){m.spend();if(!['building','parcel'].includes(c.entities.get(id).kind))nwRotationEditFail('network lifecycle integration deferred','UNSUPPORTED_CAPABILITY',id);}
+ return {...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return c.selected.has(e.id)?{...e,geometry:nwRotatedRootGeometry(e,c.rotation,m)}:e;})}};
+}
+function nwRotationRecoveryArgs(request){
+ return [(p,m)=>nwRotationRecoveryStage(p,request,m),(p,m)=>nwBuildRotation(p,request,m),(p,a,e,m)=>nwVerifyRotationDelta(p,a,request,e,m)];
+}
 export function nwChooseRotation(base,request,m,allowClearance=false,optimize=true){
+ if(request?.allowAccessLoss!==true||!optimize)return nwChooseRotationPreservation(base,request,m,allowClearance,optimize);
+ const intent=nwNormalizeRotationIntent(request,m),ids=new Set(intent.targetIds);
+ for(const e of base.world.entities){m.spend();if(ids.has(e.id)&&!['building','parcel'].includes(e.kind))return nwChooseRotationPreservation(base,intent,m,allowClearance,optimize);}
+ const [stage,build,verify]=nwRotationRecoveryArgs(intent);
+ return nwChooseTransformAccessLifecycle(base,stage,build,verify,
+  (p,m)=>nwChooseRotationPreservation(p,intent,m,false,true),
+  (p,a,plan,e,m)=>nwVerifyReviewedRotationDelta(p,a,intent,plan,e,m,false),
+  m,allowClearance?(p,m)=>nwChooseRotationPreservation(p,intent,m,true,true):null);
+}
+function nwChooseRotationPreservation(base,request,m,allowClearance=false,optimize=true){
  if(typeof allowClearance!=='boolean')nwRotationEditFail('invalid clearance permission','INVALID_INPUT');
  const causes=[],refusal=error=>nwIsEngineRefusal(error,'geometry','relationships','access','rotation');
  const build=(strategy,meter,better=false)=>{const proposal=nwBuildRotation(base,request,meter,strategy,null,better);return {strategy,proposal,reassignments:proposal.reassignments,plan:{strategy,reassignments:proposal.reassignments}};};
@@ -152,7 +171,7 @@ export function nwChooseRotation(base,request,m,allowClearance=false,optimize=tr
  }
  if(allowClearance){
   const clearance=nwRotationClearancePlan(base,request,m),stripped=nwClearStrip(base,clearance,m);
-  const chosen=nwChooseRotation(stripped,request,m,false,false),plan={...chosen.plan,strategy:'clearance-'+chosen.strategy,clearance};
+  const chosen=nwChooseRotationPreservation(stripped,request,m,false,false),plan={...chosen.plan,strategy:'clearance-'+chosen.strategy,clearance};
   const effects=[...clearance.effects,...chosen.proposal.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
   return {...chosen,strategy:plan.strategy,plan,proposal:{...chosen.proposal,effects}};
  }
@@ -217,11 +236,19 @@ function nwRotationReviewedBase(base,request,plan,m,allowClearance){
  return {strategy,stripped:cleared?nwClearStrip(base,plan.clearance,m):base,retirements:cleared?plan.clearance.effects:[]};
 }
 export function nwBuildReviewedRotation(base,request,plan,m,allowClearance=false){
+ if(plan?.strategy==='access-lifecycle-collection'){
+  const intent=nwNormalizeRotationIntent(request,m);if(!intent.allowAccessLoss)nwRotationEditFail('rotation lifecycle not authorized','CONSENT_REQUIRED');
+  const [stage,build]=nwRotationRecoveryArgs(intent);return nwBuildAccessRecoveryCollection(base,stage,build,plan,m,true);
+ }
  const {strategy,stripped,retirements}=nwRotationReviewedBase(base,request,plan,m,allowClearance);
  const moved=nwBuildRotation(stripped,request,m,strategy,strategy==='alternate-provider'?plan.reassignments:null);
  return {...moved,effects:[...retirements,...moved.effects].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;})};
 }
 export function nwVerifyReviewedRotationDelta(base,after,request,plan,reported,m,allowClearance=false){
+ if(plan?.strategy==='access-lifecycle-collection'){
+  const intent=nwNormalizeRotationIntent(request,m);if(!intent.allowAccessLoss)nwRotationEditFail('rotation lifecycle not authorized','CONSENT_REQUIRED');
+  const [stage,build,verify]=nwRotationRecoveryArgs(intent);return nwVerifyAccessRecoveryCollection(base,after,stage,build,verify,plan,reported,m,true);
+ }
  const {strategy,stripped,retirements}=nwRotationReviewedBase(base,request,plan,m,allowClearance),removed=new Set(retirements.map(e=>e.id));
  const actual=nwVerifyRotationDelta(stripped,after,request,reported.filter(e=>!removed.has(e.id)),m,strategy,strategy==='alternate-provider'?plan.reassignments:null);
  const expected=[...retirements,...actual].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
