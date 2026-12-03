@@ -207,3 +207,8 @@ Exact correction `6bfa6cb4de6c61e6215d777d757fa817798f334a` Fast 18/18, locked n
 ## RG-03C qualified; RG-04 Royal Inquisition
 
 Exact RG-03C `554c4036b79b1c9346af15b28af5f0b10e182dc3` Fast 18/18, 85 files, both browsers nine witnesses, pinned toolchain verified, draft green. Owner green. RG-04 tightens exact evidence identities, filenames, receipt and environment checks, adds adversarial cases and requests one bounded combined successor Scout. No full/Grand or deletion. [Royal Guard](operation-royal-guard.md). Qualification pending. Next RG-05, RG-06, coverage/retirement reconciliation, bounded authorized archive cleanup, packaging and final qualification, then resume U09B.
+
+
+## RG-04 qualified; RG-05 Coverage Charter
+
+Exact RG-04 `d98289d81dc1a1b3f6858cba307bb4bc235cf657` Fast 18/18, combined successor 19/19 with 85 files and 674 passed cases, both browser Scouts, draft green. Owner green. RG-05 establishes [Royal Coverage Charter](../../contributing/native-coverage-charter.md) for change-based evidence and explicit deeper qualification/retirement approval. Documentation only, existing gate behavior unchanged. Next RG-06, then HK-05A census, HK-05B exact retirement proposal, HK-05C approved cleanup, HK-06 packaging, HK-07 final qualification, U-09B and U-09C. RG-02 remains parallel owner action. No full or Grand. Qualification pending.

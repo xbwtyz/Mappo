@@ -75,3 +75,6 @@ Use the [DEV-OPT bounded work-cycle policy](docs/contributing/dev-opt-work-cycle
 
 
 **Royal Guard (owner approved):** read [Operation Royal Guard](docs/plans/0.4x/operation-royal-guard.md) before CI/retirement changes. Candidate-owned verification is not a substitute for protected repository settings. No skipped/TODO successor qualification credit, no routine Grand, preserve full acceptance and review coverage before deleting historical files. Report unverified protection explicitly.
+
+
+**Coverage Charter (RG-05):** apply [Native Coverage Charter](docs/contributing/native-coverage-charter.md) before selecting qualification and claiming affected capability complete. Review scope, invariants, actual witnesses and unresolved coverage; use the smallest sufficient existing tier. No automatic full/Grand; no premature retirement or production gate substitution. This is procedural, not a substitute for protected independent review.

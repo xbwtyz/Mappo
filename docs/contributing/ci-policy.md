@@ -198,3 +198,8 @@ RG-03C: all nine setup-node sites across the three active draft workflows use ex
 
 
 RG-04: successor evidence requires exact envelope and artifact inventory, qualified Linux x64 Node identity, and actual bounded representative rotation receipt. Reject extra contradictory fields, foreign environments and malformed receipt evidence. Bounded successor Scout requested for integrated proof; no full or Grand credit. Candidate-controlled verification still requires protected review.
+
+
+## RG-05 Royal Coverage Charter
+
+Read [Native Coverage Charter](native-coverage-charter.md) for change-based minimum evidence, independent Node/browser tiers, pre-push impact review and completion criteria. Procedural policy; current selectors and production gates unchanged. Scout does not confer full or unrelated capability coverage. Obtain explicit deeper qualification approval where needed and separately authorize exact retirement batches; do not automatically run full/Grand.
