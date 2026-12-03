@@ -26,7 +26,8 @@ export function rcIndexRows(project,m=nwCreateStructureMeter()){
  return Object.freeze({roads:Object.freeze(roads),buildings:Object.freeze(buildings)});
 }
 const meets=(a,b,pad)=>{const r=pad+EPS;return a.maxX+r>=b.minX&&b.maxX+r>=a.minX&&a.maxY+r>=b.minY&&b.maxY+r>=a.minY;};
-function build(rows,kind,m){
+function build(rows,kind,m,mutable=false){
+ if(mutable){rows=rows.map(r=>{m.spend();return r;});}
  let entries=0,cells=0,overflow=0;
  if(kind==='scan')return {rows,query:()=>rows.map((_,i)=>i),stats:{entries:0,cells:0,overflow:0}};
  if(kind==='sorted-x'){
@@ -49,7 +50,27 @@ function build(rows,kind,m){
   if(count(r)>CELL_CAP){large.push(i);overflow++;entries++;continue;}
   each(r,key=>{m.spend();let a=map.get(key);if(!a){a=[];map.set(key,a);cells++;}a.push(i);entries++;});
  }
- return {rows,query:(q,pad,m,stats)=>{
+ function replaceRows(next,m){
+  if(!mutable||next.length!==rows.length)throw Error('fixed-inventory update required');
+  let changed=0;
+  // Research proof only: scan IDs and boxes to discover changes. No claim
+  // that this is already dependency-driven, or safe for inserted/retired IDs.
+  for(let i=0;i<rows.length;i++){
+   m.spend();const prior=rows[i],row=next[i];
+   if(prior.id!==row.id)throw Error('fixed-inventory update identity differs');
+   if(prior.radius===row.radius&&prior.polygonCount===row.polygonCount&&['minX','minY','maxX','maxY'].every(k=>prior.box[k]===row.box[k]))continue;
+   changed++;const old=range(prior.box),fresh=range(row.box);
+   if(count(old)>CELL_CAP){
+    const j=large.findIndex(v=>{m.spend();return v===i;});if(j<0)throw Error('missing overflow record');
+    m.spend(large.length-j);large.splice(j,1);entries--;overflow--;
+   }else each(old,key=>{m.spend();const a=map.get(key);if(!a)throw Error('missing old bucket');const j=a.findIndex(v=>{m.spend();return v===i;});if(j<0)throw Error('missing old entry');m.spend(a.length-j);a.splice(j,1);entries--;if(!a.length){map.delete(key);cells--;}});
+   if(count(fresh)>CELL_CAP){m.spend();large.push(i);overflow++;entries++;}
+   else each(fresh,key=>{m.spend();let a=map.get(key);if(!a){a=[];map.set(key,a);cells++;}a.push(i);entries++;});
+   rows[i]=row;
+  }
+  return changed;
+ }
+ return {rows,replaceRows,query:(q,pad,m,stats)=>{
   // Add a conservative rounding guard on query only; final box test is
   // precisely the original predicate. Overflow records are never omitted.
   const r=range(q,pad+EPS+GUARD);
@@ -60,11 +81,17 @@ function build(rows,kind,m){
   for(const i of large){m.spend();stats.indexVisits++;out.add(i);}
   each(r,key=>{m.spend();stats.cellVisits++;for(const i of map.get(key)||[]){m.spend();stats.indexVisits++;out.add(i);}});
   return [...out];
- },stats:{entries,cells,overflow}};
+ },get stats(){return {entries,cells,overflow};}};
 }
-export function rcContest(rows,kind,repeats=3){
+export function rcContest(rows,kind,repeats=3,previous=null){
  if(!RC_INDEX_OPTIONS.includes(kind)||!Number.isInteger(repeats)||repeats<1||repeats>4)throw Error('unsupported contest');
- const buildMeter=nwCreateStructureMeter(),t0=performance.now(),ri=build(rows.roads,kind,buildMeter),bi=build(rows.buildings,kind,buildMeter),buildMs=round(performance.now()-t0);
+ if(previous&&!kind.startsWith('grid-'))throw Error('updates only for detached grid');
+ const buildMeter=nwCreateStructureMeter(),t0=performance.now(),ri=build((previous||rows).roads,kind,buildMeter,!!previous),bi=build((previous||rows).buildings,kind,buildMeter,!!previous),buildMs=round(performance.now()-t0);
+ let update=null;
+ if(previous){
+  const m=nwCreateStructureMeter(),start=performance.now(),changed=ri.replaceRows(rows.roads,m)+bi.replaceRows(rows.buildings,m);
+  update={changed,work:m.snapshot().spent,ms:round(performance.now()-start)};
+ }
  const samples=[];let result=null;
  for(let repeat=0;repeat<repeats;repeat++){
   const m=nwCreateStructureMeter(),stats={pairVisits:0,indexVisits:0,cellVisits:0,fallbackQueries:0,narrow:{roadRoad:0,buildingBuilding:0,roadBuilding:0}},pairs=[],t=performance.now();
@@ -93,5 +120,5 @@ export function rcContest(rows,kind,repeats=3){
   if(result&&JSON.stringify(result.pairs)!==JSON.stringify(pairs))throw Error('nondeterministic candidate order');
   result={pairs,stats};samples.push(sample);
  }
- return {kind,pairs:result.pairs,buildWork:buildMeter.snapshot().spent,buildMs,storage:{entries:ri.stats.entries+bi.stats.entries,cells:ri.stats.cells+bi.stats.cells,overflow:ri.stats.overflow+bi.stats.overflow},samples};
+ return {kind,pairs:result.pairs,buildWork:buildMeter.snapshot().spent,buildMs,...(update?{update}:{}),storage:{entries:ri.stats.entries+bi.stats.entries,cells:ri.stats.cells+bi.stats.cells,overflow:ri.stats.overflow+bi.stats.overflow},samples};
 }

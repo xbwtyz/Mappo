@@ -51,3 +51,35 @@ Median across eight committed trials per fixture/mode, four distinct intents eac
 RC-1B exact 5daa12dc96b84b90d82a12c1526b4e961c2b4c15: Scout [47195278219](https://github.com/xbwtyz/Mappo/actions/runs/47195278219) 19/19, Sentinel 47195278327 and draft CI 47195297366 passed. [Narrow-phase and boundary ledger](royal-cartography-census-v1-boundary.json). Actual full geometry outer visits / narrow dispatches: small 45/1; large 1891/14; sparse/dense 6441/1 each. Narrow dispatch is not primitive predicate count or total transaction cost. Boundary crossing off 455535 Review / 565689 Apply; warm 214539 / 566026; exact effect/result digest match; locked road both refused AUTHORITY_RESTRICTION without mutation. Owner green permits RC-2 research; numerical targets remain proposed until index selection review.
 
 Five research-only options in native-cartography-index-contest.mjs: existing full scan, sorted-X query, uniform 16m/48m/128m grids. Freeze original candidate order and compare exact conservative box predicate pairs to reference; native single/multipart polygon count accounted in narrow dispatch. Query margin expands conservatively then applies original box law; grid cell cap 256 per record/query, overflow records always considered, large queries fall back to full enumeration. No persisted chunks, no runtime index imports. Four fixtures x five options x three repeated pair queries; build work/time separately, query work/time, pair visits, index/cell visits, fallback, logical storage entries/cells (not memory bytes), canonical candidate digest and rebuild after real accepted road addition on small/sparse fixtures. Adversarial detached envelopes test negatives, near-boundary roundoff, wide/long bounds, multipart envelopes and forced overflow; not a claim of integrated complex geometry parity. Research work meter is a prototype cost model, not measured Review/Apply savings. No incremental update implementation; full rebuild comparison only. Exact candidate order required, no false negatives or extra final box candidates. Normal Scout pending. RC-2B extract results, compare total charged work including preparation/build/rebuild and query counts, measure memory more directly where useful, add real complex geometry and local update witnesses before selecting production index. No automatic promotion or engine changes.
+
+
+## RC-2B — tournament evidence and update proof
+
+RC-2A exact 1a6a4bb2f4735f5e1776ccb3803c8f120570f939: Scout [47196290836](https://github.com/xbwtyz/Mappo/actions/runs/47196290836) 19/19, Sentinel 47196290797 and draft CI 47196308912 passed. [Durable tournament ledger](royal-cartography-contest-v1.json) retains 20 base, ten rebuild and five adversarial rows. Every prototype produced the same ordered box-filter candidate pairs as the reference. No missing candidate in these tested scopes.
+
+| Fixture | Option | Shared preparation | Build work | Query work | Build+query | Including prep | Pair visits | Median query ms | Logical entries |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| small-native | scan | 130 | 0 | 57 | 57 | 187 | 45 | 0.016 | 0 |
+| small-native | sorted-x | 130 | 27 | 127 | 154 | 284 | 13 | 0.018 | 10 |
+| small-native | grid-16 | 130 | 37 | 178 | 215 | 345 | 13 | 0.04 | 27 |
+| small-native | grid-48 | 130 | 22 | 172 | 194 | 324 | 21 | 0.03 | 12 |
+| small-native | grid-128 | 130 | 20 | 203 | 223 | 353 | 29 | 0.029 | 10 |
+| large-native | scan | 766 | 0 | 1967 | 1967 | 2733 | 1891 | 0.168 | 0 |
+| large-native | sorted-x | 766 | 301 | 3348 | 3649 | 4415 | 310 | 0.346 | 62 |
+| large-native | grid-16 | 766 | 212 | 963 | 1175 | 1941 | 77 | 0.208 | 150 |
+| large-native | grid-48 | 766 | 137 | 1718 | 1855 | 2621 | 239 | 0.233 | 75 |
+| large-native | grid-128 | 766 | 131 | 6021 | 6152 | 6918 | 983 | 0.43 | 69 |
+| sparse-96 | scan | 1154 | 0 | 6565 | 6565 | 7719 | 6441 | 0.072 | 0 |
+| sparse-96 | sorted-x | 1154 | 669 | 8620 | 9289 | 10443 | 377 | 0.13 | 114 |
+| sparse-96 | grid-16 | 1154 | 293 | 1154 | 1447 | 2601 | 13 | 0.141 | 179 |
+| sparse-96 | grid-48 | 1154 | 246 | 652 | 898 | 2052 | 21 | 0.094 | 132 |
+| sparse-96 | grid-128 | 1154 | 236 | 2811 | 3047 | 4201 | 370 | 0.163 | 122 |
+| dense-96 | scan | 1154 | 0 | 6565 | 6565 | 7719 | 6441 | 0.071 | 0 |
+| dense-96 | sorted-x | 1154 | 669 | 8620 | 9289 | 10443 | 377 | 0.093 | 114 |
+| dense-96 | grid-16 | 1154 | 293 | 2949 | 3242 | 4396 | 308 | 0.126 | 179 |
+| dense-96 | grid-48 | 1154 | 246 | 9331 | 9577 | 10731 | 1318 | 0.287 | 132 |
+| dense-96 | grid-128 | 1154 | 236 | 28141 | 28377 | 29531 | 4617 | 0.658 | 122 |
+
+Build+query winners: small scan 57; large grid16 1175 vs scan1967; sparse grid48 898 vs scan6565; dense grid16 3242 vs scan6565. Grid16 reduces build+query work 40.3%, 78.0%, 50.6% respectively for large/sparse/dense, but small scan is materially cheaper. Query wall time on current small samples is not faster than scan; no production speedup proven. Sorted-X still scans too much, 128m grid overgroups dense records, 48m grid fails dense total-work comparison. Grid16 is provisional preferred larger-world candidate, with scan retained for small/overflow/worst-case; no arbitrary threshold from four fixtures alone. Common preparation is counted separately and included above; rebuilding after real road addition retains parity, not incremental proof. 3 repeats insufficient for stable p95. Entries/cells are logical memory proxy, not bytes or peak memory; direct heap comparison remains outstanding.
+
+RC-2B adds private detached grid fixed-inventory update probe (charged ID/box scan, remove old bucket membership, add new, bounded overflow, canonical candidate ordering), full rebuild comparison on actual validated native courtyard/multipart and bent-road geometry, input snapshot immutability and incompatible inventory refusal. New or retired IDs deliberately require rebuild; no claimed dependency-driven update yet. This is research only, not production integration. No change to runtime or API. Scout pending. On qualification review measured update costs, candidate choice, fallback threshold and owner targets before RC-3. Any production candidate needs full-reference independent parity, actual end-to-end metered work and latency evaluation; do not optimize for prototype scores alone.

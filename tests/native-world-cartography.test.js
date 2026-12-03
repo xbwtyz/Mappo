@@ -143,3 +143,33 @@ test('RC-2A broad-phase adversarial envelopes: negative boundary, margin, large 
   const {pairs,...report}=out;console.log('ROYAL_CARTOGRAPHER_EDGE '+JSON.stringify({candidateDigest:hash(JSON.stringify(pairs)),candidatePairs:pairs.length,...report}));
  }
 });
+
+
+test('RC-2B native courtyard, multipart building, bent road and detached fixed-inventory updates',()=>{
+ const spec=RC_COHORT.find(s=>s.id==='sparse-96'),source=structuredClone(rcHost('off').open(rcFixture(spec)).document),w=source.project.world,a=w.allocation.namespaces[0];
+ const p=(x,y)=>({x,y}),xyz=(x,y)=>({x,y,z:0}),rect=(x,y,width,height)=>[p(x,y),p(x+width,y),p(x+width,y+height),p(x,y+height)];
+ const add=(kind,geometry,payload)=>{const e={id:'e:'+a.namespace+':'+(++a.highWater),kind,origin:'authored',geometry,payload};w.entities.push(e);return e;};
+ const building=(x,y,polygons)=>add('building',{kind:'localArea',polygons,transform:{x,y,z:0,rotation:0}},{functionalClass:'decorative',height:3,ports:[]});
+ const courtyard=building(-1200,-1200,[{outer:rect(0,0,32,32),holes:[rect(4,4,24,24).reverse()]},{outer:rect(48,0,8,8),holes:[]}]);
+ const inner=building(-1190,-1190,[{outer:rect(0,0,4,4),holes:[]}]);
+ const left=add('junction',{kind:'point',position:xyz(-1280,-1248)},{}),right=add('junction',{kind:'point',position:xyz(-1100,-1248)},{});
+ const bent=add('road',{kind:'path',interior:[xyz(-1200,-1264)]},{startId:left.id,endId:right.id,width:6,class:'ordinary',rights:'public'});
+ const before=rcHost('off').open(nwEncodeNativeDocument(source)).document.project;
+ const baseRows=rcIndexRows(before),baseJSON=JSON.stringify(baseRows),baseScan=rcContest(baseRows,'scan',1);
+ assert(baseScan.pairs.some(([k,x,y])=>k==='buildingBuilding'&&[x,y].includes(courtyard.id)&&[x,y].includes(inner.id)));
+ // Independently validated, detached edits; no public index authority.
+ const staged=structuredClone(before),es=new Map(staged.world.entities.map(e=>[e.id,e]));
+ es.get(inner.id).geometry.transform.x+=8;es.get(bent.id).geometry.interior[0].y-=16;
+ const after=nwValidateRelationships(staged,nwCreateStructureMeter(),{strictConnectivity:true});assert.equal(after.stage,'relationships');
+ const next=rcIndexRows(staged),full=rcContest(next,'scan',3);
+ const telemetry=nwValidateGeometry(staged,nwCreateStructureMeter(),{pairTelemetry:true}).pairTelemetry;
+ for(const k of ['roadRoad','buildingBuilding','roadBuilding'])assert.equal(full.samples[0].narrow[k],telemetry[k+'Narrow']);
+ for(const kind of ['grid-16','grid-48','grid-128']){
+  const rebuild=rcContest(next,kind,3),update=rcContest(next,kind,3,baseRows);
+  assert.deepEqual(rebuild.pairs,full.pairs);assert.deepEqual(update.pairs,full.pairs);assert.deepEqual(update.storage,rebuild.storage);
+  assert.equal(update.update.changed,2);assert.equal(JSON.stringify(baseRows),baseJSON);
+  console.log('ROYAL_CARTOGRAPHER_UPDATE '+JSON.stringify({kind,baseDigest:digest(before),afterDigest:digest(staged),candidateDigest:hash(JSON.stringify(full.pairs)),candidatePairs:full.pairs.length,fullWork:full.samples[0].queryWork,rebuildWork:rebuild.buildWork,originalBuildWork:update.buildWork,update:update.update,queryWork:update.samples[0].queryWork,storage:update.storage,heapMetric:'logical storage only'}));
+ }
+ const invalid={roads:next.roads,buildings:next.buildings.slice(1)};
+ assert.throws(()=>rcContest(invalid,'grid-16',1,baseRows),/fixed-inventory/);
+});
