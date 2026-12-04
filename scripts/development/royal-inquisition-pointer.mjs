@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {nwRenderPlan} from '../../src/native/preview-renderer.js';
-import {nwAreaHandleLayout} from '../../src/native/preview-handles.js';
+import {nwAreaHandleLayout,nwBoundaryHandleLayout} from '../../src/native/preview-handles.js';
 import {nwCaptureCameraFrame,nwFramePoint} from './native-browser-helpers.mjs';
 import {verifyRequestedGeometry} from './royal-inquisition-witness.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
@@ -88,7 +88,7 @@ export async function runPointer({page,row,get,snapshot,ids,rng}){
    entry.expected=q;const after=await commit(before,ids.building,q);await checkHistory(before,after);
   });
  }
- for(const name of ['rotate-quarter-first','rotate-quarter-again','rotate-oblique','resize-corner']){
+ for(const name of ['rotate-quarter-first','rotate-quarter-again','rotate-oblique']){
   await record(name,async entry=>{
    const before=await snapshot(),f=await frame(),layout=nwAreaHandleLayout(nwRenderPlan(before.project),[ids.building],f.camera,f.rect.width,f.rect.height);
    assert(layout);const c=layout.handles[0],worldPivot=layout.pivot;
@@ -102,6 +102,34 @@ export async function runPointer({page,row,get,snapshot,ids,rng}){
    entry.expected=q;await drag(from,to,before,entry);const after=await commit(before,ids.building,q);await checkHistory(before,after);
   });
  }
+ // A physical corner on a simple building now expands its two local
+ // supporting boundaries, not a proportional world-aligned scale.
+ await record('resize-corner',async entry=>{
+  const before=await snapshot(),f=await frame(),e=getEntity(before,ids.building),g=e.geometry,angle=g.transform.rotation;
+  const layout=nwBoundaryHandleLayout(nwRenderPlan(before.project),[e.id],f.camera,f.rect.width,f.rect.height,null,angle);
+  const grip=layout?.handles.find(h=>h.kind==='scale'&&h.corner==='se');assert(grip,'Missing local southeast corner');
+  const from=rounded({x:f.rect.x+grip.x,y:f.rect.y+grip.y}),c=Math.cos(angle),s=Math.sin(angle);
+  // Move both sides outward by a small independent physical displacement.
+  const u=.7+rng(4)/10,v=-.6-rng(4)/10;
+  const to=rounded({x:from.x+(c*u-s*v)*f.camera.zoom,y:from.y-(s*u+c*v)*f.camera.zoom});
+  const d=delta(from,to,f.camera.zoom),dx=c*d.dx+s*d.dy,dy=-s*d.dx+c*d.dy;
+  assert(dx>0&&dy<0,'Expected outward local displacement');
+  const outer=g.polygons[0].outer,mx=Math.max(...outer.map(p=>p.x)),my=Math.min(...outer.map(p=>p.y));
+  assert.equal(outer.length,4);assert.equal(g.polygons.length,1);assert.equal(g.polygons[0].holes.length,0);
+  entry.expected={operation:'corner-boundary',targetId:e.id,corner:'se',...d,localDx:dx,localDy:dy};
+  await drag(from,to,before,entry);await ready();assert.match(await get('nw-preview-label').textContent(),/corner boundary expansion/);
+  await get('nw-map').focus();await page.keyboard.press('e');const after=await snapshot();
+  assert.equal(after.revision,before.revision+1);assert(await get('nw-apply').isDisabled());
+  const expected=structuredClone(before.project),target=expected.world.entities.find(x=>x.id===e.id),actual=getEntity(after,e.id);
+  const next=actual.geometry.polygons[0].outer;assert.equal(next.length,outer.length);
+  for(let i=0;i<outer.length;i++){
+   const a=outer[i],b=next[i],x=a.x===mx?a.x+dx:a.x,y=a.y===my?a.y+dy:a.y;
+   assert(Math.abs(b.x-x)<1e-8&&Math.abs(b.y-y)<1e-8,'Incorrect local corner vertex '+i);
+   if(a.x!==mx)assert.equal(b.x,a.x);if(a.y!==my)assert.equal(b.y,a.y);
+  }
+  target.geometry.polygons[0].outer=next;assert.deepEqual(after.project,expected,'Corner changed unrelated geometry, pose or relations');
+  await checkHistory(before,after);
+ });
  await record('vertex-drag',async entry=>{
   await focus(ids.region,'region');await get('nw-tool-vertices').click();await get('nw-vertex-mode').selectOption('points');
   const before=await snapshot(),f=await frame(),region=getEntity(before,ids.region),v=region.geometry.polygons[0].outer[0];

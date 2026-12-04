@@ -40,7 +40,23 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
     try{info.progress=JSON.parse(await readFile(join(folder,'engine-progress.json'),'utf8'));}catch{}
     engine.failures.push(...r.failures);engine.refusals.push(...r.refusals);engine.work.push(...r.work);
     if(Array.isArray(r.urban)){const keys=new Set();for(const u of r.urban){const key=u.case+'|'+u.trial;if(!lane.cases.includes(u.case)||!urbanTrials.includes(u.trial)||keys.has(key)||u.seed!==seedFor(u.case)||u.preset!==presetFor(u.case))throw Error('Urban evidence identity mismatch');keys.add(key);engine.urban.push(u);}if(keys.size!==lane.cases.length*urbanTrials.length)fail(label,'Urban coverage incomplete');}else fail(label,'Urban evidence absent');
-    if(lane.lane===1){if(Array.isArray(r.sensitivity))engine.sensitivity.push(...r.sensitivity);else fail(label,'Mutation evidence missing');}
+    if(lane.lane===1){
+      if(Array.isArray(r.sensitivity))engine.sensitivity.push(...r.sensitivity);else fail(label,'Mutation evidence missing');
+      if(profile==='deep'){
+       try{
+        const report=JSON.parse(await readFile(join(folder,'replication-trials.json'),'utf8')),sizes=[8,16,32,64,128,256,512,1024],cohorts=['decorative','disconnected'];
+        const expected=cohorts.flatMap(c=>sizes.map(n=>c+':'+n));
+        if(report.source!==source||!equal(report.sizes,sizes)||!Array.isArray(report.rows)||!equal(report.rows.map(x=>x.cohort+':'+x.count),expected))throw Error('Replication trial coverage differs from plan');
+        for(const row of report.rows){
+         if(row.offset!==250||!['accepted','resource-refusal'].includes(row.status)||!Number.isFinite(row.elapsedMs)||row.elapsedMs<0)throw Error('Invalid replication outcome');
+         if(row.status==='accepted'&&(row.created!==row.count||row.work?.review?.success!==true||row.work?.apply?.success!==true))throw Error('Incomplete successful replication evidence');
+         if(row.status==='resource-refusal'&&(row.count<=16||row.code!=='RESOURCE_EXHAUSTED'||!['fixture','review','apply'].includes(row.phase)))throw Error('Unexpected replication refusal');
+        }
+        engine.replication={planned:expected.length,observed:report.rows.length,accepted:report.rows.filter(x=>x.status==='accepted').length,resourceRefusals:report.rows.filter(x=>x.status==='resource-refusal').length,rows:report.rows};
+        await copyFile(join(folder,'replication-trials.json'),join(dir,'replication-trials.json'));
+       }catch(e){fail('engine replication',String(e.message));}
+      }
+     }
     else if(r.sensitivity!==undefined)fail(label,'Unexpected mutation lane');
     if(r.summary?.coverageComplete!==true||r.refusals.length||r.failures.length)fail(label,'Engine coverage/refusal/failure gate');
     for(const [bucket,rows] of Object.entries(r.coverage))for(const [key,v] of Object.entries(rows)){
@@ -66,7 +82,7 @@ if(witnessCount!==expectedWitness)fail('engine witness','Independent geometry wi
 if(!sensitivityComplete)fail('engine sensitivity','Missing, inconclusive or surviving mutants: '+engine.sensitivity.filter(r=>!['detected-by-assertion','detected-by-engine-rejection'].includes(r.status)).map(r=>r.id+' ('+r.status+')').join(', '));
 const urbanStatuses=engine.urban.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{}),urbanComplete=engine.urban.length===p.count*urbanTrials.length&&engine.urban.every(r=>['accepted','expected-refusal'].includes(r.status));
 if(!urbanComplete)fail('engine urban','Urban coverage requires review: '+JSON.stringify(urbanStatuses));
-engine.summary={urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+engine.summary={...(profile==='deep'?{replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 const keys=browser.cases.flatMap(r=>r.keys);
 browser.summary={passed:browser.cases.filter(r=>r.status==='passed').length,failed:browser.cases.filter(r=>r.status==='failed').length,keys:keys.reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:keys.filter(r=>r.status==='committed').length,canceled:keys.filter(r=>r.status==='canceled').length};
 if(browser.cases.length!==browser.plannedCases||browser.summary.committed+browser.summary.canceled!==browser.plannedCases*p.keyTrials||['a','d','w','s'].some(k=>browser.summary.keys[k]!==browser.plannedCases*p.keyTrials/4))fail('browser aggregate','Global mounted coverage incomplete');
