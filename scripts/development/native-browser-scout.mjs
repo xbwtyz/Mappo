@@ -576,12 +576,13 @@ for(const engine of [chromium,firefox]){
   assert(!canvasUndone.project.world.entities.some(e=>e.id===canvasRegion.id));
   await get('nw-redo').click();const canvasRedone=await snapshot();assert.deepEqual(canvasRedone.project,canvasAfter.project);assert.equal(canvasRedone.revision,canvasUndone.revision+1);
   console.log('ROYAL_LIVING_CANVAS '+JSON.stringify({engine:engine.name(),pointer:true,hole:true,cancel:true,liveImmutable:true,reviewApply:true,undoRedo:true}));
+  {
   // RL-4B: region vertex drag, then shared-edge placement at bounded 32:9.
   const sculptBase=await snapshot();
   await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(canvasRegion.id);
   await get('nw-tool-vertices').click();await get('nw-vertex-mode').selectOption('points');
-  const sculptFrame=await captureDrawFrame(),vertex=canvasRegion.geometry.polygons[0].outer[0],screen=nwFramePoint(sculptFrame,vertex);
-  await page.mouse.move(Math.round(screen.x),Math.round(screen.y));await page.mouse.down();await page.mouse.move(Math.round(screen.x)-18,Math.round(screen.y)-12,{steps:4});
+  const sculptFrame=await captureDrawFrame(),vertex=canvasRegion.geometry.polygons[0].outer[0],sculptScreen=nwFramePoint(sculptFrame,vertex);
+  await page.mouse.move(Math.round(sculptScreen.x),Math.round(sculptScreen.y));await page.mouse.down();await page.mouse.move(Math.round(sculptScreen.x)-18,Math.round(sculptScreen.y)-12,{steps:4});
   assert.deepEqual(await snapshot(),sculptBase);await page.mouse.up();
   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),sculptBase);
   await get('nw-map').focus();await page.keyboard.press('e');const sculpted=await snapshot(),sculptRegion=sculpted.project.world.entities.find(e=>e.id===canvasRegion.id);
@@ -601,6 +602,7 @@ for(const engine of [chromium,firefox]){
   assert.equal(aEdge,bEdge);assert(aEdge>30&&aEdge<40);assert.deepEqual(wideAfter.project.world.entities.filter(e=>![sculptA,sculptB].includes(e.id)),wideBase.project.world.entities.filter(e=>![sculptA,sculptB].includes(e.id)));assert.deepEqual(wideAfter.project.world.relations,wideBase.project.world.relations);
   await page.setViewportSize({width:1600,height:900});
   console.log('ROYAL_SCULPTOR '+JSON.stringify({engine:engine.name(),vertexDrag:true,sharedEdge:true,liveImmutable:true,unrelatedPreserved:true,undoRedo:true,ultrawide:true}));
+  }
   // RC-7B: prove the actual compiled editor uses the ratified path, not
   // merely the test host. Same fixture, real public Review/Apply, exact
   // reference result, exact production work and unchanged receipt shape.
