@@ -29,14 +29,15 @@ export function nwMovePolicy(w,effects,targetId,m){
 export function nwMoveRoadEnds(road,es){return [es.get(road.payload.startId).geometry.position,es.get(road.payload.endId).geometry.position];}
 export function nwMoveStation(a,b,p,width,side){
  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
- if(!len||dx!==0&&dy!==0)nwMoveFail('access station remapping needs straight axis-aligned road','MOVE_STATION_CONFLICT');
+ if(!len)nwMoveFail('access station remapping needs nondegenerate road','MOVE_STATION_CONFLICT');
  const ux=dx/len,uy=dy/len,sign=side==='left'?1:-1,r=width/2;
  const distance=(p.x-a.x)*ux+(p.y-a.y)*uy;
  const x=a.x+ux*distance-uy*r*sign,y=a.y+uy*distance+ux*r*sign;
  if(Math.hypot(x-p.x,y-p.y)>0.001||distance<=0.001||distance>=len-0.001)nwMoveFail('road move would disconnect an existing access station','MOVE_STATION_CONFLICT');
  return distance;
 }
-// Locate a fixed access terminal against the complete staged bent centreline.
+// Locate a fixed access terminal against the complete staged centreline.
+// Oblique straight roads use the same unique-station witness as bent roads.
 // Require a unique interior station, preserving the original exact locator
 // when its represented distance still resolves to the same physical point.
 export function nwMoveBentStation(road,es,p,old,m){
@@ -56,7 +57,7 @@ export function nwMoveBentStation(road,es,p,old,m){
   }
   prefix=end;
  }
- if(matches.length!==1)nwMoveFail('bent road move requires unique continuing access station','MOVE_STATION_CONFLICT');
+ if(matches.length!==1)nwMoveFail('road move requires unique continuing access station','MOVE_STATION_CONFLICT');
  return matches[0];
 }
 // Repair existing exclusive generated routes. Keep the entrance and its
@@ -189,7 +190,7 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
    const p=path.geometry.points[r.payload.sourcePort.end==='start'?0:path.geometry.points.length-1];
    const [a,b]=nwMoveRoadEnds(road,after),old=r.payload.targetPort;
    let distance,roadId=road.id,side=old.side;
-   try{distance=road.geometry.interior.length?nwMoveBentStation(after.get(road.id),after,p,old,m):nwMoveStation(a,b,p,road.payload.width,old.side);}
+   try{distance=road.geometry.interior.length||a.x!==b.x&&a.y!==b.y?nwMoveBentStation(after.get(road.id),after,p,old,m):nwMoveStation(a,b,p,road.payload.width,old.side);}
    catch(e){
     if(!repairRoadAccess||!nwDiagnosticCodeIs(e,'MOVE_STATION_CONFLICT'))throw e;
     let repair;

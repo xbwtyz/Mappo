@@ -111,3 +111,33 @@ test('RR-B04 fractional translation constructs recovered entrance from authorita
  nwVerifyAccessDelta(p,after,intent,chosen.plan,chosen.proposal.effects);
  for(const e of p.world.entities)if(e.id!==b.id&&e.id!==path.id)assert.deepEqual(get(after,e.id),e);
 });
+
+// RR-B02: isolate the actual saved oblique road and its four served routes.
+// Longitudinal movement leaves the physical access terminals stationary.
+test('RR-B02 saved oblique road admits direct longitudinal single and group moves',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {nwBuildGroupTranslation}=await import('../src/native/world-group-translation.js');
+ const {nwVerifyGroupMovementDelta}=await import('../src/native/world-group-delta.js');
+ const {nwValidateRelationships}=await import('../src/native/world-relationships.js');
+ const p=JSON.parse(readFileSync(new URL('./fixtures/royal-renovations/rr-b02.json',import.meta.url),'utf8')).project,w=p.world;
+ const road=w.entities.find(e=>e.id.endsWith(':183')),a=get(p,road.payload.startId).geometry.position,b=get(p,road.payload.endId).geometry.position;
+ assert.notEqual(a.x,b.x);assert.notEqual(a.y,b.y);
+ const connections=w.relations.filter(r=>r.kind==='connection'&&r.targetId===road.id),pathIds=new Set(connections.map(r=>r.sourceId));
+ const bindings=w.relations.filter(r=>r.kind==='access-binding'&&pathIds.has(r.targetId));
+ assert.equal(connections.length,4);assert.equal(bindings.length,4);
+ const ids=new Set([road.id,road.payload.startId,road.payload.endId,...pathIds,...bindings.map(r=>r.sourceId)]);
+ const base={...p,world:{...w,entities:w.entities.filter(e=>ids.has(e.id)),relations:w.relations.filter(r=>ids.has(r.sourceId)&&ids.has(r.targetId))}};
+ nwValidateRelationships(base);
+ const len=Math.hypot(b.x-a.x,b.y-a.y),dx=(b.x-a.x)/len*.5,dy=(b.y-a.y)/len*.5;
+ const single={targetId:road.id,dx,dy},group={operation:'group-translate',targetIds:[road.id,road.payload.startId],dx,dy};
+ const before=structuredClone(base);
+ const s=nwBuildTranslation(base,single),g=nwBuildGroupTranslation(base,group);
+ nwVerifyTranslationDelta(base,s.project,single,s.effects);
+ nwVerifyGroupMovementDelta(base,g.project,group,{strategy:'direct'},g.effects);
+ for(const after of [s.project,g.project]){
+  for(const id of pathIds)assert.deepEqual(get(after,id),get(base,id));
+  for(const r of connections){const n=after.world.relations.find(e=>e.id===r.id);assert.equal(n.targetId,road.id);assert.equal(n.payload.targetPort.side,r.payload.targetPort.side);assert(Math.abs(n.payload.targetPort.distance-(r.payload.targetPort.distance-.5))<1e-9);}
+ }
+ assert.deepEqual(base,before);
+ assert.throws(()=>nwBuildTranslation(base,{targetId:road.id,dx:0,dy:1}),/station|disconnect/);
+});

@@ -95,7 +95,7 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
   if(t&&t.roadMotion!=='stationary'&&!(b?.moves&&t.roadMotion==='rigid')){
    const road=old.get(t.roadId),r=edges.get(t.id);
    const [a,z]=nwMoveRoadEnds(road,after),p=points[t.end==='start'?0:points.length-1];
-   const distance=road.geometry.interior.length?nwMoveBentStation(after.get(road.id),after,p,r.payload.targetPort,m):nwMoveStation(a,z,p,road.payload.width,t.side);
+   const distance=road.geometry.interior.length||a.x!==z.x&&a.y!==z.y?nwMoveBentStation(after.get(road.id),after,p,r.payload.targetPort,m):nwMoveStation(a,z,p,road.payload.width,t.side);
    if(distance!==t.distance){
     changedEdges.set(r.id,{...r,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance}}});
     mark({id:r.id,kind:r.kind,action:'rebind',actor:'automated'});

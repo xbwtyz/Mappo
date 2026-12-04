@@ -172,13 +172,14 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
   }
   if(!eq(expected,n.geometry.points))nwGroupDeltaFail('exact direct path displacement differs');
   if(edge&&roadMoves&&!co){
-   if(provider.geometry.interior.length){
+   const a=next.get(provider.payload.startId).geometry.position,b=next.get(provider.payload.endId).geometry.position;
+   if(provider.geometry.interior.length||a.x!==b.x&&a.y!==b.y){
     const p=points[edge.payload.sourcePort.end==='start'?0:points.length-1],station=edge.payload.targetPort,distance=nwMoveBentStation(next.get(provider.id),next,p,station,m),nr=newEdges.get(edge.id);
     if(!eq({...edge,payload:{...edge.payload,targetPort:{...station,distance}}},nr))nwGroupDeltaFail('direct bent station delta differs');
     if(distance!==station.distance)mark(edge,'rebind');handled.add(edge.id);continue;
    }
-   const a=next.get(provider.payload.startId).geometry.position,b=next.get(provider.payload.endId).geometry.position,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-   if(!len||dx!==0&&dy!==0)nwGroupDeltaFail('direct remap requires axis aligned provider');
+   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+   if(!len)nwGroupDeltaFail('direct remap requires nondegenerate provider');
    const p=points[edge.payload.sourcePort.end==='start'?0:points.length-1],ux=dx/len,uy=dy/len,distance=(p.x-a.x)*ux+(p.y-a.y)*uy,station=edge.payload.targetPort,sign=station.side==='left'?1:-1,radius=provider.payload.width/2;
    if(distance<=0.001||distance>=len-0.001||Math.hypot(a.x+ux*distance-uy*radius*sign-p.x,a.y+uy*distance+ux*radius*sign-p.y)>0.001)nwGroupDeltaFail('direct station disconnected');
    const nr=newEdges.get(edge.id);
