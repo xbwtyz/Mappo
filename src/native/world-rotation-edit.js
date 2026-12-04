@@ -18,7 +18,7 @@ function nwRotationEditContext(base,request,m){
  for(const id of intent.targetIds){
   m.spend();const target=entities.get(id);
   if(!target)nwRotationEditFail('unknown root','INVALID_INPUT',id);
-  if(!['parcel','building','road','junction'].includes(target.kind))nwRotationEditFail('unsupported selected root','UNSUPPORTED_CAPABILITY',id);
+  if(!['parcel','building','road','junction','region','settlement'].includes(target.kind))nwRotationEditFail('unsupported selected root','UNSUPPORTED_CAPABILITY',id);
   if(target.kind==='junction')endpoints.add(id);
   if(target.kind==='road'){endpoints.add(target.payload.startId);endpoints.add(target.payload.endId);}
  }

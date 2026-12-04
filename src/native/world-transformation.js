@@ -145,12 +145,12 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
  }
  const target=es.get(intent.targetId);
  if(repairRoadAccess&&!['road','junction'].includes(target?.kind))nwMoveFail('road repair requires a road or junction','INTERNAL_VERIFICATION_DEFECT');
- if(!target||!['parcel','building','junction','road'].includes(target.kind))nwMoveFail('select a parcel, building, junction or road','INVALID_INPUT');
+ if(!target||!['parcel','building','junction','road','region','settlement'].includes(target.kind))nwMoveFail('select a parcel, building, junction or road','INVALID_INPUT');
  function effect(id,kind,action){effects.set(id,{id,kind,action});}
  function replace(e,g,action){m.spend();changed.set(e.id,{...e,geometry:g});effect(e.id,e.kind,action);}
  function translatePoint(e){replace(e,{...e.geometry,position:nwMovePoint(e.geometry.position,dx,dy)},'translate');}
  const g=target.geometry;
- if(target.kind==='parcel'){
+ if(['parcel','region','settlement'].includes(target.kind)){
   const ring=ps=>ps.map(p=>{m.spend();return nwMovePoint(p,dx,dy);});
   replace(target,{...g,polygons:g.polygons.map(p=>({outer:ring(p.outer),holes:p.holes.map(ring)}))},'translate');
  }else if(target.kind==='building'){

@@ -82,6 +82,8 @@ export function nwResolveRotationPivot(project, intent, meter) {
     const entity = entities.get(id);
     if (!entity) nwRotationFail('unknown selected root', 'INVALID_INPUT', id);
     switch (entity.kind) {
+      case 'region':
+      case 'settlement':
       case 'parcel':
       case 'building':
         for (const { outer } of nwGeometryWorldPolygons(entity, meter)) {

@@ -26,7 +26,7 @@ import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacemen
 // Editor-only preference: never modify external API requests.
 export function nwEditorConnectivityRequest(request,enabled,policy,targetKind){
  if(!enabled||Object.hasOwn(request,'allowAccessLoss')||request.directOnly===true||
-    !policy.permissiveOperations.includes(request.operation)||request.operation==='translate'&&targetKind==='parcel')return request;
+    !policy.permissiveOperations.includes(request.operation)||request.operation==='translate'&&['parcel','region','settlement'].includes(targetKind))return request;
  return {...request,allowAccessLoss:true};
 }
 export function nwEditorConnectivityText(review){
@@ -721,18 +721,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-selected-kind').textContent=group?'Multiple selection':info?info.kind:'No selection';
   el('nw-selected-id').textContent=info?.id||'';
   showDetails(info);if(group)el('nw-details').textContent='Multiple selection · select one object to inspect its individual properties.';
-  el('nw-preview').disabled=group?!groupMovable:!info||!['parcel','building','road','junction'].includes(info.kind);
-  el('nw-rotate').disabled=!roots.length||roots.some(e=>!['parcel','building','road','junction'].includes(e.kind))||roots.length===1&&roots[0].kind==='junction';
+  el('nw-preview').disabled=group?!groupMovable:!info||!['parcel','building','road','junction','region','settlement'].includes(info.kind);
+  el('nw-rotate').disabled=!roots.length||roots.some(e=>!['parcel','building','road','junction','region','settlement'].includes(e.kind))||group&&roots.some(e=>['region','settlement'].includes(e.kind))||roots.length===1&&roots[0].kind==='junction';
   el('nw-rotation-clearance').checked=false;
-   const areaOnly=roots.length>0&&roots.every(e=>['parcel','building'].includes(e.kind));
+   const areaOnly=roots.length>0&&roots.every(e=>['parcel','building'].includes(e.kind)),scalable=areaOnly||!group&&['region','settlement'].includes(info?.kind);
    el('nw-formation-preview').disabled=!areaOnly||roots.length<2||roots.length>12;
    for(const id of ['nw-copy','nw-duplicate','nw-mirror-x','nw-mirror-y'])el(id).disabled=!areaOnly||roots.length>8;
    el('nw-paste').disabled=replicationClipboard?.base!==view;el('nw-clipboard-status').textContent=replicationClipboard?.base===view?replicationClipboard.ids.length+' copied area(s)':'Clipboard empty or stale';
-  el('nw-resize').disabled=!areaOnly||group;
+  el('nw-resize').disabled=!scalable||group;
    el('nw-group-scale').disabled=!areaOnly||!group;
    el('nw-spacing-scale').disabled=!areaOnly||!group;
-   el('nw-scale-factor').disabled=!areaOnly;
-   for(const id of ['nw-scale-space','nw-scale-x','nw-scale-y','nw-axis-scale'])el(id).disabled=!areaOnly;
+   el('nw-scale-factor').disabled=!scalable;
+   for(const id of ['nw-scale-space','nw-scale-x','nw-scale-y','nw-axis-scale'])el(id).disabled=!scalable;
    const localOption=el('nw-scale-space').querySelector('option[value=local]');localOption.disabled=info?.kind!=='building';if(localOption.disabled)el('nw-scale-space').value='world';
   el('nw-retire').disabled=group?!groupMovable:!info||!['parcel','building'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
@@ -1162,8 +1162,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     review=host.previewRoad(request);displayRoadReview(true);return review;
    }
    const target=host.view().document.project.world.entities.find(e=>e.id===request.targetId);
-   if(!target||!['parcel','building','road','junction'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported target',{},'editor');
-   if(request.allowClearance&&target.kind==='parcel'||request.allowReconstruction&&!['road','junction'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported recovery option for target',{},'editor');
+   if(!target||!['parcel','building','road','junction','region','settlement'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported target',{},'editor');
+   if(request.allowClearance&&['parcel','region','settlement'].includes(target.kind)||request.allowReconstruction&&!['road','junction'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported recovery option for target',{},'editor');
    const mode=request.operation||'coordinated';
    if((mode==='translate-access'||mode==='translate-adaptive')&&target.kind!=='building')throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: movement mode requires a building',{},'editor');
    if(selectedId!==target.id)inspect(target.id);
@@ -1623,7 +1623,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'select',label:'Select',reviewSafe:sameTool('select'),run:()=>workbench.activate('select')},
    {id:'move',label:'Move',visible:selected,reviewSafe:sameTool('move'),reason:()=>structural('nw-preview','Selection cannot move')||permissionReason('translate'),run:()=>workbench.activate('move')},
    {id:'rotate',label:'Rotate',visible:selected,reviewSafe:sameTool('rotate'),reason:()=>structural('nw-rotate','Selection cannot rotate')||permissionReason('rotate'),run:()=>workbench.activate('rotate')},
-   {id:'scale',label:'Scale',visible:selected,reviewSafe:sameTool('scale'),reason:()=>['nw-resize','nw-group-scale','nw-spacing-scale'].every(id=>el(id).disabled)?'Scaling requires eligible parcels/buildings':permissionReason('reshape'),run:()=>workbench.activate('scale')},
+   {id:'scale',label:'Scale',visible:selected,reviewSafe:sameTool('scale'),reason:()=>['nw-resize','nw-group-scale','nw-spacing-scale'].every(id=>el(id).disabled)?'Scaling requires an eligible area':permissionReason('reshape'),run:()=>workbench.activate('scale')},
    {id:'start-road',label:'Start road here',visible:()=>!!roadContextPoint&&!roadDraft,run:startRoadDraft},
    {id:'road-create',label:'Create road',reviewSafe:sameTool('road-create'),reason:c=>c.ids.length>1?'Clear the group selection to create roads':'',run:()=>workbench.activate('road-create')},
    {id:'road-shape',label:'Road shape',visible:()=>inspectorInfo?.kind==='road',reviewSafe:sameTool('road-shape'),reason:()=>inspectorInfo?.kind!=='road'?'Select one road':permissionReason('reshape'),run:()=>workbench.activate('road-shape')},

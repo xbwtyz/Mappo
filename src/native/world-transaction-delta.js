@@ -22,12 +22,18 @@ export function nwVerifyTranslationDelta(before,after,intent,reported,m=nwCreate
  for(const e of a.entities){m.spend();old.set(e.id,e);}
  for(const e of b.entities){m.spend();if(next.has(e.id)||!old.has(e.id))nwDeltaFail('entity identity changed');next.set(e.id,e);}
  const target=old.get(intent.targetId);
- if(!target||!['parcel','building','road','junction'].includes(target.kind))nwDeltaFail('invalid intent target');
+ if(!target||!['parcel','building','road','junction','region','settlement'].includes(target.kind))nwDeltaFail('invalid intent target');
  const roadRoots=target.kind==='road'?new Set([target.payload.startId,target.payload.endId]):target.kind==='junction'?new Set([target.id]):new Set();
  const displaced=p=>({...p,x:p.x+intent.dx||0,y:p.y+intent.dy||0});
  for(const e of a.entities){
   m.spend();const n=next.get(e.id);
   if(e.kind!==n.kind||e.origin!==n.origin||!nwDeltaEqual(e.payload,n.payload,m))nwDeltaFail('unexpected entity payload change');
+  if(e.id===target.id&&['region','settlement'].includes(e.kind)){
+   const ring=r=>r.map(p=>{m.spend();return displaced(p);});
+   const expected={...e.geometry,polygons:e.geometry.polygons.map(p=>({outer:ring(p.outer),holes:p.holes.map(ring)}))};
+   if(!nwDeltaEqual(expected,n.geometry,m))nwDeltaFail('exact container displacement differs');
+   nwRequireAuthority(nwCreateAuthority(a,m),{id:e.id,actor:'manual',action:'translate'},{defaultAllowed:true});
+  }
   if(roadRoots.has(e.id)&&!nwDeltaEqual({...e.geometry,position:displaced(e.geometry.position)},n.geometry,m))nwDeltaFail('exact junction displacement differs');
   if(target.kind==='road'&&e.id===target.id&&!nwDeltaEqual({...e.geometry,interior:e.geometry.interior.map(p=>{m.spend();return displaced(p);})},n.geometry,m))nwDeltaFail('exact road interior displacement differs');
   if(!nwDeltaEqual(e.geometry,n.geometry,m)){

@@ -50,7 +50,7 @@ export function nwResolveScalePivot(project,intent,m){
  const selected=new Set(intent.targetIds),found=new Set();
  for(const e of project.world.entities){
   m.spend();if(!selected.has(e.id))continue;
-  if(!['parcel','building'].includes(e.kind))throw fail('unsupported selected root','UNSUPPORTED_CAPABILITY',e.id);
+  if(!['parcel','building','region','settlement'].includes(e.kind))throw fail('unsupported selected root','UNSUPPORTED_CAPABILITY',e.id);
   if(intent.axisSpace==='local'&&e.kind!=='building')throw fail('local axes require a building pose','UNSUPPORTED_CAPABILITY',e.id);
   found.add(e.id);
  }

@@ -14,7 +14,7 @@ export function nwAreaHandleLayout(plan,ids,camera,width,height,customPivot=null
  const include=p=>{if(!Number.isFinite(p?.x)||!Number.isFinite(p?.y))return false;minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x);maxY=Math.max(maxY,p.y);return true;};
  for(const a of plan.areas){
   if(!selected.has(a.id))continue;
-  if(!['parcel','building'].includes(a.kind)||found.has(a.id))return null;
+  if(!['parcel','building','region','settlement'].includes(a.kind)||found.has(a.id))return null;
   found.add(a.id);
   for(const poly of a.polygons)for(const p of poly.outer){
    if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return null;

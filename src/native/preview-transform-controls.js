@@ -50,11 +50,11 @@ export function nwCreateTransformControls(doc,{header,toolbar,moveOptions,onLayo
    get('nw-transform-guides').disabled=busy;
    for(const id of ['nw-resize','nw-group-scale','nw-spacing-scale','nw-axis-scale'])get(id).hidden=!advanced&&get(id).disabled;
    for(const kind of ['rotate','scale']){
-    const b=get('nw-tool-'+kind);b.disabled=!allowed(kind);b.title=b.disabled?(kind==='scale'?'Scaling requires eligible parcels/buildings':'Select a supported rotation target'):kind==='scale'?'Scale eligible footprints or group spacing':'Rotate using degrees or eligible area handles';
+    const b=get('nw-tool-'+kind);b.disabled=!allowed(kind);b.title=b.disabled?(kind==='scale'?'Scaling requires eligible areas':'Select a supported rotation target'):kind==='scale'?'Scale eligible footprints or group spacing':'Rotate using degrees or eligible area handles';
     b.setAttribute('aria-describedby','nw-tool-availability');
    }
    const kind=get('nw-selected-kind').textContent;
-   const description=kind==='road'?'Road: rotation and translation handles; scaling unavailable.':kind==='junction'?'Junction: translation handles; select a network for rotation.':kind==='parcel'||kind==='building'?'Area: numeric transforms and drag handles.':kind==='Multiple selection'?'Group transforms depend on the selected object kinds.':'Select an object to see supported transforms.';
+   const description=kind==='road'?'Road: rotation and translation handles; scaling unavailable.':kind==='junction'?'Junction: translation handles; select a network for rotation.':['parcel','building','region','settlement'].includes(kind)?'Area: numeric transforms and drag handles.':kind==='Multiple selection'?'Group transforms depend on the selected object kinds.':'Select an object to see supported transforms.';
    if(availability.textContent!==description)availability.textContent=description;
    if(visibleTool!==tool){visibleTool=tool;close();if(!busy)onLayout();}
   }
