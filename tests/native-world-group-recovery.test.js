@@ -381,7 +381,9 @@ test('II-C3 moving-network admission rejects an obstructed ordinary station befo
  // staged geometry, not to the accepted project or its relationship graph.
  const a=ordinary.points[0],b=ordinary.points[1],x=(a.x+b.x)/2,y=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
  assert(len>0);
- const j=staged.get(road.payload.startId),start='local-blocker-start',end='local-blocker-end',blocker='local-blocker-road';
+ const j=staged.get(road.payload.startId),prefix=road.id.slice(0,road.id.lastIndexOf(':')+1);
+ const [start,end,blocker]=[900001,900002,900003].map(n=>prefix+n);
+ for(const id of [start,end,blocker])assert(!staged.has(id));
  staged.set(start,{...j,id:start,geometry:{...j.geometry,position:{x:x-dy/len*10,y:y+dx/len*10,z:0}}});
  staged.set(end,{...j,id:end,geometry:{...j.geometry,position:{x:x+dy/len*10,y:y-dx/len*10,z:0}}});
  staged.set(blocker,{...road,id:blocker,geometry:{...road.geometry,interior:[]},payload:{...road.payload,startId:start,endId:end}});
