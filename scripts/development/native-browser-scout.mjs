@@ -5,6 +5,7 @@ import {chromium,firefox} from 'playwright';
 import {nwExpectedApiInventory,nwCaptureCameraFrame,nwFramePoint,nwExpectedEffectText,nwDc5Fixture} from './native-browser-helpers.mjs';
 import {nwRenderPlan} from '../../src/native/preview-renderer.js';
 import {nwAreaHandleLayout,nwBoundaryHandleLayout} from '../../src/native/preview-handles.js';
+import {nwVertexGuide,nwPhysicalBoundarySide,nwExteriorGripLayout,nwBoundaryDisplacement} from '../../src/native/preview-vertices.js';
 import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
 import {qualifyRotationApi,verifyRotationWitnesses} from './native-browser-rotation.mjs';
 import {verifyNativePreview} from './native-standalone.mjs';
@@ -1156,6 +1157,22 @@ for(const engine of [chromium,firefox]){
    }
    await get('nw-transform-guides').uncheck();
    console.log('ROYAL_COURTYARD_RESIZE '+JSON.stringify({engine:engine.name(),side:true,corner:true,holeScales:true,anchor:true,immutableReview:true,undo:true}));
+   // A new decorative building with skewed edges, independent of courtyard tests.
+   const angledId=await page.evaluate(()=>{const api=window.Mappo,r=api.edit.preview({operation:'building-create',minX:870,minY:600,maxX:930,maxY:660,height:4});api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const id=r.effects[0].id,q=api.edit.preview({operation:'vertex-move',vertices:[{targetId:id,polygonIndex:0,ringIndex:0,vertexIndex:2}],dx:-12,dy:-8},api.edit.vertexReference());api.edit.apply(q.reviewId,q.effects.map(e=>e.id));return id;});
+   await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(angledId);await get('nw-tool-select').click();await get('nw-fit').click();await get('nw-transform-guides').check();
+   const angledFrame=await captureDrawFrame(),angledBase=await snapshot(),angledEntity=entity(angledBase,angledId),angledPlan=nwRenderPlan(angledBase.project),angledGuide=nwVertexGuide(angledPlan,angledId);
+   const angledLayout=nwExteriorGripLayout(nwBoundaryHandleLayout(angledPlan,[angledId],angledFrame.camera,angledFrame.rect.width,angledFrame.rect.height,null,angledEntity.geometry.transform.rotation),angledGuide,angledFrame.camera,angledFrame.rect.width,angledFrame.rect.height);
+   const skew=angledLayout.handles.find(h=>h.boundaryKey);assert(skew,'no physical angled edge grip');const skewSide=nwPhysicalBoundarySide(angledGuide,skew.boundaryKey);
+   const start={x:Math.round(angledFrame.rect.x+skew.x),y:Math.round(angledFrame.rect.y+skew.y)},delta={x:Math.round(skewSide.axis.x*10),y:Math.round(-skewSide.axis.y*10)};
+   await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(start.x+delta.x,start.y+delta.y,{steps:4});
+   assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),angledBase);
+   await page.mouse.up();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.match(await get('nw-preview-label').textContent(),/boundary expansion/);
+   await get('nw-apply').click();const angledAfter=await snapshot(),beforeRing=angledEntity.geometry.polygons[0].outer,afterRing=entity(angledAfter,angledId).geometry.polygons[0].outer,i=skewSide.edge.address.vertexIndex,j=(i+1)%beforeRing.length;
+   assert.notDeepEqual(afterRing[i],beforeRing[i]);for(let k=0;k<beforeRing.length;k++)if(k!==i&&k!==j)assert.deepEqual(afterRing[k],beforeRing[k]);
+   const moved={x:afterRing[i].x-beforeRing[i].x,y:afterRing[i].y-beforeRing[i].y},edgeVector={x:beforeRing[j].x-beforeRing[i].x,y:beforeRing[j].y-beforeRing[i].y};
+   assert(Math.abs(moved.x*edgeVector.x+moved.y*edgeVector.y)<1e-7);assert.deepEqual(angledAfter.project.world.relations,angledBase.project.world.relations);
+   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,angledBase.project);await get('nw-transform-guides').uncheck();
+   console.log('ROYAL_ANGLES '+JSON.stringify({engine:engine.name(),physicalSkewGrip:true,normalMotion:true,untouchedVertices:true,undo:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }

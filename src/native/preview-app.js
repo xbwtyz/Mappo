@@ -10,7 +10,7 @@ import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDr
 import { nwCreateRecoverySlot } from './preview-intelligence.js';
 import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwPreferenceLabel,nwLoadPreferences,nwSavePreferences} from './preview-preferences.js';
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
-import { nwVertexGuide,nwVertexPick,nwVertexInsertionHit,nwVertexMovementPoints,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
+import { nwVertexGuide,nwVertexPick,nwVertexInsertionHit,nwVertexMovementPoints,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwPhysicalBoundarySide,nwExteriorGripLayout,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay,nwDiagnosticAdvice } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
@@ -267,8 +267,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   // independently checks all dependent records and exact effects.
   const denied={move:!!permissionReason('translate'),rotate:!!permissionReason('rotate'),scale:!!permissionReason('reshape')};
   const guide=selectedIds.length===1?nwVertexGuide(plan,selectedIds[0]):null;
-  const angle=layout.localFrame?.angle??0;
-  return {...layout,handles:layout.handles.filter(h=>!denied[h.kind]&&(!h.edge||nwBoundarySide(guide,h.edge,angle))&&(h.kind!=='scale'||!h.corner||nwBoundaryCorner(guide,h.corner,angle)))};
+  const courtyard=selectedIds.length===1&&inspectorRoots[0]?.kind==='building'&&inspectorRoots[0].geometry.polygons.some(p=>p.holes.length>0);
+  return nwExteriorGripLayout(layout,guide,camera,width,height,courtyard,denied);
  }
  // Instruments follow the visible geometry, not an invisible accepted pose.
  // A live/reviewed rotation or scale retains its original transaction pivot.
@@ -740,8 +740,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     const {width,height}=dimensions(),layout=visibleAreaHandles(host.view(),width,height),h=nwPickAreaHandle(layout,hoverPoint,9,workbench.handleMode());
     if(h&&(h.kind!=='pivot'||layout.handles.some(v=>v.kind==='rotate'||v.kind==='scale'))){
      hoverId=null;
-     el('nw-hover').textContent=h.kind==='pivot'?(review?'Pivot · finish or discard the current edit first':'Pivot · drag to set rotation/scale center · double-click to reset'):h.kind==='rotate'?'Rotate · drag around pivot':h.kind==='move'?'Move · drag along '+h.axis.toUpperCase()+' axis':h.edge?'Expand or contract this boundary · drag perpendicular to edge':'Expand or contract two adjacent boundaries · drag corner'+(layout.localFrame?' · building axes':'');
-     canvas.style.cursor=h.kind==='pivot'||h.kind==='move'?'grab':h.kind==='rotate'?'crosshair':h.edge?(['e','w'].includes(h.edge)?'ew-resize':'ns-resize'):['ne','sw'].includes(h.corner)?'nesw-resize':'nwse-resize';
+     el('nw-hover').textContent=h.kind==='pivot'?(review?'Pivot · finish or discard the current edit first':'Pivot · drag to set rotation/scale center · double-click to reset'):h.kind==='rotate'?'Rotate · drag around pivot':h.kind==='move'?'Move · drag along '+h.axis.toUpperCase()+' axis':(h.edge||h.boundaryKey)?'Expand or contract this boundary · drag perpendicular to edge':'Expand or contract two adjacent boundaries · drag corner'+(layout.localFrame?' · building axes':'');
+     canvas.style.cursor=h.kind==='pivot'||h.kind==='move'?'grab':h.kind==='rotate'?'crosshair':h.boundaryKey?'move':h.edge?(['e','w'].includes(h.edge)?'ew-resize':'ns-resize'):['ne','sw'].includes(h.corner)?'nesw-resize':'nwse-resize';
      if(previous&&!selectedIds.includes(previous))paint();
      return;
     }
@@ -1038,10 +1038,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&guidesVisible()){
     const base=host.view(),layout=areaHandles(base,width,height),visible=review?visibleAreaHandles(base,width,height):layout;
     const picked=nwPickAreaHandle(visible,start,9,workbench.handleMode());
-    const hit=picked&&layout?.handles.find(h=>h.kind===picked.kind&&h.corner===picked.corner&&h.edge===picked.edge&&h.axis===picked.axis);
+    const hit=picked&&layout?.handles.find(h=>h.kind===picked.kind&&h.corner===picked.corner&&h.edge===picked.edge&&h.axis===picked.axis&&h.boundaryKey===picked.boundaryKey);
     if(picked&&!hit){status('Handle unavailable on accepted geometry',true);return;}
     if(review&&hit?.kind==='pivot'){status('Finish or discard the current edit before changing its pivot');return;}
-    if(e.altKey&&!(hit?.kind==='scale'&&(hit.corner||hit.edge)))return;
+    if(e.altKey&&!(hit?.kind==='scale'&&(hit.corner||hit.edge||hit.boundaryKey)))return;
     if(hit?.kind==='pivot'&&workbench.active()==='select'&&layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale')){
      gesture={id:e.pointerId,start,base,target:selectedIds,pivotDrag:true,pivot:layout.pivot,priorPivot:pivotFields(),camera:{...camera},moved:false,sample:null};
      canvas.setPointerCapture(e.pointerId);return;
@@ -1049,8 +1049,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     // Holed buildings resize as one footprint, including all rings and
     // entrances. A boundary-only corner move cannot preserve that intent.
     const courtyardResize=selectedIds.length===1&&inspectorRoots[0]?.kind==='building'&&inspectorRoots[0].geometry.polygons.some(p=>p.holes.length>0);
-    if(hit?.kind==='scale'&&(hit.edge||hit.corner)&&!courtyardResize){
-     const guide=nwVertexGuide(base.plan,selectedId),angle=layout.localFrame?.angle??0,side=hit.edge?nwBoundarySide(guide,hit.edge,angle):null,corner=hit.corner?nwBoundaryCorner(guide,hit.corner,angle):null;
+    if(hit?.kind==='scale'&&(hit.edge||hit.corner||hit.boundaryKey)&&!courtyardResize){
+     const guide=nwVertexGuide(base.plan,selectedId),angle=layout.localFrame?.angle??0,side=hit.boundaryKey?nwPhysicalBoundarySide(guide,hit.boundaryKey):hit.edge?nwBoundarySide(guide,hit.edge,angle):null,corner=hit.corner?nwBoundaryCorner(guide,hit.corner,angle):null;
      if(!side&&!corner){status('Boundary is ambiguous; use vertex mode or numeric scaling',true);return;}
      gesture={id:e.pointerId,start,base,target:selectedIds,vertex:true,boundary:{guide,side,corner,entity:inspectorRoots[0],frontage:frontageGuide?.current},keys:side?(side.edges??[side.edge]).map(e=>e.key):corner.sides.map(s=>s.edge.key),camera:{...camera},moved:false,dx:0,dy:0};
      el('nw-apply').disabled=true;canvas.setPointerCapture(e.pointerId);return;

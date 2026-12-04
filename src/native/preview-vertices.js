@@ -112,6 +112,46 @@ export function nwBoundarySide(guide,side,angle=0){
  const vertices=guide.points.filter(p=>reached.has(p.key)).map(p=>p.address);
  return {edge:rows[0],edges:rows,vertices,axis};
 }
+// Exact identity of a physical exterior edge, independent of box axes.
+export function nwPhysicalBoundarySide(guide,key){
+ if(!guide?.area)return null;
+ const edge=guide.edges.find(e=>e.key===key&&e.address.ringIndex===0);
+ if(!edge)return null;
+ const dx=edge.b.x-edge.a.x,dy=edge.b.y-edge.a.y,length=Math.hypot(dx,dy);
+ return length>0&&Number.isFinite(length)?{edge,axis:{x:dy/length,y:-dx/length}}:null;
+}
+// Keep established box grips for actual supporting sides and add explicit
+// midpoint grips for every other exterior edge when screen space permits.
+// Courtyard building grips remain whole-footprint affine resize controls.
+export function nwExteriorGripLayout(layout,guide,camera,width,height,wholeFootprint=false,denied={}){
+ if(!layout)return null;
+ const angle=layout.localFrame?.angle??0,covered=new Set(),handles=[];
+ for(const h of layout.handles){
+  if(denied[h.kind])continue;
+  if(h.kind==='scale'&&!wholeFootprint){
+   if(h.edge){
+    const side=nwBoundarySide(guide,h.edge,angle);if(!side)continue;
+    for(const e of side.edges??[side.edge])covered.add(e.key);
+   }else if(h.corner&&!nwBoundaryCorner(guide,h.corner,angle))continue;
+  }
+  handles.push(h);
+ }
+ if(!wholeFootprint&&!denied.scale&&guide?.area){
+  for(const edge of guide.edges){
+   if(edge.address.ringIndex!==0||covered.has(edge.key))continue;
+   const side=nwPhysicalBoundarySide(guide,edge.key);if(!side)continue;
+   const a=nwWorldToScreen(edge.a,camera,width,height),b=nwWorldToScreen(edge.b,camera,width,height),length=Math.hypot(b.x-a.x,b.y-a.y);
+   if(length<14)continue; // zoom in to separate tiny adjacent controls
+   const anchorX=(a.x+b.x)/2,anchorY=(a.y+b.y)/2,normal={x:side.axis.x,y:-side.axis.y};
+   const h={kind:'scale',boundaryKey:edge.key,x:anchorX,y:anchorY,anchorX,anchorY,tangent:Math.atan2(b.y-a.y,b.x-a.x)};
+   // Shift the visual grip only when necessary. Its edge identity and
+   // normal remain unchanged; a connector shows the actual boundary.
+   for(let i=0;i<4&&handles.some(k=>Math.hypot(k.x-h.x,k.y-h.y)<27);i++){h.x+=normal.x*28;h.y+=normal.y*28;}
+   if(!handles.some(k=>Math.hypot(k.x-h.x,k.y-h.y)<27))handles.push(Object.freeze(h));
+  }
+ }
+ return {...layout,handles};
+}
 export function nwBoundaryDisplacement(side,dx,dy){
  const d=dx*side.axis.x+dy*side.axis.y;
  return {dx:d*side.axis.x||0,dy:d*side.axis.y||0};

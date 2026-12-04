@@ -121,7 +121,7 @@ export function nwPickAreaHandle(layout,point,radius=9,mode='all'){
  for(const h of layout.handles){
   if(mode!=='all'&&h.kind!=='pivot'&&h.kind!==mode)continue;
   const d=Math.hypot(point.x-h.x,point.y-h.y);
-  const limit=h.kind==='pivot'&&radius===9&&layout.handles.some(v=>v.kind==='rotate'||v.kind==='scale')?13:radius;
+  const limit=h.boundaryKey&&radius===9?14:h.kind==='pivot'&&radius===9&&layout.handles.some(v=>v.kind==='rotate'||v.kind==='scale')?13:radius;
   if(d<=limit&&(d<distance||d===distance&&!best)){best=h;distance=d;}
  }
  return best;
@@ -134,6 +134,11 @@ export function nwDrawAreaHandles(ctx,layout,pending=false,mode='all'){
  for(const h of handles.slice(1)){
   if(mode!=='all'&&h.kind!==mode)continue;
   if(h.kind==='scale'){
+   if(h.boundaryKey){
+    const anchor=f?nwLocalScreenPoint({x:h.anchorX,y:h.anchorY},f,true):{x:h.anchorX,y:h.anchorY};
+    if(Math.hypot(anchor.x-h.x,anchor.y-h.y)>1){ctx.beginPath();ctx.moveTo(anchor.x,anchor.y);ctx.lineTo(h.x,h.y);ctx.stroke();}
+    ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.tangent+(f?.angle??0));ctx.fillRect(-8,-4,16,8);ctx.strokeRect(-8,-4,16,8);ctx.restore();continue;
+   }
    const w=h.edge&&['n','s'].includes(h.edge)?14:h.edge?7:10;
    const height=h.edge&&['e','w'].includes(h.edge)?14:h.edge?7:10;
    ctx.fillRect(h.x-w/2,h.y-height/2,w,height);ctx.strokeRect(h.x-w/2,h.y-height/2,w,height);

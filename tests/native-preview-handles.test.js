@@ -258,7 +258,7 @@ test('Royal Dexterity D2: expanded pivot capture retains nearest handle priority
  assert.equal(nwPickAreaHandle(layout,{x:p.x+12,y:p.y},5),null);
 });
 
-import {nwVertexGuide,nwVertexInsertFraction,nwVertexInsertionHit,nwVertexMovementPoints,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual,nwBoundaryCorner,nwCornerIntent,nwCornerVisual} from '../src/native/preview-vertices.js';
+import {nwVertexGuide,nwVertexInsertFraction,nwVertexInsertionHit,nwVertexMovementPoints,nwBoundarySide,nwPhysicalBoundarySide,nwExteriorGripLayout,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual,nwBoundaryCorner,nwCornerIntent,nwCornerVisual} from '../src/native/preview-vertices.js';
 test('Royal Boundary B1: only the selected supporting edge moves, not intermediate features or holes',()=>{
  const ring=[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:12,y:10},{x:12,y:6},{x:0,y:6}],hole=[{x:2,y:2},{x:4,y:2},{x:4,y:4},{x:2,y:4}];
  const entity={id:'r',kind:'region',geometry:{polygons:[{outer:ring,holes:[hole]}]}},p={areas:[{id:'r',kind:'region',polygons:entity.geometry.polygons}],roads:[],paths:[]},g=nwVertexGuide(p,'r'),east=nwBoundarySide(g,'e');
@@ -355,4 +355,22 @@ test('Royal Chisel: selected edges share one deduplicated movement endpoint inve
  const mixed=nwVertexMovementPoints(guide,['e:0:0:0','e:0:1:0']);assert.equal(mixed.length,4);
  const pathPlan={areas:[],roads:[{id:'r',points:ring}],paths:[]},pg=nwVertexGuide(pathPlan,'r');
  assert.deepEqual(nwVertexMovementPoints(pg,['e:0:0:0','e:0:0:2']).map(p=>p.address),[1,2]);
+});
+
+test('Royal Angles: physical grips cover skew edges, track exact identity and project perpendicular motion',()=>{
+ const outer=[{x:0,y:0},{x:30,y:0},{x:40,y:35},{x:0,y:20}],camera={x:20,y:15,zoom:6},width=600,height=400;
+ for(const angle of [0,.37]){
+  const points=outer.map(p=>({x:p.x*Math.cos(angle)-p.y*Math.sin(angle),y:p.x*Math.sin(angle)+p.y*Math.cos(angle)}));
+  const plan={areas:[{id:'a',kind:'building',polygons:[{outer:points,holes:[]}]}],roads:[],paths:[]},guide=nwVertexGuide(plan,'a'),base=nwBoundaryHandleLayout(plan,['a'],camera,width,height,null,angle),layout=nwExteriorGripLayout(base,guide,camera,width,height);
+  const edges=layout.handles.filter(h=>h.boundaryKey);assert.equal(edges.length,2);assert.deepEqual(edges.map(h=>h.boundaryKey),['e:0:0:1','e:0:0:2']);
+  for(const h of edges){
+   const side=nwPhysicalBoundarySide(guide,h.boundaryKey),e=side.edge,d=nwBoundaryDisplacement(side,3,4);
+   assert(Math.abs(d.dx*(e.b.x-e.a.x)+d.dy*(e.b.y-e.a.y))<1e-9);
+   assert.equal(nwPickAreaHandle(layout,h),h);assert.equal(nwPickAreaHandle({handles:[h]},{x:h.x+13,y:h.y}),h);
+   const entity={id:'a',kind:'building',geometry:{polygons:plan.areas[0].polygons}},q=nwBoundaryIntent(entity,side,d.dx,d.dy);
+   assert.deepEqual(q,{operation:'edge-move',edge:e.address,dx:d.dx,dy:d.dy,allowAccessLoss:false});
+  }
+  assert.equal(nwExteriorGripLayout(base,guide,camera,width,height,true).handles.filter(h=>h.kind==='scale').length,8);
+  assert(!nwExteriorGripLayout(base,guide,camera,width,height,false,{scale:true}).handles.some(h=>h.kind==='scale'));
+ }
 });
