@@ -1119,6 +1119,16 @@ for(const engine of [chromium,firefox]){
    const ringAfter=await snapshot(),newBuildingRing=entity(ringAfter,buildingId);assert.equal(newBuildingRing.geometry.polygons[0].holes.length,1);
    assert.deepEqual(newBuildingRing.geometry.polygons[0].outer,originalBuilding.geometry.polygons[0].outer);assert.deepEqual(newBuildingRing.geometry.transform,originalBuilding.geometry.transform);assert.deepEqual(ringAfter.project.world.relations,ringBase.project.world.relations);
    console.log('ROYAL_BUILDING_ENGRAVER '+JSON.stringify({engine:engine.name(),contextHole:true,contextPartVisible:true,posePreserved:true,immutableReview:true}));
+   // Presentation-only: preserve command nodes, eligibility and accepted city.
+   const simplificationBase=await snapshot(),moreCommands=get('nw-more-commands');
+   await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(buildingId);
+   assert(await get('nw-inspector-copy').isVisible());assert(await get('nw-inspector-retire').isVisible());
+   assert.equal(await moreCommands.getAttribute('open'),null);
+   assert(await get('nw-inspector-workspace').isHidden());await moreCommands.locator('summary').click();
+   assert(await get('nw-inspector-workspace').isVisible());assert(await get('nw-inspector-fit').isVisible());
+   assert(await get('nw-inspector-copy').isVisible());await moreCommands.locator('summary').click();
+   assert(await get('nw-inspector-workspace').isHidden());assert.deepEqual(await snapshot(),simplificationBase);
+   console.log('ROYAL_SIMPLIFICATION '+JSON.stringify({engine:engine.name(),primaryVisible:true,secondaryDisclosure:true,acceptedUnchanged:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }

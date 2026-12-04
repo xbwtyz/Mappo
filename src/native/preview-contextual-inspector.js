@@ -18,6 +18,9 @@ export function nwInspectorFacts(info,roots,world){
 export function nwCreateContextualInspector(doc,{aside,details}){
  const make=(tag,id,text)=>{const e=doc.createElement(tag);if(id)e.id=id;if(text)e.textContent=text;return e;};
  const facts=make('dl','nw-selection-properties'),actions=make('section','nw-selection-actions');actions.setAttribute('aria-label','Selection commands');
+ const primary=make('div','nw-primary-commands'),more=make('details','nw-more-commands'),secondary=make('div','nw-secondary-commands');
+ more.append(make('summary',null,'More commands'),secondary);actions.append(primary,more);
+ const primaryIds=new Set(['vertices','frontage','road-shape','road-topology','focus','copy','stamp','duplicate','retire']);
  const picker=make('details','nw-selection-picker');picker.append(make('summary',null,'Find or filter selection'));
  for(const id of ['nw-kind','nw-entity']){const e=doc.getElementById(id);picker.append(e.closest('label')||e);}
  const clear=doc.getElementById('nw-clear');picker.append(clear);
@@ -27,14 +30,22 @@ export function nwCreateContextualInspector(doc,{aside,details}){
  const style=make('style');style.textContent=`
  #nw-selection-properties{display:grid;grid-template-columns:1fr 1.3fr;gap:6px;font-size:12px;margin:12px 0}
  #nw-selection-properties dt{font-weight:600;color:#566255}#nw-selection-properties dd{margin:0;overflow-wrap:anywhere}
- #nw-selection-actions{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+ #nw-selection-actions{display:grid;gap:6px;margin:10px 0}
+ #nw-primary-commands,#nw-secondary-commands{display:flex;flex-wrap:wrap;gap:5px}
+ #nw-more-commands{border-top:1px solid #d5dccd}
+ #nw-more-commands[hidden],#nw-primary-commands[hidden]{display:none!important}
+ #nw-more-commands summary{font-size:12px;color:#566255}
+ #nw-selection-actions .nw-command-reasons{margin:4px 0}
  .nw-command-reasons{font-size:11px;color:#795330;line-height:1.4;overflow-wrap:anywhere}
  #nw-context-menu button[hidden],#nw-selection-actions button[hidden]{display:none!important}
  #nw-context-menu .nw-command-reasons{max-width:300px;padding:5px;margin:3px}
  #nw-selection-picker{border-top:1px solid #d5dccd;margin-top:10px}#nw-selection-picker label{margin:7px 0}
  `;doc.head.append(style);
  return Object.freeze({
-  connect(commands){surface=nwCreateCommandButtons(doc,actions,'nw-inspector-',commands,id=>commands.run(id));},
+  connect(commands){
+   surface=nwCreateCommandButtons(doc,actions,'nw-inspector-',commands,id=>commands.run(id));
+   for(const button of surface.buttons)(primaryIds.has(button.dataset.command)?primary:secondary).append(button);
+  },
   render(info,roots,world,isAdvanced){
    if(priorInfo!==info||priorRoots!==roots||priorWorld!==world){
     facts.replaceChildren();for(const [label,value] of nwInspectorFacts(info,roots,world))facts.append(make('dt',null,label),make('dd',null,value));
@@ -42,6 +53,8 @@ export function nwCreateContextualInspector(doc,{aside,details}){
    }
    if(advanced!==isAdvanced){picker.open=isAdvanced;details.open=isAdvanced;advanced=isAdvanced;}
    surface?.refresh();
+   primary.hidden=!Array.from(primary.children).some(b=>!b.hidden);
+   more.hidden=!Array.from(secondary.children).some(b=>!b.hidden);
   }
  });
 }
