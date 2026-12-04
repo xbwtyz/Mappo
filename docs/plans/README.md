@@ -64,3 +64,5 @@ Royal Law II: RW-1A authority audit submitted, API 0.42.0. RW-1B scope impact pr
 Owner acceptance detour RL-A1: Insert submenu and independent container transforms submitted; Royal Law II RW-1B paused.
 
 Royal Renovations: [RR-01 Royal Inspection and defect register](0.4x/royal-renovations.md) opened after Operation Heresy qualification; owner manual acceptance pending. Royal Law II remains suspended.
+
+Royal Renovations / Royal Unification: exact runtime `684b9f239e2c90ec06817dcda882f02542a0e456` qualified Scout 47290920783 (19/19), Sentinel 47290920626; [Inspection II playable build](https://github.com/xbwtyz/Mappo/actions/runs/47290920783/artifacts/15818784115) and [focused checklist / remaining obligations](0.4x/royal-renovations.md#royal-inspection-ii--consolidated-qualification-and-owner-acceptance-gate). All five revised batches are automatically qualified; owner inspection/acceptance pending. No full Inquisition, merge, release or Law II resumption authorized.
