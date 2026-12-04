@@ -1600,7 +1600,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||gesture)return;
   if(key===editorPreferences.keys.vertices){e.preventDefault();if(!e.repeat)toggleVertexMode();return;}
-  if(key===editorPreferences.keys.move){e.preventDefault();if(!e.repeat&&workbench.canTranslate())moveKey=true;return;}
+  if(key===editorPreferences.keys.move){e.preventDefault();if(!e.repeat&&workbench.canModifierTranslate()&&vertexMode()==='off'&&!el('nw-frontage-pick').checked)moveKey=true;return;}
   if(key===editorPreferences.keys.axisX||key===editorPreferences.keys.axisY){e.preventDefault();if(!e.repeat){const axis=key===editorPreferences.keys.axisX?'x':'y',field=el('nw-drag-axis');field.value=field.value===axis?'free':axis;}return;}
   if(key===editorPreferences.keys.cycle&&hoverPoint){e.preventDefault();if(!e.repeat)try{selectAt(hoverPoint,true);}catch(err){reportError(err);}return;}
   if(key==='delete'){

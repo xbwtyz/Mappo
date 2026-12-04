@@ -387,6 +387,17 @@ for(const engine of [chromium,firefox]){
   await get('nw-auto-commit-gesture').check(); // permissive/collateral pointer reviews must still wait for E
   const movePixels=Math.max(6,frame.camera.zoom);
   await drag(center,{x:center.x+movePixels,y:center.y},'Q drag',true);
+  // RR-B06: Q is a temporary movement override even when Rotate/Scale
+  // is selected. Keep tool identity and existing consent semantics.
+  for(const tool of ['rotate','scale']){
+   await get('nw-tool-'+tool).click();
+   assert.equal(await get('nw-tool-'+tool).getAttribute('aria-pressed'),'true');
+   await drag(center,{x:center.x+movePixels,y:center.y},'Q drag in '+tool,true);
+   assert.equal(await get('nw-tool-'+tool).getAttribute('aria-pressed'),'true');
+   assert.equal(await get('nw-selected-id').textContent(),building.id);
+  }
+  await get('nw-tool-select').click();
+  console.log('ROYAL_Q_OVERRIDE '+JSON.stringify({engine:engine.name(),select:true,rotate:true,scale:true,toolRetained:true,acceptedImmutable:true,explicitCollateralConsent:true}));
   assert.deepEqual(layout.handles.filter(h=>h.kind==='rotate').map(h=>h.corner),['ne']);
   const rotate=screen(layout.handles.find(h=>h.kind==='rotate'&&h.corner==='ne'));
   await drag(rotate,{x:center.x+(rotate.y-center.y),y:center.y-(rotate.x-center.x)},'rotation grip');

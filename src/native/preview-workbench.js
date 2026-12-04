@@ -122,6 +122,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
   openContext:(x,y)=>commandMenu.open(x,y),closeContext:()=>commandMenu.close(),
   moving:()=>tools.current()==='move',
   canTranslate:()=>['select','move'].includes(tools.current()),
+  canModifierTranslate:()=>['select','move','rotate','scale'].includes(tools.current()),
   handleMode:()=>['rotate','scale'].includes(tools.current())?tools.current():'all',
   handlesActive:()=>['rotate','scale'].includes(tools.current()),
   render({review,gesture,roadDraft=false,error,inspection=null,roots=[],world=null}){
