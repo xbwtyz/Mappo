@@ -102,11 +102,12 @@ export function nwLocalScaleLayout(plan,ids,camera,width,height,angle,customPivo
 }
 export function nwPickAreaHandle(layout,point,radius=9,mode='all'){
  if(!['all','rotate','scale'].includes(mode)||!layout||!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||!Number.isFinite(radius)||radius<=0)return null;
- let best=null,distance=radius;
+ let best=null,distance=Infinity;
  for(const h of layout.handles){
   if(mode!=='all'&&h.kind!=='pivot'&&h.kind!==mode)continue;
   const d=Math.hypot(point.x-h.x,point.y-h.y);
-  if(d<distance||d===distance&&!best){best=h;distance=d;}
+  const limit=h.kind==='pivot'&&radius===9&&layout.handles.some(v=>v.kind==='rotate'||v.kind==='scale')?13:radius;
+  if(d<=limit&&(d<distance||d===distance&&!best)){best=h;distance=d;}
  }
  return best;
 }
@@ -133,7 +134,13 @@ export function nwDrawAreaHandles(ctx,layout,pending=false,mode='all'){
    ctx.beginPath();ctx.moveTo(ex+6,ey-1);ctx.lineTo(ex,ey);ctx.lineTo(ex+1,ey-6);ctx.stroke();ctx.restore();
   }
  }
- ctx.beginPath();ctx.moveTo(pivot.x-5,pivot.y);ctx.lineTo(pivot.x+5,pivot.y);ctx.moveTo(pivot.x,pivot.y-5);ctx.lineTo(pivot.x,pivot.y+5);ctx.stroke();
+ // A high-contrast 18px target, with a 13px capture radius.
+ if(handles.some(h=>h.kind==='rotate'||h.kind==='scale')){
+  ctx.beginPath();ctx.arc(pivot.x,pivot.y,9,0,2*Math.PI);ctx.fillStyle='#faf9f3';ctx.fill();ctx.strokeStyle='#087b83';ctx.stroke();
+  ctx.beginPath();ctx.moveTo(pivot.x-6,pivot.y);ctx.lineTo(pivot.x+6,pivot.y);ctx.moveTo(pivot.x,pivot.y-6);ctx.lineTo(pivot.x,pivot.y+6);ctx.stroke();
+ }else{
+  ctx.beginPath();ctx.moveTo(pivot.x-5,pivot.y);ctx.lineTo(pivot.x+5,pivot.y);ctx.moveTo(pivot.x,pivot.y-5);ctx.lineTo(pivot.x,pivot.y+5);ctx.stroke();
+ }
  ctx.restore();
 }
 

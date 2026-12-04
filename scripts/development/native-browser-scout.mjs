@@ -335,6 +335,19 @@ for(const engine of [chromium,firefox]){
   assert(layout);
   const center=nwFramePoint(frame,layout.pivot);
   const screen=h=>({x:frame.rect.x+h.x,y:frame.rect.y+h.y});
+  // D2/D3: grab outside the former 9px pivot hit area, then reset.
+  const pivotStart={x:center.x+11,y:center.y},pivotEnd={x:pivotStart.x+18,y:pivotStart.y-12};
+  const pivotHistory=await page.evaluate(()=>window.Mappo.edit.history());
+  await page.mouse.move(pivotStart.x,pivotStart.y);
+  await page.waitForFunction(()=>document.getElementById('nw-hover').textContent.includes('double-click to reset'));
+  await page.mouse.down();await page.mouse.move(pivotEnd.x,pivotEnd.y,{steps:4});await page.mouse.up();
+  assert.equal(await get('nw-pivot-mode').inputValue(),'custom');
+  const px=Number(await get('nw-pivot-x').inputValue()),py=Number(await get('nw-pivot-y').inputValue());
+  assert(Math.abs(px-layout.pivot.x-18/frame.camera.zoom)<1e-6);assert(Math.abs(py-layout.pivot.y-12/frame.camera.zoom)<1e-6);
+  await page.mouse.dblclick(center.x+18,center.y-12);
+  assert.equal(await get('nw-pivot-mode').inputValue(),'center');
+  assert.deepEqual(await snapshot(),pointerBase);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),pivotHistory);
+  console.log('ROYAL_PIVOT '+JSON.stringify({engine:engine.name(),expandedCapture:true,drag:true,reset:true,hoverHelp:true,historyUnchanged:true}));
   const drag=async(from,to,label,move=false)=>{
    assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',from),label+' grip obscured');
    await get('nw-map').focus();

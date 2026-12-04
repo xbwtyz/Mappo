@@ -248,3 +248,12 @@ test('Royal Dexterity D1: removed rotation targets do not intercept pointer hits
   for(const h of layout.handles.filter(h=>h.kind==='scale'&&h.corner))assert.equal(nwPickAreaHandle(layout,h),h);
  }
 });
+
+test('Royal Dexterity D2: expanded pivot capture retains nearest handle priority',()=>{
+ const camera={x:10,y:5,zoom:2},layout=nwAreaHandleLayout(plan,['a'],camera,200,100),p=layout.handles[0];
+ assert.equal(nwPickAreaHandle(layout,{x:p.x+12,y:p.y}),p);
+ assert.equal(nwPickAreaHandle(layout,{x:p.x+14,y:p.y},9,'rotate'),null);
+ const custom=nwAreaHandleLayout(plan,['a'],camera,200,100,{x:20,y:0});
+ for(const h of custom.handles)assert.equal(nwPickAreaHandle(custom,h),h);
+ assert.equal(nwPickAreaHandle(layout,{x:p.x+12,y:p.y},5),null);
+});

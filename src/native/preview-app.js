@@ -584,6 +584,16 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   hoverFrame=win.requestAnimationFrame(()=>{
    hoverFrame=null;if(gesture||!hoverPoint)return;
    const previous=hoverId;let hits=[];
+   if(guidesVisible()&&!moveKey&&camera&&host.view()){
+    const {width,height}=dimensions(),layout=visibleAreaHandles(host.view(),width,height),h=nwPickAreaHandle(layout,hoverPoint,9,workbench.handleMode());
+    if(h&&(h.kind!=='pivot'||layout.handles.some(v=>v.kind==='rotate'||v.kind==='scale'))){
+     hoverId=null;
+     el('nw-hover').textContent=h.kind==='pivot'?(review?'Pivot · finish or discard the current edit first':'Pivot · drag to set rotation/scale center · double-click to reset'):h.kind==='rotate'?'Rotate · drag around pivot':h.kind==='move'?'Move · drag along '+h.axis.toUpperCase()+' axis':h.edge?'Resize along one axis · drag side grip':'Resize proportionally · drag corner';
+     canvas.style.cursor=h.kind==='pivot'||h.kind==='move'?'grab':h.kind==='rotate'?'crosshair':h.edge?(['e','w'].includes(h.edge)?'ew-resize':'ns-resize'):['ne','sw'].includes(h.corner)?'nesw-resize':'nwse-resize';
+     if(previous&&!selectedIds.includes(previous))paint();
+     return;
+    }
+   }
    try{hits=selectionHits(hoverPoint);}catch{ /* A bounded inspection refusal is not an edit failure. */ }
    hoverId=hits[0]?.id||null;
    el('nw-hover').textContent=hits.length?'Hover: '+hits[0].kind+(hits.length>1?' · '+hits.length+' overlapping · '+nwPreferenceLabel(editorPreferences.keys.cycle)+' to cycle':''):'';
