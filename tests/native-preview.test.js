@@ -491,7 +491,7 @@ test('Royal Instruments IV P2B: strict root-only side and corner releases share 
  }
 });
 
-import {nwInsertionRequest} from '../src/native/preview-app.js';
+import {nwInsertionRequest,nwInsertionRectangle} from '../src/native/preview-app.js';
 test('Royal Placement: detached footprints retain type, dimensions and relocated center',()=>{
  const point={x:42.5,y:-10.25},before=structuredClone(point);
  for(const [kind,size,operation] of [['building',10,'building-create'],['building-functional',10,'building-create'],['parcel',20,'land-create'],['region',60,'container-create'],['settlement',100,'container-create']]){
@@ -500,4 +500,16 @@ test('Royal Placement: detached footprints retain type, dimensions and relocated
   if(kind==='building-functional')assert.equal(q.frontage,'auto');if(kind==='building')assert(!Object.hasOwn(q,'frontage'));if(operation==='container-create')assert.equal(q.containerKind,kind);
  }
  assert.deepEqual(point,before);assert.equal(nwInsertionRequest('road',point),null);assert.equal(nwInsertionRequest('building',{x:NaN,y:0}),null);
+});
+
+test('Royal Architect P4A: exact custom dimensions, height, frontage and all rectangle drawing directions',()=>{
+ const p={x:20,y:30},q=nwInsertionRequest('building-functional',p,{width:12,depth:8,height:6,frontage:'north'});
+ assert.deepEqual(q,{operation:'building-create',minX:14,minY:26,maxX:26,maxY:34,height:6,frontage:'north'});
+ assert.equal(nwInsertionRequest('building',p,{frontage:'north'}).frontage,undefined);
+ for(const [dx,dy] of [[12,8],[-12,8],[12,-8],[-12,-8]]){
+  const d=nwInsertionRectangle(p,{x:p.x+dx,y:p.y+dy}),r=nwInsertionRequest('parcel',d.point,d);
+  assert.equal(r.minX,Math.min(p.x,p.x+dx));assert.equal(r.maxX,Math.max(p.x,p.x+dx));assert.equal(r.minY,Math.min(p.y,p.y+dy));assert.equal(r.maxY,Math.max(p.y,p.y+dy));
+ }
+ for(const options of [{width:0},{depth:NaN},{height:-1},{frontage:'unknown'}])assert.equal(nwInsertionRequest('building-functional',p,options),null);
+ assert.equal(nwInsertionRectangle(p,{x:NaN,y:0}),null);
 });

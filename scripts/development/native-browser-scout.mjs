@@ -812,15 +812,33 @@ for(const engine of [chromium,firefox]){
    assert.match(await get('nw-preview-label').textContent(),/LIVE.*insert/);assert(await get('nw-apply').isDisabled());
    await page.mouse.move(cancelPoint.screen.x+10,cancelPoint.screen.y+10);await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),insertionBase);
    console.log('ROYAL_PLACEMENT_CANCEL '+JSON.stringify({engine:engine.name(),detached:true,cancel:true}));
+   // Draw a custom parcel directly on the map, prove detached geometry
+   // and review, then cancel without allocating any permanent ID.
+   {
+    const from=await drawPoint({x:70,y:34}),to=await drawPoint({x:90,y:46});
+    await page.mouse.click(from.screen.x,from.screen.y,{button:'right'});await get('nw-context-insert').click();await get('nw-context-insert-parcel').click();
+    await page.keyboard.down('Shift');
+    try{await page.mouse.move(from.screen.x,from.screen.y);await page.mouse.down();await page.mouse.move(to.screen.x,to.screen.y,{steps:5});assert.deepEqual(await snapshot(),insertionBase);await page.mouse.up();}
+    finally{await page.keyboard.up('Shift');}
+    assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),insertionBase);
+    const tolerance=2/from.frame.camera.zoom+.001;
+    assert(Math.abs(Number(await get('nw-insert-width').inputValue())-20)<=tolerance);assert(Math.abs(Number(await get('nw-insert-depth').inputValue())-12)<=tolerance);
+    await get('nw-cancel').click();assert.deepEqual(await snapshot(),insertionBase);assert(await get('nw-insert-panel').isHidden());
+   }
    for(const kind of ['building','parcel','region','settlement']){
     const point=await drawPoint({x:70,y:40});await page.mouse.click(point.screen.x,point.screen.y,{button:'right'});
     await get('nw-context-insert').click();
     for(const option of ['building','parcel','region','settlement'])assert(await get('nw-context-insert-'+option).isVisible());
     await get('nw-context-insert-'+kind).click();assert.match(await get('nw-preview-label').textContent(),/LIVE.*insert/);assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),insertionBase);
+    if(kind==='building'){await get('nw-insert-width').fill('12');await get('nw-insert-depth').fill('8');await get('nw-insert-height').fill('6');assert.deepEqual(await snapshot(),insertionBase);}
     const destination=await drawPoint({x:80,y:40});await page.mouse.move(destination.screen.x,destination.screen.y);assert.deepEqual(await snapshot(),insertionBase);
     await page.mouse.click(destination.screen.x,destination.screen.y);assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),insertionBase);
     await get('nw-map').focus();await page.keyboard.press('e');const inserted=await snapshot(),added=inserted.project.world.entities.find(e=>!insertionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(added.kind,kind);insertedIds.push(added.id);
-    if(kind==='building')assert.equal(added.payload.functionalClass,'decorative');
+    if(kind==='building'){
+     assert.equal(added.payload.functionalClass,'decorative');assert.equal(added.payload.height,6);
+     const ring=added.geometry.polygons[0].outer;assert.equal(Math.max(...ring.map(v=>v.x))-Math.min(...ring.map(v=>v.x)),12);assert.equal(Math.max(...ring.map(v=>v.y))-Math.min(...ring.map(v=>v.y)),8);
+     console.log('ROYAL_ARCHITECT '+JSON.stringify({engine:engine.name(),dimensions:true,height:true,drawRectangle:true,liveImmutable:true,reviewCancel:true}));
+    }
     const ring=added.geometry.polygons[0].outer,pose=added.geometry.transform??{x:0,y:0},tolerance=1/destination.frame.camera.zoom+.001;
     assert(Math.abs((Math.min(...ring.map(v=>v.x))+Math.max(...ring.map(v=>v.x)))/2+pose.x-80)<=tolerance);
     assert(Math.abs((Math.min(...ring.map(v=>v.y))+Math.max(...ring.map(v=>v.y)))/2+pose.y-40)<=tolerance);
