@@ -633,6 +633,22 @@ for(const engine of [chromium,firefox]){
   await get('nw-redo').click();const canvasRedone=await snapshot();assert.deepEqual(canvasRedone.project,canvasAfter.project);assert.equal(canvasRedone.revision,canvasUndone.revision+1);
   console.log('ROYAL_LIVING_CANVAS '+JSON.stringify({engine:engine.name(),pointer:true,hole:true,cancel:true,liveImmutable:true,reviewApply:true,undoRedo:true}));
   {
+  // B1: physical side grip expands a territory without affine stretching.
+  {
+   const before=await snapshot(),region=before.project.world.entities.find(e=>e.id===canvasRegion.id);
+   await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(region.id);await get('nw-tool-select').click();await get('nw-transform-guides').check();await get('nw-pivot-mode').selectOption('center');
+   const f=await captureDrawFrame(),layout=nwAreaHandleLayout(nwRenderPlan(before.project),[region.id],f.camera,f.rect.width,f.rect.height),h=layout.handles.find(h=>h.edge==='e');
+   const from={x:f.rect.x+h.x,y:f.rect.y+h.y};
+   await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x+16,from.y+6,{steps:4});assert.deepEqual(await snapshot(),before);await page.mouse.up();
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.match(await get('nw-preview-label').textContent(),/boundary expansion/);
+   await get('nw-apply').click();const after=await snapshot(),r=after.project.world.entities.find(e=>e.id===region.id),old=region.geometry.polygons[0],next=r.geometry.polygons[0],east=Math.max(...old.outer.map(p=>p.x));
+   assert.deepEqual(next.holes,old.holes);for(let i=0;i<old.outer.length;i++){assert.equal(next.outer[i].y,old.outer[i].y);if(old.outer[i].x===east)assert(next.outer[i].x>east);else assert.equal(next.outer[i].x,old.outer[i].x);}
+   assert.deepEqual(after.project.world.entities.filter(e=>e.id!==region.id),before.project.world.entities.filter(e=>e.id!==region.id));assert.deepEqual(after.project.world.relations,before.project.world.relations);
+   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,before.project);
+   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,after.project);
+   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,before.project);await get('nw-transform-guides').uncheck();
+   console.log('ROYAL_BOUNDARY '+JSON.stringify({engine:engine.name(),sideOnly:true,holePreserved:true,liveImmutable:true,undoRedo:true}));
+  }
   // RL-4B: region vertex drag, then shared-edge placement at bounded 32:9.
   const sculptBase=await snapshot();
   await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(canvasRegion.id);

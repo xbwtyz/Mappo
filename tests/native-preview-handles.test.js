@@ -257,3 +257,20 @@ test('Royal Dexterity D2: expanded pivot capture retains nearest handle priority
  for(const h of custom.handles)assert.equal(nwPickAreaHandle(custom,h),h);
  assert.equal(nwPickAreaHandle(layout,{x:p.x+12,y:p.y},5),null);
 });
+
+import {nwVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual} from '../src/native/preview-vertices.js';
+test('Royal Boundary B1: only the selected supporting edge moves, not intermediate features or holes',()=>{
+ const ring=[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:12,y:10},{x:12,y:6},{x:0,y:6}],hole=[{x:2,y:2},{x:4,y:2},{x:4,y:4},{x:2,y:4}];
+ const entity={id:'r',kind:'region',geometry:{polygons:[{outer:ring,holes:[hole]}]}},p={areas:[{id:'r',kind:'region',polygons:entity.geometry.polygons}],roads:[],paths:[]},g=nwVertexGuide(p,'r'),east=nwBoundarySide(g,'e');
+ assert.equal(east.edge.address.vertexIndex,1);assert.deepEqual(nwBoundaryDisplacement(east,3,7),{dx:3,dy:0});
+ const q=nwBoundaryIntent(entity,east,3,0),expected=ring.map((v,i)=>i===1||i===2?{x:v.x+3,y:v.y}:v);
+ assert.deepEqual(q.polygons[0],{outer:expected,holes:[hole]});assert.deepEqual(nwVertexVisual(p,g,[east.edge.key],3,0).areas[0].polygons,q.polygons);
+ assert.deepEqual(entity.geometry.polygons[0].outer,ring);
+ const split={...p,areas:[{...p.areas[0],polygons:[{outer:[ring[0],ring[1],{x:20,y:5},...ring.slice(2)],holes:[hole]}]}]};
+ assert.equal(nwBoundarySide(nwVertexGuide(split,'r'),'e'),null);
+ const angle=Math.PI/4,c=Math.cos(angle),s=Math.sin(angle),rotated={...p,areas:[{...p.areas[0],polygons:[{outer:ring.map(v=>({x:v.x*c-v.y*s,y:v.x*s+v.y*c})),holes:[]}]}]};
+ const local=nwBoundarySide(nwVertexGuide(rotated,'r'),'e',angle);assert.equal(local.edge.address.vertexIndex,1);
+ const d=nwBoundaryDisplacement(local,3*c,3*s);assert(Math.abs(d.dx-3*c)<1e-9&&Math.abs(d.dy-3*s)<1e-9);
+ const rect=nwVertexGuide({...plan,roads:[],paths:[]},'a');
+ for(const [side,index] of [['e',1],['w',3],['n',2],['s',0]])assert.equal(nwBoundarySide(rect,side).edge.address.vertexIndex,index);
+});

@@ -54,3 +54,34 @@ export function nwDrawVertexGuide(ctx,guide,mode,keys,camera,width,height,pendin
  for(const v of guide.points){const p=xy(v.point);ctx.beginPath();ctx.arc(p.x,p.y,selected.has(v.key)?6:v.editable?4.5:4,0,2*Math.PI);ctx.fillStyle=!v.editable?'#59636b':selected.has(v.key)?'#f0b44b':'#faf9f3';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=v.editable?'#087b83':'#303b32';ctx.stroke();}
  ctx.restore();
 }
+
+// Boundary grips select one complete supporting exterior edge in the
+// displayed world/local frame. Never guess between disjoint or split faces.
+export function nwBoundarySide(guide,side,angle=0){
+ if(!guide?.area||!['e','w','n','s'].includes(side)||!Number.isFinite(angle))return null;
+ const c=Math.cos(angle),s=Math.sin(angle),axis=side==='e'?{x:c,y:s}:side==='w'?{x:-c,y:-s}:side==='n'?{x:-s,y:c}:{x:s,y:-c};
+ const exterior=guide.points.filter(p=>p.address.ringIndex===0);
+ if(!exterior.length)return null;
+ const origin=exterior[0].point,project=p=>(p.x-origin.x)*axis.x+(p.y-origin.y)*axis.y;
+ let hi=-Infinity,lo=Infinity;for(const p of exterior){const n=project(p.point);hi=Math.max(hi,n);lo=Math.min(lo,n);}
+ const tolerance=Math.max(1e-9,(hi-lo)*1e-10);
+ const rows=guide.edges.filter(e=>e.address.ringIndex===0&&Math.abs(project(e.a)-hi)<=tolerance&&Math.abs(project(e.b)-hi)<=tolerance);
+ return rows.length===1?{edge:rows[0],axis}:null;
+}
+export function nwBoundaryDisplacement(side,dx,dy){
+ const d=dx*side.axis.x+dy*side.axis.y;
+ return {dx:d*side.axis.x||0,dy:d*side.axis.y||0};
+}
+export function nwBoundaryIntent(entity,side,dx,dy,frontage){
+ const address=side.edge.address;
+ if(['region','settlement'].includes(entity.kind)){
+  const {polygonIndex,vertexIndex}=address;
+  return {operation:'container-reshape-polygon',targetId:entity.id,polygons:entity.geometry.polygons.map((p,i)=>i!==polygonIndex?p:{...p,outer:p.outer.map((v,j)=>j===vertexIndex||j===(vertexIndex+1)%p.outer.length?{x:v.x+dx||0,y:v.y+dy||0}:v)})};
+ }
+ const q={operation:'edge-move',edge:address,dx,dy};
+ if(entity.kind==='building'&&frontage&&entity.geometry.polygons.length===1&&!entity.geometry.polygons[0].holes.length){
+  const n=entity.geometry.polygons[0].outer.length,indices=[address.vertexIndex,(address.vertexIndex+1)%n];
+  if(address.polygonIndex===frontage.polygonIndex&&indices.some(i=>i===frontage.edgeIndex||i===(frontage.edgeIndex+1)%n))return {operation:'vertex-frontage',edit:q,allowAccessLoss:false};
+ }
+ return {...q,allowAccessLoss:false};
+}
