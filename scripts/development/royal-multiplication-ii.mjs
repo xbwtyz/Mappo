@@ -12,9 +12,9 @@ import {multiplicationII,multiplicationIIKey} from './royal-multiplication-ii-pl
 const dir='artifacts/royal-inquisition',rows=[];
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/multiplication-ii.json',JSON.stringify({source:process.env.GITHUB_SHA??null,rows},null,2)+'\n');
-function makeHost(indexed){
+function makeHost(indexed,historyIndexed=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return indexed?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true}):nwCreateEditorHost(options);
+ return indexed?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed}):nwCreateEditorHost(options);
 }
 function fixture(c){
  const h=makeHost(false),doc=structuredClone(h.generate({preset:'small',seed:42,name:'Open Kingdom'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -62,8 +62,8 @@ function validateCopy(c,base,after,q,effects){
   assert(path&&binding&&connection);assert.equal(binding.sourceId,b.id);assert.equal(binding.targetId,path.id);assert.equal(connection.sourceId,path.id);assert(after.world.entities.some(e=>e.kind==='road'&&e.id===connection.targetId));
  }else assert.equal(added.length,c.count);
 }
-function run(c,fixture,indexed){
- const h=makeHost(indexed);h.open(fixture.bytes);
+function run(c,fixture,indexed,historyIndexed=false){
+ const h=makeHost(indexed,historyIndexed);h.open(fixture.bytes);
  if(c.kind==='protected'){
   const p=h.previewPolicy({kind:'lock',targetId:fixture.q.targetIds[0],aspect:'existence',enabled:true});h.applyMove(p,p.effects.map(e=>e.id));
  }
@@ -86,12 +86,14 @@ function run(c,fixture,indexed){
  // larger production admission budget. Record exhaustion as inconclusive.
  const oracle=nwCreateStructureMeter();try{nwValidateRelationships(after.document.project,oracle);out.oracle='passed';}
  catch(e){if(diagnostic(e)!=='RESOURCE_EXHAUSTED')throw e;out.oracle='resource-refusal';}out.oracleWork=oracle.snapshot().spent;
- // History deliberately stays on the unchanged reference pathway.
- out.history='passed';t=performance.now();
+ // Measure each replay separately; retain prior reference history contender.
+ out.history='passed';out.historyWork={};t=performance.now();
  for(const direction of ['undo','redo']){
   const before=h.view(),history=h.history();
   try{const result=h[direction]();if(direction==='undo')assert.deepEqual(result.document.project,{...base.document.project,world:{...base.document.project.world,allocation:after.document.project.world.allocation}});else assert.deepEqual(result.document.project,after.document.project);}
-  catch(e){if(diagnostic(e)!=='RESOURCE_EXHAUSTED')throw e;assert.equal(h.view(),before);assert.deepEqual(h.history(),history);out.history=direction+'-resource-refusal';break;}
+  catch(e){if(diagnostic(e)!=='RESOURCE_EXHAUSTED')throw e;assert.equal(h.view(),before);assert.deepEqual(h.history(),history);out.history=direction+'-resource-refusal';out.historyWork[direction]=h.historyWork();break;}
+  out.historyWork[direction]=h.historyWork();assert.equal(out.historyWork[direction].success,true);
+  if(historyIndexed){assert.equal(out.historyWork[direction].scopes.length,5);assert(out.historyWork[direction].scopes.every(v=>v.success&&v.index?.completed===1));}
  }
  out.historyMs=performance.now()-t;
  return {out,project:after.document.project,effects:review.effects,connectivity:review.connectivity};
@@ -100,6 +102,15 @@ for(const c of multiplicationII){
  const row={...c,key:multiplicationIIKey(c)};
  try{
   const input=fixture(c),reference=run(c,input,false),indexed=run(c,input,true);row.reference=reference.out;row.indexed=indexed.out;
+  const history=run(c,input,true,true);row.reclaimed=history.out;
+  assert.equal(history.out.status,indexed.out.status);assert.equal(history.out.code,indexed.out.code);
+  assert.deepEqual(history.out.work.review,indexed.out.work.review);assert.deepEqual(history.out.work.apply,indexed.out.work.apply);
+  if(indexed.out.status==='accepted'){
+   assert.deepEqual(history.project,indexed.project);assert.deepEqual(history.effects,indexed.effects);assert.deepEqual(history.connectivity,indexed.connectivity);
+   assert.equal(history.out.oracle,indexed.out.oracle);
+   if(indexed.out.history==='passed')assert.equal(history.out.history,'passed','History regression');
+   row.historyParity=history.out.history==='passed'?(indexed.out.history==='passed'?'preserved':'reclaimed'):'remaining-refusal';
+  }else row.historyParity='not-applicable';
   if(reference.out.status==='accepted'){
    assert.equal(indexed.out.status,'accepted','Indexed regression against reference');
    assert.deepEqual(indexed.project,reference.project);assert.deepEqual(indexed.effects,reference.effects);assert.deepEqual(indexed.connectivity,reference.connectivity);row.parity='exact';

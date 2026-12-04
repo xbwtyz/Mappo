@@ -65,14 +65,15 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchReplicationIndex=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryIndex=false,researchReplicationIndex=false}={}){
+ if(typeof researchHistoryIndex!=='boolean'||researchHistoryIndex&&!researchReplicationIndex)throw new NwDiagnosticError('INVALID_INPUT','History indexing is research-only');
  // Research contender is unreachable through the qualified mounted factory.
  if(typeof researchReplicationIndex!=='boolean'||researchReplicationIndex&&(qualifiedOnly||geometryMode!=='adaptive-apply'))throw new NwDiagnosticError('INVALID_INPUT','Replication indexing is research-only');
  if(!['off','demand','warm'].includes(factMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid native fact mode');
  if(!['scan','adaptive','adaptive-proof','adaptive-apply','adaptive-seal'].includes(geometryMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid internal geometry mode');
  const indexContext=geometryMode!=='scan'?nwCreateGeometryIndexContext():null;
  const optimizedApply=geometryMode==='adaptive-apply'||geometryMode==='adaptive-seal',sealMode=geometryMode==='adaptive-seal';
- let lastIndexReview=null,lastIndexApply=null;
+ let lastIndexReview=null,lastIndexApply=null,lastHistoryWork=null;
  function resetIndex(){if(indexContext)nwResetGeometryIndexContext(indexContext);}
  let facts=null,adoptionWork=0,maintenanceWork=0,lastReviewWork=null,lastApplyWork=null;
  let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[];
@@ -95,7 +96,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const plan=nwHostFreeze(nwRenderPlan(detached.project,m));
   const next=Object.freeze({document:detached,plan,session,revision:revision+1});
   used=new Set([...used,...ex]);revision++;accepted=next;pending=null;undoStack=[];redoStack=[];
-  resetIndex();lastIndexReview=null;lastIndexApply=null;facts=nextFacts;adoptionWork=m.snapshot().spent;maintenanceWork=0;lastReviewWork=null;lastApplyWork=null;return accepted;
+  resetIndex();lastIndexReview=null;lastIndexApply=null;facts=nextFacts;adoptionWork=m.snapshot().spent;maintenanceWork=0;lastReviewWork=null;lastApplyWork=null;lastHistoryWork=null;return accepted;
  }
  function sameBytes(a,b,m){
   m.spend(1+Math.ceil((a.length+b.length)/64));
@@ -110,16 +111,33 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
   if(!accepted||!from.length)throw new NwDiagnosticError('INVALID_INPUT','No '+direction+' history');
   const base=accepted,entry=from.at(-1),m=nwCreateStructureMeter(APPLY_WORK);
+  let success=false;const historyScopes=[];
+  lastHistoryWork=null;
+  // No retained candidate/proof/previous replay index or seal. Each
+  // validation gets its own independent fresh context on the same meter.
+  function historyProof(kind,run){
+   const before=m.snapshot().spent;
+   let token=null,scope=null,passed=false;
+   try{
+    if(researchHistoryIndex){token=nwCreateGeometryIndexContext();scope=nwOpenGeometryReview(m,token);}
+    const result=run();passed=true;return result;
+   }finally{
+    scope?.close();if(token)nwResetGeometryIndexContext(token);
+    historyScopes.push({kind,success:passed,work:m.snapshot().spent-before,index:scope?.stats()??null});
+   }
+  }
+  const canonical=(kind,project)=>historyProof(kind,()=>nwCanonicalWorldBytes(project,m));
+  try{
   const {document,plan}=nwRequireIndependentVerification(()=>{
   const expected=direction==='undo'?entry.after:entry.before,target=direction==='undo'?entry.before:entry.after;
   const expectedBytes=direction==='undo'?entry.afterBytes:entry.beforeBytes;
   const targetBytes=direction==='undo'?entry.beforeBytes:entry.afterBytes;
-  if(base.session!==entry.session||!sameBytes(nwCanonicalWorldBytes(expected,m),expectedBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
-  if(!sameBytes(nwCanonicalWorldBytes(target,m),targetBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History target differs');
+  if(base.session!==entry.session||!sameBytes(canonical('stored-expected',expected),expectedBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
+  if(!sameBytes(canonical('stored-target',target),targetBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History target differs');
   const allocation=base.document.project.world.allocation;
   const expectedLive=retainAllocation(expected,allocation,m),targetLive=retainAllocation(target,allocation,m);
-  if(!sameBytes(nwCanonicalWorldBytes(base.document.project,m),nwCanonicalWorldBytes(expectedLive,m),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
-  nwValidateRelationships(targetLive,m);
+  if(!sameBytes(canonical('live-base',base.document.project),canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
+  historyProof('target-law',()=>nwValidateRelationships(targetLive,m));
   return {document:nwHostFreeze({...base.document,project:targetLive}),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
   });
   const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
@@ -127,7 +145,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(accepted!==base)throw new NwDiagnosticError('STALE_REVIEW','Stale history base');
   if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
   if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}
-  revision++;accepted=staged;return accepted;
+  revision++;accepted=staged;success=true;return accepted;
+  }finally{lastHistoryWork=nwHostFreeze({direction,success,limit:APPLY_WORK,...m.snapshot(),scopes:historyScopes});}
  }
  function prepare(request,kind,allowGroupClearance=false,directOnly=false){
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
@@ -185,6 +204,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   view(){return accepted;},
   attemptWork(){return Object.freeze({review:lastReviewWork,apply:lastApplyWork,...(indexContext?{indexReview:lastIndexReview}:{}),...(optimizedApply?{indexApply:lastIndexApply}:{})});},
   factStats(){return Object.freeze({mode:factMode,adoptionWork,maintenanceWork,...(facts?.stats()||{entries:0,hits:0,misses:0,evictions:0,estimatedBytes:0,avoidedWork:0,overheadWork:0})});},
+  historyWork(){return lastHistoryWork;},
   history(){return Object.freeze({undo:undoStack.length,redo:redoStack.length,limit:HISTORY_ENTRIES,bytes:[...undoStack,...redoStack].reduce((n,e)=>n+e.bytes,0),byteLimit:HISTORY_BYTES});},
   undo(){return replay('undo');},
   redo(){return replay('redo');},

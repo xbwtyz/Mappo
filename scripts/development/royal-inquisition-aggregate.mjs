@@ -79,16 +79,26 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       if(study.source!==source||!Array.isArray(study.rows)||!equal(study.rows.map(multiplicationIIKey),multiplicationII.map(multiplicationIIKey)))throw Error('Multiplication II case coverage differs');
       const allowed=['accepted','resource-refusal','semantic-refusal'];
       for(const row of study.rows){
-       if(row.status!=='observed'||!allowed.includes(row.reference?.status)||!allowed.includes(row.indexed?.status))throw Error('Invalid transaction outcome');
-       for(const side of [row.reference,row.indexed]){
+       if(row.status!=='observed'||!allowed.includes(row.reference?.status)||!allowed.includes(row.indexed?.status)||!allowed.includes(row.reclaimed?.status))throw Error('Invalid transaction outcome');
+       for(const side of [row.reference,row.indexed,row.reclaimed]){
         if(side.status==='accepted'&&(side.work?.review?.success!==true||side.work?.apply?.success!==true||!['passed','resource-refusal'].includes(side.oracle)||!['passed','undo-resource-refusal','redo-resource-refusal'].includes(side.history)))throw Error('Incomplete accepted outcome');
         if(side.status!=='accepted'&&(!['review','apply'].includes(side.phase)||side.work?.[side.phase]?.success!==false))throw Error('Incomplete refusal');
        }
        if(row.reference.status==='accepted'&&(row.indexed.status!=='accepted'||row.parity!=='exact'))throw Error('Reference acceptance regression');
        if(row.reference.status==='semantic-refusal'&&(row.indexed.status!=='semantic-refusal'||row.reference.code!==row.indexed.code||row.parity!=='same-refusal'))throw Error('Semantic refusal mismatch');
        if(row.indexed.status==='accepted'&&!(row.indexed.work.indexReview?.proofCalls>0&&row.indexed.work.indexApply?.calls>0))throw Error('Indexed proof coverage missing');
+       if(row.reclaimed.status!==row.indexed.status||row.reclaimed.code!==row.indexed.code||!equal(row.reclaimed.work.review,row.indexed.work.review)||!equal(row.reclaimed.work.apply,row.indexed.work.apply))throw Error('History contender changed transaction admission');
+       if(row.reclaimed.status==='accepted'){
+        if(row.indexed.history==='passed'&&row.reclaimed.history!=='passed')throw Error('History regression');
+        const directions=row.reclaimed.history==='passed'?['undo','redo']:row.reclaimed.history.startsWith('redo')?['undo','redo']:['undo'];
+        for(const d of directions){
+         const m=row.reclaimed.historyWork?.[d],success=row.reclaimed.history!==d+'-resource-refusal';
+         if(!m||m.success!==success||m.direction!==d||m.limit!==4000000||!Number.isSafeInteger(m.spent)||m.spent>m.limit||!Array.isArray(m.scopes))throw Error('History meter evidence missing');
+         if(success&&(m.scopes.length!==5||m.scopes.some(v=>!v.success||v.index?.completed!==1)))throw Error('Fresh history validation coverage missing');
+        }
+       }
       }
-      engine.multiplicationII={planned:multiplicationII.length,observed:study.rows.length,referenceAccepted:study.rows.filter(r=>r.reference.status==='accepted').length,indexedAccepted:study.rows.filter(r=>r.indexed.status==='accepted').length,exact:study.rows.filter(r=>r.parity==='exact').length,indexedOnly:study.rows.filter(r=>r.parity==='indexed-only').length,historyRefusals:study.rows.filter(r=>r.indexed.status==='accepted'&&r.indexed.history!=='passed').length,oracleRefusals:study.rows.filter(r=>r.indexed.status==='accepted'&&r.indexed.oracle!=='passed').length};
+      engine.multiplicationII={planned:multiplicationII.length,observed:study.rows.length,referenceAccepted:study.rows.filter(r=>r.reference.status==='accepted').length,indexedAccepted:study.rows.filter(r=>r.indexed.status==='accepted').length,exact:study.rows.filter(r=>r.parity==='exact').length,indexedOnly:study.rows.filter(r=>r.parity==='indexed-only').length,historyRefusals:study.rows.filter(r=>r.indexed.status==='accepted'&&r.indexed.history!=='passed').length,oracleRefusals:study.rows.filter(r=>r.indexed.status==='accepted'&&r.indexed.oracle!=='passed').length,historyReclaimed:study.rows.filter(r=>r.historyParity==='reclaimed').length,historyRemaining:study.rows.filter(r=>r.historyParity==='remaining-refusal').length,historyPassed:study.rows.filter(r=>r.reclaimed.status==='accepted'&&r.reclaimed.history==='passed').length};
       await copyFile(join(folder,'multiplication-ii.json'),join(dir,'multiplication-ii.json'));
      }catch(e){fail('engine multiplication II',String(e.message));}
     }

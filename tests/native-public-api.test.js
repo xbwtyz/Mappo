@@ -2122,13 +2122,16 @@ test('Royal Multiplication II: research-only index preserves exact replication r
  w.entities=ids.map((id,i)=>({id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}],holes:[]}],transform:{x:(i%16)*4,y:Math.floor(i/16)*4,z:0,rotation:0}},payload:{functionalClass:'decorative',height:3,ports:[]}}));
  const bytes=nwEncodeNativeDocument(doc),q={operation:'replicate',targetIds:ids,mode:'copy',dx:0,dy:250};
  const outcomes=[];
- for(const indexed of [false,true]){
-  let n=100;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),...(indexed?{geometryMode:'adaptive-apply',researchReplicationIndex:true}:{})});
+ for(const [indexed,historyIndexed] of [[false,false],[true,false],[true,true]]){
+  let n=100;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),...(indexed?{geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed}:{})});
   h.open(bytes);const base=h.view(),r=h.previewReplication(q);assert.equal(h.view(),base);
   const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
   if(indexed){assert(work.indexReview.calls>0&&work.indexReview.proofCalls>0);assert(work.indexApply.calls>0&&work.indexApply.scopes>=2);}
   outcomes.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity});
-  assert.deepEqual(h.undo().document.project.world.entities,base.document.project.world.entities);assert.deepEqual(h.redo().document.project,after.document.project);
+  assert.deepEqual(h.undo().document.project.world.entities,base.document.project.world.entities);
+  const undo=h.historyWork();assert.deepEqual(h.redo().document.project,after.document.project);const redo=h.historyWork();
+  for(const m of [undo,redo]){assert.equal(m.limit,4000000);assert.equal(m.success,true);assert.equal(m.scopes.length,5);if(historyIndexed)assert(m.scopes.every(v=>v.success&&v.index?.completed===1));else assert(m.scopes.every(v=>v.index===null));}
  }
- assert.deepEqual(outcomes[0],outcomes[1]);
+ assert.deepEqual(outcomes[0],outcomes[1]);assert.deepEqual(outcomes[1],outcomes[2]);
+ assert.throws(()=>nwCreatePreviewHost({researchHistoryIndex:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
