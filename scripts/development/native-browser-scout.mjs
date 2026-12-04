@@ -566,7 +566,15 @@ for(const engine of [chromium,firefox]){
   await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),canvasBase);
   await page.keyboard.press('e');const canvasAfter=await snapshot(),canvasRegion=canvasAfter.project.world.entities.find(e=>!canvasBase.project.world.entities.some(x=>x.id===e.id));
   assert.equal(canvasRegion.kind,'region');assert.equal(canvasRegion.geometry.polygons[0].holes.length,1);assert.deepEqual(canvasAfter.project.world.entities.filter(e=>e.id!==canvasRegion.id),canvasBase.project.world.entities);
-  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,canvasBase.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,canvasAfter.project);
+  // Permanent IDs remain reserved after undo; only accepted semantic records rewind.
+  const expectedCanvasAllocation=structuredClone(canvasBase.project.world.allocation);
+  expectedCanvasAllocation.namespaces[0].highWater++;
+  assert.deepEqual(canvasAfter.project.world.allocation,expectedCanvasAllocation);
+  const expectedCanvasUndo=structuredClone(canvasBase.project);expectedCanvasUndo.world.allocation=expectedCanvasAllocation;
+  await get('nw-undo').click();const canvasUndone=await snapshot();assert.deepEqual(canvasUndone.project,expectedCanvasUndo);
+  assert.equal(canvasUndone.revision,canvasAfter.revision+1);
+  assert(!canvasUndone.project.world.entities.some(e=>e.id===canvasRegion.id));
+  await get('nw-redo').click();const canvasRedone=await snapshot();assert.deepEqual(canvasRedone.project,canvasAfter.project);assert.equal(canvasRedone.revision,canvasUndone.revision+1);
   console.log('ROYAL_LIVING_CANVAS '+JSON.stringify({engine:engine.name(),pointer:true,hole:true,cancel:true,liveImmutable:true,reviewApply:true,undoRedo:true}));
   // RC-7B: prove the actual compiled editor uses the ratified path, not
   // merely the test host. Same fixture, real public Review/Apply, exact
