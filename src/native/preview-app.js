@@ -911,7 +911,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    el('nw-scale-factor').disabled=!scalable;
    for(const id of ['nw-scale-space','nw-scale-x','nw-scale-y','nw-axis-scale'])el(id).disabled=!scalable;
    const localOption=el('nw-scale-space').querySelector('option[value=local]');localOption.disabled=info?.kind!=='building';if(localOption.disabled)el('nw-scale-space').value='world';
-  el('nw-retire').disabled=group?!roots.every(e=>['parcel','building','road','junction'].includes(e.kind)):!info||!['parcel','building'].includes(info.kind);
+  el('nw-retire').disabled=group?!roots.every(e=>['parcel','building','road','junction'].includes(e.kind)):!info||!['parcel','building','region','settlement'].includes(info.kind);
   el('nw-road-retire').disabled=info?.kind!=='road';
   el('nw-road-split').disabled=info?.kind!=='road';el('nw-road-crossroads').disabled=info?.kind!=='road';
   el('nw-road-edit-width').disabled=info?.kind!=='road';el('nw-road-width-preview').disabled=info?.kind!=='road';
@@ -1851,10 +1851,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(vertexMode()!=='off'){e.preventDefault();if(!e.repeat&&vertexMode()==='points'&&vertexKeys.length)previewVertexControl('delete');else if(!e.repeat)status('Select editable control points to delete');return;}
    if(!selectedIds.length)return;
    e.preventDefault();if(e.repeat)return;
-   if(selectedIds.length>1){editorCommands.run('retire');return;}
-   const button=['parcel','building'].includes(el('nw-selected-kind').textContent)?'nw-retire':el('nw-selected-kind').textContent==='road'?'nw-road-retire':el('nw-selected-kind').textContent==='junction'?'nw-junction-retire':null;
-   if(button&&!el(button).disabled)el(button).click();
-   else status('Selected object has no supported deletion operation',true);
+   editorCommands.run('retire');
    return;
   }
   if(key===editorPreferences.keys.apply){
@@ -1993,7 +1990,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 eligible area objects'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
    {id:'related',label:'Select related',visible:selected,reason:()=>structural('nw-select-related','No related selection available'),run:()=>{if(adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
    {id:'clear',label:'Clear selection',visible:selected,reviewSafe:true,run:()=>inspect(null)},
-   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':inspectorRoots.some(e=>!['parcel','building','road','junction'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{const kind=el('nw-selected-kind').textContent;previewEditorRequest(selectedIds.length>1?{operation:'group-retire',targetIds:[...selectedIds]}:{operation:kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId});}catch(error){reportError(error);}}},
+   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':selectedIds.length>1&&inspectorRoots.some(e=>['region','settlement'].includes(e.kind))?'Delete territories individually; their members are preserved':inspectorRoots.some(e=>!['parcel','building','road','junction','region','settlement'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{
+    const kind=el('nw-selected-kind').textContent,territory=['region','settlement'].includes(kind),request=selectedIds.length>1?{operation:'group-retire',targetIds:[...selectedIds]}:{operation:territory?'container-retire':kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId};
+    previewEditorRequest(request);
+    if(territory&&review){el('nw-preview-label').textContent='REVIEW — delete territory · preserve members';status('Review territory and administrative links to remove; member objects remain');}
+   }catch(error){reportError(error);}}},
    {id:'api-playground',label:'API Playground',reason:()=>weldPick||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked?'Finish or cancel current targeting first':'',run:()=>{moveKey=false;playground.open();}},
    {id:'fit',label:'Fit city',reviewSafe:true,run:fitCity}
   ]
