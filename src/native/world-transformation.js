@@ -125,13 +125,27 @@ function nwMoveRepairRoute(w,es,after,road,path,r,m,side=r.payload.targetPort.si
 // Admit each repaired route against the staged roads and buildings before
 // ranking providers. Final joint validation and original authority remain mandatory.
 function nwMoveValidatedRepair(w,es,after,road,path,r,m,side=r.payload.targetPort.side){
- const repair=nwMoveRepairRoute(w,es,after,road,path,r,m,side);
  const binding=w.relations.find(edge=>{m.spend();return edge.kind==='access-binding'&&edge.targetId===path.id;});
- const proposed={...path,geometry:{...path.geometry,points:repair.points}};
- const connection={...r,targetId:road.id,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:repair.distance,side}}};
- try{nwValidateExclusiveAccessRoute(proposed,binding,connection,after,m);}
- catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;nwMoveFail(error.message,'MOVE_ALTERNATE_CONFLICT',{affectedRecordIds:[path.id,road.id]});}
- return repair;
+ const validate=repair=>{
+  const proposed={...path,geometry:{...path.geometry,points:repair.points}};
+  const connection={...r,targetId:road.id,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:repair.distance,side}}};
+  try{nwValidateExclusiveAccessRoute(proposed,binding,connection,after,m);}
+  catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;nwMoveFail(error.message,'MOVE_ALTERNATE_CONFLICT',{affectedRecordIds:[path.id,road.id]});}
+  return repair;
+ };
+ try{return validate(nwMoveRepairRoute(w,es,after,road,path,r,m,side));}
+ catch(error){
+  // The established ordinary route and alternate ranking are unchanged.
+  // An exclusive original straight provider with an existing bent route
+  // may reuse the qualified group fixed-entrance recovery after refusal.
+  if(!nwDiagnosticCodeIs(error,'MOVE_ALTERNATE_CONFLICT')||road.id!==r.targetId||side!==r.payload.targetPort.side||road.geometry.interior.length||path.geometry.points.length<3)throw error;
+  let recovered;
+  try{recovered=nwAccessGroupSameProvider(path,binding,r,after.get(road.id),after,0,0,m,false,false,'moving-network');}
+  catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;throw error;}
+  const authority=nwCreateAuthority(w,m);
+  for(const id of [binding.id,r.targetId])nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+  return validate({points:recovered.points,distance:recovered.station.distance});
+ }
 }
 function nwMoveAlternateGeometry(e){return nwDiagnosticCodeIs(e,'MOVE_ALTERNATE_CONFLICT');}
 function nwMoveAlternate(w,es,after,path,r,m,reviewed){
