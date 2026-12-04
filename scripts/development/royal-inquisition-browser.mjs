@@ -6,14 +6,16 @@ import {verifyNativePreview} from './native-standalone.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 const profiles={focused:1,standard:2,deep:3},profile=process.env.MAPPO_INQUISITION_PROFILE;
 if(!Object.hasOwn(profiles,profile))throw Error('Explicit bounded investigation profile required');
-const count=profiles[profile],dir='artifacts/royal-inquisition';
+const count=profiles[profile],dir='artifacts/royal-inquisition',keyTrials={focused:4,standard:8,deep:12}[profile];
+function random(seed){let state=seed>>>0;return n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n);};}
+function keys(n,rng){const result=[];while(result.length<n){const batch=['a','d','w','s'];for(let i=3;i>0;i--){const j=rng(i+1);[batch[i],batch[j]]=[batch[j],batch[i]];}result.push(...batch);}return result.slice(0,n);}
 await mkdir(dir,{recursive:true});await verifyNativePreview();
-const report={source:process.env.GITHUB_SHA??null,profile,plannedCases:count*2,cases:[]};
+const report={version:2,source:process.env.GITHUB_SHA??null,profile,plannedCases:count*2,keyTrialsPerCase:keyTrials,cases:[]};
 const save=()=>writeFile(dir+'/browser-report.json',JSON.stringify(report,null,2)+'\n');
 for(const engine of [chromium,firefox]){
  const browser=await engine.launch({headless:true});
  try{for(let i=0;i<count;i++){
-  const row={engine:engine.name(),case:i,viewport:i%2?{width:3840,height:1080}:{width:1600,height:900},trace:[]},context=await browser.newContext({viewport:row.viewport,offline:true,acceptDownloads:true}),page=await context.newPage();
+  const row={engine:engine.name(),case:i,seed:42+i*7919,viewport:[{width:1600,height:900},{width:3840,height:1080},{width:1280,height:800}][i],trace:[],keys:[]},context=await browser.newContext({viewport:row.viewport,offline:true,acceptDownloads:true}),page=await context.newPage();
   page.setDefaultTimeout(10000);const errors=[],network=[];
   page.on('pageerror',e=>errors.push(String(e.message)));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
   const get=id=>page.locator('#'+id),snapshot=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
@@ -48,6 +50,23 @@ for(const engine of [chromium,firefox]){
    await get('nw-redo').click();assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(moved.project));trace('physical keyboard commit and history');
    await page.evaluate(()=>{const a=window.Mappo,text=a.world.exportArchive();a.world.importArchive({text,replace:true});});
    assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(moved.project));trace('archive round trip');
+   // Vary actual keyboard ordering; retain accepted moves instead of resetting
+   // the fixture between gestures. Cancel one in every four attempts.
+   await get('nw-kind').selectOption('auto');await get('nw-entity').selectOption(ids.building);await get('nw-tool-move').click();await get('nw-map').focus();
+   const rng=random(row.seed),sequence=keys(keyTrials,rng);
+   for(let n=0;n<sequence.length;n++){
+    const key=sequence[n],before=await snapshot(),cancel=n%4===row.seed%4;row.keys.push({key,cancel,status:'attempted'});
+    await page.keyboard.press(key);assert(await get('nw-apply').isEnabled());assert.deepEqual(await snapshot(),before);
+    await page.keyboard.press(cancel?'Escape':'e');assert(await get('nw-apply').isDisabled());
+    const after=await snapshot();
+    if(cancel)assert.deepEqual(after,before);
+    else{
+     assert.equal(after.revision,before.revision+1);assert.notDeepEqual(after.project,before.project);
+     for(const e of before.project.world.entities)if(e.id!==ids.building)assert.deepEqual(after.project.world.entities.find(x=>x.id===e.id),e);
+     if(n%3===0){await get('nw-undo').click();assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(before.project));await get('nw-redo').click();assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(after.project));await get('nw-map').focus();}
+    }
+    row.keys.at(-1).status=cancel?'canceled':'committed';
+   }
    assert.deepEqual(errors,[]);assert.deepEqual(network,[]);row.status='passed';
   }catch(error){
    row.status='failed';row.error=String(error.stack||error).slice(0,4000);
@@ -57,6 +76,6 @@ for(const engine of [chromium,firefox]){
   }finally{await context.close();report.cases.push(row);await save();}
  }}finally{await browser.close();}
 }
-report.summary={passed:report.cases.filter(r=>r.status==='passed').length,failed:report.cases.filter(r=>r.status==='failed').length};await save();
+report.summary={passed:report.cases.filter(r=>r.status==='passed').length,failed:report.cases.filter(r=>r.status==='failed').length,keys:report.cases.flatMap(r=>r.keys).reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='committed').length,canceled:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='canceled').length};await save();
 console.log('ROYAL_INQUISITION_BROWSER '+JSON.stringify(report.summary));
-if(report.cases.length!==report.plannedCases||report.summary.failed)process.exitCode=1;
+if(report.cases.length!==report.plannedCases||report.summary.failed||report.summary.committed+report.summary.canceled!==report.plannedCases*keyTrials||['a','d','w','s'].some(k=>report.summary.keys[k]!==report.plannedCases*keyTrials/4))process.exitCode=1;
