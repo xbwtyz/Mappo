@@ -551,6 +551,23 @@ for(const engine of [chromium,firefox]){
   const site=crossedNew.find(e=>e.kind==='junction'&&Math.abs(e.geometry.position.y)<1e-8);
   assert(site);assert.equal(crossed.project.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(site.id)).length,4);
   console.log('ROYAL_ROADBUILDER '+JSON.stringify({engine:engine.name(),standalone:true,independentChain:true,existingJunction:true,crossroads:true,apiParity:true,cancel:true,liveImmutable:true,undoRedo:true,archive:true}));
+  // RL-4: mounted map authoring through the public polygon transaction.
+  const canvasBase=await setupDraw();await get('nw-tool-land').click();
+  await get('nw-geometry-snap').selectOption('off');
+  const canvasFrame=await captureDrawFrame();
+  const landClick=async p=>{const q=nwFramePoint(canvasFrame,p);await page.mouse.click(Math.round(q.x),Math.round(q.y));};
+  await get('nw-land-draw-kind').selectOption('region');await get('nw-land-draw-start').click();
+  await landClick({x:10,y:35});await landClick({x:30,y:35});await landClick({x:30,y:55});
+  assert.deepEqual(await snapshot(),canvasBase);await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),canvasBase);assert(await get('nw-apply').isDisabled());
+  await get('nw-land-draw-start').click();
+  for(const p of [{x:10,y:35},{x:35,y:35},{x:35,y:60},{x:10,y:60}])await landClick(p);
+  await get('nw-land-draw-hole').click();
+  for(const p of [{x:16,y:41},{x:25,y:41},{x:25,y:50},{x:16,y:50}])await landClick(p);
+  await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),canvasBase);
+  await page.keyboard.press('e');const canvasAfter=await snapshot(),canvasRegion=canvasAfter.project.world.entities.find(e=>!canvasBase.project.world.entities.some(x=>x.id===e.id));
+  assert.equal(canvasRegion.kind,'region');assert.equal(canvasRegion.geometry.polygons[0].holes.length,1);assert.deepEqual(canvasAfter.project.world.entities.filter(e=>e.id!==canvasRegion.id),canvasBase.project.world.entities);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,canvasBase.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,canvasAfter.project);
+  console.log('ROYAL_LIVING_CANVAS '+JSON.stringify({engine:engine.name(),pointer:true,hole:true,cancel:true,liveImmutable:true,reviewApply:true,undoRedo:true}));
   // RC-7B: prove the actual compiled editor uses the ratified path, not
   // merely the test host. Same fixture, real public Review/Apply, exact
   // reference result, exact production work and unchanged receipt shape.
