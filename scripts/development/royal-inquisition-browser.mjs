@@ -5,6 +5,8 @@ import {chromium,firefox} from 'playwright';
 import {verifyNativePreview} from './native-standalone.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 import {assignment} from './royal-inquisition-plan.mjs';
+import {runPointer} from './royal-inquisition-pointer.mjs';
+import {pointerTrials} from './royal-inquisition-pointer-plan.mjs';
 const profiles={focused:1,standard:2,deep:3},profile=process.env.MAPPO_INQUISITION_PROFILE;
 if(!Object.hasOwn(profiles,profile))throw Error('Explicit bounded investigation profile required');
 const lane=assignment(profile,'browser',process.env.MAPPO_INQUISITION_LANE),count=lane.cases.length,dir='artifacts/royal-inquisition',keyTrials={focused:4,standard:8,deep:12}[profile];
@@ -16,7 +18,7 @@ const save=()=>writeFile(dir+'/browser-report.json',JSON.stringify(report,null,2
 for(const engine of [lane.engine==='chromium'?chromium:firefox]){
  const browser=await engine.launch({headless:true});
  try{for(const i of lane.cases){
-  const row={engine:engine.name(),case:i,seed:42+i*7919,viewport:[{width:1600,height:900},{width:3840,height:1080},{width:1280,height:800}][i],trace:[],keys:[]},context=await browser.newContext({viewport:row.viewport,offline:true,acceptDownloads:true}),page=await context.newPage();
+  const row={engine:engine.name(),case:i,seed:42+i*7919,viewport:[{width:1600,height:900},{width:3840,height:1080},{width:1280,height:800}][i],trace:[],keys:[],pointer:[]},context=await browser.newContext({viewport:row.viewport,offline:true,acceptDownloads:true}),page=await context.newPage();
   page.setDefaultTimeout(10000);const errors=[],network=[];
   page.on('pageerror',e=>errors.push(String(e.message)));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
   const get=id=>page.locator('#'+id),snapshot=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
@@ -68,6 +70,7 @@ for(const engine of [lane.engine==='chromium'?chromium:firefox]){
     }
     row.keys.at(-1).status=cancel?'canceled':'committed';
    }
+   await runPointer({page,row,get,snapshot,ids,rng});
    assert.deepEqual(errors,[]);assert.deepEqual(network,[]);row.status='passed';
   }catch(error){
    row.status='failed';row.error=String(error.stack||error).slice(0,4000);
@@ -77,6 +80,6 @@ for(const engine of [lane.engine==='chromium'?chromium:firefox]){
   }finally{await context.close();report.cases.push(row);await save();}
  }}finally{await browser.close();}
 }
-report.summary={passed:report.cases.filter(r=>r.status==='passed').length,failed:report.cases.filter(r=>r.status==='failed').length,keys:report.cases.flatMap(r=>r.keys).reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='committed').length,canceled:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='canceled').length};await save();
+report.summary={pointerPlanned:report.plannedCases*pointerTrials.length,pointerPassed:report.cases.flatMap(r=>r.pointer).filter(r=>r.status==='passed').length,passed:report.cases.filter(r=>r.status==='passed').length,failed:report.cases.filter(r=>r.status==='failed').length,keys:report.cases.flatMap(r=>r.keys).reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='committed').length,canceled:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='canceled').length};await save();
 console.log('ROYAL_INQUISITION_BROWSER '+JSON.stringify(report.summary));
-if(report.cases.length!==report.plannedCases||report.summary.failed||report.summary.committed+report.summary.canceled!==report.plannedCases*keyTrials||['a','d','w','s'].some(k=>report.summary.keys[k]!==report.plannedCases*keyTrials/4))process.exitCode=1;
+if(report.cases.length!==report.plannedCases||report.summary.failed||report.summary.pointerPlanned!==report.summary.pointerPassed||report.summary.committed+report.summary.canceled!==report.plannedCases*keyTrials||['a','d','w','s'].some(k=>report.summary.keys[k]!==report.plannedCases*keyTrials/4))process.exitCode=1;
