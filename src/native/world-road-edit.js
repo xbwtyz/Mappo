@@ -6,7 +6,9 @@ import { nwInspectCrossroads,nwSurveyStagedCrossroads,nwSurveyDrawCrossroads,nwB
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
-import { nwRepairReshapedRoadDependents } from './world-access.js';
+import { nwRepairReshapedRoadDependents,nwAccessGroupReassign,nwAccessGroupReviewed } from './world-access.js';
+import { nwInventoryAffectedAccess,nwRecoveryIndex } from './world-access-inventory.js';
+import { nwIsAutomaticPublicAccess } from './world-access-policy.js';
 import { nwValidateRoadCorridorContact,nwRoadTerminalDegrees,nwGeometrySegmentsNear,nwGeometryPointLocation,nwGeometryWorldPolygons,nwOrientation,nwRoadCentreline,nwConstructRoadSplitPoint,nwBoundedStraightInterior } from './world-geometry.js';
 function nwRoadEditCreating(i){return i.operation==='road-create'||i.operation==='junction-create';}
 function nwRoadEditKind(i){return i.operation.startsWith('junction-')?'junction':'road';}
@@ -480,8 +482,65 @@ function nwRoadDrawCrossing(plan,m){
  const survey=nwSurveyDrawCrossroads(plan.project,ids,m);
  return survey.sites.length||survey.blockedContactIndices.length?ids:null;
 }
+// II-B: preserve existing exclusive access when a new ordinary road
+// obstructs it. Root construction and the existing access kernel remain
+// separate; the review retains exact provider/station witnesses.
+function nwRoadCreationRoot(base,i,m){
+ if(i.operation==='road-draw')return nwRoadDrawPlan(base,i,m);
+ if(i.operation!=='road-create')nwRoadEditFail('invalid creation recovery root','INTERNAL_VERIFICATION_DEFECT');
+ nwRoadEditScope(base,i,m);
+ const w=base.world,reservation=nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,['road'],m),record=nwRoadEditNew(i,reservation);
+ return {intent:i,reservation,created:[record],project:{...base,world:{...w,entities:[...w.entities,record],allocation:reservation.allocation}},effects:[{id:record.id,kind:'road',action:'create',actor:'manual'}]};
+}
+function nwRoadCreationRecovery(base,root,m,rows=null){
+ const inventory=nwInventoryAffectedAccess(base,root.project,m);
+ if(!inventory.length){
+  if(rows!==null)nwRoadEditFail('unexpected creation recovery plan','INTERNAL_VERIFICATION_DEFECT');
+  return null;
+ }
+ if(root.intent.operation==='road-draw'&&nwRoadDrawCrossing(root,m)){
+  if(rows!==null)nwRoadEditFail('crossroads creation recovery not supported','INTERNAL_VERIFICATION_DEFECT');
+  return null; // retain existing composed-crossroads behavior
+ }
+ if(rows!==null&&(!Array.isArray(rows)||rows.length!==inventory.length))nwRoadEditFail('creation recovery inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ const {es,bindings,connections}=nwRecoveryIndex(root.project,m),authority=nwCreateAuthority(root.project.world,m);
+ const originalAuthority=nwCreateAuthority(base.world,m),reviewed=[],effects=[...root.effects],changed=new Map();
+ const check=(auth,id,action,options={})=>nwRequireAuthority(auth,{id,actor:'automated',action},{defaultAllowed:true,...options});
+ for(let k=0;k<inventory.length;k++){
+  m.spend();const dep=inventory[k],binding=bindings.get(dep.targetId),path=es.get(dep.pathId),cs=connections.get(dep.pathId)||[],edge=cs[0],provider=es.get(edge?.targetId);
+  if(dep.causes.length!==1||dep.causes[0]!=='obstruction'||!nwIsAutomaticPublicAccess(path)||path.geometry.points.length>4||cs.length!==1||binding?.targetId!==path.id||binding.payload.providerPort.end===edge.payload.sourcePort.end||provider?.kind!=='road'||provider.payload.rights!=='public')nwRoadEditFail('creation repair requires exclusive automatic public access','CANDIDATE_UNSUPPORTED',{affectedRecordIds:[dep.pathId]});
+  // Shared paths are not eligible even if the inventory only names one consumer.
+  let consumers=0;for(const b of root.project.world.relations){m.spend();if(b.kind==='access-binding'&&b.targetId===path.id)consumers++;}
+  if(consumers!==1)nwRoadEditFail('creation repair requires an exclusive consumer','CANDIDATE_UNSUPPORTED');
+  for(const id of [binding.id,provider.id,edge.id,path.id])check(originalAuthority,id,'rebind',{guard:true});
+  check(originalAuthority,path.id,'reshape');check(originalAuthority,edge.id,'rebind');
+  const row=rows?.[k];
+  if(rows!==null&&(!row||Object.keys(row).length!==4||row.connectionId!==edge.id||typeof row.roadId!=='string'||!['left','right'].includes(row.side)||!Number.isFinite(row.distance)))nwRoadEditFail('invalid reviewed creation station','INTERNAL_VERIFICATION_DEFECT');
+  const repair=rows===null?nwAccessGroupReassign(path,binding,edge,provider,es,0,0,authority,m,false,true,true,true):nwAccessGroupReviewed(path,binding,edge,provider,es,0,0,row.roadId===provider.id&&row.side===edge.payload.targetPort.side?null:row,m,false,true,true,true);
+  const witness={connectionId:edge.id,roadId:repair.roadId,side:repair.station.side,distance:repair.station.distance};
+  if(row&&!nwRoadEditEq(row,witness,m))nwRoadEditFail('reviewed creation station differs','INTERNAL_VERIFICATION_DEFECT');
+  const replacement={...edge,targetId:repair.roadId,payload:{...edge.payload,targetPort:{...edge.payload.targetPort,distance:repair.station.distance,side:repair.station.side}}};
+  check(authority,repair.roadId,'rebind',{guard:true});check(authority,edge.id,'rebind',{recordOverride:replacement});
+  const nextPath={...path,geometry:{...path.geometry,points:repair.points}};
+  if(!nwRoadEditEq(path,nextPath,m)){es.set(path.id,nextPath);effects.push({id:path.id,kind:'accessPath',action:'reshape',actor:'automated'});}
+  if(!nwRoadEditEq(edge,replacement,m)){changed.set(edge.id,replacement);effects.push({id:edge.id,kind:'connection',action:'rebind',actor:'automated'});}
+  reviewed.push(witness);
+ }
+ const w=root.project.world,project={...root.project,world:{...w,entities:w.entities.map(e=>{m.spend();return es.get(e.id);}),relations:w.relations.map(r=>{m.spend();return changed.get(r.id)||r;})}};
+ return {project,effects,rows:reviewed};
+}
+function nwRoadCreationReviewed(base,i,res,m){
+ const root=nwRoadCreationRoot(base,i,m);
+ if(Object.keys(res).length!==3||!nwRoadEditEq(root.reservation,res.reservation,m))nwRoadEditFail('creation recovery reservation differs','INTERNAL_VERIFICATION_DEFECT');
+ const repair=nwRoadCreationRecovery(base,root,m,res.rows);
+ if(!repair)nwRoadEditFail('missing creation recovery','INTERNAL_VERIFICATION_DEFECT');
+ return {root,repair};
+}
 export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
- if(i.operation==='road-draw')return nwRoadDrawPlan(base,i,m).reservation;
+ if(i.operation==='road-draw'||i.operation==='road-create'){
+  const root=nwRoadCreationRoot(base,i,m),repair=nwRoadCreationRecovery(base,root,m);
+  return repair?{strategy:'road-creation-access',reservation:root.reservation,rows:repair.rows}:root.reservation;
+ }
  if(i.operation==='junction-weld'){
   nwPlanJunctionWeld(base,{sourceId:i.sourceId,targetId:i.targetId},m);
   const a=base.world.allocation;
@@ -520,6 +579,11 @@ function nwRoadForgeRoot(base,i,res,m){
  return {intent,plan,staged};
 }
 export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
+ if(res?.strategy==='road-creation-access'){
+  const {root,repair}=nwRoadCreationReviewed(base,i,res,m);
+  const evidence=i.operation==='road-draw'?nwRoadDrawValidate({...root,project:repair.project},m,base):nwValidateRelationships(repair.project,m);
+  return {project:repair.project,intent:root.intent,effects:repair.effects,evidence};
+ }
  if(i.operation==='road-draw'){
   const plan=nwRoadDrawPlan(base,i,m);
   if(!nwRoadEditEq(plan.reservation,res,m))nwRoadEditFail('drawing reservation differs','INTERNAL_VERIFICATION_DEFECT');
@@ -565,6 +629,12 @@ export function nwBuildRoadEdit(base,i,res,m=nwCreateStructureMeter()){
  return {project,intent:i,effects,evidence};
 }
 export function nwVerifyRoadEditDelta(base,after,i,res,reported,m=nwCreateStructureMeter()){
+ if(res?.strategy==='road-creation-access'){
+  const {root,repair}=nwRoadCreationReviewed(base,i,res,m);
+  if(!nwRoadEditEq(repair.project,after,m)||!nwRoadEditEq(repair.effects,reported,m))nwRoadEditFail('creation recovery exact delta differs','INTERNAL_VERIFICATION_DEFECT');
+  if(i.operation==='road-draw')nwRoadDrawValidate({...root,project:after},m,base);else nwValidateRelationships(after,m);
+  return repair.effects;
+ }
  if(i.operation==='road-draw'){
   const plan=nwRoadDrawPlan(base,i,m);
   if(!nwRoadEditEq(plan.reservation,res,m))nwRoadEditFail('drawing reservation differs','INTERNAL_VERIFICATION_DEFECT');

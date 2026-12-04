@@ -605,3 +605,33 @@ test('Royal Roadbuilder creates detached chain and standalone junction with exac
  assert.throws(()=>h.previewRoad({operation:'road-draw',nodes:[{x:310,y:300},{x:330,y:300}],width:6}),/overlap|corridor/);
  assert.throws(()=>nwNormalizeRoadEdit({operation:'road-draw',nodes:[{x:0,y:0,extra:true}],width:6}),/drawing node/);
 });
+
+// RR-B05: actual owner archive, proposed eastern connector between saved junctions.
+test('RR-B05 road draw and road-create recover obstructed access without retiring identities',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const raw=readFileSync(new URL('./fixtures/royal-renovations/rr-b05.json',import.meta.url));
+ const base=JSON.parse(raw.toString()).project,w=base.world,id=n=>w.entities.find(e=>e.id.endsWith(':'+n)).id;
+ const a=id(104),b=id(100),path=id(192),building=id(189),edge=w.relations.find(r=>r.id.endsWith(':191'));
+ const draw={operation:'road-draw',nodes:[{junctionId:a},{junctionId:b}],width:6};
+ for(const q of [draw,{operation:'road-create',startId:b,endId:a,width:6}]){
+  const i=nwNormalizeRoadEdit(q),res=nwReserveRoadEdit(base,i),out=nwBuildRoadEdit(base,i,res);
+  assert.equal(res.strategy,'road-creation-access');
+  const newRoad=out.project.world.entities.find(e=>!w.entities.some(x=>x.id===e.id)),next=out.project.world.entities.find(e=>e.id===path),conn=out.project.world.relations.find(r=>r.id===edge.id);
+  assert.equal(newRoad.kind,'road');assert.equal(conn.targetId,newRoad.id);assert.equal(next.geometry.points.length,2);
+  assert.deepEqual(next.geometry.points[0],w.entities.find(e=>e.id===path).geometry.points[0]);
+  assert.equal(next.geometry.points[1].x,147);assert.equal(next.geometry.points[1].y,next.geometry.points[0].y);
+  assert.deepEqual(out.effects.map(e=>[e.kind,e.action]).sort(),[['accessPath','reshape'],['connection','rebind'],['road','create']]);
+  for(const e of w.entities)if(e.id!==path)assert.deepEqual(out.project.world.entities.find(x=>x.id===e.id),e);
+  for(const r of w.relations)if(r.id!==edge.id)assert.deepEqual(out.project.world.relations.find(x=>x.id===r.id),r);
+  nwVerifyRoadEditDelta(base,out.project,i,res,out.effects);
+  assert.throws(()=>nwVerifyRoadEditDelta(base,out.project,i,res,out.effects.slice(1)),/delta differs/);
+  const locked=structuredClone(base);locked.world.policies.locks.push({targetId:path,aspect:'geometry'});
+  assert.throws(()=>nwReserveRoadEdit(locked,i),/hard-protected/);
+ }
+ let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0')});host.open(raw);
+ const before=host.view().document.project,review=host.previewRoad(draw);
+ assert.equal(host.view().document.project,before);assert.throws(()=>host.applyMove(review,[]),/consent/);
+ const after=apply(host,host.previewRoad(draw));assert.equal(after.world.entities.length,before.world.entities.length+1);
+ const undo=host.undo().document.project;assert.deepEqual(undo.world.entities,before.world.entities);assert.deepEqual(undo.world.relations,before.world.relations);
+ assert.deepEqual(nwCanonicalWorldBytes(host.redo().document.project),nwCanonicalWorldBytes(after));
+});
