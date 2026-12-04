@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
 import {nwExpectedApiInventory,nwCaptureCameraFrame,nwFramePoint,nwExpectedEffectText,nwDc5Fixture} from './native-browser-helpers.mjs';
 import {nwRenderPlan} from '../../src/native/preview-renderer.js';
-import {nwAreaHandleLayout} from '../../src/native/preview-handles.js';
+import {nwAreaHandleLayout,nwBoundaryHandleLayout} from '../../src/native/preview-handles.js';
 import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
 import {qualifyRotationApi,verifyRotationWitnesses} from './native-browser-rotation.mjs';
 import {verifyNativePreview} from './native-standalone.mjs';
@@ -433,6 +433,28 @@ for(const engine of [chromium,firefox]){
   console.log('ROYAL_FREEDOM_HANDLES '+JSON.stringify({engine:engine.name(),clickPreserved:true,translationToResize:true,acceptedImmutable:true,cancel:true}));
   await get('nw-auto-commit-gesture').uncheck();await checkbox.uncheck();
   console.log('NATIVE_EDITOR_CONNECTIVITY_POINTER '+JSON.stringify({engine:engine.name(),qDrag:true,rotationGrip:true,resizeCorner:true,liveImmutable:true,cancel:true}));
+  // Instruments IV: world numeric scaling must not hide rotated physical
+  // boundary handles. Use an accepted quarter-turn and a short corner
+  // contraction on its non-frontage side; review then cancel.
+  {
+   const q={operation:'rotate',targetIds:[building.id],angleDegrees:90};
+   await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},q);
+   const before=await snapshot(),b=before.project.world.entities.find(e=>e.id===building.id),angle=b.geometry.transform.rotation;
+   assert(angle!==0);assert.equal(await get('nw-scale-space').inputValue(),'world');
+   const f=await nwCaptureCameraFrame(async()=>{const event=page.waitForEvent('download');await get('nw-save').click();return JSON.parse((await readFile(await (await event).path())).toString('utf8'));},()=>get('nw-map').boundingBox());
+   const rotated=nwBoundaryHandleLayout(nwRenderPlan(before.project),[building.id],f.camera,f.rect.width,f.rect.height,null,angle);
+   const grip=rotated.handles.find(h=>h.kind==='scale'&&h.corner==='ne'),from={x:f.rect.x+grip.x,y:f.rect.y+grip.y};
+   const c=Math.cos(angle),s=Math.sin(angle),dx=-.25*c+.25*s,dy=-.25*s-.25*c;
+   const to={x:from.x+dx*f.camera.zoom,y:from.y-dy*f.camera.zoom};
+   // Ensure the physical pointer exceeds the gesture threshold without
+   // imposing a larger geometry change on a tightly served fixture.
+   await get('nw-map').focus();
+   await page.mouse.move(from.x,from.y);await page.mouse.down();
+   await page.mouse.move(from.x+12,from.y+12,{steps:4});
+   assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),before);
+   await page.keyboard.press('Escape');await page.mouse.up();assert.deepEqual(await snapshot(),before);assert(await get('nw-apply').isDisabled());
+   console.log('ROYAL_ROTATED_BOUNDARY '+JSON.stringify({engine:engine.name(),worldNumericSpace:true,automaticLocalGrip:true,liveImmutable:true,cancel:true}));
+  }
   // CW-4: one mounted served bent road with an unequal-width continuation.
   // Use the qualified seed-42 public API fixture, not a random city corpus.
   await get('nw-preset').selectOption('small');await get('nw-seed').fill('42');await get('nw-generate').click();

@@ -201,7 +201,7 @@ test('Transformer pivot drag keeps pointer offset, frozen camera scale and coord
  for(const zoom of [0,-1,Infinity,NaN])assert.equal(nwSamplePivotDrag(p,start,start,zoom,1000),null);
 });
 
-import {nwLocalScaleLayout} from '../src/native/preview-handles.js';
+import {nwLocalScaleLayout,nwBoundaryHandleLayout} from '../src/native/preview-handles.js';
 test('local frame rotates edge grips and samples projected displacement without changing world pivot',()=>{
  const p={areas:[{...plan.areas[0],kind:'building'}],roads:[],junctions:[]},camera={x:10,y:5,zoom:8},w=400,h=300;
  const layout=nwLocalScaleLayout(p,['a'],camera,w,h,Math.PI/2);
@@ -285,4 +285,20 @@ test('Royal Diagonals: adjacent supporting sides move independently, holes and o
  assert.deepEqual(entity.geometry.polygons[0].outer,ring);
  const angle=Math.PI/4,c=Math.cos(angle),s=Math.sin(angle),rotated={...p,areas:[{...p.areas[0],polygons:[{outer:ring.map(v=>({x:v.x*c-v.y*s,y:v.x*s+v.y*c})),holes:[]}]}]};
  assert(nwBoundaryCorner(nwVertexGuide(rotated,'r'),'ne',angle));assert.equal(nwBoundaryCorner(nwVertexGuide(rotated,'r'),'ne'),null);
+});
+
+test('Royal Instruments IV: rotated building automatically exposes eight physical boundary grips and distinct world controls',()=>{
+ const camera={x:10,y:5,zoom:2},w=500,h=400;
+ for(const angle of [Math.PI/2,-Math.PI/2,Math.PI/4,-.3910584722018495,Math.PI]){
+  const c=Math.cos(angle),s=Math.sin(angle),p={areas:[{...plan.areas[0],kind:'building',polygons:plan.areas[0].polygons.map(poly=>({outer:poly.outer.map(v=>({x:c*v.x-s*v.y,y:s*v.x+c*v.y})),holes:[]}))}],roads:[],paths:[]};
+  const layout=nwBoundaryHandleLayout(p,['a'],camera,w,h,null,angle),guide=nwVertexGuide(p,'a');
+  assert.equal(layout.localFrame.angle,angle);assert.equal(layout.handles.filter(h=>h.kind==='scale').length,8);
+  for(const grip of layout.handles){
+   assert.equal(nwPickAreaHandle(layout,grip),grip);
+   if(grip.edge)assert(nwBoundarySide(guide,grip.edge,angle));
+   if(grip.kind==='scale'&&grip.corner)assert(nwBoundaryCorner(guide,grip.corner,angle));
+  }
+  for(let i=0;i<layout.handles.length;i++)for(let j=0;j<i;j++)assert(Math.hypot(layout.handles[i].x-layout.handles[j].x,layout.handles[i].y-layout.handles[j].y)>=18.999999);
+ }
+ assert.deepEqual(nwBoundaryHandleLayout(plan,['a'],camera,w,h,null,0),nwAreaHandleLayout(plan,['a'],camera,w,h));
 });

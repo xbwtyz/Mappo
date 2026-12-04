@@ -98,7 +98,22 @@ export function nwLocalScaleLayout(plan,ids,camera,width,height,angle,customPivo
  const frame={angle,width,height,camera:{...camera,...local(camera)}};
  const transformed={areas:[{...area,polygons:area.polygons.map(p=>({outer:p.outer.map(local),holes:p.holes.map(r=>r.map(local))}))}],roads:[],junctions:[]};
  const base=nwAreaHandleLayout(transformed,ids,frame.camera,width,height,local(world.pivot));if(!base)return null;
- return {...world,localFrame:{...frame,bounds:base.bounds},handles:[...base.handles.filter(h=>h.kind==='pivot'||h.kind==='scale').map(h=>Object.freeze({...h,...nwLocalScreenPoint(h,frame)})),...(unified?world.handles.filter(h=>h.kind==='move'||h.kind==='rotate'):[])]};
+ const handles=base.handles.filter(h=>h.kind==='pivot'||h.kind==='scale').map(h=>Object.freeze({...h,...nwLocalScreenPoint(h,frame)}));
+ if(unified)for(const old of world.handles.filter(h=>h.kind==='move'||h.kind==='rotate')){
+  const h={...old},sx=h.kind==='rotate'||h.axis==='x'?1:0,sy=h.kind==='rotate'?-1:h.axis==='y'?1:0;
+  // Local grips and world move/rotation controls must not occupy the
+  // same hit circle after frame projection. Shift affordances only.
+  for(let i=0;i<=handles.length&&handles.some(p=>Math.hypot(p.x-h.x,p.y-h.y)<19);i++){h.x+=24*sx;h.y+=24*sy;}
+  handles.push(Object.freeze(h));
+ }
+ return {...world,localFrame:{...frame,bounds:base.bounds},handles};
+}
+// Boundary grips follow a building's physical axes, independent of
+// numeric scale space. A zero pose retains the ordinary world layout.
+export function nwBoundaryHandleLayout(plan,ids,camera,width,height,pivot,poseAngle=0){
+ return ids.length===1&&poseAngle!==0&&plan.areas.some(a=>a.id===ids[0]&&a.kind==='building')
+  ?nwLocalScaleLayout(plan,ids,camera,width,height,poseAngle,pivot,true)
+  :nwAreaHandleLayout(plan,ids,camera,width,height,pivot);
 }
 export function nwPickAreaHandle(layout,point,radius=9,mode='all'){
  if(!['all','rotate','scale'].includes(mode)||!layout||!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||!Number.isFinite(radius)||radius<=0)return null;

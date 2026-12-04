@@ -20,7 +20,7 @@ import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 import { nwInteriorSplitPoint } from './world-geometry.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
-import { nwAreaHandleLayout,nwLocalScaleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
+import { nwBoundaryHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
 import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
 // Editor-only preference: never modify external API requests.
@@ -188,9 +188,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const enabled=el('nw-pivot-mode').value==='custom';
   el('nw-pivot-x').disabled=!enabled;el('nw-pivot-y').disabled=!enabled;
  }
- function areaHandles(view,width,height,plan=view.plan,pivotOverride){
-  const fields=pivotFields(),pivot=pivotOverride??fields?.pivot??null,local=workbench.active()==='select'&&el('nw-scale-space').value==='local'&&selectedIds.length===1&&inspectorRoots[0]?.kind==='building';
-  const layout=fields===null?null:local?nwLocalScaleLayout(plan,selectedIds,camera,width,height,inspectorRoots[0].geometry.transform.rotation,pivot,true):nwAreaHandleLayout(plan,selectedIds,camera,width,height,pivot);
+ function areaHandles(view,width,height,plan=view.plan,pivotOverride,visibleAngleDelta=0){
+  const fields=pivotFields(),pivot=pivotOverride??fields?.pivot??null,pose=selectedIds.length===1&&inspectorRoots[0]?.kind==='building'?inspectorRoots[0].geometry.transform.rotation+visibleAngleDelta:0;
+  const layout=fields===null?null:nwBoundaryHandleLayout(plan,selectedIds,camera,width,height,pivot,pose);
   if(!layout)return null;
   // Respect root permissions in the affordances; the transaction still
   // independently checks all dependent records and exact effects.
@@ -205,7 +205,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function visibleAreaHandles(view,width,height,live=null){
   const fixedPivot=gesture?.transform?gesture.descriptor.pivot:
    ['rotate','scale'].includes(review?.intent.operation)?review.intent.pivot??areaHandles(view,width,height)?.pivot:undefined;
-  return areaHandles(view,width,height,live||review?.plan||view.plan,fixedPivot);
+  const angleDelta=gesture?.transform==='rotate'&&live?(gesture.sample?.angleDegrees??0)*Math.PI/180:review?.intent.operation==='rotate'?review.intent.angleDegrees*Math.PI/180:0;
+  return areaHandles(view,width,height,live||review?.plan||view.plan,fixedPivot,angleDelta);
  }
  let frontageGuide=null,vertexGuide=null,vertexBase=null,vertexKeys=[],vertexMoveReview=null;
  function vertexMode(){return el('nw-vertex-mode').value;}
@@ -622,7 +623,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     const {width,height}=dimensions(),layout=visibleAreaHandles(host.view(),width,height),h=nwPickAreaHandle(layout,hoverPoint,9,workbench.handleMode());
     if(h&&(h.kind!=='pivot'||layout.handles.some(v=>v.kind==='rotate'||v.kind==='scale'))){
      hoverId=null;
-     el('nw-hover').textContent=h.kind==='pivot'?(review?'Pivot · finish or discard the current edit first':'Pivot · drag to set rotation/scale center · double-click to reset'):h.kind==='rotate'?'Rotate · drag around pivot':h.kind==='move'?'Move · drag along '+h.axis.toUpperCase()+' axis':h.edge?'Expand or contract this boundary · drag perpendicular to edge':'Expand or contract two adjacent boundaries · drag corner';
+     el('nw-hover').textContent=h.kind==='pivot'?(review?'Pivot · finish or discard the current edit first':'Pivot · drag to set rotation/scale center · double-click to reset'):h.kind==='rotate'?'Rotate · drag around pivot':h.kind==='move'?'Move · drag along '+h.axis.toUpperCase()+' axis':h.edge?'Expand or contract this boundary · drag perpendicular to edge':'Expand or contract two adjacent boundaries · drag corner'+(layout.localFrame?' · building axes':'');
      canvas.style.cursor=h.kind==='pivot'||h.kind==='move'?'grab':h.kind==='rotate'?'crosshair':h.edge?(['e','w'].includes(h.edge)?'ew-resize':'ns-resize'):['ne','sw'].includes(h.corner)?'nesw-resize':'nwse-resize';
      if(previous&&!selectedIds.includes(previous))paint();
      return;
