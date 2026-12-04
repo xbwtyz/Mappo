@@ -162,4 +162,16 @@ test('RR-B02 parallel doorway survives road translation with fixed provider and 
  const connection=after.world.relations.find(r=>r.id===edge.id);assert.equal(connection.targetId,road.id);assert.equal(connection.payload.targetPort.side,edge.payload.targetPort.side);
  assert.equal(get(after,path.id).geometry.points.at(-1).y,46);
  assert(result.effects.every(e=>!['retire','create'].includes(e.action)));assert.deepEqual(base,before);
+ // Group movement must admit the same parallel departure on this isolated
+ // owner geometry, and its independently derived record verifier must agree.
+ const {nwBuildGroupTranslation}=await import('../src/native/world-group-translation.js');
+ const {nwVerifyGroupMovementDelta}=await import('../src/native/world-group-delta.js');
+ const q={operation:'group-translate',targetIds:[road.id,road.payload.startId],dx:0,dy:-1};
+ const group=nwBuildGroupTranslation(base,q,undefined,'same-provider');
+ nwVerifyGroupMovementDelta(base,group.project,q,{strategy:'same-provider'},group.effects);
+ assert.deepEqual(get(group.project,building.id),building);
+ assert.deepEqual(get(group.project,path.id).geometry.points[0],path.geometry.points[0]);
+ assert.equal(get(group.project,path.id).geometry.points.at(-1).y,46);
+ const gEdge=group.project.world.relations.find(r=>r.id===edge.id);assert.equal(gEdge.targetId,road.id);assert.equal(gEdge.payload.targetPort.side,edge.payload.targetPort.side);
+ assert.deepEqual(base,before);
 });

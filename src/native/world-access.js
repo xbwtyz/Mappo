@@ -210,9 +210,16 @@ function nwValidatedMovementStation(c,road,m,allowBent,requiredSide=null){
 }
 function nwGroupStation(c,road,m,allowBent,requiredSide,validateRoutes){
  if(validateRoutes===true)return nwValidatedMovementStation(c,road,m,allowBent,requiredSide);
+ // A parallel doorway cannot use the positive-approach cardinal projection.
+ // Match the single-road correction, without enabling broad detours or
+ // changing opposite-side policy for moving networks.
+ if(validateRoutes==='moving-network'&&road?.kind==='road'&&!road.geometry.interior.length){
+  m.spend();const a=c.es.get(road.payload.startId).geometry.position,b=c.es.get(road.payload.endId).geometry.position;
+  const d=c.direction??{x:c.axis==='x'?c.sign:0,y:c.axis==='y'?c.sign:0};
+  if(d.x*(b.y-a.y)===d.y*(b.x-a.x))return nwValidatedMovementStation(c,road,m,allowBent,requiredSide);
+ }
  const plan=allowBent?nwRepairMovementStation(c,road,m,requiredSide):nwRepairStation(c,road,m);
- // Moving-network admission checks clearance without broadening the established
- // station family or admitting opposite-side retention on the original road.
+ // Other moving-network candidates retain ordinary station admission.
  if(validateRoutes==='moving-network'&&plan){
   const points=nwRepairPoints(c,plan),path={...c.path,geometry:{...c.path.geometry,points}},connection={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:plan.station}};
   try{nwValidateCandidatePath(points,m);nwValidateExclusiveAccessRoute(path,c.binding,connection,c.es,m);}
@@ -223,7 +230,7 @@ function nwGroupStation(c,road,m,allowBent,requiredSide,validateRoutes){
 export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false,allowBent=false,validateRoutes=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
  const plan=nwGroupStation(c,road,m,allowBent,connection.payload.targetPort.side,validateRoutes);
- if(road?.id!==connection.targetId||!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station','RELATIONSHIP_CONFLICT');
+ if(road?.id!==connection.targetId||!plan||plan.station.side!==connection.payload.targetPort.side)nwRepairFail('no eligible same-provider same-side station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,road.id]});
  return {points:nwRepairPoints(c,plan),station:plan.station};
 }
 // Royal Access B2a: opt-in comparison against the eligible original.
@@ -269,7 +276,7 @@ export function nwAccessGroupReassign(path,binding,connection,road,es,dx,dy,auth
   m.spend();
   if(!best||nwCompareAccessScores(score,bestScore)<0){best=plan;bestScore=score;}
  }
- if(!best)nwRepairFail('no authorized alternate provider station','RELATIONSHIP_CONFLICT');
+ if(!best)nwRepairFail('no authorized alternate provider station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,road.id]});
  return {roadId:best.roadId,points:nwRepairPoints(c,best),station:best.station};
 }
 // Cold replay of an exact reviewed alternate. No provider discovery or retry.
