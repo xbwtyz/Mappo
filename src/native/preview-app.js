@@ -15,7 +15,7 @@ import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diag
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
 import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
-import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from './preview-inspection.js';
+import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwContextSelection,nwNextOverlap,nwInspectEntity } from './preview-inspection.js';
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
 import { nwInteriorSplitPoint } from './world-geometry.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
@@ -79,7 +79,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   for(const name of Object.keys(NW_PREF_KEYS))el('nw-pref-'+name).value=keys[name];
   for(const [id,value] of Object.entries(fields)){const field=el(id);if(typeof value==='boolean')field.checked=value;else field.value=value;}
   const label=name=>nwPreferenceLabel(keys[name]);
-  el('nw-pref-help').textContent='Hover to inspect; click to select. '+label('cycle')+' cycles overlapping objects. Hold '+label('move')+' + left drag to move the selection; ordinary drag pans. Shift + click toggles selection; Shift + drag adds enclosed objects.';
+  el('nw-pref-help').textContent='Hover to inspect; click to select. '+label('cycle')+' cycles overlapping objects; right-click to select or add an overlap. Hold '+label('move')+' + left drag to move the selection; ordinary drag pans. Shift + click toggles selection; Shift + drag adds enclosed objects.';
   el('nw-pref-nudge-help').textContent='Nudge: up '+label('up')+', down '+label('down')+', left '+label('left')+', right '+label('right')+'. Delete previews deletion; '+label('apply')+' applies, Esc cancels.';
   el('nw-pref-axis-help').textContent=label('axisX')+' / '+label('axisY')+': toggle X / Y drag axis before grabbing.';
   el('nw-apply').textContent='Apply reviewed edit ('+label('apply')+')';
@@ -574,7 +574,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const previous=hoverId;let hits=[];
    try{hits=selectionHits(hoverPoint);}catch{ /* A bounded inspection refusal is not an edit failure. */ }
    hoverId=hits[0]?.id||null;
-   el('nw-hover').textContent=hits.length?'Hover: '+hits[0].kind+(hits.length>1?' · '+hits.length+' overlapping · C to cycle':''):'';
+   el('nw-hover').textContent=hits.length?'Hover: '+hits[0].kind+(hits.length>1?' · '+hits.length+' overlapping · '+nwPreferenceLabel(editorPreferences.keys.cycle)+' to cycle':''):'';
    canvas.style.cursor=hoverId?'pointer':'crosshair';
    if(previous!==hoverId&&(previous&&!selectedIds.includes(previous)||hoverId&&!selectedIds.includes(hoverId)))paint();
   });
@@ -583,8 +583,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(review){blocked();return;}
   const hits=selectionHits(point);
   if((cycle||toggle)&&!hits.length)return;
-  const index=cycle?(hits.findIndex(h=>h.id===selectedId)+1)%hits.length:0;
-  const id=hits[index]?.id||null;
+  
+  const id=cycle?nwNextOverlap(hits,selectedIds):hits[0]?.id||null;
   if(toggle)inspectSelection(nwSelectionIds(selectedIds,[id],'toggle'));
   else if(id!==selectedId||!id||!cycle&&!reviewedTranslation())inspect(id);
   queueHover(point);
@@ -1096,10 +1096,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   e.preventDefault();if(gesture||surveyMode!=='off'||weldPick||roadDraft||landDraft)return;
   try{
    if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
-    const hit=selectionHits(local(e))[0];if(hit?!selectedIds.includes(hit.id):selectedIds.length)inspect(hit?.id||null);
+    const hits=selectionHits(local(e)),next=nwContextSelection(selectedIds,hits);if(next!==selectedIds)inspectSelection(next);
    }
    if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
-    const {width,height}=dimensions(),point=nwScreenToWorld(local(e),camera,width,height);insertContextPoint={base:host.view(),point};
+    const {width,height}=dimensions(),point=nwScreenToWorld(local(e),camera,width,height);insertContextPoint={base:host.view(),point,screen:local(e)};
     try{const hit=roadDrawPoint(local(e));roadContextPoint={base:host.view(),hit};}catch{roadContextPoint=null;}
    }
    workbench.openContext(e.clientX,e.clientY);
@@ -1620,6 +1620,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   return permissionReasons.get(action);
  }
+ // Use exactly the same filtered hit stack as ordinary picking.
+ function contextOverlaps(){
+  const start=insertContextPoint;
+  return start&&start.base===host.view()&&!review&&!gesture?selectionHits(start.screen):[];
+ }
+ function selectContextOverlap(add){
+  try{
+   const hits=contextOverlaps();if(hits.length<2)return;
+   const id=nwNextOverlap(hits,selectedIds,add);if(!id)return;
+   inspectSelection(add?nwSelectionIds(selectedIds,[id],'add'):[id]);
+  }catch(error){reportError(error);}
+ }
  const playground=nwCreateApiPlayground(doc,win);
  const selected=c=>c.ids.length>0,area=c=>selected(c)&&inspectorRoots.every(e=>['parcel','building'].includes(e.kind));
  const structural=(id,reason)=>el(id).disabled?reason:'';
@@ -1629,6 +1641,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   onRefused:message=>status(message,true),
   definitions:[
    {id:'select',label:'Select',reviewSafe:sameTool('select'),run:()=>workbench.activate('select')},
+   {id:'select-overlap',label:'Select next overlapping object',visible:()=>contextOverlaps().length>1,run:()=>selectContextOverlap(false)},
+   {id:'add-overlap',label:'Add overlapping object to selection',visible:()=>{const hits=contextOverlaps();return selectedIds.length>0&&hits.length>1&&nwNextOverlap(hits,selectedIds,true)!==null;},run:()=>selectContextOverlap(true)},
    {id:'move',label:'Move',visible:selected,reviewSafe:sameTool('move'),reason:()=>structural('nw-preview','Selection cannot move')||permissionReason('translate'),run:()=>workbench.activate('move')},
    {id:'rotate',label:'Rotate',visible:selected,reviewSafe:sameTool('rotate'),reason:()=>structural('nw-rotate','Selection cannot rotate')||permissionReason('rotate'),run:()=>workbench.activate('rotate')},
    {id:'scale',label:'Scale',visible:selected,reviewSafe:sameTool('scale'),reason:()=>['nw-resize','nw-group-scale','nw-spacing-scale'].every(id=>el(id).disabled)?'Scaling requires an eligible area':permissionReason('reshape'),run:()=>workbench.activate('scale')},

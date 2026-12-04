@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 import { nwFitCamera,nwWorldToScreen,nwScreenToWorld,nwDrawNative } from '../src/native/preview-renderer.js';
-import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from '../src/native/preview-inspection.js';
+import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwContextSelection,nwNextOverlap,nwInspectEntity } from '../src/native/preview-inspection.js';
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveGeometry,nwLiveDisplacement,nwLiveDrawDescriptor,nwLiveTransformDescriptor,nwLiveControlDescriptor,nwLiveVisual,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from '../src/native/preview-live.js';
 import { buildNativePreview,writeNativePreview,verifyNativePreview } from '../scripts/development/native-standalone.mjs';
 import {mkdtemp,readFile as readNativeArtifact,writeFile as writeNativeArtifact,rm} from 'node:fs/promises';
@@ -403,4 +403,19 @@ test('connectivity review counts only actual access-path effects and does not in
  assert.match(nwEditorConnectivityText(r),/no new disconnections.*Access paths: 1 created, 2 reshaped, 1 retired/);
  assert.match(nwEditorConnectivityText({...r,effects:[]}),/Access paths: no changes/);
  assert.match(nwEditorConnectivityText({...r,connectivity:{mode:'permissive',authorizedLossIds:['building:1']}}),/Access loss.*building:1.*1 created/);
+});
+
+test('RL-A4 context picking preserves selected lower layers and adds or cycles only explicit hits',()=>{
+ const hits=[{id:'building',kind:'building'},{id:'parcel',kind:'parcel'},{id:'region',kind:'region'},{id:'settlement',kind:'settlement'}];
+ const current=['region','other'],before=structuredClone({hits,current});
+ assert.equal(nwContextSelection(current,hits),current);
+ assert.deepEqual(nwContextSelection(['other'],hits),['building']);
+ assert.deepEqual(nwContextSelection(current,[]),[]);
+ assert.equal(nwNextOverlap(hits,['region']),'settlement');
+ assert.equal(nwNextOverlap(hits,['settlement']),'building');
+ assert.equal(nwNextOverlap(hits,current),'building');
+ assert.equal(nwNextOverlap(hits,['building','region'],true),'parcel');
+ assert.equal(nwNextOverlap(hits,hits.map(h=>h.id),true),null);
+ assert.equal(nwNextOverlap([],current),null);
+ assert.deepEqual({hits,current},before);
 });

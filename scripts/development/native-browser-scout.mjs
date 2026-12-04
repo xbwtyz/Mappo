@@ -638,6 +638,19 @@ for(const engine of [chromium,firefox]){
     assert.deepEqual(groupAfter.project.world.entities.filter(e=>!insertedIds.includes(e.id)),groupBefore.project.world.entities.filter(e=>!insertedIds.includes(e.id)));
     assert.deepEqual(groupAfter.project.world.relations,groupBefore.project.world.relations);
     console.log('ROYAL_ASSEMBLY '+JSON.stringify({engine:engine.name(),mixedTranslation:true,rotationControl:true,groupScaleControl:true,independentAxisControl:true,unchangedOccupants:true}));
+    {
+     const [buildingId,parcelId,regionId]=insertedIds,b=groupAfter.project.world.entities.find(e=>e.id===buildingId),t=b.geometry.transform;
+     await get('nw-kind').selectOption('auto');await get('nw-entity').selectOption(regionId);
+     const overlap=await drawPoint({x:t.x+5,y:t.y+5});
+     const openOverlap=async()=>{await page.mouse.click(overlap.screen.x,overlap.screen.y,{button:'right'});assert(await get('nw-context-menu').isVisible());};
+     await openOverlap();assert.equal(await get('nw-selected-id').textContent(),regionId);
+     await get('nw-context-add-overlap').click();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+     await openOverlap();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+     await get('nw-context-select-overlap').click();assert.equal(await get('nw-selected-id').textContent(),buildingId);
+     await openOverlap();await get('nw-context-select-overlap').click();assert.equal(await get('nw-selected-id').textContent(),parcelId);
+     assert.deepEqual(await snapshot(),groupAfter);assert(await get('nw-apply').isDisabled());
+     console.log('ROYAL_INTERACTION '+JSON.stringify({engine:engine.name(),lowerLayerPreserved:true,groupPreserved:true,addOverlap:true,cycleOverlap:true,acceptedUnchanged:true}));
+    }
     console.log('ROYAL_LANDS_ACCEPTANCE '+JSON.stringify({engine:engine.name(),insertMenu:true,allFourKinds:true,move:true,rotateControl:true,resizeControl:true}));
    await setupDraw();
    await page.evaluate(()=>{const a=window.Mappo,r=a.edit.preview({operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));});

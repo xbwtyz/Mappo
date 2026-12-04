@@ -63,6 +63,18 @@ export function nwBoxNativeCandidates(plan,a,b,kind='auto',m=nwCreateStructureMe
  }
  return hits.sort((a,b)=>{m.spend();return kinds.indexOf(a.kind)-kinds.indexOf(b.kind)||(a.id<b.id?-1:a.id>b.id?1:0);});
 }
+// Preserve a selected lower layer or group on a context click.
+export function nwContextSelection(current,hits){
+ const ids=new Set(current);
+ if(hits.some(h=>ids.has(h.id))||!current.length&&!hits.length)return current;
+ return hits.length?[hits[0].id]:[];
+}
+export function nwNextOverlap(hits,current,add=false){
+ if(!hits.length)return null;
+ if(add){const ids=new Set(current);return hits.find(h=>!ids.has(h.id))?.id??null;}
+ const index=current.length===1?hits.findIndex(h=>h.id===current[0]):-1;
+ return hits[(index+1)%hits.length].id;
+}
 export function nwSelectionIds(current,ids,mode='replace'){
  if(!['replace','add','toggle'].includes(mode))throw new NwDiagnosticError('INVALID_INPUT','Invalid selection mode',{},'inspection');
  const result=new Set(mode==='replace'?[]:current);
