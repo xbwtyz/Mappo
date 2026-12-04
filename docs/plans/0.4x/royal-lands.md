@@ -120,3 +120,7 @@ RL-4B first corrective operation: exact head `5ad458aa800bbca1cb9828efef65b2bffa
 ## Royal Lands closure
 
 Owner authorized continuation. Exact corrective head `b83891dfdb658363fc478880ef328f52b2f73c83`: [Scout 47237169286](https://github.com/xbwtyz/Mappo/actions/runs/47237169286), [Preview 47237169272 artifact](https://github.com/xbwtyz/Mappo/actions/runs/47237169272/artifacts/15789552076), Sentinel 47237169325, draft CI 47237245101 all successful at workflow level. Individual job-detail requests timed out; no independent per-browser log claim. Gate closed on exact-head successful workflows and owner continuation. Remaining irregular union, persistent boundary attachment and general hierarchy deferred. RW-1 Royal Law II begins.
+
+## Owner acceptance improvements (RL-A1)
+
+Owner requested context Insert submenu and region/settlement transform parity. Submitted default rectangular insertion via public API, independent decorative buildings (no automatic access), parcel, region and settlement. Reuse native direct/coordinated translation, rotation and scale for single containers. Geometry alone moves; contents, ownership and permanent IDs preserved. Existing mixed group translation and replication remain constrained. API 0.43.0; mounted witness and API tests submitted; no schema/budget change. RW-1B paused until acceptance gate and owner feedback.

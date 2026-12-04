@@ -12,3 +12,5 @@ Owner continuation after Royal Lands. Preserve constitution D57–D69, explicit 
 | RW-1F | Consolidated policy inspector, adversarial evidence and charter closure; unresolved D58 world scope or D66 lineage stays open unless demonstrated. |
 
 RW-1A exposes existing resolver decisions for all 9 actions × 2 actors and both default allowance scenarios. The audit is NOT a transfer simulation, approval, guard or permission grant. Existing refusals of policy-bearing administrative edits remain until RW-1B/C. Qualification via normal Scout and mounted witness. RA-0 Royal Assets Charter follows; hierarchy deferred.
+
+Owner acceptance detour: RW-1A head `37057d27c67245abdf4bf3a38afab3663a604e65` is retained in history, but its exact-head workflows were not returned by GitHub during this operation. RW-1B paused. Owner-requested Royal Lands acceptance changes submitted on successor head with cumulative tests, including authority audit. Do not claim RW-1A or new acceptance qualification until results pass.

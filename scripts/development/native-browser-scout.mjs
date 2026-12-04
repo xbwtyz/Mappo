@@ -31,7 +31,7 @@ globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].
  return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
 });
 })();`;
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.42.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.43.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -611,6 +611,25 @@ for(const engine of [chromium,firefox]){
    assert.equal(lawAudit.revision,lawBase.revision);assert.equal(lawAudit.decisions.length,18);
    assert((await page.locator('[data-nw-authority-audit="result"]').textContent()).includes('Accepted revision '+lawBase.revision));
    assert.deepEqual(await snapshot(),lawBase);console.log('ROYAL_LAW_AUDIT '+JSON.stringify({engine:engine.name(),readOnly:true,scope:true,decisions:18,apiParity:true}));
+  }
+  {
+   let insertionBase=await setupDraw();await get('nw-tool-select').click();
+   for(const kind of ['building','parcel','region','settlement']){
+    const point=await drawPoint({x:80,y:40});await page.mouse.click(point.screen.x,point.screen.y,{button:'right'});
+    await get('nw-context-insert').click();
+    for(const option of ['building','parcel','region','settlement'])assert(await get('nw-context-insert-'+option).isVisible());
+    await get('nw-context-insert-'+kind).click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),insertionBase);
+    await get('nw-map').focus();await page.keyboard.press('e');const inserted=await snapshot(),added=inserted.project.world.entities.find(e=>!insertionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(added.kind,kind);
+    if(kind==='building')assert.equal(added.payload.functionalClass,'decorative');
+    if(['region','settlement'].includes(kind)){
+     await get('nw-kind').selectOption(kind);await get('nw-entity').selectOption(added.id);
+     assert(await get('nw-preview').isEnabled());assert(await get('nw-rotate').isEnabled());assert(await get('nw-resize').isEnabled());
+     await get('nw-tool-move').click();await get('nw-map').focus();await page.keyboard.press('d');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),inserted);
+     await page.keyboard.press('e');const translated=await snapshot();assert.notDeepEqual(translated.project.world.entities.find(e=>e.id===added.id).geometry,added.geometry);assert.deepEqual(translated.project.world.entities.filter(e=>e.id!==added.id),inserted.project.world.entities.filter(e=>e.id!==added.id));
+     await get('nw-tool-select').click();insertionBase=translated;
+    }else insertionBase=inserted;
+   }
+   console.log('ROYAL_LANDS_ACCEPTANCE '+JSON.stringify({engine:engine.name(),insertMenu:true,allFourKinds:true,move:true,rotateControl:true,resizeControl:true}));
   }
   // RC-7B: prove the actual compiled editor uses the ratified path, not
   // merely the test host. Same fixture, real public Review/Apply, exact

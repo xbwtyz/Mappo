@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.43.0 — Royal Lands acceptance improvements (candidate)
+
+- `building-create`, `edit.buildingCreate`; native region and settlement translation, rotation and scale roots. Context Insert menu. Qualification pending.
+
 ## 0.42.0 — Royal Law II authority audit (candidate)
 
 - Adds `world.getAuthorityAudit` and `world.authorityAudit`; read-only accepted authority explanation. Qualification pending.

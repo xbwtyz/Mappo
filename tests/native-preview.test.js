@@ -348,7 +348,7 @@ test('Royal Forge native package owns development identity independently of lega
  const {NW_APP_NAME,NW_APP_VERSION,NW_PUBLIC_API_VERSION,NW_SCHEMA_VERSION}=await import('../src/native/version.js');
  const p=JSON.parse(await readNativeArtifact(new URL('../src/native/package.json',import.meta.url),'utf8'));
  assert.equal(p.name,NW_APP_NAME.toLowerCase());assert.equal(p.version,NW_APP_VERSION);
- assert.equal(p.private,true);assert.equal(p.type,'module');assert.equal(NW_SCHEMA_VERSION,12);assert.equal(NW_PUBLIC_API_VERSION,'0.42.0');
+ assert.equal(p.private,true);assert.equal(p.type,'module');assert.equal(NW_SCHEMA_VERSION,12);assert.equal(NW_PUBLIC_API_VERSION,'0.43.0');
  assert.deepEqual(p.scripts,{build:'node ../../scripts/development/native-standalone.mjs',verify:'node ../../scripts/development/native-standalone.mjs --verify'});
  for(const key of ['dependencies','devDependencies','optionalDependencies','peerDependencies'])assert(!Object.hasOwn(p,key));
 });
