@@ -45,7 +45,7 @@ export function nwCreateAuthority(w,m=nwCreateStructureMeter()){
   if(maximal.length)return nwAuthResult(!maximal.some(id=>get(id).decision==='deny'),'inherited-rule',maximal);
   return nwAuthResult(defaultAllowed||actor==='manual','profile-default',[]);
  }
- return Object.freeze({resolve});
+ return Object.freeze({resolve,scopesFor(targetId){const r=index.records.get(targetId);if(!r)nwAuthFail('unknown target');return Object.freeze([...nwAuthScopes(index,r,m)].sort());}});
 }
 export function nwRequireAuthority(authority,effect,options={}){
  const result=authority.resolve({...effect,targetId:effect.id,...options});
@@ -90,4 +90,20 @@ export function nwVerifyPolicyDelta(base,after,i,reported,m=nwCreateStructureMet
  if(!nwAuthEq(reported,[{id:i.targetId,kind:'policy',action,actor:'owner'}],m))nwAuthFail('policy effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
  nwValidateRelationships(after,m);
  return reported;
+}
+
+// RW-1A: read-only accepted-revision policy audit. An explanation is not
+// transaction authorization. Engine-specific default allowances are not inferred.
+export function nwAuthorityAudit(project,targetId,revision,m=nwCreateStructureMeter()){
+ const w=project.world,authority=nwCreateAuthority(w,m),scopes=authority.scopesFor(targetId),ids=new Set([targetId,...scopes]),rules=[],locks=[],decisions=[];
+ for(const row of w.policies.rules){m.spend();if(ids.has(row.targetId))rules.push({...row});}
+ for(const row of w.policies.locks){m.spend();if(ids.has(row.targetId))locks.push({...row});}
+ for(const actor of ['manual','automated'])for(const action of Object.keys(NW_AUTH_ACTIONS)){
+  m.spend();const restrictive=authority.resolve({targetId,actor,action,defaultAllowed:false}),permissive=authority.resolve({targetId,actor,action,defaultAllowed:true});
+  decisions.push({actor,action,allowedWithoutOptIn:restrictive.allowed,allowedWithDefaultAllowance:permissive.allowed,reason:restrictive.reason,sources:[...restrictive.sources]});
+ }
+ const compare=(a,b)=>a<b?-1:a>b?1:0;
+ rules.sort((a,b)=>{m.spend();return compare(nwAuthPolicyKey(a,'rule'),nwAuthPolicyKey(b,'rule'));});
+ locks.sort((a,b)=>{m.spend();return compare(nwAuthPolicyKey(a,'lock'),nwAuthPolicyKey(b,'lock'));});
+ return {targetId,revision,scopes:[...scopes],rules,locks,decisions};
 }

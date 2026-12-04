@@ -17,7 +17,7 @@ import { nwNormalizeRoadEdit } from './world-road-edit.js';
 import { nwNormalizeGroupIntent } from './world-group-intent.js';
 import { nwSecureNamespace } from './preview-host.js';
 import {nwNormalizeLandIntent} from './world-land.js';
-import {nwNormalizePolicy} from './world-authority.js';
+import {nwNormalizePolicy,nwAuthorityAudit} from './world-authority.js';
 import {nwNormalizeClearance} from './world-clearance.js';
 import {NW_ARCHIVE_LIMITS} from './world-archive.js';
 import {nwLandCensus} from './world-geometry.js';
@@ -158,7 +158,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
   schemaVersion:NW_SCHEMA_VERSION,
   diagnosticVersion:NW_DIAGNOSTIC_VERSION,
   diagnosticCodes:NW_DIAGNOSTIC_CODES,
-  capabilities:Object.freeze(['world.read','world.landCensus','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.containers','edit.landPolygons','edit.administration','edit.landConsolidation','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
+  capabilities:Object.freeze(['world.read','world.landCensus','world.authorityAudit','world.generate','world.reset','world.archiveExport','world.archiveImport','world.archiveWorkspace','world.initialGenerate','edit.land','edit.containers','edit.landPolygons','edit.administration','edit.landConsolidation','edit.retire','edit.policy','edit.translationModes','edit.requestReview','edit.roadLifecycle','edit.junctionLifecycle','edit.roadDraw','edit.roadSplit','edit.roadCrossroads','edit.dynamicCrossroads','edit.roadMerge','edit.junctionWeld','edit.roadReshape','edit.roadWidth','edit.groupTranslate','edit.formation','edit.replication','edit.groupDirectOnly','edit.attemptEvidence','edit.structuredDiagnostics','edit.rotate','edit.rotationClearance','edit.scale','edit.nonuniformScale','edit.localAxisScale','edit.resize','edit.groupScale','edit.spacingScale','edit.customPivot','edit.frontage','edit.accessService','edit.connectivityPolicy','edit.vertices','edit.vertexTopology','edit.vertexFrontage','edit.pathPoints','edit.revisionBoundReferences','edit.presentationFaults','edit.diagnosticJournal','edit.preciseDiagnosticRefs','edit.applyReviewed','edit.cancelReview','edit.history','events.worldChanged']),
   world:guard({
    generate(q){return generatePublic(q);},
    reset(q){return generatePublic(q,true);},
@@ -178,6 +178,7 @@ export function nwCreatePublicApi({view,requestReview,isReviewCurrent,requestApp
    getSnapshot(){const v=current();return nwPublicCopy({revision:v.revision,project:v.document.project});},
    getVertexSnapshot(){const v=current();return nwPublicCopy({reference:vertexReference(v),project:v.document.project});},
    getEntities(kind){if(kind!==undefined&&!NW_PUBLIC_KINDS.includes(kind))nwPublicFail('unknown entity kind');return nwPublicCopy(current().document.project.world.entities.filter(e=>kind===undefined||e.kind===kind));},
+   getAuthorityAudit(id){if(typeof id!=='string'||!id||id.length>128)nwPublicFail('authority target ID required');const v=current();return nwPublicCopy(nwAuthorityAudit(v.document.project,id,v.revision));},
    getLandCensus(id){if(typeof id!=='string'||!id)nwPublicFail('land container ID required');const v=current();return nwPublicCopy(nwLandCensus(v.document.project,id,v.revision));},
    getEntity(id){if(typeof id!=='string')nwPublicFail('entity ID required');return nwPublicCopy(current().document.project.world.entities.find(e=>e.id===id)||null);}
   }),

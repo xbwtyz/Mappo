@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.42.0 — Royal Law II authority audit (candidate)
+
+- Adds `world.getAuthorityAudit` and `world.authorityAudit`; read-only accepted authority explanation. Qualification pending.
+
 ## 0.41.0 — Royal Surveyors land consolidation (candidate)
 
 - Adds `land-merge`, `land-shared-edge`, and `edit.landConsolidation`; full-edge rectangle scope, preserved contents and exact consent. Qualification pending.

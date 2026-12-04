@@ -115,3 +115,8 @@ Exact head `33238de48234c9c367f803c1dce328780781d95a`: [Scout 47235076503](https
 
 
 RL-4B first corrective operation: exact head `5ad458aa800bbca1cb9828efef65b2bffafb6135` [Scout 47236523760](https://github.com/xbwtyz/Mappo/actions/runs/47236523760) and [Preview 47236523789](https://github.com/xbwtyz/Mappo/actions/runs/47236523789) failed; Sentinel 47236523782 and draft CI 47236524949 passed. Preview job 144717364002 log reports duplicate lexical identifier screen in native-browser-scout.mjs, preventing the mounted witness script from starting. Rename to sculptScreen and isolate the new witness in a block to avoid further lexical collisions. All assertions retained. Runtime untouched; mounted functionality not yet qualified. Normal Scout/Preview requested.
+
+
+## Royal Lands closure
+
+Owner authorized continuation. Exact corrective head `b83891dfdb658363fc478880ef328f52b2f73c83`: [Scout 47237169286](https://github.com/xbwtyz/Mappo/actions/runs/47237169286), [Preview 47237169272 artifact](https://github.com/xbwtyz/Mappo/actions/runs/47237169272/artifacts/15789552076), Sentinel 47237169325, draft CI 47237245101 all successful at workflow level. Individual job-detail requests timed out; no independent per-browser log claim. Gate closed on exact-head successful workflows and owner continuation. Remaining irregular union, persistent boundary attachment and general hierarchy deferred. RW-1 Royal Law II begins.

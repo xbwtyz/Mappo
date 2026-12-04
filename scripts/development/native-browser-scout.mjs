@@ -31,7 +31,7 @@ globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].
  return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
 });
 })();`;
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.41.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.42.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -602,6 +602,15 @@ for(const engine of [chromium,firefox]){
   assert.equal(aEdge,bEdge);assert(aEdge>30&&aEdge<40);assert.deepEqual(wideAfter.project.world.entities.filter(e=>![sculptA,sculptB].includes(e.id)),wideBase.project.world.entities.filter(e=>![sculptA,sculptB].includes(e.id)));assert.deepEqual(wideAfter.project.world.relations,wideBase.project.world.relations);
   await page.setViewportSize({width:1600,height:900});
   console.log('ROYAL_SCULPTOR '+JSON.stringify({engine:engine.name(),vertexDrag:true,sharedEdge:true,liveImmutable:true,unrelatedPreserved:true,undoRedo:true,ultrawide:true}));
+  }
+  {
+   const lawBase=await snapshot(),lawTarget=lawBase.project.world.entities.find(e=>e.kind==='parcel');
+   await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(lawTarget.id);
+   await page.locator('[data-nw-authority-audit="query"]').click();
+   const lawAudit=await page.evaluate(id=>window.Mappo.world.getAuthorityAudit(id),lawTarget.id);
+   assert.equal(lawAudit.revision,lawBase.revision);assert.equal(lawAudit.decisions.length,18);
+   assert((await page.locator('[data-nw-authority-audit="result"]').textContent()).includes('Accepted revision '+lawBase.revision));
+   assert.deepEqual(await snapshot(),lawBase);console.log('ROYAL_LAW_AUDIT '+JSON.stringify({engine:engine.name(),readOnly:true,scope:true,decisions:18,apiParity:true}));
   }
   // RC-7B: prove the actual compiled editor uses the ratified path, not
   // merely the test host. Same fixture, real public Review/Apply, exact

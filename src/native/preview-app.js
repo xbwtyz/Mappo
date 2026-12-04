@@ -659,6 +659,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    dd.append(query,doc.createTextNode(' '),summary,doc.createTextNode(' '),select);root.append(dt,dd);
   }
   {
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd'),query=doc.createElement('button'),output=doc.createElement('pre');
+   dt.textContent='Effective authority';query.type='button';query.textContent='Explain permissions';query.dataset.nwAuthorityAudit='query';output.dataset.nwAuthorityAudit='result';output.style.whiteSpace='pre-wrap';output.style.overflowWrap='anywhere';
+   query.addEventListener('click',()=>{if(review||gesture||roadDraft||landDraft)return;try{
+    const r=integration.api.world.getAuthorityAudit(info.id);
+    output.textContent=['Accepted revision '+r.revision,'Administrative scopes: '+(r.scopes.join(', ')||'none'),...r.decisions.map(d=>d.actor+' '+d.action+': '+(d.allowedWithoutOptIn?'allow':d.allowedWithDefaultAllowance?'conditional default':'deny')+' ('+d.reason+(d.sources.length?' · '+d.sources.join(', '):'')+')')].join('\n');
+   }catch(e){output.textContent='Authority audit unavailable: '+String(e.message).slice(0,200);}});
+   dd.append(query,output);root.append(dt,dd);
+  }
+  {
    const w=host.view().document.project.world,dt=doc.createElement('dt'),dd=doc.createElement('dd'),kind=doc.createElement('select'),destination=doc.createElement('select'),existing=doc.createElement('select');
    dt.textContent='Administrative links';kind.dataset.nwAdmin='kind';destination.dataset.nwAdmin='destination';existing.dataset.nwAdmin='existing';
    const option=(select,value,label)=>{const q=doc.createElement('option');q.value=value;q.textContent=label;select.append(q);};
