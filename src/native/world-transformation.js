@@ -6,7 +6,7 @@ import { NwDiagnosticError, nwIsEngineRefusal, nwDiagnosticCodeIs } from './worl
 // NW-04 A: bounded explicit translations, no solver-selected writes.
 // The host independently derives the exact reviewed result again at Apply.
 import { nwCreateStructureMeter,NW_LIMITS,nwIsProceduralOrigin } from './world-structure.js';
-import { nwValidateRelationships } from './world-relationships.js';
+import { nwValidateRelationships,nwValidateExclusiveAccessRoute } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 function nwMoveFail(message,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native move: '+message).slice(0,1000),evidence,'move');}
 export function nwMovePoint(p,dx,dy){return {...p,x:p.x+dx||0,y:p.y+dy||0};}
@@ -122,6 +122,17 @@ function nwMoveRepairRoute(w,es,after,road,path,r,m,side=r.payload.targetPort.si
  }
  return {points:end==='end'?next:next.reverse(),distance};
 }
+// Admit each repaired route against the staged roads and buildings before
+// ranking providers. Final joint validation and original authority remain mandatory.
+function nwMoveValidatedRepair(w,es,after,road,path,r,m,side=r.payload.targetPort.side){
+ const repair=nwMoveRepairRoute(w,es,after,road,path,r,m,side);
+ const binding=w.relations.find(edge=>{m.spend();return edge.kind==='access-binding'&&edge.targetId===path.id;});
+ const proposed={...path,geometry:{...path.geometry,points:repair.points}};
+ const connection={...r,targetId:road.id,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:repair.distance,side}}};
+ try{nwValidateExclusiveAccessRoute(proposed,binding,connection,after,m);}
+ catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;nwMoveFail(error.message,'MOVE_ALTERNATE_CONFLICT',{affectedRecordIds:[path.id,road.id]});}
+ return repair;
+}
 function nwMoveAlternateGeometry(e){return nwDiagnosticCodeIs(e,'MOVE_ALTERNATE_CONFLICT');}
 function nwMoveAlternate(w,es,after,path,r,m,reviewed){
  const candidates=[];
@@ -129,17 +140,17 @@ function nwMoveAlternate(w,es,after,path,r,m,reviewed){
  if(reviewed){
   const road=es.get(reviewed.roadId);
   if(road?.kind!=='road'||road.id===r.targetId||road.geometry.interior.length||!['left','right'].includes(reviewed.side))nwMoveFail('invalid reviewed alternate road','INTERNAL_VERIFICATION_DEFECT');
-  return {...nwMoveRepairRoute(w,es,after,road,path,r,m,reviewed.side),roadId:road.id,side:reviewed.side};
+  return {...nwMoveValidatedRepair(w,es,after,road,path,r,m,reviewed.side),roadId:road.id,side:reviewed.side};
  }
- // Bounded geometric discovery only. Final joint world validation remains
- // authoritative; no combinatorial retry or obstruction bypass.
+ // Bounded locally validated discovery only. Final joint world validation
+ // remains authoritative; no combinatorial retry or obstruction bypass.
  const entry=path.geometry.points[r.payload.sourcePort.end==='end'?0:path.geometry.points.length-1];
  for(const {road,proximity} of nwAccessProviderRows(after,entry,m)){
   m.spend();if(road.id===r.targetId||road.geometry.interior.length)continue;
   for(const side of ['left','right']){
    m.spend();
    try{
-    const p=nwMoveRepairRoute(w,es,after,road,path,r,m,side);
+    const p=nwMoveValidatedRepair(w,es,after,road,path,r,m,side);
     const score=nwAccessRouteScore(p.points,road.id,r.targetId,m,proximity);
     candidates.push({...p,roadId:road.id,side,score});
    }catch(e){if(!nwMoveAlternateGeometry(e)&&!nwIsEngineRefusal(e,'authority'))throw e;}
@@ -207,7 +218,7 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
    catch(e){
     if(!repairRoadAccess||!nwDiagnosticCodeIs(e,'MOVE_STATION_CONFLICT'))throw e;
     let repair;
-    try{repair=nwMoveRepairRoute(w,es,after,road,path,r,m);}
+    try{repair=nwMoveValidatedRepair(w,es,after,road,path,r,m);}
     catch(error){
      if(!alternate||!nwMoveAlternateGeometry(error))throw error;
      const row=reviewed.get(r.id);
