@@ -196,7 +196,70 @@ function nwAdminVerify(before,after,i,res,reported,m){
  if(Boolean(p.dest)!==seen.has(effect.id)||!eq(reported,[effect]))fail('effect inventory differs');
  nwValidateRelationships(after,m);return [effect];
 }
+const NW_LAND_PAIR_OPERATIONS=['land-merge','land-shared-edge'];
+function nwLandPairIntent(q){
+ const merge=q.operation==='land-merge',keys=['operation','targetId','otherId',...(!merge?['cut']:[])];
+ const [operation,targetId,otherId,cut]=nwLandFields(q,keys);
+ if([targetId,otherId].some(v=>typeof v!=='string'||!v||v.length>128)||targetId===otherId)nwLandFail('two distinct parcel IDs required');
+ return Object.freeze({operation,targetId,otherId,...(!merge?{cut:nwLandNumber(cut)}:{})});
+}
+function nwLandPairPlan(w,i,m){
+ const a=nwLandTarget(w,i.targetId,m),b=nwLandTarget(w,i.otherId,m),x=nwLandExistingRectangle(a),y=nwLandExistingRectangle(b),merge=i.operation==='land-merge';
+ const vertical=x.minY===y.minY&&x.maxY===y.maxY&&(x.maxX===y.minX||y.maxX===x.minX),horizontal=x.minX===y.minX&&x.maxX===y.maxX&&(x.maxY===y.minY||y.maxY===x.minY);
+ if(!vertical&&!horizontal)nwLandFail('parcels must share one complete rectangular edge','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
+ const lo=vertical?'minX':'minY',hi=vertical?'maxX':'maxY',aFirst=x[lo]<y[lo],oldCut=aFirst?x[hi]:y[hi],bounds={minX:Math.min(x.minX,y.minX),minY:Math.min(x.minY,y.minY),maxX:Math.max(x.maxX,y.maxX),maxY:Math.max(x.maxY,y.maxY)};
+ const authority=nwCreateAuthority(w,m),guard=(id,action)=>nwRequireAuthority(authority,{id,actor:'manual',action},{guard:true});
+ nwRequireAuthority(authority,{id:a.id,actor:'manual',action:'reshape'});
+ nwRequireAuthority(authority,{id:b.id,actor:'manual',action:merge?'retire':'reshape'});
+ const first=[],second=[];
+ for(const r of w.relations){m.spend();if(![a.id,b.id].includes(r.sourceId)&&![a.id,b.id].includes(r.targetId))continue;
+  if(!['admin-owner','member-of'].includes(r.kind)||![a.id,b.id].includes(r.sourceId))nwLandFail('unsupported parcel dependency','UNSUPPORTED_CAPABILITY');
+  (r.sourceId===a.id?first:second).push(r);
+  if(merge&&r.sourceId===b.id){guard(r.id,'detach');guard(r.targetId,'detach');}
+ }
+ if(merge){
+  const key=r=>r.kind+'|'+r.targetId;
+  const aKeys=new Set(first.map(key)),bKeys=new Set(second.map(key));
+  if(aKeys.size!==bKeys.size||[...aKeys].some(k=>!bKeys.has(k)))nwLandFail('merge requires identical administrative associations','RELATIONSHIP_CONFLICT');
+  const retired=new Set([b.id,...second.map(r=>r.id)]);
+  for(const row of [...w.policies.rules,...w.policies.locks]){m.spend();if(retired.has(row.targetId))nwLandFail('merge requires explicit policy reconciliation','AUTHORITY_RESTRICTION',{affectedRecordIds:[row.targetId]});}
+  return {a,b,merge,retired,ga:nwLandRectangle(bounds),gb:null,removed:second};
+ }
+ if(i.cut===oldCut||i.cut-bounds[lo]<0.01||bounds[hi]-i.cut<0.01)nwLandFail('shared edge must move strictly inside combined bounds','GEOMETRIC_CONFLICT');
+ const lower=nwLandRectangle(nwLandBounds({...bounds,[hi]:i.cut})),upper=nwLandRectangle(nwLandBounds({...bounds,[lo]:i.cut}));
+ return {a,b,merge,retired:new Set(),ga:aFirst?lower:upper,gb:aFirst?upper:lower,removed:[]};
+}
+function nwLandPairEffects(p,m){
+ const effects=[{id:p.a.id,kind:'parcel',action:'reshape',actor:'manual'},{id:p.b.id,kind:'parcel',action:p.merge?'retire':'reshape',actor:'manual'},...p.removed.map(r=>({id:r.id,kind:r.kind,action:'retire',actor:'manual'}))];
+ return effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+}
+function nwLandPairReserve(base,i,m){nwLandPairPlan(base.world,i,m);return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,[],m);}
+function nwLandPairBuild(base,i,res,m){
+ const w=base.world,p=nwLandPairPlan(w,i,m),entities=[],relations=[];
+ for(const e of w.entities){m.spend();if(!p.retired.has(e.id))entities.push(e.id===p.a.id?{...e,geometry:p.ga}:e.id===p.b.id?{...e,geometry:p.gb}:e);}
+ for(const r of w.relations){m.spend();if(!p.retired.has(r.id))relations.push(r);}
+ const project={...base,world:{...w,entities,relations}};
+ return {project,intent:i,effects:nwLandPairEffects(p,m),evidence:nwValidateRelationships(project,m)};
+}
+function nwLandPairVerify(before,after,i,res,reported,m){
+ const a=before.world,b=after.world,p=nwLandPairPlan(a,i,m),expected=nwLandPairReserve(before,i,m);
+ const fail=s=>nwLandFail('parcel pair delta '+s,'INTERNAL_VERIFICATION_DEFECT');
+ const eq=(x,y)=>{if(x===y)return true;const u=JSON.stringify(x),v=JSON.stringify(y);m.spend(1+Math.ceil((u.length+v.length)/32));return u===v;};
+ if(!eq(res,expected)||!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null},{...b,entities:null,relations:null}))fail('unrelated metadata or allocation changed');
+ const old=new Map(a.entities.map(e=>[e.id,e])),seen=new Set();
+ for(const e of b.entities){m.spend();const prior=old.get(e.id);if(!prior||seen.has(e.id)||p.retired.has(e.id))fail('unexpected entity');seen.add(e.id);
+  const expectedEntity=e.id===p.a.id?{...prior,geometry:p.ga}:e.id===p.b.id?{...prior,geometry:p.gb}:prior;
+  if(!eq(e,expectedEntity))fail('incorrect entity geometry or unrelated change');
+ }
+ for(const e of a.entities){m.spend();if(!seen.has(e.id)&&!p.retired.has(e.id))fail('missing preserved entity');}
+ const prior=new Map(a.relations.map(r=>[r.id,r])),seenRelations=new Set();
+ for(const r of b.relations){m.spend();if(seenRelations.has(r.id)||p.retired.has(r.id)||!prior.has(r.id)||!eq(r,prior.get(r.id)))fail('unexpected relation');seenRelations.add(r.id);}
+ for(const r of a.relations){m.spend();if(!seenRelations.has(r.id)&&!p.retired.has(r.id))fail('missing preserved relation');}
+ const effects=nwLandPairEffects(p,m);if(!eq(effects,reported))fail('effect inventory differs');
+ nwValidateRelationships(after,m);return effects;
+}
 export function nwNormalizeLandIntent(q){
+ if(q&&NW_LAND_PAIR_OPERATIONS.includes(q.operation))return nwLandPairIntent(q);
  if(q&&NW_ADMIN_OPERATIONS.includes(q.operation))return nwAdminIntent(q);
  if(q&&NW_CONTAINER_OPERATIONS.includes(q.operation))return nwLandContainerIntent(q);
  if(!q||!['create','reshape','split'].includes(q.operation))nwLandFail('unsupported land operation','UNSUPPORTED_CAPABILITY');
@@ -210,6 +273,7 @@ export function nwNormalizeLandIntent(q){
 }
 // Reservation is computed only by the trusted host against its exact base.
 export function nwReserveLand(base,intent,m){
+ if(NW_LAND_PAIR_OPERATIONS.includes(intent.operation))return nwLandPairReserve(base,intent,m);
  if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminReserve(base,intent,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerReserve(base,intent,m);
  const w=base.world,target=intent.operation==='create'?null:nwLandTarget(w,intent.targetId,m);
@@ -225,6 +289,7 @@ function nwLandHalves(target,intent){
  return [nwLandRectangle({...b,[hi]:intent.cut}),nwLandRectangle({...b,[lo]:intent.cut})];
 }
 export function nwBuildLand(base,intent,reservation,m=nwCreateStructureMeter()){
+ if(NW_LAND_PAIR_OPERATIONS.includes(intent.operation))return nwLandPairBuild(base,intent,reservation,m);
  if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminBuild(base,intent,reservation,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerBuild(base,intent,reservation,m);
  const w=base.world,target=intent.operation==='create'?null:nwLandTarget(w,intent.targetId,m);
@@ -247,6 +312,7 @@ export function nwBuildLand(base,intent,reservation,m=nwCreateStructureMeter()){
 }
 // Independently inspect the actual delta and intent, not the proposal write list.
 export function nwVerifyLandDelta(before,after,intent,reservation,reported,m=nwCreateStructureMeter()){
+ if(NW_LAND_PAIR_OPERATIONS.includes(intent.operation))return nwLandPairVerify(before,after,intent,reservation,reported,m);
  if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminVerify(before,after,intent,reservation,reported,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerVerify(before,after,intent,reservation,reported,m);
  const a=before.world,b=after.world;

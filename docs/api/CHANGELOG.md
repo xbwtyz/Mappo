@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.41.0 — Royal Surveyors land consolidation (candidate)
+
+- Adds `land-merge`, `land-shared-edge`, and `edit.landConsolidation`; full-edge rectangle scope, preserved contents and exact consent. Qualification pending.
+
 ## 0.40.0 — Royal Surveyors administration (candidate)
 
 - Three explicit administrative link commands, `edit.administration`; policy and cycle safeguards, no schema change. Qualification pending.

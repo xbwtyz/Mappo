@@ -550,6 +550,17 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const action=(name,label,make)=>{const b=doc.createElement('button');b.type='button';b.dataset.nwAdmin=name;b.textContent=label;b.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest(make());}catch(e){reportError(e);}});return b;};
    dd.append(kind,destination,action('attach','Review attach',()=>({operation:'admin-attach',sourceId:info.id,targetId:destination.value,relationKind:kind.value})),existing,action('reassign','Review reassign',()=>({operation:'admin-reassign',relationId:existing.value,targetId:destination.value})),action('detach','Review detach',()=>({operation:'admin-detach',relationId:existing.value})));root.append(dt,dd);
   }
+  if(info.kind==='parcel'){
+   const w=host.view().document.project.world,dt=doc.createElement('dt'),dd=doc.createElement('dd'),other=doc.createElement('select'),cut=doc.createElement('input');
+   dt.textContent='Land consolidation';other.dataset.nwLandPair='other';cut.dataset.nwLandPair='cut';cut.type='number';cut.step='any';cut.placeholder='New shared edge (m)';cut.setAttribute('aria-label','New shared edge coordinate in metres');
+   const placeholder=doc.createElement('option');placeholder.value='';placeholder.textContent='Choose adjacent parcel';other.append(placeholder);
+   for(const e of w.entities)if(e.kind==='parcel'&&e.id!==info.id){const q=doc.createElement('option');q.value=e.id;q.textContent=e.id;other.append(q);}
+   const action=(operation,label)=>{const b=doc.createElement('button');b.type='button';b.dataset.nwLandPair=operation;b.textContent=label;b.addEventListener('click',()=>{if(review||gesture)return;try{
+    if(operation==='land-shared-edge'&&!cut.value.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter shared edge coordinate',{},'editor');
+    previewEditorRequest({operation,targetId:info.id,otherId:other.value,...(operation==='land-shared-edge'?{cut:Number(cut.value)}:{})});
+   }catch(e){reportError(e);}});return b;};
+   dd.append(other,action('land-merge','Review merge (keep selected ID)'),cut,action('land-shared-edge','Review shared edge'));root.append(dt,dd);
+  }
   add('Relationships',info.relations.length);
   for(const rel of info.relations)add(rel.kind,(rel.direction==='out'?'To ':'From ')+rel.otherId);
   add('Locks',info.locks.length?info.locks.join(', '):'None');
@@ -970,7 +981,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(request.targetIds.length!==selectedIds.length||!request.targetIds.every(id=>selectedIds.includes(id)))inspectSelection(request.targetIds);
     review=host.previewClearance(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — group deletion';return review;
    }
-   if(['create','reshape','split','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign','retire','policy'].includes(request.operation)){
+   if(['create','reshape','split','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign','retire','policy'].includes(request.operation)){
     if(request.operation.startsWith('admin-')){const source=request.sourceId||host.view().document.project.world.relations.find(r=>r.id===request.relationId)?.sourceId;if(source&&selectedId!==source)inspect(source);}
     else if(request.targetId&&request.operation!=='policy'&&selectedId!==request.targetId)inspect(request.targetId);
     review=request.operation==='policy'?host.previewPolicy(request):request.operation==='retire'?host.previewClearance(request):host.previewLand(request);

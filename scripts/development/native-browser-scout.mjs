@@ -31,7 +31,7 @@ globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].
  return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
 });
 })();`;
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.40.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.41.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -181,6 +181,19 @@ for(const engine of [chromium,firefox]){
   assert.equal(link.kind,'member-of');assert.equal(link.sourceId,surveySource.id);assert.equal(link.targetId,polySettlement.id);assert.deepEqual(surveyAttached.project.world.entities,surveyBase.project.world.entities);
   const detach=await page.evaluate(relationId=>window.Mappo.edit.preview({operation:'admin-detach',relationId}),link.id);await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),detach);
   assert.deepEqual((await snapshot()).project.world.relations,surveyBase.project.world.relations);
+  const pairCreate=await page.evaluate(()=>window.Mappo.edit.preview({operation:'land-create',minX:6000,minY:6000,maxX:6040,maxY:6020}));
+  const pairId=pairCreate.effects.find(e=>e.kind==='parcel').id;await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),pairCreate);
+  const pairSplit=await page.evaluate(targetId=>window.Mappo.edit.preview({operation:'land-split',targetId,axis:'x',cut:6020}),pairId);
+  const pairOther=pairSplit.effects.find(e=>e.kind==='parcel'&&e.action==='create').id;await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),pairSplit);
+  const pairBase=await snapshot();await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(pairId);
+  await page.locator('[data-nw-land-pair="other"]').selectOption(pairOther);await page.locator('[data-nw-land-pair="cut"]').fill('6025');await page.locator('[data-nw-land-pair="land-shared-edge"]').click();
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),pairBase);await get('nw-apply').click();
+  const pairShift=await snapshot();assert.equal(Math.max(...pairShift.project.world.entities.find(e=>e.id===pairId).geometry.polygons[0].outer.map(p=>p.x)),6025);
+  const pairMerge=await page.evaluate(q=>window.Mappo.edit.preview(q),{operation:'land-merge',targetId:pairId,otherId:pairOther});
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),pairMerge);
+  const pairMerged=await snapshot();assert(!pairMerged.project.world.entities.some(e=>e.id===pairOther));assert.deepEqual(pairMerged.project.world.entities.filter(e=>e.id!==pairId),pairBase.project.world.entities.filter(e=>![pairId,pairOther].includes(e.id)));
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,pairShift.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,pairMerged.project);
+  console.log('ROYAL_SURVEYORS_LAND '+JSON.stringify({engine:engine.name(),sharedEdge:true,merge:true,contentsPreserved:true,apiParity:true,undoRedo:true}));
   console.log('ROYAL_SURVEYORS_ADMIN '+JSON.stringify({engine:engine.name(),attach:true,detach:true,contentsPreserved:true,apiParity:true}));
   await get('nw-kind').selectOption('auto');
   console.log('ROYAL_BOUNDARIES '+JSON.stringify({engine:engine.name(),concave:true,holes:true,multipart:true,apiParity:true,undoRedo:true}));
