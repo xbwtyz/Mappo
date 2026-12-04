@@ -1,0 +1,46 @@
+# Royal Workshop — integration and modding guide
+
+API 0.19.0 / native Schema 12 / development app 0.4.0-dev.
+
+[Reference](reference.md) · [Quickstart](quickstart.md) · [Manifest](manifest.json)
+
+## Supported integration boundary
+
+Use the frozen `window.Mappo` facade from trusted same-page JavaScript. Mappo is offline-capable; there is no REST server, cross-origin messaging protocol, RPC endpoint, plugin loader, package manager, or security sandbox for arbitrary code. Do not access private host state or dispatch fake UI events to bypass the public contract. Scripts running in the same page have the same trusted execution context as the editor. The API is not a separate permission boundary against malicious JavaScript.
+
+Check the API version and required capability names at startup. For 0.x development versions, pin the version you verified and refuse unknown contract versions until tested. Schema version is not an API compatibility guarantee.
+
+## Integration workflow
+
+1. Discover capabilities, read an immutable snapshot and choose current record IDs.
+2. Construct a supported operation using canonical fields, meters and zero-based indexes. For indexed edits use the reference returned by the same vertex snapshot.
+3. Call `edit.preview`. Inspect every effect, including dependent records and retirements. No accepted-world changes occur during preview.
+4. Obtain explicit human consent to the full ordered effect list. Call `edit.apply(review.reviewId, review.effects.map(e => e.id))` only after approval, or `edit.cancel(review.reviewId)` to abandon it. Do not sort, deduplicate or fabricate the list.
+5. Inspect the receipt, refresh the accepted snapshot and update your own presentation. A newer review or UI interaction can invalidate a pending review. Never silently resubmit with a fresh token.
+6. On refusal, read structured diagnostics. A committed presentation fault can coexist with a successful receipt; inspect revision/history and do not apply twice. If the world has changed, obtain fresh input and explicit approval before another edit.
+
+The API is synchronous except asynchronous event notices. Keep at most one active review per world. Do not promise concurrent editing transactions. Events are notifications after accepted changes; they are not edit permission, a complete event-sourced log or a substitute for reading current accepted state. Unsubscribe when your integration closes. A faulty subscriber is isolated from accepted commitment.
+
+## Geometry and authorship
+
+Coordinates are meters; rotations are degrees; geometry is planar for the current edit engines. Supported root kinds and dependent relationships vary by operation. A supported capability does not imply arbitrary geometry or guaranteed success. Preserve identities and respect permission rules and locks. Choose the least destructive mode suited to user intent: direct translation, access repair, coordinated recovery, or explicitly authorized clearance/reconstruction. A recovery proposal is not permission to demolish. Do not remove locks just to force a candidate through.
+
+Read the actual accepted geometry, not cached screen coordinates. For building frontage and polygon/path point edits, acquire a fresh session/revision reference and use zero-based indexes. Road network duplication, arbitrary curved-road authoring and general-purpose custom generators are not available through this version.
+
+## Persistence and diagnostics
+
+Export accepted native archive JSON text with `world.exportArchive()` (optional validated camera workspace). Import with `world.importArchive({text,replace:true})` only after explicit replacement confirmation. Native Schema 12 is required; older saves are not migrated. Import validates and atomically replaces the accepted world, clears history and invalidates old references. Generation similarly replaces the world and establishes a new session. Keep external integration metadata separate from the native archive; unknown archive fields are not extension slots.
+
+Use `edit.lastAttempt()`, `edit.lastFault()` and `edit.diagnosticJournal()` for bounded observation. Avoid sharing archives or record identifiers unnecessarily. The diagnostic journal is not an authoritative audit ledger. Do not expose internal candidate plans or claim guaranteed repairs. Review and Apply have independent work ceilings; no unbounded retry loop.
+
+## Extension roadmap (not shipped capabilities)
+
+The approved Open Kingdom roadmap includes namespaced declarative metadata, declarative generators and asset/style contracts at later bounded milestones, each subject to actual admission and validation. No executable mod runtime is authorized. An isolated interactive API playground belongs to Royal Renaissance; it is not currently implemented. The versioned documentation and machine-readable manifest will be published alongside a release only after explicit deployment authorization.
+
+## Development and compatibility
+
+New public contract changes must update the human reference, manifest, executable examples or regression evidence, and compatibility/changelog record in the same bounded batch. The manifest describes canonical request records and response vocabulary, not a complete implementation of native authority, geometry or transaction validation. Machine-readable schemas may not capture all cross-field or JS descriptor constraints. Treat the native validators and actual receipts as the authority; never bypass them because a JSON schema accepted a request.
+
+For tested usage see the [Royal Handbook](quickstart.md). For every currently supported method and edit operation see the [Royal Reference](reference.md).
+
+Crossroads: use explicit `road-create-crossroads` with selected existing `targetId`, `startId`, `endId` and `width`. One exact T/X intersection only; inspect all created/reshaped/rebound effects. Normal `road-create` retains strict noncrossing behavior. No automatic demolition or near-miss joining.

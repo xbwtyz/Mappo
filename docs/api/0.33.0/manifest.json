@@ -1,0 +1,4039 @@
+{
+  "format": "mappo-local-js-api",
+  "manifestVersion": 1,
+  "apiVersion": "0.33.0",
+  "schemaVersion": 12,
+  "diagnosticVersion": 1,
+  "sourceRevision": "6d5479e8e6b89c479347d23a2e3e8f2ecad74693",
+  "transport": "trusted same-page synchronous JavaScript; asynchronous worldChanged notices",
+  "schemaNote": "Request schemas describe canonical supported inputs, not a replacement for native validation. Runtime also checks cross-field geometry, limits, authority, JS descriptors, staleness and candidate verification. Some legacy operation normalizers ignore unknown keys; never depend on that. JSON Schema describes serializable canonical fields; JavaScript callbacks use the x-javascriptType annotation. Access-required buildings may have zero bindings (disconnected editor state); one complete verified route remains connected. Earlier native builds reject disconnected archives.",
+  "capabilities": [
+    "world.read",
+    "world.generate",
+    "world.reset",
+    "world.archiveExport",
+    "world.archiveImport",
+    "world.archiveWorkspace",
+    "world.initialGenerate",
+    "edit.land",
+    "edit.retire",
+    "edit.policy",
+    "edit.translationModes",
+    "edit.requestReview",
+    "edit.roadLifecycle",
+    "edit.junctionLifecycle",
+    "edit.roadSplit",
+    "edit.roadCrossroads",
+    "edit.roadMerge",
+    "edit.junctionWeld",
+    "edit.roadReshape",
+    "edit.roadWidth",
+    "edit.groupTranslate",
+    "edit.formation",
+    "edit.replication",
+    "edit.groupDirectOnly",
+    "edit.attemptEvidence",
+    "edit.structuredDiagnostics",
+    "edit.rotate",
+    "edit.rotationClearance",
+    "edit.scale",
+    "edit.nonuniformScale",
+    "edit.localAxisScale",
+    "edit.resize",
+    "edit.groupScale",
+    "edit.spacingScale",
+    "edit.customPivot",
+    "edit.frontage",
+    "edit.accessService",
+    "edit.connectivityPolicy",
+    "edit.vertices",
+    "edit.vertexTopology",
+    "edit.vertexFrontage",
+    "edit.pathPoints",
+    "edit.revisionBoundReferences",
+    "edit.presentationFaults",
+    "edit.diagnosticJournal",
+    "edit.preciseDiagnosticRefs",
+    "edit.applyReviewed",
+    "edit.cancelReview",
+    "edit.history",
+    "events.worldChanged"
+  ],
+  "diagnostics": [
+    {
+      "code": "INVALID_INPUT",
+      "category": "invalid-input",
+      "recoverability": "user-action"
+    },
+    {
+      "code": "UNSUPPORTED_CAPABILITY",
+      "category": "unsupported-capability",
+      "recoverability": "none"
+    },
+    {
+      "code": "GEOMETRIC_CONFLICT",
+      "category": "geometry",
+      "recoverability": "candidate-recovery"
+    },
+    {
+      "code": "RELATIONSHIP_CONFLICT",
+      "category": "relationship",
+      "recoverability": "candidate-recovery"
+    },
+    {
+      "code": "AUTHORITY_RESTRICTION",
+      "category": "authority",
+      "recoverability": "user-action"
+    },
+    {
+      "code": "RESOURCE_EXHAUSTED",
+      "category": "resource",
+      "recoverability": "none"
+    },
+    {
+      "code": "STALE_REVIEW",
+      "category": "transaction",
+      "recoverability": "user-action"
+    },
+    {
+      "code": "CONSENT_REQUIRED",
+      "category": "transaction",
+      "recoverability": "user-action"
+    },
+    {
+      "code": "INTERNAL_VERIFICATION_DEFECT",
+      "category": "internal",
+      "recoverability": "none"
+    },
+    {
+      "code": "CANDIDATE_UNSUPPORTED",
+      "category": "unsupported-capability",
+      "recoverability": "candidate-recovery"
+    },
+    {
+      "code": "CANDIDATE_UNAVAILABLE",
+      "category": "candidate",
+      "recoverability": "candidate-recovery"
+    },
+    {
+      "code": "MOVE_STATION_CONFLICT",
+      "category": "relationship",
+      "recoverability": "candidate-recovery"
+    },
+    {
+      "code": "MOVE_ALTERNATE_CONFLICT",
+      "category": "relationship",
+      "recoverability": "candidate-recovery"
+    },
+    {
+      "code": "OPTIONAL_RECONSTRUCTION_CAP",
+      "category": "resource",
+      "recoverability": "none"
+    },
+    {
+      "code": "NO_VERIFIED_CANDIDATE",
+      "category": "candidate",
+      "recoverability": "user-action"
+    }
+  ],
+  "entityKinds": [
+    "settlement",
+    "region",
+    "junction",
+    "road",
+    "parcel",
+    "building",
+    "accessPath"
+  ],
+  "limits": {
+    "coordinateMeters": 100000,
+    "displacementMetersPerAxis": 200000,
+    "entities": 4096,
+    "relations": 8192,
+    "verticesPerRing": 128,
+    "ringsPerPolygon": 16,
+    "polygonsPerEntity": 8,
+    "pathPoints": 128,
+    "archiveBytes": 20971520,
+    "reviewWork": 2000000,
+    "applyWork": 4000000,
+    "historyEntries": 32,
+    "historyBytes": 16777216,
+    "subscribers": 64,
+    "journalRecords": 64,
+    "journalBytes": 131072,
+    "localRecoveryBytes": 1048576,
+    "vertexDisplacementMetersPerAxis": 100,
+    "replicationDisplacementMetersPerAxis": 100
+  },
+  "methods": {
+    "world.generate": {
+      "parameters": [
+        {
+          "name": "request",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "preset": {
+                "enum": [
+                  "small",
+                  "medium",
+                  "large"
+                ]
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "replace": {
+                "const": true
+              },
+              "mode": {
+                "enum": [
+                  "city",
+                  "roads-only"
+                ],
+                "default": "city"
+              }
+            },
+            "required": [
+              "preset",
+              "seed",
+              "name",
+              "replace"
+            ],
+            "additionalProperties": false
+          },
+          "optional": false
+        }
+      ],
+      "returns": "Receipt",
+      "description": "Create fresh world; explicit replacement. Initial base revision 0. Optional roads-only mode creates an editable seeded road and junction network, without buildings, parcels or access paths."
+    },
+    "world.reset": {
+      "parameters": [
+        {
+          "name": "request",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "replace": {
+                "const": true
+              }
+            },
+            "required": [
+              "replace"
+            ],
+            "additionalProperties": false
+          },
+          "optional": false
+        }
+      ],
+      "returns": "Receipt",
+      "description": "Regenerate last successful API generation with fresh identity; unavailable after archive adoption. Retains last successful API generation mode."
+    },
+    "world.exportArchive": {
+      "parameters": [
+        {
+          "name": "workspace",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "schemaVersion": {
+                "const": 2
+              },
+              "view": {
+                "type": "object",
+                "properties": {
+                  "camera": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      },
+                      "zoom": {
+                        "type": "number",
+                        "minimum": 0.0001,
+                        "maximum": 10000
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "zoom"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "fitOnLoad": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "camera",
+                  "fitOnLoad"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "schemaVersion",
+              "view"
+            ],
+            "additionalProperties": false
+          },
+          "optional": true
+        }
+      ],
+      "returns": "string",
+      "description": "Export accepted native JSON, optionally overriding saved camera workspace. Never exports an uncommitted candidate."
+    },
+    "world.importArchive": {
+      "parameters": [
+        {
+          "name": "request",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20971520
+              },
+              "replace": {
+                "const": true
+              }
+            },
+            "required": [
+              "text",
+              "replace"
+            ],
+            "additionalProperties": false
+          },
+          "optional": false
+        }
+      ],
+      "returns": "Receipt",
+      "description": "Validate and atomically adopt native archive; byte limit 20 MiB, no migration; reset generation/history."
+    },
+    "world.getSnapshot": {
+      "parameters": [],
+      "returns": "Snapshot",
+      "description": "Detached accepted project and revision."
+    },
+    "world.getVertexSnapshot": {
+      "parameters": [],
+      "returns": "VertexSnapshot",
+      "description": "Detached accepted project and session/revision reference."
+    },
+    "world.getEntities": {
+      "parameters": [
+        {
+          "name": "kind",
+          "schema": {
+            "enum": [
+              "settlement",
+              "region",
+              "junction",
+              "road",
+              "parcel",
+              "building",
+              "accessPath"
+            ]
+          },
+          "optional": true
+        }
+      ],
+      "returns": "Entity[]",
+      "description": "Read all entities or filter by kind."
+    },
+    "world.getEntity": {
+      "parameters": [
+        {
+          "name": "id",
+          "schema": {
+            "type": "string"
+          },
+          "optional": false
+        }
+      ],
+      "returns": "Entity|null",
+      "description": "Read one entity, null if missing."
+    },
+    "edit.vertexReference": {
+      "parameters": [],
+      "returns": "Reference",
+      "description": "Current session/revision pair."
+    },
+    "edit.lastFault": {
+      "parameters": [],
+      "returns": "Fault|null",
+      "description": "Latest runtime/presentation/subscriber fault."
+    },
+    "edit.diagnosticJournal": {
+      "parameters": [],
+      "returns": "Journal",
+      "description": "Bounded detached diagnostic journal."
+    },
+    "edit.clearDiagnosticJournal": {
+      "parameters": [],
+      "returns": "undefined",
+      "description": "Clear observational journal only."
+    },
+    "edit.preview": {
+      "parameters": [
+        {
+          "name": "request",
+          "schema": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "translate"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  },
+                  "allowClearance": {
+                    "type": "boolean"
+                  },
+                  "allowReconstruction": {
+                    "type": "boolean"
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "translate-direct"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "translate-access"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "translate-adaptive"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "group-translate"
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 4096,
+                    "uniqueItems": true
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -200000,
+                    "maximum": 200000
+                  },
+                  "allowClearance": {
+                    "type": "boolean"
+                  },
+                  "directOnly": {
+                    "type": "boolean"
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetIds",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "rotate"
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "maxItems": 4096,
+                    "uniqueItems": true
+                  },
+                  "angleDegrees": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  },
+                  "allowClearance": {
+                    "type": "boolean"
+                  },
+                  "pivot": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetIds",
+                  "angleDegrees"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "scale"
+                  },
+                  "mode": {
+                    "enum": [
+                      "resize",
+                      "group",
+                      "spacing"
+                    ]
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "maxItems": 4096,
+                    "uniqueItems": true
+                  },
+                  "factor": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100,
+                    "not": {
+                      "const": 1
+                    }
+                  },
+                  "pivot": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "mode",
+                  "targetIds",
+                  "factor"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "scale"
+                  },
+                  "mode": {
+                    "enum": [
+                      "resize",
+                      "group"
+                    ]
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "maxItems": 4096,
+                    "uniqueItems": true
+                  },
+                  "pivot": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -100000,
+                        "maximum": 100000
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "factorX": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "factorY": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "axisSpace": {
+                    "const": "local"
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "mode",
+                  "targetIds",
+                  "factorX",
+                  "factorY"
+                ],
+                "additionalProperties": false,
+                "not": {
+                  "type": "object",
+                  "properties": {
+                    "factorX": {
+                      "const": 1
+                    },
+                    "factorY": {
+                      "const": 1
+                    }
+                  },
+                  "required": [
+                    "factorX",
+                    "factorY"
+                  ]
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "formation"
+                  },
+                  "mode": {
+                    "enum": [
+                      "left",
+                      "center-x",
+                      "right",
+                      "bottom",
+                      "center-y",
+                      "top",
+                      "centers-x",
+                      "centers-y",
+                      "gaps-x",
+                      "gaps-y"
+                    ]
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 12,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "operation",
+                  "mode",
+                  "targetIds"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "replicate"
+                  },
+                  "mode": {
+                    "enum": [
+                      "copy",
+                      "copy-mirror-x",
+                      "copy-mirror-y",
+                      "mirror-x",
+                      "mirror-y"
+                    ]
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "uniqueItems": true
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "operation",
+                  "mode",
+                  "targetIds",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "frontage"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "polygonIndex": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "edgeIndex": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "polygonIndex",
+                  "edgeIndex"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "land-create"
+                  },
+                  "minX": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "minY": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "maxX": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "maxY": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "minX",
+                  "minY",
+                  "maxX",
+                  "maxY"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "land-reshape"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minX": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "minY": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "maxX": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "maxY": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "minX",
+                  "minY",
+                  "maxX",
+                  "maxY"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "land-split"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "axis": {
+                    "enum": [
+                      "x",
+                      "y"
+                    ]
+                  },
+                  "cut": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "axis",
+                  "cut"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "retire"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "group-retire"
+                  },
+                  "targetIds": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4096,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 51
+                    }
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetIds"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "junction-create"
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "junction-retire"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "road-create"
+                  },
+                  "startId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "endId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "startId",
+                  "endId",
+                  "width"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "road-retire"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "road-split"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "distance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "distance"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "policy"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "const": "rule"
+                  },
+                  "actor": {
+                    "enum": [
+                      "manual",
+                      "automated"
+                    ]
+                  },
+                  "action": {
+                    "enum": [
+                      "rotate",
+                      "translate",
+                      "reshape",
+                      "connect",
+                      "detach",
+                      "rebind",
+                      "create",
+                      "retire",
+                      "reconstruct"
+                    ]
+                  },
+                  "decision": {
+                    "enum": [
+                      "allow",
+                      "deny",
+                      "inherit"
+                    ]
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "kind",
+                  "actor",
+                  "action",
+                  "decision"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "policy"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "const": "lock"
+                  },
+                  "aspect": {
+                    "enum": [
+                      "pose",
+                      "geometry",
+                      "existence",
+                      "function"
+                    ]
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "kind",
+                  "aspect",
+                  "enabled"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "vertex-move"
+                  },
+                  "vertices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "targetId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "polygonIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "ringIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vertexIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "targetId",
+                        "polygonIndex",
+                        "ringIndex",
+                        "vertexIndex"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "vertices",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "vertex-delete"
+                  },
+                  "vertices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "targetId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "polygonIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "ringIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vertexIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "targetId",
+                        "polygonIndex",
+                        "ringIndex",
+                        "vertexIndex"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "vertices"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "vertex-insert"
+                  },
+                  "edge": {
+                    "type": "object",
+                    "properties": {
+                      "targetId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "polygonIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ringIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "vertexIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "targetId",
+                      "polygonIndex",
+                      "ringIndex",
+                      "vertexIndex"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "fraction": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "edge",
+                  "fraction"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "edge-move"
+                  },
+                  "edge": {
+                    "type": "object",
+                    "properties": {
+                      "targetId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "polygonIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ringIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "vertexIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "targetId",
+                      "polygonIndex",
+                      "ringIndex",
+                      "vertexIndex"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "edge",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "vertex-frontage"
+                  },
+                  "edit": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operation": {
+                            "const": "vertex-move"
+                          },
+                          "vertices": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "targetId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "polygonIndex": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "ringIndex": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "vertexIndex": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "targetId",
+                                "polygonIndex",
+                                "ringIndex",
+                                "vertexIndex"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 1,
+                            "uniqueItems": true
+                          },
+                          "dx": {
+                            "type": "number",
+                            "minimum": -100,
+                            "maximum": 100
+                          },
+                          "dy": {
+                            "type": "number",
+                            "minimum": -100,
+                            "maximum": 100
+                          }
+                        },
+                        "required": [
+                          "operation",
+                          "vertices",
+                          "dx",
+                          "dy"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operation": {
+                            "const": "vertex-delete"
+                          },
+                          "vertices": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "targetId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "polygonIndex": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "ringIndex": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "vertexIndex": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "targetId",
+                                "polygonIndex",
+                                "ringIndex",
+                                "vertexIndex"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 1,
+                            "uniqueItems": true
+                          }
+                        },
+                        "required": [
+                          "operation",
+                          "vertices"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operation": {
+                            "const": "vertex-insert"
+                          },
+                          "edge": {
+                            "type": "object",
+                            "properties": {
+                              "targetId": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "polygonIndex": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "ringIndex": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "vertexIndex": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "targetId",
+                              "polygonIndex",
+                              "ringIndex",
+                              "vertexIndex"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "fraction": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          }
+                        },
+                        "required": [
+                          "operation",
+                          "edge",
+                          "fraction"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operation": {
+                            "const": "edge-move"
+                          },
+                          "edge": {
+                            "type": "object",
+                            "properties": {
+                              "targetId": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "polygonIndex": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "ringIndex": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "vertexIndex": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "targetId",
+                              "polygonIndex",
+                              "ringIndex",
+                              "vertexIndex"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "dx": {
+                            "type": "number",
+                            "minimum": -100,
+                            "maximum": 100
+                          },
+                          "dy": {
+                            "type": "number",
+                            "minimum": -100,
+                            "maximum": 100
+                          }
+                        },
+                        "required": [
+                          "operation",
+                          "edge",
+                          "dx",
+                          "dy"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "replacementEdge": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "edit"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "path-point-move"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pointIndices": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "pointIndices",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "path-point-delete"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pointIndices": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "pointIndices"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "path-point-insert"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "segmentIndex": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "fraction": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "segmentIndex",
+                  "fraction"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "road-create-crossroads"
+                  },
+                  "startId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "endId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100000
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "startId",
+                  "endId",
+                  "width",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "road-merge"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "road-reshape"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "interior": {
+                    "type": "array",
+                    "maxItems": 126,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -100000,
+                          "maximum": 100000
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -100000,
+                          "maximum": 100000
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "allowAccessLoss": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "interior"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "road-width"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "width"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "junction-weld"
+                  },
+                  "sourceId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "sourceId",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "access-disconnect"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "access-reconnect"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "access-regenerate"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "transferPolicy": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "optional": false
+        },
+        {
+          "name": "reference",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "session": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "session",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          "optional": true
+        }
+      ],
+      "returns": "Review",
+      "description": "Build and independently verify candidate; indexed operations require reference."
+    },
+    "edit.apply": {
+      "parameters": [
+        {
+          "name": "reviewId",
+          "schema": {
+            "type": "string"
+          },
+          "optional": false
+        },
+        {
+          "name": "approvedIds",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "optional": false
+        }
+      ],
+      "returns": "Receipt",
+      "description": "Commit exact current review with ordered affected-record consent."
+    },
+    "edit.cancel": {
+      "parameters": [
+        {
+          "name": "reviewId",
+          "schema": {
+            "type": "string"
+          },
+          "optional": false
+        }
+      ],
+      "returns": "CancelReceipt",
+      "description": "Cancel current review without changing accepted world."
+    },
+    "edit.history": {
+      "parameters": [],
+      "returns": "History",
+      "description": "Current undo/redo counts and byte limits."
+    },
+    "edit.lastAttempt": {
+      "parameters": [],
+      "returns": "Attempt|null",
+      "description": "Last host review/apply attempt evidence; early admission errors may retain prior attempt."
+    },
+    "edit.undo": {
+      "parameters": [],
+      "returns": "Receipt",
+      "description": "Undo last retained edit."
+    },
+    "edit.redo": {
+      "parameters": [],
+      "returns": "Receipt",
+      "description": "Redo last retained undo."
+    },
+    "events.on": {
+      "parameters": [
+        {
+          "name": "type",
+          "schema": {
+            "const": "worldChanged"
+          },
+          "optional": false
+        },
+        {
+          "name": "callback",
+          "schema": {
+            "description": "Trusted JavaScript callback (not JSON serializable).",
+            "x-javascriptType": "function"
+          },
+          "optional": false
+        }
+      ],
+      "returns": "unsubscribe function",
+      "description": "Subscribe to asynchronous accepted-world notices; 64 distinct listeners maximum."
+    },
+    "edit.connectivityPolicy": {
+      "parameters": [],
+      "returns": "ConnectivityPolicy",
+      "description": "Detached immutable discovery of the strict default, supported permissive operation names and explicit disconnect operation."
+    }
+  },
+  "operations": [
+    {
+      "operation": "translate",
+      "description": "Coordinated single-root translation.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "translate"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          },
+          "allowClearance": {
+            "type": "boolean"
+          },
+          "allowReconstruction": {
+            "type": "boolean"
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Recovery flags default false; reconstruction requires clearance. Both offsets cannot be zero; target type and authority constrain recovery. Single selected bent road transforms interior controls and endpoints; single junction translation keeps incident controls fixed. Eligible same-provider repair for coordinated edits; group bent-road translation and bent-road clearance deferred. Movement discovery ranks public providers by physical corridor proximity then actual route length, bends, continuity and stable ID. Validity and authority override scoring.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Optional allowAccessLoss (default false) enables reviewed regeneration or bounded no-route disconnection for a single building, road or junction, using the geometry-derived affected consumer closure and comparing verified preservation; no protection, root geometry or work-limit bypass."
+    },
+    {
+      "operation": "translate-direct",
+      "description": "Direct translation without adaptive recovery.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "translate-direct"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Single selected bent road transforms interior controls and endpoints; single junction translation keeps incident controls fixed. Eligible same-provider repair for coordinated edits; group bent-road translation and bent-road clearance deferred."
+    },
+    {
+      "operation": "translate-access",
+      "description": "Building translation with access repair.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "translate-access"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "translate-adaptive",
+      "description": "Building translation using adaptive clearance.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "translate-adaptive"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "group-translate",
+      "description": "Group translation with reviewed eligible stationary-road provider or opposite-side station reassignment.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "group-translate"
+          },
+          "targetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2,
+            "maxItems": 4096,
+            "uniqueItems": true
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -200000,
+            "maximum": 200000
+          },
+          "allowClearance": {
+            "type": "boolean"
+          },
+          "directOnly": {
+            "type": "boolean"
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "targetIds",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Both flags default false; directOnly and allowClearance are mutually exclusive. Selected bent roads move interior points rigidly; shared junctions move once; unselected incident interiors remain fixed. Co-moving access retains its station. Bent-road clearance and moving-bent alternate-provider translation deferred.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Nondestructive group candidates may be compared after first success; at least one affected access route must improve without degrading any other. Direct-only, rigid co-movement and clearance fallback unchanged. Optional allowAccessLoss:true admits bounded shared lifecycle fallback for supported building/parcel/road/junction groups; conflicts with directOnly. Exact reviewed newly disconnected consumers must be affected roots or geometry-derived dependencies. Strict defaults unchanged."
+    },
+    {
+      "operation": "rotate",
+      "description": "Rotate eligible roots about default or custom pivot.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "rotate"
+          },
+          "targetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 4096,
+            "uniqueItems": true
+          },
+          "angleDegrees": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "allowClearance": {
+            "type": "boolean"
+          },
+          "pivot": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "targetIds",
+          "angleDegrees"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Angles normalize to [-180,180); zero-equivalent rotation refused. Clearance defaults false. Single selected bent road transforms interior controls and endpoints; single junction translation keeps incident controls fixed. Eligible same-provider repair for coordinated edits; group bent-road translation and bent-road clearance deferred.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Optional nondestructive candidates are compared by shared route score; strict improvement on at least one affected route, none worse. Fixed replay and existing treasury. Optional allowAccessLoss:true enables shared verified lifecycle recovery for building/parcel/road/junction transforms; strict defaults unchanged. No extra permission to alter geometry, roots or protections."
+    },
+    {
+      "operation": "scale",
+      "description": "Resize one area, group-scale or scale spacing.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "scale"
+          },
+          "mode": {
+            "enum": [
+              "resize",
+              "group",
+              "spacing"
+            ]
+          },
+          "targetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 4096,
+            "uniqueItems": true
+          },
+          "factor": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100,
+            "not": {
+              "const": 1
+            }
+          },
+          "pivot": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "mode",
+          "targetIds",
+          "factor"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Resize requires one parcel/building; group and spacing require at least two.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Optional nondestructive candidates are compared by shared route score; strict improvement on at least one affected route, none worse. Fixed replay and existing treasury. Optional allowAccessLoss:true enables shared verified lifecycle recovery for building/parcel transforms; strict defaults unchanged, network recovery deferred. No extra permission to alter geometry, roots or protections."
+    },
+    {
+      "operation": "scale",
+      "description": "Independent positive world-axis resize/group scaling or single-building local-axis resize.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "scale"
+          },
+          "mode": {
+            "enum": [
+              "resize",
+              "group"
+            ]
+          },
+          "targetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 4096,
+            "uniqueItems": true
+          },
+          "pivot": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -100000,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "factorX": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          },
+          "factorY": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          },
+          "axisSpace": {
+            "const": "local"
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "mode",
+          "targetIds",
+          "factorX",
+          "factorY"
+        ],
+        "additionalProperties": false,
+        "not": {
+          "type": "object",
+          "properties": {
+            "factorX": {
+              "const": 1
+            },
+            "factorY": {
+              "const": 1
+            }
+          },
+          "required": [
+            "factorX",
+            "factorY"
+          ]
+        }
+      },
+      "note": "Both factorX and factorY instead of factor; at least one differs from 1. No spacing mode; optional world pivot. Rotation and height retained, ports transform with footprint. Exact validation, recovery and consent. Optional axisSpace:'local' requires resize of one building and derives axes from accepted pose; absent means world. Runtime enforces root kind and mode. Optional allowAccessLoss:true enables shared verified lifecycle recovery for building/parcel transforms; strict defaults unchanged, network recovery deferred. No extra permission to alter geometry, roots or protections."
+    },
+    {
+      "operation": "formation",
+      "description": "Align or distribute areas.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "formation"
+          },
+          "mode": {
+            "enum": [
+              "left",
+              "center-x",
+              "right",
+              "bottom",
+              "center-y",
+              "top",
+              "centers-x",
+              "centers-y",
+              "gaps-x",
+              "gaps-y"
+            ]
+          },
+          "targetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2,
+            "maxItems": 12,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "operation",
+          "mode",
+          "targetIds"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Distributions require at least 3 areas; 12 maximum."
+    },
+    {
+      "operation": "replicate",
+      "description": "Copy or mirror parcels/buildings.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "replicate"
+          },
+          "mode": {
+            "enum": [
+              "copy",
+              "copy-mirror-x",
+              "copy-mirror-y",
+              "mirror-x",
+              "mirror-y"
+            ]
+          },
+          "targetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "operation",
+          "mode",
+          "targetIds",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      },
+      "note": "In-place mirror requires zero offsets; ordinary copy requires nonzero offset.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory."
+    },
+    {
+      "operation": "frontage",
+      "description": "Relocate functional entrance to exterior edge.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "frontage"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "polygonIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "edgeIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "polygonIndex",
+          "edgeIndex"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring. Optional allowAccessLoss:true enables shared verified lifecycle recovery for connected exclusive access consumers; exact selected face, port and vertex lineage remain authoritative. Strict default unchanged; policy-bearing/shared closures remain protected. Already disconnected buildings may select a unique exterior face accommodating the default 1 m reconnect width in either policy mode; only the named port changes. No route or allocation is created and explicit access-reconnect remains separate."
+    },
+    {
+      "operation": "land-create",
+      "description": "Create independent rectangular parcel.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "land-create"
+          },
+          "minX": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          },
+          "minY": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          },
+          "maxX": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          },
+          "maxY": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "operation",
+          "minX",
+          "minY",
+          "maxX",
+          "maxY"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "land-reshape",
+      "description": "Reshape supported rectangular parcel.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "land-reshape"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minX": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          },
+          "minY": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          },
+          "maxX": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          },
+          "maxY": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "minX",
+          "minY",
+          "maxX",
+          "maxY"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "land-split",
+      "description": "Split rectangular parcel at interior coordinate.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "land-split"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "axis": {
+            "enum": [
+              "x",
+              "y"
+            ]
+          },
+          "cut": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "axis",
+          "cut"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "retire",
+      "description": "Review demolition of parcel/building.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "retire"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "group-retire",
+      "description": "Atomically review explicit parcel/building/road/junction retirement with eligible exclusive access companions; surviving dependencies refuse.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "group-retire"
+          },
+          "targetIds": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4096,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 51
+            }
+          }
+        },
+        "required": [
+          "operation",
+          "targetIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "junction-create",
+      "description": "Create junction.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "junction-create"
+          },
+          "x": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          },
+          "y": {
+            "type": "number",
+            "minimum": -100000,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "operation",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "junction-retire",
+      "description": "Review junction retirement.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "junction-retire"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "road-create",
+      "description": "Create road between existing distinct junctions.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "road-create"
+          },
+          "startId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "endId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "operation",
+          "startId",
+          "endId",
+          "width"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "road-retire",
+      "description": "Review road retirement.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "road-retire"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "road-split",
+      "description": "Split straight road at distance from start within a 1 nm construction bound; verify actual geometry and access.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "road-split"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "distance": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "distance"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "policy",
+      "description": "Set or remove an authority rule.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "policy"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "rule"
+          },
+          "actor": {
+            "enum": [
+              "manual",
+              "automated"
+            ]
+          },
+          "action": {
+            "enum": [
+              "rotate",
+              "translate",
+              "reshape",
+              "connect",
+              "detach",
+              "rebind",
+              "create",
+              "retire",
+              "reconstruct"
+            ]
+          },
+          "decision": {
+            "enum": [
+              "allow",
+              "deny",
+              "inherit"
+            ]
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "kind",
+          "actor",
+          "action",
+          "decision"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "policy",
+      "description": "Set or remove a protection lock.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "policy"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "lock"
+          },
+          "aspect": {
+            "enum": [
+              "pose",
+              "geometry",
+              "existence",
+              "function"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "kind",
+          "aspect",
+          "enabled"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "operation": "vertex-move",
+      "description": "Move polygon vertices.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "vertex-move"
+          },
+          "vertices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "targetId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "polygonIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ringIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "vertexIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "targetId",
+                "polygonIndex",
+                "ringIndex",
+                "vertexIndex"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "vertices",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
+    },
+    {
+      "operation": "vertex-delete",
+      "description": "Delete polygon vertices.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "vertex-delete"
+          },
+          "vertices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "targetId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "polygonIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ringIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "vertexIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "targetId",
+                "polygonIndex",
+                "ringIndex",
+                "vertexIndex"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "vertices"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
+    },
+    {
+      "operation": "vertex-insert",
+      "description": "Insert polygon vertex along edge.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "vertex-insert"
+          },
+          "edge": {
+            "type": "object",
+            "properties": {
+              "targetId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "polygonIndex": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ringIndex": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "vertexIndex": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "targetId",
+              "polygonIndex",
+              "ringIndex",
+              "vertexIndex"
+            ],
+            "additionalProperties": false
+          },
+          "fraction": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "edge",
+          "fraction"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
+    },
+    {
+      "operation": "edge-move",
+      "description": "Move polygon edge.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "edge-move"
+          },
+          "edge": {
+            "type": "object",
+            "properties": {
+              "targetId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "polygonIndex": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ringIndex": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "vertexIndex": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "targetId",
+              "polygonIndex",
+              "ringIndex",
+              "vertexIndex"
+            ],
+            "additionalProperties": false
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "edge",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Optional allowAccessLoss:true enables shared lifecycle recovery for affected exclusive access while retaining exact polygon and original entrance lineage. Strict default unchanged; explicit frontage changes require vertex-frontage. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
+    },
+    {
+      "operation": "vertex-frontage",
+      "description": "Edit polygon with functional frontage recovery.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "vertex-frontage"
+          },
+          "edit": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "vertex-move"
+                  },
+                  "vertices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "targetId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "polygonIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "ringIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vertexIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "targetId",
+                        "polygonIndex",
+                        "ringIndex",
+                        "vertexIndex"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "operation",
+                  "vertices",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "vertex-delete"
+                  },
+                  "vertices": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "targetId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "polygonIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "ringIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vertexIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "targetId",
+                        "polygonIndex",
+                        "ringIndex",
+                        "vertexIndex"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "operation",
+                  "vertices"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "vertex-insert"
+                  },
+                  "edge": {
+                    "type": "object",
+                    "properties": {
+                      "targetId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "polygonIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ringIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "vertexIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "targetId",
+                      "polygonIndex",
+                      "ringIndex",
+                      "vertexIndex"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "fraction": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1
+                  }
+                },
+                "required": [
+                  "operation",
+                  "edge",
+                  "fraction"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "edge-move"
+                  },
+                  "edge": {
+                    "type": "object",
+                    "properties": {
+                      "targetId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "polygonIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ringIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "vertexIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "targetId",
+                      "polygonIndex",
+                      "ringIndex",
+                      "vertexIndex"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "operation",
+                  "edge",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "replacementEdge": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "edit"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Frontage candidate scoring uses actual route length, bends, continuity and stable ID; validity and authority override scoring. Optional allowAccessLoss:true enables shared verified lifecycle recovery for connected exclusive access consumers; exact selected face, port and vertex lineage remain authoritative. Strict default unchanged; policy-bearing/shared closures remain protected. Already disconnected single-port buildings with a unique exterior entrance are editable without an old access path; combined vertex-frontage retains its simple exterior-ring scope and uses the default reconnect width. No implicit reconnection."
+    },
+    {
+      "operation": "path-point-move",
+      "description": "Move interior path points.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "path-point-move"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pointIndices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "pointIndices",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Road targets may remap dependent stations or repair eligible exclusive access on the same road and side; accessPath targets retain both fixed terminals. Exact automated effects require consent."
+    },
+    {
+      "operation": "path-point-delete",
+      "description": "Delete interior path points.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "path-point-delete"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pointIndices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "pointIndices"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Road targets may remap dependent stations or repair eligible exclusive access on the same road and side; accessPath targets retain both fixed terminals. Exact automated effects require consent."
+    },
+    {
+      "operation": "path-point-insert",
+      "description": "Insert a point within a path segment.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "path-point-insert"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "segmentIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fraction": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "segmentIndex",
+          "fraction"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Road targets may remap dependent stations or repair eligible exclusive access on the same road and side; accessPath targets retain both fixed terminals. Exact automated effects require consent."
+    },
+    {
+      "operation": "road-create-crossroads",
+      "description": "Create a straight road with exactly one eligible T or X intersection on a selected straight road; split/reuse junction and remap safe stations atomically.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "road-create-crossroads"
+          },
+          "startId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "endId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100000
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "startId",
+          "endId",
+          "width",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Refuses overlaps, nonrepresentable witnesses, additional incompatible intersections, unsupported relationships, protected records and invalid access; no demolition or near-miss snapping."
+    },
+    {
+      "operation": "road-merge",
+      "description": "Explicitly merge two compatible straight roads at a degree-two junction within a 1 nm perpendicular construction bound; retain authored road preferentially, then canonical ID; retire other road and junction with exact consent.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "road-merge"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Identical width, class and rights required. Refuses branches, bends, policy-bearing or protected records, unsupported relationships and invalid access. Remaps connection stations including reversed side. No allocations."
+    },
+    {
+      "operation": "road-reshape",
+      "description": "Replace ordered interior XY control points, preserving road identity, endpoints and width, with bounded dependent access repair.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "road-reshape"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "interior": {
+            "type": "array",
+            "maxItems": 126,
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -100000,
+                  "maximum": 100000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -100000,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "allowAccessLoss": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "interior"
+        ],
+        "additionalProperties": false
+      },
+      "note": "World-space metres, no Z; empty list straightens. Preserve valid continuing access; remap cumulative station or reconstruct eligible exclusive procedural route on the same provider and side. Exact automated effects require consent. Strict default has no allocation or retirement. Optional allowAccessLoss:true uses shared affected-consumer lifecycle recovery and optional connected route comparison; exact road identity/endpoints/width and non-edited fields stay fixed. Reconstructed access receives new IDs; bounded no-route losses require exact consent. Invalid or protected results refuse."
+    },
+    {
+      "operation": "road-width",
+      "description": "Change absolute road width with bounded eligible dependent access reconstruction.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "road-width"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "width": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Isolated or connected endpoints subject to bounded junction-local corridor validation; eligible exclusive procedural public routes of at most four points. Prefer exact station and side, otherwise bounded same-road same-side reconstruction. Widening also repairs eligible obstructed routes on their existing provider and side. Exact automated effects require consent. No allocation or demolition."
+    },
+    {
+      "operation": "junction-weld",
+      "description": "Explicitly weld source junction into destination junction, preserving unserved incident road identities.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "junction-weld"
+          },
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "sourceId",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Distinct existing junctions. Source must have incident roads without dependent relationships. Destination survives; source retires by exact effect consent. Interior points, width, allocation and unrelated records preserved. Self-loops, overlap, protections and unsupported dependencies refused."
+    },
+    {
+      "operation": "access-disconnect",
+      "description": "Review retirement of exclusive automatic service while preserving the building.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "access-disconnect"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Explicitly accepts unmet access; geometry and named entrance remain."
+    },
+    {
+      "operation": "access-reconnect",
+      "description": "Review a new automatic access route for a disconnected building.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "access-reconnect"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Bounded nearest-provider search; default width 1 m; no route means refusal."
+    },
+    {
+      "operation": "access-regenerate",
+      "description": "Replace an authorized exclusive route with a new reviewed route.",
+      "referenceRequired": false,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "access-regenerate"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transferPolicy": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "operation",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Preserve width, building, entrance and unrelated infrastructure; allocate new IDs. Optional transferPolicy:true explicitly maps direct rules to replacement records; locks still refuse, manual origins need applicable explicit lifecycle authority."
+    }
+  ],
+  "responses": {
+    "Reference": {
+      "fields": {
+        "session": "string",
+        "revision": "integer"
+      }
+    },
+    "Snapshot": {
+      "fields": {
+        "revision": "integer",
+        "project": "Schema 12 project"
+      }
+    },
+    "VertexSnapshot": {
+      "fields": {
+        "reference": "Reference",
+        "project": "Schema 12 project"
+      }
+    },
+    "Entity": {
+      "fields": {
+        "id": "string",
+        "kind": "entity kind",
+        "origin": "string",
+        "geometry": "native geometry",
+        "payload": "kind-specific record"
+      }
+    },
+    "Review": {
+      "fields": {
+        "reviewId": "opaque string",
+        "baseRevision": "integer",
+        "intent": "normalized intent",
+        "effects": "Effect[]",
+        "work": "number",
+        "requiresConsent": "true"
+      },
+      "optional": {
+        "strategy": "string",
+        "allowClearance": "boolean",
+        "directOnly": "boolean",
+        "attempts": "array",
+        "vertexPlan": "record",
+        "connectivity": "record {mode: 'permissive', authorizedLossIds: string[]} (explicit access-disconnect or any supported opt-in geometry operation; empty for no new loss)",
+        "policyTransfers": "array of records {from,to,actor,action,decision} for explicit access-regenerate policy transfer"
+      }
+    },
+    "Effect": {
+      "fields": {
+        "id": "string",
+        "kind": "string",
+        "action": "string"
+      },
+      "optional": {
+        "actor": "string"
+      }
+    },
+    "Receipt": {
+      "fields": {
+        "reason": "generate|open|apply|undo|redo",
+        "baseRevision": "integer",
+        "revision": "integer",
+        "worldId": "string",
+        "effects": "Effect[]",
+        "history": "History"
+      },
+      "optional": {
+        "work": "review/apply meter records (apply only)",
+        "presentationFault": "Fault"
+      }
+    },
+    "CancelReceipt": {
+      "fields": {
+        "canceled": "true",
+        "revision": "integer"
+      }
+    },
+    "History": {
+      "fields": {
+        "undo": "integer",
+        "redo": "integer",
+        "limit": "integer",
+        "bytes": "integer",
+        "byteLimit": "integer"
+      }
+    },
+    "Attempt": {
+      "fields": {
+        "stage": "review|apply",
+        "baseRevision": "integer",
+        "success": "boolean",
+        "work": "meter record|null"
+      },
+      "optional": {
+        "message": "string",
+        "diagnostic": "Diagnostic",
+        "diagnosticCauses": "Diagnostic[]"
+      }
+    },
+    "Fault": {
+      "fields": {
+        "stage": "string",
+        "committed": "boolean",
+        "revision": "integer|null",
+        "kind": "string",
+        "message": "string"
+      },
+      "optional": {
+        "diagnostic": "Diagnostic"
+      }
+    },
+    "Journal": {
+      "fields": {
+        "version": "1",
+        "entries": "observations[]",
+        "bytes": "integer",
+        "limits": "record"
+      }
+    },
+    "Diagnostic": {
+      "fields": {
+        "version": "1",
+        "code": "diagnostic code",
+        "category": "string",
+        "message": "string",
+        "affectedRecordIds": "string[]",
+        "recoverability": "string"
+      },
+      "optional": {
+        "geometryRefs": "record[]",
+        "work": "record"
+      }
+    },
+    "WorldChanged": {
+      "fields": {
+        "type": "worldChanged",
+        "reason": "generate|open|apply|undo|redo",
+        "revision": "integer",
+        "worldId": "string"
+      }
+    },
+    "ConnectivityPolicy": {
+      "fields": {
+        "defaultMode": "'strict'",
+        "optInField": "'allowAccessLoss'",
+        "permissiveOperations": "string[]",
+        "explicitDisconnectOperation": "'access-disconnect'"
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "generation-and-history",
+      "title": "Generate, inspect, review, apply, undo and redo",
+      "document": "quickstart.md",
+      "marker": "example:generation-and-history",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    },
+    {
+      "id": "land-and-protection",
+      "title": "Create and edit land; protect and retire records",
+      "document": "quickstart.md",
+      "marker": "example:land-and-protection",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    },
+    {
+      "id": "road-and-junctions",
+      "title": "Create and retire a road and its junctions",
+      "document": "quickstart.md",
+      "marker": "example:road-and-junctions",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    },
+    {
+      "id": "building-and-indexed-geometry",
+      "title": "Review building resizing and revision-bound vertex insertion",
+      "document": "quickstart.md",
+      "marker": "example:building-and-indexed-geometry",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    },
+    {
+      "id": "archive-and-refusal",
+      "title": "Export, validate and reopen an archive",
+      "document": "quickstart.md",
+      "marker": "example:archive-and-refusal",
+      "execution": "real public facade with native host, explicit simulated approval in disposable test fixture"
+    }
+  ],
+  "compatibility": {
+    "status": "pre-1.0 development",
+    "versionPolicy": "Pin and test the exact API version; do not infer compatibility from app or schema version. Breaking changes may occur in 0.x.",
+    "documentationIndex": "../README.md",
+    "changelog": "../CHANGELOG.md",
+    "standingRule": "Every public contract change updates reference, manifest, changelog and executable verification in the same bounded batch."
+  }
+}

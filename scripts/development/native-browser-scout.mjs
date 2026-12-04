@@ -1,0 +1,717 @@
+// Swift Preview Scout: independent mounted smoke in both offline browsers.
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {chromium,firefox} from 'playwright';
+import {nwExpectedApiInventory,nwCaptureCameraFrame,nwFramePoint,nwExpectedEffectText,nwDc5Fixture} from './native-browser-helpers.mjs';
+import {nwRenderPlan} from '../../src/native/preview-renderer.js';
+import {nwAreaHandleLayout} from '../../src/native/preview-handles.js';
+import {verifyScoutWitnesses} from './native-browser-tiers.mjs';
+import {qualifyRotationApi,verifyRotationWitnesses} from './native-browser-rotation.mjs';
+import {verifyNativePreview} from './native-standalone.mjs';
+import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
+import {nwCreateEditorHost} from '../../src/native/preview-host.js';
+import {RC_COHORT,rcFixture} from './native-cartography-cohort.mjs';
+const dir=new URL('../../artifacts/native-preview/',import.meta.url);
+const manifest=await verifyNativePreview();
+// Test-only oracle from the exact verified artifact. Never modify or upload
+// the artifact, nor expose a host/mode switch in the mounted editor.
+// JavaScript sort comparator counts are implementation-dependent; compare
+// deterministic charged work within the same runtime, not Node vs browser.
+const royalHtml=await readFile(new URL('mappo-new-world.html',dir),'utf8');
+const royalBundleStart=royalHtml.lastIndexOf('<script>'),royalBundleEnd=royalHtml.lastIndexOf('</script>');
+assert(royalBundleStart>=0&&royalBundleEnd>royalBundleStart);
+const royalBundle=royalHtml.slice(royalBundleStart+'<script>'.length,royalBundleEnd),royalMount='\nnwMountPreview();\n})();';
+assert(royalBundle.endsWith(royalMount));assert.equal(royalBundle.split(royalMount).length,2);
+const royalOracleScript=royalBundle.slice(0,-royalMount.length)+`
+globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].map(geometryMode=>{
+ let n=0;const h=nwCreateEditorHost({geometryMode,entropy:()=>String(++n).padStart(32,'0')});
+ h.open(new Uint8Array(bytes));const base=h.view().document.project;
+ const ledger=nwCreateRoyalLedger(),r=ledger.observe(()=>h.previewRoad(intent)),reviewStages=ledger.stats().events;
+ const out=ledger.observe(()=>h.applyMove(r,r.effects.map(e=>e.id))),applyStages=ledger.stats().events;
+ return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
+});
+})();`;
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.43.0/manifest.json',import.meta.url),'utf8'));
+const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
+const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
+if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
+for(const engine of [chromium,firefox]){
+ const browser=await engine.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1600,height:900},offline:true,acceptDownloads:true});
+  page.setDefaultTimeout(15000);
+  const errors=[],network=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
+  await page.goto(new URL('mappo-new-world.html',dir).href);
+  assert.deepEqual(errors,[]);
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
+  const get=id=>page.locator('#'+id),snapshot=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+  await get('nw-all-controls').click();
+  assert.match(await get('nw-counts').textContent(),/7 roads · 24 buildings · 24 parcels/);
+  const pixels=await page.evaluate(()=>{
+   const c=document.getElementById('nw-map'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,colors=new Set();
+   for(let i=0;i<d.length;i+=400)colors.add([d[i],d[i+1],d[i+2]].join(','));
+   return colors.size;
+  });
+  assert(pixels>=4);
+  const surface=await page.evaluate(({methods,capabilities})=>{
+   const a=window.Mappo;
+   return {apiVersion:a.apiVersion,schemaVersion:a.schemaVersion,diagnosticVersion:a.diagnosticVersion,frozen:Object.isFrozen(a),
+    methods:methods.every(n=>{const [group,key]=n.split('.');return typeof a[group]?.[key]==='function';}),
+    capabilities:capabilities.every(n=>a.capabilities.includes(n))};
+  },inventory);
+  assert.deepEqual(surface,{apiVersion:apiContract.apiVersion,schemaVersion:apiContract.schemaVersion,diagnosticVersion:apiContract.diagnosticVersion,frozen:true,methods:true,capabilities:true});
+  const base=await snapshot(),pending=page.waitForEvent('download');
+  await get('nw-save').click();
+  const saved=await readFile(await (await pending).path()),archive=JSON.parse(saved.toString('utf8'));
+  assert.equal(archive.project.schemaVersion,12);
+  assert.deepEqual(nwCanonicalWorldBytes(archive.project),nwCanonicalWorldBytes(base.project));
+  await page.evaluate(()=>{
+   const a=window.Mappo,p=a.world.getEntities('parcel')[0];
+   window.__scoutParcel=p.id;
+   const r=a.edit.preview({operation:'translate',targetId:p.id,dx:1,dy:0});
+   if(!r.requiresConsent||r.strategy!=='direct')throw Error('Scout expected direct consent-bound review');
+  });
+  assert.deepEqual(await snapshot(),base);
+  assert(await get('nw-apply').isEnabled());
+  await get('nw-cancel').click();assert.deepEqual(await snapshot(),base);
+  await page.evaluate(()=>window.Mappo.edit.preview({operation:'translate',targetId:window.__scoutParcel,dx:1,dy:0}));
+  await get('nw-apply').click();
+  const moved=await snapshot();
+  assert.equal(moved.revision,base.revision+1);assert.notDeepEqual(moved.project,base.project);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,base.project);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,moved.project);
+  await get('nw-open').setInputFiles({name:'native-scout.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  const restored=await snapshot();
+  assert.deepEqual(nwCanonicalWorldBytes(restored.project),nwCanonicalWorldBytes(base.project));
+  await get('nw-open').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{"format":1,"format":2}')});
+  await page.waitForFunction(()=>document.getElementById('nw-status').dataset.error==='true');
+  assert.deepEqual(await snapshot(),restored);
+  // RP-2 mounted local Vault: actual storage and explicit restore, with
+  // accepted-only archive, previous generation and corrupted newest fallback.
+  const vaultKeys=['mappo.native.recovery.v1','mappo.native.recovery.alternate.v2'];
+  const vaultAvailable=await page.evaluate(()=>{try{localStorage.setItem('mappo-vault-probe','1');localStorage.removeItem('mappo-vault-probe');return true;}catch{return false;}});
+  if(vaultAvailable){
+   const slots=()=>page.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),vaultKeys);
+   await page.evaluate(keys=>keys.forEach(k=>localStorage.removeItem(k)),vaultKeys);
+   await get('nw-recovery-enable').evaluate(el=>{el.closest('details').open=true;});
+   await get('nw-recovery-enable').check();
+   await page.waitForFunction(()=>document.getElementById('nw-recovery-status').textContent.includes('checkpoint saved'));
+   const old=await slots();assert(old[0]&&!old[1]);
+   const vaultBase=await snapshot(),vaultParcel=vaultBase.project.world.entities.find(e=>e.kind==='parcel');
+   const move={operation:'translate',targetId:vaultParcel.id,dx:1,dy:0};
+   const vp=await page.evaluate(q=>window.Mappo.edit.preview(q),move);assert.deepEqual(await slots(),old);assert.deepEqual(await snapshot(),vaultBase);
+   await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),vp);
+   const accepted=await snapshot();
+   await page.evaluate(q=>window.Mappo.edit.preview(q),move);
+   await page.waitForFunction(keys=>keys.every(k=>localStorage.getItem(k)),vaultKeys);
+   const two=await slots();assert.equal(two[0],old[0]);assert(two[1].startsWith('mappo-recovery-v2:2\n'));
+   const savedAccepted=JSON.parse(two[1].slice(two[1].indexOf('\n')+1));
+   assert.deepEqual(nwCanonicalWorldBytes(savedAccepted.project),nwCanonicalWorldBytes(accepted.project));assert.deepEqual(await snapshot(),accepted);
+   await get('nw-cancel').click();
+   await get('nw-recovery-previous').click();assert.match(await get('nw-recovery-status').textContent(),/Confirm/);assert.deepEqual(await snapshot(),accepted);
+   await get('nw-recovery-consent').check();await get('nw-recovery-previous').click();
+   assert.match(await get('nw-recovery-status').textContent(),/Previous checkpoint restored/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(vaultBase.project));assert.deepEqual(await slots(),two);
+   await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+   assert.match(await get('nw-recovery-status').textContent(),/Latest checkpoint restored/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(accepted.project));assert.deepEqual(await slots(),two);
+   await page.evaluate(k=>localStorage.setItem(k,'corrupt newest'),vaultKeys[1]);
+   await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+   assert.match(await get('nw-recovery-status').textContent(),/surviving checkpoint/);assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(vaultBase.project));
+   const survivor=await snapshot();await page.evaluate(k=>localStorage.setItem(k,'corrupt previous'),vaultKeys[0]);
+   await get('nw-recovery-consent').check();await get('nw-recovery-restore').click();
+   assert.match(await get('nw-recovery-status').textContent(),/Recovery refused/);assert.deepEqual(await snapshot(),survivor);
+   await get('nw-recovery-clear').click();assert.deepEqual(await slots(),[null,null]);assert(!(await get('nw-recovery-enable').isChecked()));
+   await get('nw-open').setInputFiles({name:'rp2-portable-backup.mappo.json',mimeType:'application/json',buffer:saved});
+   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+   assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(base.project));
+   await get('nw-recovery-enable').evaluate(el=>{el.closest('details').open=false;});
+  }
+  console.log('ROYAL_VAULT_MOUNTED '+JSON.stringify({engine:engine.name(),storageAvailable:vaultAvailable,previous:vaultAvailable,latest:vaultAvailable,corruptFallback:vaultAvailable,acceptedOnly:vaultAvailable,portableIndependent:vaultAvailable}));
+  // RL-1: mounted creation, independent reshape and populated retirement.
+  if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
+  const landsBase=await snapshot();
+  await get('nw-land-operation').selectOption('settlement-create');
+  for(const [id,v] of [['nw-land-minx',5000],['nw-land-miny',5000],['nw-land-maxx',5100],['nw-land-maxy',5100]])await get(id).fill(String(v));
+  await get('nw-land-preview').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),landsBase);
+  await get('nw-apply').click();const landsCreated=await snapshot(),newSettlement=landsCreated.project.world.entities.find(e=>e.kind==='settlement'&&!landsBase.project.world.entities.some(x=>x.id===e.id));
+  assert(newSettlement);assert.equal(landsCreated.project.world.id,landsBase.project.world.id);
+  assert.deepEqual(landsCreated.project.world.entities.filter(e=>e.id!==newSettlement.id),landsBase.project.world.entities);assert.deepEqual(landsCreated.project.world.relations,landsBase.project.world.relations);
+  const ls=await page.evaluate(id=>window.Mappo.edit.preview({operation:'container-reshape',targetId:id,minX:4990,minY:4990,maxX:5120,maxY:5120}),newSettlement.id);
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),ls);
+  const landsReshaped=await snapshot();assert.notDeepEqual(landsReshaped.project.world.entities.find(e=>e.id===newSettlement.id),newSettlement);
+  const lr=await page.evaluate(id=>window.Mappo.edit.preview({operation:'container-retire',targetId:id}),newSettlement.id);
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),lr);
+  assert.deepEqual((await snapshot()).project.world.entities,landsBase.project.world.entities);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,landsReshaped.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project.world.entities,landsBase.project.world.entities);
+  const originalRegion=landsBase.project.world.entities.find(e=>e.kind==='region'),incident=landsBase.project.world.relations.filter(r=>r.sourceId===originalRegion.id||r.targetId===originalRegion.id);
+  assert(incident.length>0);
+  const rr=await page.evaluate(id=>window.Mappo.edit.preview({operation:'container-retire',targetId:id}),originalRegion.id);
+  assert.deepEqual(rr.effects.map(e=>e.id).sort(),[originalRegion.id,...incident.map(r=>r.id)].sort());
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),rr);
+  const landsRetired=await snapshot();assert.deepEqual(landsRetired.project.world.entities,landsBase.project.world.entities.filter(e=>e.id!==originalRegion.id));
+  assert.deepEqual(landsRetired.project.world.relations,landsBase.project.world.relations.filter(r=>!incident.some(x=>x.id===r.id)));
+  const boundaryBase=await snapshot(),polygons=[{outer:[{x:5000,y:5000},{x:5100,y:5000},{x:5100,y:5100},{x:5050,y:5050},{x:5000,y:5100}],holes:[[{x:5010,y:5010},{x:5010,y:5020},{x:5020,y:5020},{x:5020,y:5010}]]},{outer:[{x:5200,y:5000},{x:5220,y:5000},{x:5220,y:5020},{x:5200,y:5020}],holes:[]}];
+  await get('nw-land-operation').selectOption('settlement-create-polygon');
+  await get('nw-land-polygons').fill(JSON.stringify(polygons));await get('nw-land-preview').click();
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),boundaryBase);
+  await get('nw-apply').click();const boundaryCreated=await snapshot(),polySettlement=boundaryCreated.project.world.entities.find(e=>!boundaryBase.project.world.entities.some(x=>x.id===e.id));
+  assert.deepEqual(polySettlement.geometry.polygons,polygons);
+  const edited=structuredClone(polygons);edited[1].outer[1].x+=5;edited[1].outer[2].x+=5;
+  const br=await page.evaluate(q=>window.Mappo.edit.preview(q),{operation:'container-reshape-polygon',targetId:polySettlement.id,polygons:edited});
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),br);
+  const boundaryEdited=await snapshot();assert.deepEqual(boundaryEdited.project.world.entities.find(e=>e.id===polySettlement.id).geometry.polygons,edited);
+  assert.deepEqual(boundaryEdited.project.world.relations,boundaryBase.project.world.relations);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,boundaryCreated.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,boundaryEdited.project);
+  // Undo and redo advance revision even when the restored project is identical.
+  const censusBase=await snapshot();assert.deepEqual(censusBase.project,boundaryEdited.project);assert.equal(censusBase.revision,boundaryEdited.revision+2);
+  const census=await page.evaluate(id=>window.Mappo.world.getLandCensus(id),polySettlement.id);
+  assert.equal(census.revision,censusBase.revision);assert.equal(census.counts.occupied,0);
+  const censusPicker=get('nw-selection-picker');
+  if((await censusPicker.getAttribute('open'))===null)await censusPicker.locator('summary').click();
+  await get('nw-kind').selectOption('settlement');await get('nw-entity').selectOption(polySettlement.id);
+  await page.locator('[data-nw-census="query"]').click();assert.match(await get('nw-details').textContent(),/0 occupying buildings/);
+  assert.deepEqual(await snapshot(),censusBase);console.log('ROYAL_CENSUS '+JSON.stringify({engine:engine.name(),acceptedRevision:true,readOnly:true,inspector:true}));
+  const surveyBase=await snapshot(),surveySource=surveyBase.project.world.entities.find(e=>e.kind==='parcel');
+  await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(surveySource.id);
+  await page.locator('[data-nw-admin="kind"]').selectOption('member-of');await page.locator('[data-nw-admin="destination"]').selectOption(polySettlement.id);
+  await page.locator('[data-nw-admin="attach"]').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),surveyBase);
+  await get('nw-apply').click();const surveyAttached=await snapshot(),link=surveyAttached.project.world.relations.find(r=>!surveyBase.project.world.relations.some(x=>x.id===r.id));
+  assert.equal(link.kind,'member-of');assert.equal(link.sourceId,surveySource.id);assert.equal(link.targetId,polySettlement.id);assert.deepEqual(surveyAttached.project.world.entities,surveyBase.project.world.entities);
+  const detach=await page.evaluate(relationId=>window.Mappo.edit.preview({operation:'admin-detach',relationId}),link.id);await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),detach);
+  assert.deepEqual((await snapshot()).project.world.relations,surveyBase.project.world.relations);
+  const pairCreate=await page.evaluate(()=>window.Mappo.edit.preview({operation:'land-create',minX:6000,minY:6000,maxX:6040,maxY:6020}));
+  const pairId=pairCreate.effects.find(e=>e.kind==='parcel').id;await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),pairCreate);
+  const pairSplit=await page.evaluate(targetId=>window.Mappo.edit.preview({operation:'land-split',targetId,axis:'x',cut:6020}),pairId);
+  const pairOther=pairSplit.effects.find(e=>e.kind==='parcel'&&e.action==='create').id;await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),pairSplit);
+  const pairBase=await snapshot();await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(pairId);
+  await page.locator('[data-nw-land-pair="other"]').selectOption(pairOther);await page.locator('[data-nw-land-pair="cut"]').fill('6025');await page.locator('[data-nw-land-pair="land-shared-edge"]').click();
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),pairBase);await get('nw-apply').click();
+  const pairShift=await snapshot();assert.equal(Math.max(...pairShift.project.world.entities.find(e=>e.id===pairId).geometry.polygons[0].outer.map(p=>p.x)),6025);
+  const pairMerge=await page.evaluate(q=>window.Mappo.edit.preview(q),{operation:'land-merge',targetId:pairId,otherId:pairOther});
+  await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),pairMerge);
+  const pairMerged=await snapshot();assert(!pairMerged.project.world.entities.some(e=>e.id===pairOther));assert.deepEqual(pairMerged.project.world.entities.filter(e=>e.id!==pairId),pairBase.project.world.entities.filter(e=>![pairId,pairOther].includes(e.id)));
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,pairShift.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,pairMerged.project);
+  console.log('ROYAL_SURVEYORS_LAND '+JSON.stringify({engine:engine.name(),sharedEdge:true,merge:true,contentsPreserved:true,apiParity:true,undoRedo:true}));
+  console.log('ROYAL_SURVEYORS_ADMIN '+JSON.stringify({engine:engine.name(),attach:true,detach:true,contentsPreserved:true,apiParity:true}));
+  await get('nw-kind').selectOption('auto');
+  console.log('ROYAL_BOUNDARIES '+JSON.stringify({engine:engine.name(),concave:true,holes:true,multipart:true,apiParity:true,undoRedo:true}));
+  await get('nw-open').setInputFiles({name:'rl1-restore.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  console.log('ROYAL_NEW_SETTLEMENTS '+JSON.stringify({engine:engine.name(),secondSettlement:true,farBoundary:true,populatedRetirement:true,contentsPreserved:true,undoRedo:true,apiParity:true}));
+  // U-09B3: mounted editor policy parity, isolated from the rotation cohort.
+  const checkbox=get('nw-allow-access-loss'),panel=get('nw-connectivity-review');
+  assert.equal(await checkbox.isChecked(),false);
+  const building=await page.evaluate(()=>window.Mappo.world.getEntities('building').find(e=>e.payload.functionalClass==='access-required'));
+  const picker=get('nw-selection-picker');
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('building');
+  await get('nw-entity').selectOption(building.id);
+  await get('nw-unified').check();
+  await checkbox.check();
+  const unchanged=await snapshot();
+  const reviewed=async(label,pattern=/Permissive recovery|Access loss/)=>{
+   assert(await get('nw-apply').isEnabled(),label+': '+await get('nw-status').textContent());
+   assert.match(await panel.textContent(),pattern,label);
+   assert.deepEqual(await snapshot(),unchanged,label+' changed accepted state');
+   await get('nw-cancel').click();assert(await panel.isHidden());
+  };
+  await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();
+  await reviewed('numeric move');
+  await get('nw-nudge-step').fill('1');await get('nw-map').focus();await page.keyboard.press('ArrowRight');
+  await reviewed('keyboard move');
+  await get('nw-angle').fill('90');await get('nw-rotate').click();
+  await reviewed('numeric rotation');
+  await get('nw-scale-factor').fill('0.75');await get('nw-resize').click();
+  await reviewed('numeric resize');
+  await page.evaluate(id=>window.Mappo.edit.preview({operation:'translate',targetId:id,dx:1,dy:0}),building.id);
+  await reviewed('external API remains strict',/Strict connectivity preservation/);
+  await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();
+  assert(await get('nw-apply').isEnabled());
+  await checkbox.uncheck();assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),unchanged);
+  // Explicit access-service buttons must not inherit the permissive edit flag.
+  await page.locator('[data-nw-access-service="access-disconnect"]').click();
+  await reviewed('explicit disconnect',/Explicit disconnect/);
+  await page.locator('[data-nw-access-service="access-regenerate-transfer"]').click();
+  await reviewed('explicit regenerate and transfer',/Regenerate access.*No direct rules to transfer/);
+  // B3B: the policy and review outcome must be usable without Advanced tools.
+  await get('nw-all-controls').click();
+  assert(await checkbox.isVisible(),'connectivity policy must be visible in the compact workbench');
+  await checkbox.check();
+  await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();
+  assert(await panel.isVisible(),'connectivity outcome must be visible beside Apply');
+  await reviewed('compact workbench move');
+  await checkbox.uncheck();
+  await get('nw-all-controls').click();
+  await get('nw-kind').selectOption('parcel');
+  const parcel=await page.evaluate(()=>window.Mappo.world.getEntities('parcel')[0]);
+  await get('nw-entity').selectOption(parcel.id);
+  await checkbox.check();
+  await get('nw-vertex-mode').selectOption('insert');
+  await get('nw-vertex-index').selectOption('e:0:0:0');
+  await get('nw-vertex-fraction').fill('0.5');
+  await get('nw-vertex-insert').click();
+  await reviewed('vertex insertion');
+  await get('nw-vertex-mode').selectOption('off');
+  await checkbox.uncheck();
+  await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(building.id);
+  const connected=()=>page.evaluate(id=>window.Mappo.world.getSnapshot().project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===id),building.id);
+  assert(await connected());
+  const nextDisconnected=get('nw-next-disconnected');assert.equal(await nextDisconnected.getAttribute('data-count'),'0');assert(await nextDisconnected.isDisabled());
+  await page.locator('[data-nw-access-service="access-disconnect"]').click();
+  assert(await nextDisconnected.isDisabled());
+  assert.match(await panel.textContent(),/Explicit disconnect.*Access paths: 1 retired/);assert.equal(await panel.getAttribute('data-loss'),'true');assert(await get('nw-apply').isEnabled());
+  assert.deepEqual(await snapshot(),unchanged);
+  await get('nw-apply').click();assert.equal(await connected(),false);
+  assert.match(await get('nw-details').textContent(),/Disconnected/);
+  const disconnected=await snapshot();
+  assert.equal(await nextDisconnected.getAttribute('data-count'),'1');assert(await nextDisconnected.isEnabled());
+  await get('nw-clear').click();await nextDisconnected.click();assert.equal(await get('nw-selected-id').textContent(),building.id);assert.deepEqual(await snapshot(),disconnected);
+  await page.locator('[data-nw-access-service="access-reconnect"]').click();
+  assert.match(await panel.textContent(),/Reconnect access.*Access paths: 1 created/);assert.equal(await panel.getAttribute('data-loss'),'false');assert(await get('nw-apply').isEnabled());
+  assert.deepEqual(await snapshot(),disconnected);
+  await get('nw-apply').click();assert(await connected());
+  const reconnected=(await snapshot()).project,allocation=reconnected.world.allocation;
+  assert.equal(await nextDisconnected.getAttribute('data-count'),'0');assert(await nextDisconnected.isDisabled());
+  // History restores records, not spent identities. The three newly
+  // allocated access records must never be recycled after undo.
+  const priorAllocation=unchanged.project.world.allocation;
+  assert.deepEqual(allocation,{...priorAllocation,namespaces:priorAllocation.namespaces.map(n=>({...n,highWater:n.highWater+3}))});
+  const withAllocation=project=>({...project,world:{...project.world,allocation}});
+  await get('nw-undo').click();assert.equal(await connected(),false);
+  assert.deepEqual((await snapshot()).project,withAllocation(disconnected.project));assert.equal(await nextDisconnected.getAttribute('data-count'),'1');
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,withAllocation(unchanged.project));
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,withAllocation(disconnected.project));
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,reconnected);
+  console.log('NATIVE_EDITOR_CONNECTIVITY_LIFECYCLE '+JSON.stringify({engine:engine.name(),compactPolicy:true,compactReview:true,vertexInsert:true,disconnectApply:true,reconnectApply:true,undo:true}));
+  console.log('NATIVE_EDITOR_CONNECTIVITY '+JSON.stringify({engine:engine.name(),numericMove:true,keyboardMove:true,rotation:true,resize:true,strictApi:true,preferenceCancels:true,disconnect:true,regenerateTransfer:true}));
+  // B3C: real pointer input in the same bounded offline Scout. Reopen the
+  // known accepted seed-42 archive, independent of the lifecycle history.
+  await get('nw-open').setInputFiles({name:'pointer.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(building.id);
+  await get('nw-tool-select').click();
+  await get('nw-transform-guides').check();
+  await get('nw-pivot-mode').selectOption('center');
+  await get('nw-scale-space').selectOption('world');
+  await get('nw-geometry-snap').selectOption('off');
+  await get('nw-live-snap').uncheck();
+  await get('nw-drag-axis').selectOption('free');
+  await get('nw-unified').check();
+  await checkbox.check();
+  const admin=get('nw-administration'),wasOpen=await admin.evaluate(e=>e.open);
+  if(!wasOpen)await admin.locator(':scope > summary').click();
+  await get('nw-focus-selection').click();
+  if(!wasOpen)await admin.locator(':scope > summary').click();
+  await get('nw-zoom-out').click();await get('nw-zoom-out').click();
+  const pointerBase=await snapshot(),render=nwRenderPlan(pointerBase.project);
+  const frame=await nwCaptureCameraFrame(async()=>{
+   const event=page.waitForEvent('download');await get('nw-save').click();
+   return JSON.parse((await readFile(await (await event).path())).toString('utf8'));
+  },()=>get('nw-map').boundingBox());
+  const layout=nwAreaHandleLayout(render,[building.id],frame.camera,frame.rect.width,frame.rect.height);
+  assert(layout);
+  const center=nwFramePoint(frame,layout.pivot);
+  const screen=h=>({x:frame.rect.x+h.x,y:frame.rect.y+h.y});
+  const drag=async(from,to,label,move=false)=>{
+   assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',from),label+' grip obscured');
+   await get('nw-map').focus();
+   if(move)await page.keyboard.down('q');
+   try{
+    await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:5});
+    assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/,label);
+    assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),pointerBase);
+    await page.mouse.up();
+   }finally{if(move)await page.keyboard.up('q');}
+   assert(await get('nw-apply').isEnabled(),label+': '+await get('nw-status').textContent());
+   assert.match(await panel.textContent(),/Permissive recovery|Access loss/,label);
+   assert.deepEqual(await snapshot(),pointerBase);
+   await get('nw-cancel').click();assert.deepEqual(await snapshot(),pointerBase);
+  };
+  const movePixels=Math.max(6,frame.camera.zoom);
+  await drag(center,{x:center.x+movePixels,y:center.y},'Q drag',true);
+  const rotate=screen(layout.handles.find(h=>h.kind==='rotate'&&!h.corner));
+  await drag(rotate,{x:center.x+(rotate.y-center.y),y:center.y-(rotate.x-center.x)},'rotation grip');
+  const scale=screen(layout.handles.find(h=>h.kind==='scale'&&h.corner==='se'));
+  await drag(scale,{x:center.x+(scale.x-center.x)*.75,y:center.y+(scale.y-center.y)*.75},'resize corner');
+  await checkbox.uncheck();
+  console.log('NATIVE_EDITOR_CONNECTIVITY_POINTER '+JSON.stringify({engine:engine.name(),qDrag:true,rotationGrip:true,resizeCorner:true,liveImmutable:true,cancel:true}));
+  // CW-4: one mounted served bent road with an unequal-width continuation.
+  // Use the qualified seed-42 public API fixture, not a random city corpus.
+  await get('nw-preset').selectOption('small');await get('nw-seed').fill('42');await get('nw-generate').click();
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
+  const cw=await page.evaluate(()=>{
+   const a=window.Mappo,archive=JSON.parse(a.world.exportArchive()),w=archive.project.world;
+   const building=w.entities.find(e=>e.kind==='building'),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id);
+   const path=w.entities.find(e=>e.id===binding.targetId),connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id),road=w.entities.find(e=>e.id===connection.targetId);
+   const start=w.entities.find(e=>e.id===road.payload.startId),end=w.entities.find(e=>e.id===road.payload.endId);
+   if(start.geometry.position.x!==0||start.geometry.position.y!==0||connection.payload.targetPort.distance>=24)throw Error('CW fixture seed mismatch');
+   const keep=new Set([building.id,path.id,road.id,start.id,end.id,...w.entities.filter(e=>e.kind==='settlement'||e.kind==='region').map(e=>e.id)]);
+   w.entities=w.entities.filter(e=>keep.has(e.id));w.relations=w.relations.filter(r=>keep.has(r.sourceId)&&keep.has(r.targetId));
+   road.geometry.interior=[{x:24,y:0,z:0}];end.geometry.position={x:24,y:35,z:0};
+   a.world.importArchive({text:JSON.stringify(archive),replace:true});
+   const apply=q=>{const r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;};
+   const j=apply({operation:'junction-create',x:24,y:75}),neighbor=apply({operation:'road-create',startId:end.id,endId:j,width:4});
+   return {targetId:road.id,pathId:path.id,buildingId:building.id,neighbor};
+  });
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('road');await get('nw-entity').selectOption(cw.targetId);
+  // Exercise the actual compact road-shape control, not just the facade.
+  await get('nw-all-controls').click();await get('nw-tool-road-shape').click();
+  assert(await get('nw-road-shape-panel').isVisible());
+  const cwBase=await snapshot(),entity=(s,id)=>s.project.world.entities.find(e=>e.id===id);
+  const oldWidth=entity(cwBase,cw.targetId).payload.width;
+  const previewWidth=async width=>{await get('nw-road-edit-width').fill(String(width));await get('nw-road-width-preview').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());};
+  const width=oldWidth+.2;
+  const apiWidth=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},{operation:'road-width',targetId:cw.targetId,width});
+  assert.deepEqual(apiWidth.effects.map(e=>e.id).sort(),[cw.targetId,cw.pathId].sort());
+  await previewWidth(width);
+  assert.equal(await get('nw-effects').textContent(),nwExpectedEffectText(apiWidth.effects,{legacyPrefix:true}));
+  assert.deepEqual(await snapshot(),cwBase);await get('nw-cancel').click();assert.deepEqual(await snapshot(),cwBase);
+  await previewWidth(width);await get('nw-map').focus();await page.keyboard.press('e');
+  const cwWide=await snapshot();
+  assert.equal(entity(cwWide,cw.targetId).payload.width,width);
+  assert.deepEqual(entity(cwWide,cw.targetId).geometry,entity(cwBase,cw.targetId).geometry);
+  assert.notDeepEqual(entity(cwWide,cw.pathId),entity(cwBase,cw.pathId));
+  assert.deepEqual(cwWide.project.world.entities.filter(e=>![cw.targetId,cw.pathId].includes(e.id)),cwBase.project.world.entities.filter(e=>![cw.targetId,cw.pathId].includes(e.id)));
+  assert.deepEqual(cwWide.project.world.relations,cwBase.project.world.relations);
+  assert.deepEqual(cwWide.project.world.allocation,cwBase.project.world.allocation);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,cwBase.project);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,cwWide.project);
+  await previewWidth(oldWidth-.2);await get('nw-apply').click();
+  const cwNarrow=await snapshot();assert.equal(entity(cwNarrow,cw.targetId).payload.width,oldWidth-.2);
+  assert.deepEqual(entity(cwNarrow,cw.neighbor),entity(cwBase,cw.neighbor));
+  const cwDownload=page.waitForEvent('download');await get('nw-save').click();
+  const cwArchive=await readFile(await (await cwDownload).path());
+  await get('nw-open').setInputFiles({name:'cw4-width.mappo.json',mimeType:'application/json',buffer:cwArchive});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(cwNarrow.project));
+  await page.evaluate(id=>{const a=window.Mappo,r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},cw.pathId);
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('road');await get('nw-entity').selectOption(cw.targetId);await get('nw-tool-road-shape').click();
+  const cwLocked=await snapshot();
+  await get('nw-road-edit-width').fill(String(width));await get('nw-road-width-preview').click();
+  assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),cwLocked);
+  console.log('ROYAL_HIGHWAYS_CW4 '+JSON.stringify({engine:engine.name(),connectedBent:true,unequalWidths:true,apiParity:true,access:true,cancel:true,keyboardApply:true,undoRedo:true,narrow:true,archive:true,protectedRefusal:true}));
+
+  // DC-5: actual mounted API and numeric editor movement on a served road.
+  const dc=await page.evaluate(()=>JSON.parse(window.Mappo.world.exportArchive()));
+  const dcIds=nwDc5Fixture(dc);
+  await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(dc));
+  await get('nw-all-controls').click();
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('road');await get('nw-entity').selectOption(dcIds.targetId);
+  await get('nw-unified').check();await checkbox.uncheck();await get('nw-adaptive').uncheck();
+  const dcBase=await snapshot(),dcRequest={operation:'translate',targetId:dcIds.targetId,dx:0,dy:20};
+  const dcReview=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},dcRequest);
+  assert.equal(dcReview.strategy,'dynamic-crossroads');assert.equal(dcReview.effects.filter(e=>e.action==='create').length,3);
+  assert(dcReview.work<=2000000);
+  const dcNumeric=async()=>{await get('nw-dx').fill('0');await get('nw-dy').fill('20');await get('nw-preview').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.equal(await get('nw-effects').textContent(),nwExpectedEffectText(dcReview.effects));};
+  await dcNumeric();assert.deepEqual(await snapshot(),dcBase);await get('nw-cancel').click();assert.deepEqual(await snapshot(),dcBase);
+  await dcNumeric();await get('nw-map').focus();await page.keyboard.press('e');
+  const dcAfter=await snapshot(),dcPath=entity(dcAfter,dcIds.pathId);
+  assert.deepEqual(dcPath.geometry.points,[{x:72,y:35,z:0},{x:72,y:23,z:0}]);assert.deepEqual(entity(dcAfter,dcIds.buildingId),entity(dcBase,dcIds.buildingId));
+  assert.equal(dcAfter.project.world.entities.length,dcBase.project.world.entities.length+3);
+  const dcEdge=dcAfter.project.world.relations.find(r=>r.id===dcIds.connectionId);assert.notEqual(dcEdge.targetId,dcIds.targetId);assert.equal(dcEdge.payload.targetPort.distance,32);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project.world.entities,dcBase.project.world.entities);assert.deepEqual((await snapshot()).project.world.relations,dcBase.project.world.relations);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,dcAfter.project);
+  const dcDownload=page.waitForEvent('download');await get('nw-save').click();
+  const dcArchive=await readFile(await (await dcDownload).path());
+  await get('nw-open').setInputFiles({name:'dc5-crossroads.mappo.json',mimeType:'application/json',buffer:dcArchive});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(dcAfter.project));
+  await page.evaluate(({text,id})=>{const a=window.Mappo;a.world.importArchive({text,replace:true});const r=a.edit.preview({operation:'policy',targetId:id,kind:'lock',aspect:'geometry',enabled:true});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));},{text:JSON.stringify(dc),id:dcIds.pathId});
+  const dcLocked=await snapshot();
+  const refused=await page.evaluate(q=>{try{window.Mappo.edit.preview(q);return false;}catch{return true;}},dcRequest);
+  assert(refused);assert.deepEqual(await snapshot(),dcLocked);
+  console.log('ROYAL_CROSSROADS_DC5 '+JSON.stringify({engine:engine.name(),apiParity:true,reviewWork:dcReview.work,creates:3,servedRepair:true,cancel:true,keyboardApply:true,undoRedo:true,archive:true,protectedRefusal:true}));
+
+  // Drag-to-weld: use two unserved roads from the deterministic DC fixture.
+  // The accepted archive and public explicit weld are the oracle; the
+  // actual mouse gesture must produce the same review and atomic result.
+  const weldArchive=structuredClone(dc),ww=weldArchive.project.world;
+  ww.entities=ww.entities.filter(e=>['road','junction'].includes(e.kind));ww.relations=[];
+  const weldRoot=ww.entities.find(e=>e.id===dcIds.targetId),weldOther=ww.entities.find(e=>e.kind==='road'&&e.id!==dcIds.targetId);
+  const weldSource=weldOther.payload.startId,weldTarget=weldRoot.payload.startId;
+  await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(weldArchive));
+  // The preceding DC witness can leave Advanced tools either open or
+  // closed. Ensure the actual presentation state, never blind-toggle it.
+  if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
+  if((await picker.getAttribute('open'))===null)await picker.locator('summary').click();
+  await get('nw-kind').selectOption('junction');await get('nw-entity').selectOption(weldSource);
+  await get('nw-tool-select').click();await get('nw-unified').check();
+  await get('nw-transform-guides').uncheck();await get('nw-geometry-snap').selectOption('off');
+  await get('nw-live-snap').uncheck();await get('nw-drag-axis').selectOption('free');
+  const weldBase=await snapshot(),weldQ={operation:'junction-weld',sourceId:weldSource,targetId:weldTarget};
+  const weldExpected=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.cancel(r.reviewId);return r;},weldQ);
+  await get('nw-fit').click();
+  // Leave room around both endpoints for the mounted inspector and review
+  // strip, and read the actual camera after each cancel/layout change.
+  await get('nw-zoom-out').click();await get('nw-zoom-out').click();
+  const weldDrag=async()=>{
+   const weldFrame=await nwCaptureCameraFrame(async()=>{
+    const event=page.waitForEvent('download');await get('nw-save').click();
+    return JSON.parse((await readFile(await (await event).path())).toString('utf8'));
+   },()=>get('nw-map').boundingBox());
+   const weldFrom=nwFramePoint(weldFrame,entity(weldBase,weldSource).geometry.position),weldTo=nwFramePoint(weldFrame,entity(weldBase,weldTarget).geometry.position);
+   for(const point of [weldFrom,weldTo])assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',point),'weld endpoint obscured');
+   await get('nw-map').focus();await page.keyboard.down('q');
+   try{
+    await page.mouse.move(weldFrom.x,weldFrom.y);await page.mouse.down();await page.mouse.move(weldTo.x,weldTo.y,{steps:5});
+    await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('release to review junction weld'));
+    assert.match(await get('nw-live-feedback').textContent(),/release to review junction weld/);
+    assert.deepEqual(await snapshot(),weldBase);assert(await get('nw-apply').isDisabled());
+    await page.mouse.up();
+   }finally{await page.keyboard.up('q');}
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+   assert.match(await get('nw-preview-label').textContent(),/junction weld/);
+   assert.equal(await get('nw-effects').textContent(),nwExpectedEffectText(weldExpected.effects,{legacyPrefix:true}));
+   assert.deepEqual(await snapshot(),weldBase);
+  };
+  await weldDrag();await get('nw-cancel').click();assert.deepEqual(await snapshot(),weldBase);
+  await weldDrag();await get('nw-map').focus();await page.keyboard.press('e');
+  const weldAfter=await snapshot();assert.equal(entity(weldAfter,weldSource),undefined);
+  assert.deepEqual(entity(weldAfter,weldTarget),entity(weldBase,weldTarget));
+  assert.equal(entity(weldAfter,weldOther.id).payload.startId,weldTarget);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,weldBase.project);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,weldAfter.project);
+  console.log('ROYAL_DRAG_WELD '+JSON.stringify({engine:engine.name(),apiParity:true,liveImmutable:true,cancel:true,keyboardApply:true,undoRedo:true}));
+  // RB-3A: actual right-click menu and pointer construction in both browsers.
+  // Reimport the independent unserved network for each bounded witness.
+  const drawArchive=JSON.stringify(weldArchive),drawWidth=6;
+  const captureDrawFrame=()=>nwCaptureCameraFrame(async()=>{
+   const event=page.waitForEvent('download');await get('nw-save').click();
+   return JSON.parse((await readFile(await (await event).path())).toString('utf8'));
+  },()=>get('nw-map').boundingBox());
+  const drawPoint=async(world)=>{
+   const frame=await captureDrawFrame(),p=nwFramePoint(frame,world),screen={x:Math.round(p.x),y:Math.round(p.y)};
+   assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',screen),'road drawing point obscured '+JSON.stringify(world));
+   return {screen,world,frame};
+  };
+  const setupDraw=async()=>{
+   await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),drawArchive);
+   if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
+   await get('nw-tool-road-create').click();await get('nw-road-width').fill(String(drawWidth));await get('nw-tool-select').click();
+   await get('nw-fit').click();await get('nw-zoom-out').click();await get('nw-zoom-out').click();
+   return snapshot();
+  };
+  const startDraw=async(world)=>{
+   const {screen}=await drawPoint(world);await page.mouse.click(screen.x,screen.y,{button:'right'});
+   await get('nw-context-start-road').click();
+   await page.waitForFunction(()=>document.getElementById('nw-preview-label').textContent.includes('LIVE — road drawing'));
+   assert(await get('nw-apply').isDisabled());
+  };
+  const extendDraw=async(world,connect=false)=>{
+   const {screen}=await drawPoint(world);await page.mouse.move(screen.x,screen.y);
+   if(connect)await page.waitForFunction(()=>document.getElementById('nw-live-feedback').textContent.includes('connect junction'));
+   await page.mouse.click(screen.x,screen.y);
+  };
+  const reviewDraw=async()=>{await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());};
+  const commitDraw=async()=>{await get('nw-map').focus();await page.keyboard.press('e');return snapshot();};
+  let drawBase=await setupDraw();
+  await startDraw({x:10,y:35});await extendDraw({x:10,y:55});assert.deepEqual(await snapshot(),drawBase);
+  await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),drawBase);assert(await get('nw-apply').isDisabled());
+  await startDraw({x:10,y:35});await reviewDraw();assert.deepEqual(await snapshot(),drawBase);
+  await get('nw-cancel').click();assert.deepEqual(await snapshot(),drawBase);
+  await startDraw({x:10,y:35});await reviewDraw();
+  const single=await commitDraw();assert.equal(single.project.world.entities.length,drawBase.project.world.entities.length+1);
+  assert.equal(single.project.world.entities.filter(e=>e.kind==='road').length,drawBase.project.world.entities.filter(e=>e.kind==='road').length);
+  // Independent road chain and exact public replay of the clicked nodes.
+  drawBase=await setupDraw();const chain=[{x:10,y:35},{x:10,y:55},{x:25,y:55}];
+  await startDraw(chain[0]);await extendDraw(chain[1]);await extendDraw(chain[2]);
+  assert.deepEqual(await snapshot(),drawBase);await reviewDraw();
+  const drawEffectText=await get('nw-effects').textContent(),drawAfter=await commitDraw();
+  const added=drawAfter.project.world.entities.filter(e=>!entity(drawBase,e.id)),newNodes=added.filter(e=>e.kind==='junction'),newRoads=added.filter(e=>e.kind==='road');
+  assert.equal(newNodes.length,3);assert.equal(newRoads.length,2);
+  const clicked=chain.map(p=>{const e=[...newNodes].sort((a,b)=>Math.hypot(a.geometry.position.x-p.x,a.geometry.position.y-p.y)-Math.hypot(b.geometry.position.x-p.x,b.geometry.position.y-p.y))[0];assert(Math.hypot(e.geometry.position.x-p.x,e.geometry.position.y-p.y)<2,'clicked position differs');return {x:e.geometry.position.x,y:e.geometry.position.y};});
+  assert.equal(new Set(clicked.map(p=>JSON.stringify(p))).size,3);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project.world.entities,drawBase.project.world.entities);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,drawAfter.project);
+  const drawDownload=page.waitForEvent('download');await get('nw-save').click();
+  const drawSaved=await readFile(await (await drawDownload).path());
+  await get('nw-open').setInputFiles({name:'rb3-chain.mappo.json',mimeType:'application/json',buffer:drawSaved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(drawAfter.project));
+  await setupDraw();
+  const oracle=await page.evaluate(q=>{const a=window.Mappo,r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r;},{operation:'road-draw',nodes:clicked,width:drawWidth});
+  assert.equal(drawEffectText,nwExpectedEffectText(oracle.effects,{legacyPrefix:true}));
+  assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(drawAfter.project));
+  // Snap an independent new endpoint to an existing junction identity.
+  drawBase=await setupDraw();const join=entity(drawBase,weldRoot.payload.endId);
+  await startDraw({x:80,y:40});await extendDraw(join.geometry.position,true);
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),drawBase);
+  const joined=await commitDraw(),joinedNew=joined.project.world.entities.filter(e=>!entity(drawBase,e.id));
+  assert.equal(joinedNew.filter(e=>e.kind==='junction').length,1);assert.equal(joinedNew.filter(e=>e.kind==='road').length,1);
+  assert.equal(joinedNew.find(e=>e.kind==='road').payload.endId,join.id);
+  // A proper X across the original horizontal road creates one shared node.
+  drawBase=await setupDraw();await startDraw({x:70,y:-20});await extendDraw({x:70,y:25});await reviewDraw();
+  const crossed=await commitDraw(),crossedNew=crossed.project.world.entities.filter(e=>!entity(drawBase,e.id));
+  assert.equal(crossedNew.filter(e=>e.kind==='junction').length,3);assert.equal(crossedNew.filter(e=>e.kind==='road').length,3);
+  const site=crossedNew.find(e=>e.kind==='junction'&&Math.abs(e.geometry.position.y)<1e-8);
+  assert(site);assert.equal(crossed.project.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(site.id)).length,4);
+  console.log('ROYAL_ROADBUILDER '+JSON.stringify({engine:engine.name(),standalone:true,independentChain:true,existingJunction:true,crossroads:true,apiParity:true,cancel:true,liveImmutable:true,undoRedo:true,archive:true}));
+  // RL-4: mounted map authoring through the public polygon transaction.
+  const canvasBase=await setupDraw();await get('nw-tool-land').click();
+  await get('nw-geometry-snap').selectOption('off');
+  const canvasFrame=await captureDrawFrame();
+  const landClick=async p=>{const q=nwFramePoint(canvasFrame,p);await page.mouse.click(Math.round(q.x),Math.round(q.y));};
+  await get('nw-land-draw-kind').selectOption('region');await get('nw-land-draw-start').click();
+  await landClick({x:10,y:35});await landClick({x:30,y:35});await landClick({x:30,y:55});
+  assert.deepEqual(await snapshot(),canvasBase);await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),canvasBase);assert(await get('nw-apply').isDisabled());
+  await get('nw-land-draw-start').click();
+  for(const p of [{x:10,y:35},{x:35,y:35},{x:35,y:60},{x:10,y:60}])await landClick(p);
+  await get('nw-land-draw-hole').click();
+  for(const p of [{x:16,y:41},{x:25,y:41},{x:25,y:50},{x:16,y:50}])await landClick(p);
+  await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),canvasBase);
+  await page.keyboard.press('e');const canvasAfter=await snapshot(),canvasRegion=canvasAfter.project.world.entities.find(e=>!canvasBase.project.world.entities.some(x=>x.id===e.id));
+  assert.equal(canvasRegion.kind,'region');assert.equal(canvasRegion.geometry.polygons[0].holes.length,1);assert.deepEqual(canvasAfter.project.world.entities.filter(e=>e.id!==canvasRegion.id),canvasBase.project.world.entities);
+  // Permanent IDs remain reserved after undo; only accepted semantic records rewind.
+  const expectedCanvasAllocation=structuredClone(canvasBase.project.world.allocation);
+  expectedCanvasAllocation.namespaces[0].highWater++;
+  assert.deepEqual(canvasAfter.project.world.allocation,expectedCanvasAllocation);
+  const expectedCanvasUndo=structuredClone(canvasBase.project);expectedCanvasUndo.world.allocation=expectedCanvasAllocation;
+  await get('nw-undo').click();const canvasUndone=await snapshot();assert.deepEqual(canvasUndone.project,expectedCanvasUndo);
+  assert.equal(canvasUndone.revision,canvasAfter.revision+1);
+  assert(!canvasUndone.project.world.entities.some(e=>e.id===canvasRegion.id));
+  await get('nw-redo').click();const canvasRedone=await snapshot();assert.deepEqual(canvasRedone.project,canvasAfter.project);assert.equal(canvasRedone.revision,canvasUndone.revision+1);
+  console.log('ROYAL_LIVING_CANVAS '+JSON.stringify({engine:engine.name(),pointer:true,hole:true,cancel:true,liveImmutable:true,reviewApply:true,undoRedo:true}));
+  {
+  // RL-4B: region vertex drag, then shared-edge placement at bounded 32:9.
+  const sculptBase=await snapshot();
+  await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(canvasRegion.id);
+  await get('nw-tool-vertices').click();await get('nw-vertex-mode').selectOption('points');
+  const sculptFrame=await captureDrawFrame(),vertex=canvasRegion.geometry.polygons[0].outer[0],sculptScreen=nwFramePoint(sculptFrame,vertex);
+  await page.mouse.move(Math.round(sculptScreen.x),Math.round(sculptScreen.y));await page.mouse.down();await page.mouse.move(Math.round(sculptScreen.x)-18,Math.round(sculptScreen.y)-12,{steps:4});
+  assert.deepEqual(await snapshot(),sculptBase);await page.mouse.up();
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),sculptBase);
+  await get('nw-map').focus();await page.keyboard.press('e');const sculpted=await snapshot(),sculptRegion=sculpted.project.world.entities.find(e=>e.id===canvasRegion.id);
+  assert.notDeepEqual(sculptRegion.geometry.polygons,canvasRegion.geometry.polygons);assert.deepEqual(sculptRegion.geometry.polygons[0].holes,canvasRegion.geometry.polygons[0].holes);
+  assert.deepEqual(sculpted.project.world.entities.filter(e=>e.id!==canvasRegion.id),sculptBase.project.world.entities.filter(e=>e.id!==canvasRegion.id));assert.deepEqual(sculpted.project.world.relations,sculptBase.project.world.relations);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,sculptBase.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,sculpted.project);
+  await get('nw-vertex-mode').selectOption('off');
+  await page.setViewportSize({width:3840,height:1080});await get('nw-tool-land').click();
+  const pairMake=async(x)=>page.evaluate(x=>{const a=window.Mappo,r=a.edit.preview({operation:'land-create',minX:x,minY:65,maxX:x+20,maxY:85});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects.find(e=>e.kind==='parcel').id;},x);
+  const sculptA=await pairMake(10),sculptB=await pairMake(30),wideBase=await snapshot();
+  await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(sculptA);
+  await get('nw-fit').click();const wideFrame=await captureDrawFrame(),widePoint=nwFramePoint(wideFrame,{x:35,y:75});
+  await page.locator('[data-nw-land-pair="other"]').selectOption(sculptB);await page.locator('[data-nw-land-pair="map"]').click();
+  assert.deepEqual(await snapshot(),wideBase);await page.mouse.move(Math.round(widePoint.x),Math.round(widePoint.y));await page.mouse.click(Math.round(widePoint.x),Math.round(widePoint.y));
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),wideBase);await get('nw-map').focus();await page.keyboard.press('e');
+  const wideAfter=await snapshot(),aEdge=Math.max(...wideAfter.project.world.entities.find(e=>e.id===sculptA).geometry.polygons[0].outer.map(p=>p.x)),bEdge=Math.min(...wideAfter.project.world.entities.find(e=>e.id===sculptB).geometry.polygons[0].outer.map(p=>p.x));
+  assert.equal(aEdge,bEdge);assert(aEdge>30&&aEdge<40);assert.deepEqual(wideAfter.project.world.entities.filter(e=>![sculptA,sculptB].includes(e.id)),wideBase.project.world.entities.filter(e=>![sculptA,sculptB].includes(e.id)));assert.deepEqual(wideAfter.project.world.relations,wideBase.project.world.relations);
+  await page.setViewportSize({width:1600,height:900});
+  console.log('ROYAL_SCULPTOR '+JSON.stringify({engine:engine.name(),vertexDrag:true,sharedEdge:true,liveImmutable:true,unrelatedPreserved:true,undoRedo:true,ultrawide:true}));
+  }
+  {
+   const lawBase=await snapshot(),lawTarget=lawBase.project.world.entities.find(e=>e.kind==='parcel');
+   await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(lawTarget.id);
+   await page.locator('[data-nw-authority-audit="query"]').click();
+   const lawAudit=await page.evaluate(id=>window.Mappo.world.getAuthorityAudit(id),lawTarget.id);
+   assert.equal(lawAudit.revision,lawBase.revision);assert.equal(lawAudit.decisions.length,18);
+   assert((await page.locator('[data-nw-authority-audit="result"]').textContent()).includes('Accepted revision '+lawBase.revision));
+   assert.deepEqual(await snapshot(),lawBase);console.log('ROYAL_LAW_AUDIT '+JSON.stringify({engine:engine.name(),readOnly:true,scope:true,decisions:18,apiParity:true}));
+  }
+  {
+   let insertionBase=await setupDraw();const insertedIds=[];await get('nw-tool-select').click();
+   for(const kind of ['building','parcel','region','settlement']){
+    const point=await drawPoint({x:80,y:40});await page.mouse.click(point.screen.x,point.screen.y,{button:'right'});
+    await get('nw-context-insert').click();
+    for(const option of ['building','parcel','region','settlement'])assert(await get('nw-context-insert-'+option).isVisible());
+    await get('nw-context-insert-'+kind).click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),insertionBase);
+    await get('nw-map').focus();await page.keyboard.press('e');const inserted=await snapshot(),added=inserted.project.world.entities.find(e=>!insertionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(added.kind,kind);insertedIds.push(added.id);
+    if(kind==='building')assert.equal(added.payload.functionalClass,'decorative');
+    if(['region','settlement'].includes(kind)){
+     await get('nw-kind').selectOption(kind);await get('nw-entity').selectOption(added.id);
+     assert(await get('nw-preview').isEnabled());assert(await get('nw-rotate').isEnabled());assert(await get('nw-resize').isEnabled());
+     await get('nw-tool-move').click();await get('nw-map').focus();await page.keyboard.press('d');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),inserted);
+     await page.keyboard.press('e');const translated=await snapshot();assert.notDeepEqual(translated.project.world.entities.find(e=>e.id===added.id).geometry,added.geometry);assert.deepEqual(translated.project.world.entities.filter(e=>e.id!==added.id),inserted.project.world.entities.filter(e=>e.id!==added.id));
+     await get('nw-tool-select').click();insertionBase=translated;
+    }else insertionBase=inserted;
+   }
+   const groupBefore=await snapshot();
+    await page.evaluate(ids=>window.Mappo.edit.preview({operation:'group-translate',targetIds:ids,dx:10,dy:5,directOnly:true}),insertedIds);
+    assert(await get('nw-preview').isEnabled());assert(await get('nw-rotate').isEnabled());assert(await get('nw-group-scale').isEnabled());assert(await get('nw-axis-scale').isEnabled());
+    assert(await get('nw-retire').isDisabled());assert(await get('nw-copy').isDisabled());assert.deepEqual(await snapshot(),groupBefore);
+    await get('nw-apply').click();const groupAfter=await snapshot();
+    for(const id of insertedIds)assert.notDeepEqual(groupAfter.project.world.entities.find(e=>e.id===id).geometry,groupBefore.project.world.entities.find(e=>e.id===id).geometry);
+    assert.deepEqual(groupAfter.project.world.entities.filter(e=>!insertedIds.includes(e.id)),groupBefore.project.world.entities.filter(e=>!insertedIds.includes(e.id)));
+    assert.deepEqual(groupAfter.project.world.relations,groupBefore.project.world.relations);
+    console.log('ROYAL_ASSEMBLY '+JSON.stringify({engine:engine.name(),mixedTranslation:true,rotationControl:true,groupScaleControl:true,independentAxisControl:true,unchangedOccupants:true}));
+    {
+     const [buildingId,parcelId,regionId]=insertedIds,b=groupAfter.project.world.entities.find(e=>e.id===buildingId),t=b.geometry.transform;
+     await get('nw-kind').selectOption('auto');await get('nw-entity').selectOption(regionId);
+     const overlap=await drawPoint({x:t.x+5,y:t.y+5});
+     const openOverlap=async()=>{await page.mouse.click(overlap.screen.x,overlap.screen.y,{button:'right'});assert(await get('nw-context-menu').isVisible());};
+     await openOverlap();assert.equal(await get('nw-selected-id').textContent(),regionId);
+     await get('nw-context-add-overlap').click();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+     await openOverlap();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
+     await get('nw-context-select-overlap').click();assert.equal(await get('nw-selected-id').textContent(),buildingId);
+     await openOverlap();await get('nw-context-select-overlap').click();assert.equal(await get('nw-selected-id').textContent(),parcelId);
+     assert.deepEqual(await snapshot(),groupAfter);assert(await get('nw-apply').isDisabled());
+     console.log('ROYAL_INTERACTION '+JSON.stringify({engine:engine.name(),lowerLayerPreserved:true,groupPreserved:true,addOverlap:true,cycleOverlap:true,acceptedUnchanged:true}));
+    }
+    console.log('ROYAL_LANDS_ACCEPTANCE '+JSON.stringify({engine:engine.name(),insertMenu:true,allFourKinds:true,move:true,rotateControl:true,resizeControl:true}));
+   await setupDraw();
+   await page.evaluate(()=>{const a=window.Mappo,r=a.edit.preview({operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));});
+   await get('nw-fit').click();
+   const constructionBase=await snapshot(),position=await drawPoint({x:520,y:515});await page.mouse.click(position.screen.x,position.screen.y,{button:'right'});await get('nw-context-insert').click();await get('nw-context-insert-building-functional').click();
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),constructionBase);await get('nw-map').focus();await page.keyboard.press('e');
+   const constructionAfter=await snapshot(),newBuilding=constructionAfter.project.world.entities.find(e=>e.kind==='building'&&!constructionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(newBuilding.payload.functionalClass,'access-required');assert(constructionAfter.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===newBuilding.id));
+   console.log('ROYAL_CONSTRUCTION '+JSON.stringify({engine:engine.name(),functionalInsert:true,atomicAccess:true}));
+  }
+  // RC-7B: prove the actual compiled editor uses the ratified path, not
+  // merely the test host. Same fixture, real public Review/Apply, exact
+  // reference result, exact production work and unchanged receipt shape.
+  const royalBytes=rcFixture(RC_COHORT[2]),royalIntent={operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6};
+  const royalHosts=['scan','adaptive-seal'].map(geometryMode=>nwCreateEditorHost({geometryMode}));
+  const royalNode=royalHosts.map(h=>{h.open(royalBytes);const r=h.previewRoad(royalIntent),out=h.applyMove(r,r.effects.map(e=>e.id));return {review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects};});
+  assert(royalNode[1].review<royalNode[0].review&&royalNode[1].apply<royalNode[0].apply);
+  const oraclePage=await browser.newPage({offline:true});let royalExpected;
+  try{
+   await oraclePage.addScriptTag({content:royalOracleScript});
+   royalExpected=await oraclePage.evaluate(q=>globalThis.__royalRatificationOracle(q),{bytes:Array.from(royalBytes),intent:royalIntent});
+  }finally{await oraclePage.close();}
+  assert(royalExpected[1].review<royalExpected[0].review&&royalExpected[1].apply<royalExpected[0].apply);
+  for(let i=0;i<2;i++){
+   assert.deepEqual(royalExpected[i].effects,royalNode[i].effects);
+   assert.deepEqual(nwCanonicalWorldBytes(royalExpected[i].project),nwCanonicalWorldBytes(royalNode[i].project));
+  }
+  assert.deepEqual(nwCanonicalWorldBytes(royalExpected[0].project),nwCanonicalWorldBytes(royalExpected[1].project));
+  const stages=events=>events.filter(e=>e.parent===null).map(({kind,work})=>({kind,work}));
+  console.log('ROYAL_RATIFICATION_ORACLE '+JSON.stringify({engine:engine.name(),node:royalNode.map(({review,apply})=>({review,apply})),browser:royalExpected.map(({review,apply,reviewStages,applyStages})=>({review,apply,reviewStages:stages(reviewStages),applyStages:stages(applyStages)}))}));
+  await get('nw-open').setInputFiles({name:'royal-ratification.mappo.json',mimeType:'application/json',buffer:Buffer.from(royalBytes)});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  const royalBase=await snapshot(),royalReview=await page.evaluate(q=>window.Mappo.edit.preview(q),royalIntent);
+  assert.deepEqual(await snapshot(),royalBase);assert.deepEqual(nwCanonicalWorldBytes(royalBase.project),nwCanonicalWorldBytes(royalExpected[1].base));assert.deepEqual(royalReview.effects,royalExpected[1].effects);assert.equal(royalReview.work,royalExpected[1].review,'mounted Review must equal same-browser optimized oracle');
+  const royalReceipt=await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),royalReview);
+  assert.deepEqual(Object.keys(royalReceipt.work).sort(),['apply','review']);assert.equal(royalReceipt.work.apply.spent,royalExpected[1].apply,'mounted Apply must equal same-browser optimized oracle');
+  const royalAfter=await snapshot();assert.deepEqual(nwCanonicalWorldBytes(royalAfter.project),nwCanonicalWorldBytes(royalExpected[0].project));
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project.world.entities,royalBase.project.world.entities);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,royalAfter.project);
+  console.log('ROYAL_RATIFICATION_MOUNTED '+JSON.stringify({engine:engine.name(),review:[royalExpected[0].review,royalReview.work],apply:[royalExpected[0].apply,royalReceipt.work.apply.spent],canonicalParity:true,receiptStable:true,undoRedo:true}));
+  // Restore the original city before the existing rotation evidence.
+  await get('nw-open').setInputFiles({name:'cw4-restore.mappo.json',mimeType:'application/json',buffer:saved});
+  await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+  await get('nw-all-controls').click();
+  if(mode==='vanguard-rotation'){
+   const result=await qualifyRotationApi(page,engine.name(),'vanguard');
+   rotation.push(result);
+   representative.push({browser:result.browser,trials:result.trials.filter(t=>t.group==='first-building'&&t.angleDegrees===90)});
+  }else representative.push(await qualifyRotationApi(page,engine.name(),'scout'));
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+  await page.screenshot({path:new URL(engine.name()+'-scout.png',dir).pathname});
+  results.push({engine:engine.name(),offline:true,generation:true,render:true,publicApi:true,review:true,history:true,archive:true,invalidPreserved:true,rotation:true});
+ }finally{await browser.close();}
+}
+verifyScoutWitnesses(results);
+verifyRotationWitnesses(representative,'scout');
+if(mode==='vanguard-rotation'){
+ const totalTrials=verifyRotationWitnesses(rotation,'vanguard');
+ await writeFile(new URL('browser-vanguard-rotation.json',dir),JSON.stringify({version:1,tier:'vanguard',category:'rotation',manifest,totalTrials,browsers:rotation},null,2)+'\n');
+ console.log('NATIVE_BROWSER_VANGUARD_ROTATION '+JSON.stringify({totalTrials,browsers:rotation.map(r=>({engine:r.browser,accepted:r.trials.filter(t=>t.accepted).length,refused:r.trials.filter(t=>!t.accepted).length}))}));
+}
+assert.deepEqual(await verifyNativePreview(),manifest);
+await writeFile(new URL('browser-results.json',dir),JSON.stringify(results,null,2)+'\n');
+await writeFile(new URL('browser-scout-evidence.json',dir),JSON.stringify({version:3,tier:'scout',mode,source:manifest.source,runId:process.env.GITHUB_RUN_ID||null,attempt:process.env.GITHUB_RUN_ATTEMPT||null,manifest,results,representativeRotation:representative},null,2)+'\n');
+console.log('NATIVE_BROWSER_SCOUT '+JSON.stringify(results));

@@ -130,3 +130,79 @@ For the ARES draft branch `feature/ares-p1-diagnostics`, the literal current-hea
 
 
 The detached ARES host allocation preflight `src/editor/ares-road-commit-plan.js` and its directly tracked regression file are included in the isolated ARES profile and bounded interactive allowlist. This pure preflight does not alter accepted identity core or the compiled editor; changes to shared allocator/transaction code retain the existing conservative policy unless separately reviewed and authorized.
+
+## New World isolated native foundation draft routing (owner approved)
+The owner canceled the broad NW-01c A Fast Checks and requested appropriate CI. On branch `feature/new-world-native-foundation`, literal exact-head `[native-foundation]` opts into the isolated native source route. It is valid only while fetched main and the branch merge base both equal the independently qualified Ascension baseline `66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9`, with a known exact push range and whole cumulative branch diff restricted to flat `src/native/*.js`, native and Schema 12 New World top-level test files, the selector and its own test, and Markdown documentation. Cumulative scope includes the canceled predecessor, so a routing-only correction runs all native foundation and calibration tests, not merely changed CI tests. All existing smoke, directly changed tests, selector regression, build and byte parity, exact plan reconstruction and execution completeness remain required. Native source changes automatically select all native/New World tests under this explicit marker; when CI tooling changes, its ordinary infrastructure profile is additive. Missing history, unknown/mounted/shared files anywhere in the cumulative range, deletion/type change, stale baseline, omitted marker, and unverifiable scope retain conservative selection; explicit invalid scope selects all Node tests. No full-review, main, merge queue, release, browser, or benchmark policy change; this route expires automatically when main changes or native code is mounted. No existing test is removed or modified to hide a failure. Canceled original run provides no qualification credit. No local CI. Future mounted integration requires appropriate cross-domain qualification.
+
+## NW-03 native preview qualification
+Keep the native application as a separate development-only offline standalone while the released 0.3.0 build and its full CI remain unchanged. The isolated native-foundation exact cumulative allowlist adds only scripts/development/native-standalone.mjs, scripts/development/native-browser-qa.mjs and .github/workflows/native-preview.yml; these select native tests, not unrelated old engines. Any shared production/build path remains conservative fallback. New native preview workflow is branch/path-scoped, one runner, both pinned Firefox and Chromium offline, exact checkout and deterministic native artifact/manifest. Its successful browser check is additionally required for mounted progress, not a replacement for Fast Checks or the final full review/main/merge/release gates. No automatic Pages deployment or release. Native preview tool tests run in existing full Node inventory. No local CI. Reassess routing once shared production app is mounted.
+
+## Native displacement qualification cadence — owner approved
+2026-11-30: [PR #165 directive](https://github.com/xbwtyz/Mappo/pull/165#issuecomment-7298390183). Routine isolated native draft work uses Scout (16 V2 + 12 V1 = 28), significant cross-engine/geometry changes use Vanguard (96 + 24 = 120), and major milestones or explicitly requested large changes use Grand (288 + 72 = 360). Exact-head markers `[native-qualification-vanguard]` / `[native-qualification-grand]` select escalation alongside `[native-foundation]`; absent tier marker defaults to Scout only on independently established isolated route. Invalid/ambiguous tier fails closed. Full, fallback and ordinary non-isolated Node routes retain Grand. The exact focus plan records the tier, independently rederives it from commit and branch scope on each shard, and sets the child environment explicitly. All ordinary native, safety, smoke, build, directly changed and completeness tests remain selected. Only the designated V1/V2 experimental cohorts are sampled, with deterministic nested keys and exact per-group execution checks. No changed main/review/release gates, production code or budget. Allow only exact named passive evidence paths schema-12-nw10-cohort-v1.json and -v2.json in the isolated cumulative diff, not arbitrary JSON. Unknown paths still trigger fallback. The prior exact 4a3fb663 run accidentally selected all 1189 files (7531 tests, 753s) because V1 JSON was outside the allowlist; preserve the successful historical evidence but do not repeat that broad selection.
+
+## Renaissance exact documentation admission (owner approved)
+
+For the pinned isolated New World draft route only, admit these three non-runtime files in the cumulative branch/push scope: `AGENTS.md`, `docs/designs/royal-renaissance/desktop.svg`, and `docs/designs/royal-renaissance/ultrawide.svg`. Owner approved the narrow exception after R2 browser qualification exposed fallback to all Node tests/Grand. This is not a general SVG, governance-file, source or workflow exemption. Unknown paths and shared production changes retain conservative fallback; main/baseline movement expires isolation; deleted/missing tests and full review-ready/main requests retain complete coverage. Keep all native suites plus infrastructure checks for routing corrections and require exact-run completeness. The explicit Scout marker must resolve to the isolated Scout profile; never describe fallback/Grand as Scout.
+
+The R2 runtime source is unchanged by this routing amendment. Existing Native Preview evidence/artifact remains bound to its recorded source SHA; verify source/bundle identity when referencing it alongside the new exact-head Scout result. Do not relabel an old browser run or artifact as having run at a newer CI-only commit.
+
+
+## Fireproof exact native browser helper admission (owner approved December 2, 2026)
+The isolated New World route additionally admits the single test-only path `scripts/development/native-browser-helpers.mjs`. This corrects the accidental all/Grand fallback on Fast Checks 46984881994. No generic tooling exemption: all existing cumulative-path, pinned-main, baseline, deletion/type-change, inventory, exact-head and marker guards remain in force. Unknown/shared scripts still use conservative full inventory; normal full gates unchanged. Audit cumulative paths before every new tooling push; verify actual CI_FOCUS route and qualification tier. See [Fireproof evidence](../plans/0.4x/operation-fireproof.md). Qualification pending.
+
+
+## Housekeeping exact root navigation admission (2026-12-02)
+The owner canceled the accidental broad HK-01 Fast Checks 47020736978 and directed continuation. The exact root `README.md` is a non-runtime documentation path; add only this path to the pinned isolated native-foundation cumulative/push scope. Complete comparison of the pinned main and HK-01 trees found 237 changed paths, no removed blobs, and README.md as the sole non-admitted path. Keep all existing exact-range/baseline, deleted-test, inventory, parity and completeness checks; shared source, build, workflow and unknown root files still fall back. Qualify the corrective selector via the existing Scout route plus its infrastructure profile, not full CI; no full-gate or release changes. Canceled HK-01 has no qualification credit. Prior Native Preview evidence remains bound to its original SHA, whose runtime is unchanged. Qualification pending.
+
+
+## Housekeeping native lane scheduling (HK-03C1)
+On the exact independently established isolated native draft route only, partition the unchanged weighted selected inventory into audited exact native-only consumers and conservative shared consumers, with no increase to the existing shard-count cap. Unknown/new native-named files remain shared until audited. Single mixed runner, fallback and non-isolated scheduling remain unchanged. Reconstruct lane assignments in exact plan verification and preserve all report completeness checks. All existing legacy build steps remain active in this milestone; no merge/full/release gate change. This is scheduling only, qualification pending.
+
+
+## Housekeeping independently verified native shard build (HK-03C2)
+Owner green on HK-03C1. Admit exact `.github/workflows/ci-fast.yml` path to the pinned isolated route for this scoped implementation; other unknown workflows and shared files remain conservative. The fast workflow preflight and single-runner legacy parity remain mandatory. Parallel runner build lane is derived only after independent reconstruction of the exact push, plan, inventory, assignments and tier. A wholly audited native assignment in isolated non-broad native-foundation routing uses native standalone build and fresh byte verification; all other runners retain legacy build and clean parity. Missing/invalid shard fails, absent/non-native output is conservative legacy. Preserve same-attempt selected inventory and completeness, all existing tests, and full/main/review/merge/release gates. No general CI exemption. Qualification pending.
+
+
+## Housekeeping successor inventory admission (HK-04C1)
+Exact `scripts/development/native-successor-inventory.mjs` is admitted to the pinned isolated native draft route, with additive infrastructure profile and mandatory native inventory regression. No arbitrary successor script exemption. This tool only classifies a no-deletion checkout against the pinned archive tree; no changes to actual existing selection or full gates beyond the new test. Unknown/unclassified or missing files fail closed in the successor inventory. No full/Grand run authorized.
+
+
+## Housekeeping successor regression admission (HK-04C2)
+Exact `scripts/development/native-successor-regression.mjs` admitted to pinned isolated draft route, additive native/infrastructure checks. Successor plan/run/complete CLI requires explicit hosted branch/source/run/attempt/tier and complete exact inventory; no automatic invocation or change to existing full gates. Shared legacy parity remains mandatory in later hosted workflow. Full experimental corpus only with explicit Grand authorization. Qualification pending.
+
+
+## Swift Preview browser cadence (HK-04C3A)
+Owner approved Forge/Scout/Vanguard/Grand preview tiers. Exact native-browser-tiers.mjs and native-browser-scout.mjs are admitted native preview tools under existing pinned scope. Native Preview default Scout for relevant browser/runtime/build/API-manifest changes, generic Node-only tests no longer trigger. Forge build-only never browser qualification; explicit Vanguard conservative full suite until targeted partition qualifies; explicit Grand entire existing harness. Preserve full historical browser assertions and final successor full acceptance, do not equate Scout with full coverage. Artifacts explicitly identify tier. Existing main/review/full/release workflows untouched. No automatic Grand invocation.
+
+
+Swift Preview C3B: explicit `[native-preview-vanguard] [native-browser-rotation]` selects Scout plus 48 exact rotation trials, with distinct artifact/evidence identity. Category-less Vanguard and Grand retain original full harness; unsupported/ambiguous category markers fail closed. Exact native-browser-rotation.mjs admitted as native preview tooling; no general path exemption or full-gate credit.
+
+
+HK-04C3C/C4A: routine Scout has one known-good accepted mounted rotation per browser (nine witnesses); Vanguard reuses its corresponding case; Grand retains 144 trials. Exact `.github/workflows/native-successor.yml` is admitted as additive infrastructure under pinned draft scope. The successor candidate workflow only executes on matching successor-related push and explicit `[native-successor-scout]`, verifies exact open draft PR, runs fixed Scout, and qualifies Node evidence only. No full/main/review/release credit; no automatic Grand. Combined browser acceptance pending.
+
+
+HK-04C4B: bounded successor Scout completion independently checks original Node reports and same-source/run/attempt browser evidence v3, exact downloaded offline HTML parity and both browser witnesses/representative rotation. All three job groups must pass. Explicitly no full browser/experimental or legacy gate credit. First opt-in Scout proof requested; full/Grand remain separately authorized.
+
+
+## Royal Guard security amendment (owner approved)
+[Operation Royal Guard](../plans/0.4x/operation-royal-guard.md) precedes legacy retirement. Successor selected cases must pass rather than skip/TODO; independently reconcile all outcome totals. Explicit tier and exact-source proof do not substitute for protected trusted control plane. Preserve existing full acceptance; review broader coverage for geometry/relationship, archive, authority, API and CI/build changes, obtain deeper qualification approval before claiming completion. No automatic Grand, no silent production gate changes. Repository rules require owner-side configuration; do not claim protection before verification.
+
+
+RG-03A: ci-fast/native-preview/native-successor external actions use exact reviewed 40-character commit pins; Playwright image uses exact observed digest. Pin changes require provenance review and matching regression update. Existing full/release workflow supply-chain hardening remains separate; no bypass or new full/Grand invocation.
+
+
+RG-03B: exact `scripts/development/native-browser-deps/package.json` and `package-lock.json` are admitted native preview dependencies. Test-only Playwright graph locked to exact versions and integrity hashes, hosted npm ci disables lifecycle scripts and omits optional packages; root package/runtime unchanged. Separate vulnerability scanning planned; no generic directory admission or full CI change.
+
+
+RG-03C: all nine setup-node sites across the three active draft workflows use exact qualified Node 22.23.5 and assert bundled npm 10.9.9 immediately after setup. Update pins through reviewed qualification, not arbitrary drift. Exact version is not a cryptographic binary or hosted-runner image guarantee. Remaining historical/full/publishing workflow hardening or retirement is separate. No automatic full/Grand.
+
+
+RG-04: successor evidence requires exact envelope and artifact inventory, qualified Linux x64 Node identity, and actual bounded representative rotation receipt. Reject extra contradictory fields, foreign environments and malformed receipt evidence. Bounded successor Scout requested for integrated proof; no full or Grand credit. Candidate-controlled verification still requires protected review.
+
+
+## RG-05 Royal Coverage Charter
+
+Read [Native Coverage Charter](native-coverage-charter.md) for change-based minimum evidence, independent Node/browser tiers, pre-push impact review and completion criteria. Procedural policy; current selectors and production gates unchanged. Scout does not confer full or unrelated capability coverage. Obtain explicit deeper qualification approval where needed and separately authorize exact retirement batches; do not automatically run full/Grand.
+
+
+RG-06: separate bounded Security Sentinel is required for draft work in its branch scope. It checks changed text for recognizable secret patterns, active workflow policy and locked Linux test dependency advisories. High/critical findings or invalid/unavailable audit fail; low/moderate findings require review. No claim of whole-history, container, or comprehensive vulnerability coverage. Never print credential values or raw advisory responses. Do not substitute Sentinel for functional or full gates. No automatic Grand.

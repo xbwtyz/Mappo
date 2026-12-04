@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+<title id="title">Royal Renaissance R1 — desktop layout</title>
+<desc id="desc">Illustrative layout, not a working build. Full-width map, centered compact controls, contextual road inspector, visible move review with Apply and Cancel. Geometry and effect count are examples only.</desc>
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#dce2d4" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#edf0e6"/>
+<rect x="0" y="160" width="1440" height="740" rx="0" fill="url(#grid)"/>
+<polyline points="215.44000000000003,530.0 556.0,405.0 875.9200000000001,405.0" fill="none" stroke="#b9c4b5" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="556.0,405.0 690.16,595.0" fill="none" stroke="#b9c4b5" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="215.44000000000003,530.0 556.0,405.0 875.9200000000001,405.0" fill="none" stroke="#fafaf5" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="556.0,405.0 690.16,595.0" fill="none" stroke="#fafaf5" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="215.44000000000003,530.0 556.0,405.0 875.9200000000001,405.0" fill="none" stroke="#cbd4c5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<polyline points="556.0,405.0 690.16,595.0" fill="none" stroke="#cbd4c5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<circle cx="215.44000000000003" cy="530.0" r="7" fill="#fdfef9" stroke="#687d6d" stroke-width="2"/>
+<circle cx="556.0" cy="405.0" r="7" fill="#fdfef9" stroke="#687d6d" stroke-width="2"/>
+<circle cx="875.9200000000001" cy="405.0" r="7" fill="#fdfef9" stroke="#687d6d" stroke-width="2"/>
+<circle cx="690.16" cy="595.0" r="7" fill="#fdfef9" stroke="#687d6d" stroke-width="2"/>
+<polyline points="556.0,405.0 875.9200000000001,405.0" fill="none" stroke="#c38b29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="566.0,375.0 885.9200000000001,375.0" fill="none" stroke="#176d66" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="566.0,375.0 885.9200000000001,375.0" fill="none" stroke="#f0fffa" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="566.0,375.0 885.9200000000001,375.0" fill="none" stroke="#176d66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"/>
+<circle cx="566.0" cy="375.0" r="8" fill="#176d66" stroke="#ffffff" stroke-width="2"/>
+<circle cx="885.9200000000001" cy="375.0" r="8" fill="#176d66" stroke="#ffffff" stroke-width="2"/>
+<text x="576.0" y="330.0" fill="#176d66" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700">READY TO APPLY</text>
+<text x="576.0" y="350.0" fill="#263a32" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">Reviewed proposal · not yet applied</text>
+<text x="58.0" y="190" fill="#6a7d69" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700">ROADS-ONLY PLAYGROUND</text>
+<text x="58.0" y="212" fill="#6a7d69" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">Selection and live geometry stay in the map.</text>
+<rect x="0" y="0" width="1440" height="160" rx="0" fill="#fafbf7"/>
+<polyline points="0,159 1440,159" fill="none" stroke="#cbd4c5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36.0" y="29" fill="#255748" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700">MAPPO</text>
+<text x="132.0" y="29" fill="#263a32" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400">Road testing</text>
+<rect x="269.0" y="8" width="64" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="281.0" y="29" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Save</text>
+<rect x="341.0" y="8" width="66" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="353.0" y="29" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Open</text>
+<rect x="421.0" y="8" width="66" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="433.0" y="29" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Undo</text>
+<rect x="495.0" y="8" width="66" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="507.0" y="29" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Redo</text>
+<rect x="1026.0" y="8" width="145" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="1038.0" y="29" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Roads-only  ▾</text>
+<rect x="1179.0" y="8" width="106" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="1191.0" y="29" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Generate</text>
+<rect x="1293.0" y="8" width="111" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="1305.0" y="29" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Workspace</text>
+<rect x="36.0" y="59" width="78" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="48.0" y="80" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Select</text>
+<rect x="122.0" y="59" width="76" height="32" rx="6" fill="#255748" stroke="#255748"/>
+<text x="134.0" y="80" fill="#ffffff" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Move</text>
+<rect x="206.0" y="59" width="82" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="218.0" y="80" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Rotate</text>
+<rect x="296.0" y="59" width="76" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="308.0" y="80" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Scale</text>
+<rect x="380.0" y="59" width="92" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="392.0" y="80" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Vertices</text>
+<rect x="480.0" y="59" width="96" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="492.0" y="80" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Create ▾</text>
+<rect x="584.0" y="59" width="100" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="596.0" y="80" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Measure</text>
+<text x="36.0" y="140" fill="#255748" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700">MOVE</text>
+<rect x="106.0" y="117" width="112" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="118.0" y="138" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Δ X   1.0 m</text>
+<rect x="226.0" y="117" width="112" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="238.0" y="138" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Δ Y   0.0 m</text>
+<rect x="346.0" y="117" width="132" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="358.0" y="138" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Step   1.0 m</text>
+<rect x="486.0" y="117" width="115" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="498.0" y="138" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Axis   Free</text>
+<rect x="609.0" y="117" width="104" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="621.0" y="138" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Snap  ▾</text>
+<text x="734.0" y="138" fill="#667866" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="400">Q-drag · WASD / arrows · E apply · Esc cancel</text>
+<rect x="1096.0" y="180" width="320" height="610" rx="10" fill="#fafbf7" stroke="#c4cebe"/>
+<text x="1116.0" y="210" fill="#6e806c" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700">ROAD</text>
+<text x="1116.0" y="241" fill="#263a32" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="600">Road 07</text>
+<text x="1116.0" y="266" fill="#687b68" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">Selected object</text>
+<polyline points="1116.0,285 1396.0,285" fill="none" stroke="#d6ddcf" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1116.0" y="315" fill="#6a7c68" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">Width</text>
+<text x="1276.0" y="315" fill="#263a32" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">6.0 m</text>
+<text x="1116.0" y="347" fill="#6a7c68" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">Endpoints</text>
+<text x="1276.0" y="347" fill="#263a32" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">2 junctions</text>
+<text x="1116.0" y="379" fill="#6a7c68" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">Interior points</text>
+<text x="1276.0" y="379" fill="#263a32" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">0</text>
+<text x="1116.0" y="411" fill="#6a7c68" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">Protection</text>
+<text x="1276.0" y="411" fill="#263a32" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400">Unlocked</text>
+<text x="1116.0" y="460" fill="#6e806c" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700">AVAILABLE ACTIONS</text>
+<rect x="1116.0" y="474" width="126" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="1128.0" y="495" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Edit vertices</text>
+<rect x="1250.0" y="474" width="146" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="1262.0" y="495" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Road actions ▾</text>
+<polyline points="1116.0,529 1396.0,529" fill="none" stroke="#d6ddcf" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1116.0" y="557" fill="#263a32" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="600">Related records</text>
+<text x="1116.0" y="581" fill="#6a7c68" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="400">Endpoints and affected companions</text>
+<rect x="1116.0" y="600" width="280" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="1128.0" y="621" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Advanced properties  ▾</text>
+<rect x="40.0" y="794" width="1032.0" height="72" rx="9" fill="#f7fffb" stroke="#6c9d8a"/>
+<text x="56.0" y="807.0" fill="#176d66" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700">READY TO APPLY</text>
+<text x="56.0" y="842" fill="#263a32" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400">Move road · example: 3 affected records</text>
+<rect x="769.0" y="815" width="84" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="781.0" y="836" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Details</text>
+<rect x="861.0" y="815" width="95" height="32" rx="6" fill="#f9faf5" stroke="#c5cdbf"/>
+<text x="873.0" y="836" fill="#31473a" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Cancel Esc</text>
+<rect x="964.0" y="815" width="96" height="32" rx="6" fill="#255748" stroke="#255748"/>
+<text x="976.0" y="836" fill="#ffffff" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="600">Apply E</text>
+<text x="1102.0" y="838" fill="#536c5a" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="400">Layers · Preferences · Diagnostics</text>
+<text x="1102.0" y="858" fill="#6a7c68" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="400">Full details stay accessible.</text>
+<rect x="0" y="878" width="1440" height="22" rx="0" fill="#e1e8da"/>
+<text x="36.0" y="893" fill="#536c5a" font-family="DejaVu Sans, sans-serif" font-size="10" font-weight="400">R1 DESIGN PREVIEW — illustrative geometry; not a working build</text>
+<text x="1076.0" y="893" fill="#536c5a" font-family="DejaVu Sans, sans-serif" font-size="10" font-weight="400">Move tool  ·  1 selected  ·  proposed layout</text>
+</svg>

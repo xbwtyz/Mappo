@@ -1,0 +1,216 @@
+// HK-04C2: independent successor Node regression contract. No workflow trigger.
+import {readFileSync,writeFileSync,rmSync,readdirSync,appendFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
+import {inspectSuccessorInventory,LEGACY_ANCHOR,LEGACY_TREE,SUCCESSOR_NATIVE,SUCCESSOR_SHARED} from './native-successor-inventory.mjs';
+import {verifyTimingReports,runTimedSelection,measuredAssignments} from '../ci-node-timing.mjs';
+import {verifyNativePreview} from './native-standalone.mjs';
+import {verifyScoutWitnesses,SCOUT_WITNESSES} from './native-browser-tiers.mjs';
+import {verifyRotationWitnesses} from './native-browser-rotation.mjs';
+
+const sha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s)&&!/^0+$/.test(s);
+const positive=s=>typeof s==='string'&&/^[1-9]\d*$/.test(s);
+const file=p=>typeof p==='string'&&/^tests\/[^/]+\.test\.js$/.test(p);
+const tiers=Object.freeze(['scout','vanguard','grand']);
+const same=(a,b)=>isDeepStrictEqual(a,b);
+const exactKeys=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&same(Object.keys(value).sort(),[...keys].sort());
+const integerWithin=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+export function deriveSuccessorPlan(inventory,weights,{source,runId,attempt,tier}){
+ if(!sha(source)||!positive(runId)||!positive(attempt)||!tiers.includes(tier)||
+    inventory?.version!==1||inventory.head!==source||inventory.legacyAnchor!==LEGACY_ANCHOR||inventory.legacyTree!==LEGACY_TREE||
+    !same(inventory.native,SUCCESSOR_NATIVE)||!same(inventory.shared,SUCCESSOR_SHARED)||
+    !Array.isArray(inventory.historical)||!inventory.historical.length)
+  throw Error('Invalid successor regression identity or inventory');
+ const all=[...inventory.native,...inventory.shared,...inventory.historical];
+ if(all.some(p=>!file(p))||new Set(all).size!==all.length||
+    !same(inventory.historical,[...inventory.historical].sort()))
+  throw Error('Invalid successor regression classification');
+ const tests=[...inventory.native,...inventory.shared].sort();
+ const execution={shards:16,groups:measuredAssignments(weights,tests,16)};
+ const groups=execution.groups.map(g=>({...g,lane:'native'}));
+ return {version:1,source,runId,attempt,tier,legacyAnchor:LEGACY_ANCHOR,legacyTree:LEGACY_TREE,
+  tests,historical:[...inventory.historical],execution:{...execution,groups}};
+}
+export function verifySuccessorPlan(plan,inventory,weights,identity){
+ const expected=deriveSuccessorPlan(inventory,weights,identity);
+ if(!same(plan,expected))throw Error('Successor plan differs from exact inventory and run identity');
+ return expected;
+}
+function manifestValid(m,source){
+ return m&&same(Object.keys(m).sort(),['bytes','sha256','source','stage'])&&m.source===source&&
+  typeof m.sha256==='string'&&/^[a-f0-9]{64}$/.test(m.sha256)&&Number.isSafeInteger(m.bytes)&&m.bytes>0&&
+  m.stage==='NW-09 development preview';
+}
+export function verifySuccessorReports(plan,envelopes,manifest,inventory,weights,identity){
+ const expected=verifySuccessorPlan(plan,inventory,weights,identity);
+ if(!manifestValid(manifest,expected.source)||!Array.isArray(envelopes)||envelopes.length!==expected.execution.shards)
+  throw Error('Invalid successor build or report inventory');
+ for(const e of envelopes){
+  if(!exactKeys(e,['version','source','runId','attempt','tier','shard','lane','manifest','report'])||
+    e.version!==1||e.source!==expected.source||e.runId!==expected.runId||e.attempt!==expected.attempt||
+    e.tier!==expected.tier||!same(e.manifest,manifest)||!Number.isSafeInteger(e.shard))
+   throw Error('Stale or mismatched successor shard evidence');
+  if(e.report?.node!=='v22.23.5'||e.report.platform!=='linux'||e.report.arch!=='x64')
+   throw Error('Unqualified successor execution environment');
+  const g=expected.execution.groups[e.shard-1];
+  if(!g||g.shard!==e.shard||e.lane!==g.lane||e.report?.shard!==e.shard||
+     !Array.isArray(e.report.files)||!same(e.report.files.map(r=>r.file).sort(),g.files))
+   throw Error('Successor shard assignment differs');
+ }
+ const evidence=verifyTimingReports(envelopes.map(e=>e.report),{
+  inventory:expected.tests,source:expected.source,runId:expected.runId,attempt:expected.attempt,shards:expected.execution.shards});
+ if(evidence.files.some(r=>r.tests<1))throw Error('Successor test file has no executed cases');
+ // The bounded cohort is selected before execution. Skipped/TODO tests
+ // are not proof of qualification; no exception is currently approved.
+ const keys=['tests','passed','failed','cancelled','skipped','todo'];
+ for(const {report:r} of envelopes){
+  for(const row of r.files){
+   if(row.counts.passed!==row.counts.tests||row.counts.skipped!==0||row.counts.todo!==0)
+    throw Error('Unexecuted or inconsistent successor test cases: '+row.file);
+  }
+  if(keys.some(k=>r.files.reduce((sum,row)=>sum+row.counts[k],0)!==r.total.counts[k]))
+   throw Error('Successor file/aggregate outcome counts differ');
+ }
+ return {version:1,source:expected.source,runId:expected.runId,attempt:expected.attempt,tier:expected.tier,
+  manifest:{...manifest},historicalCount:expected.historical.length,activeFiles:expected.tests.length,
+  fullExperimentalCorpus:expected.tier==='grand',node:evidence};
+}
+// Combined candidate evidence is intentionally Scout-only. Reconstruct Node
+// evidence from original envelopes rather than trusting a summary artifact.
+export function verifySuccessorCombined(plan,envelopes,browser,manifest,inventory,weights,identity){
+ if(identity.tier!=='scout')throw Error('Combined candidate requires explicit Scout tier');
+ const node=verifySuccessorReports(plan,envelopes,manifest,inventory,weights,identity);
+ if(!exactKeys(browser,['version','tier','mode','source','runId','attempt','manifest','results','representativeRotation'])||
+    browser.version!==3||browser.tier!=='scout'||browser.mode!=='scout'||
+    browser.source!==identity.source||browser.runId!==identity.runId||browser.attempt!==identity.attempt||
+    !same(browser.manifest,manifest))
+  throw Error('Stale or mismatched successor browser evidence');
+ verifyScoutWitnesses(browser.results);
+ const representativeTrials=verifyRotationWitnesses(browser.representativeRotation,'scout');
+ // The mounted representative trial is more than a boolean assertion:
+ // require its actual bounded-work and effect receipt fields.
+ for(const row of browser.representativeRotation){
+  if(!exactKeys(row,['browser','trials']))throw Error('Malformed representative browser row');
+  const t=row.trials[0];
+  if(!exactKeys(t,['preset','seed','group','angleDegrees','accepted','strategy','effects','reviewWork','applyWork','elapsedMs'])||
+    typeof t.strategy!=='string'||!t.strategy.length||!Array.isArray(t.effects)||!t.effects.length||
+    t.effects.some(e=>!exactKeys(e,['kind','action'])||![e.kind,e.action].every(v=>typeof v==='string'&&v.length)||['retire','create'].includes(e.action))||
+    !integerWithin(t.reviewWork,2000000)||!integerWithin(t.applyWork,4000000)||!Number.isFinite(t.elapsedMs)||t.elapsedMs<0)
+   throw Error('Malformed or over-budget representative rotation receipt');
+ }
+ return {version:1,kind:'native-successor-scout-candidate',source:identity.source,runId:identity.runId,
+  attempt:identity.attempt,tier:'scout',manifest:{...manifest},node,
+  browser:{engines:browser.results.map(r=>r.engine),witnesses:[...SCOUT_WITNESSES],representativeTrials},
+  fullBrowserCoverage:false,fullExperimentalCorpus:false,legacyGateCredit:false};
+}
+
+export const FULL_BROWSER_WITNESSES=Object.freeze(["offline","generation","render","saveOpen","invalidPreserved","inspection","panZoom","ultrawide","transformation","history","dragPreview","landLifecycle","adaptiveClearance","accessRepair","royalAuthority","engineReunification","roadLiberation","roadReassignment","roadClearance","roadReconstruction","reconstructedLifecycle","royalForeknowledge","roadDominion","publicApi","junctionLifecycle","roadSplit","livingCanvas","liveFeedback","livePerformance","royalEtiquette","repeatDragContinuity","keyboardApply","hoverSelection","overlapCycle","qDrag","shiftReserved","precisionMovement","multiSelection","boxSelection","groupEditGuard","groupNumericKeyboard","groupQDrag","groupRepeatedGrab","groupPublicApi","publicAtomicCommit","apiTournamentLifecycle","rotationControls","rotationPublicApi"]);
+export function successorRequestedTier(message){
+ if(typeof message!=='string')throw Error('Missing successor request');
+ const markers=[...message.matchAll(/\[native-successor-([^\]]+)\]/g)].map(m=>m[1]);
+ if(markers.length>1||markers.some(m=>!['scout','full'].includes(m)))throw Error('Require exactly one successor request');
+ return markers[0]==='full'?'grand':'scout';
+}
+export function verifyFullBrowserPayload(results,rotation){
+ if(!Array.isArray(results)||results.length!==2||!same(results.map(r=>r.engine),['chromium','firefox']))throw Error('Full browser inventory differs');
+ for(const r of results)if(!exactKeys(r,['engine',...FULL_BROWSER_WITNESSES])||FULL_BROWSER_WITNESSES.some(k=>r[k]!==true))throw Error('Missing full browser witness');
+ if(!exactKeys(rotation,['version','worlds','angles','totalTrials','browsers'])||rotation.version!==1||!same(rotation.worlds,[['small',42],['medium',2026],['large',42]])||!same(rotation.angles,[15,90,-135,180])||rotation.totalTrials!==144)throw Error('Full rotation cohort differs');
+ const total=verifyRotationWitnesses(rotation.browsers,'grand');
+ for(const r of rotation.browsers){
+  if(!exactKeys(r,['browser','trials']))throw Error('Malformed full rotation row');
+  for(const t of r.trials){
+   if(!Number.isFinite(t.elapsedMs)||t.elapsedMs<0)throw Error('Invalid full rotation timing');
+   if(t.accepted){
+    if(!exactKeys(t,['preset','seed','group','angleDegrees','accepted','strategy','effects','reviewWork','applyWork','elapsedMs'])||typeof t.strategy!=='string'||!t.strategy||!Array.isArray(t.effects)||!t.effects.length||t.effects.some(e=>!exactKeys(e,['kind','action'])||![e.kind,e.action].every(v=>typeof v==='string'&&v.length)||['retire','create'].includes(e.action))||!integerWithin(t.reviewWork,2000000)||!integerWithin(t.applyWork,4000000))throw Error('Invalid accepted full rotation receipt');
+   }else{
+    if(!exactKeys(t,['preset','seed','group','angleDegrees','accepted','code','causes','work','elapsedMs'])||typeof t.code!=='string'||!t.code||['INTERNAL_VERIFICATION_DEFECT','RESOURCE_EXHAUSTED','INVALID_INPUT','CONSENT_REQUIRED','STALE_REVIEW'].includes(t.code)||!Array.isArray(t.causes)||!t.work||!integerWithin(t.work.spent,2000000)||!integerWithin(t.work.limit,2000000)||t.work.spent>t.work.limit||t.group==='parcels'||(t.preset==='small'&&t.group==='first-building'&&t.angleDegrees===90))throw Error('Invalid refused full rotation receipt');
+   }
+  }
+ }
+ return total;
+}
+export function verifySuccessorFull(plan,envelopes,browser,manifest,inventory,weights,identity){
+ if(identity.tier!=='grand')throw Error('Full successor requires explicit Grand native tier');
+ const node=verifySuccessorReports(plan,envelopes,manifest,inventory,weights,identity);
+ if(!exactKeys(browser,['version','tier','mode','source','runId','attempt','manifest','results','rotation'])||browser.version!==1||browser.tier!=='grand'||browser.mode!=='full-browser'||browser.source!==identity.source||browser.runId!==identity.runId||browser.attempt!==identity.attempt||!same(browser.manifest,manifest))throw Error('Full browser identity differs');
+ const rotationTrials=verifyFullBrowserPayload(browser.results,browser.rotation);
+ return {version:1,kind:'native-successor-full-candidate',source:identity.source,runId:identity.runId,attempt:identity.attempt,tier:'grand',manifest:{...manifest},node,browser:{engines:browser.results.map(r=>r.engine),witnesses:[...FULL_BROWSER_WITNESSES],rotationTrials},fullBrowserCoverage:true,fullExperimentalCorpus:true,legacyGateCredit:false};
+}
+async function fullBrowser(env){
+ const source=env.GITHUB_SHA,runId=env.GITHUB_RUN_ID,attempt=env.GITHUB_RUN_ATTEMPT;
+ const git=args=>execFileSync('git',['-c','safe.directory='+process.cwd(),...args],{encoding:'utf8'}).trim();
+ if(env.GITHUB_REF_NAME!=='feature/new-world-native-foundation'||!sha(source)||!positive(runId)||!positive(attempt)||git(['rev-parse','HEAD'])!==source||successorRequestedTier(git(['show','-s','--format=%B',source]))!=='grand'||env.MAPPO_SUCCESSOR_TIER!=='grand')throw Error('Require exact full successor browser request');
+ const dir=resolve('artifacts/native-preview'),manifest=await verifyNativePreview(dir,source);
+ for(const f of ['browser-results.json','rotation-qualification.json','browser-full-evidence.json'])rmSync(resolve(dir,f),{force:true});
+ execFileSync(process.execPath,['scripts/development/native-browser-qa.mjs'],{stdio:'inherit'});
+ const results=json(resolve(dir,'browser-results.json')),rotation=json(resolve(dir,'rotation-qualification.json'));
+ verifyFullBrowserPayload(results,rotation);
+ if(!same(await verifyNativePreview(dir,source),manifest))throw Error('Full browser artifact changed');
+ writeFileSync(resolve(dir,'browser-full-evidence.json'),JSON.stringify({version:1,tier:'grand',mode:'full-browser',source,runId,attempt,manifest,results,rotation},null,2)+'\n');
+}
+
+const json=p=>JSON.parse(readFileSync(p,'utf8'));
+function context(env){
+ const identity={source:env.GITHUB_SHA,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,tier:env.MAPPO_SUCCESSOR_TIER};
+ if(env.GITHUB_REF_NAME!=='feature/new-world-native-foundation'||!sha(identity.source)||
+    !positive(identity.runId)||!positive(identity.attempt)||!tiers.includes(identity.tier))
+  throw Error('Successor requires explicit hosted draft branch identity and tier');
+ const message=execFileSync('git',['show','-s','--format=%B',identity.source],{encoding:'utf8'});
+ if(successorRequestedTier(message)!==identity.tier)throw Error('Successor tier differs from exact request');
+ const inventory=inspectSuccessorInventory(process.cwd(),identity.source);
+ const weights=json('scripts/ci-node-weights.json');
+ return {identity,inventory,weights};
+}
+async function cli(mode,args,env=process.env){
+ if(mode==='full-browser'&&args.length===0)return fullBrowser(env);
+ const {identity,inventory,weights}=context(env);
+ if(mode==='plan'&&args.length===1){
+  const plan=deriveSuccessorPlan(inventory,weights,identity);
+  writeFileSync(args[0],JSON.stringify(plan,null,2)+'\n');
+  if(env.GITHUB_OUTPUT)appendFileSync(env.GITHUB_OUTPUT,'matrix='+JSON.stringify(plan.execution.groups.map(g=>g.shard))+'\n'+'tier='+identity.tier+'\n');
+  console.log('NATIVE_SUCCESSOR_PLAN '+JSON.stringify({source:plan.source,tier:plan.tier,files:plan.tests.length,shards:plan.execution.shards}));
+  return;
+ }
+ if(mode==='lane'&&args.length===2){
+  const plan=verifySuccessorPlan(json(args[0]),inventory,weights,identity);
+  const shard=Number(args[1]),group=plan.execution.groups[shard-1];
+  if(!Number.isSafeInteger(shard)||!group||group.shard!==shard||!env.GITHUB_OUTPUT)throw Error('Invalid successor lane context');
+  appendFileSync(env.GITHUB_OUTPUT,'lane='+group.lane+'\n');
+  console.log('NATIVE_SUCCESSOR_LANE '+JSON.stringify({source:identity.source,shard,lane:group.lane}));
+  return;
+ }
+ if(!['run','complete','combined'].includes(mode)||args.length!==(mode==='combined'?4:3))throw Error('Invalid successor regression arguments');
+ const plan=verifySuccessorPlan(json(args[0]),inventory,weights,identity);
+ const manifest=await verifyNativePreview(undefined,identity.source);
+ if(mode==='run'){
+  const shard=Number(args[1]),group=plan.execution.groups[shard-1];
+  if(!Number.isSafeInteger(shard)||!group||group.shard!==shard)throw Error('Invalid successor shard');
+  // Every active test now runs against native-only packaging.
+  process.env.MAPPO_NATIVE_QUALIFICATION_TIER=identity.tier;
+  const reportPath=resolve('artifacts/ci-timings/node-'+shard+'.json');
+  rmSync(reportPath,{force:true});rmSync(args[2],{force:true});
+  runTimedSelection({selected:group.files,shard,shards:plan.execution.shards,commit:identity.source});
+  if(process.exitCode)return;
+  const after=await verifyNativePreview(undefined,identity.source);
+  if(!same(manifest,after))throw Error('Native artifact changed during successor tests');
+  const envelope={version:1,...identity,shard,lane:group.lane,manifest,report:json(reportPath)};
+  writeFileSync(args[2],JSON.stringify(envelope,null,2)+'\n');
+ }else{
+  const names=readdirSync(args[1]).sort();
+  const expectedNames=plan.execution.groups.map(g=>'successor-'+g.shard+'.json').sort();
+  if(!same(names,expectedNames))throw Error('Unexpected or missing successor report artifact names');
+  const reports=names.map(n=>json(resolve(args[1],n)));
+  if(mode==='combined'){
+   const evidence=(identity.tier==='grand'?verifySuccessorFull:verifySuccessorCombined)(plan,reports,json(args[2]),manifest,inventory,weights,identity);
+   writeFileSync(args[3],JSON.stringify(evidence,null,2)+'\n');
+   console.log('NATIVE_SUCCESSOR_COMBINED '+JSON.stringify({source:evidence.source,tier:evidence.tier,files:evidence.node.activeFiles,tests:evidence.node.node.tests,engines:evidence.browser.engines,witnesses:evidence.browser.witnesses.length,representativeTrials:evidence.browser.representativeTrials,rotationTrials:evidence.browser.rotationTrials}));
+  }else{
+   const evidence=verifySuccessorReports(plan,reports,manifest,inventory,weights,identity);
+   writeFileSync(args[2],JSON.stringify(evidence,null,2)+'\n');
+   console.log('NATIVE_SUCCESSOR_REGRESSION '+JSON.stringify({source:evidence.source,tier:evidence.tier,files:evidence.activeFiles,tests:evidence.node.tests}));
+  }
+ }
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)await cli(process.argv[2],process.argv.slice(3));

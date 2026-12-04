@@ -1,0 +1,4640 @@
+{
+  "version": 1,
+  "head": "497a02213cc381bb0cdb49cc652ddd5095bd6626",
+  "run": 47213600189,
+  "job": 144637403489,
+  "rows": [
+    {
+      "fixture": "small-native",
+      "caseId": "parcel-local",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 29442,
+        "adaptive": 29442,
+        "seal": 29442,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 49497,
+        "adaptive": 49497,
+        "seal": 49497,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 29442,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 9681
+          },
+          "coordinator-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 9471
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 18518
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 11086
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 192
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 320
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 242
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 19199
+          }
+        },
+        "relationshipOnly": 7432,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 18518,
+            "parents": [
+              "coordinator-candidate",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 49497,
+        "unattributed": 1047,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 9471
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 27777
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 16629
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 339
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 38398
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 242
+          }
+        },
+        "relationshipOnly": 11148,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 18518,
+            "parents": [
+              "apply-reconstruction",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "parcel-local",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 19902,
+        "adaptive": 19902,
+        "seal": 19902,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 49577,
+        "adaptive": 49577,
+        "seal": 49577,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 19902,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 4919
+          },
+          "coordinator-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 4709
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 8994
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 4154
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 192
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 320
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 226
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 14437
+          }
+        },
+        "relationshipOnly": 4840,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 8994,
+            "parents": [
+              "coordinator-candidate",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 49577,
+        "unattributed": 1127,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 9471
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 27777
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 16629
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 339
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 38398
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 242
+          }
+        },
+        "relationshipOnly": 11148,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 18518,
+            "parents": [
+              "apply-reconstruction",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "building-access",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 63937,
+        "adaptive": 63937,
+        "seal": 63937,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 59999,
+        "adaptive": 59999,
+        "seal": 59999,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 63937,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 34244
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 16124
+          },
+          "relationships": {
+            "calls": 5,
+            "failed": 1,
+            "work": 42865
+          },
+          "geometry": {
+            "calls": 5,
+            "failed": 0,
+            "work": 27715
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 10123
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 10251
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 242
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 19200
+          }
+        },
+        "relationshipOnly": 15150,
+        "repeated": [
+          {
+            "calls": 4,
+            "work": 37036,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 6084
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 59999,
+        "unattributed": 1047,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 10041
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 0,
+            "work": 37036
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 22172
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 10270
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 38399
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 242
+          }
+        },
+        "relationshipOnly": 14864,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 27777,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "building-access",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 42459,
+        "adaptive": 42459,
+        "seal": 42459,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 60078,
+        "adaptive": 60078,
+        "seal": 60078,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 42459,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 21710
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 8174
+          },
+          "relationships": {
+            "calls": 5,
+            "failed": 1,
+            "work": 21555
+          },
+          "geometry": {
+            "calls": 5,
+            "failed": 0,
+            "work": 10395
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 5651
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 5779
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 228
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 14742
+          }
+        },
+        "relationshipOnly": 11160,
+        "repeated": [
+          {
+            "calls": 4,
+            "work": 19204,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 2606
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 60078,
+        "unattributed": 1126,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 10041
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 0,
+            "work": 37036
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 22172
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 10270
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 38399
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 242
+          }
+        },
+        "relationshipOnly": 14864,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 27777,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "group-access",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 59448,
+        "adaptive": 59448,
+        "seal": 59448,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 61739,
+        "adaptive": 61739,
+        "seal": 61739,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 59448,
+        "unattributed": 13,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 28874
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 17380
+          },
+          "relationships": {
+            "calls": 5,
+            "failed": 1,
+            "work": 42865
+          },
+          "geometry": {
+            "calls": 5,
+            "failed": 0,
+            "work": 27715
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 10990
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 11118
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 242
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 19201
+          }
+        },
+        "relationshipOnly": 15150,
+        "repeated": [
+          {
+            "calls": 4,
+            "work": 37036,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 6468
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 61739,
+        "unattributed": 1047,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 10913
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 0,
+            "work": 37036
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 22172
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 11137
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 38400
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 242
+          }
+        },
+        "relationshipOnly": 14864,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 27777,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "group-access",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 39788,
+        "adaptive": 39788,
+        "seal": 39788,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 61835,
+        "adaptive": 61835,
+        "seal": 61835,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 39788,
+        "unattributed": 13,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 17370
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 9960
+          },
+          "relationships": {
+            "calls": 5,
+            "failed": 1,
+            "work": 23289
+          },
+          "geometry": {
+            "calls": 5,
+            "failed": 0,
+            "work": 11095
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 6906
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 7034
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 230
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 15141
+          }
+        },
+        "relationshipOnly": 12194,
+        "repeated": [
+          {
+            "calls": 4,
+            "work": 20796,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 3132
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 61835,
+        "unattributed": 1143,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 10913
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 0,
+            "work": 37036
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 22172
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 11137
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 38400
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 242
+          }
+        },
+        "relationshipOnly": 14864,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 27777,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-local",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 46194,
+        "adaptive": 46194,
+        "seal": 46194,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 65930,
+        "adaptive": 65930,
+        "seal": 65930,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 46194,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 12667
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 28875
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 16860
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 13345
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 254
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 19928
+          }
+        },
+        "relationshipOnly": 12015,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 28875,
+            "parents": [
+              "review-candidate",
+              "review-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 65930,
+        "unattributed": 1076,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 12109
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 0,
+            "work": 38134
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 22403
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 13364
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 39127
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 254
+          }
+        },
+        "relationshipOnly": 15731,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 28875,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-local",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 31382,
+        "adaptive": 31382,
+        "seal": 31382,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 66010,
+        "adaptive": 66010,
+        "seal": 66010,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 31382,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 7703
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 14175
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 6048
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 8413
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 238
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 15028
+          }
+        },
+        "relationshipOnly": 8127,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 14175,
+            "parents": [
+              "review-candidate",
+              "review-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 66010,
+        "unattributed": 1156,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 12109
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 0,
+            "work": 38134
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 22403
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 13364
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 39127
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 254
+          }
+        },
+        "relationshipOnly": 15731,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 28875,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-refusal",
+      "factMode": "off",
+      "code": "INVALID_INPUT",
+      "review": {
+        "scan": 34,
+        "adaptive": 34,
+        "seal": 34,
+        "removed": 0
+      },
+      "apply": null,
+      "ledger": {
+        "total": 34,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 1,
+            "work": 34
+          }
+        },
+        "relationshipOnly": 0,
+        "repeated": [],
+        "distinctSnapshots": 0,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": null
+    },
+    {
+      "fixture": "small-native",
+      "caseId": "road-refusal",
+      "factMode": "warm",
+      "code": "INVALID_INPUT",
+      "review": {
+        "scan": 34,
+        "adaptive": 34,
+        "seal": 34,
+        "removed": 0
+      },
+      "apply": null,
+      "ledger": {
+        "total": 34,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 1,
+            "work": 34
+          }
+        },
+        "relationshipOnly": 0,
+        "repeated": [],
+        "distinctSnapshots": 0,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": null
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "parcel-local",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 311500,
+        "adaptive": 157180,
+        "seal": 157180,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 498091,
+        "adaptive": 266611,
+        "seal": 266611,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 157180,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 49731
+          },
+          "coordinator-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 48707
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 95142
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 65198
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 938
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1682
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1404
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 104363
+          }
+        },
+        "relationshipOnly": 29944,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95142,
+            "parents": [
+              "coordinator-candidate",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 266611,
+        "unattributed": 6073,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 48707
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 142713
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 97797
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1701
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 208726
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1404
+          }
+        },
+        "relationshipOnly": 44916,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95142,
+            "parents": [
+              "apply-reconstruction",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "parcel-local",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 172864,
+        "adaptive": 116128,
+        "seal": 116128,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 498463,
+        "adaptive": 266983,
+        "seal": 266983,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 116128,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 29253
+          },
+          "coordinator-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 28229
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 54186
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 24434
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 938
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1682
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1308
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 83885
+          }
+        },
+        "relationshipOnly": 29752,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 54186,
+            "parents": [
+              "coordinator-candidate",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 266983,
+        "unattributed": 6445,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 48707
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 142713
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 97797
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1701
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 208726
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1404
+          }
+        },
+        "relationshipOnly": 44916,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95142,
+            "parents": [
+              "apply-reconstruction",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "building-access",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 865036,
+        "adaptive": 487068,
+        "seal": 454686,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 627953,
+        "adaptive": 319313,
+        "seal": 286931,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 454686,
+        "unattributed": 15188,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 329342
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 98568
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 188809
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 130253
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 51214
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 51958
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1404
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 56794
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 58556,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 142570,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 47580
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 286931,
+        "unattributed": 21261,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 51132
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 142713
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 97797
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 51977
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 161157
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1404
+          }
+        },
+        "relationshipOnly": 44916,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95142,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "building-access",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 528946,
+        "adaptive": 380924,
+        "seal": 369016,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 628324,
+        "adaptive": 319684,
+        "seal": 287302,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 369016,
+        "unattributed": 15188,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 264334
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 57526
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 106913
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 48733
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 30646
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 31390
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1310
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 56794
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 58180,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 81148,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 27106
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 287302,
+        "unattributed": 21632,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 51132
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 142713
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 97797
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 51977
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 161157
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1404
+          }
+        },
+        "relationshipOnly": 44916,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95142,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "group-access",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 698292,
+        "adaptive": 320324,
+        "seal": 287942,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 634459,
+        "adaptive": 325819,
+        "seal": 293437,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 287942,
+        "unattributed": 15201,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 159334
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 102900
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 188809
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 130253
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54464
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 55208
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1404
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 56795
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 58556,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 142570,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 48657
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 293437,
+        "unattributed": 21261,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54387
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 142713
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 97797
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 55227
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 161158
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1404
+          }
+        },
+        "relationshipOnly": 44916,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95142,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "group-access",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 374725,
+        "adaptive": 218020,
+        "seal": 205970,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 634847,
+        "adaptive": 326207,
+        "seal": 293825,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 205970,
+        "unattributed": 15201,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 97970
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 62052
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 107481
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 49293
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 33948
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 34692
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1312
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 56795
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 58188,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 81574,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 28325
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 293825,
+        "unattributed": 21649,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54387
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 142713
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 97797
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 55227
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 161158
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1404
+          }
+        },
+        "relationshipOnly": 44916,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95142,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-local",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 475565,
+        "adaptive": 239069,
+        "seal": 206624,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 660106,
+        "adaptive": 346450,
+        "seal": 314005,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 206624,
+        "unattributed": 15271,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 64495
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 95434
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 65368
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 68270
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1416
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 57172
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 30066,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95434,
+            "parents": [
+              "review-candidate",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 314005,
+        "unattributed": 21372,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 61393
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 143005
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 97967
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 68289
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 161535
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1416
+          }
+        },
+        "relationshipOnly": 45038,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95434,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-local",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 266669,
+        "adaptive": 176549,
+        "seal": 164720,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 660478,
+        "adaptive": 346822,
+        "seal": 314377,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 164720,
+        "unattributed": 15271,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 43495
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 54202
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 24328
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 47462
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1320
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 57172
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 29874,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 54202,
+            "parents": [
+              "review-candidate",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 314377,
+        "unattributed": 21744,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 61393
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 143005
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 97967
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 68289
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 161535
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1416
+          }
+        },
+        "relationshipOnly": 45038,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 95434,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-refusal",
+      "factMode": "off",
+      "code": "INVALID_INPUT",
+      "review": {
+        "scan": 180,
+        "adaptive": 180,
+        "seal": 180,
+        "removed": 0
+      },
+      "apply": null,
+      "ledger": {
+        "total": 180,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 1,
+            "work": 180
+          }
+        },
+        "relationshipOnly": 0,
+        "repeated": [],
+        "distinctSnapshots": 0,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": null
+    },
+    {
+      "fixture": "large-native",
+      "caseId": "road-refusal",
+      "factMode": "warm",
+      "code": "INVALID_INPUT",
+      "review": {
+        "scan": 180,
+        "adaptive": 180,
+        "seal": 180,
+        "removed": 0
+      },
+      "apply": null,
+      "ledger": {
+        "total": 180,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 1,
+            "work": 180
+          }
+        },
+        "relationshipOnly": 0,
+        "repeated": [],
+        "distinctSnapshots": 0,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": null
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "parcel-local",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 184759,
+        "adaptive": 131403,
+        "seal": 131403,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 297457,
+        "adaptive": 217423,
+        "seal": 217423,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 131403,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 45588
+          },
+          "coordinator-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 44813
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 88482
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 79754
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 672
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1040
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 83477
+          }
+        },
+        "relationshipOnly": 8728,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88482,
+            "parents": [
+              "coordinator-candidate",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 217423,
+        "unattributed": 3299,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 44813
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 132723
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 119631
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1059
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 166954
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88482,
+            "parents": [
+              "apply-reconstruction",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "parcel-local",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 89011,
+        "adaptive": 70471,
+        "seal": 70471,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 297777,
+        "adaptive": 217743,
+        "seal": 217743,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 70471,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 15226
+          },
+          "coordinator-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 14451
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 27758
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 19446
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 672
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1040
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1090
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 53115
+          }
+        },
+        "relationshipOnly": 8312,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 27758,
+            "parents": [
+              "coordinator-candidate",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 217743,
+        "unattributed": 3619,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 44813
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 132723
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 119631
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1059
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 166954
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88482,
+            "parents": [
+              "apply-reconstruction",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "building-access",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 596538,
+        "adaptive": 485233,
+        "seal": 451909,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 375659,
+        "adaptive": 268947,
+        "seal": 235623,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 451909,
+        "unattributed": 10916,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 351544
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 90413
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 174059
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 159289
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 48545
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 48913
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39238
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 14770,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 132504,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 42170
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 235623,
+        "unattributed": 14215,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 48463
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 132723
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 119631
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 48932
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 122715
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88482,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "building-access",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 378462,
+        "adaptive": 327525,
+        "seal": 324559,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 375978,
+        "adaptive": 269266,
+        "seal": 235942,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 324559,
+        "unattributed": 10916,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 254964
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 29491
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 52627
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 38681
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 17981
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 18349
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1092
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39238
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 13946,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 41430,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 11812
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 235942,
+        "unattributed": 14534,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 48463
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 132723
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 119631
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 48932
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 122715
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88482,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "group-access",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 398396,
+        "adaptive": 287071,
+        "seal": 253751,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 384039,
+        "adaptive": 277315,
+        "seal": 243995,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 253751,
+        "unattributed": 10929,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 149189
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 95221
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 174043
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 159273
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 52728
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 53096
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39239
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 14770,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 132492,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 42790
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 243995,
+        "unattributed": 14215,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 52651
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 132715
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 119623
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 53115
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 122716
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88474,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "group-access",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 194608,
+        "adaptive": 134563,
+        "seal": 131459,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 384375,
+        "adaptive": 277651,
+        "seal": 244331,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 131459,
+        "unattributed": 10929,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 57725
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 34381
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 53179
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 39225
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 22104
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 22472
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1094
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39239
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 13954,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 41844,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 12574
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 244331,
+        "unattributed": 14551,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 52651
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 132715
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 119623
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 53115
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 122716
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88474,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-local",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 285358,
+        "adaptive": 204220,
+        "seal": 170877,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 395214,
+        "adaptive": 287398,
+        "seal": 254055,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 170877,
+        "unattributed": 10999,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 59433
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 88686
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 79916
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 59515
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1310
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39620
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 8770,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88686,
+            "parents": [
+              "review-candidate",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 254055,
+        "unattributed": 14327,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 55787
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 132927
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 119793
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 59534
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 123097
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1310
+          }
+        },
+        "relationshipOnly": 13134,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88686,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-local",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 140178,
+        "adaptive": 111264,
+        "seal": 108421,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 395534,
+        "adaptive": 287718,
+        "seal": 254375,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 108421,
+        "unattributed": 10999,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 28101
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 27686
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 19332
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 28599
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1102
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39620
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 8354,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 27686,
+            "parents": [
+              "review-candidate",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 254375,
+        "unattributed": 14647,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 55787
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 132927
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 119793
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 59534
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 123097
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1310
+          }
+        },
+        "relationshipOnly": 13134,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 88686,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-refusal",
+      "factMode": "off",
+      "code": "INVALID_INPUT",
+      "review": {
+        "scan": 154,
+        "adaptive": 154,
+        "seal": 154,
+        "removed": 0
+      },
+      "apply": null,
+      "ledger": {
+        "total": 154,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 1,
+            "work": 154
+          }
+        },
+        "relationshipOnly": 0,
+        "repeated": [],
+        "distinctSnapshots": 0,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": null
+    },
+    {
+      "fixture": "sparse-96",
+      "caseId": "road-refusal",
+      "factMode": "warm",
+      "code": "INVALID_INPUT",
+      "review": {
+        "scan": 154,
+        "adaptive": 154,
+        "seal": 154,
+        "removed": 0
+      },
+      "apply": null,
+      "ledger": {
+        "total": 154,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 1,
+            "work": 154
+          }
+        },
+        "relationshipOnly": 0,
+        "repeated": [],
+        "distinctSnapshots": 0,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": null
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "parcel-local",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 184759,
+        "adaptive": 134139,
+        "seal": 134139,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 297457,
+        "adaptive": 221527,
+        "seal": 221527,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 134139,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 46956
+          },
+          "coordinator-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 46181
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 91218
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 82490
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 672
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1040
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 84845
+          }
+        },
+        "relationshipOnly": 8728,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91218,
+            "parents": [
+              "coordinator-candidate",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 221527,
+        "unattributed": 3299,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 46181
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 136827
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 123735
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1059
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 169690
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91218,
+            "parents": [
+              "apply-reconstruction",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "parcel-local",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 89011,
+        "adaptive": 73207,
+        "seal": 73207,
+        "removed": 0
+      },
+      "apply": {
+        "scan": 297777,
+        "adaptive": 221847,
+        "seal": 221847,
+        "removed": 0
+      },
+      "ledger": {
+        "total": 73207,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 16594
+          },
+          "coordinator-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 15819
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 30494
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 22182
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 672
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1040
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1090
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54483
+          }
+        },
+        "relationshipOnly": 8312,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 30494,
+            "parents": [
+              "coordinator-candidate",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 221847,
+        "unattributed": 3619,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 46181
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 136827
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 123735
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1059
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 169690
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91218,
+            "parents": [
+              "apply-reconstruction",
+              "canonical"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "building-access",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 593816,
+        "adaptive": 489351,
+        "seal": 454659,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 375659,
+        "adaptive": 274419,
+        "seal": 239727,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 454659,
+        "unattributed": 10916,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 352926
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 93149
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 179531
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 164761
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 49913
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 50281
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39238
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 14770,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 136608,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 43538
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 239727,
+        "unattributed": 14215,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 49831
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 136827
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 123735
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 50300
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 124083
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91218,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "building-access",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 375740,
+        "adaptive": 331643,
+        "seal": 327309,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 375978,
+        "adaptive": 274738,
+        "seal": 240046,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 327309,
+        "unattributed": 10916,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 256346
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 32227
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 58099
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 44153
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 19349
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 19717
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1092
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39238
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 13946,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 45534,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 13180
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 240046,
+        "unattributed": 14534,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 49831
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 136827
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 123735
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 50300
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 124083
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91218,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "group-access",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 398396,
+        "adaptive": 293911,
+        "seal": 259223,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 384039,
+        "adaptive": 282787,
+        "seal": 248099,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 259223,
+        "unattributed": 10929,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 153293
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 97957
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 179515
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 164745
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54096
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54464
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39239
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 14770,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 136596,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 44158
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 248099,
+        "unattributed": 14215,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54019
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 136819
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 123727
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54483
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 124084
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91210,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "group-access",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 194608,
+        "adaptive": 141403,
+        "seal": 136931,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 384375,
+        "adaptive": 283123,
+        "seal": 248435,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 136931,
+        "unattributed": 10929,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 61829
+          },
+          "coordinator-candidate": {
+            "calls": 2,
+            "failed": 1,
+            "work": 37117
+          },
+          "relationships": {
+            "calls": 4,
+            "failed": 1,
+            "work": 58651
+          },
+          "geometry": {
+            "calls": 4,
+            "failed": 0,
+            "work": 44697
+          },
+          "coordinator-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 23472
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 23840
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1094
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39239
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 13954,
+        "repeated": [
+          {
+            "calls": 3,
+            "work": 45948,
+            "parents": [
+              "coordinator-candidate",
+              "coordinator-proof",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [
+          {
+            "strategy": "direct",
+            "result": "refused",
+            "work": 13942
+          }
+        ],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 248435,
+        "unattributed": 14551,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54019
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 136819
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 123727
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 54483
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 124084
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1298
+          }
+        },
+        "relationshipOnly": 13092,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91210,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-local",
+      "factMode": "off",
+      "code": null,
+      "review": {
+        "scan": 284566,
+        "adaptive": 207532,
+        "seal": 172821,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 394686,
+        "adaptive": 292342,
+        "seal": 257631,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 172821,
+        "unattributed": 10999,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 60273
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 91422
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 82652
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 60619
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1310
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39620
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 8770,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91422,
+            "parents": [
+              "review-candidate",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 257631,
+        "unattributed": 14327,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 56891
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 137031
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 123897
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 60638
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 124465
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1310
+          }
+        },
+        "relationshipOnly": 13134,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91422,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-local",
+      "factMode": "warm",
+      "code": null,
+      "review": {
+        "scan": 139386,
+        "adaptive": 114576,
+        "seal": 110365,
+        "removed": 1
+      },
+      "apply": {
+        "scan": 395006,
+        "adaptive": 292662,
+        "seal": 257951,
+        "removed": 1
+      },
+      "ledger": {
+        "total": 110365,
+        "unattributed": 10999,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 0,
+            "work": 28941
+          },
+          "relationships": {
+            "calls": 2,
+            "failed": 0,
+            "work": 30422
+          },
+          "geometry": {
+            "calls": 2,
+            "failed": 0,
+            "work": 22068
+          },
+          "review-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 29703
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1102
+          },
+          "canonical": {
+            "calls": 1,
+            "failed": 0,
+            "work": 39620
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          }
+        },
+        "relationshipOnly": 8354,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 30422,
+            "parents": [
+              "review-candidate",
+              "review-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 1,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": {
+        "total": 257951,
+        "unattributed": 14647,
+        "stages": {
+          "apply-reconstruction": {
+            "calls": 1,
+            "failed": 0,
+            "work": 56891
+          },
+          "relationships": {
+            "calls": 3,
+            "failed": 0,
+            "work": 137031
+          },
+          "geometry": {
+            "calls": 3,
+            "failed": 0,
+            "work": 123897
+          },
+          "apply-proof": {
+            "calls": 1,
+            "failed": 0,
+            "work": 60638
+          },
+          "canonical": {
+            "calls": 2,
+            "failed": 0,
+            "work": 124465
+          },
+          "canonical-seal": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1
+          },
+          "render-plan": {
+            "calls": 1,
+            "failed": 0,
+            "work": 1310
+          }
+        },
+        "relationshipOnly": 13134,
+        "repeated": [
+          {
+            "calls": 2,
+            "work": 91422,
+            "parents": [
+              "apply-reconstruction",
+              "apply-proof"
+            ]
+          }
+        ],
+        "distinctSnapshots": 2,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      }
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-refusal",
+      "factMode": "off",
+      "code": "INVALID_INPUT",
+      "review": {
+        "scan": 154,
+        "adaptive": 154,
+        "seal": 154,
+        "removed": 0
+      },
+      "apply": null,
+      "ledger": {
+        "total": 154,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 1,
+            "work": 154
+          }
+        },
+        "relationshipOnly": 0,
+        "repeated": [],
+        "distinctSnapshots": 0,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": null
+    },
+    {
+      "fixture": "dense-96",
+      "caseId": "road-refusal",
+      "factMode": "warm",
+      "code": "INVALID_INPUT",
+      "review": {
+        "scan": 154,
+        "adaptive": 154,
+        "seal": 154,
+        "removed": 0
+      },
+      "apply": null,
+      "ledger": {
+        "total": 154,
+        "unattributed": 0,
+        "stages": {
+          "review-candidate": {
+            "calls": 1,
+            "failed": 1,
+            "work": 154
+          }
+        },
+        "relationshipOnly": 0,
+        "repeated": [],
+        "distinctSnapshots": 0,
+        "failedAttempts": [],
+        "dropped": 0,
+        "skippedSnapshots": 0
+      },
+      "applyLedger": null
+    }
+  ]
+}

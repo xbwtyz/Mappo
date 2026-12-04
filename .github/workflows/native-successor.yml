@@ -1,0 +1,209 @@
+name: Mappo Native Qualification
+# Explicit Scout or full native candidate; never the existing legacy full/release gate.
+on:
+  push:
+    branches: ['feature/new-world-native-foundation']
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: native-successor-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    name: Plan exact native qualification
+    if: github.repository == 'xbwtyz/Mappo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      MAPPO_SUCCESSOR_TIER: ${{ contains(github.event.head_commit.message, '[native-successor-full]') && 'grand' || 'scout' }}
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      tier: ${{ steps.plan.outputs.tier }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (reviewed immutable commit)
+        with:
+          node-version: '22.23.5'
+      - name: Verify qualified Node and npm toolchain
+        run: |
+          test "$(node --version)" = v22.23.5
+          test "$(npm --version)" = 10.9.9
+      - name: Require exact open draft PR candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api repos/xbwtyz/Mappo/pulls/165 --jq '[.state,.draft,.head.ref,.head.sha] | @tsv' > candidate.tsv
+          test "$(cat candidate.tsv)" = "$(printf 'open\ttrue\tfeature/new-world-native-foundation\t%s' "$GITHUB_SHA")"
+      - name: Derive exact successor plan
+        id: plan
+        run: node scripts/development/native-successor-regression.mjs plan successor-plan.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
+        with:
+          name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: successor-plan.json
+          if-no-files-found: error
+          retention-days: 14
+  node:
+    needs: plan
+    name: Successor ${{ needs.plan.outputs.tier }} Node (shard ${{ matrix.shard }})
+    env:
+      MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (reviewed immutable commit)
+        with:
+          node-version: '22.23.5'
+      - name: Verify qualified Node and npm toolchain
+        run: |
+          test "$(node --version)" = v22.23.5
+          test "$(npm --version)" = 10.9.9
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (reviewed immutable commit)
+        with:
+          name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: successor-plan
+      - name: Reconstruct exact successor build lane
+        id: lane
+        run: node scripts/development/native-successor-regression.mjs lane successor-plan/successor-plan.json ${{ matrix.shard }}
+      - name: Compile and verify exact native standalone
+        run: |
+          node scripts/development/native-standalone.mjs
+          node scripts/development/native-standalone.mjs --verify
+      - name: Execute exact assigned successor tests
+        run: node scripts/development/native-successor-regression.mjs run successor-plan/successor-plan.json ${{ matrix.shard }} successor-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
+        with:
+          name: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
+          path: successor-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 14
+  browser:
+    name: Successor ${{ needs.plan.outputs.tier }} offline browser witnesses
+    needs: plan
+    env:
+      MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+      options: --ipc=host
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (reviewed immutable commit)
+        with:
+          node-version: '22.23.5'
+      - name: Verify qualified Node and npm toolchain
+        run: |
+          test "$(node --version)" = v22.23.5
+          test "$(npm --version)" = 10.9.9
+      - name: Compile exact native standalone
+        run: |
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/development/native-standalone.mjs
+          node scripts/development/native-standalone.mjs --verify
+      - name: Install matching test-only browser package
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --prefix scripts/development/native-browser-deps --include=dev --omit=optional --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+          ln -s native-browser-deps/node_modules scripts/development/node_modules
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          git -c safe.directory="$GITHUB_WORKSPACE" diff --exit-code HEAD -- scripts/development/native-browser-deps/package.json scripts/development/native-browser-deps/package-lock.json
+      - name: Execute bounded same-run browser Scout
+        if: needs.plan.outputs.tier == 'scout'
+        env:
+          HOME: /root
+          MAPPO_PREVIEW_MODE: scout
+        run: node scripts/development/native-browser-scout.mjs
+      - name: Execute full same-run native browser harness
+        if: needs.plan.outputs.tier == 'grand'
+        env:
+          HOME: /root
+        run: node scripts/development/native-successor-regression.mjs full-browser
+      - name: Reverify exact browser artifact
+        run: |
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          node scripts/development/native-standalone.mjs --verify
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
+        with:
+          name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/native-preview/
+          if-no-files-found: error
+          retention-days: 14
+  complete:
+    name: Successor ${{ needs.plan.outputs.tier }} combined evidence completeness
+    needs: [plan, node, browser]
+    env:
+      MAPPO_SUCCESSOR_TIER: ${{ needs.plan.outputs.tier }}
+    if: always() && needs.plan.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every planned job to pass
+        env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          NODE_RESULT: ${{ needs.node.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: |
+          test "$PLAN_RESULT" = success
+          test "$NODE_RESULT" = success
+          test "$BROWSER_RESULT" = success
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (reviewed immutable commit)
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (reviewed immutable commit)
+        with:
+          node-version: '22.23.5'
+      - name: Verify qualified Node and npm toolchain
+        run: |
+          test "$(node --version)" = v22.23.5
+          test "$(npm --version)" = 10.9.9
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (reviewed immutable commit)
+        with:
+          name: successor-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: successor-plan
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (reviewed immutable commit)
+        with:
+          pattern: successor-report-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: successor-reports
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4 (reviewed immutable commit)
+        with:
+          name: successor-browser-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/native-preview
+      - name: Independently verify exact combined regression evidence
+        run: |
+          node scripts/development/native-standalone.mjs --verify
+          case "$MAPPO_SUCCESSOR_TIER" in
+            scout) evidence=browser-scout-evidence.json ;;
+            grand) evidence=browser-full-evidence.json ;;
+            *) exit 1 ;;
+          esac
+          node scripts/development/native-successor-regression.mjs combined successor-plan/successor-plan.json successor-reports "artifacts/native-preview/$evidence" successor-combined-evidence.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (reviewed immutable commit)
+        with:
+          name: successor-combined-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: successor-combined-evidence.json
+          if-no-files-found: error
+          retention-days: 14

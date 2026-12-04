@@ -1,0 +1,115 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { performance } from 'node:perf_hooks';
+import { nwGenerateTown } from '../src/native/town-generator.js';
+import { nwCreateStructureMeter } from '../src/native/world-structure.js';
+import { nwEncodeNativeDocument,nwDecodeNativeDocument,nwCanonicalWorldBytes,NW_ARCHIVE_LIMITS } from '../src/native/world-archive.js';
+const ns='0123456789abcdef0123456789abcdef',wn='fedcba9876543210fedcba9876543210',dn='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+const encoder=new TextEncoder(),decoder=new TextDecoder();
+const bytes=s=>encoder.encode(s);
+const input=preset=>({preset,seed:123,name:'Royal Archives — 王国 🏰',worldNamespace:wn,allocationNamespace:ns});
+function fixture(preset='small'){
+ const {project}=nwGenerateTown(input(preset));
+ return {format:'mappo-project',formatVersion:1,documentId:'d:'+dn,appVersion:'0.4.0-dev',createdAt:'2026-11-30T00:00:00.000Z',savedAt:'2026-11-30T00:01:00.000Z',project,
+  workspace:{schemaVersion:2,view:{camera:{x:12.25,y:1.2345678901234567,zoom:2},fitOnLoad:false}}};
+}
+test('native portable save/load/save preserves exact canonical world and workspace in all presets',t=>{
+ const rows=[];
+ for(const preset of ['small','medium','large']){
+  const d=fixture(preset),before=structuredClone(d),start=performance.now();
+  const em=nwCreateStructureMeter(),encoded=nwEncodeNativeDocument(d,em);
+  const r=nwDecodeNativeDocument(encoded);
+  assert.equal(r.evidence.stage,'archive');
+  assert.deepEqual(nwCanonicalWorldBytes(r.document.project),nwCanonicalWorldBytes(d.project));
+  assert.deepEqual(r.document.workspace,d.workspace);
+  assert.deepEqual(nwEncodeNativeDocument(r.document),encoded);
+  assert.deepEqual(d,before);
+  assert.equal(r.document.project.world.name,d.project.world.name);
+  rows.push({preset,bytes:encoded.byteLength,encodeWork:em.snapshot().spent,decodeWork:r.evidence.work.spent,elapsedMs:performance.now()-start});
+ }
+ t.diagnostic('NW02_ARCHIVE '+JSON.stringify(rows));
+});
+test('canonical logical bytes ignore order of unordered collections but preserve ordered geometry',()=>{
+ const d=fixture(),w=d.project.world;
+ const parcel=w.entities.find(e=>e.kind==='parcel'),road=w.entities.find(e=>e.kind==='road');
+ w.policies.rules=[{targetId:parcel.id,actor:'manual',action:'reshape',decision:'deny'},{targetId:road.id,actor:'automated',action:'translate',decision:'deny'}];
+ w.policies.locks=[{targetId:parcel.id,aspect:'existence'},{targetId:road.id,aspect:'geometry'}];
+ // The generator returns a frozen allocation plan. Construct a detached
+ // test-only allocation variant without changing the generator's contract.
+ const originalAllocation=w.allocation;
+ assert(Object.isFrozen(originalAllocation.namespaces));
+ assert(Object.isFrozen(originalAllocation.namespaces[0]));
+ w.allocation=structuredClone(originalAllocation);
+ w.allocation.namespaces.push({namespace:'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',highWater:17});
+ assert.equal(originalAllocation.namespaces.length,1);
+ const canonical=nwCanonicalWorldBytes(d.project),archive=nwEncodeNativeDocument(d);
+ w.entities.reverse();w.relations.reverse();w.allocation.namespaces.reverse();w.policies.rules.reverse();w.policies.locks.reverse();
+ assert.deepEqual(nwCanonicalWorldBytes(d.project),canonical);assert.deepEqual(nwEncodeNativeDocument(d),archive);
+ const ring=parcel.geometry.polygons[0].outer;ring.push(ring.shift());
+ assert.notDeepEqual(nwCanonicalWorldBytes(d.project),canonical);
+ const loaded=nwDecodeNativeDocument(archive).document;
+ assert.equal(loaded.project.world.allocation.namespaces.find(x=>x.namespace.startsWith('bbbb')).highWater,17);
+});
+test('document identity and save metadata are separate from canonical logical world',()=>{
+ const d=fixture(),logical=nwCanonicalWorldBytes(d.project),encoded=nwEncodeNativeDocument(d);
+ const copy={...d,documentId:'d:cccccccccccccccccccccccccccccccc',savedAt:'2026-12-01T00:00:00.000Z'};
+ delete copy.workspace;
+ assert.notDeepEqual(nwEncodeNativeDocument(copy),encoded);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(nwEncodeNativeDocument(copy)).document.project),logical);
+ for(const bad of ['d:'+ns,'d:'+wn])assert.throws(()=>nwEncodeNativeDocument({...d,documentId:bad}),/identity/);
+});
+test('strict parser rejects duplicate escaped keys, dangerous keys, malformed JSON and noncanonical numeric values',()=>{
+ const d=fixture(),raw=JSON.stringify(d);
+ for(const [s,re] of [
+  ['{"format":1,"format":2}',/duplicate/],
+  ['{"format":1,"\\u0066ormat":2}',/duplicate/],
+  ['{"__proto__":{}}',/unsafe/],
+  ['{"nested":{"constructor":1}}',/unsafe/],
+  ['{"a":"\\ud800"}',/surrogate/],
+  ['{"a":"\\udc00"}',/surrogate/],
+  ['{"a":1e999}',/nonfinite/],
+  ['{"a":-0}',/negative-zero/],
+  ['{"a":01}',/delimiter/],
+  ['{"a":1,}',/expected string/],
+  ['[1,]',/invalid/],
+  [raw+' true',/trailing/],
+  ['\ufeff'+raw,/invalid/],
+  ['['.repeat(66)+'0'+']'.repeat(66),/depth/],
+  ['{"a":"'+('x'.repeat(NW_ARCHIVE_LIMITS.token+1))+'"}',/token limit/]
+ ])assert.throws(()=>nwDecodeNativeDocument(bytes(s)),re);
+ assert.throws(()=>nwDecodeNativeDocument(Uint8Array.from([0xc3,0x28])),/UTF-8/);
+ assert.throws(()=>nwDecodeNativeDocument(new Uint8Array(NW_ARCHIVE_LIMITS.bytes+1)),/byte limit/);
+ assert.throws(()=>nwDecodeNativeDocument(raw),/byte limit/);
+});
+test('unsupported archive, workspace and invalid physical world refuse without repair',()=>{
+ const cases=[
+  [d=>d.formatVersion=2,/format/],
+  [d=>d.project.schemaVersion=11,/schema version/],
+  [d=>d.workspace.schemaVersion=1,/workspace version/],
+  [d=>d.workspace.view.camera.zoom=0,/camera range/],
+  [d=>d.savedAt='2026-02-31T00:00:00.000Z',/timestamp/],
+  [d=>d.extensions={future:{required:true,data:{}}},/envelope/],
+  [d=>d.project.world.entities.find(e=>e.kind==='road').payload.rights='closed',/closed/],
+  [d=>d.project.world.relations.pop(),/terminate/],
+  [d=>d.project.world.entities.find(e=>e.kind==='building').geometry.transform.y=0,/road intersects|building overlap/]
+ ];
+ for(const [mutate,re] of cases){const d=fixture();mutate(d);assert.throws(()=>nwDecodeNativeDocument(bytes(JSON.stringify(d))),re);}
+ assert.throws(()=>nwDecodeNativeDocument(bytes(JSON.stringify(fixture().project))),/envelope/);
+});
+test('exact metering and input immutability on refused encode and decode',()=>{
+ const d=fixture(),before=structuredClone(d),em=nwCreateStructureMeter();
+ const encoded=nwEncodeNativeDocument(d,em),copy=encoded.slice(),ew=em.snapshot().spent;
+ const dw=nwDecodeNativeDocument(encoded).evidence.work.spent;
+ assert.deepEqual(nwEncodeNativeDocument(d,nwCreateStructureMeter(ew)),encoded);
+ assert.throws(()=>nwEncodeNativeDocument(d,nwCreateStructureMeter(ew-1)),/work exhausted/);
+ assert.equal(nwDecodeNativeDocument(encoded,nwCreateStructureMeter(dw)).evidence.work.remaining,0);
+ assert.throws(()=>nwDecodeNativeDocument(encoded,nwCreateStructureMeter(dw-1)),/work exhausted/);
+ assert.deepEqual(d,before);assert.deepEqual(encoded,copy);
+});
+test('encoder rejects accessors without evaluation and invalid Unicode before publication',()=>{
+ const d=fixture();let invoked=false;
+ Object.defineProperty(d,'appVersion',{enumerable:true,get(){invoked=true;throw Error('getter');}});
+ assert.throws(()=>nwEncodeNativeDocument(d),/accessor/);assert.equal(invoked,false);
+ const q=fixture();q.project.world.name='broken \ud800';
+ assert.throws(()=>nwEncodeNativeDocument(q),/surrogate/);
+});

@@ -63,3 +63,7 @@ The [approved amendment](../plans/0.3x/ares-project-deregulation.md) supersedes 
 
 ## Ascension D-07 — owner-approved staged cadence
 See [the current Ascension qualification amendment](../plans/0.3x/ares-project-deregulation.md#owner-approved-ascension-staged-qualification-cadence). Incremental D-07.2–D-07.5 extractions use Fast Checks plus Scout by default; significant changes escalate to Vanguard and behavior-sensitive completed architectural milestones to Treasury. D-07.6–D-07.8 use Vanguard plus interactive tests; D-07.9 requires Treasury and browser qualification. Existing exact-head evidence, all safety and review-ready/main gates, separate merge/publish approvals, and baseline protections remain unchanged. No automatic Treasury rerun after every extraction.
+
+
+## Operation Fireproof — New World integration discipline (owner approved)
+Follow [Operation Fireproof](../plans/0.4x/operation-fireproof.md) before each in-scope feature push on PR165: dependency/consumer audit, explicit contract and acceptance review, second-pass diff review, reuse test-only camera/effect helpers and manifest-backed mounted inventory, and track first-pass results and actual failures. Preserve existing independent manifest admission tests and complete regression coverage, no added routine CI jobs or local CI duplication. Targets are prospective, not qualified outcomes. No change to review-ready/main/publish gates. Continue approved Transformer I3 after exact-head Fireproof qualification.

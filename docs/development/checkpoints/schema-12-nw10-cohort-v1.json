@@ -1,0 +1,2966 @@
+{
+  "version": 1,
+  "head": "e088f2ef7fe15e32f1c0efc8f900895b033bfbcf",
+  "fastChecks": 46557227285,
+  "job": 142335361052,
+  "browser": 46557227161,
+  "artifact": 15444131934,
+  "stats": {
+    "off": {
+      "trials": 36,
+      "committed": 18,
+      "review": 5784908,
+      "apply": 5460290,
+      "adoption": 2111184
+    },
+    "warm": {
+      "trials": 36,
+      "committed": 18,
+      "review": 3038676,
+      "apply": 5464154,
+      "adoption": 2368584
+    }
+  },
+  "rows": [
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "parcel",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 9300,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 29372,
+        "remaining": 1970628
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 49706,
+        "remaining": 3950294
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "896ce8b3c7b4e1098a7b55b36ec6296632f4584a6e6e66dbd36d44b334f39a2b",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:53",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "parcel",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 10321,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 19832,
+        "remaining": 1980168
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 49786,
+        "remaining": 3950214
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "896ce8b3c7b4e1098a7b55b36ec6296632f4584a6e6e66dbd36d44b334f39a2b",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:53",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 204
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "access",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 9300,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 54233,
+        "remaining": 1945767
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 59067,
+        "remaining": 3940933
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "587a1b1034b912df0ed6d97eb3be9ef9a21ac0f23cc703d2885c234ffb045616",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:17",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:25",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "access",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 10321,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 32909,
+        "remaining": 1967091
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 59146,
+        "remaining": 3940854
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "587a1b1034b912df0ed6d97eb3be9ef9a21ac0f23cc703d2885c234ffb045616",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:17",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:25",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 203
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "combined",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 9300,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 81230,
+        "remaining": 1918770
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 65141,
+        "remaining": 3934859
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "99896bd617701fd95312c6b25f72492828d40f171f9c8e1d0a52838d1e7a145b",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:10",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:17",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:18",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:25",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:26",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:37",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "combined",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 10321,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 47490,
+        "remaining": 1952510
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 65216,
+        "remaining": 3934784
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "99896bd617701fd95312c6b25f72492828d40f171f9c8e1d0a52838d1e7a145b",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:10",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:17",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:18",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:25",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:26",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:37",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 195
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "no-clearance",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": false
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 9300,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 11768,
+        "remaining": 1988232
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "no-clearance",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": false
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 10321,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 4840,
+        "remaining": 1995160
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "protected",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "3d395ad6c7c4b1b442117d97f09c161f441297ccf0c7545530a2bfd889e24a75",
+      "adoptionWork": 9300,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 13241,
+        "remaining": 1986759
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:18; combined Native authority: hard-protected: e:00000000000000000000000000000002:18",
+      "result": "3d395ad6c7c4b1b442117d97f09c161f441297ccf0c7545530a2bfd889e24a75",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "protected",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "3d395ad6c7c4b1b442117d97f09c161f441297ccf0c7545530a2bfd889e24a75",
+      "adoptionWork": 10321,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 6285,
+        "remaining": 1993715
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:18; combined Native authority: hard-protected: e:00000000000000000000000000000002:18",
+      "result": "3d395ad6c7c4b1b442117d97f09c161f441297ccf0c7545530a2bfd889e24a75",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "road",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:63",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 9300,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 76,
+        "remaining": 1999924
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 42,
+      "kind": "road",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:63",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "adoptionWork": 10321,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 76,
+        "remaining": 1999924
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "e09fcae25f02fdfee0cf04a8a80368ed31260b8ed2294a1576375e34e9f4361a",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "parcel",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 9300,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 29372,
+        "remaining": 1970628
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 49706,
+        "remaining": 3950294
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "6418137b4ecc4657e69b267d3c1bd718c6a65840a86506bd9ce4c81ec33b5c39",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:53",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "parcel",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:53",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 10321,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 19832,
+        "remaining": 1980168
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 49786,
+        "remaining": 3950214
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "6418137b4ecc4657e69b267d3c1bd718c6a65840a86506bd9ce4c81ec33b5c39",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:53",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 204
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "access",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 9300,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 54233,
+        "remaining": 1945767
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 59067,
+        "remaining": 3940933
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "2111ccc97dd74a43d446beed3fad5dcd3295e963713e5b2a3c235f6068fd2ddb",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:17",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:25",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "access",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 10321,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 33069,
+        "remaining": 1966931
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 59146,
+        "remaining": 3940854
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "2111ccc97dd74a43d446beed3fad5dcd3295e963713e5b2a3c235f6068fd2ddb",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:17",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:25",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 203
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "combined",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 9300,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 80990,
+        "remaining": 1919010
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 64981,
+        "remaining": 3935019
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "995b28befb0471e01b7fae1a8cfc1f0598a6620e01fc8e64e7152cccc5238967",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:10",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:17",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:18",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:25",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:26",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:37",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "combined",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 10321,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 47490,
+        "remaining": 1952510
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 65056,
+        "remaining": 3934944
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "995b28befb0471e01b7fae1a8cfc1f0598a6620e01fc8e64e7152cccc5238967",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:10",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:17",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:18",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:25",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:26",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:37",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 195
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "no-clearance",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": false
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 9300,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 11768,
+        "remaining": 1988232
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "no-clearance",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": false
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 10321,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 4840,
+        "remaining": 1995160
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "protected",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "a0d8936be453868246ec4fa8a87bb3edfafcada9058ba84176c3a117c7db3086",
+      "adoptionWork": 9300,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 13241,
+        "remaining": 1986759
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:18; combined Native authority: hard-protected: e:00000000000000000000000000000002:18",
+      "result": "a0d8936be453868246ec4fa8a87bb3edfafcada9058ba84176c3a117c7db3086",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "protected",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:17",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "a0d8936be453868246ec4fa8a87bb3edfafcada9058ba84176c3a117c7db3086",
+      "adoptionWork": 10321,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 6285,
+        "remaining": 1993715
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:18; combined Native authority: hard-protected: e:00000000000000000000000000000002:18",
+      "result": "a0d8936be453868246ec4fa8a87bb3edfafcada9058ba84176c3a117c7db3086",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "road",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:63",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 9300,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 76,
+        "remaining": 1999924
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "small",
+      "seed": 2026,
+      "kind": "road",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:63",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "adoptionWork": 10321,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 76,
+        "remaining": 1999924
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "f655b2a1301dfd1c4e91fd270430d2430217f772117b0ce5893ce469fb27e1b8",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "parcel",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:155",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 41740,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 114700,
+        "remaining": 1885300
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 188663,
+        "remaining": 3811337
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "88f0e4e3c6b067e5deeb95c963af42b5f7462ee71bc57f0c789010bbeaafbc1d",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:155",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "parcel",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:155",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 46648,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 69732,
+        "remaining": 1930268
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 188861,
+        "remaining": 3811139
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "88f0e4e3c6b067e5deeb95c963af42b5f7462ee71bc57f0c789010bbeaafbc1d",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:155",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 558
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "access",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 41740,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 216129,
+        "remaining": 1783871
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 230262,
+        "remaining": 3769738
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "182219d0ffa869b8c04bcd86ab71734a8a366ea89b15e06c2e47ed8f2233c150",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:49",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:73",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "access",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 46648,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 120019,
+        "remaining": 1879981
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 230459,
+        "remaining": 3769541
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "182219d0ffa869b8c04bcd86ab71734a8a366ea89b15e06c2e47ed8f2233c150",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:49",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:73",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 557
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "combined",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 41740,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 331732,
+        "remaining": 1668268
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 267991,
+        "remaining": 3732009
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "ae7286257d6ba63697829b49ab4ddf58f8b9359a3e173c5ae268fb881ec98f0a",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:106",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:26",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:49",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:50",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:73",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:74",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "combined",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 46648,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 179550,
+        "remaining": 1820450
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 268184,
+        "remaining": 3731816
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "ae7286257d6ba63697829b49ab4ddf58f8b9359a3e173c5ae268fb881ec98f0a",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:106",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:26",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:49",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:50",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:73",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:74",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 549
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "no-clearance",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": false
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 41740,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 33906,
+        "remaining": 1966094
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "no-clearance",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": false
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 46648,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 13390,
+        "remaining": 1986610
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "protected",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "0c36ebb3f7713a590e2f971a6918c88ac8ed54c494d5aaccab08ce721d3023dc",
+      "adoptionWork": 41740,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 38364,
+        "remaining": 1961636
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:50; combined Native authority: hard-protected: e:00000000000000000000000000000002:50",
+      "result": "0c36ebb3f7713a590e2f971a6918c88ac8ed54c494d5aaccab08ce721d3023dc",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "protected",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "0c36ebb3f7713a590e2f971a6918c88ac8ed54c494d5aaccab08ce721d3023dc",
+      "adoptionWork": 46648,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 17756,
+        "remaining": 1982244
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:50; combined Native authority: hard-protected: e:00000000000000000000000000000002:50",
+      "result": "0c36ebb3f7713a590e2f971a6918c88ac8ed54c494d5aaccab08ce721d3023dc",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "road",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:183",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 41740,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 195,
+        "remaining": 1999805
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 42,
+      "kind": "road",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:183",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "adoptionWork": 46648,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 195,
+        "remaining": 1999805
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "3607735c79744deb6eb4546c7168ac5e6ccddf1b54bdf4069a7919f13fa02a02",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "parcel",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:155",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 41680,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 114580,
+        "remaining": 1885420
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 188483,
+        "remaining": 3811517
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "a52a360ed59b924f05026e675da78dfb7b306a70dc6afd5b4ee29a7e9dabd8af",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:155",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "parcel",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:155",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 46588,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 69732,
+        "remaining": 1930268
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 188681,
+        "remaining": 3811319
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "a52a360ed59b924f05026e675da78dfb7b306a70dc6afd5b4ee29a7e9dabd8af",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:155",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 558
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "access",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 41680,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 215889,
+        "remaining": 1784111
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 230022,
+        "remaining": 3769978
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "171e2d6961554f98ea197b9ef8eaee04742ba552af6ebbd4584171248760d2d7",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:49",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:73",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "access",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 46588,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 120099,
+        "remaining": 1879901
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 230219,
+        "remaining": 3769781
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "171e2d6961554f98ea197b9ef8eaee04742ba552af6ebbd4584171248760d2d7",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:49",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:73",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 557
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "combined",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 41680,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 331352,
+        "remaining": 1668648
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 267651,
+        "remaining": 3732349
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "4a9b44bd5a9dc15b273d96f0dfad74d674b79a5ecf2af64a22c9d61324e6966b",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:106",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:26",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:49",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:50",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:73",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:74",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "combined",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 46588,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 179770,
+        "remaining": 1820230
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 267844,
+        "remaining": 3732156
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "4a9b44bd5a9dc15b273d96f0dfad74d674b79a5ecf2af64a22c9d61324e6966b",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:106",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:26",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:49",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:50",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:73",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:74",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 549
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "no-clearance",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": false
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 41680,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 33906,
+        "remaining": 1966094
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "no-clearance",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": false
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 46588,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 13390,
+        "remaining": 1986610
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "protected",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "76e122be8b5487691d3396aec68d689f357a6899c104aebf619441d86a9a4d33",
+      "adoptionWork": 41680,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 38404,
+        "remaining": 1961596
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:50; combined Native authority: hard-protected: e:00000000000000000000000000000002:50",
+      "result": "76e122be8b5487691d3396aec68d689f357a6899c104aebf619441d86a9a4d33",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "protected",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:49",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "76e122be8b5487691d3396aec68d689f357a6899c104aebf619441d86a9a4d33",
+      "adoptionWork": 46588,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 17796,
+        "remaining": 1982204
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:50; combined Native authority: hard-protected: e:00000000000000000000000000000002:50",
+      "result": "76e122be8b5487691d3396aec68d689f357a6899c104aebf619441d86a9a4d33",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "road",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:183",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 41680,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 195,
+        "remaining": 1999805
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "medium",
+      "seed": 2026,
+      "kind": "road",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:183",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "adoptionWork": 46588,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 195,
+        "remaining": 1999805
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "1d3362145dfc961a1d2d7eda0d0caa945f9a90c2f0267e75da96eb1b3bbf0595",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "parcel",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:307",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 124932,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 311542,
+        "remaining": 1688458
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 500274,
+        "remaining": 3499726
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "ee217809a8f0689147d4f952e527d576f597628d30773c7183a5b95cd3559a57",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:307",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "parcel",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:307",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 140453,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 172906,
+        "remaining": 1827094
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 500646,
+        "remaining": 3499354
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "ee217809a8f0689147d4f952e527d576f597628d30773c7183a5b95cd3559a57",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:307",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 1080
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "access",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 124932,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 597599,
+        "remaining": 1402401
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 624769,
+        "remaining": 3375231
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "fb7bddd6eda1370117429586f2a95e5c1155df52953a2ea0ef03140bcc0088cd",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:145",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:97",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "access",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 140453,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 308159,
+        "remaining": 1691841
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 625140,
+        "remaining": 3374860
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "fb7bddd6eda1370117429586f2a95e5c1155df52953a2ea0ef03140bcc0088cd",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:145",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:97",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        }
+      ],
+      "maintenanceWork": 1079
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "combined",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 124932,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 915542,
+        "remaining": 1084458
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 744832,
+        "remaining": 3255168
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "e2be1db4ffb017a477d8405d9948e59bf9e28125a62ee4006d960b7c5b07fab9",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:145",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:146",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:209",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:50",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:97",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:98",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "combined",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 140453,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 464182,
+        "remaining": 1535818
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 745199,
+        "remaining": 3254801
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "e2be1db4ffb017a477d8405d9948e59bf9e28125a62ee4006d960b7c5b07fab9",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:145",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:146",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:209",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:50",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:97",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:98",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 1071
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "no-clearance",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": false
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 124932,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 67010,
+        "remaining": 1932990
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "no-clearance",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": false
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 140453,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 26250,
+        "remaining": 1973750
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "protected",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "f5cb45f6db7990159b113ffa301efdd041a6878f3ded47f843949539c22155ea",
+      "adoptionWork": 124932,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 75965,
+        "remaining": 1924035
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:98; combined Native authority: hard-protected: e:00000000000000000000000000000002:98",
+      "result": "f5cb45f6db7990159b113ffa301efdd041a6878f3ded47f843949539c22155ea",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "protected",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 23,
+        "dy": 2,
+        "allowClearance": true
+      },
+      "base": "f5cb45f6db7990159b113ffa301efdd041a6878f3ded47f843949539c22155ea",
+      "adoptionWork": 140453,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 35017,
+        "remaining": 1964983
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:98; combined Native authority: hard-protected: e:00000000000000000000000000000002:98",
+      "result": "f5cb45f6db7990159b113ffa301efdd041a6878f3ded47f843949539c22155ea",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "road",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:361",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 124932,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 370,
+        "remaining": 1999630
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 42,
+      "kind": "road",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:361",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "adoptionWork": 140453,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 370,
+        "remaining": 1999630
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "adb85ec4937ee05b5da76874738002cbcc70de1bb2cd125fca866fa03fbae6be",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "parcel",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:307",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 124912,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 311502,
+        "remaining": 1688498
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 500214,
+        "remaining": 3499786
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "01073191181ddd7ef9990c2687d92cf94ba1dfdf1171b53f5719a0dd10ed5e7f",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:307",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "parcel",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:307",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 140433,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 172906,
+        "remaining": 1827094
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 500586,
+        "remaining": 3499414
+      },
+      "outcome": "committed",
+      "strategy": "direct",
+      "result": "01073191181ddd7ef9990c2687d92cf94ba1dfdf1171b53f5719a0dd10ed5e7f",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:307",
+          "kind": "parcel",
+          "action": "translate"
+        }
+      ],
+      "maintenanceWork": 1080
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "access",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 124912,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 597519,
+        "remaining": 1402481
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 624689,
+        "remaining": 3375311
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "0a22a36c31d024c37e8fe6f151de5262b465db3dbd742eae76881d0f70709273",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:145",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:97",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "access",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 1,
+        "dy": 0,
+        "allowClearance": false
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 140433,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 308159,
+        "remaining": 1691841
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 625060,
+        "remaining": 3374940
+      },
+      "outcome": "committed",
+      "strategy": "access",
+      "result": "0a22a36c31d024c37e8fe6f151de5262b465db3dbd742eae76881d0f70709273",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:145",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:97",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        }
+      ],
+      "maintenanceWork": 1079
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "combined",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 124912,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 915522,
+        "remaining": 1084478
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 744772,
+        "remaining": 3255228
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "ad05395f23b4fa5a4ce046c1b32612b52b015edd08c74c6812973cad0a729bb8",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:145",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:146",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:209",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:50",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:97",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:98",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "combined",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 140433,
+      "review": {
+        "success": true,
+        "limit": 2000000,
+        "spent": 464402,
+        "remaining": 1535598
+      },
+      "apply": {
+        "success": true,
+        "limit": 4000000,
+        "spent": 745139,
+        "remaining": 3254861
+      },
+      "outcome": "committed",
+      "strategy": "combined",
+      "result": "ad05395f23b4fa5a4ce046c1b32612b52b015edd08c74c6812973cad0a729bb8",
+      "effects": [
+        {
+          "id": "e:00000000000000000000000000000002:1",
+          "kind": "accessPath",
+          "action": "reshape",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:145",
+          "kind": "connection",
+          "action": "rebind",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:146",
+          "kind": "connection",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:2",
+          "kind": "accessPath",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:209",
+          "kind": "admin-owner",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:50",
+          "kind": "access-binding",
+          "action": "retire",
+          "actor": "automated"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:97",
+          "kind": "building",
+          "action": "translate",
+          "actor": "manual"
+        },
+        {
+          "id": "e:00000000000000000000000000000002:98",
+          "kind": "building",
+          "action": "retire",
+          "actor": "automated"
+        }
+      ],
+      "maintenanceWork": 1071
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "no-clearance",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": false
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 124912,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 67010,
+        "remaining": 1932990
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "no-clearance",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": false
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 140433,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 26250,
+        "remaining": 1973750
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch",
+      "result": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "protected",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "ee4fa9e46464f1df71dd8e391c41a8c4b386b44a4a3359f2565dcf84065ffc81",
+      "adoptionWork": 124912,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 76005,
+        "remaining": 1923995
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:98; combined Native authority: hard-protected: e:00000000000000000000000000000002:98",
+      "result": "ee4fa9e46464f1df71dd8e391c41a8c4b386b44a4a3359f2565dcf84065ffc81",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "protected",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:97",
+        "dx": 25,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "ee4fa9e46464f1df71dd8e391c41a8c4b386b44a4a3359f2565dcf84065ffc81",
+      "adoptionWork": 140433,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 35057,
+        "remaining": 1964943
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified coordinated movement: direct Native world geometry: building overlap or touch; access Native world geometry: building overlap or touch; clearance Native authority: hard-protected: e:00000000000000000000000000000002:98; combined Native authority: hard-protected: e:00000000000000000000000000000002:98",
+      "result": "ee4fa9e46464f1df71dd8e391c41a8c4b386b44a4a3359f2565dcf84065ffc81",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "road",
+      "mode": "off",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:361",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 124912,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 370,
+        "remaining": 1999630
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "maintenanceWork": 0
+    },
+    {
+      "preset": "large",
+      "seed": 2026,
+      "kind": "road",
+      "mode": "warm",
+      "intent": {
+        "targetId": "e:00000000000000000000000000000002:361",
+        "dx": 0,
+        "dy": 1,
+        "allowClearance": true
+      },
+      "base": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "adoptionWork": 140433,
+      "review": {
+        "success": false,
+        "limit": 2000000,
+        "spent": 370,
+        "remaining": 1999630
+      },
+      "apply": null,
+      "outcome": "refused",
+      "strategy": null,
+      "reason": "Native coordination: no verified supported movement: Native move: road move would disconnect an existing access station",
+      "result": "d6004ecea47f34edbe6fcb7bcfc8bde16382f6fdc3ce1038df9704e7d6cdc906",
+      "maintenanceWork": 0
+    }
+  ]
+}

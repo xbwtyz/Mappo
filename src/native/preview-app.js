@@ -1,0 +1,1673 @@
+import {nwCreateEditorCommands} from './preview-editor-commands.js';
+import {nwCreateApiPlayground} from './preview-api-playground.js';
+import {nwCreateAuthority} from './world-authority.js';
+import {nwCreateWorkbench} from './preview-workbench.js';
+import { NW_TRANSLATION_MAX } from './world-primitives.js';
+import {NW_SURVEY_LIMIT,nwSurveyMeasure,nwSurveySelection,nwSurveyText,nwDrawSurvey} from './preview-survey.js';
+import {NW_ADMIN_LAYERS,nwAdminLayerPlan,nwAdminFilter,nwAdminBulk,nwAdminRelated,nwAdminFocus,nwCreateSavedGroups} from './preview-administration.js';
+import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap,nwAngularReference,nwAngularSnap,nwWeldSnapInventory,nwWeldSnap } from './preview-snap.js';
+import { nwCreateRecoverySlot } from './preview-intelligence.js';
+import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwPreferenceLabel,nwLoadPreferences,nwSavePreferences} from './preview-preferences.js';
+import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
+import { nwVertexGuide,nwVertexPick,nwVertexVisual,nwDrawVertexGuide } from './preview-vertices.js';
+import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
+import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diagnostics.js';
+import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
+import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
+import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
+import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwContextSelection,nwNextOverlap,nwInspectEntity } from './preview-inspection.js';
+import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
+import { nwInteriorSplitPoint } from './world-geometry.js';
+import { NW_ARCHIVE_LIMITS } from './world-archive.js';
+import { nwCreatePublicApi } from './public-api.js';
+import { nwAreaHandleLayout,nwLocalScaleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
+import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
+import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
+// Editor-only preference: never modify external API requests.
+export function nwEditorConnectivityRequest(request,enabled,policy,targetKind){
+ if(!enabled||Object.hasOwn(request,'allowAccessLoss')||request.directOnly===true||
+    !policy.permissiveOperations.includes(request.operation)||request.operation==='translate'&&['parcel','region','settlement'].includes(targetKind))return request;
+ return {...request,allowAccessLoss:true};
+}
+export function nwEditorConnectivityText(review){
+ if(!review)return '';
+ const connectivity=review.connectivity;
+ const ids=connectivity?.authorizedLossIds??[],op=review.intent?.operation;
+ let message=op==='access-disconnect'?'Explicit disconnect — review affected records before Apply':
+  op==='access-reconnect'?'Reconnect access — review affected records before Apply':
+  op==='access-regenerate'?'Regenerate access — review replacement records before Apply':
+  connectivity?.mode!=='permissive'?'Strict connectivity preservation':
+  ids.length?'Access loss — '+ids.length+' building(s) will become disconnected. Review before Apply: '+ids.join(', '):'Permissive recovery — no new disconnections';
+ if(op==='access-disconnect'&&ids.length)message+=': '+ids.join(', ');
+ // Count only actual reviewed access-path effects. A creation and retirement
+ // may concern different consumers, so do not infer one-to-one replacements.
+ const paths=(review.effects??[]).filter(e=>e.kind==='accessPath');
+ const counts=new Map();for(const e of paths)counts.set(e.action,(counts.get(e.action)||0)+1);
+ const labels={create:'created',retire:'retired',reshape:'reshaped',move:'moved'};
+ const changes=[...counts].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([action,n])=>n+' '+(Object.hasOwn(labels,action)?labels[action]:action));
+ message+=' | Access paths: '+(changes.length?changes.join(', '):'no changes');
+ if(review.policyTransfers?.length){
+  message+=' | Direct rule transfers ('+review.policyTransfers.length+'): '+review.policyTransfers.map(r=>r.from+' → '+r.to+' ['+r.actor+' / '+r.action+' / '+r.decision+']').join('; ');
+ }else if(op==='access-regenerate'&&review.intent.transferPolicy===true)message+=' | No direct rules to transfer';
+ return message;
+}
+export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
+ const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
+ const host=nwCreateEditorHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
+ let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null;
+ let landDraft=null;
+ let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
+ const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
+ let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[],presentedConnectivity=null;
+ let selectedIds=[],moveKey=false,hoverPoint=null,hoverId=null,hoverFrame=null,pickView=null,pickIds=null,groupMovable=false,groupClearance=false,groupMode=false,previousUnified=true;
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:requestPublicReview,isReviewCurrent:r=>host.isReviewCurrent(r),requestApply:requestPublicApply,requestCancel:requestPublicCancel,requestHistory:requestPublicHistory,getHistory:()=>host.history(),getWork:()=>nwEditorHostWork(host),requestGenerate:requestPublicGenerate,requestOpen:requestPublicOpen,requestSave:workspace=>host.save(workspace),onError:reportError,onFault:showRuntimeFault});
+ function previewEditorRequest(request,reference){
+  return integration.api.edit.preview(nwEditorConnectivityRequest(request,el('nw-allow-access-loss').checked,integration.api.edit.connectivityPolicy(),request.operation==='translate'?host.view().document.project.world.entities.find(e=>e.id===request.targetId)?.kind:undefined),reference);
+ }
+ Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
+ const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
+ const blocked=()=>status('Apply or cancel this edit first',true);
+ const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!review||!!gesture||(!!roadDraft||!!landDraft),onBlocked:blocked,onLayout:()=>{cancelGesture();layoutFitPending=true;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
+ function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;}
+ let presenting=false,recoveryTimer=null,recoveryEnabled=false,restoringRecovery=false;
+ const recovery=nwCreateRecoverySlot(()=>win.localStorage);
+ const preferenceStorage=()=>win.localStorage,loadedPreferences=nwLoadPreferences(preferenceStorage);
+ let editorPreferences=loadedPreferences.value;
+ function preferenceStatus(message){el('nw-pref-status').textContent=message;}
+ function syncPreferences(){
+  const {keys,fields}=editorPreferences;
+  for(const name of Object.keys(NW_PREF_KEYS))el('nw-pref-'+name).value=keys[name];
+  for(const [id,value] of Object.entries(fields)){const field=el(id);if(typeof value==='boolean')field.checked=value;else field.value=value;}
+  const label=name=>nwPreferenceLabel(keys[name]);
+  el('nw-pref-help').textContent='Hover to inspect; click to select. '+label('cycle')+' cycles overlapping objects; right-click to select or add an overlap. Hold '+label('move')+' + left drag to move the selection; ordinary drag pans. Shift + click toggles selection; Shift + drag adds enclosed objects.';
+  el('nw-pref-nudge-help').textContent='Nudge: up '+label('up')+', down '+label('down')+', left '+label('left')+', right '+label('right')+'. Delete previews deletion; '+label('apply')+' applies, Esc cancels.';
+  el('nw-pref-axis-help').textContent=label('axisX')+' / '+label('axisY')+': toggle X / Y drag axis before grabbing.';
+  el('nw-apply').textContent='Apply reviewed edit ('+label('apply')+')';
+  for(const hint of doc.querySelectorAll('[data-nw-apply-key]'))hint.textContent=label('apply');
+ }
+ function updatePreferences(reset){
+  if(gesture||review){preferenceStatus('Finish or cancel the reviewed edit first');return;}
+  try{
+   const value=reset?nwPreferenceDefaults():nwValidatePreferences({version:1,keys:Object.fromEntries(Object.keys(NW_PREF_KEYS).map(name=>[name,el('nw-pref-'+name).value])),fields:Object.fromEntries(Object.entries(NW_PREF_FIELDS).map(([id,spec])=>[id,typeof spec.value==='boolean'?el(id).checked:el(id).value]))});
+   editorPreferences=value;moveKey=false;syncPreferences();
+   preferenceStatus(nwSavePreferences(preferenceStorage,value)?(reset?'Defaults restored and saved':'Preferences saved'):'Preferences applied for this session; local storage unavailable');
+  }catch(error){preferenceStatus(error.message);}
+ }
+ el('nw-pref-save').addEventListener('click',()=>updatePreferences(false));
+ el('nw-pref-reset').addEventListener('click',()=>updatePreferences(true));
+ syncPreferences();preferenceStatus(loadedPreferences.message||'Defaults active; save changes explicitly');
+ function recoveryStatus(message){el('nw-recovery-status').textContent=message;}
+ function syncRecovery(){
+  try{
+   const state=recovery.inspect();el('nw-recovery-restore').disabled=!state.present;el('nw-recovery-previous').disabled=state.valid<2;el('nw-recovery-clear').disabled=!state.present;
+   return state;
+  }catch{for(const id of ['nw-recovery-restore','nw-recovery-previous','nw-recovery-clear'])el(id).disabled=true;recoveryStatus('Local storage unavailable or ambiguous checkpoints');return null;}
+ }
+ function flushRecovery(){
+  if(recoveryTimer!==null){win.clearTimeout(recoveryTimer);recoveryTimer=null;}
+  if(!recoveryEnabled||!host.view())return;
+  try{const saved=recovery.write(new TextEncoder().encode(integration.api.world.exportArchive()));syncRecovery();recoveryStatus('Local checkpoint saved · revision '+host.view().revision+' · '+saved.valid+' valid generation(s)');}
+  catch(error){syncRecovery();recoveryStatus('Checkpoint not saved; earlier valid checkpoints retained if available');integration.recordObservation('checkpoint',error);}
+ }
+ function scheduleRecovery(){if(!recoveryEnabled||restoringRecovery)return;if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=win.setTimeout(flushRecovery,750);}
+ function downloadBytes(bytes,name,type){const url=URL.createObjectURL(new Blob([bytes],{type})),a=doc.createElement('a');a.href=url;a.download=name;a.click();win.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ function showRuntimeFault(error,fault){
+  const prefix=fault.committed?'World accepted at revision '+fault.revision+' · '+fault.stage+' fault: ':'Application fault: ';
+  status(prefix+fault.message,true);
+  try{win.console?.error('Mappo '+fault.stage+' fault',error);}catch{}
+ }
+ function reportError(error){
+  nwObserveFailure(()=>{
+   const message=typeof error?.message==='string'?error.message:'Unexpected operation failure';
+   if(diagnosticError===error&&el('nw-status').textContent===message)return;
+   diagnosticError=nwGetDiagnostic(error)?error:null;diagnosticCache=null;status(message,true);
+   if(!diagnosticError)integration.reportFault(error,{stage:'command'});
+   else integration.recordObservation('command',error,{operation:review?.intent.operation});
+   paint();
+  },error,{stage:'command'});
+ }
+ function finishAccepted(result,reason,presentation){
+  openRequest++;review=null;nudge=null;vertexKeys=[];vertexBase=null;
+  presenting=true;
+  try{return nwFinishAccepted(result,{present:presentation,repair:v=>{clearReview();show(v,true);},notify:()=>{integration.publish(reason);scheduleRecovery();},report:(e,c)=>integration.reportFault(e,c)});}
+  finally{presenting=false;}
+ }
+ function diagnosticOverlay(view){
+  if(diagnosticCache?.view===view&&diagnosticCache.error===diagnosticError&&diagnosticCache.review===review)return diagnosticCache.overlay;
+  const overlay=nwBuildDiagnosticOverlay(view,diagnosticError,review);
+  diagnosticCache={view,error:diagnosticError,review,overlay};
+  const panel=el('nw-diagnostic');panel.hidden=!overlay;
+  if(overlay){
+   const d=overlay.diagnostic;
+   panel.dataset.code=d?.code||'REVIEW_RETIREMENT';
+   el('nw-diagnostic-code').textContent=d?d.code:'Proposed retirement — not applied';
+   el('nw-diagnostic-message').textContent=d?d.message:'Retirement requires explicit approval of the reviewed effects.';
+   const refs=d?.geometryRefs||[];el('nw-diagnostic-precision').textContent=refs.map(r=>r.part+' · '+r.recordId+(r.polygonIndex!==undefined?' · polygon '+(r.polygonIndex+1)+' / ring '+r.ringIndex:'')+(r.index!==undefined?' / index '+r.index:'')).join(' | ');
+   el('nw-diagnostic-records').textContent=overlay.records.length+' located accepted record(s)'+(overlay.unlocatedCount?' · '+overlay.unlocatedCount+' without drawable geometry':'')+(overlay.causes.length?' · '+overlay.causes.length+' rejected strategy cause(s)':'')+(overlay.retirementCount?' · '+overlay.retirementCount+' proposed retirement(s)':'')+(overlay.records.length?' · outlines show accepted positions, not failed destinations':' · no verified map location');
+   el('nw-diagnostic-focus').disabled=!overlay.bounds;
+   const list=el('nw-diagnostic-causes');list.replaceChildren();
+   for(const cause of overlay.causes){const li=doc.createElement('li');li.textContent=cause.code+' — '+cause.message;list.append(li);}
+  }else{delete panel.dataset.code;}
+  return overlay;
+ }
+ function dimensions(){const r=canvas.getBoundingClientRect();return {width:Math.max(1,r.width),height:Math.max(1,r.height)};}
+ function pivotFields(){
+  if(el('nw-pivot-mode').value==='center')return {};
+  const x=el('nw-pivot-x').value,y=el('nw-pivot-y').value;
+  if(!x.trim()||!y.trim()||![Number(x),Number(y)].every(n=>Number.isFinite(n)&&Math.abs(n)<=NW_LIMITS.coordinate))return null;
+  return {pivot:{x:Number(x)||0,y:Number(y)||0}};
+ }
+ function syncPivot(pivot){
+  el('nw-pivot-mode').value=pivot?'custom':'center';
+  if(pivot){el('nw-pivot-x').value=String(pivot.x);el('nw-pivot-y').value=String(pivot.y);}
+  syncPivotInputs();
+ }
+ function syncPivotInputs(){
+  const enabled=el('nw-pivot-mode').value==='custom';
+  el('nw-pivot-x').disabled=!enabled;el('nw-pivot-y').disabled=!enabled;
+ }
+ function areaHandles(view,width,height,plan=view.plan,pivotOverride){
+  const fields=pivotFields(),pivot=pivotOverride??fields?.pivot??null,local=workbench.active()==='scale'&&el('nw-scale-space').value==='local'&&selectedIds.length===1&&inspectorRoots[0]?.kind==='building';
+  const layout=fields===null?null:local?nwLocalScaleLayout(plan,selectedIds,camera,width,height,inspectorRoots[0].geometry.transform.rotation,pivot):nwAreaHandleLayout(plan,selectedIds,camera,width,height,pivot);
+  if(!layout)return null;
+  // Respect root permissions in the affordances; the transaction still
+  // independently checks all dependent records and exact effects.
+  const denied={move:!!permissionReason('translate'),rotate:!!permissionReason('rotate'),scale:!!permissionReason('reshape')};
+  return {...layout,handles:layout.handles.filter(h=>!denied[h.kind])};
+ }
+ // Instruments follow the visible geometry, not an invisible accepted pose.
+ // A live/reviewed rotation or scale retains its original transaction pivot.
+ function guidesVisible(){return !roadDraft&&!landDraft&&!weldPick&&surveyMode==='off'&&vertexMode()==='off'&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive());}
+ function visibleAreaHandles(view,width,height,live=null){
+  const fixedPivot=gesture?.transform?gesture.descriptor.pivot:
+   ['rotate','scale'].includes(review?.intent.operation)?review.intent.pivot??areaHandles(view,width,height)?.pivot:undefined;
+  return areaHandles(view,width,height,live||review?.plan||view.plan,fixedPivot);
+ }
+ let frontageGuide=null,vertexGuide=null,vertexBase=null,vertexKeys=[];
+ function vertexMode(){return el('nw-vertex-mode').value;}
+ function syncVertex(view){
+  vertexBase=view;vertexGuide=selectedId?nwVertexGuide(view.plan,selectedId):null;vertexKeys=[];el('nw-vertex-replacement').value='';
+  el('nw-vertex-mode').disabled=!vertexGuide;if(!vertexGuide)el('nw-vertex-mode').value='off';
+  syncVertexOptions();
+ }
+ function syncVertexOptions(){
+  const mode=vertexMode(),list=el('nw-vertex-index'),rows=mode==='points'?vertexGuide?.points.filter(p=>p.editable):mode==='off'?[]:vertexGuide?.edges;
+  const empty=doc.createElement('option');empty.value='';empty.textContent='Choose control point or edge';
+  list.replaceChildren(empty,...(rows||[]).map(r=>{const o=doc.createElement('option');o.value=r.key;o.textContent=r.label;return o;}));
+  list.value=vertexKeys.length===1?vertexKeys[0]:'';
+  vertexControls();
+ }
+ function vertexControls(){
+  const mode=vertexMode(),active=!!vertexGuide&&mode!=='off'&&vertexBase===host.view(),ready=active&&!review&&!gesture;
+  el('nw-vertex-index').disabled=!ready;
+  el('nw-vertex-move').disabled=!ready||!vertexKeys.length||mode==='insert'||mode==='edges'&&!vertexGuide.area;
+  el('nw-vertex-insert').disabled=!ready||mode!=='insert'||vertexKeys.length!==1;
+  el('nw-vertex-delete').disabled=!ready||mode!=='points'||!vertexKeys.length;
+  el('nw-vertex-count').textContent=active?vertexKeys.length+' control(s) selected'+(review?' · apply or cancel review':''):'Select one parcel, building, region, settlement, road or access path';
+ }
+ function chooseVertex(key,toggle=false){
+  if(toggle)vertexKeys=vertexKeys.includes(key)?vertexKeys.filter(k=>k!==key):[...vertexKeys,key];else vertexKeys=key?[key]:[];
+  el('nw-vertex-index').value=vertexKeys.length===1?vertexKeys[0]:'';vertexControls();
+ }
+ function vertexIntent(op,dx=0,dy=0){
+  if(vertexBase!==host.view()||!vertexGuide||!vertexKeys.length)throw new NwDiagnosticError('STALE_REVIEW','Select current control points first',{},'editor');
+  const guide=vertexGuide,keys=new Set(vertexKeys),points=guide.points.filter(p=>keys.has(p.key)&&p.editable),edge=guide.edges.find(e=>keys.has(e.key));let q;
+  if(['region','settlement'].includes(guide.kind)){
+   const original=vertexBase.document.project.world.entities.find(e=>e.id===guide.id),polygons=original.geometry.polygons;
+   const moved=new Set(points.map(p=>p.key));
+   if(op==='move'&&vertexMode()==='edges'){if(!edge)throw new NwDiagnosticError('INVALID_INPUT','Choose one boundary edge',{},'editor');for(const key of edge.pointKeys)moved.add(key);}
+   let inserted=null;
+   if(op==='insert'){
+    const raw=el('nw-vertex-fraction').value;if(!edge||!raw.trim())throw new NwDiagnosticError('INVALID_INPUT','Choose edge and interior fraction',{},'editor');
+    inserted=nwInteriorSplitPoint(edge.a,edge.b,Number(raw),nwCreateStructureMeter(2000));if(!inserted)throw new NwDiagnosticError('INVALID_INPUT','Invalid interior split fraction',{},'editor');
+   }
+   const ring=(r,p,h)=>r.flatMap((v,i)=>{
+    const key='p:'+p+':'+h+':'+i;
+    if(op==='delete'&&moved.has(key))return [];
+    if(op==='insert'&&edge.address.polygonIndex===p&&edge.address.ringIndex===h&&edge.address.vertexIndex===i)return [v,inserted];
+    if(op==='move'&&moved.has(key))return [{x:v.x+dx||0,y:v.y+dy||0}];
+    return [v];
+   });
+   return {operation:'container-reshape-polygon',targetId:guide.id,polygons:polygons.map((p,i)=>({outer:ring(p.outer,i,0),holes:p.holes.map((h,j)=>ring(h,i,j+1))}))};
+  }
+  if(op==='insert'){
+   const raw=el('nw-vertex-fraction').value;if(!edge||!raw.trim())throw new NwDiagnosticError('INVALID_INPUT','Choose an edge and interior split fraction',{},'editor');
+   const fraction=Number(raw);q=guide.area?{operation:'vertex-insert',edge:edge.address,fraction}:{operation:'path-point-insert',targetId:guide.id,segmentIndex:edge.address,fraction};
+  }else if(op==='delete')q=guide.area?{operation:'vertex-delete',vertices:points.map(p=>p.address)}:{operation:'path-point-delete',targetId:guide.id,pointIndices:points.map(p=>p.address)};
+  else if(vertexMode()==='edges'){
+   if(!guide.area||!edge)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Select polygon edge or use point mode for paths',{},'editor');
+   q={operation:'edge-move',edge:edge.address,dx,dy};
+  }else q=guide.area?{operation:'vertex-move',vertices:points.map(p=>p.address),dx,dy}:{operation:'path-point-move',targetId:guide.id,pointIndices:points.map(p=>p.address),dx,dy};
+  // Explicitly choose the established recovery family if a simple functional
+  // entrance face is affected. No speculative retry on generic failure.
+  const entity=host.view().document.project.world.entities.find(e=>e.id===guide.id),front=frontageGuide?.current,replacement=el('nw-vertex-replacement').value.trim();
+  if(entity?.kind==='building'&&frontageGuide&&entity.geometry.polygons.length===1&&!entity.geometry.polygons[0].holes.length){
+   const n=entity.geometry.polygons[0].outer.length,ends=front?[front.edgeIndex,(front.edgeIndex+1)%n]:[];
+   const affected=front&&(op==='insert'?edge?.address.vertexIndex===front.edgeIndex:vertexMode()==='edges'?edge&&[edge.address.vertexIndex,(edge.address.vertexIndex+1)%n].some(i=>ends.includes(i)):points.some(p=>ends.includes(p.address.vertexIndex)));
+   if(affected||replacement){if(replacement&&(!/^\\d+$/.test(replacement)||Number(replacement)<1))throw new NwDiagnosticError('INVALID_INPUT','Replacement edge must be a positive one-based index',{},'editor');q={operation:'vertex-frontage',edit:q,...(replacement?{replacementEdge:Number(replacement)-1}:{})};}
+  }else if(replacement)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Replacement frontage requires a simple functional building',{},'editor');
+  return q;
+ }
+ function previewVertexControl(op,dx,dy){
+  if(review||gesture){status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit first');return;}
+  try{const q=vertexIntent(op,dx,dy);previewEditorRequest(q,{session:vertexBase.session,revision:vertexBase.revision});}catch(error){reportError(error);}
+ }
+
+ function syncFrontage(view){
+  frontageGuide=selectedId?nwFrontageGuide(view,selectedId):null;
+  const picker=el('nw-frontage-pick'),list=el('nw-frontage-edge'),btn=el('nw-frontage-preview');
+  picker.checked=false;picker.disabled=!frontageGuide;list.disabled=btn.disabled=!frontageGuide;
+  const options=[];
+  for(const edge of frontageGuide?.edges||[]){
+   const o=doc.createElement('option');o.value=edge.polygonIndex+':'+edge.edgeIndex;
+   o.textContent='Polygon '+(edge.polygonIndex+1)+' · edge '+(edge.edgeIndex+1)+(edge===frontageGuide.current?' (current)':'');options.push(o);
+  }
+  list.replaceChildren(...options);
+  if(frontageGuide?.current)list.value=frontageGuide.current.polygonIndex+':'+frontageGuide.current.edgeIndex;
+  el('nw-frontage-current').textContent=frontageGuide?(frontageGuide.current?'Current: polygon '+(frontageGuide.current.polygonIndex+1)+' · edge '+(frontageGuide.current.edgeIndex+1):'Current entrance is not on a unique exterior edge'):'Select an eligible building';
+ }
+ function selectedFrontageEdge(){
+  return frontageGuide?.edges.find(e=>el('nw-frontage-edge').value===e.polygonIndex+':'+e.edgeIndex);
+ }
+ function previewFrontage(intent,fromApi=false){
+  if(!fromApi){try{return previewEditorRequest(intent,integration.api.edit.vertexReference());}catch(error){reportError(error);return null;}}
+  clearReview();
+  try{
+   review=host.previewFrontage(intent);
+   el('nw-frontage-edge').value=intent.polygonIndex+':'+intent.edgeIndex;
+   el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
+   el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API ':'')+'functional frontage';
+   status('Review entrance relocation and access repair');paint();return review;
+  }catch(error){reportError(error);if(fromApi)throw error;return null;}
+ }
+ function reviewSelectedFrontage(edge){
+  if(!edge||!frontageGuide)return;
+  previewFrontage({operation:'frontage',targetId:frontageGuide.targetId,polygonIndex:edge.polygonIndex,edgeIndex:edge.edgeIndex});
+ }
+ function paint(){
+  try{if(presentedConnectivity!==review){const panel=el('nw-connectivity-review'),message=nwEditorConnectivityText(review);panel.textContent=message;panel.hidden=!message;panel.dataset.loss=String(!!review?.connectivity?.authorizedLossIds?.length);presentedConnectivity=review;}paintScene();}catch(error){if(presenting)throw error;integration.reportFault(error,{stage:'render'});}
+ }
+ function layerPlan(plan){
+  if(!hiddenLayers.size)return plan;
+  if(layerCache?.plan===plan)return layerCache.visible;
+  const visible=nwAdminLayerPlan(plan,hiddenLayers);layerCache={plan,visible};return visible;
+ }
+ function adminAllowed(view,kind=el('nw-kind').value){
+  const origin=el('nw-origin-filter').value;
+  if(filterCache?.view===view&&filterCache.kind===kind&&filterCache.origin===origin)return filterCache.ids;
+  const ids=nwAdminFilter(view.document.project,hiddenLayers,kind,origin);filterCache={view,kind,origin,ids};return ids;
+ }
+ function adminExisting(view=host.view()){return new Set(view.document.project.world.entities.map(e=>e.id));}
+ function adminSync(view=host.view()){
+  if(!view)return;
+  const existing=adminExisting(view),select=el('nw-saved-groups'),prior=select.value,rows=savedGroups.list(existing);
+  const blank=doc.createElement('option');blank.value='';blank.textContent='Choose saved group';
+  select.replaceChildren(blank,...rows.map(r=>{const o=doc.createElement('option');o.value=r.name;o.textContent=r.name+' ('+r.available+'/'+r.count+')';return o;}));
+  if(rows.some(r=>r.name===prior))select.value=prior;
+  el('nw-group-save').disabled=!selectedIds.length||!!review||!!gesture;
+  el('nw-group-recall').disabled=!select.value||!!review||!!gesture;el('nw-group-delete').disabled=!select.value||!!review||!!gesture;
+  el('nw-focus-selection').disabled=!selectedIds.length||!!gesture;el('nw-select-related').disabled=!selectedIds.length||!!review||!!gesture;
+ }
+ function adminIdle(){if(gesture||review||landDraft){status('Finish or cancel the current edit first');return false;}return true;}
+ function adminFocus(){
+  if(gesture||!selectedIds.length)return;
+  const view=host.view(),{width,height}=dimensions(),next=nwAdminFocus(view.plan,selectedIds,width,height);
+  if(next){clearHover();camera=next;paint();}
+ }
+ function adminReveal(ids,view){
+  const selected=new Set(ids);let changed=false;
+  for(const e of view.document.project.world.entities)if(selected.has(e.id)&&hiddenLayers.delete(e.kind)){el('nw-layer-'+e.kind).checked=true;changed=true;}
+  if(changed){layerCache=null;filterCache=null;}
+ }
+ function adminCloseMenu(){insertContextPoint=null;roadContextPoint=null;workbench.closeContext();}
+ function surveyReset(off=false){
+  surveyPoints=[];surveyDone=false;surveyHit=null;surveyView=host.view();
+  if(off){surveyMode='off';el('nw-survey-mode').value='off';}
+  el('nw-survey-result').textContent=surveyMode==='off'?'Choose a survey mode':'Click measurement points; drag or middle-drag to pan';
+  el('nw-survey-finish').disabled=true;el('nw-survey-back').disabled=true;
+ }
+ function surveyReport(){
+  el('nw-survey-back').disabled=!surveyPoints.length;
+  el('nw-survey-finish').disabled=surveyDone||!((surveyMode==='path'&&surveyPoints.length>=2)||(surveyMode==='area'&&surveyPoints.length>=3));
+  const count=surveyPoints.length,required=surveyMode==='distance'?2:surveyMode==='angle'?3:null;
+  if(surveyDone||required===count){
+   try{const result=nwSurveyMeasure(surveyMode,surveyPoints);surveyDone=true;el('nw-survey-finish').disabled=true;el('nw-survey-result').textContent=nwSurveyText(result);}
+   catch(e){surveyDone=false;el('nw-survey-finish').disabled=!(surveyMode==='area'||surveyMode==='path');el('nw-survey-result').textContent=e.message;}
+  }else el('nw-survey-result').textContent=count+' point(s)'+(required?' / '+required:' · Finish when ready');
+ }
+ function surveyClick(screen){
+  const view=host.view();if(surveyView!==view||surveyDone)surveyReset();
+  if(surveyPoints.length===NW_SURVEY_LIMIT||surveyMode==='distance'&&surveyPoints.length===2||surveyMode==='angle'&&surveyPoints.length===3){el('nw-survey-result').textContent='Remove a point or clear the survey first';return;}
+  const {width,height}=dimensions(),raw=nwScreenToWorld(screen,camera,width,height);
+  surveyHit=null;const mode=el('nw-geometry-snap').value;
+  if(mode!=='off'&&el('nw-survey-snap').checked){
+   const inventory=nwSnapInventory(layerPlan(view.plan),[],camera,width,height,Number(el('nw-snap-radius').value),Number(el('nw-snap-pixel-cap').value));
+   surveyHit=nwSnapDisplacement(inventory,raw,{dx:0,dy:0},mode);
+  }
+  const point=surveyHit?.target||raw;
+  if(Math.abs(point.x)>NW_LIMITS.coordinate||Math.abs(point.y)>NW_LIMITS.coordinate){el('nw-survey-result').textContent='Point outside world coordinate limits';return;}
+  surveyPoints.push({x:point.x,y:point.y});surveyReport();
+ }
+ function paintScene(){
+  const view=host.view();if(!view)return;
+  workbench.render({review,gesture,roadDraft:(!!roadDraft||!!landDraft),error:diagnosticError,inspection:inspectorInfo,roots:inspectorRoots,world:view.document.project.world});
+  const {width,height}=dimensions(),dpr=win.devicePixelRatio||1;
+  const cw=Math.max(1,Math.round(width*dpr)),ch=Math.max(1,Math.round(height*dpr));
+  if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(!camera||layoutFitPending){camera=workbench.fit(view.plan.bounds,nwFitCamera);layoutFitPending=false;}
+  const transform=gesture?.transform;
+  const vertexLive=gesture?.vertex&&gesture.moved&&gesture.base===view?nwVertexVisual(view.plan,vertexGuide,gesture.keys,gesture.dx,gesture.dy):null;
+  const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,transform?(gesture.sample?transform==='rotate'?{angle:gesture.sample.angleDegrees*Math.PI/180}:{scaleX:gesture.sample.factorX??gesture.sample.factor,scaleY:gesture.sample.factorY??gesture.sample.factor}:null):{dx:gesture.dx-gesture.offset.dx,dy:gesture.dy-gesture.offset.dy}):null;
+  if(live&&transform){
+   el('nw-live-feedback').textContent=(transform==='rotate'?gesture.sample.angleDegrees+'°':gesture.grip?gesture.sample.factorX+'× X · '+gesture.sample.factorY+'× Y'+(gesture.grip.localFrame?' · local axes':''):gesture.sample.factor+'×')+' · unvalidated'+(gesture.angularHit?' · angle snap: '+gesture.angularHit.kind:'');
+  }else if(live){
+   live.feedback=nwLiveFeedback(gesture.inventory,live,gesture,gesture.snap,gesture.step,gesture.axis);
+   live.motionGuide={start:gesture.start,dx:(gesture.dx-gesture.offset.dx)*gesture.camera.zoom,dy:-(gesture.dy-gesture.offset.dy)*gesture.camera.zoom,axis:gesture.axis};
+   el('nw-live-feedback').textContent=live.feedback.measurement+' · '+live.feedback.hint;
+  }else if(vertexLive)el('nw-live-feedback').textContent=gesture.dx+' m, '+gesture.dy+' m · unvalidated';
+  else el('nw-live-feedback').textContent='';
+  // A moving object is drawn exactly once, on the frozen visual scene
+  // captured at pointerdown. Neither the accepted pose nor the previous
+  // reviewed pose is drawn underneath its live replacement.
+  nwDrawNative(ctx,layerPlan(live?gesture.background:vertexLive||review?.plan||view.plan),camera,width,height,live?null:selectedIds,live,gesture?null:hoverId,gesture?.box&&gesture.moved?{start:gesture.start,end:gesture.end}:null);
+  const overlay=diagnosticOverlay(view);if(!live)nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height);paintRoadDraft(width,height);paintLandDraft(width,height);
+  if(surveyMode!=='off'&&surveyView===view&&!review&&!live){nwDrawSurvey(ctx,surveyPoints,surveyDone&&surveyMode==='area',camera,width,height);if(surveyHit)nwDrawSnap(ctx,surveyHit,camera,width,height);}
+  if(gesture?.geometryHit){nwDrawSnap(ctx,gesture.geometryHit,camera,width,height);el('nw-live-feedback').textContent+=gesture.weldHit?' · release to review junction weld':' · geometry snap: '+gesture.geometryHit.kind;}
+  else if(gesture?.geometryInventory?.overflow)el('nw-live-feedback').textContent+=' · geometry snap unavailable (dense viewport)';
+  else if(gesture?.geometryMode&&!gesture.geometryInventory)el('nw-live-feedback').textContent+=' · invalid geometry snapping settings';
+  if(surveyMode==='off'&&vertexMode()!=='off'&&vertexGuide){nwDrawVertexGuide(ctx,vertexLive||review?nwVertexGuide(vertexLive||review.plan,selectedId):vertexGuide,vertexMode(),review?[]:vertexKeys,camera,width,height,!!review);}
+  if(guidesVisible())
+   nwDrawAreaHandles(ctx,visibleAreaHandles(view,width,height,live),!!review||!!gesture?.edit,workbench.handleMode());
+  if(surveyMode==='off'&&vertexMode()==='off'&&!gesture&&frontageGuide&&(!review||review.intent.operation==='frontage'))nwDrawFrontageGuide(ctx,frontageGuide,review?.intent.operation==='frontage'||el('nw-frontage-pick').checked?selectedFrontageEdge():null,camera,width,height,el('nw-frontage-pick').checked);
+  vertexControls();el('nw-apply').disabled=!review||!!gesture;
+  const weldButton=el('nw-junction-weld');weldButton.disabled=!!review||!!gesture||!selectedId||!view.plan.junctions.some(j=>j.id===selectedId);
+  weldButton.textContent=weldPick?'Cancel weld':'Weld to junction';weldButton.setAttribute('aria-pressed',String(!!weldPick));
+  el('nw-weld-hint').textContent=weldPick?'Source junction '+weldPick.sourceId.split(':').at(-1)+' · choose a distinct destination on map · Esc cancels':review?.intent.operation==='junction-weld'?'Review weld · E applies · Esc cancels':'';
+  const busy=!!review||!!gesture||(!!roadDraft||!!landDraft),groupChosen=!!el('nw-saved-groups').value;
+  el('nw-next-disconnected').disabled=busy||!disconnectedIds.length;
+  for(const button of el('nw-details').querySelectorAll('[data-nw-access-service]'))button.disabled=busy;
+  el('nw-group-save').disabled=busy||!selectedIds.length;el('nw-group-recall').disabled=busy||!groupChosen;el('nw-group-delete').disabled=busy||!groupChosen;el('nw-select-related').disabled=busy||!selectedIds.length;el('nw-focus-selection').disabled=!!gesture||!selectedIds.length;
+  if(!live)showFacts();
+  syncHistory();el('nw-generate').disabled=busy;el('nw-open').disabled=busy;
+  el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
+ }
+ function queuePaint(){if(frame===null)frame=win.requestAnimationFrame(()=>{frame=null;paint();});}
+ function clearHover(){
+  const redraw=!!hoverId&&!selectedIds.includes(hoverId);
+  if(hoverFrame!==null){win.cancelAnimationFrame(hoverFrame);hoverFrame=null;}
+  hoverPoint=null;hoverId=null;el('nw-hover').textContent='';canvas.style.cursor='crosshair';
+  return redraw;
+ }
+ // Royal Roadbuilder: transient world-coordinate draft only. Resolve a
+ // unique visible junction by identity; never create a coincident stand-in.
+ function roadDrawPoint(screen){
+  const view=host.view(),{width,height}=dimensions(),p=nwScreenToWorld(screen,camera,width,height);
+  const inv=nwWeldSnapInventory(layerPlan(view.plan),null,adminAllowed(view,'junction'),camera,width,height);
+  if(!inv)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Road drawing: junction targeting unavailable; zoom in',{},'editor');
+  const hits=inv.rows.filter(r=>Math.hypot(r.point.x-p.x,r.point.y-p.y)<=inv.radius);
+  if(hits.length>1)throw new NwDiagnosticError('INVALID_INPUT','Road drawing: ambiguous junction; zoom in',{},'editor');
+  if(hits.length)return {node:{junctionId:hits[0].id},point:hits[0].point};
+  const point={x:p.x||0,y:p.y||0};return {node:point,point};
+ }
+ function insertAtContext(kind){
+  const start=insertContextPoint;if(!start||start.base!==host.view()||review||gesture||landDraft||roadDraft)return;
+  const size={building:10,'building-functional':10,parcel:20,region:60,settlement:100}[kind];if(!size)return;
+  const {x,y}=start.point,h=size/2,bounds={minX:x-h,minY:y-h,maxX:x+h,maxY:y+h};
+  const q=kind==='building'||kind==='building-functional'?{operation:'building-create',...bounds,height:3,...(kind==='building-functional'?{frontage:'auto'}:{})}:kind==='parcel'?{operation:'land-create',...bounds}:{operation:'container-create',containerKind:kind,...bounds};
+  try{previewEditorRequest(q);el('nw-preview-label').textContent='REVIEW — insert '+(kind==='building-functional'?'functional building + road access':kind)+(kind==='building'?' (decorative)':'')+' · E applies';paint();}catch(error){reportError(error);}
+ }
+ function startRoadDraft(){
+  const start=roadContextPoint;if(!start||start.base!==host.view()||review||gesture)return;
+  const width=Number(el('nw-road-width').value);
+  if(!Number.isFinite(width)||width<.01||width>NW_LIMITS.coordinate){status('Choose a positive road width in Create road tools',true);return;}
+  clearReview();roadDraft={base:start.base,width,nodes:[start.hit.node],points:[start.hit.point],hover:null};
+  canvas.focus({preventScroll:true});status('Road drawing: click to add junctions · E reviews · Esc cancels');paint();
+ }
+ function finishRoadDraft(){
+  const draft=roadDraft;if(!draft||draft.base!==host.view())return;
+  const q={operation:'road-draw',nodes:draft.nodes,width:draft.width};
+  try{previewEditorRequest(q);el('nw-preview-label').textContent='REVIEW — road drawing · E applies';paint();}
+  catch(error){
+   // Public review cleared transient state before attempting verification.
+   // Restore only the still-current visual draft, never an approval token.
+   if(draft.base===host.view()&&!review){roadDraft=draft;roadDraft.hover=null;}
+   reportError(error);paint();
+  }
+ }
+ function roadDrawClick(point){
+  if(!roadDraft||roadDraft.base!==host.view()){clearReview();paint();return;}
+  try{
+   if(roadDraft.nodes.length>=12){status('Drawing has twelve nodes · E reviews · Backspace removes last',true);return;}
+   const hit=roadDrawPoint(point);
+   if(roadDraft.points.some(p=>p.x===hit.point.x&&p.y===hit.point.y)){status('Choose a distinct junction position',true);return;}
+   roadDraft.nodes.push(hit.node);roadDraft.points.push(hit.point);roadDraft.hover=null;
+   if(hit.node.junctionId||roadDraft.nodes.length===12){finishRoadDraft();return;}
+   status('Road drawing: '+roadDraft.nodes.length+' nodes · click to extend · E reviews · Esc cancels');paint();
+  }catch(error){reportError(error);}
+ }
+ // Living Canvas uses a detached draft and the existing public land commands.
+ function landDrawPoint(screen){
+  const view=host.view(),{width,height}=dimensions(),raw=nwScreenToWorld(screen,camera,width,height),mode=el('nw-geometry-snap').value;
+  let hit=null;if(mode!=='off'){
+   const inventory=nwSnapInventory(layerPlan(view.plan),[],camera,width,height,Number(el('nw-snap-radius').value),Number(el('nw-snap-pixel-cap').value));
+   hit=nwSnapDisplacement(inventory,raw,{dx:0,dy:0},mode);
+  }
+  const p=hit?.target||raw;
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.abs(p.x)>NW_LIMITS.coordinate||Math.abs(p.y)>NW_LIMITS.coordinate)throw new NwDiagnosticError('INVALID_INPUT','Land drawing point outside coordinate limits',{},'editor');
+  return {point:{x:p.x||0,y:p.y||0},hit};
+ }
+ function startLandDraft(){
+  if(review||gesture||roadDraft||landDraft){blocked();return;}
+  const mode=el('nw-land-draw-kind').value,reshape=mode==='reshape',view=host.view(),target=reshape?view.document.project.world.entities.find(e=>e.id===selectedId):null;
+  if(reshape&&!['parcel','region','settlement'].includes(target?.kind)){status('Select one parcel, region or settlement to replace its boundary',true);return;}
+  clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();moveKey=false;
+  landDraft={base:view,kind:target?.kind||mode,targetId:target?.id||null,polygons:[],ring:'outer',points:[],hover:null};
+  canvas.focus({preventScroll:true});status('Land drawing: click vertices · E reviews · Esc cancels');paint();
+ }
+ function landDraftRing(d){
+  if(d.points.length<3)throw new NwDiagnosticError('INVALID_INPUT','Draw at least three distinct ring vertices',{},'editor');
+  const r=d.points.map(p=>({...p})),origin=r[0];let sum=0;
+  for(let i=1;i<r.length-1;i++)sum+=(r[i].x-origin.x)*(r[i+1].y-origin.y)-(r[i].y-origin.y)*(r[i+1].x-origin.x);
+  if(!sum)throw new NwDiagnosticError('GEOMETRIC_CONFLICT','Ring has no oriented area',{},'editor');
+  if((sum>0)!==(d.ring==='outer'))r.reverse();
+  const polygons=d.polygons.map(p=>({outer:p.outer,holes:[...p.holes]}));
+  if(d.ring==='outer')polygons.push({outer:r,holes:[]});else polygons.at(-1).holes.push(r);
+  return polygons;
+ }
+ function nextLandRing(ring){
+  const d=landDraft;if(!d||gesture||d.base!==host.view())return;
+  try{
+   const polygons=landDraftRing(d);
+   if(ring==='outer'&&polygons.length>=NW_LIMITS.polygons||ring==='hole'&&polygons.at(-1).holes.length>=NW_LIMITS.rings-1)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Native land ring limit reached',{},'editor');
+   d.polygons=polygons;d.ring=ring;d.points=[];d.hover=null;clearDiagnostic();canvas.focus({preventScroll:true});paint();
+  }catch(error){reportError(error);paint();}
+ }
+ function finishLandDraft(){
+  const d=landDraft;if(!d||gesture||d.base!==host.view())return;
+  try{
+   if(d.shared){if(d.hover)finishSharedEdge(d,d.hover.point);return;}
+   const polygons=d.points.length?landDraftRing(d):d.polygons;
+   if(!polygons.length)throw new NwDiagnosticError('INVALID_INPUT','Draw an exterior ring first',{},'editor');
+   const operation=d.kind==='parcel'?(d.targetId?'land-reshape-polygon':'land-create-polygon'):(d.targetId?'container-reshape-polygon':'container-create-polygon');
+   const q={operation,polygons,...(d.targetId?{targetId:d.targetId}:d.kind==='parcel'?{}:{containerKind:d.kind})};
+   previewEditorRequest(q);el('nw-preview-label').textContent='REVIEW — land drawing · E applies';paint();
+  }catch(error){if(d.base===host.view()&&!review){landDraft=d;d.hover=null;}reportError(error);paint();}
+ }
+ function startSharedEdgePick(targetId,otherId){
+  if(review||gesture||landDraft||roadDraft)return;
+  const view=host.view(),entities=view.document.project.world.entities;
+  const rect=id=>{
+   const e=entities.find(e=>e.id===id&&e.kind==='parcel'),p=e?.geometry.polygons;
+   if(!p||p.length!==1||p[0].holes.length||p[0].outer.length!==4)return null;
+   const r=p[0].outer,b={minX:Math.min(...r.map(v=>v.x)),maxX:Math.max(...r.map(v=>v.x)),minY:Math.min(...r.map(v=>v.y)),maxY:Math.max(...r.map(v=>v.y))};
+   return r.every(v=>[b.minX,b.maxX].includes(v.x)&&[b.minY,b.maxY].includes(v.y))?b:null;
+  };
+  const a=rect(targetId),b=rect(otherId);
+  if(!a||!b||targetId===otherId){status('Choose two distinct rectangular parcels',true);return;}
+  const vertical=a.minY===b.minY&&a.maxY===b.maxY&&(a.maxX===b.minX||b.maxX===a.minX),horizontal=a.minX===b.minX&&a.maxX===b.maxX&&(a.maxY===b.minY||b.maxY===a.minY);
+  if(!vertical&&!horizontal){status('Parcels must share a complete edge',true);return;}
+  clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();moveKey=false;
+  landDraft={base:view,shared:true,targetId,otherId,axis:vertical?'x':'y',lo:vertical?a.minY:a.minX,hi:vertical?a.maxY:a.maxX,old:vertical?Math.max(a.minX,b.minX):Math.max(a.minY,b.minY),points:[],hover:null};
+  canvas.focus({preventScroll:true});status('Shared edge: click its new position · Esc cancels');paint();
+ }
+ function finishSharedEdge(d,point){
+  if(!d||!point||d.base!==host.view())return;
+  try{previewEditorRequest({operation:'land-shared-edge',targetId:d.targetId,otherId:d.otherId,cut:point[d.axis]});el('nw-preview-label').textContent='REVIEW — shared edge · E applies';paint();}
+  catch(error){if(d.base===host.view()&&!review){landDraft=d;d.hover=null;}reportError(error);paint();}
+ }
+ function landDrawClick(screen){
+  const d=landDraft;if(!d||d.base!==host.view())return;
+  try{const {point}=landDrawPoint(screen);
+   if(d.shared){finishSharedEdge(d,point);return;}
+   if(d.points.length>=NW_LIMITS.vertices)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Ring vertex limit reached',{},'editor');
+   if(d.points.some(p=>p.x===point.x&&p.y===point.y)){status('Choose a distinct vertex; E closes the ring for review',true);return;}
+   d.points.push(point);d.hover=null;clearDiagnostic();paint();
+  }catch(error){reportError(error);paint();}
+ }
+ function paintLandDraft(width,height){
+  const d=landDraft;
+  el('nw-land-draw-start').disabled=!!d||!!review||!!gesture||!!roadDraft;
+  for(const id of ['nw-land-draw-hole','nw-land-draw-part','nw-land-draw-review','nw-land-draw-back'])el(id).disabled=!d||!!gesture||!!d.shared;
+  if(!d||d.base!==host.view())return;
+  if(d.shared){
+   const line=(cut,color,dashed)=>{const a=d.axis==='x'?{x:cut,y:d.lo}:{x:d.lo,y:cut},b=d.axis==='x'?{x:cut,y:d.hi}:{x:d.hi,y:cut},p=nwWorldToScreen(a,camera,width,height),q=nwWorldToScreen(b,camera,width,height);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.setLineDash(dashed?[5,3]:[]);ctx.stroke();};
+   ctx.save();line(d.old,'#888888',true);if(d.hover)line(d.hover.point[d.axis],'#087b83',false);ctx.restore();
+   el('nw-preview-label').textContent='LIVE — shared edge · click to review';el('nw-live-feedback').textContent=d.axis.toUpperCase()+' coordinate · '+(d.hover?d.hover.point[d.axis].toFixed(3)+' m':'choose position')+' · unvalidated';return;
+  }
+  const xy=p=>nwWorldToScreen(p,camera,width,height),trace=(points,close)=>{if(!points.length)return;const first=xy(points[0]);ctx.moveTo(first.x,first.y);for(const v of points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}if(close)ctx.closePath();};
+  ctx.save();ctx.strokeStyle='#087b83';ctx.fillStyle='rgba(8,123,131,.15)';ctx.lineWidth=2;
+  for(const p of d.polygons){ctx.beginPath();trace(p.outer,true);for(const h of p.holes)trace(h,true);ctx.fill('evenodd');ctx.stroke();}
+  const points=[...d.points,...(d.hover?[d.hover.point]:[])];ctx.beginPath();trace(points,points.length>=3);ctx.setLineDash([5,3]);ctx.stroke();ctx.setLineDash([]);
+  for(const v of d.points){const p=xy(v);ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.stroke();}
+  ctx.restore();if(d.hover?.hit)nwDrawSnap(ctx,d.hover.hit,camera,width,height);
+  el('nw-preview-label').textContent='LIVE — land drawing · E reviews';
+  el('nw-live-feedback').textContent=d.kind+' · '+d.ring+' ring · '+d.points.length+' vertices · '+d.polygons.length+' finished parts · unvalidated';
+ }
+ function paintRoadDraft(width,height){
+  if(!roadDraft||roadDraft.base!==host.view())return;
+  const {points,hover}=roadDraft,xy=p=>nwWorldToScreen(p,camera,width,height);
+  ctx.save();ctx.strokeStyle='#087b83';ctx.fillStyle='#86d4eb';ctx.lineCap='round';ctx.lineJoin='round';
+  if(points.length>1||hover){
+   ctx.beginPath();const p=xy(points[0]);ctx.moveTo(p.x,p.y);
+   for(const v of [...points.slice(1),...(hover?[hover.point]:[])]){const q=xy(v);ctx.lineTo(q.x,q.y);}
+   ctx.globalAlpha=.75;ctx.lineWidth=Math.max(2,roadDraft.width*camera.zoom);ctx.stroke();ctx.globalAlpha=1;
+  }
+  for(const v of points){const p=xy(v);ctx.beginPath();ctx.arc(p.x,p.y,6,0,2*Math.PI);ctx.fill();ctx.lineWidth=2;ctx.stroke();}
+  ctx.restore();
+  if(hover?.node.junctionId)nwDrawSnap(ctx,{kind:'connect junction',target:hover.point},camera,width,height);
+  el('nw-live-feedback').textContent='Road draft · '+points.length+' nodes · '+roadDraft.width+' m width · unvalidated'+(hover?.node.junctionId?' · connect junction':'')+' · E reviews · Backspace removes last';
+  el('nw-preview-label').textContent='LIVE — road drawing · E reviews';
+ }
+ function selectionHits(point){
+  const view=host.view();if(!view||!camera||!point)return [];
+  if(pickView!==view){pickView=view;pickIds=new Set(view.document.project.world.entities.map(e=>e.id));}
+  const {width,height}=dimensions(),p=nwScreenToWorld(point,camera,width,height);
+  // Match visible review geometry, but never select preview-only creations.
+  const allowed=adminAllowed(view);
+  return nwPickNativeCandidates(layerPlan(review?.plan||view.plan),p,camera,el('nw-kind').value).filter(h=>pickIds.has(h.id)&&allowed.has(h.id));
+ }
+ function queueHover(point){
+  hoverPoint=point;if(gesture||hoverFrame!==null)return;
+  hoverFrame=win.requestAnimationFrame(()=>{
+   hoverFrame=null;if(gesture||!hoverPoint)return;
+   const previous=hoverId;let hits=[];
+   try{hits=selectionHits(hoverPoint);}catch{ /* A bounded inspection refusal is not an edit failure. */ }
+   hoverId=hits[0]?.id||null;
+   el('nw-hover').textContent=hits.length?'Hover: '+hits[0].kind+(hits.length>1?' · '+hits.length+' overlapping · '+nwPreferenceLabel(editorPreferences.keys.cycle)+' to cycle':''):'';
+   canvas.style.cursor=hoverId?'pointer':'crosshair';
+   if(previous!==hoverId&&(previous&&!selectedIds.includes(previous)||hoverId&&!selectedIds.includes(hoverId)))paint();
+  });
+ }
+ function selectAt(point,cycle=false,toggle=false){
+  if(review){blocked();return;}
+  const hits=selectionHits(point);
+  if((cycle||toggle)&&!hits.length)return;
+  
+  const id=cycle?nwNextOverlap(hits,selectedIds):hits[0]?.id||null;
+  if(toggle)inspectSelection(nwSelectionIds(selectedIds,[id],'toggle'));
+  else if(id!==selectedId||!id||!cycle&&!reviewedTranslation())inspect(id);
+  queueHover(point);
+ }
+ function selectBox(g){
+  const {width,height}=dimensions(),a=nwScreenToWorld(g.start,g.camera,width,height),b=nwScreenToWorld(g.end,g.camera,width,height);
+  const ids=new Set(g.base.document.project.world.entities.map(e=>e.id));
+  const allowed=adminAllowed(g.base,g.kind),hits=nwBoxNativeCandidates(layerPlan(review?.plan||g.base.plan),a,b,g.kind).filter(h=>ids.has(h.id)&&allowed.has(h.id));
+  if(hits.length)inspectSelection(nwSelectionIds(selectedIds,hits.map(h=>h.id),'add'));
+  else paint();
+ }
+ function dropGesture(restore=true){
+  const g=gesture;gesture=null;el('nw-live-feedback').textContent='';
+  if(frame!==null){win.cancelAnimationFrame(frame);frame=null;}
+  if(g&&canvas.hasPointerCapture(g.id))canvas.releasePointerCapture(g.id);
+  if(g?.pivotDrag&&restore)syncPivot(g.priorPivot?.pivot);
+  else if(g?.transform&&restore){el(g.field).value=g.previousValue;el('nw-preview-label').textContent='Accepted city';}
+  else if(g?.edit&&restore){el('nw-dx').value=g.previous.dx;el('nw-dy').value=g.previous.dy;el('nw-preview-label').textContent='Accepted city';}
+  return g;
+ }
+ function showFacts(){const s=host.factStats();el('nw-facts').textContent='Runtime facts: '+s.entries+' · hits '+s.hits+' · avoided '+s.avoidedWork+' work · cache overhead '+s.overheadWork+' work';}
+ function clearReview(){landDraft=null;roadDraft=null;roadContextPoint=null;weldPick=null;adminCloseMenu();if(surveyMode!=='off')surveyReset(true);clearDiagnostic();clearHover();dropGesture();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';el('nw-preview-label').textContent='Accepted city';}
+ function syncHistory(){const h=host.history();el('nw-undo').disabled=!!review||!!gesture||(!!roadDraft||!!landDraft)||!h.undo;el('nw-redo').disabled=!!review||!!gesture||(!!roadDraft||!!landDraft)||!h.redo;el('nw-history').textContent=h.undo+' undo · '+h.redo+' redo (max '+h.limit+')';}
+ function syncClearanceOption(kind=el('nw-selected-kind').textContent){
+  if(groupMode){el('nw-adaptive').disabled=!groupClearance||!el('nw-unified').checked;if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;el('nw-reconstruct').disabled=true;el('nw-reconstruct').checked=false;return;}
+  el('nw-adaptive').disabled=kind!=='building'&&(!['road','junction'].includes(kind)||!el('nw-unified').checked);
+  if(el('nw-adaptive').disabled)el('nw-adaptive').checked=false;
+  el('nw-reconstruct').disabled=!['road','junction'].includes(kind)||!el('nw-unified').checked||!el('nw-adaptive').checked;
+  if(el('nw-reconstruct').disabled)el('nw-reconstruct').checked=false;
+ }
+ function showDetails(info){
+  const root=el('nw-details');root.replaceChildren();
+  if(!info){root.textContent='Click the map or choose an entity.';return;}
+  const add=(label,value)=>{
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd');dt.textContent=label;dd.textContent=String(value);root.append(dt,dd);
+  };
+  const g=info.geometry,p=info.payload,fmt=n=>Number(n.toFixed(3)).toString(),point=q=>fmt(q.x)+' m, '+fmt(q.y)+' m';
+  add('Origin',info.origin);
+  if(g.position)add('Position',point(g.position));
+  if(g.transform){add('Position',point(g.transform));add('Rotation',fmt(g.transform.rotation*180/Math.PI)+'°');}
+  if(g.polygons){add('Footprint',g.polygons.length+' polygon(s), '+g.polygons.reduce((n,q)=>n+q.outer.length,0)+' outer vertices');}
+  if(g.interior)add('Interior control points',g.interior.length);
+  if(g.points)add('Path points',g.points.length);
+  if(p.width!==undefined)add('Width',fmt(p.width)+' m');
+  if(p.height!==undefined)add('Height',fmt(p.height)+' m');
+  if(p.functionalClass)add('Function',p.functionalClass);
+  if(p.functionalClass==='access-required'){
+   const connected=info.relations.some(r=>r.kind==='access-binding'&&r.direction==='out');
+   add('Pedestrian access',connected?'Connected':'Disconnected — access required');
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd');dt.textContent='Access service';
+   for(const [operation,label] of connected?[['access-disconnect','Disconnect access'],['access-regenerate','Regenerate access']]:[['access-reconnect','Reconnect access']]){
+    const button=doc.createElement('button');button.type='button';button.dataset.nwAccessService=operation;button.textContent=label;
+    button.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({operation,targetId:info.id});}catch(error){reportError(error);}});
+    dd.append(button,doc.createTextNode(' '));
+   }
+   if(connected){
+    const transfer=doc.createElement('button');transfer.type='button';transfer.dataset.nwAccessService='access-regenerate-transfer';transfer.textContent='Regenerate and transfer direct rules';
+    transfer.title='Request explicit transfer of direct access rules to their corresponding replacement records; locks and permissions still apply.';
+    transfer.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest({operation:'access-regenerate',targetId:info.id,transferPolicy:true});}catch(error){reportError(error);}});
+    dd.append(transfer);
+   }
+   root.append(dt,dd);
+  }
+  if(p.class)add('Class',p.class);
+  if(p.role)add('Role',p.role);
+  if(p.rights)add('Rights',p.rights);
+  if(p.startId)add('Start junction',p.startId);
+  if(p.endId)add('End junction',p.endId);
+  if(['parcel','region','settlement'].includes(info.kind)){
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd'),query=doc.createElement('button'),summary=doc.createElement('span'),select=doc.createElement('button');
+   dt.textContent='Geographic census';query.type='button';query.textContent='Count occupants';query.dataset.nwCensus='query';select.type='button';select.textContent='Select occupying buildings';select.dataset.nwCensus='select';select.disabled=true;
+   let result=null;
+   query.addEventListener('click',()=>{if(review||gesture)return;try{
+    result=integration.api.world.getLandCensus(info.id);const c=result.counts;
+    summary.textContent=c.occupied+' occupying buildings ('+c.contained+' contained, '+c.partialOverlap+' partial), '+c.boundaryContact+' boundary-only; roads: '+c.roadCenterlineContact+' centerline / '+c.roadCorridorContact+' corridor contacts; revision '+result.revision;
+    select.disabled=!c.occupied;
+   }catch(e){result=null;select.disabled=true;summary.textContent='Census unavailable: '+String(e.message).slice(0,200);}});
+   select.addEventListener('click',()=>{if(review||gesture||!result||host.view().revision!==result.revision||selectedId!==info.id)return;inspectSelection(result.buildings.filter(b=>['contained','partial-overlap'].includes(b.classification)).map(b=>b.id));});
+   dd.append(query,doc.createTextNode(' '),summary,doc.createTextNode(' '),select);root.append(dt,dd);
+  }
+  {
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd'),query=doc.createElement('button'),output=doc.createElement('pre');
+   dt.textContent='Effective authority';query.type='button';query.textContent='Explain permissions';query.dataset.nwAuthorityAudit='query';output.dataset.nwAuthorityAudit='result';output.style.whiteSpace='pre-wrap';output.style.overflowWrap='anywhere';
+   query.addEventListener('click',()=>{if(review||gesture||roadDraft||landDraft)return;try{
+    const r=integration.api.world.getAuthorityAudit(info.id);
+    output.textContent=['Accepted revision '+r.revision,'Administrative scopes: '+(r.scopes.join(', ')||'none'),...r.decisions.map(d=>d.actor+' '+d.action+': '+(d.allowedWithoutOptIn?'allow':d.allowedWithDefaultAllowance?'conditional default':'deny')+' ('+d.reason+(d.sources.length?' · '+d.sources.join(', '):'')+')')].join('\n');
+   }catch(e){output.textContent='Authority audit unavailable: '+String(e.message).slice(0,200);}});
+   dd.append(query,output);root.append(dt,dd);
+  }
+  {
+   const w=host.view().document.project.world,dt=doc.createElement('dt'),dd=doc.createElement('dd'),kind=doc.createElement('select'),destination=doc.createElement('select'),existing=doc.createElement('select');
+   dt.textContent='Administrative links';kind.dataset.nwAdmin='kind';destination.dataset.nwAdmin='destination';existing.dataset.nwAdmin='existing';
+   const option=(select,value,label)=>{const q=doc.createElement('option');q.value=value;q.textContent=label;select.append(q);};
+   option(kind,'admin-owner','Owner');option(kind,'member-of','Membership');option(destination,'','Choose destination');option(existing,'','Choose outgoing link');
+   for(const e of w.entities)if(e.id!==info.id&&['region','settlement'].includes(e.kind))option(destination,e.id,e.kind+' '+e.id);
+   for(const r of w.relations)if(r.sourceId===info.id&&['admin-owner','member-of'].includes(r.kind))option(existing,r.id,r.kind+' → '+r.targetId);
+   const action=(name,label,make)=>{const b=doc.createElement('button');b.type='button';b.dataset.nwAdmin=name;b.textContent=label;b.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest(make());}catch(e){reportError(e);}});return b;};
+   dd.append(kind,destination,action('attach','Review attach',()=>({operation:'admin-attach',sourceId:info.id,targetId:destination.value,relationKind:kind.value})),existing,action('reassign','Review reassign',()=>({operation:'admin-reassign',relationId:existing.value,targetId:destination.value})),action('detach','Review detach',()=>({operation:'admin-detach',relationId:existing.value})));root.append(dt,dd);
+  }
+  if(info.kind==='parcel'){
+   const w=host.view().document.project.world,dt=doc.createElement('dt'),dd=doc.createElement('dd'),other=doc.createElement('select'),cut=doc.createElement('input');
+   dt.textContent='Land consolidation';other.dataset.nwLandPair='other';cut.dataset.nwLandPair='cut';cut.type='number';cut.step='any';cut.placeholder='New shared edge (m)';cut.setAttribute('aria-label','New shared edge coordinate in metres');
+   const placeholder=doc.createElement('option');placeholder.value='';placeholder.textContent='Choose adjacent parcel';other.append(placeholder);
+   for(const e of w.entities)if(e.kind==='parcel'&&e.id!==info.id){const q=doc.createElement('option');q.value=e.id;q.textContent=e.id;other.append(q);}
+   const action=(operation,label)=>{const b=doc.createElement('button');b.type='button';b.dataset.nwLandPair=operation;b.textContent=label;b.addEventListener('click',()=>{if(review||gesture)return;try{
+    if(operation==='land-shared-edge'&&!cut.value.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter shared edge coordinate',{},'editor');
+    previewEditorRequest({operation,targetId:info.id,otherId:other.value,...(operation==='land-shared-edge'?{cut:Number(cut.value)}:{})});
+   }catch(e){reportError(e);}});return b;};
+   const pick=doc.createElement('button');pick.type='button';pick.dataset.nwLandPair='map';pick.textContent='Place shared edge on map';pick.addEventListener('click',()=>startSharedEdgePick(info.id,other.value));
+   dd.append(other,action('land-merge','Review merge (keep selected ID)'),cut,action('land-shared-edge','Review shared edge'),pick);root.append(dt,dd);
+  }
+  if(['parcel','region','settlement'].includes(info.kind)){
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd'),button=doc.createElement('button');dt.textContent='Boundary editing';button.type='button';button.textContent='Edit boundary vertices';button.dataset.nwBoundaryEdit='vertices';button.addEventListener('click',()=>{if(review||gesture||landDraft||roadDraft)return;workbench.activate('vertices');el('nw-vertex-mode').value='points';vertexKeys=[];syncVertexOptions();paint();});dd.append(button);root.append(dt,dd);
+  }
+  add('Relationships',info.relations.length);
+  for(const rel of info.relations)add(rel.kind,(rel.direction==='out'?'To ':'From ')+rel.otherId);
+  add('Locks',info.locks.length?info.locks.join(', '):'None');
+  add('Rules',info.rules.length?info.rules.map(r=>r.actor+' · '+r.action+' · '+r.decision).join('; '):'None');
+ }
+ function inspect(id){inspectSelection(id?[id]:[]);}
+ function inspectSelection(ids){
+  clearReview();
+  const view=host.view(),entities=view?.document.project.world.entities||[],byId=new Map(entities.map(e=>[e.id,e]));
+  selectedIds=nwSelectionIds([],ids).filter(id=>byId.has(id));el('nw-survey-selection-result').textContent='';
+  // Explicit selection (dropdown, recalled group or API) can reveal its
+  // layers. Picking and bulk operations never select hidden geometry.
+  adminReveal(selectedIds,view);
+  const group=selectedIds.length>1,id=selectedIds.length===1?selectedIds[0]:null,info=id?nwInspectEntity(view.document.project,id):null;
+  const roots=selectedIds.map(id=>byId.get(id));inspectorInfo=info;inspectorRoots=roots;
+  groupMovable=group&&roots.every(e=>['parcel','building','road','junction','region','settlement'].includes(e.kind));
+  groupClearance=groupMovable&&roots.some(e=>['building','road','junction'].includes(e.kind));
+  if(group&&!groupMode)previousUnified=el('nw-unified').checked;
+  if(groupMode&&!group)el('nw-unified').checked=previousUnified;
+  if(group||groupMode){el('nw-adaptive').checked=false;el('nw-reconstruct').checked=false;}
+  groupMode=group;el('nw-unified').disabled=group&&!groupMovable;if(group)el('nw-unified').checked=true;
+  selectedId=info?.id||null;el('nw-entity').value=selectedId||'';
+  el('nw-selection-count').textContent=String(selectedIds.length)+' selected';
+  const counts=new Map();for(const id of selectedIds){const kind=byId.get(id).kind;counts.set(kind,(counts.get(kind)||0)+1);}
+  el('nw-selection-summary').textContent=group?[...counts].map(([k,n])=>n+' '+k).join(' · ')+(groupMovable?' — group translation':' — unsupported group translation'):'';
+  for(const field of ['nw-land-load','nw-land-preview','nw-road-create','nw-junction-create'])el(field).disabled=group;
+  el('nw-selected-kind').textContent=group?'Multiple selection':info?info.kind:'No selection';
+  el('nw-selected-id').textContent=info?.id||'';
+  showDetails(info);if(group)el('nw-details').textContent='Multiple selection · select one object to inspect its individual properties.';
+  el('nw-preview').disabled=group?!groupMovable:!info||!['parcel','building','road','junction','region','settlement'].includes(info.kind);
+  el('nw-rotate').disabled=!roots.length||roots.some(e=>!['parcel','building','road','junction','region','settlement'].includes(e.kind))||roots.length===1&&roots[0].kind==='junction';
+  el('nw-rotation-clearance').checked=false;
+   const areaOnly=roots.length>0&&roots.every(e=>['parcel','building'].includes(e.kind)),scalable=roots.length>0&&roots.every(e=>['parcel','building','region','settlement'].includes(e.kind));
+   el('nw-formation-preview').disabled=!areaOnly||roots.length<2||roots.length>12;
+   for(const id of ['nw-copy','nw-duplicate','nw-mirror-x','nw-mirror-y'])el(id).disabled=!areaOnly||roots.length>8;
+   el('nw-paste').disabled=replicationClipboard?.base!==view;el('nw-clipboard-status').textContent=replicationClipboard?.base===view?replicationClipboard.ids.length+' copied area(s)':'Clipboard empty or stale';
+  el('nw-resize').disabled=!scalable||group;
+   el('nw-group-scale').disabled=!scalable||!group;
+   el('nw-spacing-scale').disabled=!areaOnly||!group;
+   el('nw-scale-factor').disabled=!scalable;
+   for(const id of ['nw-scale-space','nw-scale-x','nw-scale-y','nw-axis-scale'])el(id).disabled=!scalable;
+   const localOption=el('nw-scale-space').querySelector('option[value=local]');localOption.disabled=info?.kind!=='building';if(localOption.disabled)el('nw-scale-space').value='world';
+  el('nw-retire').disabled=group?!roots.every(e=>['parcel','building','road','junction'].includes(e.kind)):!info||!['parcel','building'].includes(info.kind);
+  el('nw-road-retire').disabled=info?.kind!=='road';
+  el('nw-road-split').disabled=info?.kind!=='road';el('nw-road-crossroads').disabled=info?.kind!=='road';
+  el('nw-road-edit-width').disabled=info?.kind!=='road';el('nw-road-width-preview').disabled=info?.kind!=='road';
+  el('nw-road-edit-width').value=info?.kind==='road'?String(info.payload.width):'';
+  el('nw-road-interior').disabled=info?.kind!=='road';el('nw-road-reshape').disabled=info?.kind!=='road';
+  el('nw-road-interior').value=info?.kind==='road'?info.geometry.interior.map(p=>p.x+', '+p.y).join('\n'):'';
+  el('nw-junction-retire').disabled=info?.kind!=='junction';el('nw-road-merge').disabled=info?.kind!=='junction';
+  syncClearanceOption(info?.kind);
+  el('nw-access-repair').disabled=info?.kind!=='building'||info?.payload?.functionalClass!=='access-required';if(el('nw-access-repair').disabled)el('nw-access-repair').checked=false;
+  const policyTarget=el('nw-policy-target'),options=[];
+  if(info){for(const [id,label] of [[info.id,info.kind],...info.relations.map(r=>[r.id,r.kind])]){const o=doc.createElement('option');o.value=id;o.textContent=label+' · '+id.slice(id.lastIndexOf(':')+1);options.push(o);}}
+  policyTarget.replaceChildren(...options);el('nw-policy-rule').disabled=!info;el('nw-policy-lock').disabled=!info;refreshAuthority();
+  if(workbench.active()==='road-shape'&&info?.kind!=='road'||workbench.active()==='vertices'&&!['parcel','building','accessPath','region','settlement'].includes(info?.kind))el('nw-vertex-mode').value='off';
+  syncFrontage(view);syncVertex(view);syncHistory();adminSync(view);paint();
+ }
+ function show(view,keep=false){
+  surveyReset(true);savedGroups.adopt(view.session);adminCloseMenu();layerCache=null;filterCache=null;
+  const priorIds=selectedIds;
+  const w=view.document.project.world,counts={};for(const e of w.entities)counts[e.kind]=(counts[e.kind]||0)+1;
+  disconnectedIds=view.plan.areas.filter(a=>a.kind==='building'&&a.disconnected).map(a=>a.id).sort();
+  const nextDisconnected=el('nw-next-disconnected');nextDisconnected.textContent=disconnectedIds.length+' disconnected'+(disconnectedIds.length?' · Find next':'');nextDisconnected.dataset.count=String(disconnectedIds.length);
+  el('nw-title').textContent=w.name;
+  el('nw-counts').textContent=(counts.road||0)+' roads · '+(counts.building||0)+' buildings · '+(counts.parcel||0)+' parcels';
+  el('nw-identity').textContent=w.id;
+  el('nw-revision').textContent=String(view.revision);
+  const v=view.document.workspace?.view;
+  if(!keep){camera=v&&!v.fitOnLoad?{...v.camera}:null;layoutFitPending=false;}gesture=null;selectedId=null;selectedIds=[];
+  const list=el('nw-entity'),empty=doc.createElement('option');empty.value='';empty.textContent='No selection';
+  const options=[empty],entities=[...w.entities].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
+  for(const e of entities){const option=doc.createElement('option');option.value=e.id;option.textContent=e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1);options.push(option);}
+  list.replaceChildren(...options);
+  for(const field of ['nw-road-start','nw-road-end']){
+   const select=el(field),prior=select.value,opts=[];
+   const blank=doc.createElement('option');blank.value='';blank.textContent='Choose junction';opts.push(blank);
+   for(const e of entities)if(e.kind==='junction'){const opt=doc.createElement('option');opt.value=e.id;opt.textContent='Junction '+e.id.slice(e.id.lastIndexOf(':')+1)+' · '+e.geometry.position.x+', '+e.geometry.position.y;opts.push(opt);}
+   select.replaceChildren(...opts);if(keep&&opts.some(o=>o.value===prior))select.value=prior;
+  }
+  inspectSelection(keep?priorIds:[]);
+ }
+ function archiveText(bytes){
+  if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('INVALID_INPUT','Native archive: file byte limit',{},'archive');
+  try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}catch{throw new NwDiagnosticError('INVALID_INPUT','Native archive: invalid UTF-8',{},'archive');}
+ }
+ function requestPublicOpen(bytes){
+  if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
+  const result=host.open(bytes);
+  return finishAccepted(result,'open',()=>{clearReview();show(result);status('Native archive opened');});
+ }
+ function requestPublicGenerate(spec){
+  if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
+  try{
+   const result=host.generate(spec);
+   return finishAccepted(result,'generate',()=>{clearReview();el('nw-preset').value=spec.preset;el('nw-seed').value=String(spec.seed);el('nw-name').value=spec.name;el('nw-playground').checked=spec.mode==='roads-only';syncGenerationMode();show(result);status(spec.mode==='roads-only'?'Roads-only playground generated':'Native city generated');});
+  }catch(e){reportError(e);throw e;}
+ }
+ function syncGenerationMode(){el('nw-generate').textContent=el('nw-playground').checked?'Generate playground':'Generate';}
+ function generate(){
+  if(review||gesture){blocked();return;}
+  openRequest++;clearReview();
+  try{
+   const seedText=el('nw-seed').value.trim();
+   if(!/^\d{1,10}$/.test(seedText))throw new NwDiagnosticError('INVALID_INPUT','Seed must be an unsigned 32-bit integer',{},'editor');
+   integration.api.world.generate({preset:el('nw-preset').value,seed:Number(seedText),name:el('nw-name').value,replace:true,...(el('nw-playground').checked?{mode:'roads-only'}:{})});
+  }catch(e){reportError(e);}
+ }
+ function reviewedTranslation(){
+  const i=review?.intent;
+  const sameGroup=i?.operation==='group-translate'&&groupMovable&&i.targetIds.length===selectedIds.length&&i.targetIds.every(id=>selectedIds.includes(id));
+  const sameSingle=!!selectedId&&i?.targetId===selectedId&&(!i.operation||['coordinated-move','adaptive-move','access-move'].includes(i.operation));
+  return i&&(sameGroup||sameSingle)&&Number.isFinite(i.dx)&&Number.isFinite(i.dy)?{dx:i.dx,dy:i.dy}:null;
+ }
+ function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+ canvas.addEventListener('pointerdown',e=>{
+  adminCloseMenu();
+  if(layoutFitPending&&!gesture)paint();
+  if(!camera||gesture||e.button!==0&&e.button!==1)return;
+  e.preventDefault();canvas.focus({preventScroll:true});
+  if(clearHover())paint();
+  const start=local(e),{width,height}=dimensions();
+  if(landDraft){gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},moved:e.button===1,panOnly:e.button===1,landDraw:true};canvas.setPointerCapture(e.pointerId);return;}
+  if(roadDraft&&e.button===0){gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},moved:false,roadDraw:true};canvas.setPointerCapture(e.pointerId);return;}
+  if(weldPick){
+   gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},moved:e.button===1,panOnly:e.button===1,weld:true};canvas.setPointerCapture(e.pointerId);return;
+  }
+  if(surveyMode!=='off'){
+   gesture={id:e.pointerId,start,base:host.view(),camera:{...camera},moved:e.button===1,panOnly:e.button===1,survey:true};canvas.setPointerCapture(e.pointerId);return;
+  }
+  if(e.button===0&&vertexMode()!=='off'&&vertexGuide){
+   if(vertexBase!==host.view()||e.ctrlKey||e.metaKey||e.altKey)return;
+   const mode=vertexMode(),hit=review?null:nwVertexPick(vertexGuide,mode,start,camera,width,height);
+   // Resolve insertion on pointer-up only; dragging an edge or empty map
+   // pans instead. Preserve existing reviews and vertex selection.
+   if(review||mode==='insert'||!hit||mode==='edges'&&!vertexGuide.area){
+    gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertexPan:true,mode,hitKey:hit?.key??null,camera:{...camera},moved:false};
+    canvas.setPointerCapture(e.pointerId);paint();return;
+   }
+   if(mode==='points'&&e.shiftKey){chooseVertex(hit.key,true);paint();return;}
+   if(!vertexKeys.includes(hit.key)||mode!=='points')chooseVertex(hit.key);
+   gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertex:true,keys:[...vertexKeys],camera:{...camera},moved:false,dx:0,dy:0,axis:'free'};
+   const anchor=mode==='points'?hit.point:{x:(hit.a.x+hit.b.x)/2,y:(hit.a.y+hit.b.y)/2};
+   // Exclude the selected geometry itself and its directly related companions.
+   const excluded=new Set(selectedIds),project=gesture.base.document.project;
+   for(const rel of project.world.relations)if(rel.kind==='access-binding'&&excluded.has(rel.sourceId))excluded.add(rel.targetId);
+   if(vertexGuide.kind==='road'){const road=project.world.entities.find(e=>e.id===selectedId);excluded.add(road.payload.startId);excluded.add(road.payload.endId);}
+   configureGeometrySnap(gesture,gesture.base.plan,anchor,excluded);
+   canvas.setPointerCapture(e.pointerId);paint();return;
+  }
+  // Pending handles are visible but cannot start an unrelated transaction.
+  // Do not let a click on a visible guide fall through and cancel the review.
+  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&review&&guidesVisible()&&
+     nwPickAreaHandle(visibleAreaHandles(host.view(),width,height),start,9,workbench.handleMode())){
+   status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit before another transform');return;
+  }
+  let axisHandle=null;
+  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!review&&guidesVisible()){
+    const base=host.view(),layout=areaHandles(base,width,height),hit=nwPickAreaHandle(layout,start,9,workbench.handleMode());
+    if(e.altKey&&!(hit?.kind==='scale'&&(hit.corner||hit.edge)))return;
+    if(hit?.kind==='pivot'&&['select','rotate','scale'].includes(workbench.active())&&layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale')){
+     gesture={id:e.pointerId,start,base,target:selectedIds,pivotDrag:true,pivot:layout.pivot,priorPivot:pivotFields(),camera:{...camera},moved:false,sample:null};
+     canvas.setPointerCapture(e.pointerId);return;
+    }
+    if(hit?.kind==='move')axisHandle=hit;
+    else if(hit&&hit.kind!=='pivot'){
+     const source=selectedIds.length===1?nwLiveTranslation(base.plan,base.document.project,selectedId):nwLiveGroupTranslation(base.plan,base.document.project,selectedIds);
+     if(!source)return;
+     const transform=hit.kind,independent=transform==='scale'&&(hit.edge||e.altKey&&hit.corner);
+     const priorPivot=pivotFields(),grip=independent?nwAxisScaleGrip(layout,hit,camera,width,height,!!priorPivot?.pivot):null;
+     if(independent&&!grip){status('Axis resize requires a pivot separated from the grip',true);return;}
+     const descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:grip?.pivot??layout.pivot,...(grip?.localFrame?{axisAngle:grip.localFrame.angle}:{})},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
+     gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(base.plan,descriptor),center:layout.handles[0],pivotFields:grip?{pivot:grip.pivot}:priorPivot,priorPivot,grip,sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
+     if(transform==='rotate'){
+      gesture.angularMode=el('nw-angle-snap').value;gesture.angularStep=Number(el('nw-angle-step').value);gesture.angularTolerance=Number(el('nw-angle-tolerance').value);
+      if(['geometry','both'].includes(gesture.angularMode)){
+       gesture.angularReference=nwAngularReference(source.areas);
+       const excluded=[...selectedIds,...source.areas.map(a=>a.id),...source.roads.map(a=>a.record.id),...source.paths.map(a=>a.record.id),...source.junctions.map(a=>a.id)];
+       gesture.angularInventory=nwSnapInventory(layerPlan(base.plan),excluded,camera,width,height,1);
+      }
+     }
+     el('nw-apply').disabled=true;canvas.setPointerCapture(e.pointerId);return;
+    }
+   }
+   const box=e.button===0&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
+  if(e.button===0&&(moveKey||workbench.moving())&&!box&&selectedIds.length>1&&!groupMovable){reportError(new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Group contains an unsupported movement root',{},'editor'));return;}
+  let edit=!!axisHandle,offset={dx:0,dy:0};
+  if(!axisHandle&&e.button===0&&(moveKey||workbench.moving())&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(selectedId||groupMovable)&&!el('nw-preview').disabled){
+   const kind=groupMovable?'auto':el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height),prior=reviewedTranslation(),ids=new Set(selectedIds);
+   // Hit-test the visible selected geometry, not the accepted location
+   // behind it. Restrict picking to this ID, including overlapping parcels.
+   const plan=review?.plan||host.view().plan,only={...plan,areas:plan.areas.filter(a=>ids.has(a.id)),roads:plan.roads.filter(a=>ids.has(a.id)),junctions:plan.junctions.filter(a=>ids.has(a.id)),paths:[]};
+   try{edit=(!review||!!prior)&&ids.has(nwPickNative(only,p,camera,kind));}catch(err){reportError(err);return;}
+   if(edit&&prior)offset=prior;
+  }
+  const base=host.view(),prior=edit?reviewedTranslation():null,scene=prior?review.plan:base.plan;
+  const snap=el('nw-live-snap').checked,step=Number(el('nw-grid-step').value),axis=axisHandle?.axis||el('nw-drag-axis').value;
+  if(edit&&snap&&!nwLiveGridStepValid(step)){reportError(new NwDiagnosticError('INVALID_INPUT','Drag snap increment must be 0.001–100 m in millimetre steps',{},'editor'));return;}
+  const descriptor=edit?(groupMovable?nwLiveGroupTranslation(scene,base.document.project,selectedIds,prior?review.groupReassignments:[]):nwLiveTranslation(scene,base.document.project,selectedId)):null;
+  gesture={id:e.pointerId,start,end:start,box,kind:el('nw-kind').value,camera:{...camera},moved:e.button===1,panOnly:e.button===1,edit:!!descriptor,target:selectedIds,base,descriptor,background:descriptor?nwLiveBackground(scene,descriptor):null,inventory:descriptor?nwLiveFeedbackInventory(scene,descriptor):null,prior,snap,step,axis,offset,dx:offset.dx,dy:offset.dy,previous:{dx:el('nw-dx').value,dy:el('nw-dy').value}};
+  if(descriptor){
+   const excluded=[...selectedIds,...descriptor.areas.map(a=>a.id),...descriptor.roads.map(a=>a.record.id),...descriptor.paths.map(a=>a.record.id),...descriptor.junctions.map(a=>a.id)];
+   configureGeometrySnap(gesture,scene,nwSnapMovingAnchor(descriptor,nwScreenToWorld(start,camera,width,height)),excluded);
+   // A fresh, single selected junction can snap to another visible node.
+   // Do not silently reinterpret group, road, or prior draft refinement.
+   if(!prior&&selectedIds.length===1&&descriptor.junctions.length===1&&descriptor.junctions[0].id===selectedId&&el('nw-unified').checked){
+    gesture.weldAnchor=descriptor.junctions[0].position;
+    gesture.weldInventory=nwWeldSnapInventory(layerPlan(scene),selectedId,adminAllowed(base,'junction'),camera,width,height);
+   }
+  }
+  if(edit)el('nw-apply').disabled=true;
+  canvas.setPointerCapture(e.pointerId);
+ });
+ function configureGeometrySnap(g,plan,anchor,excluded){
+  const mode=el('nw-geometry-snap').value,radius=Number(el('nw-snap-radius').value),pixelCap=Number(el('nw-snap-pixel-cap').value);
+  if(mode==='off'||!anchor)return;
+  g.geometryMode=mode;g.geometryAnchor=anchor;g.geometryInventory=nwSnapInventory(layerPlan(plan),excluded,g.camera,dimensions().width,dimensions().height,radius,pixelCap);
+ }
+ function sampleSnap(g,raw,grid){
+  g.geometryHit=nwSnapDisplacement(g.geometryInventory,g.geometryAnchor,raw,g.geometryMode,g.axis||'free');
+  if(g.geometryHit&&Math.abs((g.offset?.dx||0)+g.geometryHit.dx)<=NW_TRANSLATION_MAX&&Math.abs((g.offset?.dy||0)+g.geometryHit.dy)<=NW_TRANSLATION_MAX)return g.geometryHit;
+  g.geometryHit=null;return grid;
+ }
+ function sampleGesture(e){
+  if(!gesture||gesture.id!==e.pointerId)return;
+  if(gesture.base!==host.view()||(gesture.edit||gesture.pivotDrag)&&gesture.target!==selectedIds){cancelGesture();return;}
+  const p=local(e),dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
+  if(!gesture.moved&&Math.hypot(dx,dy)<4)return;
+  if(gesture.roadDraw){gesture.moved=true;return;}
+  if(gesture.landDraw&&!gesture.panOnly){gesture.moved=true;return;}
+  if(gesture.pivotDrag){
+   gesture.moved=true;gesture.sample=nwSamplePivotDrag(gesture.pivot,gesture.start,p,gesture.camera.zoom,NW_LIMITS.coordinate);
+   if(gesture.sample)syncPivot(gesture.sample);
+   else syncPivot(gesture.priorPivot?.pivot);
+   queuePaint();return;
+  }
+  if(gesture.vertex){
+   gesture.moved=true;const raw=nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),delta=sampleSnap(gesture,raw,raw);gesture.dx=delta.dx;gesture.dy=delta.dy;
+   el('nw-preview-label').textContent='LIVE — unvalidated · release to review';queuePaint();return;
+  }
+  if(gesture.edit&&!gesture.moved){
+   clearDiagnostic();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';
+  }
+  gesture.moved=true;
+  if(gesture.transform){
+    gesture.sample=gesture.grip?nwSampleAxisScale(gesture.grip,gesture.start,p):nwSampleAreaHandle(gesture.transform,gesture.center,gesture.start,p);
+    if(gesture.transform==='rotate'&&gesture.sample){
+     gesture.angularHit=nwAngularSnap(gesture.sample.angleDegrees,gesture.angularMode,gesture.angularStep,gesture.angularTolerance,gesture.angularReference,gesture.angularInventory);
+     if(gesture.angularHit)gesture.sample={angleDegrees:gesture.angularHit.angleDegrees};
+    }
+    if(gesture.sample&&!gesture.grip)el(gesture.field).value=String(gesture.transform==='rotate'?gesture.sample.angleDegrees:gesture.sample.factor);
+    el('nw-preview-label').textContent='LIVE — unvalidated · release to review';
+   }else if(gesture.edit){
+    const raw=nwLiveSnapDisplacement(nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),false,gesture.step,gesture.axis),grid=nwLiveSnapDisplacement(raw,gesture.snap,gesture.step,gesture.axis);
+   gesture.weldHit=nwWeldSnap(gesture.weldInventory,gesture.weldAnchor,raw,gesture.axis);
+   if(gesture.weldHit&&(Math.abs(gesture.weldHit.dx)>NW_TRANSLATION_MAX||Math.abs(gesture.weldHit.dy)>NW_TRANSLATION_MAX))gesture.weldHit=null;
+   const delta=gesture.weldHit||sampleSnap(gesture,raw,grid);
+   if(gesture.weldHit)gesture.geometryHit=gesture.weldHit;
+   gesture.dx=gesture.weldHit?delta.dx:Math.round((gesture.offset.dx+delta.dx)*1000)/1000;
+   gesture.dy=gesture.weldHit?delta.dy:Math.round((gesture.offset.dy+delta.dy)*1000)/1000;
+   el('nw-dx').value=String(gesture.dx);el('nw-dy').value=String(gesture.dy);
+   el('nw-preview-label').textContent='LIVE — unvalidated · release to review';
+  }else if(gesture.box)gesture.end=p;
+  else camera=nwPanCamera(gesture.camera,dx,dy);
+  queuePaint();
+ }
+ canvas.addEventListener('pointermove',e=>{if(gesture)sampleGesture(e);else if(landDraft){try{landDraft.hover=landDrawPoint(local(e));}catch{landDraft.hover=null;}queuePaint();}else if(roadDraft){try{roadDraft.hover=roadDrawPoint(local(e));}catch{roadDraft.hover=null;}queuePaint();}else if(surveyMode==='off')queueHover(local(e));});
+ canvas.addEventListener('pointerleave',()=>{if(!gesture&&clearHover())paint();});
+ canvas.addEventListener('pointerup',e=>{
+  if(!gesture||gesture.id!==e.pointerId)return;
+  sampleGesture(e);
+  if(!gesture)return;
+  const g=dropGesture(false);
+  if(g.landDraw){if(!g.moved&&!g.panOnly&&g.base===host.view())landDrawClick(local(e));else paint();return;}
+  if(g.roadDraw){if(!g.moved&&g.base===host.view())roadDrawClick(local(e));else paint();return;}
+  if(g.pivotDrag){
+   if(g.moved&&g.sample&&g.base===host.view()&&g.target===selectedIds){syncPivot(g.sample);status('Custom pivot set · double-click pivot to reset');}
+   else syncPivot(g.priorPivot?.pivot);
+   paint();return;
+  }
+  if(g.weld){if(!g.moved&&!g.panOnly&&g.base===host.view())pickWeldDestination(local(e));paint();return;}
+  if(g.survey){if(!g.moved&&!g.panOnly&&g.base===host.view())surveyClick(local(e));paint();return;}
+  if(g.vertexPan){
+   if(!g.moved&&!review&&g.base===host.view()&&g.target===selectedIds&&g.mode===vertexMode()){
+    if(g.mode==='insert'&&g.hitKey){chooseVertex(g.hitKey);previewVertexControl('insert');return;}
+    if(g.hitKey&&g.mode==='edges'&&!vertexGuide.area){chooseVertex(g.hitKey);status('Use point mode to reshape paths');}
+    else if(!g.hitKey)chooseVertex(null);
+   }
+   paint();return;
+  }
+  if(g.vertex){if(g.moved&&g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy))previewVertexControl('move',g.dx,g.dy);else paint();return;}
+  if(g.transform){
+    if(!g.moved||!g.sample||g.base!==host.view()||g.target!==selectedIds||
+      (g.transform==='rotate'?g.sample.angleDegrees===0:g.grip?g.sample.factorX===1&&g.sample.factorY===1:g.sample.factor===1)){
+     el(g.field).value=g.previousValue;clearReview();paint();return;
+    }
+    if(g.transform==='rotate')previewRotation({operation:'rotate',targetIds:[...g.target],angleDegrees:g.sample.angleDegrees,...g.pivotFields},g.allowClearance);
+    else{
+     previewScale({operation:'scale',mode:g.target.length===1?'resize':'group',targetIds:[...g.target],...g.sample,...(g.grip?.localFrame?{axisSpace:'local'}:{}),...g.pivotFields});
+     if(g.grip){syncPivot(g.priorPivot?.pivot);paint();}
+    }
+    return;
+   }
+   if(g.box){try{if(g.moved)selectBox(g);else selectAt(local(e),false,true);}catch(err){reportError(err);}paint();return;}
+  if(g.edit){
+   if(!g.moved){paint();return;}
+   if(g.base===host.view()&&g.target===selectedIds&&g.weldHit){
+    try{
+     previewEditorRequest({operation:'junction-weld',sourceId:g.target[0],targetId:g.weldHit.targetId});
+     el('nw-preview-label').textContent='REVIEW — junction weld · apply to connect';
+    }catch(err){reportError(err);}
+    return;
+   }
+   if(g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy)){
+    if(!preview()&&g.prior){
+     // A failed refinement must not visually reset a valid earlier review.
+     // Re-review the old intent from the accepted world; never reuse stale
+     // approval or promote the visual starting scene into accepted state.
+     const reason=el('nw-status').textContent;
+     el('nw-dx').value=String(g.prior.dx);el('nw-dy').value=String(g.prior.dy);
+     if(preview())status(reason+' · Previous valid preview restored',true);
+     else status(reason+' · Previous preview could not be restored',true);
+    }
+   }else{clearReview();paint();}
+   return;
+  }
+  if(g.moved)paint();
+  if(!g.moved&&!g.panOnly){
+   if(el('nw-frontage-pick').checked&&frontageGuide){
+    const {width,height}=dimensions(),edge=nwPickFrontageEdge(frontageGuide,local(e),camera,width,height);
+    if(edge)reviewSelectedFrontage(edge);else status('Choose an unambiguous exterior edge or use the indexed selector');
+    return;
+   }
+   try{selectAt(local(e));}catch(err){reportError(err);}
+  }
+ });
+ canvas.addEventListener('dblclick',e=>{
+  if(gesture||review||!camera||!guidesVisible()||!['select','rotate','scale'].includes(workbench.active())||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
+  const {width,height}=dimensions(),layout=areaHandles(host.view(),width,height);
+  if(nwPickAreaHandle(layout,local(e),9,workbench.handleMode())?.kind!=='pivot'||!layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale'))return;
+  e.preventDefault();syncPivot(null);status('Pivot reset to selection center');paint();
+ });
+ function cancelGesture(){if(!gesture)return;const g=dropGesture();if(g.edit||g.vertex){clearReview();status('Live gesture canceled');}else if(g.pivotDrag)status('Pivot drag canceled');paint();}
+ function cancelPointer(e){if(gesture?.id===e.pointerId)cancelGesture();}
+ canvas.addEventListener('pointercancel',cancelPointer);
+ canvas.addEventListener('lostpointercapture',cancelPointer);
+ win.addEventListener('blur',()=>{adminCloseMenu();moveKey=false;const redraw=clearHover();cancelGesture();if(redraw)paint();});
+ const editable=target=>['INPUT','TEXTAREA','SELECT'].includes(target?.tagName)||target?.isContentEditable;
+ doc.addEventListener('focusin',e=>{if(editable(e.target))moveKey=false;});
+ win.addEventListener('keyup',e=>{if(e.key.toLowerCase()===editorPreferences.keys.move)moveKey=false;});
+ doc.addEventListener('visibilitychange',()=>{if(doc.hidden){moveKey=false;const redraw=clearHover();cancelGesture();if(redraw)paint();}});
+ canvas.addEventListener('wheel',e=>{
+  if(!camera||gesture)return;e.preventDefault();clearHover();
+  const {width,height}=dimensions(),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?height:1);
+  camera=nwZoomCamera(camera,Math.exp(Math.max(-1,Math.min(1,-delta*.002))),local(e),width,height);paint();
+ },{passive:false});
+ function centerZoom(factor){if(!camera||gesture)return;clearHover();const {width,height}=dimensions();camera=nwZoomCamera(camera,factor,{x:width/2,y:height/2},width,height);paint();}
+ el('nw-zoom-in').addEventListener('click',()=>centerZoom(1.25));
+ el('nw-zoom-out').addEventListener('click',()=>centerZoom(.8));
+ el('nw-survey-mode').addEventListener('change',()=>{
+  const mode=el('nw-survey-mode').value;if(!adminIdle()){el('nw-survey-mode').value=surveyMode;return;}
+  weldPick=null;moveKey=false;clearHover();surveyMode=mode;surveyReset();paint();
+ });
+ el('nw-survey-clear').addEventListener('click',()=>{if(!gesture){surveyReset();paint();}});
+ el('nw-survey-back').addEventListener('click',()=>{if(!gesture&&surveyPoints.length){surveyPoints.pop();surveyDone=false;surveyHit=null;surveyReport();paint();}});
+ el('nw-survey-finish').addEventListener('click',()=>{if(!gesture&&!el('nw-survey-finish').disabled){surveyDone=true;surveyReport();paint();}});
+ el('nw-survey-selection').addEventListener('click',()=>{if(gesture||!host.view())return;const result=nwSurveySelection(host.view().plan,selectedIds);el('nw-survey-selection-result').textContent=selectedIds.length?result.areas+' area(s) · '+result.paths+' path(s) · '+result.junctions+' junction(s) · '+nwSurveyText(result)+' (individual totals, not union area)':'Select entities first';});
+ el('nw-kind').addEventListener('change',()=>{filterCache=null;cancelGesture();if(clearHover())paint();});
+ el('nw-origin-filter').addEventListener('change',()=>{filterCache=null;cancelGesture();if(clearHover())paint();});
+ for(const kind of NW_ADMIN_LAYERS)el('nw-layer-'+kind).addEventListener('change',()=>{
+  const field=el('nw-layer-'+kind);
+  if(!adminIdle()){field.checked=!hiddenLayers.has(kind);return;}
+  if(field.checked)hiddenLayers.delete(kind);else hiddenLayers.add(kind);
+  layerCache=null;filterCache=null;clearHover();
+  const v=host.view(),visible=selectedIds.filter(id=>v.document.project.world.entities.some(e=>e.id===id&&!hiddenLayers.has(e.kind)));
+  if(visible.length!==selectedIds.length)inspectSelection(visible);else paint();
+ });
+ el('nw-layers-all').addEventListener('click',()=>{
+  if(!adminIdle())return;hiddenLayers.clear();layerCache=null;filterCache=null;for(const kind of NW_ADMIN_LAYERS)el('nw-layer-'+kind).checked=true;clearHover();paint();
+ });
+ for(const [id,invert] of [['nw-select-all',false],['nw-select-invert',true]])el(id).addEventListener('click',()=>{
+  if(!adminIdle())return;const v=host.view();inspectSelection(nwAdminBulk(v.document.project,hiddenLayers,el('nw-kind').value,el('nw-origin-filter').value,selectedIds,invert));
+ });
+ el('nw-select-related').addEventListener('click',()=>editorCommands.run('related'));
+ el('nw-focus-selection').addEventListener('click',()=>editorCommands.run('focus'));
+ el('nw-saved-groups').addEventListener('change',()=>adminSync());
+ el('nw-group-save').addEventListener('click',()=>{
+  if(!adminIdle())return;try{const name=savedGroups.save(el('nw-group-name').value,selectedIds,adminExisting());adminSync();el('nw-saved-groups').value=name;adminSync();status('Selection group saved');}catch(e){reportError(e);}
+ });
+ el('nw-group-recall').addEventListener('click',()=>{
+  if(!adminIdle())return;const ids=savedGroups.recall(el('nw-saved-groups').value,adminExisting());if(!ids.length){status('No surviving members in this group');return;}inspectSelection(ids);status('Selection group recalled');
+ });
+ el('nw-group-delete').addEventListener('click',()=>{if(adminIdle()&&savedGroups.remove(el('nw-saved-groups').value)){adminSync();status('Selection group deleted');}});
+ canvas.addEventListener('contextmenu',e=>{
+  e.preventDefault();if(gesture||surveyMode!=='off'||weldPick||roadDraft||landDraft)return;
+  try{
+   if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
+    const hits=selectionHits(local(e)),next=nwContextSelection(selectedIds,hits);if(next!==selectedIds)inspectSelection(next);
+   }
+   if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
+    const {width,height}=dimensions(),point=nwScreenToWorld(local(e),camera,width,height);insertContextPoint={base:host.view(),point,screen:local(e)};
+    try{const hit=roadDrawPoint(local(e));roadContextPoint={base:host.view(),hit};}catch{roadContextPoint=null;}
+   }
+   workbench.openContext(e.clientX,e.clientY);
+  }catch(error){adminCloseMenu();reportError(error);}
+ });
+ doc.addEventListener('pointerdown',e=>{if(!el('nw-context-menu').contains(e.target))adminCloseMenu();});
+ doc.addEventListener('focusin',e=>{if(!el('nw-context-menu').hidden&&!el('nw-context-menu').contains(e.target))adminCloseMenu();});
+ el('nw-entity').addEventListener('change',()=>{if(review){el('nw-entity').value=selectedId||'';blocked();return;}inspect(el('nw-entity').value);});
+ el('nw-clear').addEventListener('click',()=>editorCommands.run('clear'));
+ for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
+ function requestPublicReview(request){
+  if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
+  if(selectedIds.length>1&&!['group-translate','group-retire'].includes(request.operation))inspect(null);
+  clearReview();
+  try{
+   if(NW_VERTEX_OPERATIONS.includes(nwVertexOperation(request))){
+    const target=nwVertexTarget(request);if(typeof target==='string')inspect(target);
+    review=host.previewVertex(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — API vertex edit';return review;
+   }
+   if(request.operation==='group-retire'){
+    if(request.targetIds.length!==selectedIds.length||!request.targetIds.every(id=>selectedIds.includes(id)))inspectSelection(request.targetIds);
+    review=host.previewClearance(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — group deletion';return review;
+   }
+   if(['create','reshape','split','building-create','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign','retire','policy'].includes(request.operation)){
+    if(request.operation.startsWith('admin-')){const source=request.sourceId||host.view().document.project.world.relations.find(r=>r.id===request.relationId)?.sourceId;if(source&&selectedId!==source)inspect(source);}
+    else if(request.targetId&&request.operation!=='policy'&&selectedId!==request.targetId)inspect(request.targetId);
+    review=request.operation==='policy'?host.previewPolicy(request):request.operation==='retire'?host.previewClearance(request):host.previewLand(request);
+    displayRoadReview(true);return review;
+   }
+   if(['access-disconnect','access-reconnect','access-regenerate'].includes(request.operation)){
+    if(selectedId!==request.targetId)inspect(request.targetId);
+    review=host.previewAccessService(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — '+request.operation;return review;
+   }
+   if(request.operation==='frontage'){inspect(request.targetId);return previewFrontage(request,true);}
+   if(request.operation==='replicate'){
+    inspectSelection(request.targetIds);review=host.previewReplication(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — replication · '+request.mode;return review;
+   }
+   if(request.operation==='formation'){
+    inspectSelection(request.targetIds);el('nw-formation-mode').value=request.mode;
+    review=host.previewFormation(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — formation · '+request.mode;return review;
+   }
+   if(request.operation==='scale'){
+    inspectSelection(request.targetIds);
+    if(Object.hasOwn(request,'factor'))el('nw-scale-factor').value=String(request.factor);else{el('nw-scale-x').value=String(request.factorX);el('nw-scale-y').value=String(request.factorY);el('nw-scale-space').value=request.axisSpace==='local'&&inspectorRoots[0]?.kind==='building'?'local':'world';}syncPivot(request.pivot);
+    return previewScale(request,true);
+   }
+   if(request.operation==='rotate'){
+    const {allowClearance,...intent}=request;
+    inspectSelection(intent.targetIds);
+    el('nw-angle').value=String(intent.angleDegrees);syncPivot(intent.pivot);el('nw-rotation-clearance').checked=allowClearance;
+    return previewRotation(intent,allowClearance,true);
+   }
+   if(request.operation==='group-translate'){
+    const {allowClearance,directOnly,...intent}=request;
+    if(intent.targetIds.length!==selectedIds.length||!intent.targetIds.every(id=>selectedIds.includes(id)))inspectSelection(intent.targetIds);
+    if(!groupMovable||selectedIds.length!==intent.targetIds.length)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported or missing group target',{},'editor');
+    if(allowClearance&&!groupClearance)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported group clearance option',{},'editor');
+    el('nw-unified').checked=!directOnly;el('nw-adaptive').checked=allowClearance;syncClearanceOption();
+    el('nw-dx').value=String(intent.dx);el('nw-dy').value=String(intent.dy);
+    review=host.previewGroup(intent,allowClearance,directOnly);
+    el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+    el('nw-preview-label').textContent='REVIEW — API request · '+review.strategy;
+    status('Review exact affected records');paint();return review;
+   }
+   if(['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld','road-draw'].includes(request.operation)){
+    const selectedRoadTarget=request.operation==='junction-weld'?request.sourceId:request.targetId;
+    if(selectedRoadTarget&&selectedId!==selectedRoadTarget)inspect(selectedRoadTarget);
+    review=host.previewRoad(request);displayRoadReview(true);return review;
+   }
+   const target=host.view().document.project.world.entities.find(e=>e.id===request.targetId);
+   if(!target||!['parcel','building','road','junction','region','settlement'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported target',{},'editor');
+   if(request.allowClearance&&['parcel','region','settlement'].includes(target.kind)||request.allowReconstruction&&!['road','junction'].includes(target.kind))throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: unsupported recovery option for target',{},'editor');
+   const mode=request.operation||'coordinated';
+   if((mode==='translate-access'||mode==='translate-adaptive')&&target.kind!=='building')throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Mappo API: movement mode requires a building',{},'editor');
+   if(selectedId!==target.id)inspect(target.id);
+   el('nw-unified').checked=mode==='coordinated';el('nw-access-repair').checked=mode==='translate-access';
+   el('nw-adaptive').checked=mode==='translate-adaptive'||request.allowClearance===true;syncClearanceOption();
+   el('nw-reconstruct').checked=request.allowReconstruction===true;
+   el('nw-dx').value=String(request.dx);el('nw-dy').value=String(request.dy);
+   const displacement={targetId:request.targetId,dx:request.dx,dy:request.dy};
+   review=mode==='translate-direct'?host.previewMove(displacement):mode==='translate-access'?host.previewAccess(displacement):mode==='translate-adaptive'?host.previewClearance({...displacement,operation:'adaptive-move'}):host.previewCoordinated(request);
+   el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
+   el('nw-preview-label').textContent='REVIEW — API request'+(review.strategy?' · '+review.strategy+' · '+review.work+' work':'');
+   status('Review exact affected records');paint();return review;
+  }catch(e){clearReview();reportError(e);throw e;}
+ }
+ function preview(){
+  clearReview();
+  try{
+   const group=selectedIds.length>1;
+   if(group&&!groupMovable)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Group contains an unsupported movement root',{},'editor');
+   if(!group&&!selectedId)throw new NwDiagnosticError('INVALID_INPUT','Select an entity first',{},'editor');
+   const dx=el('nw-dx').value,dy=el('nw-dy').value;
+   if(!dx.trim()||!dy.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter both displacement values',{},'editor');
+   const request={targetId:selectedId,dx:Number(dx),dy:Number(dy)};
+   const q=group?{operation:'group-translate',targetIds:[...selectedIds],dx:request.dx,dy:request.dy,allowClearance:el('nw-adaptive').checked,directOnly:!el('nw-unified').checked}:el('nw-unified').checked?{...request,operation:'translate',allowClearance:el('nw-adaptive').checked,allowReconstruction:el('nw-reconstruct').checked}:{...request,operation:el('nw-access-repair').checked?'translate-access':el('nw-adaptive').checked?'translate-adaptive':'translate-direct'};
+   previewEditorRequest(q);return true;
+  }catch(e){reportError(e);return false;}
+ }
+ function refreshAuthority(){
+  const targetId=el('nw-policy-target').value;
+  if(!targetId){el('nw-policy-result').textContent='Select an entity or relationship';return;}
+  try{const d=host.eligibility({targetId,actor:el('nw-policy-actor').value,action:el('nw-policy-action').value});el('nw-policy-result').textContent=(d.allowed?'Eligible':'Denied')+' · '+d.reason+(d.sources.length?' · '+d.sources.join(', '):'');}
+  catch(e){el('nw-policy-result').textContent=e.message;}
+ }
+ for(const id of ['nw-policy-target','nw-policy-actor','nw-policy-action','nw-policy-decision','nw-policy-aspect','nw-policy-enabled'])el(id).addEventListener('change',()=>{clearReview();refreshAuthority();paint();});
+ function previewPolicy(kind){
+  clearReview();
+  try{
+   const targetId=el('nw-policy-target').value,q=kind==='rule'?{targetId,kind,actor:el('nw-policy-actor').value,action:el('nw-policy-action').value,decision:el('nw-policy-decision').value}:{targetId,kind,aspect:el('nw-policy-aspect').value,enabled:el('nw-policy-enabled').checked};
+   previewEditorRequest({...q,operation:'policy'});
+  }catch(e){reportError(e);}
+ }
+ el('nw-policy-rule').addEventListener('click',()=>previewPolicy('rule'));
+ el('nw-policy-lock').addEventListener('click',()=>previewPolicy('lock'));
+ function previewScale(intent,fromApi=false){
+  if(!fromApi){try{return previewEditorRequest(intent);}catch(error){reportError(error);return null;}}
+  clearReview();
+  try{
+   review=host.previewScale(intent);
+   el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
+   el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API ':'')+review.intent.mode+' · '+(Object.hasOwn(review.intent,'factorX')?review.intent.factorX+'× X · '+review.intent.factorY+'× Y'+(review.intent.axisSpace==='local'?' · local axes':''):review.intent.factor+'×')+' · '+review.strategy;
+   status('Review exact scaling effects');paint();return review;
+  }catch(error){reportError(error);if(fromApi)throw error;return null;}
+ }
+ for(const [id,mode] of [['nw-resize','resize'],['nw-group-scale','group'],['nw-spacing-scale','spacing']]){
+  el(id).addEventListener('click',()=>{
+   const value=el('nw-scale-factor').value;
+   if(!value.trim()){clearReview();paint();reportError(new NwDiagnosticError('INVALID_INPUT','Enter a scale factor',{},'editor'));return;}
+   const fields=pivotFields();if(fields===null){clearReview();reportError(new NwDiagnosticError('INVALID_INPUT','Enter a finite custom pivot within world bounds',{},'editor'));return;}
+   previewScale({operation:'scale',mode,targetIds:[...selectedIds],factor:Number(value),...fields});
+  });
+ }
+ function previewReplication(mode,ids){
+  try{const mirror=mode.startsWith('mirror-'),x=el('nw-copy-dx').value,y=el('nw-copy-dy').value;if(!mirror&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter both copy offsets');previewEditorRequest({operation:'replicate',targetIds:[...ids],mode,dx:mirror?0:Number(x),dy:mirror?0:Number(y)});}catch(e){reportError(e);}
+ }
+ function copySelection(){replicationClipboard={base:host.view(),ids:[...selectedIds]};el('nw-paste').disabled=false;el('nw-clipboard-status').textContent=selectedIds.length+' copied area(s)';}
+ el('nw-copy').addEventListener('click',()=>editorCommands.run('copy'));
+ el('nw-paste').addEventListener('click',()=>{if(replicationClipboard?.base===host.view())previewReplication(el('nw-copy-mode').value,replicationClipboard.ids);});
+ el('nw-duplicate').addEventListener('click',()=>editorCommands.run('duplicate'));
+ el('nw-mirror-x').addEventListener('click',()=>previewReplication('mirror-x',selectedIds));
+ el('nw-mirror-y').addEventListener('click',()=>previewReplication('mirror-y',selectedIds));
+ el('nw-formation-preview').addEventListener('click',()=>{try{previewEditorRequest({operation:'formation',targetIds:[...selectedIds],mode:el('nw-formation-mode').value});}catch(e){reportError(e);}});
+ el('nw-formation-mode').addEventListener('change',()=>{clearReview();paint();});
+ for(const id of ['nw-angle-snap','nw-angle-step','nw-angle-tolerance'])el(id).addEventListener('change',()=>cancelGesture());
+ el('nw-vertex-mode').addEventListener('change',()=>{clearReview();vertexKeys=[];el('nw-vertex-replacement').value='';el('nw-frontage-pick').checked=false;syncVertexOptions();paint();});
+ el('nw-vertex-index').addEventListener('change',()=>{if(!review&&!gesture){chooseVertex(el('nw-vertex-index').value);paint();}});
+ el('nw-vertex-move').addEventListener('click',()=>{const x=el('nw-vertex-dx').value,y=el('nw-vertex-dy').value;if(x.trim()&&y.trim())previewVertexControl('move',Number(x),Number(y));else status('Enter both vertex displacement values',true);});
+ el('nw-vertex-insert').addEventListener('click',()=>previewVertexControl('insert'));
+ el('nw-vertex-delete').addEventListener('click',()=>previewVertexControl('delete'));
+ el('nw-frontage-pick').addEventListener('change',()=>{clearReview();if(el('nw-frontage-pick').checked){el('nw-vertex-mode').value='off';vertexKeys=[];syncVertexOptions();}paint();});
+ el('nw-frontage-edge').addEventListener('change',()=>{clearReview();paint();});
+ el('nw-frontage-preview').addEventListener('click',()=>reviewSelectedFrontage(selectedFrontageEdge()));
+ el('nw-scale-factor').addEventListener('input',()=>{clearReview();paint();});
+ for(const id of ['nw-scale-space','nw-scale-x','nw-scale-y'])el(id).addEventListener('input',()=>{clearReview();paint();});
+ el('nw-axis-scale').addEventListener('click',()=>{
+  const x=el('nw-scale-x').value,y=el('nw-scale-y').value,fields=pivotFields();
+  if(!x.trim()||!y.trim()||fields===null){clearReview();reportError(new NwDiagnosticError('INVALID_INPUT','Enter both scale factors and a valid pivot',{},'editor'));return;}
+  previewScale({operation:'scale',mode:selectedIds.length===1?'resize':'group',targetIds:[...selectedIds],factorX:Number(x),factorY:Number(y),...(el('nw-scale-space').value==='local'?{axisSpace:'local'}:{}),...fields});
+ });
+ el('nw-transform-guides').addEventListener('change',()=>{cancelGesture();paint();});
+ for(const id of ['nw-pivot-mode','nw-pivot-x','nw-pivot-y'])el(id).addEventListener('input',()=>{clearReview();syncPivotInputs();paint();});
+ function previewRotation(intent,allowClearance,fromApi=false){
+  if(!fromApi){try{return previewEditorRequest({...intent,allowClearance});}catch(error){reportError(error);return null;}}
+  clearReview();
+  try{
+   review=host.previewRotation(intent,allowClearance);
+   el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
+   el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API rotation':'rotation')+' · '+review.intent.angleDegrees+'° · '+review.strategy;
+   status('Review exact rotation effects');paint();return review;
+  }catch(error){reportError(error);if(fromApi)throw error;return null;}
+ }
+ el('nw-rotate').addEventListener('click',()=>{
+  const value=el('nw-angle').value;
+  if(!value.trim()){clearReview();reportError(new NwDiagnosticError('INVALID_INPUT','Enter a rotation angle',{},'editor'));return;}
+  const fields=pivotFields();if(fields===null){clearReview();reportError(new NwDiagnosticError('INVALID_INPUT','Enter a finite custom pivot within world bounds',{},'editor'));return;}
+  previewRotation({operation:'rotate',targetIds:[...selectedIds],angleDegrees:Number(value),...fields},el('nw-rotation-clearance').checked);
+ });
+ el('nw-angle').addEventListener('input',()=>{clearReview();paint();});
+ el('nw-rotation-clearance').addEventListener('change',()=>{clearReview();paint();});
+ el('nw-allow-access-loss').addEventListener('change',()=>{clearReview();paint();});
+ el('nw-next-disconnected').addEventListener('click',()=>{
+  if(!adminIdle()||!disconnectedIds.length)return;
+  const index=(disconnectedIds.indexOf(selectedId)+1)%disconnectedIds.length;
+  inspect(disconnectedIds[index]);adminFocus();status('Disconnected building '+(index+1)+' of '+disconnectedIds.length+' · Reconnect access in inspector');
+ });
+ el('nw-preview').addEventListener('click',preview);
+ el('nw-adaptive').addEventListener('change',()=>{if(el('nw-adaptive').checked)el('nw-access-repair').checked=false;syncClearanceOption();clearReview();paint();});
+ el('nw-reconstruct').addEventListener('change',()=>{clearReview();paint();});
+ el('nw-access-repair').addEventListener('change',()=>{if(el('nw-access-repair').checked){el('nw-adaptive').checked=false;el('nw-unified').checked=false;}syncClearanceOption();clearReview();paint();});
+ el('nw-unified').addEventListener('change',()=>{if(el('nw-unified').checked)el('nw-access-repair').checked=false;syncClearanceOption();clearReview();paint();});
+ el('nw-retire').addEventListener('click',()=>editorCommands.run('retire'));
+ el('nw-land-load').addEventListener('click',()=>{
+  clearReview();
+  try{
+   const e=host.view().document.project.world.entities.find(e=>e.id===selectedId);
+   if(!['parcel','settlement','region'].includes(e?.kind))throw new NwDiagnosticError('INVALID_INPUT','Select a parcel, settlement or region first',{},'editor');
+   el('nw-land-polygons').value=JSON.stringify(e.geometry.polygons,null,2);
+   const points=e.geometry.polygons.flatMap(p=>p.outer);
+   for(const [id,value] of [['nw-land-minx',Math.min(...points.map(p=>p.x))],['nw-land-maxx',Math.max(...points.map(p=>p.x))],['nw-land-miny',Math.min(...points.map(p=>p.y))],['nw-land-maxy',Math.max(...points.map(p=>p.y))]])el(id).value=String(value);
+   el('nw-land-cut').value=String((Number(el('nw-land-minx').value)+Number(el('nw-land-maxx').value))/2);
+   paint();status('Selected '+e.kind+' bounds loaded; edit values to review');
+  }catch(e){reportError(e);}
+ });
+ function previewLand(){
+  clearReview();
+  try{
+   const number=id=>{const s=el(id).value;if(!s.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter land coordinates',{},'editor');return Number(s);};
+   const operation=el('nw-land-operation').value;
+   if(operation.endsWith('-polygon')){
+    const raw=el('nw-land-polygons').value;
+    if(raw.length>1048576)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Polygon input exceeds 1 MiB',{},'editor');
+    let polygons;try{polygons=JSON.parse(raw);}catch{throw new NwDiagnosticError('INVALID_INPUT','Enter valid polygon JSON',{},'editor');}
+    const q=operation==='settlement-create-polygon'||operation==='region-create-polygon'?{operation:'container-create-polygon',containerKind:operation.split('-')[0],polygons}:operation==='container-reshape-polygon'?{operation,targetId:selectedId,polygons}:operation==='reshape-polygon'?{operation:'land-reshape-polygon',targetId:selectedId,polygons}:{operation:'land-create-polygon',polygons};
+    previewEditorRequest(q);return;
+   }
+   const op='land-'+operation;
+   const bounds=()=>({minX:number('nw-land-minx'),minY:number('nw-land-miny'),maxX:number('nw-land-maxx'),maxY:number('nw-land-maxy')});
+   const request=operation==='container-retire'?{operation,targetId:selectedId}:operation==='container-reshape'?{operation,targetId:selectedId,...bounds()}:['settlement-create','region-create'].includes(operation)?{operation:'container-create',containerKind:operation.split('-')[0],...bounds()}:operation==='split'?{operation:op,targetId:selectedId,axis:el('nw-land-axis').value,cut:number('nw-land-cut')}:{operation:op,...(operation==='reshape'?{targetId:selectedId}:{}),...bounds()};
+   previewEditorRequest(request);
+  }catch(e){reportError(e);}
+ }
+ el('nw-land-preview').addEventListener('click',previewLand);
+ el('nw-land-draw-start').addEventListener('click',startLandDraft);
+ el('nw-land-draw-hole').addEventListener('click',()=>nextLandRing('hole'));
+ el('nw-land-draw-part').addEventListener('click',()=>nextLandRing('outer'));
+ el('nw-land-draw-review').addEventListener('click',finishLandDraft);
+ el('nw-land-draw-back').addEventListener('click',()=>{if(landDraft&&!gesture){landDraft.points.pop();landDraft.hover=null;clearDiagnostic();canvas.focus({preventScroll:true});paint();}});
+ function displayRoadReview(fromApi=false){
+  el('nw-effects').textContent=review.effects.map(e=>e.actor+' '+e.action+' '+e.kind+' '+e.id).join('\n');
+  el('nw-preview-label').textContent='REVIEW — '+(fromApi?'API request':'not applied');status('Review exact affected records');paint();
+ }
+ function previewJunction(create){
+  clearReview();
+  try{
+   const x=el('nw-junction-x').value,y=el('nw-junction-y').value;
+   if(create&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter junction coordinates',{},'editor');
+   previewEditorRequest(create?{operation:'junction-create',x:Number(x),y:Number(y)}:{operation:'junction-retire',targetId:selectedId});
+  }catch(e){reportError(e);}
+ }
+ el('nw-junction-create').addEventListener('click',()=>previewJunction(true));
+ el('nw-junction-retire').addEventListener('click',()=>editorCommands.run('retire'));
+ el('nw-road-merge').addEventListener('click',()=>{try{previewEditorRequest({operation:'road-merge',targetId:selectedId});}catch(e){reportError(e);}});
+ // A3: explicit map-based endpoint selection. No translation/snap fallback
+ // and no mutation outside the existing reviewed public API operation.
+ el('nw-junction-weld').addEventListener('click',()=>{
+  if(weldPick){clearReview();paint();status('Junction weld canceled');return;}
+  if(!adminIdle()||!selectedId||!host.view()?.plan.junctions.some(j=>j.id===selectedId))return;
+  clearReview();moveKey=false;weldPick={base:host.view(),sourceId:selectedId};
+  canvas.focus({preventScroll:true});status('Choose the destination junction on the map; source will retire only after Apply');paint();
+ });
+ function pickWeldDestination(point){
+  const pending=weldPick,view=host.view();
+  if(!pending||pending.base!==view||pending.sourceId!==selectedId){clearReview();return;}
+  try{
+   const {width,height}=dimensions(),world=nwScreenToWorld(point,camera,width,height),allowed=adminAllowed(view,'junction');
+   const hits=nwPickNativeCandidates(layerPlan(view.plan),world,camera,'junction').filter(h=>allowed.has(h.id));
+   if(hits.length!==1||hits[0].id===pending.sourceId){status('Choose one distinct visible destination junction; zoom in if ambiguous',true);return;}
+   previewEditorRequest({operation:'junction-weld',sourceId:pending.sourceId,targetId:hits[0].id});
+  }catch(e){reportError(e);}
+ }
+ for(const id of ['nw-junction-x','nw-junction-y'])el(id).addEventListener('input',()=>{clearReview();paint();});
+ function previewRoad(create){
+  clearReview();
+  try{
+   const width=el('nw-road-width').value;
+   if(create&&!width.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter road width',{},'editor');
+   previewEditorRequest(create?{operation:'road-create',startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)}:{operation:'road-retire',targetId:selectedId});
+  }catch(e){reportError(e);}
+ }
+ el('nw-road-split').addEventListener('click',()=>{
+  clearReview();
+  try{
+   const distance=el('nw-road-split-distance').value;
+   if(!distance.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter split distance from start',{},'editor');
+   previewEditorRequest({operation:'road-split',targetId:selectedId,distance:Number(distance)});
+  }catch(e){reportError(e);}
+ });
+ el('nw-road-edit-width').addEventListener('input',()=>{clearReview();paint();});
+ el('nw-road-width-preview').addEventListener('click',()=>{
+  clearReview();
+  try{
+   const width=el('nw-road-edit-width').value;
+   if(!width.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter selected road width in metres',{},'editor');
+   previewEditorRequest({operation:'road-width',targetId:selectedId,width:Number(width)});
+  }catch(e){reportError(e);}
+ });
+ el('nw-road-split-distance').addEventListener('input',()=>{clearReview();paint();});
+ el('nw-road-interior').addEventListener('input',()=>{clearReview();paint();});
+ el('nw-road-reshape').addEventListener('click',()=>{
+  try{
+   const text=el('nw-road-interior').value;
+   if(text.length>8192)throw new NwDiagnosticError('INVALID_INPUT','Interior point text exceeds limit',{},'editor');
+   const interior=text.trim()?text.trim().split(/\r?\n/).map(line=>{
+    const fields=line.split(',').map(v=>v.trim());
+    if(fields.length!==2||fields.some(v=>!v||!Number.isFinite(Number(v))))throw new NwDiagnosticError('INVALID_INPUT','Enter one x, y coordinate pair per line',{},'editor');
+    return {x:Number(fields[0])||0,y:Number(fields[1])||0};
+   }):[];
+   previewEditorRequest({operation:'road-reshape',targetId:selectedId,interior});
+  }catch(e){reportError(e);}
+ });
+ el('nw-road-create').addEventListener('click',()=>previewRoad(true));
+ el('nw-road-crossroads').addEventListener('click',()=>{
+  try{
+   const width=el('nw-road-width').value;if(!width.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter road width',{},'editor');
+   previewEditorRequest({operation:'road-create-crossroads',targetId:selectedId,startId:el('nw-road-start').value,endId:el('nw-road-end').value,width:Number(width)});
+  }catch(e){reportError(e);}
+ });
+ el('nw-road-retire').addEventListener('click',()=>editorCommands.run('retire'));
+ for(const id of ['nw-road-start','nw-road-end','nw-road-width'])el(id).addEventListener('input',()=>{clearReview();paint();});
+ for(const id of ['nw-land-operation','nw-land-polygons','nw-land-minx','nw-land-miny','nw-land-maxx','nw-land-maxy','nw-land-axis','nw-land-cut'])el(id).addEventListener('input',()=>{clearReview();paint();});
+ for(const id of ['nw-dx','nw-dy'])el(id).addEventListener('input',()=>{clearReview();paint();});
+ function cancelReviewedFromUI(){
+  try{
+   if(gesture)cancelGesture();
+   if(review){
+    const token=integration.reviewIdFor(review);
+    if(!token)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: stale or unknown review ID',{},'editor');
+    integration.api.edit.cancel(token);
+   }else{clearReview();paint();status('Move canceled');}
+  }catch(error){reportError(error);}
+ }
+ el('nw-cancel').addEventListener('click',cancelReviewedFromUI);
+ function commitReview(approvedIds,propagate=false){
+  if(!review||gesture){if(propagate)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture or request a review first',{},'editor');return;}
+  const id=selectedId;
+  try{
+   const service=['access-disconnect','access-reconnect','access-regenerate'].includes(review.intent.operation),replication=review.intent.operation==='replicate',formation=review.intent.operation==='formation',vertex=NW_VERTEX_OPERATIONS.includes(review.intent.operation),frontage=review.intent.operation==='frontage',scale=review.intent.operation==='scale',rotation=review.intent.operation==='rotate',clearance=['retire','group-retire','adaptive-move'].includes(review.intent.operation),access=review.intent.operation==='access-move',policy=review.intent.operation==='policy',coordinated=review.intent.operation==='coordinated-move',group=review.intent.operation==='group-translate',road=['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld','road-draw'].includes(review.intent.operation),land=!!review.intent.operation&&!clearance&&!access&&!policy&&!coordinated&&!road&&!group&&!rotation&&!scale&&!frontage&&!vertex&&!formation&&!replication&&!service,roadCreated=review.effects.find(e=>['road','junction'].includes(e.kind)&&e.action==='create')?.id,created=review.effects.find(e=>['parcel','building','region','settlement'].includes(e.kind)&&e.action==='create')?.id;
+   const reviewIntentOperation=review.intent.operation,groupRetire=reviewIntentOperation==='group-retire';
+   const weldedTarget=review.intent.operation==='junction-weld'?review.intent.targetId:null;
+   const replicationCopies=replication?review.effects.filter(e=>e.action==='create'&&['parcel','building'].includes(e.kind)).map(e=>e.id):[];
+   const result=host.applyMove(review,approvedIds);
+   return finishAccepted(result,'apply',()=>{
+   clearReview();
+   if(service){show(result,true);status('Native access service applied');}
+   else if(replication){show(result,true);if(replicationCopies.length)inspectSelection(replicationCopies);status('Royal replication applied');}
+   else if(formation){show(result,true);status('Royal formation applied');}
+   else if(vertex){show(result,true);status('Native vertex edit applied');}
+   else if(frontage){show(result,true);status('Functional frontage applied');}
+   else if(scale){show(result,true);status('Scaling applied');}
+    else if(rotation){show(result,true);status('Rotation applied');}
+   else if(clearance){show(result,true);status(groupRetire?'Native group deletion applied':'Native clearance applied');}
+   else if(access){show(result,true);status('Native access repair applied');}
+   else if(policy){show(result,true);status('Native policy applied');}
+   else if(coordinated){show(result,true);status('Native coordinated move applied');}
+   else if(group){show(result,true);status('Native group move applied');}
+   else if(road){show(result,true);if(weldedTarget||roadCreated)inspect(weldedTarget||roadCreated);status(weldedTarget?'Junction weld applied':'Native road edit applied');}
+   else if(land){show(result,true);inspect(created&&(['building-create','create','container-create'].includes(reviewIntentOperation)||!id||!result.document.project.world.entities.some(e=>e.id===id))?created:id);status('Native land edit applied');}
+   else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
+   });
+  }catch(e){nwObserveFailure(()=>{clearReview();paint();},e,{stage:'cleanup'});reportError(e);if(propagate)throw e;}
+ }
+ el('nw-apply').addEventListener('click',()=>{
+  if(!review||gesture)return;
+  try{
+   const token=integration.reviewIdFor(review);
+   if(!token)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: stale or unknown review ID',{},'editor');
+   integration.api.edit.apply(token,review.effects.map(e=>e.id));
+  }catch(error){reportError(error);}
+ });
+ function requestPublicApply(expected,approvedIds){
+  if(gesture||review!==expected||!host.isReviewCurrent(expected))throw new NwDiagnosticError('STALE_REVIEW','Mappo API: stale review or active pointer gesture',{},'editor');
+  return commitReview(approvedIds,true);
+ }
+ function requestPublicCancel(expected){
+  if(gesture||review!==expected||!host.isReviewCurrent(expected))throw new NwDiagnosticError('STALE_REVIEW','Mappo API: stale review or active pointer gesture',{},'editor');
+  clearReview();paint();status('Move canceled');
+ }
+ function requestPublicHistory(direction){
+  if(gesture)throw new NwDiagnosticError('STALE_REVIEW','Mappo API: finish current pointer gesture first',{},'editor');
+  return replay(direction,true);
+ }
+ function replay(direction,propagate=false){
+  clearReview();cancelGesture();
+  try{const result=host[direction]();return finishAccepted(result,direction,()=>{show(result,true);status(direction==='undo'?'Native edit undone':'Native edit redone');});}
+  catch(e){nwObserveFailure(()=>{syncHistory();paint();},e,{stage:'cleanup'});reportError(e);if(propagate)throw e;}
+ }
+ function replayFromUI(direction){
+  if(review||gesture){blocked();return;}
+  try{integration.api.edit[direction]();}catch(error){reportError(error);}
+ }
+ el('nw-undo').addEventListener('click',()=>replayFromUI('undo'));
+ el('nw-redo').addEventListener('click',()=>replayFromUI('redo'));
+ win.addEventListener('keydown',e=>{
+  if(el('nw-api-playground')?.open)return;
+  if(!el('nw-context-menu').hidden){if(e.key==='Escape'){e.preventDefault();adminCloseMenu();canvas.focus({preventScroll:true});}return;}
+  if(landDraft){
+   if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Land drawing canceled');}
+   else if(!editable(e.target)&&!gesture&&e.key==='Backspace'){e.preventDefault();landDraft.points.pop();landDraft.hover=null;clearDiagnostic();paint();}
+   else if(!editable(e.target)&&!gesture&&e.key.toLowerCase()===editorPreferences.keys.apply){e.preventDefault();if(!e.repeat)finishLandDraft();}
+   return;
+  }
+  if(roadDraft){
+   if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Road drawing canceled');}
+   else if(!editable(e.target)&&!gesture&&e.key==='Backspace'){
+    e.preventDefault();if(roadDraft.nodes.length>1){roadDraft.nodes.pop();roadDraft.points.pop();roadDraft.hover=null;clearDiagnostic();paint();status('Last drawing node removed');}
+   }
+   else if(!editable(e.target)&&!gesture&&e.key.toLowerCase()===editorPreferences.keys.apply){e.preventDefault();if(!e.repeat)finishRoadDraft();}
+   return;
+  }
+  if(weldPick){
+   if(e.key==='Escape'){e.preventDefault();clearReview();paint();status('Junction weld canceled');}
+   return;
+  }
+  if(e.key==='Escape'&&(gesture||review||nudge||diagnosticError)){e.preventDefault();if(gesture)cancelGesture();else cancelReviewedFromUI();return;}
+  if(editable(e.target))return;
+  if(surveyMode!=='off'){if(e.key==='Escape'){e.preventDefault();surveyReset(true);paint();}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();el('nw-survey-back').click();}return;}
+  if(e.key==='Escape'&&el('nw-frontage-pick').checked){e.preventDefault();el('nw-frontage-pick').checked=false;paint();return;}
+  if(e.key==='Escape'&&vertexMode()!=='off'){e.preventDefault();el('nw-vertex-mode').value='off';vertexKeys=[];syncVertexOptions();paint();return;}
+  if(e.key==='Escape'&&selectedIds.length>1){e.preventDefault();inspect(null);return;}
+  const key=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='z'){
+   e.preventDefault();if(review){blocked();return;}if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replayFromUI(e.shiftKey?'redo':'undo');return;
+  }
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||gesture)return;
+  if(key===editorPreferences.keys.move){e.preventDefault();if(!e.repeat&&workbench.canTranslate())moveKey=true;return;}
+  if(key===editorPreferences.keys.axisX||key===editorPreferences.keys.axisY){e.preventDefault();if(!e.repeat){const axis=key===editorPreferences.keys.axisX?'x':'y',field=el('nw-drag-axis');field.value=field.value===axis?'free':axis;}return;}
+  if(key===editorPreferences.keys.cycle&&hoverPoint){e.preventDefault();if(!e.repeat)try{selectAt(hoverPoint,true);}catch(err){reportError(err);}return;}
+  if(key==='delete'){
+   if(vertexMode()!=='off'){e.preventDefault();if(!e.repeat&&vertexMode()==='points'&&vertexKeys.length)previewVertexControl('delete');else if(!e.repeat)status('Select editable control points to delete');return;}
+   if(!selectedIds.length)return;
+   e.preventDefault();if(e.repeat)return;
+   if(selectedIds.length>1){editorCommands.run('retire');return;}
+   const button=['parcel','building'].includes(el('nw-selected-kind').textContent)?'nw-retire':el('nw-selected-kind').textContent==='road'?'nw-road-retire':el('nw-selected-kind').textContent==='junction'?'nw-junction-retire':null;
+   if(button&&!el(button).disabled)el(button).click();
+   else status('Selected object has no supported deletion operation',true);
+   return;
+  }
+  if(key===editorPreferences.keys.apply){
+   if(review&&!el('nw-apply').disabled){e.preventDefault();if(!e.repeat)el('nw-apply').click();}
+   return;
+  }
+  if(vertexMode()!=='off'){
+   const dir=nwPreferenceDirection(editorPreferences.keys,key);
+   if(dir){e.preventDefault();if(!e.repeat&&vertexMode()!=='insert'&&vertexKeys.length){const step=Number(el('nw-nudge-step').value);previewVertexControl('move',dir[0]*step,dir[1]*step);}return;}
+  }
+  if(!selectedId&&!groupMovable||el('nw-preview').disabled)return;
+  const direction=nwPreferenceDirection(editorPreferences.keys,key);
+  if(!Array.isArray(direction))return;
+  e.preventDefault();if(e.repeat)return;
+  if(!workbench.canTranslate()){status('Choose Move for keyboard nudges; use the current transform controls');return;}
+  const step=Number(el('nw-nudge-step').value);
+  if(!Number.isFinite(step)||step<.001||step>100){reportError(new NwDiagnosticError('INVALID_INPUT','Keyboard step must be between 0.001 and 100 m',{},'editor'));return;}
+  const prior=reviewedTranslation()||(nudge&&nudge.target===selectedIds&&nudge.base===host.view()?nudge:{dx:0,dy:0});
+  const dx=Math.round((prior.dx+direction[0]*step)*1000)/1000,dy=Math.round((prior.dy+direction[1]*step)*1000)/1000;
+  if(Math.abs(dx)>NW_TRANSLATION_MAX||Math.abs(dy)>NW_TRANSLATION_MAX){reportError(new NwDiagnosticError('INVALID_INPUT','Keyboard displacement outside native translation envelope',{},'editor'));return;}
+  el('nw-dx').value=String(dx);el('nw-dy').value=String(dy);
+  if(!dx&&!dy){clearReview();paint();status('Keyboard displacement returned to zero');return;}
+  preview();
+  if(review)nudge={target:selectedIds,base:host.view(),dx,dy};
+ });
+ doc.addEventListener('click',e=>{if(review&&['nw-generate','nw-undo','nw-redo'].includes(e.target.closest('button')?.id)){e.preventDefault();e.stopImmediatePropagation();blocked();}},true);
+ el('nw-generate').addEventListener('click',generate);
+ el('nw-playground').addEventListener('change',syncGenerationMode);
+ function fitCity(){clearHover();cancelGesture();camera=null;paint();}
+ el('nw-fit').addEventListener('click',()=>editorCommands.run('fit'));
+ el('nw-diagnostic-focus').addEventListener('click',()=>{
+  if(gesture)return;const bounds=diagnosticOverlay(host.view())?.bounds;if(!bounds)return;
+  clearHover();const {width,height}=dimensions(),cx=(bounds.minX+bounds.maxX)/2,cy=(bounds.minY+bounds.maxY)/2;
+  const rx=Math.max(6,(bounds.maxX-bounds.minX)/2),ry=Math.max(6,(bounds.maxY-bounds.minY)/2);
+  camera=nwFitCamera({minX:cx-rx,maxX:cx+rx,minY:cy-ry,maxY:cy+ry},width,height);paint();
+ });
+ el('nw-journal-preview').addEventListener('click',()=>{try{el('nw-report-preview').textContent=JSON.stringify(integration.bugReport(),null,2);}catch(error){reportError(error);}});
+ el('nw-journal-clear').addEventListener('click',()=>{integration.api.edit.clearDiagnosticJournal();el('nw-report-preview').textContent='Journal cleared';});
+ el('nw-report-download').addEventListener('click',()=>{try{const include=el('nw-report-world').checked,archive=include?JSON.parse(integration.api.world.exportArchive()):undefined;const report=integration.bugReport(archive);downloadBytes(JSON.stringify(report,null,2),'mappo-bug-report.json','application/json');}catch(error){reportError(error);}});
+ el('nw-recovery-enable').addEventListener('change',()=>{
+  recoveryEnabled=el('nw-recovery-enable').checked;if(!recoveryEnabled){if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;recoveryStatus('Automatic checkpoints off');return;}
+  const state=syncRecovery();if(!state)return;if(state.present)recoveryStatus('Existing checkpoints retained until next accepted edit · '+state.valid+' valid · '+state.damaged+' unreadable; restore or clear first if needed');else scheduleRecovery();
+ });
+ function restoreRecovery(previous){
+  if(!el('nw-recovery-consent').checked){recoveryStatus('Confirm replacing the current world first');return;}
+  if(review||gesture||roadDraft||landDraft){blocked();return;}
+  try{
+   const chosen=recovery.readInfo(previous);if(!chosen)throw Error('No recovery checkpoint');
+   if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;
+   restoringRecovery=true;try{integration.api.world.importArchive({text:archiveText(chosen.bytes),replace:true});}finally{restoringRecovery=false;}
+   el('nw-recovery-consent').checked=false;syncRecovery();
+   if(el('nw-status').textContent==='Native archive opened')status('Local recovery checkpoint restored');
+   recoveryStatus(chosen.source==='fallback'?'Recovered surviving checkpoint · other generation unreadable':chosen.source==='previous'?'Previous checkpoint restored':'Latest checkpoint restored');
+  }catch(error){recoveryStatus('Recovery refused; current city retained');reportError(error);}
+ }
+ el('nw-recovery-restore').addEventListener('click',()=>restoreRecovery(false));
+ el('nw-recovery-previous').addEventListener('click',()=>restoreRecovery(true));
+ el('nw-recovery-clear').addEventListener('click',()=>{try{if(recoveryTimer!==null)win.clearTimeout(recoveryTimer);recoveryTimer=null;recoveryEnabled=false;el('nw-recovery-enable').checked=false;el('nw-recovery-consent').checked=false;recovery.clear();syncRecovery();recoveryStatus('Local checkpoints cleared');}catch(error){syncRecovery();recoveryStatus('Checkpoint clear incomplete; automatic checkpoints off');reportError(error);}});
+ win.addEventListener('pagehide',()=>{if(recoveryTimer!==null)flushRecovery();});
+ syncRecovery();
+ el('nw-save').addEventListener('click',()=>{
+  try{
+   // Layout callbacks queue a refit; an immediate save must never serialize an empty camera.
+   if(layoutFitPending||!camera)paint();
+   const bytes=integration.api.world.exportArchive({schemaVersion:2,view:{camera:{...camera},fitOnLoad:false}});
+   const url=URL.createObjectURL(new Blob([bytes],{type:'application/json'})),a=doc.createElement('a');
+   a.href=url;a.download='new-world.mappo.json';a.click();win.setTimeout(()=>URL.revokeObjectURL(url),1000);status('Native download prepared');
+  }catch(e){reportError(e);}
+ });
+ el('nw-open').addEventListener('change',async()=>{
+  const file=el('nw-open').files?.[0],request=++openRequest;el('nw-open').value='';
+  if(!file)return;
+  if(review||gesture){blocked();return;}
+  try{
+   if(file.size>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Native archive exceeds byte limit',{},'editor');
+   const bytes=new Uint8Array(await file.arrayBuffer());
+   if(request!==openRequest)return;
+   if(review||gesture){blocked();return;}
+   cancelGesture();integration.api.world.importArchive({text:archiveText(bytes),replace:true});
+  }catch(e){if(request===openRequest)reportError(e);}
+ });
+ win.addEventListener('error',event=>{integration.reportFault(event.error||new Error(event.message||'Unhandled runtime error'),{stage:'runtime'});});
+ win.addEventListener('unhandledrejection',event=>{integration.reportFault(event.reason,{stage:'unhandled-rejection'});});
+ win.addEventListener('resize',()=>{clearHover();cancelGesture();paint();});
+ let permissionView=null,permissionSelection=null,commandAuthority=null,permissionReasons=new Map();
+ function permissionReason(action){
+  const view=host.view();if(!view)return 'No accepted world';
+  if(permissionView!==view||permissionSelection!==selectedIds){permissionView=view;permissionSelection=selectedIds;permissionReasons=new Map();commandAuthority=nwCreateAuthority(view.document.project.world);}
+  if(!permissionReasons.has(action)){
+   let reason='';try{for(const id of selectedIds){const d=commandAuthority.resolve({targetId:id,actor:'manual',action});if(!d.allowed){reason='Permission denied: '+d.reason;break;}}}catch{reason='Permission check unavailable';}
+   permissionReasons.set(action,reason);
+  }
+  return permissionReasons.get(action);
+ }
+ // Use exactly the same filtered hit stack as ordinary picking.
+ function contextOverlaps(){
+  const start=insertContextPoint;
+  return start&&start.base===host.view()&&!review&&!gesture?selectionHits(start.screen):[];
+ }
+ function selectContextOverlap(add){
+  try{
+   const hits=contextOverlaps();if(hits.length<2)return;
+   const id=nwNextOverlap(hits,selectedIds,add);if(!id)return;
+   inspectSelection(add?nwSelectionIds(selectedIds,[id],'add'):[id]);
+  }catch(error){reportError(error);}
+ }
+ const playground=nwCreateApiPlayground(doc,win);
+ const selected=c=>c.ids.length>0,area=c=>selected(c)&&inspectorRoots.every(e=>['parcel','building'].includes(e.kind));
+ const structural=(id,reason)=>el(id).disabled?reason:'';
+ const sameTool=id=>()=>workbench.active()===id;
+ const editorCommands=nwCreateEditorCommands({
+  context:()=>({ids:[...selectedIds],session:host.view()?.session,revision:host.view()?.revision,gesture:!!gesture||(!!roadDraft||!!landDraft),review:!!review}),
+  onRefused:message=>status(message,true),
+  definitions:[
+   {id:'select',label:'Select',reviewSafe:sameTool('select'),run:()=>workbench.activate('select')},
+   {id:'select-overlap',label:'Select next overlapping object',visible:()=>contextOverlaps().length>1,run:()=>selectContextOverlap(false)},
+   {id:'add-overlap',label:'Add overlapping object to selection',visible:()=>{const hits=contextOverlaps();return selectedIds.length>0&&hits.length>1&&nwNextOverlap(hits,selectedIds,true)!==null;},run:()=>selectContextOverlap(true)},
+   {id:'move',label:'Move',visible:selected,reviewSafe:sameTool('move'),reason:()=>structural('nw-preview','Selection cannot move')||permissionReason('translate'),run:()=>workbench.activate('move')},
+   {id:'rotate',label:'Rotate',visible:selected,reviewSafe:sameTool('rotate'),reason:()=>structural('nw-rotate','Selection cannot rotate')||permissionReason('rotate'),run:()=>workbench.activate('rotate')},
+   {id:'scale',label:'Scale',visible:selected,reviewSafe:sameTool('scale'),reason:()=>['nw-resize','nw-group-scale','nw-spacing-scale'].every(id=>el(id).disabled)?'Scaling requires an eligible area':permissionReason('reshape'),run:()=>workbench.activate('scale')},
+   ...['building','building-functional','parcel','region','settlement'].map(kind=>({id:'insert-'+kind,label:kind==='building'?'Building (decorative)':kind==='building-functional'?'Building (functional)':kind[0].toUpperCase()+kind.slice(1),visible:()=>!!insertContextPoint,run:()=>insertAtContext(kind)})),
+   {id:'start-road',label:'Start road here',visible:()=>!!roadContextPoint&&!roadDraft,run:startRoadDraft},
+   {id:'road-create',label:'Create road',reviewSafe:sameTool('road-create'),reason:c=>c.ids.length>1?'Clear the group selection to create roads':'',run:()=>workbench.activate('road-create')},
+   {id:'road-shape',label:'Road shape',visible:()=>inspectorInfo?.kind==='road',reviewSafe:sameTool('road-shape'),reason:()=>inspectorInfo?.kind!=='road'?'Select one road':permissionReason('reshape'),run:()=>workbench.activate('road-shape')},
+   {id:'road-topology',label:'Topology',visible:()=>['road','junction'].includes(inspectorInfo?.kind),reviewSafe:sameTool('road-topology'),reason:()=>!['road','junction'].includes(inspectorInfo?.kind)?'Select one road or junction':'',run:()=>workbench.activate('road-topology')},
+   {id:'groups',label:'Groups',reviewSafe:sameTool('groups'),run:()=>workbench.activate('groups')},
+   {id:'vertices',label:'Vertices',visible:()=>['parcel','building','accessPath','region','settlement'].includes(inspectorInfo?.kind),reviewSafe:sameTool('vertices'),reason:()=>!['parcel','building','accessPath','region','settlement'].includes(inspectorInfo?.kind)?'Select one parcel, building, region, settlement or access path':permissionReason('reshape'),run:()=>workbench.activate('vertices')},
+   {id:'frontage',label:'Frontage',visible:()=>inspectorInfo?.kind==='building',reviewSafe:sameTool('frontage'),reason:()=>structural('nw-frontage-pick','Select an eligible functional building'),run:()=>workbench.activate('frontage')},
+   {id:'land',label:'Land',reviewSafe:sameTool('land'),reason:c=>c.ids.length>1?'Clear the group selection to edit land':'',run:()=>workbench.activate('land')},
+   {id:'measure',label:'Measure',reviewSafe:sameTool('measure'),run:()=>workbench.activate('measure')},
+   {id:'protections',label:'Protections',visible:selected,reviewSafe:sameTool('protections'),reason:c=>c.ids.length!==1?'Select one object or its relationship':'',run:()=>workbench.activate('protections')},
+   {id:'workspace',label:'Workspace',reviewSafe:sameTool('workspace'),run:()=>workbench.activate('workspace')},
+   {id:'focus',label:'Focus selection',visible:selected,reviewSafe:true,reason:()=>structural('nw-focus-selection','Nothing to focus'),run:adminFocus},
+   {id:'copy',label:'Copy selection',visible:area,reason:()=>structural('nw-copy','Select up to 8 parcels/buildings'),run:copySelection},
+   {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 parcels/buildings'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
+   {id:'related',label:'Select related',visible:selected,reason:()=>structural('nw-select-related','No related selection available'),run:()=>{if(adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
+   {id:'clear',label:'Clear selection',visible:selected,run:()=>inspect(null)},
+   {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':inspectorRoots.some(e=>!['parcel','building','road','junction'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{const kind=el('nw-selected-kind').textContent;previewEditorRequest(selectedIds.length>1?{operation:'group-retire',targetIds:[...selectedIds]}:{operation:kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId});}catch(error){reportError(error);}}},
+   {id:'api-playground',label:'API Playground',reason:()=>weldPick||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked?'Finish or cancel current targeting first':'',run:()=>{moveKey=false;playground.open();}},
+   {id:'fit',label:'Fit city',reviewSafe:true,run:fitCity}
+  ]
+ });
+ workbench.setCommands(editorCommands);
+ generate();
+}

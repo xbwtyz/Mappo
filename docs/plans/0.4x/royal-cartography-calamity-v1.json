@@ -1,0 +1,579 @@
+{
+  "version": 1,
+  "head": "f73c3aab855e2b0f6faf4f5ad41ba9d28d460614",
+  "run": 47216821962,
+  "job": 144648658920,
+  "calamity": {
+    "rows": [
+      {
+        "label": "protect original road",
+        "outcome": "committed",
+        "scan": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 113265,
+            "remaining": 1886735
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 370975,
+            "remaining": 3629025
+          }
+        },
+        "optimized": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 103995,
+            "remaining": 1896005
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 370975,
+            "remaining": 3629025
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 1,
+            "reused": 0,
+            "updated": 0,
+            "scan": 1,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 1,
+            "obstructionCompleted": 1,
+            "obstructionFiltered": 896,
+            "obstructionSetupWork": 768,
+            "proofScopes": 0,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 0,
+            "calls": 0,
+            "completed": 0,
+            "filtered": 0,
+            "rebuilt": 0,
+            "reused": 0
+          }
+        }
+      },
+      {
+        "label": "protected crossing",
+        "outcome": "refused",
+        "diagnostic": {
+          "code": "AUTHORITY_RESTRICTION",
+          "message": "Native authority: hard-protected: e:00000000000000000000000000000002:163"
+        }
+      },
+      {
+        "label": "release protection",
+        "outcome": "committed",
+        "scan": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 113230,
+            "remaining": 1886770
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 370965,
+            "remaining": 3629035
+          }
+        },
+        "optimized": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 103960,
+            "remaining": 1896040
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 370965,
+            "remaining": 3629035
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 1,
+            "reused": 0,
+            "updated": 0,
+            "scan": 1,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 1,
+            "obstructionCompleted": 1,
+            "obstructionFiltered": 896,
+            "obstructionSetupWork": 768,
+            "proofScopes": 0,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 0,
+            "calls": 0,
+            "completed": 0,
+            "filtered": 0,
+            "rebuilt": 0,
+            "reused": 0
+          }
+        }
+      },
+      {
+        "label": "actual four-way crossing",
+        "outcome": "committed",
+        "scan": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 214539,
+            "remaining": 1785461
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 566026,
+            "remaining": 3433974
+          }
+        },
+        "optimized": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 158921,
+            "remaining": 1841079
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 366409,
+            "remaining": 3633591
+          },
+          "indexReview": {
+            "calls": 2,
+            "completed": 2,
+            "rebuilt": 0,
+            "reused": 2,
+            "updated": 0,
+            "scan": 2,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 2,
+            "obstructionCompleted": 2,
+            "obstructionFiltered": 1840,
+            "obstructionSetupWork": 1560,
+            "proofScopes": 2,
+            "proofCalls": 2,
+            "proofCompleted": 2,
+            "proofFiltered": 1840,
+            "proofReused": 1
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 5,
+            "completed": 5,
+            "filtered": 4576,
+            "rebuilt": 3,
+            "reused": 2
+          }
+        }
+      },
+      {
+        "label": "superseded review",
+        "outcome": "refused",
+        "diagnostic": {
+          "code": "STALE_REVIEW",
+          "message": "Stale or absent move review"
+        }
+      },
+      {
+        "label": "incomplete creation consent",
+        "outcome": "refused",
+        "diagnostic": {
+          "code": "CONSENT_REQUIRED",
+          "message": "Exact affected-record consent required"
+        }
+      },
+      {
+        "label": "wide independent road",
+        "outcome": "committed",
+        "scan": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 146214,
+            "remaining": 1853786
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 403894,
+            "remaining": 3596106
+          }
+        },
+        "optimized": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 110676,
+            "remaining": 1889324
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 258068,
+            "remaining": 3741932
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 0,
+            "reused": 1,
+            "updated": 0,
+            "scan": 1,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 1,
+            "obstructionCompleted": 1,
+            "obstructionFiltered": 928,
+            "obstructionSetupWork": 784,
+            "proofScopes": 2,
+            "proofCalls": 1,
+            "proofCompleted": 1,
+            "proofFiltered": 928,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 3,
+            "completed": 3,
+            "filtered": 2776,
+            "rebuilt": 3,
+            "reused": 0
+          }
+        }
+      },
+      {
+        "label": "bent corridor reshape",
+        "outcome": "committed",
+        "scan": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 135606,
+            "remaining": 1864394
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 380918,
+            "remaining": 3619082
+          }
+        },
+        "optimized": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 124388,
+            "remaining": 1875612
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 380918,
+            "remaining": 3619082
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 0,
+            "reused": 1,
+            "updated": 0,
+            "scan": 1,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 1,
+            "obstructionCompleted": 1,
+            "obstructionFiltered": 928,
+            "obstructionSetupWork": 785,
+            "proofScopes": 0,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 0,
+            "calls": 0,
+            "completed": 0,
+            "filtered": 0,
+            "rebuilt": 0,
+            "reused": 0
+          }
+        }
+      },
+      {
+        "label": "wide bent corridor",
+        "outcome": "committed",
+        "scan": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 125169,
+            "remaining": 1874831
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 384841,
+            "remaining": 3615159
+          }
+        },
+        "optimized": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 113951,
+            "remaining": 1886049
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 384841,
+            "remaining": 3615159
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 0,
+            "reused": 1,
+            "updated": 0,
+            "scan": 1,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 1,
+            "obstructionCompleted": 1,
+            "obstructionFiltered": 928,
+            "obstructionSetupWork": 785,
+            "proofScopes": 0,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 0,
+            "calls": 0,
+            "completed": 0,
+            "filtered": 0,
+            "rebuilt": 0,
+            "reused": 0
+          }
+        }
+      },
+      {
+        "label": "retire independent road",
+        "outcome": "committed",
+        "scan": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 117893,
+            "remaining": 1882107
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 378778,
+            "remaining": 3621222
+          }
+        },
+        "optimized": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 107299,
+            "remaining": 1892701
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 378778,
+            "remaining": 3621222
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 0,
+            "reused": 1,
+            "updated": 0,
+            "scan": 1,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 1,
+            "obstructionCompleted": 1,
+            "obstructionFiltered": 920,
+            "obstructionSetupWork": 780,
+            "proofScopes": 0,
+            "proofCalls": 0,
+            "proofCompleted": 0,
+            "proofFiltered": 0,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 0,
+            "calls": 0,
+            "completed": 0,
+            "filtered": 0,
+            "rebuilt": 0,
+            "reused": 0
+          }
+        }
+      },
+      {
+        "label": "stale after archive reload",
+        "outcome": "refused",
+        "diagnostic": {
+          "code": "STALE_REVIEW",
+          "message": "Stale or absent move review"
+        }
+      },
+      {
+        "label": "large negative-coordinate road after reload",
+        "outcome": "committed",
+        "scan": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 145904,
+            "remaining": 1854096
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 404054,
+            "remaining": 3595946
+          }
+        },
+        "optimized": {
+          "review": {
+            "success": true,
+            "limit": 2000000,
+            "spent": 110595,
+            "remaining": 1889405
+          },
+          "apply": {
+            "success": true,
+            "limit": 4000000,
+            "spent": 258238,
+            "remaining": 3741762
+          },
+          "indexReview": {
+            "calls": 1,
+            "completed": 1,
+            "rebuilt": 1,
+            "reused": 0,
+            "updated": 0,
+            "scan": 1,
+            "coordinatorCalls": 0,
+            "coordinatorCompleted": 0,
+            "obstructionCalls": 1,
+            "obstructionCompleted": 1,
+            "obstructionFiltered": 928,
+            "obstructionSetupWork": 784,
+            "proofScopes": 2,
+            "proofCalls": 1,
+            "proofCompleted": 1,
+            "proofFiltered": 928,
+            "proofReused": 0
+          },
+          "indexApply": {
+            "scopes": 4,
+            "calls": 3,
+            "completed": 3,
+            "filtered": 2776,
+            "rebuilt": 3,
+            "reused": 0
+          }
+        }
+      }
+    ],
+    "atomic": true,
+    "canonicalParity": true,
+    "historyParity": true
+  },
+  "huge": [
+    {
+      "label": "huge courtyard overflow with contained detached building",
+      "code": null,
+      "scan": 71479,
+      "adaptive": 46278,
+      "counts": {
+        "calls": 1,
+        "completed": 1,
+        "rebuilt": 1,
+        "reused": 0,
+        "updated": 0,
+        "scan": 1,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 1,
+        "obstructionFiltered": 896,
+        "obstructionSetupWork": 768
+      }
+    },
+    {
+      "label": "huge courtyard wall conflict",
+      "code": "GEOMETRIC_CONFLICT",
+      "scan": 39082,
+      "adaptive": 39509,
+      "counts": {
+        "calls": 1,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    },
+    {
+      "label": "huge courtyard early exhaustion",
+      "code": "RESOURCE_EXHAUSTED",
+      "scan": 0,
+      "adaptive": 0,
+      "counts": {
+        "calls": 1,
+        "completed": 0,
+        "rebuilt": 0,
+        "reused": 0,
+        "updated": 0,
+        "scan": 0,
+        "coordinatorCalls": 0,
+        "coordinatorCompleted": 0,
+        "obstructionCalls": 1,
+        "obstructionCompleted": 0,
+        "obstructionFiltered": 0,
+        "obstructionSetupWork": 0
+      }
+    }
+  ]
+}

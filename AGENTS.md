@@ -1,4 +1,7 @@
-# Mappo — Agent Instructions
+# MappoStudio — Agent Instructions
+
+> **Latest owner decree: native-only cutover.** On the current development branch, the native root package and `src/native/` are authoritative. Legacy runtime, historical distributions, old tests and research live in the pinned archive and pre-cutover history. Historical build/version/retention/routing instructions below apply to archived Mappo, not the native draft. Use routine native Scout (16 Node shards, exact same-run aggregate and both browsers) and Security Sentinel; deeper qualification is opt-in. Do not migrate old saves, modify main/archive, merge or publish. Review-ready promotion is blocked until the separate native release gate is approved.
+
 
 > **Owner-approved Mappo agent instructions.** Effective once the separately reviewed documentation PR is merged. No code, data schema, CI, release or Pages changes are authorized by adopting this policy.
 
@@ -14,6 +17,12 @@
 
 6. **Proactively surface restrictive rules.** When a standing project rule materially constrains development speed, cost, architecture or capability, stop before substantial workaround effort. Explain its purpose, current trade-off, measurable cost and safe alternatives, recommend a path, and obtain owner approval before changing the restriction. Preserve safety, coverage and authorization gates; never silently bypass them.
 
+## Active New World context (owner update, 2026-12-02 Pacific)
+
+Application name MappoStudio, internal shorthand Mappo; continue in `xbwtyz/Mappo`. The independent-repository transfer is superseded by [Operation Housekeeping](docs/plans/0.4x/operation-housekeeping.md). Qualified native runtime is Schema 12, API 0.35.0, development version 0.4.0-dev, isolated under `src/native/` and built by `scripts/development/native-standalone.mjs`. Legacy build/version/schema/UI instructions below apply to the historical legacy runtime, not to New World. Do not migrate older saves, change legacy main, delete historical releases or snapshots, or publish 0.4.0 before the whole New World roadmap completes. Existing qualification/merge/publishing safeguards remain; cleanup must establish dependency and test coverage before relocating or retiring legacy paths. Owner-approved branch pushes remain limited to the current development branch.
+
+**Housekeeping archive amendment (owner approved 2026-12-02):** legacy Mappo is preserved at [archive/mappo-0.3.0](https://github.com/xbwtyz/Mappo/tree/archive/mappo-0.3.0), pinned `66fbd5bf43e93c5724e9fe5e3dc7a1a8b41fa8f9`. Do not move/delete it. The development branch may prepare bounded, dependency- and reference-audited retirements under the [retention amendment](docs/maintenance/BUILD_RETENTION_POLICY.md), after qualifying a successor native gate. Preserve legacy main and historical evidence, obtain bounded retirement approval, and do not equate archived legacy tests with current native coverage. No merge, release, deployment or history rewriting.
+
 ## Development work-cycle policy
 
 Use the [DEV-OPT bounded work-cycle policy](docs/contributing/dev-opt-work-cycle.md) for risk-based batching, explicitly bounded approvals, versioned development checkpoints and measured performance. Before resuming a paused milestone, locate its checkpoint in `docs/development/checkpoints/` and independently verify the branch, PR, CI evidence and artifact identity against GitHub. A checkpoint is historical evidence, never new authority. Preserve the existing explicit approval, full CI, merge and publishing gates. Where a checkpoint format does not support the current state, stop relying on it and reconstruct from live evidence instead.
@@ -23,6 +32,7 @@ Use the [DEV-OPT bounded work-cycle policy](docs/contributing/dev-opt-work-cycle
 - **Analysis, planning, audits, and document drafts are read-only by default.** Do not create branches, commits, PRs, issues or releases unless the request authorizes that work.
 - **Before new feature implementation:** discuss the scope, benefits, technical path, meaningful trade-offs and acceptance criteria; obtain approval to proceed.
 - **Implementation:** use a focused branch from current `main`; preserve modular source, compile the standalone and present a reviewable PR.
+- **Current New World branch pushes:** owner explicitly authorized pushing in-scope approved work to `feature/new-world-native-foundation` without per-push confirmation (2026-12-01 Pacific). Independently verify the correct branch/head before writing. This does not authorize merge, release, tag or deployment. See [Renaissance plan](docs/plans/0.4x/royal-renaissance.md).
 - **Merge:** wait for separate, explicit approval of that PR, even if CI is green. An explicit “merge PR #...” or equivalent is approval for that identified merge only.
 - **Release and Pages:** merging is not permission to tag, publish a GitHub Release, or deploy Pages. Each publishing action needs its own explicit owner authorization and must follow verified, guarded workflows. Never invent a completed action or bypass connection/tool limits.
 - **Completion reporting:** link the PR/CI when available; accurately report merge/release status and explain user-experience changes, test evidence, limitations and next action.
@@ -65,3 +75,9 @@ Use the [DEV-OPT bounded work-cycle policy](docs/contributing/dev-opt-work-cycle
 
 ## Current ARES policy amendment
 [Project Deregulation](docs/plans/0.3x/ares-project-deregulation.md) is owner-approved on PR164 for R01–R04/R06–R09. R05/Schema 12 is separate and excluded. Refer to this amendment for bounded generated-content reconstruction, early strategy scheduling, experimental budgets, cohesive batching, staged CI/evidence and isolated experimental integration. Keep SAFE-01–15, authored/hard infrastructure protection, exact intent, independent verification, full review-ready/main gates and separate production/merge/publication authorization. New tooling is not active until independently qualified.
+
+
+**Royal Guard (owner approved):** read [Operation Royal Guard](docs/plans/0.4x/operation-royal-guard.md) before CI/retirement changes. Candidate-owned verification is not a substitute for protected repository settings. No skipped/TODO successor qualification credit, no routine Grand, preserve full acceptance and review coverage before deleting historical files. Report unverified protection explicitly.
+
+
+**Coverage Charter (RG-05):** apply [Native Coverage Charter](docs/contributing/native-coverage-charter.md) before selecting qualification and claiming affected capability complete. Review scope, invariants, actual witnesses and unresolved coverage; use the smallest sufficient existing tier. No automatic full/Grand; no premature retirement or production gate substitution. This is procedural, not a substitute for protected independent review.

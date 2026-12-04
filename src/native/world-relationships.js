@@ -1,0 +1,390 @@
+import {nwLedgerMeasure} from './world-ledger.js';
+import { nwPosePoint,nwPoseBasis } from './world-pose.js';
+import { NwDiagnosticError } from './world-diagnostic.js';
+// NW-01c C: native relation and initial authority semantics, read-only.
+// Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
+import { nwCreateStructureMeter } from './world-structure.js';
+import { nwValidateGeometryForReview,nwReviewObstructionMode,nwRecordReviewObstructions,nwBeginReviewObstructions,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
+
+const NW_ACCESS_TOL=0.001;
+function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
+function nwLawDistance(a,b){return nwRoadSegmentLength(a,b);}
+function nwLawClose(a,b){return nwLawDistance(a,b)<=NW_ACCESS_TOL;}
+function nwLawSame(a,b){return a.x===b.x&&a.y===b.y;}
+function nwLawOn(a,b,p,m){
+ return nwOrientation(a,b,p,m)===0&&p.x>=Math.min(a.x,b.x)&&p.x<=Math.max(a.x,b.x)&&p.y>=Math.min(a.y,b.y)&&p.y<=Math.max(a.y,b.y);
+}
+function nwLawPathEnd(path,loc){
+ if(loc.kind!=='endpoint')nwLawFail('path endpoint locator required');
+ return path.geometry.points[loc.end==='start'?0:path.geometry.points.length-1];
+}
+function nwLawStation(road,loc,es,m){
+ if(loc.kind!=='roadStation')nwLawFail('road station locator required');
+ const result=nwRoadLocateStation(nwRoadCentreline(road,es),loc.distance,loc.side,road.payload.width,NW_ACCESS_TOL,m);
+ // Initial service ports remain strictly inside a segment, not at bends or caps.
+ if(result==='ambiguous')nwLawFail('ambiguous road station at endpoint or bend');
+ if(result==='outside')nwLawFail('road station outside path');
+ return result;
+}
+function nwLawEntrance(building,locator,m){
+ if(locator.kind!=='port')nwLawFail('building entrance locator required');
+ let port=null;
+ for(const p of building.payload.ports){m.spend();if(p.key===locator.key)port=p;}
+ if(!port)nwLawFail('unknown entrance port');
+ if(nwGeometryPointLocation(port.point,building.geometry.polygons,m)!=='boundary'){
+  let count=0;
+  for(const poly of building.geometry.polygons)for(const ring of [poly.outer,...poly.holes])for(let i=0;i<ring.length;i++){
+   m.spend();if(nwEntranceFacePosition(ring[i],ring[(i+1)%ring.length],port.point,m))count++;
+  }
+  if(count!==1)nwLawFail('entrance not on building boundary');
+ }
+ return nwPosePoint(port.point,building.geometry.transform);
+}
+function nwLawUnique(set,key,label){if(set.has(key))nwLawFail('duplicate '+label);set.add(key);}
+function nwLawCycle(owners,m){
+ const done=new Set();
+ for(const start of owners.keys()){
+  const active=new Set();let current=start;
+  while(owners.has(current)&&!done.has(current)){
+   m.spend();if(active.has(current))nwLawFail('administrative ownership cycle');
+   active.add(current);current=owners.get(current);
+  }
+  for(const id of active){m.spend();done.add(id);}
+ }
+}
+function nwLawPathFrom(path,end){return end==='start'?path.geometry.points:[...path.geometry.points].reverse();}
+function nwLawStrip(a,b,r){
+ const len=nwLawDistance(a,b),x=-(b.y-a.y)*r/len,y=(b.x-a.x)*r/len;
+ return [{x:a.x+x,y:a.y+y},{x:a.x-x,y:a.y-y},{x:b.x-x,y:b.y-y},{x:b.x+x,y:b.y+y}];
+}
+// Narrow supported entrance: terminal strip cap lies wholly on one straight
+// boundary edge and all other strip vertices are outside occupied material.
+// No exemption for the rest of the route or unrelated buildings.
+function nwLawEntranceClear(points,r,polygons,m){
+ const a=points[0],b=points[1],strip=nwLawStrip(a,b,r);
+ let face=null;
+ for(const polygon of polygons)for(const ring of [polygon.outer,...polygon.holes])for(let i=0;i<ring.length;i++){
+  m.spend();const c=ring[i],d=ring[(i+1)%ring.length];
+  if(nwLawOn(c,d,strip[0],m)&&nwLawOn(c,d,strip[1],m)){if(face)nwLawFail('ambiguous entrance face');face=[c,d];}
+ }
+ if(!face)nwLawFail('entrance corridor must meet a straight face at full width');
+ for(const p of [strip[2],strip[3],b])if(nwGeometryPointLocation(p,polygons,m)!=='outside')nwLawFail('entrance corridor inside building');
+ for(const polygon of polygons)for(const ring of [polygon.outer,...polygon.holes])for(let i=0;i<ring.length;i++){
+  m.spend();const c=ring[i],d=ring[(i+1)%ring.length];
+  const permitted=c===face[0]&&d===face[1];
+  for(let j=0;j<4;j++){
+   m.spend();const rel=nwSegmentRelation(strip[j],strip[(j+1)%4],c,d,m);
+   if(rel!=='disjoint'&&!(permitted&&(j===0?rel==='overlap':(j===1||j===3)&&rel==='touch')))nwLawFail('entrance corridor obstruction');
+  }
+  // Detect a boundary component wholly inside the strip.
+  if(nwGeometryPointLocation(c,[{outer:strip,holes:[]}],m)==='inside')nwLawFail('entrance corridor obstruction');
+ }
+ // End cap at b and all later swept segments must be clear of this building.
+ if(points.length>2&&nwGeometryPathHitsPolygons(points.slice(1),r,polygons,m))nwLawFail('route returns into consumer building');
+ // A very short terminal strip cannot hide an oversized endpoint cap.
+ if(nwLawDistance(a,b)<=r)nwLawFail('entrance segment too short for clearance');
+}
+// A named local face supplies the geometric witness for a rotated doorway.
+// Projection roundoff is bounded in input-coordinate ulps. No stored path or
+// footprint is modified, and all unrelated-world collision checks stay exact.
+function nwLawBuildingEntranceClear(points,r,building,locator,worldPolygons,m){
+ const t=building.geometry.transform;
+ const port=building.payload.ports.find(p=>{m.spend();return p.key===locator.key;});
+ const entry=nwPosePoint(port.point,t),a=points[0],b=points[1];
+ if(!nwLawSame(entry,a))nwLawFail('entrance and path endpoint do not coincide');
+ let normal=null,face=null;
+ for(const [pi,polygon] of building.geometry.polygons.entries())for(const [hi,ring] of [polygon.outer,...polygon.holes].entries())for(let i=0;i<ring.length;i++){
+  m.spend();const c=ring[i],d=ring[(i+1)%ring.length],position=nwEntranceFacePosition(c,d,port.point,m);
+  if(!position)continue;
+  if(normal)nwLawFail('ambiguous entrance face');
+  const dx=d.x-c.x,dy=d.y-c.y,length=position.len;normal={x:dy/length,y:-dx/length};face={pi,hi,i,position,oblique:dx!==0&&dy!==0};
+ }
+ if(!normal)nwLawFail('entrance not on a straight local face');
+ if(!face.oblique&&t.rotation===0)return nwLawEntranceClear(points,r,worldPolygons,m);
+ const {cos,sin}=nwPoseBasis(t.rotation),nx=cos*normal.x-sin*normal.y,ny=sin*normal.x+cos*normal.y;
+ const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy),scale=Math.max(1,Math.abs(a.x),Math.abs(a.y),Math.abs(b.x),Math.abs(b.y),Math.abs(t.x),Math.abs(t.y));
+ const roundoff=128*Number.EPSILON*scale;
+ if(length<=r||Math.abs(dx*ny-dy*nx)>roundoff||dx*nx+dy*ny<=0)nwLawFail('route must leave the projected entrance face perpendicularly');
+ if(face.oblique){
+  // A rotated cap cannot be required to contain two exactly collinear
+  // binary64 points. Instead prove the full-width span analytically and
+  // conservatively check the first swept segment against EVERY other face.
+  // The only exempt edge is the uniquely witnessed actual entrance face.
+  const f=face.position;
+  if(f.along<=r+f.roundoff||f.len-f.along<=r+f.roundoff)nwLawFail('entrance corridor must meet a straight face at full width');
+  if(nwGeometryPointLocation(b,worldPolygons,m)!=='outside')nwLawFail('entrance corridor inside building');
+  for(const [pi,polygon] of worldPolygons.entries())for(const [hi,ring] of [polygon.outer,...polygon.holes].entries())for(let i=0;i<ring.length;i++){
+   m.spend();if(pi===face.pi&&hi===face.hi&&i===face.i)continue;
+   if(nwGeometrySegmentsNear(a,b,ring[i],ring[(i+1)%ring.length],r,m))nwLawFail('entrance corridor obstruction');
+  }
+  if(points.length>2&&nwGeometryPathHitsPolygons(points.slice(1),r,worldPolygons,m))nwLawFail('route returns into consumer building');
+  return;
+ }
+ const local=points.map(p=>{m.spend();const x=p.x-t.x,y=p.y-t.y;return {x:cos*x+sin*y,y:-sin*x+cos*y};});
+ local[0]={...port.point};local[1]={x:port.point.x+normal.x*length,y:port.point.y+normal.y*length};
+ nwLawEntranceClear(local,r,building.geometry.polygons,m);
+}
+// Verify endpoint is at the selected physical road edge and last segment
+// approaches perpendicularly from the outside. Earlier segments and other
+// road segments cannot occupy that road corridor. This is intentionally a
+// conservative first-slice access contract, not a general route solver.
+function nwLawRoadClear(points,r,station,road,es,m){
+ const a=points[points.length-2],b=points[points.length-1];
+ if(!nwLawClose(b,station.point))nwLawFail('path does not reach selected road station');
+ const dx=a.x-b.x,dy=a.y-b.y,len=Math.hypot(dx,dy);
+ const dot=(dx*station.normal.x+dy*station.normal.y)/len;
+ if(dot<1-1e-12||len<=r+NW_ACCESS_TOL)nwLawFail('path must approach road station from outside');
+ const rp=nwRoadCentreline(road,es),rr=road.payload.width/2+r;
+ for(let i=0;i<points.length-1;i++)for(let j=0;j<rp.length-1;j++){
+  m.spend();if(i===points.length-2&&j===station.segment)continue;
+  if(nwGeometrySegmentsNear(points[i],points[i+1],rp[j],rp[j+1],rr,m))nwLawFail('access route intersects road outside terminal');
+ }
+ // The full width of the terminal cap must remain inside the straight
+ // station segment span, not project into an ambiguous endpoint/bend.
+ const c=rp[station.segment],d=rp[station.segment+1],length=nwLawDistance(c,d);
+ const ux=(d.x-c.x)/length,uy=(d.y-c.y)/length;
+ const along=(b.x-c.x)*ux+(b.y-c.y)*uy;
+ if(along<=r+NW_ACCESS_TOL||length-along<=r+NW_ACCESS_TOL)nwLawFail('access cap exceeds road segment span');
+}
+// Validate one proposed exclusive route against the current staged records.
+// This reuses the same entrance, station and collision predicates as the full
+// relationship walk. It grants no world validity or publication authority.
+export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,m){
+ const building=entities.get(binding.sourceId),road=entities.get(connection.targetId),points=nwLawPathFrom(path,binding.payload.providerPort.end),radius=path.payload.width/2;
+ const entry=nwLawEntrance(building,binding.payload.entrance,m);
+ if(!nwLawSame(entry,points[0]))nwLawFail('entrance and path endpoint do not coincide');
+ const station=nwLawStation(road,connection.payload.targetPort,entities,m);
+ nwLawRoadClear(points,radius,station,road,entities,m);
+ for(const entity of entities.values()){
+  m.spend();
+  if(entity.kind==='building'){
+   const polygons=nwGeometryWorldPolygons(entity,m);
+   if(entity.id===building.id)nwLawBuildingEntranceClear(points,radius,building,binding.payload.entrance,polygons,m);
+   else if(nwGeometryPathHitsPolygons(points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});
+  }else if(entity.kind==='road'&&entity.id!==road.id){
+   const rp=nwRoadCentreline(entity,entities),width=radius+entity.payload.width/2;
+   for(let i=0;i<points.length-1;i++)for(let j=0;j<rp.length-1;j++){m.spend();if(nwGeometrySegmentsNear(points[i],points[i+1],rp[j],rp[j+1],width,m))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});}
+  }
+ }
+ return true;
+}
+// RC-4B: opt-in conservative route obstruction filter. Envelopes can only
+// rule out contact; entrances, terminals, exact predicates and authority
+// remain untouched. Bounds use represented coordinates and outward margin.
+function nwLawObstructionBox(rings,m){
+ const b={minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity};
+ for(const ring of rings){m.spend();for(const p of ring){m.spend();b.minX=Math.min(b.minX,p.x);b.minY=Math.min(b.minY,p.y);b.maxX=Math.max(b.maxX,p.x);b.maxY=Math.max(b.maxY,p.y);}}
+ return b;
+}
+function nwLawObstructionMayMeet(a,b,pad){
+ const r=pad+1e-7;
+ return a.maxX+r>=b.minX&&b.maxX+r>=a.minX&&a.maxY+r>=b.minY&&b.maxY+r>=a.minY;
+}
+// Transaction-local seal. No caller-supplied receipts, no cross-meter or
+// cross-transaction reuse. Only canonical's redundant gate may consume it.
+const NW_CANONICAL_SEALS=new WeakMap();
+function nwSealImmutable(root,m){
+ const seen=new Set(),todo=[root];
+ while(todo.length){
+  const v=todo.pop();m.spend();
+  if(v===null||typeof v!=='object'){if(!['string','number','boolean'].includes(typeof v)&&v!==null)return false;continue;}
+  if(seen.has(v))continue;
+  if(!Object.isFrozen(v)||!(Array.isArray(v)?Object.getPrototypeOf(v)===Array.prototype:[Object.prototype,null].includes(Object.getPrototypeOf(v))))return false;
+  seen.add(v);const keys=Reflect.ownKeys(v);m.spend(1+keys.length);
+  for(const k of keys){
+   if(typeof k!=='string')return false;
+   const d=Object.getOwnPropertyDescriptor(v,k);
+   if(!d||!Object.hasOwn(d,'value')||(!d.enumerable&&!(Array.isArray(v)&&k==='length')))return false;
+   if(k!=='length'||!Array.isArray(v))todo.push(d.value);
+  }
+ }
+ return true;
+}
+export function nwWithCanonicalSeal(project,m,verify,encode){
+ if(NW_CANONICAL_SEALS.has(m))nwLawFail('nested canonical seal','INTERNAL_VERIFICATION_DEFECT');
+ // A bounded, charged deep check is required; shallow freeze is insufficient.
+ const state={project,immutable:nwSealImmutable(project,m),phase:'verify',validated:false,used:false};
+ NW_CANONICAL_SEALS.set(m,state);
+ try{
+  const proof=verify();state.phase='encode';
+  const encoded=encode();
+  return {proof,encoded,used:state.used};
+ }finally{NW_CANONICAL_SEALS.delete(m);}
+}
+export function nwCanonicalRelationshipGate(project,m){
+ const seal=NW_CANONICAL_SEALS.get(m);
+ if(seal?.phase==='encode'&&seal.immutable&&seal.validated&&!seal.used&&seal.project===project&&nwReviewObstructionMode(m)==='bounds'){
+  return nwLedgerMeasure(m,'canonical-seal',()=>{m.spend();seal.used=true;});
+ }
+ nwValidateRelationships(project,m);
+}
+export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
+ const result=nwLedgerMeasure(m,'relationships',()=>{
+ if(!['scan','bounds'].includes(obstructionMode))nwLawFail('unsupported internal obstruction mode','INVALID_INPUT');
+ const scoped=nwReviewObstructionMode(m)==='bounds'&&obstructionMode==='bounds';
+ if(scoped)nwBeginReviewObstructions(m);
+ const counters=(obstructionTelemetry||scoped)?{buildingVisits:0,buildingExact:0,roadVisits:0,roadExact:0,filtered:0,setupWork:0}:null;
+ let pathCount=0;
+ const geometry=nwValidateGeometryForReview(project,m),es=new Map(),owners=new Map(),members=new Set(),bindings=new Map(),connections=new Map(),connectionKeys=new Set(),buildingPolys=new Map(),roads=[];
+ for(const e of project.world.entities){m.spend();es.set(e.id,e);
+  if(e.kind==='building')buildingPolys.set(e.id,nwGeometryWorldPolygons(e,m));
+  if(e.kind==='road')roads.push(e);
+  if(e.kind==='accessPath')pathCount++;
+ }
+ for(const r of project.world.relations){
+  m.spend();const a=es.get(r.sourceId),b=es.get(r.targetId),p=r.payload;
+  if(r.kind==='admin-owner'||r.kind==='member-of'){
+   if(!['settlement','region'].includes(b.kind))nwLawFail('invalid administrative target');
+   if(r.kind==='admin-owner'){
+    if(owners.has(a.id))nwLawFail('multiple administrative owners');owners.set(a.id,b.id);
+   }else nwLawUnique(members,a.id+'|'+b.id+'|'+p.role,'membership');
+  }else if(r.kind==='access-binding'){
+   if(a.kind!=='building'||a.payload.functionalClass!=='access-required'||!['road','accessPath'].includes(b.kind))nwLawFail('ineligible access binding');
+   if(bindings.has(a.id))nwLawFail('duplicate required access slot');
+   const entry=nwLawEntrance(a,p.entrance,m);
+   if(b.payload.rights!=='public')nwLawFail('closed access provider');
+   if(b.kind==='road'){
+    // Direct doorway-to-road service is not a supported physical terminal
+    // in this slice; the geometry stage disallows road/building contact.
+    nwLawStation(b,p.providerPort,es,m);nwLawFail('direct road binding requires reviewed terminal capability');
+   }
+   const end=nwLawPathEnd(b,p.providerPort);
+   if(!nwLawSame(entry,end))nwLawFail('entrance and path endpoint do not coincide');
+   bindings.set(a.id,{path:b,end:p.providerPort.end,entrance:p.entrance});
+  }else if(r.kind==='connection'){
+   if(a.kind!=='accessPath'||b.kind!=='road')nwLawFail('unsupported connection endpoints');
+   const end=nwLawPathEnd(a,p.sourcePort);
+   if(a.payload.rights!=='public'||b.payload.rights!=='public')nwLawFail('closed connection');
+   const station=nwLawStation(b,p.targetPort,es,m);
+   if(!nwLawClose(end,station.point))nwLawFail('disconnected road station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[a.id,b.id]});
+   const key=a.id+'|'+p.sourcePort.end;
+   nwLawUnique(connectionKeys,key,'connection endpoint');
+   connections.set(key,{road:b,station});
+  }
+ }
+ nwLawCycle(owners,m);
+ for(const e of es.values()){
+  m.spend();if(e.kind==='building'&&e.payload.functionalClass==='access-required'&&!bindings.has(e.id)){
+   if(strictConnectivity)nwLawFail('missing required pedestrian binding','RELATIONSHIP_CONFLICT',{affectedRecordIds:[e.id]});
+   // AE-D04/05: unmet requirement is valid editor state, not satisfied
+   // service. Keep a genuine named entrance even without a provider.
+   if(!e.payload.ports.length)nwLawFail('missing required entrance','RELATIONSHIP_CONFLICT',{affectedRecordIds:[e.id]});
+   for(const port of e.payload.ports)nwLawEntrance(e,{kind:'port',key:port.key},m);
+  }
+ }
+ // Every explicit connection must describe a real terminal even without a
+ // current consumer. Validate shared routes against all consumers/obstacles.
+ const pathConsumers=new Map();
+ for(const [consumer,binding] of bindings){
+  m.spend();const a=pathConsumers.get(binding.path.id)||[];
+  a.push({consumer,end:binding.end,entrance:binding.entrance});pathConsumers.set(binding.path.id,a);
+ }
+ // Small or empty inventories retain the reference path; threshold is
+ // provisional and direct tests measure the complete charged setup cost.
+ const filter=obstructionMode==='bounds'&&pathCount>=2&&buildingPolys.size+roads.length>=32;
+ const buildingBoxes=new Map(),roadBoxes=new Map();
+ if(filter){
+  const startWork=m.snapshot().spent;
+  for(const [id,polygons] of buildingPolys){
+   m.spend();buildingBoxes.set(id,nwLawObstructionBox(polygons.map(p=>{m.spend();return p.outer;}),m));
+  }
+  for(const road of roads){
+   m.spend();const points=nwRoadCentreline(road,es);
+   roadBoxes.set(road.id,{points,box:nwLawObstructionBox([points],m)});
+  }
+  if(counters)counters.setupWork=m.snapshot().spent-startWork;
+ }
+ for(const path of es.values()){
+  m.spend();if(path.kind!=='accessPath')continue;
+  const consumers=pathConsumers.get(path.id)||[],radius=path.payload.width/2;
+  const start=connections.get(path.id+'|start'),end=connections.get(path.id+'|end');
+  if(consumers.length>1)nwLawFail('multiple consumer terminals on one path require later shared-route capability');
+  if(start&&end)nwLawFail('two road terminals require later through-route capability');
+  const consumer=consumers[0],terminal=start||end;
+  if(consumer&&(!terminal||(consumer.end==='start'?!!start:!!end)))nwLawFail('required route does not terminate at eligible road');
+  if(terminal){const ordered=nwLawPathFrom(path,start?'end':'start');nwLawRoadClear(ordered,radius,terminal.station,terminal.road,es,m);}
+  const pathBox=filter?nwLawObstructionBox([path.geometry.points],m):null;
+  for(const [id,polygons] of buildingPolys){
+   m.spend();if(counters)counters.buildingVisits++;
+   if(consumer?.consumer===id){if(counters)counters.buildingExact++;nwLawBuildingEntranceClear(nwLawPathFrom(path,consumer.end),radius,es.get(id),consumer.entrance,polygons,m);}
+   else{
+    if(filter&&!nwLawObstructionMayMeet(pathBox,buildingBoxes.get(id),radius)){if(counters)counters.filtered++;continue;}
+    if(counters)counters.buildingExact++;
+    if(nwGeometryPathHitsPolygons(path.geometry.points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,id]});
+   }
+  }
+  for(const road of roads){
+   m.spend();if(counters)counters.roadVisits++;if(terminal?.road.id===road.id)continue;
+   const pp=path.geometry.points,rr=radius+road.payload.width/2,prepared=filter?roadBoxes.get(road.id):null;
+   if(prepared&&!nwLawObstructionMayMeet(pathBox,prepared.box,rr)){if(counters)counters.filtered++;continue;}
+   if(counters)counters.roadExact++;
+   const rp=prepared?prepared.points:nwRoadCentreline(road,es);
+   for(let i=0;i<pp.length-1;i++)for(let j=0;j<rp.length-1;j++){
+    m.spend();if(nwGeometrySegmentsNear(pp[i],pp[i+1],rp[j],rp[j+1],rr,m))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,road.id]});
+   }
+  }
+ }
+ if(scoped)nwRecordReviewObstructions(m,counters);
+ return Object.freeze({stage:'relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:bindings.size,work:m.snapshot(),...(obstructionTelemetry?{obstructionTelemetry:Object.freeze(counters)}:{})});
+ },project);
+ const seal=NW_CANONICAL_SEALS.get(m);
+ if(seal?.phase==='verify'&&seal.immutable&&seal.project===project&&strictConnectivity===false&&obstructionMode==='bounds'&&nwReviewObstructionMode(m)==='bounds'&&!obstructionTelemetry)seal.validated=true;
+ return result;
+}
+const NW_LAW_ACTIONS=Object.freeze({
+ translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],
+ retire:['existence','pose','geometry','function'],reconstruct:['existence','pose','geometry','function'],create:['existence']
+});
+// Pure initial direct-target eligibility, never a grant to Apply. Caller
+// must supply trusted actor and actual effects in future host. No inference
+// of authority from origin or a selected command label.
+export function nwDirectEligibility(project,{targetId,actor,action},m=nwCreateStructureMeter()){
+ nwValidateRelationships(project,m);
+ if(!['manual','automated'].includes(actor)||!Object.hasOwn(NW_LAW_ACTIONS,action))nwLawFail('unsupported actor or action','INVALID_INPUT');
+ const w=project.world;
+ let target=null;
+ for(const record of [...w.entities,...w.relations]){m.spend();if(record.id===targetId)target=record;}
+ if(!target)nwLawFail('unknown permission target','INVALID_INPUT');
+ const result=(allowed,reason)=>Object.freeze({allowed,reason,stage:'eligibility-only'});
+ for(const l of w.policies.locks){m.spend();if(l.targetId===targetId&&NW_LAW_ACTIONS[action].includes(l.aspect))return result(false,'hard-lock');}
+ // No accepted destructive automation until finite consequences, explicit
+ // review and independent transition verifier are available.
+ if(actor==='automated'&&['retire','reconstruct'].includes(action))return result(false,'destructive-capability-disabled');
+ if(['create','reconstruct'].includes(action))return result(false,'creation-capability-not-mounted');
+ for(const r of w.policies.rules){m.spend();if(r.targetId===targetId&&r.actor===actor&&r.action===action)return result(r.decision==='allow','direct-rule');}
+ if(actor==='manual')return result(true,'direct-manual-eligibility');
+ return result(false,'default-deny');
+}
+
+
+// RE-12F: preserve an accepted station on an unchanged collinear portion
+// of a reshaped road. This is a locator remap, not a route search. The
+// original side and physical terminal are retained; ambiguity refuses.
+export function nwRetainRoadStation(oldRoad,newRoad,locator,entities,m,split=false){
+ const old=nwLawStation(oldRoad,locator,entities,m),a=old.points[old.segment],b=old.points[old.segment+1];
+ const points=nwRoadCentreline(newRoad,entities),radius=oldRoad.payload.width/2;
+ const center={x:old.point.x-old.normal.x*radius,y:old.point.y-old.normal.y*radius};
+ // If every point up through the original serving segment is identical,
+ // the locator already has the exact correct cumulative representation.
+ // Still scan all segments to reject ambiguous continuation.
+ let samePrefix=points.length>old.segment+1;
+ if(samePrefix)for(let k=0;k<=old.segment+1;k++){
+  m.spend();const p=points[k],q=old.points[k];
+  if(p.x!==q.x||p.y!==q.y||p.z!==q.z){samePrefix=false;break;}
+ }
+ let prefix=0;const matches=[];
+ for(let i=0;i<points.length-1;i++){
+  m.spend();const {a:c,b:d,length:len,end}=nwRoadSegmentMetrics(points,i,prefix);
+  if(len>0&&(split?nwEntranceFacePosition(a,b,c,m)&&nwEntranceFacePosition(a,b,d,m):nwOrientation(a,b,c,m)===0&&nwOrientation(a,b,d,m)===0)&&(b.x-a.x)*(d.x-c.x)+(b.y-a.y)*(d.y-c.y)>0){
+   const along=(center.x-c.x)*(d.x-c.x)/len+(center.y-c.y)*(d.y-c.y)/len;
+   if(along>NW_ACCESS_TOL&&len-along>NW_ACCESS_TOL){
+    const next=samePrefix&&i===old.segment?locator:{...locator,distance:prefix+along};
+    const witness=nwLawStation(newRoad,next,entities,m);
+    if(witness.segment===i&&nwLawClose(witness.point,old.point))matches.push(next);
+   }
+  }
+  prefix=end;
+ }
+ if(matches.length!==1)nwLawFail('road reshape requires a unique continuing access station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[oldRoad.id]});
+ return matches[0];
+}

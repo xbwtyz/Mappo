@@ -1,0 +1,239 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { nwAreaHandleLayout,nwPickAreaHandle,nwSampleAreaHandle } from '../src/native/preview-handles.js';
+import { nwGenerateTown } from '../src/native/town-generator.js';
+import { nwRenderPlan } from '../src/native/preview-renderer.js';
+import { nwResolveScalePivot } from '../src/native/world-scale.js';
+import { nwCreateStructureMeter } from '../src/native/world-structure.js';
+
+const plan={areas:[{id:'a',kind:'parcel',polygons:[{outer:[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],holes:[]}]}]};
+test('area instruments are immutable CSS-pixel guides with a world pivot',()=>{
+ const camera={x:10,y:5,zoom:2},before=structuredClone(plan),layout=nwAreaHandleLayout(plan,['a'],camera,200,100);
+ assert.deepEqual(layout.pivot,{x:10,y:5});assert.deepEqual(layout.bounds,{left:80,top:40,right:120,bottom:60});
+ assert(Object.isFrozen(layout)&&Object.isFrozen(layout.handles)&&Object.isFrozen(layout.handles[0]));
+ for(const h of layout.handles){assert.equal(nwPickAreaHandle(layout,h),h);assert.equal(nwPickAreaHandle(layout,{x:h.x+8,y:h.y}),h);}
+ assert.equal(nwPickAreaHandle(layout,{x:0,y:0}),null);assert.deepEqual(plan,before);
+ const small=nwAreaHandleLayout(plan,['a'],{...camera,zoom:.01},200,100);
+ assert.deepEqual(small.pivot,layout.pivot);
+ for(const h of small.handles.slice(1))assert(Math.hypot(h.x-small.handles[0].x,h.y-small.handles[0].y)>=31.99);
+});
+test('empty, unknown, duplicate and unsupported selections do not advertise area controls',()=>{
+ for(const ids of [[],['a','a'],['a','missing'],['missing']])assert.equal(nwAreaHandleLayout(plan,ids,{x:0,y:0,zoom:1},100,100),null);
+ assert.equal(nwAreaHandleLayout({areas:[{...plan.areas[0],kind:'unsupported'}]},['a'],{x:0,y:0,zoom:1},100,100),null);
+ assert.equal(nwAreaHandleLayout(plan,['a'],{x:0,y:0,zoom:0},100,100),null);
+});
+test('RL-A1 single territory handles match parcel controls without changing the render plan',()=>{
+ const camera={x:10,y:5,zoom:2},expected=nwAreaHandleLayout(plan,['a'],camera,200,100);
+ for(const kind of ['region','settlement']){
+  const territory={areas:[{...plan.areas[0],kind}]},before=structuredClone(territory);
+  const layout=nwAreaHandleLayout(territory,['a'],camera,200,100);
+  assert.deepEqual(layout,expected);
+  assert.equal(layout.handles.filter(h=>h.kind==='rotate'&&h.corner).length,4);
+  assert.equal(layout.handles.filter(h=>h.kind==='scale'&&h.corner).length,4);
+  assert.equal(layout.handles.filter(h=>h.kind==='scale'&&h.edge).length,4);
+  assert.deepEqual(layout.handles.filter(h=>h.kind==='move').map(h=>h.axis),['x','y']);
+  assert.deepEqual(territory,before);
+ }
+});
+test('generated selection guides share the authoritative accepted scaling pivot',()=>{
+ const project=nwGenerateTown({preset:'small',seed:42,name:'Royal Instruments',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
+ const render=nwRenderPlan(project),ids=project.world.entities.filter(e=>e.kind==='building').slice(0,2).map(e=>e.id),camera={x:0,y:0,zoom:2};
+ const first=nwAreaHandleLayout(render,ids,camera,1000,600),reverse=nwAreaHandleLayout(render,[...ids].reverse(),camera,1000,600);
+ assert.deepEqual(first,reverse);assert.deepEqual(first.pivot,nwResolveScalePivot(project,{targetIds:ids},nwCreateStructureMeter()));
+});
+
+test('frozen handle sampling returns world CCW angles and uniform positive ratios',()=>{
+ const c={x:100,y:100},start={x:100,y:60};
+ assert.deepEqual(nwSampleAreaHandle('rotate',c,start,{x:60,y:100}),{angleDegrees:90});
+ assert.deepEqual(nwSampleAreaHandle('rotate',c,start,{x:140,y:100}),{angleDegrees:-90});
+ assert.deepEqual(nwSampleAreaHandle('rotate',c,start,start),{angleDegrees:0});
+ assert.equal(nwSampleAreaHandle('rotate',c,start,c),null);
+ assert.deepEqual(nwSampleAreaHandle('scale',c,start,{x:100,y:80}),{factor:.5});
+ assert.deepEqual(nwSampleAreaHandle('scale',c,start,c),{factor:.01});
+ assert.deepEqual(nwSampleAreaHandle('scale',c,start,{x:100,y:-10000}),{factor:100});
+ assert.equal(nwSampleAreaHandle('scale',c,c,start),null);
+});
+
+test('custom handle pivot matches explicit world coordinates, including a bounds corner',()=>{
+ const camera={x:10,y:5,zoom:2},pivot={x:20,y:0},layout=nwAreaHandleLayout(plan,['a'],camera,200,100,pivot);
+ assert.deepEqual(layout.pivot,pivot);assert.deepEqual(layout.bounds,{left:80,top:40,right:120,bottom:60});
+ assert.deepEqual(layout.handles[0],{kind:'pivot',x:120,y:60});
+ assert.equal(nwAreaHandleLayout(plan,['a'],camera,200,100,{x:NaN,y:0}),null);
+});
+
+
+import {nwSnapInventory,nwSnapAnchor,nwSnapDisplacement,NW_SNAP_LIMIT,nwWeldSnapInventory,nwWeldSnap} from '../src/native/preview-snap.js';
+test('RE-13A snap ranks actual nearby geometry, respects axis lock, zoom and excluded moving records',()=>{
+ const p={areas:[{id:'a',kind:'parcel',polygons:[{outer:[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],holes:[]}]}],roads:[],paths:[],junctions:[{id:'j',position:{x:10,y:0}}]};
+ const before=structuredClone(p),cam={x:10,y:5,zoom:10},inv=nwSnapInventory(p,[],cam,400,300,1);
+ const a={x:2,y:2},hit=nwSnapDisplacement(inv,a,{dx:7.8,dy:-1.8},'all');
+ assert.equal(hit.kind,'vertex');assert.equal(hit.targetId,'j');assert.deepEqual([hit.dx,hit.dy],[8,-2]);
+ const edge=nwSnapDisplacement(inv,a,{dx:4,dy:-1.7},'all');assert.equal(edge.kind,'edge');assert.deepEqual([edge.dx,edge.dy],[4,-2]);
+ assert.equal(nwSnapDisplacement(inv,a,{dx:4,dy:0},'all','x'),null);
+ const locked=nwSnapDisplacement(inv,{x:2,y:0},{dx:7.8,dy:0},'points','x');assert.deepEqual([locked.dx,locked.dy],[8,0]);
+ assert.equal(nwSnapDisplacement(nwSnapInventory(p,['a','j'],cam,400,300,1),a,{dx:8,dy:-2},'all'),null);
+ assert.deepEqual(nwSnapDisplacement(nwSnapInventory(p,[],{...cam,zoom:100},4000,3000,1),a,{dx:4,dy:-1.7},'all'),edge);
+ assert.equal(nwSnapDisplacement(nwSnapInventory(p,[],{...cam,zoom:100},4000,3000,1,10),a,{dx:4,dy:-1.7},'all'),null);
+ assert.deepEqual(nwSnapAnchor([{x:3,y:2},{x:1,y:2}],a),{x:1,y:2});assert.deepEqual(p,before);
+});
+test('snap inventory is bounded, omits offscreen geometry and disables rather than truncates dense targets',()=>{
+ const cam={x:0,y:0,zoom:1},p={areas:[],roads:[],paths:[],junctions:Array.from({length:NW_SNAP_LIMIT+1},(_,i)=>({id:String(i),position:{x:0,y:0}}))};
+ const inv=nwSnapInventory(p,[],cam,100,100,1);assert(inv.overflow);assert.equal(inv.rows.length,0);assert.equal(nwSnapDisplacement(inv,{x:0,y:0},{dx:0,dy:0},'all'),null);
+ p.junctions.forEach(j=>j.position={x:1000,y:1000});const far=nwSnapInventory(p,[],cam,100,100,1);assert.equal(far.overflow,false);assert.equal(far.rows.length,0);
+});
+
+
+test('point capture zone prevents nearby edge projection from starving vertices or midpoints',()=>{
+ const p={areas:[],roads:[{id:'road',points:[{x:0,y:0},{x:20,y:0}]}],paths:[],junctions:[{id:'j',position:{x:10,y:0}}]};
+ const cam={x:10,y:0,zoom:10},anchor={x:0,y:0},inv=nwSnapInventory(p,[],cam,400,200,1),sample=(dx,dy,mode='all',inventory=inv)=>nwSnapDisplacement(inventory,anchor,{dx,dy},mode);
+ const vertex=sample(9.8,.2);assert.equal(vertex.kind,'vertex');assert.deepEqual([vertex.dx,vertex.dy],[10,0]);
+ const midpoint=sample(9.8,.2,'all',nwSnapInventory(p,['j'],cam,400,200,1));assert.equal(midpoint.kind,'midpoint');assert.deepEqual([midpoint.dx,midpoint.dy],[10,0]);
+ const outside=sample(9.4,.2);assert.equal(outside.kind,'edge');assert.deepEqual([outside.dx,outside.dy],[9.4,0]);
+ assert.equal(sample(9.8,.2,'edges').kind,'edge');assert.equal(sample(9.4,.2,'points').kind,'vertex');
+ assert.deepEqual(sample(9.8,.2,'all',{...inv,rows:[...inv.rows].reverse()}),vertex);
+ assert.equal(sample(9.8,1.1),null);
+});
+
+
+test('world-space snap radius stays fixed across zoom and optional screen cap never expands it',()=>{
+ const p={areas:[],roads:[{id:'edge',points:[{x:-10,y:0},{x:10,y:0}]}],paths:[],junctions:[{id:'j',position:{x:0,y:0}}]},anchor={x:0,y:1};
+ const sample=(zoom,cap,dx,dy)=>nwSnapDisplacement(nwSnapInventory(p,[],{x:0,y:0,zoom},Math.max(200,zoom*24),Math.max(200,zoom*24),1,cap),anchor,{dx,dy},'all');
+ const expected=sample(10,0,.2,-.7);assert.equal(expected.kind,'vertex');
+ for(const zoom of [.1,1,10,100,1000]){
+  assert.deepEqual(sample(zoom,0,.2,-.7),expected);
+  assert.equal(sample(zoom,0,0,.1),null);
+ }
+ assert.deepEqual(sample(.1,10,.2,-.7),expected);assert.equal(sample(.1,10,0,.1),null);
+ assert.equal(sample(100,10,.2,-.7),null);
+ // Point priority is based on half the world radius, not half the
+ // effective pixel cap. The cap filters eligibility first.
+ assert.equal(sample(100,40,.2,-.7).kind,'vertex');
+ for(const bad of [0,-1,101,NaN,Infinity])assert.equal(nwSnapInventory(p,[],{x:0,y:0,zoom:1},100,100,bad),null);
+ assert.equal(nwSnapInventory(p,[],{x:0,y:0,zoom:1},100,100,1,1),null);
+});
+
+
+import {nwAngularReference,nwAngularSnap} from '../src/native/preview-snap.js';
+test('Royal Compass angular increments and parallel/perpendicular directions are bounded and deterministic',()=>{
+ const inv={rows:[{id:'r',key:'e',a:{x:0,y:0},b:{x:10,y:10}}],overflow:false};
+ assert.equal(nwAngularReference(plan.areas),0);
+ assert.equal(nwAngularSnap(43,'increment',15,5,0,inv).angleDegrees,45);
+ assert.equal(nwAngularSnap(41,'geometry',15,5,0,inv).kind,'parallel');
+ assert.equal(nwAngularSnap(132,'geometry',15,5,0,inv).kind,'perpendicular');
+ assert.equal(nwAngularSnap(-134,'geometry',15,5,0,inv).angleDegrees,-135);
+ assert.equal(nwAngularSnap(30,'geometry',15,5,0,inv),null);
+ assert.equal(nwAngularSnap(43,'off',15,5,0,inv),null);
+ assert.equal(nwAngularSnap(43,'geometry',15,5,0,{...inv,overflow:true}),null);
+ assert.equal(nwAngularSnap(43,'both',15,5,0,inv).kind,'parallel');
+});
+
+test('active transform only picks its visible handle; legacy combined mode remains available',()=>{
+ const layout=nwAreaHandleLayout(plan,['a'],{x:10,y:5,zoom:2},200,100);
+ const rotate=layout.handles.find(h=>h.kind==='rotate'),scale=layout.handles.find(h=>h.kind==='scale');
+ assert.equal(nwPickAreaHandle(layout,rotate,9,'rotate'),rotate);
+ assert.equal(nwPickAreaHandle(layout,scale,9,'rotate'),null);
+ assert.equal(nwPickAreaHandle(layout,scale,9,'scale'),scale);
+ assert.equal(nwPickAreaHandle(layout,rotate,9,'scale'),null);
+ assert.equal(nwPickAreaHandle(layout,rotate,9,'unsupported'),null);
+ assert.equal(nwPickAreaHandle(layout,rotate),rotate);
+ assert.equal(nwPickAreaHandle(layout,scale),scale);
+});
+
+test('Royal Instruments II: four proportional resize corners and four rotation corners share one pivot',()=>{
+ const camera={x:10,y:5,zoom:2};
+ for(const zoom of [.01,2,100])for(const pivot of [null,{x:20,y:0},{x:-10,y:30}]){
+  const layout=nwAreaHandleLayout(plan,['a'],{...camera,zoom},1000,600,pivot),center=layout.handles[0];
+  for(const kind of ['rotate','scale']){
+   const corners=layout.handles.filter(h=>h.kind===kind&&h.corner);
+   assert.deepEqual(corners.map(h=>h.corner).sort(),['ne','nw','se','sw']);
+   for(const h of corners){
+    assert.equal(nwPickAreaHandle(layout,h,9,kind),h);
+    assert.equal(nwPickAreaHandle(layout,h,9,kind==='rotate'?'scale':'rotate'),null);
+    const dx=h.x-center.x,dy=h.y-center.y;
+    const sample=kind==='rotate'?{x:center.x+dy,y:center.y-dx}:{x:center.x+dx*.5,y:center.y+dy*.5};
+    assert.deepEqual(nwSampleAreaHandle(kind,center,h,sample),kind==='rotate'?{angleDegrees:90}:{factor:.5});
+    for(const other of layout.handles)if(other!==h)assert(Math.hypot(h.x-other.x,h.y-other.y)>=19);
+   }
+  }
+ }
+});
+
+import {nwResolveRotationPivot} from '../src/native/world-rotation.js';
+test('Royal Instruments II: mixed, road and junction gizmos use the native rotation pivot and never offer road scaling',()=>{
+ const project=nwGenerateTown({preset:'small',seed:42,name:'Network instruments',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
+ const render=nwRenderPlan(project),road=project.world.entities.find(e=>e.kind==='road'),j=project.world.entities.find(e=>e.kind==='junction'),parcel=project.world.entities.find(e=>e.kind==='parcel');
+ const camera={x:0,y:0,zoom:2};
+ for(const ids of [[road.id],[road.id,parcel.id],[road.id,j.id],[j.id]]){
+  const layout=nwAreaHandleLayout(render,ids,camera,1000,600);
+  assert(layout);assert(!layout.handles.some(h=>h.kind==='scale'));
+  if(ids.length===1&&ids[0]===j.id){assert.deepEqual(layout.pivot,{x:j.geometry.position.x,y:j.geometry.position.y});assert(!layout.handles.some(h=>h.kind==='rotate'));}
+  else{assert.deepEqual(layout.pivot,nwResolveRotationPivot(project,{targetIds:ids},nwCreateStructureMeter()));assert.equal(layout.handles.filter(h=>h.kind==='rotate'&&h.corner).length,4);}
+  const arrows=layout.handles.filter(h=>h.kind==='move');assert.deepEqual(arrows.map(h=>h.axis),['x','y']);
+  for(const h of arrows){assert.equal(nwPickAreaHandle(layout,h),h);assert.equal(nwPickAreaHandle(layout,h,9,'rotate'),null);}
+  assert.deepEqual(layout,nwAreaHandleLayout(render,[...ids].reverse(),camera,1000,600));
+ }
+});
+
+import {nwAxisScaleGrip,nwSampleAxisScale} from '../src/native/preview-handles.js';
+test('four edge grips and free corner resize freeze opposing world anchors and prevent inversion',()=>{
+ const camera={x:10,y:5,zoom:8},layout=nwAreaHandleLayout(plan,['a'],camera,400,300);
+ assert.equal(layout.handles.filter(h=>h.edge).length,4);
+ for(const h of layout.handles.filter(h=>h.edge||h.kind==='scale'&&h.corner)){
+  const grip=nwAxisScaleGrip(layout,h,camera,400,300);assert(grip);
+  assert.equal(nwPickAreaHandle(layout,h,9,'scale'),h);
+  const point={x:grip.center.x+(h.x-grip.center.x)*.5,y:grip.center.y+(h.y-grip.center.y)*.75};
+  assert.deepEqual(nwSampleAxisScale(grip,h,point),{factorX:grip.axisX ? .5:1,factorY:grip.axisY ? .75:1});
+  const cross={x:grip.center.x-(h.x-grip.center.x),y:grip.center.y-(h.y-grip.center.y)};
+  assert.deepEqual(nwSampleAxisScale(grip,h,cross),{factorX:grip.axisX ? .01:1,factorY:grip.axisY ? .01:1});
+  if(h.edge==='e')assert.deepEqual(grip.pivot,{x:0,y:5});
+ }
+});
+
+import {nwSamplePivotDrag} from '../src/native/preview-handles.js';
+test('Transformer pivot drag keeps pointer offset, frozen camera scale and coordinate limits',()=>{
+ const p={x:10,y:5},start={x:103,y:96};
+ for(const zoom of [.1,1,10,100]){
+  const q=nwSamplePivotDrag(p,start,{x:start.x+2*zoom,y:start.y-3*zoom},zoom,1000);assert(Math.hypot(q.x-12,q.y-8)<1e-10);
+  assert.deepEqual(nwSamplePivotDrag(p,start,start,zoom,1000),p);
+ }
+ assert.deepEqual(p,{x:10,y:5});
+ assert.equal(nwSamplePivotDrag(p,start,{x:10000,y:0},1,100),null);
+ for(const zoom of [0,-1,Infinity,NaN])assert.equal(nwSamplePivotDrag(p,start,start,zoom,1000),null);
+});
+
+import {nwLocalScaleLayout} from '../src/native/preview-handles.js';
+test('local frame rotates edge grips and samples projected displacement without changing world pivot',()=>{
+ const p={areas:[{...plan.areas[0],kind:'building'}],roads:[],junctions:[]},camera={x:10,y:5,zoom:8},w=400,h=300;
+ const layout=nwLocalScaleLayout(p,['a'],camera,w,h,Math.PI/2);
+ assert.deepEqual(layout.pivot,nwAreaHandleLayout(p,['a'],camera,w,h).pivot);
+ assert(layout.handles.every(v=>v.kind==='scale'||v.kind==='pivot'));
+ const east=layout.handles.find(v=>v.edge==='e'),grip=nwAxisScaleGrip(layout,east,camera,w,h);
+ assert(grip);assert.equal(grip.axisX,true);assert.equal(grip.axisY,false);
+ // In screen coordinates local X points upward for +90 degrees.
+ const anchor={x:w/2+(grip.pivot.x-camera.x)*camera.zoom,y:h/2-(grip.pivot.y-camera.y)*camera.zoom};
+ assert.deepEqual(nwSampleAxisScale(grip,east,{x:east.x,y:(anchor.y+east.y)/2}),{factorX:.5,factorY:1});
+ assert.equal(nwPickAreaHandle(layout,east,9,'scale'),east);
+});
+
+test('dense area selection retains a single bounded deterministic handle inventory at desktop and ultrawide sizes',()=>{
+ const project=nwGenerateTown({preset:'medium',seed:42,name:'Dense Transformer',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
+ const render=nwRenderPlan(project),ids=render.areas.filter(a=>a.kind==='parcel'||a.kind==='building').map(a=>a.id);
+ assert(ids.length>=40);
+ for(const [width,height] of [[1920,1080],[2560,720]])for(const zoom of [.01,1,10]){
+  const camera={x:0,y:0,zoom},layout=nwAreaHandleLayout(render,ids,camera,width,height);
+  assert(layout);assert.equal(layout.handles.length,16);
+  assert.deepEqual(layout,nwAreaHandleLayout(render,[...ids].reverse(),camera,width,height));
+  for(const handle of layout.handles)assert.equal(nwPickAreaHandle(layout,handle),handle);
+ }
+});
+
+test('junction drag weld attraction is identity-bound, bounded, axis-respecting and unambiguous',()=>{
+ const p={junctions:[{id:'source',position:{x:0,y:0}},{id:'target',position:{x:8.123456789,y:2}},{id:'hidden',position:{x:8,y:2}}]},cam={x:5,y:0,zoom:10},allowed=new Set(['source','target']),before=structuredClone(p);
+ const inv=nwWeldSnapInventory(p,'source',allowed,cam,400,300);
+ const hit=nwWeldSnap(inv,{x:0,y:0},{dx:8,dy:2});
+ assert.equal(hit.targetId,'target');assert.equal(hit.dx,8.123456789);assert.equal(hit.dy,2);
+ assert.equal(nwWeldSnap(inv,{x:0,y:0},{dx:8,dy:0},'x'),null);
+ assert.equal(nwWeldSnap(inv,{x:0,y:0},{dx:6,dy:2}),null);
+ assert.equal(nwWeldSnap(nwWeldSnapInventory(p,'source',new Set(['source','target','hidden']),cam,400,300),{x:0,y:0},{dx:8,dy:2}),null);
+ assert.deepEqual(p,before);
+});
