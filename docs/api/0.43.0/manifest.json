@@ -4,7 +4,7 @@
   "apiVersion": "0.43.0",
   "schemaVersion": 12,
   "diagnosticVersion": 1,
-  "sourceRevision": "37057d27c67245abdf4bf3a38afab3663a604e65",
+  "sourceRevision": "9c651f670470d998216cc2d127947faef1b87188",
   "transport": "trusted same-page synchronous JavaScript; asynchronous worldChanged notices",
   "schemaNote": "Request schemas describe canonical supported inputs, not a replacement for native validation. Runtime also checks cross-field geometry, limits, authority, JS descriptors, staleness and candidate verification. Some legacy operation normalizers ignore unknown keys; never depend on that. JSON Schema describes serializable canonical fields; JavaScript callbacks use the x-javascriptType annotation. Access-required buildings may have zero bindings (disconnected editor state); one complete verified route remains connected. Earlier native builds reject disconnected archives.",
   "capabilities": [
@@ -1657,6 +1657,65 @@
                           "dy"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operation": {
+                            "const": "corner-move"
+                          },
+                          "edges": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "targetId": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "polygonIndex": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "ringIndex": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "vertexIndex": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                }
+                              },
+                              "required": [
+                                "targetId",
+                                "polygonIndex",
+                                "ringIndex",
+                                "vertexIndex"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "uniqueItems": true
+                          },
+                          "dx": {
+                            "type": "number",
+                            "minimum": -100,
+                            "maximum": 100
+                          },
+                          "dy": {
+                            "type": "number",
+                            "minimum": -100,
+                            "maximum": 100
+                          }
+                        },
+                        "required": [
+                          "operation",
+                          "edges",
+                          "dx",
+                          "dy"
+                        ],
+                        "additionalProperties": false
                       }
                     ]
                   },
@@ -2640,6 +2699,11 @@
                       "north",
                       "west"
                     ]
+                  },
+                  "angleDegrees": {
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
                   }
                 },
                 "required": [
@@ -2649,6 +2713,122 @@
                   "maxX",
                   "maxY",
                   "height"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "corner-move"
+                  },
+                  "edges": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "targetId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "polygonIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "ringIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vertexIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "targetId",
+                        "polygonIndex",
+                        "ringIndex",
+                        "vertexIndex"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "operation",
+                  "edges",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "building-ring-add"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 51
+                  },
+                  "polygonIndex": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 7
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "points": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 128,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": -100000,
+                          "maximum": 100000
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": -100000,
+                          "maximum": 100000
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "operation",
+                  "targetId",
+                  "polygonIndex",
+                  "points"
                 ],
                 "additionalProperties": false
               }
@@ -3256,7 +3436,7 @@
     },
     {
       "operation": "replicate",
-      "description": "Copy or mirror parcels/buildings.",
+      "description": "Copy eligible parcels, buildings, regions and settlements; in-place mirror remains limited to parcels/buildings.",
       "referenceRequired": false,
       "requestSchema": {
         "type": "object",
@@ -3303,7 +3483,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "In-place mirror requires zero offsets; ordinary copy requires nonzero offset.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory."
+      "note": "In-place mirror requires zero offsets; ordinary copy requires nonzero offset.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Copy preserves disconnected single-entrance functional state and remaps outgoing administrative links to selected fresh parent copies; incoming unselected members remain with originals. Strict review may expose createdDisconnectedIds."
     },
     {
       "operation": "frontage",
@@ -4192,6 +4372,65 @@
                 "required": [
                   "operation",
                   "edge",
+                  "dx",
+                  "dy"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "const": "corner-move"
+                  },
+                  "edges": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "targetId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "polygonIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "ringIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "vertexIndex": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "targetId",
+                        "polygonIndex",
+                        "ringIndex",
+                        "vertexIndex"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  },
+                  "dy": {
+                    "type": "number",
+                    "minimum": -100,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "operation",
+                  "edges",
                   "dx",
                   "dy"
                 ],
@@ -5275,7 +5514,7 @@
     },
     {
       "operation": "building-create",
-      "description": "Create a rectangular decorative building by default; optional frontage creates a functional building and its public access atomically.",
+      "description": "Create a rectangular decorative building by default; optional frontage creates a functional building and its public access atomically. Optional angleDegrees rotates the initial footprint and entrance around the unrotated bounds center.",
       "referenceRequired": false,
       "requestSchema": {
         "type": "object",
@@ -5317,6 +5556,11 @@
               "north",
               "west"
             ]
+          },
+          "angleDegrees": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
           }
         },
         "required": [
@@ -5329,6 +5573,134 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "operation": "corner-move",
+      "description": "Displace two adjacent orthogonal exterior edges along their normals.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "corner-move"
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "targetId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "polygonIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ringIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "vertexIndex": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "targetId",
+                "polygonIndex",
+                "ringIndex",
+                "vertexIndex"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "dx": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "dy": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "operation",
+          "edges",
+          "dx",
+          "dy"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Same polygon; shared corner receives both components. Direct edit preserves holes and refuses affected functional frontage; supported simple exterior frontage may use vertex-frontage."
+    },
+    {
+      "operation": "building-ring-add",
+      "description": "Append a local hole to an existing polygon, or a separate exterior part when polygonIndex is null.",
+      "referenceRequired": true,
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "const": "building-ring-add"
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 51
+          },
+          "polygonIndex": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -100000,
+                  "maximum": 100000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -100000,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "operation",
+          "targetId",
+          "polygonIndex",
+          "points"
+        ],
+        "additionalProperties": false
+      },
+      "note": "Correct winding required; preserves all original rings, pose, port, allocation and relationships. Full geometry and relationship validation."
     }
   ],
   "responses": {
@@ -5374,7 +5746,7 @@
         "directOnly": "boolean",
         "attempts": "array",
         "vertexPlan": "record",
-        "connectivity": "record {mode: 'permissive', authorizedLossIds: string[]} (explicit access-disconnect or any supported opt-in geometry operation; empty for no new loss)",
+        "connectivity": "record {mode: 'permissive'|'strict', authorizedLossIds: string[], createdDisconnectedIds?: string[]} (permissive review or strict replication of already disconnected consumers; strict copies authorize no existing access loss)",
         "policyTransfers": "array of records {from,to,actor,action,decision} for explicit access-regenerate policy transfer"
       }
     },

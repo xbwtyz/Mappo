@@ -138,3 +138,6 @@ Qualified correction ec6819e82088aa2b4218e27ec7219763f82a60f1 (Scout 46775343490
 ## 0.15.0 — Replication and editor workbench
 
 Qualified Royal Decree source f1a4dd78f2bde3264eda91876070931e7d28ebf4 (Scout 46774159720, Native Preview 46774160086, Draft 46774166770). Public replication supports bounded parcel/building copying, reflected copies and in-place mirroring; road network copying not supported. Related Royal Etiquette batches qualified formation, selection, measurements and preferences. Session-only presentation controls are not independent public world mutations. Earlier API development history remains in the Native Foundation checkpoints; no unsupported historical stability claim.
+
+### 0.43.0 development reconciliation — Royal Codex
+Qualified through Royal Courtyard (`9c651f670470d998216cc2d127947faef1b87188`). Documented existing indexed corner-move and building-ring-add, nested corner frontage, optional initial building orientation, territorial/disconnected replication semantics and strict createdDisconnectedIds evidence. This reconciles an unreleased contract; no runtime version bump or public release. Canonical admission probes cover the new variants.

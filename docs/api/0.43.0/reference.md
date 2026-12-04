@@ -1,6 +1,6 @@
 # Mappo public JavaScript API — 0.43.0
 
-Development reference for Schema 12, application 0.4.0-dev. [Machine-readable manifest](manifest.json). [Compatibility and changelog](../CHANGELOG.md). Source baseline: qualified RB-3A `c93fc47b8791847db333504d8a3b1a1c188c222c`, Scout 47184041225; API 0.43.0 closeout candidate.
+Development reference for Schema 12, application 0.4.0-dev. [Machine-readable manifest](manifest.json). [Compatibility and changelog](../CHANGELOG.md). Source baseline: qualified Royal Courtyard `9c651f670470d998216cc2d127947faef1b87188`, Native Qualification 47421992292; API 0.43.0 development contract.
 
 ## Contract and safety
 
@@ -34,7 +34,7 @@ Use `window.Mappo` after the offline editor has loaded. The facade, accepted sna
 
 ## Preview operations
 
-Pass the operation record to `edit.preview(request, reference?)`. Flags and optional fields are marked `?`. Translation and formation use the maximum possible native coordinate separation (200,000 m per axis); actual destination coordinates must remain within ±100,000 m. Vertex/path-point and replication displacement remain limited to 100 m per axis. Native geometry and work checks can refuse otherwise syntactically valid operations. Land operations currently support rectangles; network-wide duplication and arbitrary road curvature are not promised. Road/path point editing preserves endpoints, with dedicated lifecycle operations for junction changes. Road-targeted point edits can also remap stations and repair eligible dependent access; accessPath-targeted point edits retain both fixed terminals. Vertex recovery is limited to supported functional entrance geometry.
+Pass the operation record to `edit.preview(request, reference?)`. Flags and optional fields are marked `?`. Translation and formation use the maximum possible native coordinate separation (200,000 m per axis); actual destination coordinates must remain within ±100,000 m. Vertex/path-point and replication displacement remain limited to 100 m per axis. Native geometry and work checks can refuse otherwise syntactically valid operations. Land operations support rectangles and explicitly authored polygons; network-wide duplication and arbitrary road curvature are not promised. Road/path point editing preserves endpoints, with dedicated lifecycle operations for junction changes. Road-targeted point edits can also remap stations and repair eligible dependent access; accessPath-targeted point edits retain both fixed terminals. Vertex recovery is limited to supported functional entrance geometry.
 
 | Operation | Fields (besides operation) | Reference? | Behavior |
 |---|---|---|---|
@@ -70,7 +70,9 @@ Pass the operation record to `edit.preview(request, reference?)`. Flags and opti
 | `vertex-delete` | vertices: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }[]; allowAccessLoss?: boolean | Required | Delete polygon vertices.  |
 | `vertex-insert` | edge: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }; fraction: number; allowAccessLoss?: boolean | Required | Insert polygon vertex along edge.  |
 | `edge-move` | edge: { targetId: string, polygonIndex: integer, ringIndex: integer, vertexIndex: integer }; dx: number; dy: number; allowAccessLoss?: boolean | Required | Move polygon edge.  |
-| `vertex-frontage` | edit: one of documented request records; replacementEdge?: integer | Required | Edit polygon with functional frontage recovery.  |
+| `corner-move` | edges: two exterior edge addresses; dx: number; dy: number | Required | Move adjacent orthogonal sides; holes unchanged. Affected functional frontage requires supported nested recovery. |
+| `building-ring-add` | targetId: string; polygonIndex: integer or null; points: local point[] | Required | Append hole (indexed polygon) or exterior part (null); preserve original records and pose. |
+| `vertex-frontage` | edit: supported vertex/edge/corner request; replacementEdge?: integer; allowAccessLoss?: boolean | Required | Edit simple functional exterior with frontage recovery. |
 | `path-point-move` | targetId: string; pointIndices: integer[]; dx: number; dy: number | Required | Move interior path points.  |
 | `path-point-delete` | targetId: string; pointIndices: integer[] | Required | Delete interior path points.  |
 | `path-point-insert` | targetId: string; segmentIndex: integer; fraction: number | Required | Insert a point within a path segment.  |
@@ -97,7 +99,7 @@ Field descriptions below are informational; the runtime owns exact effects and r
 
 ### Review
 
-`reviewId` (opaque string); `baseRevision` (integer); `intent` (normalized intent); `effects` (Effect[]); `work` (number); `requiresConsent` (true). Optional: `strategy` (string); `allowClearance` (boolean); `directOnly` (boolean); `attempts` (array); `vertexPlan` (record); `connectivity` (record, exposed for explicit disconnect or permissive opt-in: `{ mode: 'permissive', authorizedLossIds: string[] }`, exact newly disconnected existing consumers, sorted; empty if none). This is reviewed evidence, not persisted state or a permission override. The usual exact affected-record consent still applies.
+`reviewId` (opaque string); `baseRevision` (integer); `intent` (normalized intent); `effects` (Effect[]); `work` (number); `requiresConsent` (true). Optional: `strategy` (string); `allowClearance` (boolean); `directOnly` (boolean); `attempts` (array); `vertexPlan` (record); `connectivity` (record, exposed for explicit disconnect or permissive opt-in: `{ mode: 'permissive', authorizedLossIds: string[] }`, exact newly disconnected existing consumers, sorted; empty if none). Strict replication may also expose `{ mode: 'strict', authorizedLossIds: [], createdDisconnectedIds: string[] }`, identifying fresh copies that remain disconnected. This is reviewed evidence, not persisted state or a permission override. The usual exact affected-record consent still applies.
 
 ### Effect
 
@@ -367,3 +369,6 @@ Explicitly selected regions and settlements may participate in existing group-tr
 Optional `angleDegrees` on `building-create` accepts finite degrees in [-360, 360], normalizes to [-180, 180), and rotates about the center of the unrotated bounds. Width/depth remain local dimensions. Frontage is a local face, rotated with the building. Automatic frontage ranking uses projected entrance positions, and the existing access service validates the final geometry. Omitted or zero orientation retains previous creation semantics. No intermediate accepted building, access loss, schema field or additional transaction. Qualification pending on the development branch.
 
 Development addition (Royal Engraver): `building-ring-add` accepts exactly `operation`, `targetId`, `polygonIndex` (existing zero-based polygon index for a hole, null for a separate exterior), and `points` (ordered building-local x/y ring; correct winding required). Requires the current session and revision reference as the second argument to edit.preview, like other indexed edits. Adds exactly one ring without changing existing geometry, transform, payload, allocation or relationships. Existing strict geometry and access validation, authority and exact reviewed consent apply; no reconstruction or implicit access loss. Contextual Add hole / Add separate polygon part commands also expose existing land ring operations.
+
+### Royal Courtyard (qualified)
+Normal side and corner grips on a single holed building now submit the existing independent scale request (opposite side/corner anchor; local axes when rotated), transforming all rings and entrance points. Direct `corner-move` and vertex edits retain boundary-only semantics. No new scale operation or changed access-loss default.
