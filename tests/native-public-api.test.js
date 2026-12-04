@@ -2110,3 +2110,25 @@ test('Abolition of Eight: public 16-root distant paste, repeat, undo/redo and bo
  assert.throws(()=>api.edit.preview({...q,dy:200001}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>api.edit.preview({...q,dy:100000}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT'&&/transform y/.test(e.message));assert.equal(host.view(),before);
 });
+
+// The contender is not an editor option. Compare actual full transactions
+// at a bounded common size, including independently scoped proof and Apply.
+test('Royal Multiplication II: research-only index preserves exact replication result',()=>{
+ assert.throws(()=>nwCreatePreviewHost({qualifiedOnly:true,geometryMode:'adaptive-apply',researchReplicationIndex:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({researchReplicationIndex:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ const {host}=fixture(),doc=structuredClone(host.view().document),w=doc.project.world,ns=w.allocation.namespaces[0];
+ w.entities=[];w.relations=[];w.policies.rules=[];w.policies.locks=[];
+ const ids=Array.from({length:64},()=> 'e:'+ns.namespace+':'+(++ns.highWater));
+ w.entities=ids.map((id,i)=>({id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}],holes:[]}],transform:{x:(i%16)*4,y:Math.floor(i/16)*4,z:0,rotation:0}},payload:{functionalClass:'decorative',height:3,ports:[]}}));
+ const bytes=nwEncodeNativeDocument(doc),q={operation:'replicate',targetIds:ids,mode:'copy',dx:0,dy:250};
+ const outcomes=[];
+ for(const indexed of [false,true]){
+  let n=100;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),...(indexed?{geometryMode:'adaptive-apply',researchReplicationIndex:true}:{})});
+  h.open(bytes);const base=h.view(),r=h.previewReplication(q);assert.equal(h.view(),base);
+  const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
+  if(indexed){assert(work.indexReview.calls>0&&work.indexReview.proofCalls>0);assert(work.indexApply.calls>0&&work.indexApply.scopes>=2);}
+  outcomes.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity});
+  assert.deepEqual(h.undo().document.project.world.entities,base.document.project.world.entities);assert.deepEqual(h.redo().document.project,after.document.project);
+ }
+ assert.deepEqual(outcomes[0],outcomes[1]);
+});

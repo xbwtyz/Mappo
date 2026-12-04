@@ -65,7 +65,9 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan'}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchReplicationIndex=false}={}){
+ // Research contender is unreachable through the qualified mounted factory.
+ if(typeof researchReplicationIndex!=='boolean'||researchReplicationIndex&&(qualifiedOnly||geometryMode!=='adaptive-apply'))throw new NwDiagnosticError('INVALID_INPUT','Replication indexing is research-only');
  if(!['off','demand','warm'].includes(factMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid native fact mode');
  if(!['scan','adaptive','adaptive-proof','adaptive-apply','adaptive-seal'].includes(geometryMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid internal geometry mode');
  const indexContext=geometryMode!=='scan'?nwCreateGeometryIndexContext():null;
@@ -147,7 +149,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   return {chosen,reservation,proposal};
   });
   indexReview?.close(); // Candidate scope always ends before independent proof.
-  const proofEligible=nwHostProofEligible({road,coordinated,group,intent,reservation,allowGroupClearance});
+  const proofEligible=researchReplicationIndex&&replication||nwHostProofEligible({road,coordinated,group,intent,reservation,allowGroupClearance});
   const reviewProof=run=>indexReview?indexReview.proof(m,proofEligible,run):run();
   const verifyReview=()=>nwLedgerMeasure(m,'review-proof',()=>reviewProof(()=>{
   const connectivity=nwReviewConnectivity(project,proposal.project,proposal.intent,proposal.accessLossIds??[],proposal.effects,m);
@@ -217,7 +219,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const expected=review.effects.map(e=>e.id);
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw new NwDiagnosticError('CONSENT_REQUIRED','Exact affected-record consent required');
    const m=nwCreateStructureMeter(APPLY_WORK);let success=false;
-   const eligible=optimizedApply&&p.indexEligible&&nwHostProofEligible({...p,intent:review.intent});
+   const eligible=optimizedApply&&p.indexEligible&&(researchReplicationIndex&&p.replication||nwHostProofEligible({...p,intent:review.intent}));
    // Apply never borrows Review state, facts, index or approval. Each phase
    // gets a fresh context using the original Apply meter, then discards it.
    const applyStats=optimizedApply?{scopes:0,calls:0,completed:0,filtered:0,rebuilt:0,reused:0}:null;

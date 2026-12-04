@@ -7,6 +7,7 @@ import {urbanTrials} from './royal-inquisition-urban.mjs';
 import {pointerTrials,pointerMutation} from './royal-inquisition-pointer-plan.mjs';
 import {writeErrorAtlas} from './royal-inquisition-atlas.mjs';
 import {multiplicationCases,multiplicationKey} from './royal-multiplication-plan.mjs';
+import {multiplicationII,multiplicationIIKey} from './royal-multiplication-ii-plan.mjs';
 const profile=process.env.MAPPO_INQUISITION_PROFILE,source=process.env.GITHUB_SHA,run=process.env.GITHUB_RUN_ID,attempt=process.env.GITHUB_RUN_ATTEMPT;
 const p=plan(profile),dir='artifacts/royal-inquisition',root='inquisition-lanes';
 if(!/^[a-f0-9]{40}$/.test(source??'')||!/^\d+$/.test(run??'')||attempt!=='1')throw Error('Exact hosted investigation required');
@@ -72,6 +73,25 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       await copyFile(join(folder,'multiplication-study.json'),join(dir,'multiplication-study.json'));
      }catch(e){fail('engine multiplication',String(e.message));}
     }
+    if(profile==='deep'&&lane.lane===3){
+     try{
+      const study=JSON.parse(await readFile(join(folder,'multiplication-ii.json'),'utf8'));
+      if(study.source!==source||!Array.isArray(study.rows)||!equal(study.rows.map(multiplicationIIKey),multiplicationII.map(multiplicationIIKey)))throw Error('Multiplication II case coverage differs');
+      const allowed=['accepted','resource-refusal','semantic-refusal'];
+      for(const row of study.rows){
+       if(row.status!=='observed'||!allowed.includes(row.reference?.status)||!allowed.includes(row.indexed?.status))throw Error('Invalid transaction outcome');
+       for(const side of [row.reference,row.indexed]){
+        if(side.status==='accepted'&&(side.work?.review?.success!==true||side.work?.apply?.success!==true||!['passed','resource-refusal'].includes(side.oracle)||!['passed','undo-resource-refusal','redo-resource-refusal'].includes(side.history)))throw Error('Incomplete accepted outcome');
+        if(side.status!=='accepted'&&(!['review','apply'].includes(side.phase)||side.work?.[side.phase]?.success!==false))throw Error('Incomplete refusal');
+       }
+       if(row.reference.status==='accepted'&&(row.indexed.status!=='accepted'||row.parity!=='exact'))throw Error('Reference acceptance regression');
+       if(row.reference.status==='semantic-refusal'&&(row.indexed.status!=='semantic-refusal'||row.reference.code!==row.indexed.code||row.parity!=='same-refusal'))throw Error('Semantic refusal mismatch');
+       if(row.indexed.status==='accepted'&&!(row.indexed.work.indexReview?.proofCalls>0&&row.indexed.work.indexApply?.calls>0))throw Error('Indexed proof coverage missing');
+      }
+      engine.multiplicationII={planned:multiplicationII.length,observed:study.rows.length,referenceAccepted:study.rows.filter(r=>r.reference.status==='accepted').length,indexedAccepted:study.rows.filter(r=>r.indexed.status==='accepted').length,exact:study.rows.filter(r=>r.parity==='exact').length,indexedOnly:study.rows.filter(r=>r.parity==='indexed-only').length,historyRefusals:study.rows.filter(r=>r.indexed.status==='accepted'&&r.indexed.history!=='passed').length,oracleRefusals:study.rows.filter(r=>r.indexed.status==='accepted'&&r.indexed.oracle!=='passed').length};
+      await copyFile(join(folder,'multiplication-ii.json'),join(dir,'multiplication-ii.json'));
+     }catch(e){fail('engine multiplication II',String(e.message));}
+    }
     if(r.summary?.coverageComplete!==true||r.refusals.length||r.failures.length)fail(label,'Engine coverage/refusal/failure gate');
     for(const [bucket,rows] of Object.entries(r.coverage))for(const [key,v] of Object.entries(rows)){
      const total=engine.coverage[bucket][key]??={attempted:0,accepted:0,refused:0};
@@ -96,7 +116,7 @@ if(witnessCount!==expectedWitness)fail('engine witness','Independent geometry wi
 if(!sensitivityComplete)fail('engine sensitivity','Missing, inconclusive or surviving mutants: '+engine.sensitivity.filter(r=>!['detected-by-assertion','detected-by-engine-rejection'].includes(r.status)).map(r=>r.id+' ('+r.status+')').join(', '));
 const urbanStatuses=engine.urban.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{}),urbanComplete=engine.urban.length===p.count*urbanTrials.length&&engine.urban.every(r=>['accepted','expected-refusal'].includes(r.status));
 if(!urbanComplete)fail('engine urban','Urban coverage requires review: '+JSON.stringify(urbanStatuses));
-engine.summary={...(profile==='deep'?{multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+engine.summary={...(profile==='deep'?{multiplicationII:engine.multiplicationII??null,multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 const keys=browser.cases.flatMap(r=>r.keys);
 browser.summary={passed:browser.cases.filter(r=>r.status==='passed').length,failed:browser.cases.filter(r=>r.status==='failed').length,keys:keys.reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:keys.filter(r=>r.status==='committed').length,canceled:keys.filter(r=>r.status==='canceled').length};
 if(browser.cases.length!==browser.plannedCases||browser.summary.committed+browser.summary.canceled!==browser.plannedCases*p.keyTrials||['a','d','w','s'].some(k=>browser.summary.keys[k]!==browser.plannedCases*p.keyTrials/4))fail('browser aggregate','Global mounted coverage incomplete');
