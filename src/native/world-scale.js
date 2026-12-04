@@ -1,7 +1,7 @@
 import { NwDiagnosticError } from './world-diagnostic.js';
 import { nwGroupCanonicalSort } from './world-group-intent.js';
 import { nwResolveRotationPivot,nwNormalizeTransformPivot } from './world-rotation.js';
-import { nwGeometryWorldPolygons,nwValidateAreaShape,nwGeometryPointLocation } from './world-geometry.js';
+import { nwGeometryWorldPolygons,nwValidateAreaShape,nwGeometryPointLocation,nwEntranceFacePosition } from './world-geometry.js';
 import { NW_LIMITS,nwParseAddress } from './world-structure.js';
 import { nwPoseBasis } from './world-pose.js';
 
@@ -116,8 +116,23 @@ function stageRoot(entity,intent,pivot,m){
  nwValidateAreaShape(next,m);
  if(building)for(let i=0;i<payload.ports.length;i++){
   m.spend();
-  if(nwGeometryPointLocation(entity.payload.ports[i].point,g.polygons,m)==='boundary'&&
-     nwGeometryPointLocation(payload.ports[i].point,geometry.polygons,m)!=='boundary')
+  const previous=entity.payload.ports[i].point,point=payload.ports[i].point;
+  if(nwGeometryPointLocation(point,geometry.polygons,m)==='boundary')continue;
+  // An affine image of an entrance can be a few binary64 ulps off
+  // an oblique face. Require the same uniquely witnessed indexed face
+  // before and after; reuse the existing narrow entrance-only predicate.
+  // Do not change the stored point, polygon topology or collision tolerance.
+  let sourceFaces=0,matchingFaces=0;
+  for(const [pi,polygon] of g.polygons.entries())for(const [ri,ring] of [polygon.outer,...polygon.holes].entries()){
+   const nextPolygon=geometry.polygons[pi],nextRing=[nextPolygon.outer,...nextPolygon.holes][ri];
+   for(let j=0;j<ring.length;j++){
+    m.spend();const k=(j+1)%ring.length;
+    if(!nwEntranceFacePosition(ring[j],ring[k],previous,m))continue;
+    sourceFaces++;
+    if(nwEntranceFacePosition(nextRing[j],nextRing[k],point,m))matchingFaces++;
+   }
+  }
+  if((sourceFaces||nwGeometryPointLocation(previous,g.polygons,m)==='boundary')&&(sourceFaces!==1||matchingFaces!==1))
    throw fail('scaled entrance loses its local boundary','GEOMETRIC_CONFLICT',entity.id);
  }
  const before=JSON.stringify(entity),after=JSON.stringify(next);

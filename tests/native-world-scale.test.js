@@ -5,6 +5,7 @@ import { NW_LIMITS,nwCreateStructureMeter } from '../src/native/world-structure.
 import { nwNormalizeScaleIntent,nwResolveScalePivot,nwScalePoint,nwScaleSpacingDelta,nwStageScaleRoots } from '../src/native/world-scale.js';
 
 import { nwPosePoint } from '../src/native/world-pose.js';
+import { nwGeometryPointLocation,nwEntranceFacePosition } from '../src/native/world-geometry.js';
 
 const ns='0123456789abcdef0123456789abcdef';
 const id=n=>'e:'+ns+':'+n;
@@ -144,4 +145,29 @@ test('local-axis independent scale uses the accepted building pose, preserves po
  assert.deepEqual(next.payload.ports.map(v=>v.point),b.payload.ports.map(v=>({x:v.point.x*.5||0,y:v.point.y*.75||0})));
  assert.throws(()=>nwStageScaleRoots(project,{...q,targetIds:[p.id]},nwCreateStructureMeter()),diagnostic('UNSUPPORTED_CAPABILITY'));
  for(const bad of [{...q,axisSpace:'world'},{...q,mode:'group',targetIds:[p.id,b.id]}])assert.throws(()=>nwNormalizeScaleIntent(bad,nwCreateStructureMeter()),diagnostic('INVALID_INPUT'));
+});
+
+test('owner near-quarter-turn horizontal resize retains the same oblique entrance face without relaxing exact topology',()=>{
+ const base=structuredClone(city()),building=base.world.entities.find(e=>e.kind==='building');
+ building.geometry={kind:'localArea',polygons:[{holes:[],outer:[{x:0,y:0},{x:8,y:0},{x:8,y:7},{x:0,y:7}]}],transform:{rotation:1.5870453421309638,x:178.84064304747514,y:71.7451970884115,z:0}};
+ building.payload.ports[0].point={x:4,y:7};
+ const before=structuredClone(base),points=building.geometry.polygons[0].outer.map(p=>nwPosePoint(p,building.geometry.transform));
+ const pivot={x:Math.max(...points.map(p=>p.x)),y:(Math.min(...points.map(p=>p.y))+Math.max(...points.map(p=>p.y)))/2};
+ let rounded=0;
+ for(const factorX of [1.2,1.25,1.35,1.5,1.53,1.6]){
+  const q={operation:'scale',mode:'resize',targetIds:[building.id],factorX,factorY:1,pivot},m=nwCreateStructureMeter();
+  const staged=nwStageScaleRoots(base,q,m).project,next=staged.world.entities.find(e=>e.id===building.id),ring=next.geometry.polygons[0].outer,port=next.payload.ports[0].point;
+  if(nwGeometryPointLocation(port,next.geometry.polygons,m)!=='boundary')rounded++;
+  const witness=nwEntranceFacePosition(ring[2],ring[3],port,m);
+  assert(witness);assert(Math.abs(witness.fraction-.5)<1e-12);
+  assert.equal(ring.filter((p,i)=>nwEntranceFacePosition(p,ring[(i+1)%ring.length],port,m)).length,1);
+  for(const [a,b] of [[building.payload.ports[0].point,port],...building.geometry.polygons[0].outer.map((p,i)=>[p,ring[i]])]){
+   const old=nwPosePoint(a,building.geometry.transform),actual=nwPosePoint(b,next.geometry.transform);
+   assert(Math.abs(actual.x-(pivot.x+(old.x-pivot.x)*factorX))<1e-10);assert(Math.abs(actual.y-old.y)<1e-10);
+  }
+  const again=nwStageScaleRoots(staged,{...q,factorX:.9},nwCreateStructureMeter()).project,repeat=again.world.entities.find(e=>e.id===building.id),rr=repeat.geometry.polygons[0].outer;
+  assert(nwEntranceFacePosition(rr[2],rr[3],repeat.payload.ports[0].point,nwCreateStructureMeter()));
+ }
+ assert(rounded>0,'at least one actual noncollinear binary64 entrance must exercise the regression');
+ assert.deepEqual(base,before);
 });

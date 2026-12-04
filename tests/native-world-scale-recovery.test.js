@@ -214,3 +214,39 @@ test('owner oblique lateral expansion recomputes the staged entrance normal and 
   assert.deepEqual(base,before);
  }
 });
+
+// Dec 3 owner save: large seed 42 (47 unmodified generated buildings
+// matched); exact rotated root, connected path and station restored.
+test('owner near-quarter-turn left edge resize repairs the actual saved entrance and preserves reviewed replay',()=>{
+ const ns='b643cf6e91bbb77ef45ff39c4877cc38',id=n=>'e:'+ns+':'+n;
+ const base=nwGenerateTown({preset:'large',seed:42,name:'First Living City',worldNamespace:'2876e81a8f9d35cfc2deb013d6be208f',allocationNamespace:ns}).project,w=base.world;
+ const building=w.entities.find(e=>e.id===id(144)),path=w.entities.find(e=>e.id===id(48)),edge=w.relations.find(e=>e.id===id(192));
+ assert.equal(building.kind,'building');assert.equal(path.kind,'accessPath');assert.equal(edge.sourceId,path.id);assert.equal(edge.targetId,id(372));
+ building.geometry={kind:'localArea',polygons:[{holes:[],outer:[{x:0,y:0},{x:8,y:0},{x:8,y:7},{x:0,y:7}]}],transform:{rotation:1.5870453421309638,x:178.84064304747514,y:71.7451970884115,z:0}};
+ building.payload.ports[0].point={x:4,y:7};
+ path.geometry.points=[{x:171.77657393266554,y:75.63093093688767,z:0},{x:169.77683795735564,y:75.59843433627518,z:0},{x:169.77683795735564,y:85,z:0}];
+ edge.payload.targetPort.distance=25.77683795735564;
+ w.allocation.namespaces[0].highWater=376;
+ w.entities.push({id:id(373),kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{holes:[],outer:[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}]}],transform:{rotation:0,x:190.1868598836797,y:51.5016725051985,z:0}},payload:{functionalClass:'access-required',height:3,ports:[{key:'entry',point:{x:0,y:5},role:'entrance'}]}},
+ {id:id(376),kind:'accessPath',origin:'reconstructed',geometry:{kind:'freePath',points:[{x:190.1868598836797,y:56.5016725051985,z:0},{x:188.1868598836797,y:56.5016725051985,z:0},{x:188.1868598836797,y:47,z:0}]},payload:{rights:'public',width:1}});
+ w.relations.push({id:id(374),kind:'access-binding',sourceId:id(373),targetId:id(376),payload:{entrance:{key:'entry',kind:'port'},mode:'pedestrian',providerPort:{end:'start',kind:'endpoint'},slot:'pedestrian'}},
+ {id:id(375),kind:'connection',sourceId:id(376),targetId:id(368),payload:{mode:'pedestrian',sourcePort:{end:'end',kind:'endpoint'},targetPort:{distance:44.18685988367969,kind:'roadStation',side:'left'}}});
+ nwValidateRelationships(base,nwCreateStructureMeter());
+ const before=structuredClone(base),points=building.geometry.polygons[0].outer.map(p=>nwPosePoint(p,building.geometry.transform)),pivot={x:Math.max(...points.map(p=>p.x)),y:(Math.min(...points.map(p=>p.y))+Math.max(...points.map(p=>p.y)))/2};
+ // Screenshot ratio is approximately 1.53; original pointer sample not saved.
+ for(const factorX of [1.2,1.53]){
+  const q={operation:'scale',mode:'resize',targetIds:[building.id],factorX,factorY:1,pivot};
+  const chosen=nwChooseScale(base,q,nwCreateStructureMeter()),after=chosen.proposal.project;
+  nwValidateRelationships(after,nwCreateStructureMeter());
+  assert.deepEqual(nwVerifyReviewedScaleDelta(base,after,q,chosen.plan,chosen.proposal.effects,nwCreateStructureMeter()),chosen.proposal.effects);
+  assert.deepEqual(nwBuildReviewedScale(base,q,chosen.plan,nwCreateStructureMeter()).project,after);
+  const next=after.world.entities.find(e=>e.id===building.id),route=after.world.entities.find(e=>e.id===path.id);
+  assert.equal(next.geometry.transform.rotation,building.geometry.transform.rotation);
+  assert.deepEqual(route.geometry.points[0],{...nwPosePoint(next.payload.ports[0].point,next.geometry.transform),z:0});
+  assert.equal(after.world.relations.find(e=>e.id===edge.id).targetId,edge.targetId);
+  const affected=new Set(chosen.proposal.effects.map(e=>e.id));
+  for(const e of w.entities)if(!affected.has(e.id))assert.deepEqual(after.world.entities.find(n=>n.id===e.id),e);
+  for(const r of w.relations)if(!affected.has(r.id))assert.deepEqual(after.world.relations.find(n=>n.id===r.id),r);
+  assert.deepEqual(after.world.allocation,w.allocation);assert.deepEqual(base,before);
+ }
+});
