@@ -1046,7 +1046,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
      gesture={id:e.pointerId,start,base,target:selectedIds,pivotDrag:true,pivot:layout.pivot,priorPivot:pivotFields(),camera:{...camera},moved:false,sample:null};
      canvas.setPointerCapture(e.pointerId);return;
     }
-    if(hit?.kind==='scale'&&(hit.edge||hit.corner)){
+    // Holed buildings resize as one footprint, including all rings and
+    // entrances. A boundary-only corner move cannot preserve that intent.
+    const courtyardResize=selectedIds.length===1&&inspectorRoots[0]?.kind==='building'&&inspectorRoots[0].geometry.polygons.some(p=>p.holes.length>0);
+    if(hit?.kind==='scale'&&(hit.edge||hit.corner)&&!courtyardResize){
      const guide=nwVertexGuide(base.plan,selectedId),angle=layout.localFrame?.angle??0,side=hit.edge?nwBoundarySide(guide,hit.edge,angle):null,corner=hit.corner?nwBoundaryCorner(guide,hit.corner,angle):null;
      if(!side&&!corner){status('Boundary is ambiguous; use vertex mode or numeric scaling',true);return;}
      gesture={id:e.pointerId,start,base,target:selectedIds,vertex:true,boundary:{guide,side,corner,entity:inspectorRoots[0],frontage:frontageGuide?.current},keys:side?(side.edges??[side.edge]).map(e=>e.key):corner.sides.map(s=>s.edge.key),camera:{...camera},moved:false,dx:0,dy:0};
@@ -1056,8 +1059,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     else if(hit&&hit.kind!=='pivot'){
      const source=selectedIds.length===1?nwLiveTranslation(base.plan,base.document.project,selectedId):nwLiveGroupTranslation(base.plan,base.document.project,selectedIds);
      if(!source)return;
-     const transform=hit.kind,independent=transform==='scale'&&(hit.edge||e.altKey&&hit.corner);
-     const priorPivot=pivotFields(),grip=independent?nwAxisScaleGrip(layout,hit,camera,width,height,!!priorPivot?.pivot):null;
+     const transform=hit.kind,independent=transform==='scale'&&(hit.edge||(courtyardResize||e.altKey)&&hit.corner);
+     const priorPivot=pivotFields(),grip=independent?nwAxisScaleGrip(layout,hit,camera,width,height,!courtyardResize&&!!priorPivot?.pivot):null;
      if(independent&&!grip){status('Axis resize requires a pivot separated from the grip',true);return;}
      const descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:grip?.pivot??layout.pivot,...(grip?.localFrame?{axisAngle:grip.localFrame.angle}:{})},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
      const sampleOffset={x:hit.x-picked.x,y:hit.y-picked.y};

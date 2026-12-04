@@ -2061,3 +2061,18 @@ test('connected building interior ring preserves the existing entrance and acces
  assert.deepEqual(after.world.relations,base.world.relations);assert.deepEqual(after.world.entities.filter(e=>e.id!==b.id),base.world.entities.filter(e=>e.id!==b.id));
  assert.deepEqual(api.world.getEntity(b.id).payload,b.payload);nwValidateRelationships(after);
 });
+
+// Exercise the same existing anchored resize API with a functional courtyard.
+test('courtyard expansion transforms the complete functional footprint and preserves service',()=>{
+ const {api,host,b}=replicationFunctionalFixture(),outer=b.geometry.polygons[0].outer;
+ const x=Math.min(...outer.map(p=>p.x)),y=Math.min(...outer.map(p=>p.y)),w=Math.max(...outer.map(p=>p.x))-x,h=Math.max(...outer.map(p=>p.y))-y;
+ const points=[{x:x+w*.25,y:y+h*.25},{x:x+w*.25,y:y+h*.5},{x:x+w*.5,y:y+h*.5},{x:x+w*.5,y:y+h*.25}];
+ const hole=api.edit.preview({operation:'building-ring-add',targetId:b.id,polygonIndex:0,points},api.edit.vertexReference());api.edit.apply(hole.reviewId,hole.effects.map(e=>e.id));
+ const base=host.view().document.project,old=api.world.getEntity(b.id),fx=1.0625,fy=1.0625,pivot=nwPosePoint({x,y:y+h},old.geometry.transform);
+ const q={operation:'scale',mode:'resize',targetIds:[b.id],factorX:fx,factorY:fy,axisSpace:'local',pivot};
+ const r=api.edit.preview(q);assert.equal(host.view().document.project,base);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const after=host.view().document.project,next=api.world.getEntity(b.id),scale=p=>({x:p.x*fx||0,y:p.y*fy||0});
+ assert.deepEqual(next.geometry.polygons[0].outer,old.geometry.polygons[0].outer.map(scale));assert.deepEqual(next.geometry.polygons[0].holes,old.geometry.polygons[0].holes.map(r=>r.map(scale)));
+ assert.deepEqual(next.payload.ports[0].point,scale(old.payload.ports[0].point));replicationAssertService(after,b.id,old);
+ api.edit.undo();assert.deepEqual(host.view().document.project,base);api.edit.redo();assert.deepEqual(host.view().document.project,after);
+});

@@ -1133,6 +1133,29 @@ for(const engine of [chromium,firefox]){
    assert(await get('nw-inspector-copy').isVisible());await moreCommands.locator('summary').click();
    assert(await get('nw-inspector-workspace').isHidden());assert.deepEqual(await snapshot(),simplificationBase);
    console.log('ROYAL_SIMPLIFICATION '+JSON.stringify({engine:engine.name(),primaryVisible:true,secondaryDisclosure:true,acceptedUnchanged:true}));
+   // Owner courtyard regression: physical side/corner grips must scale holes.
+   await get('nw-tool-select').click();await get('nw-transform-guides').check();await get('nw-auto-commit-gesture').uncheck();await get('nw-pivot-mode').selectOption('center');
+   const courtyardFrame=await captureDrawFrame();
+   for(const [name,dx,dy] of [['e',12,0],['ne',12,-10]]){
+    const before=await snapshot(),old=entity(before,buildingId).geometry;
+    const layout=nwBoundaryHandleLayout(nwRenderPlan(before.project),[buildingId],courtyardFrame.camera,courtyardFrame.rect.width,courtyardFrame.rect.height,null,old.transform.rotation);
+    const h=layout.handles.find(h=>h.kind==='scale'&&(h.edge===name||h.corner===name)),from={x:courtyardFrame.rect.x+h.x,y:courtyardFrame.rect.y+h.y};
+    await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x+dx,from.y+dy,{steps:4});
+    assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),before);
+    await page.mouse.up();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+    assert.match(await get('nw-preview-label').textContent(),/resize.*× X.*× Y/);assert.deepEqual(await snapshot(),before);
+    await get('nw-apply').click();const after=await snapshot(),next=entity(after,buildingId).geometry;
+    const span=(ring,key)=>Math.max(...ring.map(p=>p[key]))-Math.min(...ring.map(p=>p[key]));
+    const a=old.polygons[0],b=next.polygons[0],fx=span(b.outer,'x')/span(a.outer,'x'),fy=span(b.outer,'y')/span(a.outer,'y');
+    assert(fx>1);assert(name==='ne'?fy>1:Math.abs(fy-1)<1e-9);
+    assert(Math.abs(span(b.holes[0],'x')/span(a.holes[0],'x')-fx)<1e-9);
+    assert(Math.abs(span(b.holes[0],'y')/span(a.holes[0],'y')-fy)<1e-9);
+    assert(Math.abs(next.transform.x-old.transform.x)<1e-7&&Math.abs(next.transform.y-old.transform.y)<1e-7);
+    assert.equal(next.transform.rotation,old.transform.rotation);assert.deepEqual(after.project.world.relations,before.project.world.relations);
+    await get('nw-undo').click();assert.deepEqual((await snapshot()).project,before.project);
+   }
+   await get('nw-transform-guides').uncheck();
+   console.log('ROYAL_COURTYARD_RESIZE '+JSON.stringify({engine:engine.name(),side:true,corner:true,holeScales:true,anchor:true,immutableReview:true,undo:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }
