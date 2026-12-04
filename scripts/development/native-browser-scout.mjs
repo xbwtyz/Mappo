@@ -576,6 +576,31 @@ for(const engine of [chromium,firefox]){
   assert(!canvasUndone.project.world.entities.some(e=>e.id===canvasRegion.id));
   await get('nw-redo').click();const canvasRedone=await snapshot();assert.deepEqual(canvasRedone.project,canvasAfter.project);assert.equal(canvasRedone.revision,canvasUndone.revision+1);
   console.log('ROYAL_LIVING_CANVAS '+JSON.stringify({engine:engine.name(),pointer:true,hole:true,cancel:true,liveImmutable:true,reviewApply:true,undoRedo:true}));
+  // RL-4B: region vertex drag, then shared-edge placement at bounded 32:9.
+  const sculptBase=await snapshot();
+  await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(canvasRegion.id);
+  await get('nw-tool-vertices').click();await get('nw-vertex-mode').selectOption('points');
+  const sculptFrame=await captureDrawFrame(),vertex=canvasRegion.geometry.polygons[0].outer[0],screen=nwFramePoint(sculptFrame,vertex);
+  await page.mouse.move(Math.round(screen.x),Math.round(screen.y));await page.mouse.down();await page.mouse.move(Math.round(screen.x)-18,Math.round(screen.y)-12,{steps:4});
+  assert.deepEqual(await snapshot(),sculptBase);await page.mouse.up();
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),sculptBase);
+  await get('nw-map').focus();await page.keyboard.press('e');const sculpted=await snapshot(),sculptRegion=sculpted.project.world.entities.find(e=>e.id===canvasRegion.id);
+  assert.notDeepEqual(sculptRegion.geometry.polygons,canvasRegion.geometry.polygons);assert.deepEqual(sculptRegion.geometry.polygons[0].holes,canvasRegion.geometry.polygons[0].holes);
+  assert.deepEqual(sculpted.project.world.entities.filter(e=>e.id!==canvasRegion.id),sculptBase.project.world.entities.filter(e=>e.id!==canvasRegion.id));assert.deepEqual(sculpted.project.world.relations,sculptBase.project.world.relations);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,sculptBase.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,sculpted.project);
+  await get('nw-vertex-mode').selectOption('off');
+  await page.setViewportSize({width:3840,height:1080});await get('nw-tool-land').click();
+  const pairMake=async(x)=>page.evaluate(x=>{const a=window.Mappo,r=a.edit.preview({operation:'land-create',minX:x,minY:65,maxX:x+20,maxY:85});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects.find(e=>e.kind==='parcel').id;},x);
+  const sculptA=await pairMake(10),sculptB=await pairMake(30),wideBase=await snapshot();
+  await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(sculptA);
+  await get('nw-fit').click();const wideFrame=await captureDrawFrame(),widePoint=nwFramePoint(wideFrame,{x:35,y:75});
+  await page.locator('[data-nw-land-pair="other"]').selectOption(sculptB);await page.locator('[data-nw-land-pair="map"]').click();
+  assert.deepEqual(await snapshot(),wideBase);await page.mouse.move(Math.round(widePoint.x),Math.round(widePoint.y));await page.mouse.click(Math.round(widePoint.x),Math.round(widePoint.y));
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),wideBase);await get('nw-map').focus();await page.keyboard.press('e');
+  const wideAfter=await snapshot(),aEdge=Math.max(...wideAfter.project.world.entities.find(e=>e.id===sculptA).geometry.polygons[0].outer.map(p=>p.x)),bEdge=Math.min(...wideAfter.project.world.entities.find(e=>e.id===sculptB).geometry.polygons[0].outer.map(p=>p.x));
+  assert.equal(aEdge,bEdge);assert(aEdge>30&&aEdge<40);assert.deepEqual(wideAfter.project.world.entities.filter(e=>![sculptA,sculptB].includes(e.id)),wideBase.project.world.entities.filter(e=>![sculptA,sculptB].includes(e.id)));assert.deepEqual(wideAfter.project.world.relations,wideBase.project.world.relations);
+  await page.setViewportSize({width:1600,height:900});
+  console.log('ROYAL_SCULPTOR '+JSON.stringify({engine:engine.name(),vertexDrag:true,sharedEdge:true,liveImmutable:true,unrelatedPreserved:true,undoRedo:true,ultrawide:true}));
   // RC-7B: prove the actual compiled editor uses the ratified path, not
   // merely the test host. Same fixture, real public Review/Apply, exact
   // reference result, exact production work and unchanged receipt shape.

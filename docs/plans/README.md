@@ -56,3 +56,5 @@ Royal Lands: RL-2B qualified at `a598b3a6de084d064a31a55cc8ff193ce0a3e102`; RL-3
 Royal Lands: RL-3A qualified at `9fbf48fbff3550c33de3128724dd707b1b527350`; RL-3B land consolidation submitted; RL-4 Living Canvas next.
 
 Royal Lands: RL-3B qualified at `3598513f6e6c31a066113103bbfc3d48b23c3e80`; RL-4A Living Canvas map drawing submitted; RL-4B graphical boundary editing and UI qualification next.
+
+Royal Lands: RL-4A qualified at `33238de48234c9c367f803c1dce328780781d95a`; RL-4B Royal Sculptor submitted, then Royal Lands closure and RW-1 Royal Law II.

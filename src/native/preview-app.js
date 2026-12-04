@@ -16,7 +16,8 @@ import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
 import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwInspectEntity } from './preview-inspection.js';
-import { NW_LIMITS } from './world-structure.js';
+import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
+import { nwInteriorSplitPoint } from './world-geometry.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
 import { nwAreaHandleLayout,nwLocalScaleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
@@ -202,7 +203,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-vertex-move').disabled=!ready||!vertexKeys.length||mode==='insert'||mode==='edges'&&!vertexGuide.area;
   el('nw-vertex-insert').disabled=!ready||mode!=='insert'||vertexKeys.length!==1;
   el('nw-vertex-delete').disabled=!ready||mode!=='points'||!vertexKeys.length;
-  el('nw-vertex-count').textContent=active?vertexKeys.length+' control(s) selected'+(review?' · apply or cancel review':''):'Select one parcel, building, road or access path';
+  el('nw-vertex-count').textContent=active?vertexKeys.length+' control(s) selected'+(review?' · apply or cancel review':''):'Select one parcel, building, region, settlement, road or access path';
  }
  function chooseVertex(key,toggle=false){
   if(toggle)vertexKeys=vertexKeys.includes(key)?vertexKeys.filter(k=>k!==key):[...vertexKeys,key];else vertexKeys=key?[key]:[];
@@ -211,6 +212,24 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function vertexIntent(op,dx=0,dy=0){
   if(vertexBase!==host.view()||!vertexGuide||!vertexKeys.length)throw new NwDiagnosticError('STALE_REVIEW','Select current control points first',{},'editor');
   const guide=vertexGuide,keys=new Set(vertexKeys),points=guide.points.filter(p=>keys.has(p.key)&&p.editable),edge=guide.edges.find(e=>keys.has(e.key));let q;
+  if(['region','settlement'].includes(guide.kind)){
+   const original=vertexBase.document.project.world.entities.find(e=>e.id===guide.id),polygons=original.geometry.polygons;
+   const moved=new Set(points.map(p=>p.key));
+   if(op==='move'&&vertexMode()==='edges'){if(!edge)throw new NwDiagnosticError('INVALID_INPUT','Choose one boundary edge',{},'editor');for(const key of edge.pointKeys)moved.add(key);}
+   let inserted=null;
+   if(op==='insert'){
+    const raw=el('nw-vertex-fraction').value;if(!edge||!raw.trim())throw new NwDiagnosticError('INVALID_INPUT','Choose edge and interior fraction',{},'editor');
+    inserted=nwInteriorSplitPoint(edge.a,edge.b,Number(raw),nwCreateStructureMeter(2000));if(!inserted)throw new NwDiagnosticError('INVALID_INPUT','Invalid interior split fraction',{},'editor');
+   }
+   const ring=(r,p,h)=>r.flatMap((v,i)=>{
+    const key='p:'+p+':'+h+':'+i;
+    if(op==='delete'&&moved.has(key))return [];
+    if(op==='insert'&&edge.address.polygonIndex===p&&edge.address.ringIndex===h&&edge.address.vertexIndex===i)return [v,inserted];
+    if(op==='move'&&moved.has(key))return [{x:v.x+dx||0,y:v.y+dy||0}];
+    return [v];
+   });
+   return {operation:'container-reshape-polygon',targetId:guide.id,polygons:polygons.map((p,i)=>({outer:ring(p.outer,i,0),holes:p.holes.map((h,j)=>ring(h,i,j+1))}))};
+  }
   if(op==='insert'){
    const raw=el('nw-vertex-fraction').value;if(!edge||!raw.trim())throw new NwDiagnosticError('INVALID_INPUT','Choose an edge and interior split fraction',{},'editor');
    const fraction=Number(raw);q=guide.area?{operation:'vertex-insert',edge:edge.address,fraction}:{operation:'path-point-insert',targetId:guide.id,segmentIndex:edge.address,fraction};
@@ -460,6 +479,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function finishLandDraft(){
   const d=landDraft;if(!d||gesture||d.base!==host.view())return;
   try{
+   if(d.shared){if(d.hover)finishSharedEdge(d,d.hover.point);return;}
    const polygons=d.points.length?landDraftRing(d):d.polygons;
    if(!polygons.length)throw new NwDiagnosticError('INVALID_INPUT','Draw an exterior ring first',{},'editor');
    const operation=d.kind==='parcel'?(d.targetId?'land-reshape-polygon':'land-create-polygon'):(d.targetId?'container-reshape-polygon':'container-create-polygon');
@@ -467,9 +487,32 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    previewEditorRequest(q);el('nw-preview-label').textContent='REVIEW — land drawing · E applies';paint();
   }catch(error){if(d.base===host.view()&&!review){landDraft=d;d.hover=null;}reportError(error);paint();}
  }
+ function startSharedEdgePick(targetId,otherId){
+  if(review||gesture||landDraft||roadDraft)return;
+  const view=host.view(),entities=view.document.project.world.entities;
+  const rect=id=>{
+   const e=entities.find(e=>e.id===id&&e.kind==='parcel'),p=e?.geometry.polygons;
+   if(!p||p.length!==1||p[0].holes.length||p[0].outer.length!==4)return null;
+   const r=p[0].outer,b={minX:Math.min(...r.map(v=>v.x)),maxX:Math.max(...r.map(v=>v.x)),minY:Math.min(...r.map(v=>v.y)),maxY:Math.max(...r.map(v=>v.y))};
+   return r.every(v=>[b.minX,b.maxX].includes(v.x)&&[b.minY,b.maxY].includes(v.y))?b:null;
+  };
+  const a=rect(targetId),b=rect(otherId);
+  if(!a||!b||targetId===otherId){status('Choose two distinct rectangular parcels',true);return;}
+  const vertical=a.minY===b.minY&&a.maxY===b.maxY&&(a.maxX===b.minX||b.maxX===a.minX),horizontal=a.minX===b.minX&&a.maxX===b.maxX&&(a.maxY===b.minY||b.maxY===a.minY);
+  if(!vertical&&!horizontal){status('Parcels must share a complete edge',true);return;}
+  clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();moveKey=false;
+  landDraft={base:view,shared:true,targetId,otherId,axis:vertical?'x':'y',lo:vertical?a.minY:a.minX,hi:vertical?a.maxY:a.maxX,old:vertical?Math.max(a.minX,b.minX):Math.max(a.minY,b.minY),points:[],hover:null};
+  canvas.focus({preventScroll:true});status('Shared edge: click its new position · Esc cancels');paint();
+ }
+ function finishSharedEdge(d,point){
+  if(!d||!point||d.base!==host.view())return;
+  try{previewEditorRequest({operation:'land-shared-edge',targetId:d.targetId,otherId:d.otherId,cut:point[d.axis]});el('nw-preview-label').textContent='REVIEW — shared edge · E applies';paint();}
+  catch(error){if(d.base===host.view()&&!review){landDraft=d;d.hover=null;}reportError(error);paint();}
+ }
  function landDrawClick(screen){
   const d=landDraft;if(!d||d.base!==host.view())return;
   try{const {point}=landDrawPoint(screen);
+   if(d.shared){finishSharedEdge(d,point);return;}
    if(d.points.length>=NW_LIMITS.vertices)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Ring vertex limit reached',{},'editor');
    if(d.points.some(p=>p.x===point.x&&p.y===point.y)){status('Choose a distinct vertex; E closes the ring for review',true);return;}
    d.points.push(point);d.hover=null;clearDiagnostic();paint();
@@ -478,8 +521,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function paintLandDraft(width,height){
   const d=landDraft;
   el('nw-land-draw-start').disabled=!!d||!!review||!!gesture||!!roadDraft;
-  for(const id of ['nw-land-draw-hole','nw-land-draw-part','nw-land-draw-review','nw-land-draw-back'])el(id).disabled=!d||!!gesture;
+  for(const id of ['nw-land-draw-hole','nw-land-draw-part','nw-land-draw-review','nw-land-draw-back'])el(id).disabled=!d||!!gesture||!!d.shared;
   if(!d||d.base!==host.view())return;
+  if(d.shared){
+   const line=(cut,color,dashed)=>{const a=d.axis==='x'?{x:cut,y:d.lo}:{x:d.lo,y:cut},b=d.axis==='x'?{x:cut,y:d.hi}:{x:d.hi,y:cut},p=nwWorldToScreen(a,camera,width,height),q=nwWorldToScreen(b,camera,width,height);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.setLineDash(dashed?[5,3]:[]);ctx.stroke();};
+   ctx.save();line(d.old,'#888888',true);if(d.hover)line(d.hover.point[d.axis],'#087b83',false);ctx.restore();
+   el('nw-preview-label').textContent='LIVE — shared edge · click to review';el('nw-live-feedback').textContent=d.axis.toUpperCase()+' coordinate · '+(d.hover?d.hover.point[d.axis].toFixed(3)+' m':'choose position')+' · unvalidated';return;
+  }
   const xy=p=>nwWorldToScreen(p,camera,width,height),trace=(points,close)=>{if(!points.length)return;const first=xy(points[0]);ctx.moveTo(first.x,first.y);for(const v of points.slice(1)){const q=xy(v);ctx.lineTo(q.x,q.y);}if(close)ctx.closePath();};
   ctx.save();ctx.strokeStyle='#087b83';ctx.fillStyle='rgba(8,123,131,.15)';ctx.lineWidth=2;
   for(const p of d.polygons){ctx.beginPath();trace(p.outer,true);for(const h of p.holes)trace(h,true);ctx.fill('evenodd');ctx.stroke();}
@@ -629,7 +677,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(operation==='land-shared-edge'&&!cut.value.trim())throw new NwDiagnosticError('INVALID_INPUT','Enter shared edge coordinate',{},'editor');
     previewEditorRequest({operation,targetId:info.id,otherId:other.value,...(operation==='land-shared-edge'?{cut:Number(cut.value)}:{})});
    }catch(e){reportError(e);}});return b;};
-   dd.append(other,action('land-merge','Review merge (keep selected ID)'),cut,action('land-shared-edge','Review shared edge'));root.append(dt,dd);
+   const pick=doc.createElement('button');pick.type='button';pick.dataset.nwLandPair='map';pick.textContent='Place shared edge on map';pick.addEventListener('click',()=>startSharedEdgePick(info.id,other.value));
+   dd.append(other,action('land-merge','Review merge (keep selected ID)'),cut,action('land-shared-edge','Review shared edge'),pick);root.append(dt,dd);
+  }
+  if(['parcel','region','settlement'].includes(info.kind)){
+   const dt=doc.createElement('dt'),dd=doc.createElement('dd'),button=doc.createElement('button');dt.textContent='Boundary editing';button.type='button';button.textContent='Edit boundary vertices';button.dataset.nwBoundaryEdit='vertices';button.addEventListener('click',()=>{if(review||gesture||landDraft||roadDraft)return;workbench.activate('vertices');el('nw-vertex-mode').value='points';vertexKeys=[];syncVertexOptions();paint();});dd.append(button);root.append(dt,dd);
   }
   add('Relationships',info.relations.length);
   for(const rel of info.relations)add(rel.kind,(rel.direction==='out'?'To ':'From ')+rel.otherId);
@@ -686,7 +738,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const policyTarget=el('nw-policy-target'),options=[];
   if(info){for(const [id,label] of [[info.id,info.kind],...info.relations.map(r=>[r.id,r.kind])]){const o=doc.createElement('option');o.value=id;o.textContent=label+' · '+id.slice(id.lastIndexOf(':')+1);options.push(o);}}
   policyTarget.replaceChildren(...options);el('nw-policy-rule').disabled=!info;el('nw-policy-lock').disabled=!info;refreshAuthority();
-  if(workbench.active()==='road-shape'&&info?.kind!=='road'||workbench.active()==='vertices'&&!['parcel','building','accessPath'].includes(info?.kind))el('nw-vertex-mode').value='off';
+  if(workbench.active()==='road-shape'&&info?.kind!=='road'||workbench.active()==='vertices'&&!['parcel','building','accessPath','region','settlement'].includes(info?.kind))el('nw-vertex-mode').value='off';
   syncFrontage(view);syncVertex(view);syncHistory();adminSync(view);paint();
  }
  function show(view,keep=false){
@@ -1568,7 +1620,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'road-shape',label:'Road shape',visible:()=>inspectorInfo?.kind==='road',reviewSafe:sameTool('road-shape'),reason:()=>inspectorInfo?.kind!=='road'?'Select one road':permissionReason('reshape'),run:()=>workbench.activate('road-shape')},
    {id:'road-topology',label:'Topology',visible:()=>['road','junction'].includes(inspectorInfo?.kind),reviewSafe:sameTool('road-topology'),reason:()=>!['road','junction'].includes(inspectorInfo?.kind)?'Select one road or junction':'',run:()=>workbench.activate('road-topology')},
    {id:'groups',label:'Groups',reviewSafe:sameTool('groups'),run:()=>workbench.activate('groups')},
-   {id:'vertices',label:'Vertices',visible:()=>['parcel','building','accessPath'].includes(inspectorInfo?.kind),reviewSafe:sameTool('vertices'),reason:()=>!['parcel','building','accessPath'].includes(inspectorInfo?.kind)?'Select one parcel, building or access path':permissionReason('reshape'),run:()=>workbench.activate('vertices')},
+   {id:'vertices',label:'Vertices',visible:()=>['parcel','building','accessPath','region','settlement'].includes(inspectorInfo?.kind),reviewSafe:sameTool('vertices'),reason:()=>!['parcel','building','accessPath','region','settlement'].includes(inspectorInfo?.kind)?'Select one parcel, building, region, settlement or access path':permissionReason('reshape'),run:()=>workbench.activate('vertices')},
    {id:'frontage',label:'Frontage',visible:()=>inspectorInfo?.kind==='building',reviewSafe:sameTool('frontage'),reason:()=>structural('nw-frontage-pick','Select an eligible functional building'),run:()=>workbench.activate('frontage')},
    {id:'land',label:'Land',reviewSafe:sameTool('land'),reason:c=>c.ids.length>1?'Clear the group selection to edit land':'',run:()=>workbench.activate('land')},
    {id:'measure',label:'Measure',reviewSafe:sameTool('measure'),run:()=>workbench.activate('measure')},

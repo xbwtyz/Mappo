@@ -342,3 +342,7 @@ Capability `edit.landConsolidation` adds `land-merge` (targetId, otherId) and `l
 ### Living Canvas editor (RL-4A candidate)
 
 Land tool → Draw on map → Start drawing. Click vertices; finish the current ring and begin a hole or part, or E to review, E to apply. Escape cancels; Backspace removes a current ring vertex. Existing geometry snapping applies. Ring winding is normalized from click order; native verification still decides legality. Replace selected boundary is explicit full replacement, not persistent attachment. Same polygon API as 0.41.0; no contract version change. Qualification pending.
+
+### Royal Sculptor editor (RL-4B candidate)
+
+Select region or settlement and open Vertices for existing point/edge handles, insertion/deletion and numeric controls. Container edits use detached polygon reshape requests. Parcel Land consolidation → choose other parcel → Place shared edge on map uses existing full-edge rectangle transaction. Hover previews coordinate; click reviews, E applies, Esc cancels. No persistent attachment or new API contract. Qualification pending.
