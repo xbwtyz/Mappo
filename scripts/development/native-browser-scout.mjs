@@ -731,7 +731,25 @@ for(const engine of [chromium,firefox]){
    const before=await snapshot(),h=layout.handles.find(h=>h.edge==='e'),from={x:f.rect.x+h.x,y:f.rect.y+h.y};
    await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x-6,from.y,{steps:4});await page.mouse.up();
    assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),before);
-   await get('nw-cancel').click();assert.deepEqual(await snapshot(),before);await get('nw-transform-guides').uncheck();
+   await get('nw-cancel').click();assert.deepEqual(await snapshot(),before);
+   // Same accepted geometry, now with routine release consent enabled.
+   await get('nw-auto-commit-gesture').check();
+   for(const [name,dx,dy] of [['e',12,0],['ne',12,-10]]){
+    const accepted=await snapshot(),old=accepted.project.world.entities.find(e=>e.id===canvasRegion.id).geometry.polygons[0],grip=layout.handles.find(h=>h.kind==='scale'&&(h.edge===name||h.corner===name)),p={x:f.rect.x+grip.x,y:f.rect.y+grip.y};
+    await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+dx,p.y+dy,{steps:4});
+    assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),accepted);
+    await page.mouse.up();const after=await snapshot(),next=after.project.world.entities.find(e=>e.id===canvasRegion.id).geometry.polygons[0];
+    assert.equal(after.revision,accepted.revision+1);assert(await get('nw-apply').isDisabled(),await get('nw-status').textContent());
+    const mx=Math.max(...old.outer.map(v=>v.x)),my=Math.max(...old.outer.map(v=>v.y));
+    assert.deepEqual(next.holes,old.holes);
+    for(let i=0;i<old.outer.length;i++){const a=old.outer[i],b=next.outer[i];if(a.x===mx)assert(b.x>mx);else assert.equal(b.x,a.x);if(name==='ne'&&a.y===my)assert(b.y>my);else assert.equal(b.y,a.y);}
+    assert.deepEqual(after.project.world.entities.filter(e=>e.id!==canvasRegion.id),accepted.project.world.entities.filter(e=>e.id!==canvasRegion.id));assert.deepEqual(after.project.world.relations,accepted.project.world.relations);
+    await get('nw-undo').click();assert.deepEqual((await snapshot()).project,accepted.project);
+    await get('nw-redo').click();assert.deepEqual((await snapshot()).project,after.project);
+    await get('nw-undo').click();assert.deepEqual((await snapshot()).project,accepted.project);
+   }
+   await get('nw-auto-commit-gesture').uncheck();await get('nw-transform-guides').uncheck();
+   console.log('ROYAL_BOUNDARY_RELEASE '+JSON.stringify({engine:engine.name(),side:true,corner:true,rootOnly:true,holes:true,liveImmutable:true,undoRedo:true}));
    console.log('ROYAL_BOUNDARY '+JSON.stringify({engine:engine.name(),physicalSides:4,inwardReview:true,sideOnly:true,holePreserved:true,liveImmutable:true,undoRedo:true,cancel:true}));
   }
   // RL-4B: region vertex drag, then shared-edge placement at bounded 32:9.
@@ -863,9 +881,11 @@ for(const engine of [chromium,firefox]){
       assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),base);
       await page.mouse.up();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.match(await get('nw-preview-label').textContent(),/boundary expansion/);assert.deepEqual(await snapshot(),base);
      };
+     await get('nw-auto-commit-gesture').uncheck();
      await boundary(before);
      await press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'points');assert(await get('nw-apply').isDisabled());
      assert.equal(await get('nw-selected-id').textContent(),id);assert.deepEqual(await snapshot(),before);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),hist);
+     await get('nw-auto-commit-gesture').check();
      const ring=getRegion(before).geometry.polygons[0].outer,v=ring[0],cx=ring.reduce((n,p)=>n+p.x,0)/ring.length,cy=ring.reduce((n,p)=>n+p.y,0)/ring.length;
      const {screen:p,frame:f}=await drawPoint(v),dx=v.x<cx?-9:9,dy=v.y<cy?9:-9;
      await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+dx,p.y+dy,{steps:4});
@@ -878,6 +898,7 @@ for(const engine of [chromium,firefox]){
      await get('nw-undo').click();const restored=await snapshot();assert.deepEqual(restored.project,before.project);
      await get('nw-redo').click();assert.deepEqual((await snapshot()).project,moved.project);
      await get('nw-undo').click();const edgeBase=await snapshot();assert.deepEqual(edgeBase.project,before.project);
+     await get('nw-auto-commit-gesture').uncheck();
      await boundary(edgeBase);await press('e');const expanded=await snapshot();
      assert.equal(expanded.revision,edgeBase.revision+1);assert(await get('nw-apply').isDisabled());
      const east=Math.max(...ring.map(p=>p.x)),expandedRing=getRegion(expanded).geometry.polygons[0].outer;

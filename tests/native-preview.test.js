@@ -474,3 +474,19 @@ test('Royal Unification: reset pivot binding is customizable and preserves older
  assert.throws(()=>nwValidatePreferences({...fresh,keys:{...fresh.keys,pivot:'q'}}),/conflict/);
  assert.equal(nwValidatePreferences({...fresh,keys:{...fresh.keys,pivot:'b'}}).keys.pivot,'b');
 });
+
+test('Royal Instruments IV P2B: strict root-only side and corner releases share vertex consent',()=>{
+ const ids=['a'],edge={targetId:'a',polygonIndex:0,ringIndex:0,vertexIndex:0},corner={operation:'corner-move',edges:[edge,{...edge,vertexIndex:1}],dx:1,dy:1},side={operation:'edge-move',edge,dx:0,dy:1,allowAccessLoss:false};
+ for(const q of [side,corner]){
+  const review={intent:q,connectivity:{mode:'strict',authorizedLossIds:[]},effects:[{id:'a',kind:'parcel',action:'reshape',actor:'manual'}]};
+  for(const kind of ['parcel','building','region','settlement'])assert(nwEditorRoutineVertexGesture({...review,effects:[{...review.effects[0],kind}]},ids,q));
+  assert(!nwEditorRoutineVertexGesture(review,['a','b'],q));
+  assert(!nwEditorRoutineVertexGesture(review,ids,{operation:'vertex-frontage',edit:q,allowAccessLoss:false}));
+  assert(!nwEditorRoutineVertexGesture(review,ids,{...q,allowAccessLoss:true}));
+  assert(!nwEditorRoutineVertexGesture({...review,connectivity:{mode:'permissive',authorizedLossIds:[]}},ids,q));
+  assert(!nwEditorRoutineVertexGesture({...review,connectivity:{mode:'strict',authorizedLossIds:['b']}},ids,q));
+  assert(!nwEditorRoutineVertexGesture({...review,effects:[...review.effects,{id:'b',kind:'accessPath',action:'reshape'}]},ids,q));
+  assert(!nwEditorRoutineVertexGesture({...review,policyTransfers:[{}]},ids,q));
+  assert(!nwEditorRoutineVertexGesture({...review,effects:[{...review.effects[0],actor:'automated'}]},ids,q));
+ }
+});

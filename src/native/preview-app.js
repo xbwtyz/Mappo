@@ -45,7 +45,7 @@ export function nwEditorRoutineGesture(review,ids){
 // container polygon request is produced by moving existing controls,
 // never by the insertion/deletion or external API entry points.
 export function nwEditorRoutineVertexGesture(review,ids,request){
- if(!review||!Array.isArray(ids)||ids.length!==1||!request||!['vertex-move','edge-move','container-reshape-polygon'].includes(request.operation))return false;
+ if(!review||!Array.isArray(ids)||ids.length!==1||!request||!['vertex-move','edge-move','corner-move','container-reshape-polygon'].includes(request.operation))return false;
  const id=ids[0],target=request.operation==='container-reshape-polygon'?request.targetId:nwVertexTarget(request);
  if(target!==id||review.connectivity?.mode!=='strict'||review.connectivity.authorizedLossIds?.length!==0||request.allowAccessLoss===true||review.intent?.allowAccessLoss===true||review.policyTransfers?.length)return false;
  const effects=review.effects;
@@ -1064,7 +1064,19 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   if(g.vertex){
    if(g.moved&&g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy)){
-    if(g.boundary){try{const b=g.boundary,q=b.corner?nwCornerIntent(b.entity,b.corner,g.dx,g.dy,b.frontage):nwBoundaryIntent(b.entity,b.side,g.dx,g.dy,b.frontage);previewEditorRequest(q,{session:g.base.session,revision:g.base.revision});el('nw-preview-label').textContent='REVIEW — '+(b.corner?'corner boundary expansion':'boundary expansion')+' · '+Math.hypot(g.dx,g.dy).toFixed(3)+' m';}catch(error){reportError(error);}}
+    if(g.boundary){
+     try{
+      const b=g.boundary,q=b.corner?nwCornerIntent(b.entity,b.corner,g.dx,g.dy,b.frontage):nwBoundaryIntent(b.entity,b.side,g.dx,g.dy,b.frontage);
+      previewEditorRequest(q,{session:g.base.session,revision:g.base.revision});
+      if(review){
+       el('nw-preview-label').textContent='REVIEW — '+(b.corner?'corner boundary expansion':'boundary expansion')+' · '+Math.hypot(g.dx,g.dy).toFixed(3)+' m';
+       // Physical release grants consent only for the existing strict
+       // root-only vertex family. Frontage, collateral edits, permissive
+       // recovery and public API requests still require explicit Apply.
+       if(el('nw-auto-commit-gesture').checked&&nwEditorRoutineVertexGesture(review,g.target,q)&&host.isReviewCurrent(review))el('nw-apply').click();
+      }
+     }catch(error){reportError(error);}
+    }
     else previewVertexControl('move',g.dx,g.dy,true);
    }else{if(g.moved&&!review){el('nw-preview-label').textContent='Accepted city';}paint();}
    return;
