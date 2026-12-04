@@ -58,8 +58,8 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  const apiButton=make('button','nw-open-api-playground','API Playground');apiButton.addEventListener('click',()=>commandSet?.run('api-playground'));documentRow.append(apiButton);
  const toolbar=make('div');toolbar.className='nw-tools';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Editing tools');
  const hint=make('span','nw-tool-hint');
- const toolIds=['select','move','rotate','scale','road-create','road-shape','road-topology','groups','vertices','frontage','land','measure','protections','workspace'];
- for(const [id,label] of [['select','Select'],['move','Move'],['rotate','Rotate'],['scale','Scale'],['road-create','Create road'],['road-shape','Road shape'],['road-topology','Topology'],['groups','Groups'],['vertices','Vertices'],['frontage','Frontage'],['land','Land'],['measure','Measure'],['protections','Protections'],['workspace','Workspace']]){
+ const toolIds=['select','road-create','road-shape','road-topology','groups','vertices','frontage','land','measure','protections','workspace'];
+ for(const [id,label] of [['select','Edit'],['road-create','Create road'],['road-shape','Road shape'],['road-topology','Topology'],['groups','Groups'],['vertices','Vertices'],['frontage','Frontage'],['land','Land'],['measure','Measure'],['protections','Protections'],['workspace','Workspace']]){
   const button=make('button','nw-tool-'+id,label);button.setAttribute('aria-pressed',String(id==='select'));
   button.addEventListener('click',()=>commandSet?commandSet.run(id):activate(id));toolbar.append(button);
  }
@@ -102,7 +102,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  function activate(id){const previous=tools.current();if(!tools.choose(id,busy())){onBlocked();return false;}if((id.startsWith('road-')||['groups','vertices','frontage','land','measure','protections','workspace'].includes(id))&&doc.body.classList.contains('nw-inspector-hidden')){doc.body.classList.remove('nw-inspector-hidden');inspectorToggle.setAttribute('aria-expanded','true');onLayout();}if(previous!==id){controls.close();onToolChange(id);}syncTools();return true;}
  function syncTools(){
   for(const id of toolIds)get('nw-tool-'+id).setAttribute('aria-pressed',String(tools.current()===id));
-  const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='move'?'Drag selection · arrows / WASD nudge':tools.current()==='rotate'?'Enter degrees or drag the rotation circle':tools.current()==='scale'?'Enter factor or drag the scale square':tools.current()==='road-create'?'Use the inspector to create junctions and connect them':tools.current()==='road-shape'?'Use the inspector for width, bends and fixed-endpoint control points':tools.current()==='road-topology'?'Split or cross a road · merge or weld a junction':tools.current()==='groups'?'Shift + click toggles · Shift + drag selects · use inspector for group tools':tools.current()==='vertices'?'Choose point, edge or insert mode in inspector':tools.current()==='frontage'?'Choose entrance face on map or by index':tools.current()==='land'?'Draw land on the map, or use exact numeric coordinates':tools.current()==='measure'?'Choose survey mode; measurement does not edit city':tools.current()==='protections'?'Review entity or relationship rules and locks':tools.current()==='workspace'?'Choose layers, preferences or diagnostics':key+' + drag moves · click selects · drag pans';
+  const key=get('nw-pref-move').value.toUpperCase()||'Q';hint.textContent=tools.current()==='road-create'?'Use the inspector to create junctions and connect them':tools.current()==='road-shape'?'Use the inspector for width, bends and fixed-endpoint control points':tools.current()==='road-topology'?'Split or cross a road · merge or weld a junction':tools.current()==='groups'?'Shift + click toggles · Shift + drag selects · use inspector for group tools':tools.current()==='vertices'?'Choose point, edge or insert mode in inspector':tools.current()==='frontage'?'Choose entrance face on map or by index':tools.current()==='land'?'Draw land on the map, or use exact numeric coordinates':tools.current()==='measure'?'Choose survey mode; measurement does not edit city':tools.current()==='protections'?'Review entity or relationship rules and locks':tools.current()==='workspace'?'Choose layers, preferences or diagnostics':key+' + drag moves · handles rotate/resize · '+get('nw-pref-pivot').value.toUpperCase()+' resets pivot · '+get('nw-pref-vertices').value.toUpperCase()+' edits vertices';
  }
  function panel(open){
   advanced.open=open;doc.body.classList.toggle('nw-show-all',open);generation.open=open;advancedButton.setAttribute('aria-expanded',String(open));
@@ -120,11 +120,9 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
   activate,active:()=>tools.current(),
   setCommands(registry){commandSet=registry;commandMenu.connect(registry);contextual.connect(registry);},
   openContext:(x,y)=>commandMenu.open(x,y),closeContext:()=>commandMenu.close(),
-  moving:()=>tools.current()==='move',
-  canTranslate:()=>['select','move'].includes(tools.current()),
-  canModifierTranslate:()=>['select','move','rotate','scale'].includes(tools.current()),
-  handleMode:()=>['rotate','scale'].includes(tools.current())?tools.current():'all',
-  handlesActive:()=>['rotate','scale'].includes(tools.current()),
+  canTranslate:()=>tools.current()==='select',
+  canModifierTranslate:()=>tools.current()==='select',
+  handleMode:()=>'all',
   render({review,gesture,roadDraft=false,error,inspection=null,roots=[],world=null}){
    workspaceContext={count:roots.length,frontage:!get('nw-frontage-pick').disabled};
    if(!review&&!gesture&&(!controls.allowed(tools.current())||!roadControls.allowed(tools.current(),inspection?.kind,roots.length)||!workspaceControls.allowed(tools.current(),workspaceContext)))tools.choose('select');

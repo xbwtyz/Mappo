@@ -28,7 +28,7 @@ export function nwCreateTransformControls(doc,{header,toolbar,moveOptions,onLayo
  .nw-options label:has(input[type=checkbox]){max-width:320px;font-size:11px}.nw-options label:has(input[type=checkbox]) input{width:auto}
  .nw-tool-availability{font-size:11px;color:#566255}.nw-tools button:disabled{cursor:default;opacity:.55}
  `;doc.head.append(style);
- function allowed(tool){return tool==='rotate'?!get('nw-rotate').disabled:tool==='scale'?['nw-resize','nw-group-scale','nw-spacing-scale'].some(id=>!get(id).disabled):true;}
+ function allowed(){return true;}
  function close(){snap.element.open=false;pivot.element.open=false;}
  // Popups do not resize the canvas. Clicking elsewhere dismisses them.
  doc.addEventListener('pointerdown',e=>{for(const p of [snap,pivot])if(p.element.open&&!p.element.contains(e.target))p.element.open=false;});
@@ -42,17 +42,14 @@ export function nwCreateTransformControls(doc,{header,toolbar,moveOptions,onLayo
     }
     presentation=mode;
    }
-   const numeric=tool==='rotate'||tool==='scale';
-   moveOptions.hidden=!advanced&&(numeric||tool.startsWith('road-')||['groups','vertices','frontage','land','measure','protections','workspace'].includes(tool));moveOptions.dataset.nwToolUi='';
-   rotate.hidden=advanced||tool!=='rotate';scale.hidden=advanced||tool!=='scale';
-   snap.element.hidden=advanced||tool==='scale'||tool==='road-create'||tool==='road-topology'||['groups','frontage','land','protections','workspace'].includes(tool);pivot.element.hidden=advanced||!numeric;
-   moveSnap.hidden=tool==='rotate';angleSnap.hidden=tool!=='rotate';
+   const numeric=tool==='select';
+   moveOptions.hidden=!advanced&&(tool.startsWith('road-')||['groups','vertices','frontage','land','measure','protections','workspace'].includes(tool));moveOptions.dataset.nwToolUi='';
+   rotate.hidden=advanced||!numeric;scale.hidden=advanced||!numeric;
+   snap.element.hidden=advanced||tool==='road-create'||tool==='road-topology'||['groups','frontage','land','protections','workspace'].includes(tool);pivot.element.hidden=advanced||!numeric;
+   moveSnap.hidden=!numeric&&tool!=='road-shape';angleSnap.hidden=!numeric;
    get('nw-transform-guides').disabled=busy;
    for(const id of ['nw-resize','nw-group-scale','nw-spacing-scale','nw-axis-scale'])get(id).hidden=!advanced&&get(id).disabled;
-   for(const kind of ['rotate','scale']){
-    const b=get('nw-tool-'+kind);b.disabled=!allowed(kind);b.title=b.disabled?(kind==='scale'?'Scaling requires eligible areas':'Select a supported rotation target'):kind==='scale'?'Scale eligible footprints or group spacing':'Rotate using degrees or eligible area handles';
-    b.setAttribute('aria-describedby','nw-tool-availability');
-   }
+
    const kind=get('nw-selected-kind').textContent;
    const description=kind==='road'?'Road: rotation and translation handles; scaling unavailable.':kind==='junction'?'Junction: translation handles; select a network for rotation.':['parcel','building','region','settlement'].includes(kind)?'Area: numeric transforms and drag handles.':kind==='Multiple selection'?'Group transforms depend on the selected object kinds.':'Select an object to see supported transforms.';
    if(availability.textContent!==description)availability.textContent=description;

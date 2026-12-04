@@ -90,7 +90,7 @@ function nwLocalScreenPoint(p,frame,inverse=false){
  const {cos:c,sin:s}=nwPoseBasis(frame.angle),x=p.x-frame.width/2,y=p.y-frame.height/2;
  return {x:frame.width/2+c*x+(inverse?-s:s)*y,y:frame.height/2+(inverse?s:-s)*x+c*y};
 }
-export function nwLocalScaleLayout(plan,ids,camera,width,height,angle,customPivot=null){
+export function nwLocalScaleLayout(plan,ids,camera,width,height,angle,customPivot=null,unified=false){
  if(ids.length!==1||!Number.isFinite(angle))return null;
  const area=plan.areas.find(a=>a.id===ids[0]&&a.kind==='building');if(!area)return null;
  const world=nwAreaHandleLayout(plan,ids,camera,width,height,customPivot);if(!world)return null;
@@ -98,7 +98,7 @@ export function nwLocalScaleLayout(plan,ids,camera,width,height,angle,customPivo
  const frame={angle,width,height,camera:{...camera,...local(camera)}};
  const transformed={areas:[{...area,polygons:area.polygons.map(p=>({outer:p.outer.map(local),holes:p.holes.map(r=>r.map(local))}))}],roads:[],junctions:[]};
  const base=nwAreaHandleLayout(transformed,ids,frame.camera,width,height,local(world.pivot));if(!base)return null;
- return {...world,localFrame:{...frame,bounds:base.bounds},handles:base.handles.filter(h=>h.kind==='pivot'||h.kind==='scale').map(h=>Object.freeze({...h,...nwLocalScreenPoint(h,frame)}))};
+ return {...world,localFrame:{...frame,bounds:base.bounds},handles:[...base.handles.filter(h=>h.kind==='pivot'||h.kind==='scale').map(h=>Object.freeze({...h,...nwLocalScreenPoint(h,frame)})),...(unified?world.handles.filter(h=>h.kind==='move'||h.kind==='rotate'):[])]};
 }
 export function nwPickAreaHandle(layout,point,radius=9,mode='all'){
  if(!['all','rotate','scale'].includes(mode)||!layout||!Number.isFinite(point?.x)||!Number.isFinite(point?.y)||!Number.isFinite(radius)||radius<=0)return null;
@@ -123,7 +123,7 @@ export function nwDrawAreaHandles(ctx,layout,pending=false,mode='all'){
    const height=h.edge&&['e','w'].includes(h.edge)?14:h.edge?7:10;
    ctx.fillRect(h.x-w/2,h.y-height/2,w,height);ctx.strokeRect(h.x-w/2,h.y-height/2,w,height);
   }else if(h.kind==='move'){
-   ctx.save();ctx.translate(h.x,h.y);if(h.axis==='y')ctx.rotate(-Math.PI/2);
+   ctx.save();ctx.translate(h.x,h.y);if(f)ctx.rotate(f.angle);if(h.axis==='y')ctx.rotate(-Math.PI/2);
    ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(8,0);ctx.lineTo(3,-5);ctx.moveTo(8,0);ctx.lineTo(3,5);ctx.moveTo(-8,0);ctx.lineTo(-3,-5);ctx.moveTo(-8,0);ctx.lineTo(-3,5);ctx.stroke();ctx.restore();
   }else if(h.kind==='rotate'){
    // The single circular arrow and guide identify the true pivot.

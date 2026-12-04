@@ -465,3 +465,12 @@ test('Royal Instruments III: only strict root-only vertex movements qualify for 
  assert(!nwEditorRoutineVertexGesture({...r,effects:[{...r.effects[0],kind:'road'}]},ids,q));
  assert(!nwEditorRoutineVertexGesture(r,['b'],q));
 });
+
+test('Royal Unification: reset pivot binding is customizable and preserves older preferences',()=>{
+ const fresh=nwPreferenceDefaults();assert.equal(fresh.keys.pivot,'p');
+ const old=structuredClone(fresh);delete old.keys.pivot;delete old.keys.vertices;
+ assert.deepEqual(nwValidatePreferences(old),fresh);
+ old.keys.apply='p';const migrated=nwValidatePreferences(old);assert.equal(migrated.keys.apply,'p');assert.notEqual(migrated.keys.pivot,'p');assert.equal(migrated.keys.vertices,'v');
+ assert.throws(()=>nwValidatePreferences({...fresh,keys:{...fresh.keys,pivot:'q'}}),/conflict/);
+ assert.equal(nwValidatePreferences({...fresh,keys:{...fresh.keys,pivot:'b'}}).keys.pivot,'b');
+});

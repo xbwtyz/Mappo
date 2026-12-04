@@ -103,7 +103,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const label=name=>nwPreferenceLabel(keys[name]);
   el('nw-pref-help').textContent='Hover to inspect; click to select. '+label('cycle')+' cycles overlapping objects; right-click to select or add an overlap. Hold '+label('move')+' + left drag to move the selection; ordinary drag pans. Shift + click toggles selection; Shift + drag adds enclosed objects.';
   el('nw-pref-nudge-help').textContent='Nudge: up '+label('up')+', down '+label('down')+', left '+label('left')+', right '+label('right')+'. Delete previews deletion; '+label('apply')+' applies, Esc cancels.';
-  el('nw-pref-axis-help').textContent=label('axisX')+' / '+label('axisY')+': toggle X / Y drag axis before grabbing. '+label('vertices')+': toggle vertex editing.';
+  el('nw-pref-axis-help').textContent=label('axisX')+' / '+label('axisY')+': toggle X / Y drag axis before grabbing. '+label('vertices')+': toggle vertex editing. '+label('pivot')+': reset pivot to selection center.';
   el('nw-apply').textContent='Apply reviewed edit ('+label('apply')+')';
   for(const hint of doc.querySelectorAll('[data-nw-apply-key]'))hint.textContent=label('apply');
  }
@@ -189,8 +189,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-pivot-x').disabled=!enabled;el('nw-pivot-y').disabled=!enabled;
  }
  function areaHandles(view,width,height,plan=view.plan,pivotOverride){
-  const fields=pivotFields(),pivot=pivotOverride??fields?.pivot??null,local=workbench.active()==='scale'&&el('nw-scale-space').value==='local'&&selectedIds.length===1&&inspectorRoots[0]?.kind==='building';
-  const layout=fields===null?null:local?nwLocalScaleLayout(plan,selectedIds,camera,width,height,inspectorRoots[0].geometry.transform.rotation,pivot):nwAreaHandleLayout(plan,selectedIds,camera,width,height,pivot);
+  const fields=pivotFields(),pivot=pivotOverride??fields?.pivot??null,local=workbench.active()==='select'&&el('nw-scale-space').value==='local'&&selectedIds.length===1&&inspectorRoots[0]?.kind==='building';
+  const layout=fields===null?null:local?nwLocalScaleLayout(plan,selectedIds,camera,width,height,inspectorRoots[0].geometry.transform.rotation,pivot,true):nwAreaHandleLayout(plan,selectedIds,camera,width,height,pivot);
   if(!layout)return null;
   // Respect root permissions in the affordances; the transaction still
   // independently checks all dependent records and exact effects.
@@ -201,7 +201,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  // Instruments follow the visible geometry, not an invisible accepted pose.
  // A live/reviewed rotation or scale retains its original transaction pivot.
- function guidesVisible(){return !roadDraft&&!landDraft&&!weldPick&&surveyMode==='off'&&vertexMode()==='off'&&!el('nw-frontage-pick').checked&&(el('nw-transform-guides').checked||workbench.handlesActive());}
+ function guidesVisible(){return !roadDraft&&!landDraft&&!weldPick&&surveyMode==='off'&&vertexMode()==='off'&&!el('nw-frontage-pick').checked&&el('nw-transform-guides').checked&&workbench.active()==='select';}
  function visibleAreaHandles(view,width,height,live=null){
   const fixedPivot=gesture?.transform?gesture.descriptor.pivot:
    ['rotate','scale'].includes(review?.intent.operation)?review.intent.pivot??areaHandles(view,width,height)?.pivot:undefined;
@@ -218,7 +218,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(vertexMode()!=='off'){exitVertexMode();return;}
   const tool=inspectorInfo?.kind==='road'?'road-shape':'vertices',command=editorCommands.describe(tool);
   if(selectedIds.length!==1||!vertexGuide||!command?.enabled){status(command?.reason||'Select one editable area, road or access path',true);return;}
-  const current=workbench.active();vertexReturnTool=['select','move','rotate','scale'].includes(current)?current:'select';
+  const current=workbench.active();vertexReturnTool='select';
   clearReview();if(!workbench.activate(tool))return;
   el('nw-vertex-mode').value='points';vertexKeys=[];el('nw-frontage-pick').checked=false;syncVertexOptions();paint();status('Vertex point mode · '+nwPreferenceLabel(editorPreferences.keys.vertices)+' or Esc exits');
  }
@@ -760,10 +760,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   add('Rules',info.rules.length?info.rules.map(r=>r.actor+' · '+r.action+' · '+r.decision).join('; '):'None');
  }
  function inspect(id){inspectSelection(id?[id]:[]);}
- function inspectSelection(ids){
+ function inspectSelection(ids,priorSelection=selectedIds){
   clearReview();
   const view=host.view(),entities=view?.document.project.world.entities||[],byId=new Map(entities.map(e=>[e.id,e]));
-  selectedIds=nwSelectionIds([],ids).filter(id=>byId.has(id));el('nw-survey-selection-result').textContent='';
+  selectedIds=nwSelectionIds([],ids).filter(id=>byId.has(id));if(selectedIds.length!==priorSelection.length||selectedIds.some(id=>!priorSelection.includes(id)))syncPivot(null);el('nw-survey-selection-result').textContent='';
   // Explicit selection (dropdown, recalled group or API) can reveal its
   // layers. Picking and bulk operations never select hidden geometry.
   adminReveal(selectedIds,view);
@@ -834,7 +834,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    for(const e of entities)if(e.kind==='junction'){const opt=doc.createElement('option');opt.value=e.id;opt.textContent='Junction '+e.id.slice(e.id.lastIndexOf(':')+1)+' · '+e.geometry.position.x+', '+e.geometry.position.y;opts.push(opt);}
    select.replaceChildren(...opts);if(keep&&opts.some(o=>o.value===prior))select.value=prior;
   }
-  inspectSelection(keep?priorIds:[]);
+  if(!keep)syncPivot(null);inspectSelection(keep?priorIds:[],keep?priorIds:[]);
  }
  function archiveText(bytes){
   if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>NW_ARCHIVE_LIMITS.bytes)throw new NwDiagnosticError('INVALID_INPUT','Native archive: file byte limit',{},'archive');
@@ -921,7 +921,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(picked&&!hit){status('Handle unavailable on accepted geometry',true);return;}
     if(review&&hit?.kind==='pivot'){status('Finish or discard the current edit before changing its pivot');return;}
     if(e.altKey&&!(hit?.kind==='scale'&&(hit.corner||hit.edge)))return;
-    if(hit?.kind==='pivot'&&['select','rotate','scale'].includes(workbench.active())&&layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale')){
+    if(hit?.kind==='pivot'&&workbench.active()==='select'&&layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale')){
      gesture={id:e.pointerId,start,base,target:selectedIds,pivotDrag:true,pivot:layout.pivot,priorPivot:pivotFields(),camera:{...camera},moved:false,sample:null};
      canvas.setPointerCapture(e.pointerId);return;
     }
@@ -953,10 +953,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     }
    }
    const box=e.button===0&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
-  if(e.button===0&&(moveKey||workbench.moving())&&!box&&selectedIds.length>1&&!groupMovable){reportError(new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Group contains an unsupported movement root',{},'editor'));return;}
+  if(e.button===0&&moveKey&&!box&&selectedIds.length>1&&!groupMovable){reportError(new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Group contains an unsupported movement root',{},'editor'));return;}
   let edit=!!axisHandle,offset={dx:0,dy:0};
   if(axisHandle&&reviewedTranslation())offset=reviewedTranslation();
-  if(!axisHandle&&e.button===0&&(moveKey||workbench.moving())&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(selectedId||groupMovable)&&!el('nw-preview').disabled){
+  if(!axisHandle&&e.button===0&&moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(selectedId||groupMovable)&&!el('nw-preview').disabled){
    const kind=groupMovable?'auto':el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height),prior=reviewedTranslation(),ids=new Set(selectedIds);
    // Hit-test the visible selected geometry, not the accepted location
    // behind it. Restrict picking to this ID, including overlapping parcels.
@@ -1117,7 +1117,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
  });
  canvas.addEventListener('dblclick',e=>{
-  if(gesture||review||!camera||!guidesVisible()||!['select','rotate','scale'].includes(workbench.active())||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(gesture||review||!camera||!guidesVisible()||workbench.active()!=='select'||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
   const {width,height}=dimensions(),layout=areaHandles(host.view(),width,height);
   if(nwPickAreaHandle(layout,local(e),9,workbench.handleMode())?.kind!=='pivot'||!layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale'))return;
   e.preventDefault();syncPivot(null);status('Pivot reset to selection center');paint();
@@ -1599,6 +1599,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    e.preventDefault();if(review){blocked();return;}if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replayFromUI(e.shiftKey?'redo':'undo');return;
   }
   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||gesture)return;
+  if(key===editorPreferences.keys.pivot){e.preventDefault();if(!e.repeat&&selectedIds.length&&workbench.active()==='select'&&vertexMode()==='off'){clearReview();syncPivot(null);paint();status('Pivot reset to selection center');}return;}
   if(key===editorPreferences.keys.vertices){e.preventDefault();if(!e.repeat)toggleVertexMode();return;}
   if(key===editorPreferences.keys.move){e.preventDefault();if(!e.repeat&&workbench.canModifierTranslate()&&vertexMode()==='off'&&!el('nw-frontage-pick').checked)moveKey=true;return;}
   if(key===editorPreferences.keys.axisX||key===editorPreferences.keys.axisY){e.preventDefault();if(!e.repeat){const axis=key===editorPreferences.keys.axisX?'x':'y',field=el('nw-drag-axis');field.value=field.value===axis?'free':axis;}return;}
@@ -1625,7 +1626,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const direction=nwPreferenceDirection(editorPreferences.keys,key);
   if(!Array.isArray(direction))return;
   e.preventDefault();if(e.repeat)return;
-  if(!workbench.canTranslate()){status('Choose Move for keyboard nudges; use the current transform controls');return;}
+  if(!workbench.canTranslate()){status('Return to Edit for keyboard nudges');return;}
   const step=Number(el('nw-nudge-step').value);
   if(!Number.isFinite(step)||step<.001||step>100){reportError(new NwDiagnosticError('INVALID_INPUT','Keyboard step must be between 0.001 and 100 m',{},'editor'));return;}
   const prior=reviewedTranslation()||(nudge&&nudge.target===selectedIds&&nudge.base===host.view()?nudge:{dx:0,dy:0});
@@ -1724,12 +1725,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   context:()=>({ids:[...selectedIds],session:host.view()?.session,revision:host.view()?.revision,gesture:!!gesture||(!!roadDraft||!!landDraft),review:!!review}),
   onRefused:message=>status(message,true),
   definitions:[
-   {id:'select',label:'Select',reviewSafe:true,run:()=>workbench.activate('select')},
+   {id:'select',label:'Edit',reviewSafe:true,run:()=>workbench.activate('select')},
    {id:'select-overlap',label:'Select next overlapping object',visible:()=>contextOverlaps().length>1,run:()=>selectContextOverlap(false)},
    {id:'add-overlap',label:'Add overlapping object to selection',visible:()=>{const hits=contextOverlaps();return selectedIds.length>0&&hits.length>1&&nwNextOverlap(hits,selectedIds,true)!==null;},run:()=>selectContextOverlap(true)},
-   {id:'move',label:'Move',visible:selected,reviewSafe:true,reason:()=>structural('nw-preview','Selection cannot move')||permissionReason('translate'),run:()=>workbench.activate('move')},
-   {id:'rotate',label:'Rotate',visible:selected,reviewSafe:true,reason:()=>structural('nw-rotate','Selection cannot rotate')||permissionReason('rotate'),run:()=>workbench.activate('rotate')},
-   {id:'scale',label:'Scale',visible:selected,reviewSafe:true,reason:()=>['nw-resize','nw-group-scale','nw-spacing-scale'].every(id=>el(id).disabled)?'Scaling requires an eligible area':permissionReason('reshape'),run:()=>workbench.activate('scale')},
    ...['building','building-functional','parcel','region','settlement'].map(kind=>({id:'insert-'+kind,label:kind==='building'?'Building (decorative)':kind==='building-functional'?'Building (functional)':kind[0].toUpperCase()+kind.slice(1),visible:()=>!!insertContextPoint,run:()=>insertAtContext(kind)})),
    {id:'start-road',label:'Start road here',visible:()=>!!roadContextPoint&&!roadDraft,run:startRoadDraft},
    {id:'road-create',label:'Create road',reviewSafe:true,reason:c=>c.ids.length>1?'Clear the group selection to create roads':'',run:()=>workbench.activate('road-create')},

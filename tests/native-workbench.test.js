@@ -6,9 +6,9 @@ import {nwFitCamera,nwWorldToScreen} from '../src/native/preview-renderer.js';
 
 test('workbench preserves active tool while a proposal or gesture is busy',()=>{
  const tools=nwCreateWorkbenchTools();assert.equal(tools.current(),'select');
- assert(tools.choose('move'));assert.equal(tools.current(),'move');
- assert.equal(tools.choose('select',true),false);assert.equal(tools.current(),'move');
- assert(tools.choose('move',true));assert(tools.choose('select',false));
+ assert(tools.choose('road-create'));assert.equal(tools.current(),'road-create');
+ assert.equal(tools.choose('select',true),false);assert.equal(tools.current(),'road-create');
+ assert(tools.choose('road-create',true));assert(tools.choose('select',false));
  assert.throws(()=>tools.choose('weld'),/Unsupported/);assert.equal(tools.current(),'select');
 });
 test('workbench fit centers geometry in unobscured screen space without changing bounds',()=>{
@@ -31,11 +31,9 @@ test('workbench camera offset remains within archive coordinate limits',()=>{
  assert.equal(camera.x,100000);assert.equal(camera.y,-100000);
 });
 
-test('rotation and scale activation preserve current tool across a pending review',()=>{
+test('unified editor has no separate transformation modes',()=>{
  const tools=nwCreateWorkbenchTools();
- for(const tool of ['rotate','scale']){
-  assert(tools.choose(tool));assert.equal(tools.current(),tool);
-  assert.equal(tools.choose('move',true),false);assert.equal(tools.current(),tool);
-  assert(tools.choose(tool,true));assert.equal(tools.current(),tool);
- }
+ for(const tool of ['move','rotate','scale'])assert.throws(()=>tools.choose(tool),/Unsupported/);
+ assert.equal(tools.current(),'select');assert(tools.choose('select',true));
+ for(const tool of ['vertices','road-shape','measure']){assert(tools.choose(tool));assert.equal(tools.choose(tool),true);assert(tools.choose('select'));}
 });

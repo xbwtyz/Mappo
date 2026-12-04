@@ -44,7 +44,7 @@ for(const engine of [lane.engine==='chromium'?chromium:firefox]){
    await get('nw-context-add-overlap').click();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
    await page.mouse.click(p.x,p.y,{button:'right'});assert.equal(await get('nw-selection-count').textContent(),'2 selected');
    await get('nw-context-select-overlap').click();assert.equal(await get('nw-selected-id').textContent(),ids.building);assert.deepEqual(await snapshot(),base);trace('context overlap and group preservation');
-   await get('nw-tool-move').click();await get('nw-map').focus();await page.keyboard.press('d');assert(await get('nw-apply').isEnabled());assert.deepEqual(await snapshot(),base);
+   await get('nw-tool-select').click();await get('nw-map').focus();await page.keyboard.press('d');assert(await get('nw-apply').isEnabled());assert.deepEqual(await snapshot(),base);
    await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),base);trace('keyboard draft cancellation');
    await page.keyboard.press('d');assert(await get('nw-apply').isEnabled());await page.keyboard.press('e');
    const moved=await snapshot();assert.equal(moved.revision,base.revision+1);assert.notDeepEqual(moved.project,base.project);
@@ -55,7 +55,7 @@ for(const engine of [lane.engine==='chromium'?chromium:firefox]){
    assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(moved.project));trace('archive round trip');
    // Vary actual keyboard ordering; retain accepted moves instead of resetting
    // the fixture between gestures. Cancel one in every four attempts.
-   await get('nw-kind').selectOption('auto');await get('nw-entity').selectOption(ids.building);await get('nw-tool-move').click();await get('nw-map').focus();
+   await get('nw-kind').selectOption('auto');await get('nw-entity').selectOption(ids.building);await get('nw-tool-select').click();await get('nw-map').focus();
    const rng=random(row.seed),sequence=keys(keyTrials,rng);
    for(let n=0;n<sequence.length;n++){
     const key=sequence[n],before=await snapshot(),cancel=n%4===row.seed%4;row.keys.push({key,cancel,status:'attempted'});

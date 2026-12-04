@@ -85,13 +85,13 @@ for(const engine of [chromium,firefox]){
   {
    const h=await page.evaluate(()=>window.Mappo.edit.history());
    const ids=base.project.world.entities.filter(e=>e.kind==='parcel').slice(0,2).map(e=>e.id);
-   await get('nw-tool-move').click();
+   await get('nw-tool-select').click();
    const review=async()=>page.evaluate(id=>window.Mappo.edit.preview({operation:'translate',targetId:id,dx:1,dy:0}),ids[0]);
    const stale=async r=>{assert.equal(await page.evaluate(r=>{try{window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id));return 'accepted';}catch(e){return e.diagnostic?.code;}},r),'STALE_REVIEW');};
-   const first=await review();await get('nw-tool-move').click();assert(await get('nw-apply').isEnabled());
+   const first=await review();await get('nw-tool-select').click();assert(await get('nw-apply').isEnabled());
    await get('nw-zoom-in').click();assert(await get('nw-apply').isEnabled());
    await get('nw-entity').selectOption(ids[1]);assert.equal(await get('nw-selected-id').textContent(),ids[1]);assert(await get('nw-apply').isDisabled());await stale(first);
-   const second=await review();await get('nw-tool-rotate').click();assert(await get('nw-apply').isDisabled());await stale(second);
+   const second=await review();await get('nw-tool-land').click();assert(await get('nw-apply').isDisabled());await stale(second);
    const third=await review();await get('nw-clear').click();assert(await get('nw-apply').isDisabled());await stale(third);
    assert.deepEqual(await snapshot(),base);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),h);
    await get('nw-tool-select').click();await get('nw-fit').click();
@@ -99,19 +99,20 @@ for(const engine of [chromium,firefox]){
   }
   {
    const id=base.project.world.entities.find(e=>e.kind==='parcel').id,h=await page.evaluate(()=>window.Mappo.edit.history());
-   await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(id);await get('nw-tool-move').click();
+   await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(id);await get('nw-tool-select').click();
    const pending=await page.evaluate(id=>window.Mappo.edit.preview({operation:'translate',targetId:id,dx:1,dy:0}),id);
    const press=async key=>{await get('nw-map').focus();await page.keyboard.press(key);};
    await press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'points');assert.equal(await get('nw-tool-vertices').getAttribute('aria-pressed'),'true');
    assert.equal(await get('nw-selected-id').textContent(),id);assert(await get('nw-apply').isDisabled());
    assert.equal(await page.evaluate(r=>{try{window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id));return 'accepted';}catch(e){return e.diagnostic?.code;}},pending),'STALE_REVIEW');
-   await press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'off');assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');assert.equal(await get('nw-selected-id').textContent(),id);
-   await press('v');await press('Escape');assert.equal(await get('nw-vertex-mode').inputValue(),'off');assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');
+   await press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'off');assert.equal(await get('nw-tool-select').getAttribute('aria-pressed'),'true');assert.equal(await get('nw-selected-id').textContent(),id);
+   await press('v');await press('Escape');assert.equal(await get('nw-vertex-mode').inputValue(),'off');assert.equal(await get('nw-tool-select').getAttribute('aria-pressed'),'true');
    await get('nw-preferences').evaluate(el=>{el.open=true;});
-   await get('nw-pref-vertices').fill('b');await get('nw-pref-save').click();
+   await get('nw-pref-vertices').fill('b');await get('nw-pref-pivot').fill('g');await get('nw-pref-save').click();
    assert.equal(await get('nw-pref-vertices').inputValue(),'b');
    await press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'off');await press('b');assert.equal(await get('nw-vertex-mode').inputValue(),'points');
    await press('b');assert.equal(await get('nw-vertex-mode').inputValue(),'off');
+   await get('nw-pivot-mode').selectOption('custom');await press('g');assert.equal(await get('nw-pivot-mode').inputValue(),'center');
    await get('nw-pref-vertices').focus();await page.keyboard.press('b');assert.equal(await get('nw-vertex-mode').inputValue(),'off');
    await get('nw-pref-reset').click();await get('nw-preferences').evaluate(el=>{el.open=false;});
    assert.equal(await get('nw-pref-vertices').inputValue(),'v');assert.deepEqual(await snapshot(),base);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),h);
@@ -365,7 +366,7 @@ for(const engine of [chromium,firefox]){
   assert.equal(await get('nw-pivot-mode').inputValue(),'custom');
   const px=Number(await get('nw-pivot-x').inputValue()),py=Number(await get('nw-pivot-y').inputValue());
   assert(Math.abs(px-layout.pivot.x-18/frame.camera.zoom)<1e-6);assert(Math.abs(py-layout.pivot.y-12/frame.camera.zoom)<1e-6);
-  await page.mouse.dblclick(center.x+18,center.y-12);
+  await get('nw-map').focus();await page.keyboard.press('p');
   assert.equal(await get('nw-pivot-mode').inputValue(),'center');
   assert.deepEqual(await snapshot(),pointerBase);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),pivotHistory);
   console.log('ROYAL_PIVOT '+JSON.stringify({engine:engine.name(),expandedCapture:true,drag:true,reset:true,hoverHelp:true,historyUnchanged:true}));
@@ -387,17 +388,9 @@ for(const engine of [chromium,firefox]){
   await get('nw-auto-commit-gesture').check(); // permissive/collateral pointer reviews must still wait for E
   const movePixels=Math.max(6,frame.camera.zoom);
   await drag(center,{x:center.x+movePixels,y:center.y},'Q drag',true);
-  // RR-B06: Q is a temporary movement override even when Rotate/Scale
-  // is selected. Keep tool identity and existing consent semantics.
-  for(const tool of ['rotate','scale']){
-   await get('nw-tool-'+tool).click();
-   assert.equal(await get('nw-tool-'+tool).getAttribute('aria-pressed'),'true');
-   await drag(center,{x:center.x+movePixels,y:center.y},'Q drag in '+tool,true);
-   assert.equal(await get('nw-tool-'+tool).getAttribute('aria-pressed'),'true');
-   assert.equal(await get('nw-selected-id').textContent(),building.id);
-  }
-  await get('nw-tool-select').click();
-  console.log('ROYAL_Q_OVERRIDE '+JSON.stringify({engine:engine.name(),select:true,rotate:true,scale:true,toolRetained:true,acceptedImmutable:true,explicitCollateralConsent:true}));
+  assert.equal(await get('nw-tool-select').getAttribute('aria-pressed'),'true');
+  for(const old of ['move','rotate','scale'])assert.equal(await page.locator('#nw-tool-'+old).count(),0);
+  console.log('ROYAL_UNIFIED_Q '+JSON.stringify({engine:engine.name(),oneEditMode:true,liveImmutable:true,explicitCollateralConsent:true}));
   assert.deepEqual(layout.handles.filter(h=>h.kind==='rotate').map(h=>h.corner),['ne']);
   const rotate=screen(layout.handles.find(h=>h.kind==='rotate'&&h.corner==='ne'));
   await drag(rotate,{x:center.x+(rotate.y-center.y),y:center.y-(rotate.x-center.x)},'rotation grip');
@@ -756,7 +749,7 @@ for(const engine of [chromium,firefox]){
     if(['region','settlement'].includes(kind)){
      await get('nw-kind').selectOption(kind);await get('nw-entity').selectOption(added.id);
      assert(await get('nw-preview').isEnabled());assert(await get('nw-rotate').isEnabled());assert(await get('nw-resize').isEnabled());
-     await get('nw-tool-move').click();await get('nw-map').focus();await page.keyboard.press('d');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),inserted);
+     await get('nw-tool-select').click();await get('nw-map').focus();await page.keyboard.press('d');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),inserted);
      await page.keyboard.press('e');const translated=await snapshot();assert.notDeepEqual(translated.project.world.entities.find(e=>e.id===added.id).geometry,added.geometry);assert.deepEqual(translated.project.world.entities.filter(e=>e.id!==added.id),inserted.project.world.entities.filter(e=>e.id!==added.id));
      await get('nw-tool-select').click();insertionBase=translated;
     }else insertionBase=inserted;
@@ -785,12 +778,12 @@ for(const engine of [chromium,firefox]){
     }
     {
      const regionId=insertedIds[2],b=await snapshot(),region=b.project.world.entities.find(e=>e.id===regionId),ring=region.geometry.polygons[0].outer;
-     await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(regionId);await get('nw-tool-move').click();
+     await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(regionId);await get('nw-tool-select').click();
      await get('nw-auto-commit-gesture').check();await get('nw-allow-access-loss').uncheck();
      const world={x:ring.reduce((n,p)=>n+p.x,0)/ring.length,y:ring.reduce((n,p)=>n+p.y,0)/ring.length};
      const {screen,frame}=await drawPoint(world),pixels=Math.max(8,Math.round(frame.camera.zoom));
-     await get('nw-map').focus();await page.mouse.move(screen.x,screen.y);await page.mouse.down();await page.mouse.move(screen.x+pixels,screen.y,{steps:5});
-     assert.deepEqual(await snapshot(),b);await page.mouse.up();
+     await get('nw-map').focus();await page.keyboard.down('q');try{await page.mouse.move(screen.x,screen.y);await page.mouse.down();await page.mouse.move(screen.x+pixels,screen.y,{steps:5});
+     assert.deepEqual(await snapshot(),b);await page.mouse.up();}finally{await page.keyboard.up('q');}
      const committed=await snapshot();assert.equal(committed.revision,b.revision+1);assert(await get('nw-apply').isDisabled(),await get('nw-status').textContent());
      assert.notDeepEqual(committed.project.world.entities.find(e=>e.id===regionId),region);
      assert.deepEqual(committed.project.world.entities.filter(e=>e.id!==regionId),b.project.world.entities.filter(e=>e.id!==regionId));assert.deepEqual(committed.project.world.relations,b.project.world.relations);
@@ -808,7 +801,7 @@ for(const engine of [chromium,firefox]){
      const getRegion=s=>s.project.world.entities.find(e=>e.id===id);
      const press=async key=>{await get('nw-map').focus();await page.keyboard.press(key);};
      await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(id);
-     await get('nw-tool-scale').click();await get('nw-transform-guides').check();await get('nw-pivot-mode').selectOption('center');
+     await get('nw-tool-select').click();await get('nw-transform-guides').check();await get('nw-pivot-mode').selectOption('center');
      await get('nw-geometry-snap').selectOption('off');await get('nw-live-snap').uncheck();
      await get('nw-auto-commit-gesture').check();await get('nw-allow-access-loss').uncheck();
      const boundary=async base=>{
@@ -830,7 +823,7 @@ for(const engine of [chromium,firefox]){
      const mx=Math.round(dx/f.camera.zoom*1000)/1000,my=Math.round(-dy/f.camera.zoom*1000)/1000;
      assert.deepEqual(getRegion(moved).geometry.polygons[0].outer,ring.map((v,i)=>i===0?{x:v.x+mx||0,y:v.y+my||0}:v));
      assert.deepEqual(moved.project.world.entities.filter(e=>e.id!==id),before.project.world.entities.filter(e=>e.id!==id));assert.deepEqual(moved.project.world.relations,before.project.world.relations);
-     await press('v');assert.equal(await get('nw-tool-scale').getAttribute('aria-pressed'),'true');assert.equal(await get('nw-selected-id').textContent(),id);
+     await press('v');assert.equal(await get('nw-tool-select').getAttribute('aria-pressed'),'true');assert.equal(await get('nw-selected-id').textContent(),id);
      await get('nw-undo').click();const restored=await snapshot();assert.deepEqual(restored.project,before.project);
      await get('nw-redo').click();assert.deepEqual((await snapshot()).project,moved.project);
      await get('nw-undo').click();const edgeBase=await snapshot();assert.deepEqual(edgeBase.project,before.project);
