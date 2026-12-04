@@ -6,6 +6,7 @@ import { nwBuildScale,nwChooseScale,nwVerifyReviewedScaleDelta,nwBuildReviewedSc
 import { nwChooseRotation,nwBuildReviewedRotation,nwVerifyReviewedRotationDelta } from '../src/native/world-rotation-edit.js';
 import { nwValidateRelationships } from '../src/native/world-relationships.js';
 import { nwPosePoint } from '../src/native/world-pose.js';
+import { nwTransformRouteAdmission } from '../src/native/world-access.js';
 const city=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Reconnection',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
 const code=name=>error=>error.diagnostic?.code===name;
 const request=(ids,mode='resize',factor=0.5)=>({operation:'scale',mode,targetIds:ids,factor});
@@ -367,4 +368,19 @@ test('RR-B09: saved enlarged rotated building admits bounded far-face turnaround
  for(const e of w.entities)if(!affected.has(e.id))assert.deepEqual(after.world.entities.find(n=>n.id===e.id),e);
  for(const r of w.relations)if(!affected.has(r.id))assert.deepEqual(after.world.relations.find(n=>n.id===r.id),r);
  assert.deepEqual(base,before);
+});
+
+test('Royal Passage P1: shared staged transform admission preserves qualified family boundaries',()=>{
+ const flags=(validateRoutes,stagedFace,farFace=false)=>({validateRoutes,stagedFace,farFace});
+ const path=n=>({geometry:{points:Array.from({length:n},()=>({}))}}),building=rotation=>({geometry:{transform:{rotation}}});
+ for(const n of [2,3,4])for(const angle of [0,Math.PI/2,.391,-.391]){
+  const p=path(n),b=building(angle);
+  assert.deepEqual(nwTransformRouteAdmission({operation:'scale',factor:1.25},p,b),flags(n>2||angle!==0,angle!==0));
+  assert.deepEqual(nwTransformRouteAdmission({operation:'scale',factorX:1.25,factorY:.75},p,b),flags(true,true));
+  assert.deepEqual(nwTransformRouteAdmission({operation:'scale',factorX:1.25,factorY:1.25},p,b),flags(true,false));
+  assert.deepEqual(nwTransformRouteAdmission({operation:'scale',axisSpace:'local',factorX:1.25,factorY:.75},p,b),flags(true,false));
+  assert.deepEqual(nwTransformRouteAdmission({operation:'rotate'},p,b,true),flags(n>2,n>2,n>2));
+  assert.deepEqual(nwTransformRouteAdmission({operation:'rotate'},p,b,false),flags(false,false));
+ }
+ assert.throws(()=>nwTransformRouteAdmission({operation:'translate'},path(2),building(0)),code('INTERNAL_VERIFICATION_DEFECT'));
 });

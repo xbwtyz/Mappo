@@ -2,7 +2,7 @@ import {nwChooseTransformAccessLifecycle,nwBuildAccessRecoveryCollection,nwVerif
 import { nwGeometryWorldPolygons } from './world-geometry.js';
 import { nwPlanRotationClearance,nwClearStrip } from './world-clearance.js';
 import { nwPosePoint } from './world-pose.js';
-import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed,nwTransformAccessPaths,nwImproveTransformAccess } from './world-access.js';
+import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed,nwTransformAccessPaths,nwImproveTransformAccess,nwTransformRouteAdmission } from './world-access.js';
 import { NwDiagnosticError,nwIsEngineRefusal,nwGetDiagnostic,nwCreateCandidateFailure } from './world-diagnostic.js';
 import { nwNormalizeRotationIntent,nwResolveRotationPivot,nwCreateRotation,nwRotatePoint,nwRotateOrientation } from './world-rotation.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
@@ -117,12 +117,8 @@ function nwRotationStage(base,context,m,strategy,reviewed=null,preferBetter=fals
    for(const id of [bs[0].id,cs[0].targetId]){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
    const connection=cs[0],road=after.get(connection.targetId),row=rows.get(connection.id);
    const allowBent=movingBuilding&&!movingRoad||strategy==='same-provider'&&road.geometry.interior.length>0;
-   // Isolated building rotation with an existing bent route can leave a
-   // nominal station unusable. Admit candidates against the staged face
-   // and actual local clearance before provider ranking; keep moving-road
-   // and group rotation contracts unchanged.
-   const validateRoutes=movingBuilding&&!movingRoad&&context.selected.size===1&&old.geometry.points.length>2;
-   const directional={bounds,stagedFace:validateRoutes,farFace:validateRoutes};
+   const {validateRoutes,stagedFace,farFace}=nwTransformRouteAdmission(context.intent,old,consumer,movingBuilding&&!movingRoad&&context.selected.size===1);
+   const directional={bounds,stagedFace,farFace};
    const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,directional,allowBent,validateRoutes):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,directional,allowBent,preferBetter,validateRoutes):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,directional,allowBent,true,validateRoutes);
    if(row)rows.delete(connection.id);
    const roadId=repair.roadId||connection.targetId;

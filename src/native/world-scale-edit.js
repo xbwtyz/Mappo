@@ -3,7 +3,7 @@ import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFa
 import { nwStageScaleRoots,nwNormalizeScaleIntent } from './world-scale.js';
 import { nwGeometryWorldPolygons } from './world-geometry.js';
 import { nwPosePoint } from './world-pose.js';
-import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed,nwTransformAccessPaths,nwImproveTransformAccess } from './world-access.js';
+import { nwAccessGroupSameProvider,nwAccessGroupReassign,nwAccessGroupReviewed,nwTransformAccessPaths,nwImproveTransformAccess,nwTransformRouteAdmission } from './world-access.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships } from './world-relationships.js';
 
@@ -24,7 +24,7 @@ function bounds(building,m){
 }
 export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,preferBetter=false){
  if(!['direct','same-provider','alternate-provider'].includes(strategy))fail('unknown strategy','INTERNAL_VERIFICATION_DEFECT');
- const stage=nwStageScaleRoots(base,request,m),w=base.world,changed=new Set(stage.changedIds),axisScale=Object.hasOwn(stage.intent,'factorX');
+ const stage=nwStageScaleRoots(base,request,m),w=base.world,changed=new Set(stage.changedIds);
  const old=new Map(),after=new Map(),bindings=new Map(),connections=new Map(),effects=new Map(),edges=new Map(),rows=new Map(),reassignments=[];
  for(const e of w.entities){m.spend();old.set(e.id,e);}
  for(const e of stage.project.world.entities){m.spend();after.set(e.id,e);}
@@ -66,11 +66,7 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
   if(strategy==='direct')points[k]=entry;
   else{
    guard(binding.id);guard(road.id);
-   // A resized bent or rotated entrance requires locally admitted routes,
-   // including three-point paths produced by intervening transformations.
-   const rotated=consumer.geometry.transform.rotation!==0;
-   const validateRoutes=axisScale||path.geometry.points.length>2||rotated;
-   const stagedFace=axisScale?stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY:rotated;
+   const {validateRoutes,stagedFace}=nwTransformRouteAdmission(stage.intent,path,consumer);
    const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace},row=rows.get(edge.id);
    const repair=strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,after,0,0,m,directional,true,validateRoutes):
     reviewed===null?nwAccessGroupReassign(path,binding,edge,road,after,0,0,authority,m,directional,true,preferBetter,validateRoutes):
@@ -157,7 +153,7 @@ export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
   const intent=nwNormalizeScaleIntent(request,m);if(!intent.allowAccessLoss)fail('scale lifecycle not authorized','CONSENT_REQUIRED');
   const [stage,build,verify]=nwScaleRecoveryArgs(intent);return nwVerifyAccessRecoveryCollection(base,after,stage,build,verify,plan,reported,m,true);
  }
- const rows=scalePlan(plan,m),stage=nwStageScaleRoots(base,request,m),a=base.world,b=after.world,axisScale=Object.hasOwn(stage.intent,'factorX');
+ const rows=scalePlan(plan,m),stage=nwStageScaleRoots(base,request,m),a=base.world,b=after.world;
  const eq=(x,y)=>equal(x,y,m),bad=(msg,id)=>fail(msg,'INTERNAL_VERIFICATION_DEFECT',id);
  if(!eq({...base,world:null},{...after,world:null})||
     !eq({...a,entities:null,relations:null},{...b,entities:null,relations:null})||
@@ -198,11 +194,7 @@ export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
    points[binding.payload.providerPort.end==='start'?0:points.length-1]={...nwPosePoint(port.point,consumer.geometry.transform),z:0};
   }else{
    guard(binding.id);guard(road.id);
-   // A resized bent or rotated entrance requires locally admitted routes,
-   // including three-point paths produced by intervening transformations.
-   const rotated=consumer.geometry.transform.rotation!==0;
-   const validateRoutes=axisScale||path.geometry.points.length>2||rotated;
-   const stagedFace=axisScale?stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY:rotated;
+   const {validateRoutes,stagedFace}=nwTransformRouteAdmission(stage.intent,path,consumer);
    const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace},row=rows.get(edge.id);
    const repair=plan.strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,expected,0,0,m,directional,true,validateRoutes):
     nwAccessGroupReviewed(path,binding,edge,road,expected,0,0,row,m,directional,true,true,validateRoutes);

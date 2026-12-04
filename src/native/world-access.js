@@ -17,6 +17,21 @@ export function nwNormalizeAccess(q){
  if(!q||typeof q.targetId!=='string'||!Number.isFinite(q.dx)||!Number.isFinite(q.dy)||Math.abs(q.dx)>NW_TRANSLATION_MAX||Math.abs(q.dy)>NW_TRANSLATION_MAX||(!q.dx&&!q.dy))nwRepairFail('invalid or zero displacement','INVALID_INPUT');
  return Object.freeze({operation:'access-move',targetId:q.targetId,dx:q.dx||0,dy:q.dy||0});
 }
+// Royal Passage Consolidation: one explicit admission policy for the
+// already qualified staged scale and rotation families. This is not a
+// candidate generator, permission grant, budget, or expansion of scope.
+// The independently derived root intent and accepted path determine flags.
+export function nwTransformRouteAdmission(intent,path,consumer,isolatedBuilding=false){
+ if(intent.operation==='scale'){
+  const axis=Object.hasOwn(intent,'factorX'),rotated=consumer.geometry.transform.rotation!==0;
+  return {validateRoutes:axis||path.geometry.points.length>2||rotated,stagedFace:axis?intent.axisSpace!=='local'&&intent.factorX!==intent.factorY:rotated,farFace:false};
+ }
+ if(intent.operation==='rotate'){
+  const enabled=isolatedBuilding&&path.geometry.points.length>2;
+  return {validateRoutes:enabled,stagedFace:enabled,farFace:enabled};
+ }
+ nwRepairFail('unknown staged transform admission','INTERNAL_VERIFICATION_DEFECT');
+}
 // Shared original route terminal and departure contract for single and group repair.
 function nwRepairEntrance(path,binding,connection,dx,dy,directional=false){
  const entranceEnd=binding.payload.providerPort.end,pts=path.geometry.points;

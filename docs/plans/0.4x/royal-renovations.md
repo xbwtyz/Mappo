@@ -220,3 +220,31 @@ RR-B08 eb09f23 qualified Scout 47294369150 / Sentinel 47294368957. Owner supplie
 
 ### Royal Diagonals — owner-approved corner boundary editing
 RR-B09 e2ef3c6 qualified Scout 47295438228 and Sentinel 47295438224. Owner requested default corner handles follow adjacent boundary semantics, retaining numeric proportional scaling. A corner is an unambiguous pair of adjacent orthogonal supporting exterior edges in world/local frame; each endpoint receives its edge's normal component and shared vertex receives both, leaving all other vertices/holes fixed. Region/settlement uses existing polygon reshape, parcel/building adds strict corner-move to public vertex dispatcher and existing exact delta verification; functional simple building uses nested vertex-frontage to preserve continuing named face and reviewed access. No access loss option for standalone corner-move; no automatic corner commit. Ambiguous or multi-selection corners hidden rather than affine scaling; numeric proportional and independent scaling unchanged. Unit four-corner/hole/rotated-local witnesses, functional frontage host Apply/undo/redo, mounted four region corner drags and updated served-building cancel/supersession tests. Ordinary Scout pending; historical full QA and manual Inquisition still need review for legacy corner-scale assumptions, no dispatch. No schema/budget changes; additive internal public preview operation documented here pending API reference update.
+
+## Royal Renaissance II — approved continuation
+Owner reported all green after receiving the exact-head Royal Diagonals playable build and proposed next ten. Treat as authorization to continue ordinary scoped development; not authorization for release/merge, full QA, Inquisition or Royal Law II. Diagonals 6197e00 Scout 47297149766 (19/19) and Sentinel 47297149926 qualified; artifact 15822661490. Keep Schema 12, public API, 2M Review / 4M Apply and independent verification.
+
+| Order | Operation | Scope |
+|---|---|---|
+| 1 | Royal Passage Consolidation | Audit recovery family differences; consolidate qualified shared policies before behavior changes |
+| 2 | Royal Instruments IV | Rotated/irregular/eligible group boundary affordances, bounded routine consent |
+| 3 | Royal Placement | Live mouse placement of inserted objects |
+| 4 | Royal Architect | Initial footprint dimensions, orientation, type and frontage |
+| 5 | Royal Clipboard | Durable copy snapshot, reusable paste and preview |
+| 6 | Royal Replication | Scoped eligible group, disconnected and territory duplication |
+| 7 | Royal Sculptor II | Vertex/edge/complex polygon interaction |
+| 8 | Royal Housekeeping | Contextual inspector, consistent retirement and simpler controls |
+| 9 | Royal Codex | Public API/keyboard documentation and historical browser test maintenance |
+| 10 | Royal Grand Opening | Consolidated playable artifact, integration and performance evidence, owner inspection |
+
+### P1 — Royal Passage admission audit and consolidation
+
+| Family | Present qualified route policy | Deliberate scope difference |
+|---|---|---|
+| Stationary single/group translation | Validated movement station, original-side preference and bounded alternate | Translation retains its established provider ranking; no far-face opt-in |
+| Moving road network | Existing local route validation, original straight-provider fallback for bent access, moving-network junction inset | Staged network topology and stationary entrance must remain valid; do not substitute isolated-building rules |
+| Scale | Local admission for axis scaling, existing bent paths or rotated consumers; staged face for oblique proportional or unequal world-axis scale | Far-face fallback not yet enabled; duplicate admission conditions in candidate and independent delta reconstruction were a drift risk |
+| Rotation | Local admission, staged face and far-face only for isolated building with pre-existing bent route and stationary provider | Straight paths, group/road rotation retain qualified behavior; coverage gap is not evidence that broadened admission is safe |
+| Frontage / boundary corner | Explicit continuing-face normal and bounded shortest-first frontage station | Different port intent and ranking; no forced provider preference or new lifecycle permission |
+
+P1 moves existing scale and rotation admission decisions to one pure shared function in world-access.js, used in scale producer, scale independent delta and rotation shared staging. Existing kernel, provider scoring, side-change declarations, repair choices, permission checks and work meters unchanged. Matrix of 72 policy cases (3 path lengths × 4 pose angles × 6 operation/axis/isolation variants) and unknown-family rejection, plus existing owner replay regressions. No far-face expansion into other families, no speculative unification of road-network or frontage intent. Qualification pending. Remaining gaps: route candidate acceptance differs intentionally by family, exact prior owner angles not captured, historical browser QA and API reference need updates. Next Instruments IV once green, with behavior expansion requiring bounded concrete witnesses.
