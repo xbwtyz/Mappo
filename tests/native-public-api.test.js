@@ -2108,5 +2108,5 @@ test('Abolition of Eight: public 16-root distant paste, repeat, undo/redo and bo
  assert.throws(()=>nwChooseReplication(base.document.project,q,nwCreateStructureMeter(8)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
  assert.throws(()=>api.edit.preview({...q,targetIds:Array.from({length:4097},(_,i)=>'e:'+ns.namespace+':'+(i+1))}),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
  assert.throws(()=>api.edit.preview({...q,dy:200001}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
- assert.throws(()=>api.edit.preview({...q,dy:100000}),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT');assert.equal(host.view(),before);
+ assert.throws(()=>api.edit.preview({...q,dy:100000}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT'&&/transform y/.test(e.message));assert.equal(host.view(),before);
 });

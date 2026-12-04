@@ -1087,6 +1087,9 @@ for(const engine of [chromium,firefox]){
    await setupDraw();assert.match(await get('nw-clipboard-status').textContent(),/empty/i);
    // Nine roots exercise real keyboard clipboard, map stamp, distant numeric paste and atomic history.
    const bulkIds=await page.evaluate(text=>{const a=window.Mappo,doc=JSON.parse(text),w=doc.project.world;w.entities=[];w.relations=[];w.policies.rules=[];w.policies.locks=[];a.world.importArchive({text:JSON.stringify(doc),replace:true});const ids=[];for(let i=0;i<9;i++){const x=700+i*4,r=a.edit.preview({operation:'building-create',minX:x,minY:700,maxX:x+2,maxY:702,height:3});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));ids.push(r.effects.find(e=>e.kind==='building').id);}return ids;},drawArchive);
+   if(await get('nw-all-controls').getAttribute('aria-expanded')!=='true')await get('nw-all-controls').click();
+   await get('nw-tool-select').click();
+   if(!await get('nw-administration').evaluate(e=>e.open))await get('nw-administration').locator('summary').click();
    await get('nw-kind').selectOption('building');await get('nw-origin-filter').selectOption('all');await get('nw-select-all').click();
    assert.equal(await get('nw-selection-count').textContent(),'9 selected');assert(await get('nw-copy').isEnabled());
    await get('nw-map').focus();await page.keyboard.press('Control+c');assert.match(await get('nw-clipboard-status').textContent(),/9 copied/);
