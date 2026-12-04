@@ -1905,3 +1905,24 @@ test('RL-A3 functional insertion atomically creates one building and its reviewe
  assert.throws(()=>api.edit.preview({...q,frontage:'invalid'}));assert.equal(host.view(),accepted);
  const archive=api.world.exportArchive();api.world.importArchive({text:archive,replace:true});assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(after));
 });
+
+import {nwPosePoint as nwConstructionPosePoint} from '../src/native/world-pose.js';
+test('Royal Architect P4B: public rotated functional construction commits one building and exact access together',()=>{
+ const {api,host}=fixture(),apply=q=>{const r=api.edit.preview(q);return api.edit.apply(r.reviewId,r.effects.map(e=>e.id));};
+ apply({operation:'road-draw',nodes:[{x:7000,y:7000},{x:7040,y:7000}],width:6});
+ const base=host.view(),q={operation:'building-create',minX:7014,minY:7011,maxX:7026,maxY:7019,height:6,frontage:'east',angleDegrees:-90};
+ const review=api.edit.preview(q);assert.equal(host.view(),base);assert.deepEqual(review.effects.map(e=>e.kind).sort(),['access-binding','accessPath','building','connection'].sort());
+ assert.throws(()=>api.edit.apply(review.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
+ const committed=apply(q),after=host.view().document.project,id=committed.effects.find(e=>e.kind==='building').id,b=api.world.getEntity(id);
+ assert.equal(b.geometry.transform.rotation,-Math.PI/2);assert.deepEqual(b.geometry.polygons[0].outer,[{x:0,y:0},{x:12,y:0},{x:12,y:8},{x:0,y:8}]);
+ assert.deepEqual(nwConstructionPosePoint({x:6,y:4},b.geometry.transform),{x:7020,y:7015});
+ assert.deepEqual(b.payload.ports[0].point,{x:12,y:4});
+ const binding=after.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===id),path=api.world.getEntity(binding.targetId),end=binding.payload.providerPort.end;
+ assert.deepEqual(path.geometry.points[end==='start'?0:path.geometry.points.length-1],{...nwConstructionPosePoint(b.payload.ports[0].point,b.geometry.transform),z:0});
+ assert.deepEqual(after.world.entities.filter(e=>base.document.project.world.entities.some(x=>x.id===e.id)),base.document.project.world.entities);
+ api.edit.undo();assert.equal(api.world.getEntity(id),null);api.edit.redo();assert.deepEqual(host.view().document.project,after);
+ const accepted=host.view();assert.throws(()=>api.edit.preview({...q,angleDegrees:361}));assert.equal(host.view(),accepted);
+ const decorative=apply({operation:'building-create',minX:7100,minY:7100,maxX:7112,maxY:7108,height:3,angleDegrees:37}),d=api.world.getEntity(decorative.effects.find(e=>e.kind==='building').id);
+ assert.equal(d.geometry.transform.rotation,37*(Math.PI/180));const center=nwConstructionPosePoint({x:6,y:4},d.geometry.transform);assert(Math.abs(center.x-7106)<1e-9&&Math.abs(center.y-7104)<1e-9);
+ const final=host.view().document.project,archive=api.world.exportArchive();api.world.importArchive({text:archive,replace:true});assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(final));
+});

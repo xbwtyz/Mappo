@@ -3,6 +3,7 @@ import {nwCreateApiPlayground} from './preview-api-playground.js';
 import {nwCreateAuthority} from './world-authority.js';
 import {nwCreateWorkbench} from './preview-workbench.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
+import {nwPlacementAngle,nwBuildingPlacementPose,nwPosePoint} from './world-pose.js';
 import {NW_SURVEY_LIMIT,nwSurveyMeasure,nwSurveySelection,nwSurveyText,nwDrawSurvey} from './preview-survey.js';
 import {NW_ADMIN_LAYERS,nwAdminLayerPlan,nwAdminFilter,nwAdminBulk,nwAdminRelated,nwAdminFocus,nwCreateSavedGroups} from './preview-administration.js';
 import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap,nwAngularReference,nwAngularSnap,nwWeldSnapInventory,nwWeldSnap } from './preview-snap.js';
@@ -48,11 +49,12 @@ export function nwEditorRoutineGesture(review,ids){
 export function nwInsertionRequest(kind,point,options={}){
  const sizes={building:10,'building-functional':10,parcel:20,region:60,settlement:100};
  if(!Object.hasOwn(sizes,kind)||!Number.isFinite(point?.x)||!Number.isFinite(point?.y))return null;
- const w=options.width??sizes[kind],d=options.depth??sizes[kind],height=options.height??3,frontage=options.frontage??'auto',building=kind.startsWith('building');
+ const w=options.width??sizes[kind],d=options.depth??sizes[kind],height=options.height??3,frontage=options.frontage??'auto',building=kind.startsWith('building'),angle=building?nwPlacementAngle(options.angleDegrees??0):0;
+ if(angle===null)return null;
  if(![w,d].every(v=>Number.isFinite(v)&&v>=.01&&v<=2*NW_LIMITS.coordinate)||building&&(!Number.isFinite(height)||height<=0||height>NW_LIMITS.coordinate)||kind==='building-functional'&&!['auto','south','east','north','west'].includes(frontage))return null;
  const {x,y}=point,bounds={minX:x-w/2,minY:y-d/2,maxX:x+w/2,maxY:y+d/2};
  if(Object.values(bounds).some(v=>!Number.isFinite(v)||Math.abs(v)>NW_LIMITS.coordinate)||bounds.maxX-bounds.minX<.01||bounds.maxY-bounds.minY<.01)return null;
- return building?{operation:'building-create',...bounds,height,...(kind==='building-functional'?{frontage}:{})}:kind==='parcel'?{operation:'land-create',...bounds}:{operation:'container-create',containerKind:kind,...bounds};
+ return building?{operation:'building-create',...bounds,height,...(kind==='building-functional'?{frontage}:{}),...(angle!==0?{angleDegrees:angle}:{})}:kind==='parcel'?{operation:'land-create',...bounds}:{operation:'container-create',containerKind:kind,...bounds};
 }
 export function nwInsertionRectangle(a,b){
  if(![a?.x,a?.y,b?.x,b?.y].every(Number.isFinite))return null;
@@ -477,7 +479,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const initial=nwInsertionRequest(kind,start.point);
   clearReview();insertionDraft={base:start.base,kind,point:start.point};
   el('nw-insert-width').value=String(initial.maxX-initial.minX);el('nw-insert-depth').value=String(initial.maxY-initial.minY);
-  el('nw-insert-height').value='3';el('nw-insert-frontage').value='auto';
+  el('nw-insert-height').value='3';el('nw-insert-angle').value='0';el('nw-insert-frontage').value='auto';
   canvas.focus({preventScroll:true});status('Position footprint · click or E reviews · Shift-drag draws rectangle · Esc cancels');paint();
  }
  function insertionPoint(screen){
@@ -485,11 +487,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function insertionOptions(){
   const number=id=>{const raw=el(id).value.trim();return raw?Number(raw):NaN;};
-  return {width:number('nw-insert-width'),depth:number('nw-insert-depth'),height:number('nw-insert-height'),frontage:el('nw-insert-frontage').value};
+  return {width:number('nw-insert-width'),depth:number('nw-insert-depth'),height:number('nw-insert-height'),angleDegrees:number('nw-insert-angle'),frontage:el('nw-insert-frontage').value};
  }
  function sampleInsertionRectangle(anchor,point){
   const rectangle=nwInsertionRectangle(anchor,point);if(!rectangle||!insertionDraft)return;
-  insertionDraft.point=rectangle.point;el('nw-insert-width').value=String(rectangle.width);el('nw-insert-depth').value=String(rectangle.depth);
+  insertionDraft.point=rectangle.point;el('nw-insert-width').value=String(rectangle.width);el('nw-insert-depth').value=String(rectangle.depth);el('nw-insert-angle').value='0';
  }
  function finishInsertion(screen=null){
   const d=insertionDraft;if(!d||gesture||d.base!==host.view())return;
@@ -506,19 +508,20 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function paintInsertionDraft(width,height){
   const d=insertionDraft,active=!!d&&d.base===host.view();
   el('nw-insert-panel').hidden=!active;if(!active)return;
-  el('nw-insert-height-row').hidden=!d.kind.startsWith('building');el('nw-insert-frontage-row').hidden=d.kind!=='building-functional';
+  el('nw-insert-height-row').hidden=!d.kind.startsWith('building');el('nw-insert-angle-row').hidden=!d.kind.startsWith('building');el('nw-insert-frontage-row').hidden=d.kind!=='building-functional';
   el('nw-preview-label').textContent='LIVE — insert '+d.kind+' · click or E reviews';
   const q=nwInsertionRequest(d.kind,d.point,insertionOptions());
   if(!q){el('nw-live-feedback').textContent='Invalid footprint dimensions or position · Esc cancels';return;}
-  const a=nwWorldToScreen({x:q.minX,y:q.maxY},camera,width,height),b=nwWorldToScreen({x:q.maxX,y:q.minY},camera,width,height);
-  ctx.save();ctx.strokeStyle='#087b83';ctx.fillStyle='rgba(8,123,131,.18)';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.setLineDash([]);
+  const w=q.maxX-q.minX,h=q.maxY-q.minY,pose=nwBuildingPlacementPose(q,q.angleDegrees??0),points=[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}].map(p=>nwWorldToScreen(nwPosePoint(p,pose),camera,width,height));
+  ctx.save();ctx.strokeStyle='#087b83';ctx.fillStyle='rgba(8,123,131,.18)';ctx.lineWidth=2;ctx.setLineDash([5,3]);
+  ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(const p of points.slice(1))ctx.lineTo(p.x,p.y);ctx.closePath();ctx.fill();ctx.stroke();ctx.setLineDash([]);
   if(q.frontage&&q.frontage!=='auto'){
-   const endpoints={north:[a.x,a.y,b.x,a.y],south:[a.x,b.y,b.x,b.y],east:[b.x,a.y,b.x,b.y],west:[a.x,a.y,a.x,b.y]}[q.frontage];
-   ctx.beginPath();ctx.moveTo(endpoints[0],endpoints[1]);ctx.lineTo(endpoints[2],endpoints[3]);ctx.strokeStyle='#d48612';ctx.lineWidth=4;ctx.stroke();
+   const index={south:0,east:1,north:2,west:3}[q.frontage],a=points[index],b=points[(index+1)%4];
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#d48612';ctx.lineWidth=4;ctx.stroke();
   }
   ctx.restore();
   el('nw-preview-label').textContent='LIVE — insert '+d.kind+' · click or E reviews';
-  el('nw-live-feedback').textContent=(q.maxX-q.minX).toFixed(2)+' × '+(q.maxY-q.minY).toFixed(2)+' m · unvalidated · Esc cancels';
+  el('nw-live-feedback').textContent=(q.maxX-q.minX).toFixed(2)+' × '+(q.maxY-q.minY).toFixed(2)+' m'+(q.angleDegrees?' · '+q.angleDegrees+'°':'')+' · unvalidated · Esc cancels';
  }
  function startRoadDraft(){
   const start=roadContextPoint;if(!start||start.base!==host.view()||review||gesture)return;
@@ -1591,7 +1594,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }catch(error){reportError(error);}
  }
  el('nw-cancel').addEventListener('click',cancelReviewedFromUI);
- for(const id of ['nw-insert-width','nw-insert-depth','nw-insert-height','nw-insert-frontage'])el(id).addEventListener('input',()=>{if(insertionDraft&&!gesture){clearDiagnostic();paint();}});
+ for(const id of ['nw-insert-width','nw-insert-depth','nw-insert-height','nw-insert-angle','nw-insert-frontage'])el(id).addEventListener('input',()=>{if(insertionDraft&&!gesture){clearDiagnostic();paint();}});
  el('nw-insert-review').addEventListener('click',()=>{if(insertionDraft&&!gesture){canvas.focus({preventScroll:true});finishInsertion();}});
  el('nw-insert-cancel').addEventListener('click',()=>{if(insertionDraft){clearReview();paint();status('Insertion canceled');}});
  function commitReview(approvedIds,propagate=false){

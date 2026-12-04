@@ -1,6 +1,7 @@
 import { NwDiagnosticError,nwIsEngineRefusal } from './world-diagnostic.js';
 import { nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta } from './world-access-service.js';
 import { nwAccessProviderRows } from './world-access.js';
+import { nwPlacementAngle,nwBuildingPlacementPose,nwPosePoint } from './world-pose.js';
 // NW-05 A: explicitly authored rectangular land; no automatic clearance.
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
@@ -66,7 +67,7 @@ function nwLandCreationKey(i){return i.operation==='building-create'?'building':
 function nwLandNewArea(i,id){
  if(i.operation!=='building-create')return {id,kind:i.containerKind,origin:'authored',geometry:nwLandGeometry(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}};
  const b=nwLandBounds(i),w=b.maxX-b.minX,h=b.maxY-b.minY;
- return {id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],holes:[]}],transform:{x:b.minX,y:b.minY,z:0,rotation:0}},payload:{functionalClass:i.frontage?'access-required':'decorative',height:i.height,ports:i.frontage?[{key:'entry',point:nwConstructionPort(i.frontage,w,h),role:'entrance'}]:[]}};
+ return {id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],holes:[]}],transform:nwBuildingPlacementPose(b,i.angleDegrees??0)},payload:{functionalClass:i.frontage?'access-required':'decorative',height:i.height,ports:i.frontage?[{key:'entry',point:nwConstructionPort(i.frontage,w,h),role:'entrance'}]:[]}};
 }
 const NW_CONSTRUCTION_FACES=Object.freeze(['south','east','north','west']);
 function nwConstructionPort(side,w,h){
@@ -78,10 +79,12 @@ export function nwIsFunctionalConstruction(i){return i.operation==='building-cre
 function nwLandContainerIntent(q){
  const op=q.operation,create=op==='container-create',retire=op==='container-retire';
  if(op==='building-create'){
-  nwLandFields(q,['operation','minX','minY','maxX','maxY','height',...(Object.hasOwn(q,'frontage')?['frontage']:[])]);
+  nwLandFields(q,['operation','minX','minY','maxX','maxY','height',...(Object.hasOwn(q,'frontage')?['frontage']:[]),...(Object.hasOwn(q,'angleDegrees')?['angleDegrees']:[])]);
   if(Object.hasOwn(q,'frontage')&&!['auto',...NW_CONSTRUCTION_FACES].includes(q.frontage))nwLandFail('invalid construction frontage');
   if(typeof q.height!=='number'||!Number.isFinite(q.height)||q.height<=0||q.height>NW_LIMITS.coordinate)nwLandFail('invalid building height');
-  return Object.freeze({operation:op,...nwLandBounds(q),height:q.height,...(Object.hasOwn(q,'frontage')?{frontage:q.frontage}:{})});
+  const angle=Object.hasOwn(q,'angleDegrees')?nwPlacementAngle(q.angleDegrees):0;
+  if(angle===null)nwLandFail('initial orientation must be finite and within one revolution');
+  return Object.freeze({operation:op,...nwLandBounds(q),height:q.height,...(Object.hasOwn(q,'frontage')?{frontage:q.frontage}:{}),...(angle!==0?{angleDegrees:angle}:{})});
  }
  const keys=['operation',...(create?['containerKind']:['targetId']),...(!retire?(Object.hasOwn(q,'polygons')?['polygons']:['minX','minY','maxX','maxY']):[])];
  if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwLandFail('invalid container request fields');
@@ -385,9 +388,9 @@ function nwConstructionEffects(creation,connection,id,m){
 export function nwChooseFunctionalConstruction(base,i,m){
  const res=nwLandContainerReserve(base,i,m),es=new Map();
  for(const entity of base.world.entities){m.spend();es.set(entity.id,entity);}
- const b=nwLandBounds(i),w=b.maxX-b.minX,h=b.maxY-b.minY;
+ const b=nwLandBounds(i),w=b.maxX-b.minX,h=b.maxY-b.minY,pose=nwBuildingPlacementPose(b,i.angleDegrees??0);
  const faces=(i.frontage==='auto'?NW_CONSTRUCTION_FACES:[i.frontage]).map((face,index)=>{
-  const p=nwConstructionPort(face,w,h),rows=nwAccessProviderRows(es,{x:b.minX+p.x,y:b.minY+p.y},m);
+  const p=nwConstructionPort(face,w,h),rows=nwAccessProviderRows(es,nwPosePoint(p,pose),m);
   return {face,index,proximity:rows[0]?.proximity??Infinity};
  }).sort((a,b)=>{m.spend();return a.proximity-b.proximity||a.index-b.index;});
  let last=null;

@@ -35,7 +35,7 @@ function nwPublicExactFields(q,fields){
 }
 function nwPublicLandPolicyIntent(q){
  const op=q.operation;
- if(op==='building-create')return nwNormalizeLandIntent(nwPublicExactFields(q,['operation','minX','minY','maxX','maxY','height',...(Object.hasOwn(q,'frontage')?['frontage']:[])]));
+ if(op==='building-create')return nwNormalizeLandIntent(nwPublicExactFields(q,['operation','minX','minY','maxX','maxY','height',...(Object.hasOwn(q,'frontage')?['frontage']:[]),...(Object.hasOwn(q,'angleDegrees')?['angleDegrees']:[])]));
  if(['admin-attach','admin-detach','admin-reassign','land-merge','land-shared-edge'].includes(op))return nwNormalizeLandIntent(q);
  if(['land-create-polygon','land-reshape-polygon','container-create-polygon','container-reshape-polygon'].includes(op)){
   const create=op.includes('-create-'),container=op.startsWith('container-');

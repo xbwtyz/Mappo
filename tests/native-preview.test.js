@@ -513,3 +513,14 @@ test('Royal Architect P4A: exact custom dimensions, height, frontage and all rec
  for(const options of [{width:0},{depth:NaN},{height:-1},{frontage:'unknown'}])assert.equal(nwInsertionRequest('building-functional',p,options),null);
  assert.equal(nwInsertionRectangle(p,{x:NaN,y:0}),null);
 });
+
+import {nwPlacementAngle,nwBuildingPlacementPose,nwPosePoint} from '../src/native/world-pose.js';
+test('Royal Architect P4B: detached orientation preserves center and size',()=>{
+ const p={x:20,y:30};
+ for(const angle of [-360,-180,-90,-37,0,37,90,180,270,360]){
+  const q=nwInsertionRequest('building-functional',p,{width:12,depth:8,height:6,frontage:'east',angleDegrees:angle}),pose=nwBuildingPlacementPose(q,q.angleDegrees??0),center=nwPosePoint({x:6,y:4},pose);
+  assert(Math.abs(center.x-p.x)<1e-12);assert(Math.abs(center.y-p.y)<1e-12);assert.equal(pose.rotation,nwPlacementAngle(angle)*(Math.PI/180)||0);assert.equal(q.frontage,'east');
+ }
+ assert.equal(nwInsertionRequest('building',p,{angleDegrees:361}),null);assert.equal(nwInsertionRequest('building',p,{angleDegrees:NaN}),null);
+ assert(!Object.hasOwn(nwInsertionRequest('parcel',p,{angleDegrees:90}),'angleDegrees'));
+});

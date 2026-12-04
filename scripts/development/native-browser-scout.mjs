@@ -946,9 +946,10 @@ for(const engine of [chromium,firefox]){
    await get('nw-fit').click();
    const constructionBase=await snapshot(),position=await drawPoint({x:520,y:515});await page.mouse.click(position.screen.x,position.screen.y,{button:'right'});await get('nw-context-insert').click();await get('nw-context-insert-building-functional').click();
    assert.match(await get('nw-preview-label').textContent(),/LIVE.*insert/);assert.deepEqual(await snapshot(),constructionBase);
+   await get('nw-insert-angle').fill('-90');await get('nw-insert-frontage').selectOption('east');assert.deepEqual(await snapshot(),constructionBase);
    await page.mouse.click(position.screen.x,position.screen.y);
    assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),constructionBase);await get('nw-map').focus();await page.keyboard.press('e');
-   const constructionAfter=await snapshot(),newBuilding=constructionAfter.project.world.entities.find(e=>e.kind==='building'&&!constructionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(newBuilding.payload.functionalClass,'access-required');assert(constructionAfter.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===newBuilding.id));
+   const constructionAfter=await snapshot(),newBuilding=constructionAfter.project.world.entities.find(e=>e.kind==='building'&&!constructionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(newBuilding.payload.functionalClass,'access-required');assert.equal(newBuilding.geometry.transform.rotation,-Math.PI/2);assert.deepEqual(newBuilding.payload.ports[0].point,{x:10,y:5});assert(constructionAfter.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===newBuilding.id));
    console.log('ROYAL_CONSTRUCTION '+JSON.stringify({engine:engine.name(),functionalInsert:true,atomicAccess:true}));
   }
   // RC-7B: prove the actual compiled editor uses the ratified path, not
