@@ -57,7 +57,9 @@ function nwRepairContext(base,intent,m){
  es.set(building.id,moved);
  const expanded=nwAccessNeedsExpandedRoute(path,binding)||t.rotation!==0;
  const entrance=nwRepairEntrance(path,binding,connection,intent.dx,intent.dy,expanded?{bounds:nwAccessConsumerBounds(moved,m)}:false);
- if(expanded){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,moved.geometry.transform),z:0};}
+ // Construct the endpoint from the staged named port even for cardinal routes.
+ const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');
+ entrance.entry={...nwPosePoint(port.point,moved.geometry.transform),z:0};
  return {w,es,building,path,binding,connection,...entrance,moved};
 }
 function nwRepairPolicy(c,plan,m){
@@ -163,7 +165,7 @@ function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=fal
  const building=es.get(binding.sourceId),expanded=!directional&&building?.kind==='building'&&(nwAccessNeedsExpandedRoute(path,binding)||building.geometry.transform.rotation!==0);
  const options=expanded?{bounds:nwAccessConsumerBounds(building,m)}:directional;
  const entrance=nwRepairEntrance(path,binding,connection,dx,dy,options);
- if(expanded||directional?.stagedEntry===true){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
+ if(building?.kind==='building'){const port=building.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});if(!port)nwRepairFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');entrance.entry={...nwPosePoint(port.point,building.geometry.transform),z:0};}
  // A nonuniform world-axis scale changes the physical face normal, not
  // merely the entrance position. Reuse the uniquely witnessed staged
  // face used by relationship validation; the old route's direction is

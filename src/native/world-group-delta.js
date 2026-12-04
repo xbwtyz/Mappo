@@ -1,4 +1,5 @@
 import { nwMoveBentStation } from './world-transformation.js';
+import { nwPosePoint } from './world-pose.js';
 import {nwVerifyAccessRecoveryCollection} from './world-access-recovery.js';
 import {nwStageGroupAccessRecovery,nwBuildGroupTranslation} from './world-group-translation.js';
 import { nwAccessGroupSameProvider,nwAccessGroupReviewed } from './world-access.js';
@@ -67,7 +68,9 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
   nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,move?i.dx:0,move?i.dy:0,row,m,false,allowBent,true);
  }
  if((vx===0)===(vy===0))nwGroupDeltaFail('invalid original entrance departure');
- const ex=p[0].x+(move?i.dx:0)||0,ey=p[0].y+(move?i.dy:0)||0;
+ const port=consumer.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});
+ if(!port)nwGroupDeltaFail('missing entrance port');
+ const {x:ex,y:ey}=nwPosePoint(port.point,consumer.geometry.transform);
  if(r[0].x!==ex||r[0].y!==ey||r[0].z!==0)nwGroupDeltaFail('repaired entrance displacement differs');
  const a=positions.get(road.payload.startId).geometry.position,b=positions.get(road.payload.endId).geometry.position;
  const len=Math.hypot(b.x-a.x,b.y-a.y),ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,station=newEdge.payload.targetPort;
@@ -160,8 +163,11 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
   }
   let expected=points;
   if(moves){
-   if(co)expected=points.map(shift);
-   else {expected=[...points];const k=binding.payload.providerPort.end==='start'?0:points.length-1;expected[k]=shift(points[k]);}
+   expected=co?points.map(shift):[...points];
+   const consumer=next.get(binding.sourceId),port=consumer.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});
+   if(!port)nwGroupDeltaFail('missing entrance port');
+   const k=binding.payload.providerPort.end==='start'?0:points.length-1;
+   expected[k]={...points[k],...nwPosePoint(port.point,consumer.geometry.transform)};
    mark(path,'reshape');
   }
   if(!eq(expected,n.geometry.points))nwGroupDeltaFail('exact direct path displacement differs');

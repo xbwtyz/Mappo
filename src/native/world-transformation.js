@@ -1,4 +1,5 @@
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
+import { nwPosePoint } from './world-pose.js';
 import { nwAccessGroupSameProvider,nwAccessProviderRows,nwAccessRouteScore,nwCompareAccessScores } from './world-access.js';
 import { nwRoadCentreline,nwRoadLocateStation,nwRoadSegmentMetrics } from './world-geometry.js';
 import { NwDiagnosticError, nwIsEngineRefusal, nwDiagnosticCodeIs } from './world-diagnostic.js';
@@ -160,7 +161,9 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
    const path=es.get(r.targetId);
    if(path.kind!=='accessPath')nwMoveFail('unsupported building provider','CANDIDATE_UNSUPPORTED');
    const points=[...path.geometry.points],i=r.payload.providerPort.end==='start'?0:points.length-1;
-   points[i]=nwMovePoint(points[i],dx,dy);
+   const port=target.payload.ports.find(p=>{m.spend();return p.key===r.payload.entrance.key;});
+   if(!port)nwMoveFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');
+   points[i]={...points[i],...nwPosePoint(port.point,changed.get(target.id).geometry.transform)};
    replace(path,{...path.geometry,points},'reshape');
   }
  }else{

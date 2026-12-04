@@ -1,4 +1,5 @@
 import { NwDiagnosticError } from './world-diagnostic.js';
+import { nwPosePoint } from './world-pose.js';
 // RE-7C/D: simultaneous detached group candidate; no host or Apply authority.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
@@ -85,7 +86,9 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
   }
   if(b?.moves){
    const next=t?.roadMotion==='rigid'?points.map(movedPoint):[...points];
-   if(t?.roadMotion!=='rigid'){const i=b.end==='start'?0:next.length-1;next[i]=movedPoint(points[i]);}
+   const binding=edges.get(b.id),consumer=after.get(binding.sourceId),port=consumer.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});
+   if(!port)nwGroupDirectFail('missing entrance port','INTERNAL_VERIFICATION_DEFECT');
+   const i=b.end==='start'?0:next.length-1;next[i]={...points[i],...nwPosePoint(port.point,consumer.geometry.transform)};
    replace(path,{...path.geometry,points:next});
    mark({id:path.id,kind:path.kind,action:'reshape',actor:'automated'});
   }

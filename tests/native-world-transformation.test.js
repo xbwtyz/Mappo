@@ -93,3 +93,21 @@ test('bounded history retains newest 32 entries and never saves replay authority
  assert.throws(()=>h.undo(),/No undo/);
  const d=nwDecodeNativeDocument(h.save()).document;assert(!Object.hasOwn(d,'history'));assert(!Object.hasOwn(d,'session'));
 });
+
+
+// Royal Foundations: retain exact owner archive, not a rounded reconstruction.
+test('RR-B04 fractional translation constructs recovered entrance from authoritative staged pose',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {nwPosePoint}=await import('../src/native/world-pose.js');
+ const {nwChooseAccess,nwVerifyAccessDelta}=await import('../src/native/world-access.js');
+ const archive=JSON.parse(readFileSync(new URL('./fixtures/royal-renovations/rr-b04.json',import.meta.url),'utf8'));
+ const p=archive.project,b=p.world.entities.find(e=>e.id.endsWith(':189')),binding=p.world.relations.find(e=>e.kind==='access-binding'&&e.sourceId===b.id),path=get(p,binding.targetId);
+ const intent={targetId:b.id,dx:0,dy:29.4};
+ const oldEntry=path.geometry.points[0],pose={...b.geometry.transform,y:b.geometry.transform.y+intent.dy};
+ const expected={...nwPosePoint(b.payload.ports[0].point,pose),z:0};
+ assert.notEqual(oldEntry.y+intent.dy,expected.y);
+ const chosen=nwChooseAccess(p,intent),after=chosen.proposal.project;
+ assert.deepEqual(get(after,path.id).geometry.points[0],expected);
+ nwVerifyAccessDelta(p,after,intent,chosen.plan,chosen.proposal.effects);
+ for(const e of p.world.entities)if(e.id!==b.id&&e.id!==path.id)assert.deepEqual(get(after,e.id),e);
+});
