@@ -79,6 +79,21 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(await snapshot(),base);
   assert(await get('nw-apply').isEnabled());
   await get('nw-cancel').click();assert.deepEqual(await snapshot(),base);
+  // Capture the actual rejected public request, not the accepted pose or
+  // a guessed transform reconstructed from the map.
+  {
+   const id=base.project.world.entities.find(e=>e.kind==='building').id;
+   const q={operation:'scale',mode:'resize',targetIds:[id],factor:100};
+   const code=await page.evaluate(q=>{try{window.Mappo.edit.preview(q);return 'accepted';}catch(e){return e.diagnostic?.code;}},q);
+   assert(code&&code!=='accepted');
+   const capture=JSON.parse(await get('nw-failed-request').inputValue());
+   assert.equal(capture.request.operation,'scale');assert.equal(capture.request.factor,100);assert.deepEqual(capture.request.targetIds,[id]);
+   assert.equal(capture.revision,base.revision);assert.equal(capture.worldId,base.project.world.id);assert.equal(capture.diagnostic.code,code);
+   assert.deepEqual(await snapshot(),base);assert(await get('nw-apply').isDisabled());
+   await get('nw-map').focus();await page.keyboard.press('Escape');
+   assert.equal(await get('nw-failed-request').inputValue(),'');assert(await get('nw-failed-request-panel').isHidden());
+   console.log('ROYAL_FAILED_REQUEST '+JSON.stringify({engine:engine.name(),exactIntent:true,revision:true,diagnostic:true,immutable:true,clear:true}));
+  }
   // Freedom of Interaction: selecting another accepted object or switching
   // tools cancels the old token, while zoom and reselecting the active tool
   // preserve it. No automatic publication or history change.

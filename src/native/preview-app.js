@@ -90,7 +90,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  const blocked=()=>status('Apply or cancel this edit first',true);
  const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!gesture||!!roadDraft||!!landDraft,onBlocked:blocked,onLayout:()=>{cancelGesture();layoutFitPending=true;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
- function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;}
+ function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;el('nw-failed-request').value='';el('nw-failed-request-panel').hidden=true;}
  let presenting=false,recoveryTimer=null,recoveryEnabled=false,restoringRecovery=false;
  const recovery=nwCreateRecoverySlot(()=>win.localStorage);
  const preferenceStorage=()=>win.localStorage,loadedPreferences=nwLoadPreferences(preferenceStorage);
@@ -1265,7 +1265,17 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    el('nw-effects').textContent=review.effects.map(e=>(e.actor?e.actor+' ':'')+e.action+' '+e.kind+' '+e.id).join('\n');
    el('nw-preview-label').textContent='REVIEW — API request'+(review.strategy?' · '+review.strategy+' · '+review.work+' work':'');
    status('Review exact affected records');paint();return review;
-  }catch(e){clearReview();reportError(e);throw e;}
+  }catch(e){
+   clearReview();
+   const d=nwGetDiagnostic(e),view=host.view();
+   if(d&&view){
+    // Detached, read-only evidence from the exact public request. Never
+    // capture the city itself, approve effects, or persist/transmit data.
+    el('nw-failed-request').value=JSON.stringify({revision:view.revision,worldId:view.document.project.world.id,request,diagnostic:d},null,2);
+    el('nw-failed-request-panel').hidden=false;
+   }
+   reportError(e);throw e;
+  }
  }
  function preview(){
   clearReview();

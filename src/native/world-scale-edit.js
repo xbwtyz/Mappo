@@ -66,11 +66,12 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
   if(strategy==='direct')points[k]=entry;
   else{
    guard(binding.id);guard(road.id);
-   // Existing two-bend routes can have a short departure swallowed by a
-   // proportional resize. Reuse the bounded locally validated station
-   // and frontage-turn kernel already qualified for independent axes.
-   const validateRoutes=axisScale||path.geometry.points.length===4;
-   const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace:axisScale&&stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY},row=rows.get(edge.id);
+   // A resized bent or rotated entrance requires locally admitted routes,
+   // including three-point paths produced by intervening transformations.
+   const rotated=consumer.geometry.transform.rotation!==0;
+   const validateRoutes=axisScale||path.geometry.points.length>2||rotated;
+   const stagedFace=axisScale?stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY:rotated;
+   const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace},row=rows.get(edge.id);
    const repair=strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,after,0,0,m,directional,true,validateRoutes):
     reviewed===null?nwAccessGroupReassign(path,binding,edge,road,after,0,0,authority,m,directional,true,preferBetter,validateRoutes):
     nwAccessGroupReviewed(path,binding,edge,road,after,0,0,row,m,directional,true,true,validateRoutes);
@@ -197,11 +198,12 @@ export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
    points[binding.payload.providerPort.end==='start'?0:points.length-1]={...nwPosePoint(port.point,consumer.geometry.transform),z:0};
   }else{
    guard(binding.id);guard(road.id);
-   // Existing two-bend routes can have a short departure swallowed by a
-   // proportional resize. Reuse the bounded locally validated station
-   // and frontage-turn kernel already qualified for independent axes.
-   const validateRoutes=axisScale||path.geometry.points.length===4;
-   const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace:axisScale&&stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY},row=rows.get(edge.id);
+   // A resized bent or rotated entrance requires locally admitted routes,
+   // including three-point paths produced by intervening transformations.
+   const rotated=consumer.geometry.transform.rotation!==0;
+   const validateRoutes=axisScale||path.geometry.points.length>2||rotated;
+   const stagedFace=axisScale?stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY:rotated;
+   const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace},row=rows.get(edge.id);
    const repair=plan.strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,expected,0,0,m,directional,true,validateRoutes):
     nwAccessGroupReviewed(path,binding,edge,road,expected,0,0,row,m,directional,true,true,validateRoutes);
    const roadId=repair.roadId||road.id;

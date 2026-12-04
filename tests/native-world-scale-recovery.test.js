@@ -253,10 +253,8 @@ test('owner near-quarter-turn left edge resize repairs the actual saved entrance
  }
 });
 
-// RR-B07: owner save new-world.mappo(8).json, building #70, path #22,
-// connection #94. Reconstruct the medium seed-42 world and its altered
-// records; the original failed scale factor is not recorded.
-test('owner two-bend access survives representative proportional expansions through validated station recovery',()=>{
+// RR-B07: reconstruct the accepted owner archive, not the failed intent.
+function trappedEntranceFixture(){
  const ns='81b50437df4abdb74e7f16b106c75881',id=n=>'e:'+ns+':'+n;
  const base=nwGenerateTown({preset:'medium',seed:42,name:'First Living City',worldNamespace:'78a1a5058dccdfef66b4f7da5a697b12',allocationNamespace:ns}).project,w=base.world;
  const building=w.entities.find(e=>e.id===id(70)),path=w.entities.find(e=>e.id===id(22)),edge=w.relations.find(e=>e.id===id(94));
@@ -267,6 +265,10 @@ test('owner two-bend access survives representative proportional expansions thro
  edge.targetId=id(185);edge.payload.targetPort={distance:47.480000000000004,kind:'roadStation',side:'left'};
  assert.equal(w.entities.length,90);assert.equal(w.relations.length,98);
  nwValidateRelationships(base,nwCreateStructureMeter());
+ return {base,w,building,path,edge};
+}
+test('owner two-bend access survives representative proportional expansions through validated station recovery',()=>{
+ const {base,w,building,path,edge}=trappedEntranceFixture();
  const before=structuredClone(base);
  for(const factor of [1.1,1.25,1.5]){
   const q={operation:'scale',mode:'resize',targetIds:[building.id],factor};
@@ -284,5 +286,31 @@ test('owner two-bend access survives representative proportional expansions thro
   for(const e of w.entities)if(!affected.has(e.id))assert.deepEqual(after.world.entities.find(n=>n.id===e.id),e);
   for(const r of w.relations)if(!affected.has(r.id))assert.deepEqual(after.world.relations.find(n=>n.id===r.id),r);
   assert.deepEqual(base,before);
+ }
+});
+
+test('RR-B07b: oblique derivative of the owner archive retains strict reviewed proportional scaling',()=>{
+ const {base,w,building,path,edge}=trappedEntranceFixture();
+ // Screenshot suggests approximately +17 degrees. Construct an admitted
+ // derivative with a perpendicular first leg, not an invented exact replay.
+ const angle=17*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),g=building.geometry;
+ const pivot={x:g.transform.x+4.1615,y:g.transform.y+7.518};
+ const x=g.transform.x-pivot.x,y=g.transform.y-pivot.y;
+ building.geometry={...g,transform:{...g.transform,x:pivot.x+cos*x-sin*y,y:pivot.y+sin*x+cos*y,rotation:angle}};
+ const entry={...nwPosePoint(building.payload.ports[0].point,building.geometry.transform),z:0};
+ path.geometry.points=[entry,{x:entry.x+8*sin,y:entry.y-8*cos,z:0},...path.geometry.points.slice(2)];
+ nwValidateRelationships(base,nwCreateStructureMeter());
+ const before=structuredClone(base);
+ for(const factor of [1.1,1.25,1.5]){
+  const q={operation:'scale',mode:'resize',targetIds:[building.id],factor};
+  const chosen=nwChooseScale(base,q,nwCreateStructureMeter()),after=chosen.proposal.project;
+  nwValidateRelationships(after,nwCreateStructureMeter());
+  assert.deepEqual(nwVerifyReviewedScaleDelta(base,after,q,chosen.plan,chosen.proposal.effects,nwCreateStructureMeter()),chosen.proposal.effects);
+  assert.deepEqual(nwBuildReviewedScale(base,q,chosen.plan,nwCreateStructureMeter()).project,after);
+  const b=after.world.entities.find(e=>e.id===building.id),p=after.world.entities.find(e=>e.id===path.id);
+  assert.deepEqual(p.geometry.points[0],{...nwPosePoint(b.payload.ports[0].point,b.geometry.transform),z:0});
+  assert.equal(b.geometry.transform.rotation,angle);
+  assert.equal(after.world.relations.find(e=>e.id===edge.id).targetId,edge.targetId);
+  assert.deepEqual(after.world.allocation,w.allocation);assert.deepEqual(base,before);
  }
 });
