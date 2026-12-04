@@ -1028,6 +1028,23 @@ for(const engine of [chromium,firefox]){
    for(const r of lineageBase.project.world.relations)assert.deepEqual(lineageAfter.project.world.relations.find(x=>x.id===r.id),r);
    assert(!lineageAfter.project.world.relations.some(r=>r.sourceId===lineage.outsider&&r.targetId===newByKind('region')));
    console.log('ROYAL_LINEAGE '+JSON.stringify({engine:engine.name(),selectedRoots:3,internalLinks:2,originalsPreserved:true,reviewImmutable:true}));
+   // P7A: a physical non-midpoint click determines the fraction on an
+   // axis-aligned region edge; numeric fraction remains an independent input.
+   await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(lineage.region);await get('nw-tool-select').click();
+   await get('nw-fit').click();
+   const sculptBase=await snapshot(),sculptRegion=entity(sculptBase,lineage.region),sculptRing=sculptRegion.geometry.polygons[0].outer;
+   const a0=sculptRing[0],b0=sculptRing[1],quarter={x:a0.x+(b0.x-a0.x)/4,y:a0.y+(b0.y-a0.y)/4};
+   const quarterPoint=await drawPoint(quarter);
+   await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-fraction').fill('0.75');
+   await page.mouse.click(quarterPoint.screen.x,quarterPoint.screen.y);
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),sculptBase);
+   const clickFraction=Number(await get('nw-vertex-fraction').inputValue()),fractionTolerance=1/(quarterPoint.frame.camera.zoom*Math.hypot(b0.x-a0.x,b0.y-a0.y))+.001;
+   assert(Math.abs(clickFraction-.25)<=fractionTolerance);assert(clickFraction<.5);
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const sculptAfter=await snapshot(),newRing=entity(sculptAfter,lineage.region).geometry.polygons[0].outer;
+   assert.equal(newRing.length,sculptRing.length+1);assert.deepEqual(newRing[1],{x:a0.x+(b0.x-a0.x)*clickFraction,y:a0.y+(b0.y-a0.y)*clickFraction});
+   assert.deepEqual(newRing.filter((_,i)=>i!==1),sculptRing);assert.deepEqual(sculptAfter.project.world.relations,sculptBase.project.world.relations);
+   console.log('ROYAL_SCULPTOR_INSERT '+JSON.stringify({engine:engine.name(),nonMidpoint:true,exactFraction:true,reviewImmutable:true,unchangedRelations:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }

@@ -10,7 +10,7 @@ import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDr
 import { nwCreateRecoverySlot } from './preview-intelligence.js';
 import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwPreferenceLabel,nwLoadPreferences,nwSavePreferences} from './preview-preferences.js';
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
-import { nwVertexGuide,nwVertexPick,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
+import { nwVertexGuide,nwVertexPick,nwVertexInsertFraction,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
@@ -1166,7 +1166,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(g.survey){if(!g.moved&&!g.panOnly&&g.base===host.view())surveyClick(local(e));paint();return;}
   if(g.vertexPan){
    if(!g.moved&&!review&&g.base===host.view()&&g.target===selectedIds&&g.mode===vertexMode()){
-    if(g.mode==='insert'&&g.hitKey){chooseVertex(g.hitKey);previewVertexControl('insert');return;}
+    if(g.mode==='insert'&&g.hitKey){
+     const edge=vertexGuide.edges.find(e=>e.key===g.hitKey),{width,height}=dimensions(),fraction=nwVertexInsertFraction(edge,local(e),g.camera,width,height);
+     if(fraction===null){status('Click inside an edge, away from its endpoints',true);paint();return;}
+     chooseVertex(g.hitKey);el('nw-vertex-fraction').value=String(fraction);previewVertexControl('insert');return;
+    }
     if(g.hitKey&&g.mode==='edges'&&!vertexGuide.area){chooseVertex(g.hitKey);status('Use point mode to reshape paths');}
     else if(!g.hitKey)chooseVertex(null);
    }

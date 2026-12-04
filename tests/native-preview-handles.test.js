@@ -258,7 +258,7 @@ test('Royal Dexterity D2: expanded pivot capture retains nearest handle priority
  assert.equal(nwPickAreaHandle(layout,{x:p.x+12,y:p.y},5),null);
 });
 
-import {nwVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual,nwBoundaryCorner,nwCornerIntent,nwCornerVisual} from '../src/native/preview-vertices.js';
+import {nwVertexGuide,nwVertexInsertFraction,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual,nwBoundaryCorner,nwCornerIntent,nwCornerVisual} from '../src/native/preview-vertices.js';
 test('Royal Boundary B1: only the selected supporting edge moves, not intermediate features or holes',()=>{
  const ring=[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:12,y:10},{x:12,y:6},{x:0,y:6}],hole=[{x:2,y:2},{x:4,y:2},{x:4,y:4},{x:2,y:4}];
  const entity={id:'r',kind:'region',geometry:{polygons:[{outer:ring,holes:[hole]}]}},p={areas:[{id:'r',kind:'region',polygons:entity.geometry.polygons}],roads:[],paths:[]},g=nwVertexGuide(p,'r'),east=nwBoundarySide(g,'e');
@@ -316,4 +316,17 @@ test('Royal Instruments IV P2C: split support chains wrap ring origin but disjoi
  assert.equal(nwBoundarySide(nwVertexGuide({...p,areas:[{...p.areas[0],polygons:[{outer:disjoint,holes:[]}]}]},'r'),'e'),null);
  const multipart={...p,areas:[{...p.areas[0],polygons:[...entity.geometry.polygons,{outer:ring.map(v=>({x:v.x,y:v.y+20})),holes:[]}]}]};
  assert.equal(nwBoundarySide(nwVertexGuide(multipart,'r'),'e'),null);
+});
+
+test('Royal Sculptor II: edge insertion follows the projected click, not the midpoint',()=>{
+ const camera={x:0,y:0,zoom:4},width=200,height=200;
+ const edge={a:{x:0,y:0},b:{x:20,y:0}};
+ assert.equal(nwVertexInsertFraction(edge,{x:120,y:106},camera,width,height),.25);
+ assert.equal(nwVertexInsertFraction(edge,{x:160,y:95},camera,width,height),.75);
+ assert.equal(nwVertexInsertFraction(edge,{x:100,y:100},camera,width,height),null);
+ assert.equal(nwVertexInsertFraction(edge,{x:181,y:100},camera,width,height),null);
+ const diagonal={a:{x:0,y:0},b:{x:20,y:20}};
+ assert.equal(nwVertexInsertFraction(diagonal,{x:120,y:80},camera,width,height),.25);
+ assert.equal(nwVertexInsertFraction({a:edge.a,b:edge.a},{x:120,y:100},camera,width,height),null);
+ const reverse={a:edge.b,b:edge.a};assert.equal(nwVertexInsertFraction(reverse,{x:120,y:100},camera,width,height),.75);
 });

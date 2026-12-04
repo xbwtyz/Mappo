@@ -35,6 +35,16 @@ export function nwVertexPick(guide,mode,point,camera,width,height,radius=9){
  }
  return tied?null:best;
 }
+// Project a map click onto the uniquely picked edge. A point beyond either
+// endpoint is not a new interior vertex. The engine remains authoritative
+// for exact representability, minimum length and relationship validation.
+export function nwVertexInsertFraction(edge,point,camera,width,height){
+ if(!edge?.a||!edge?.b||!Number.isFinite(point?.x)||!Number.isFinite(point?.y))return null;
+ const a=nwWorldToScreen(edge.a,camera,width,height),b=nwWorldToScreen(edge.b,camera,width,height),dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;
+ if(!Number.isFinite(l)||l<=0)return null;
+ const t=((point.x-a.x)*dx+(point.y-a.y)*dy)/l;
+ return Number.isFinite(t)&&t>0&&t<1?t:null;
+}
 export function nwVertexVisual(plan,guide,keys,dx,dy){
  if(!guide)return plan;
  const selected=new Set(keys),pointKeys=new Set();
