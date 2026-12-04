@@ -340,3 +340,31 @@ test('RR-B08: isolated near-quarter rotations of the owner two-bend approach use
   assert.deepEqual(base,before);
  }
 });
+
+test('RR-B09: saved enlarged rotated building admits bounded far-face turnaround without losing access',()=>{
+ const {base,w,building,path,edge}=trappedEntranceFixture();
+ // Exact accepted records from owner new-world.mappo(9).json.
+ building.geometry={kind:'localArea',polygons:[{holes:[],outer:[{x:-13.6706492,y:0},{x:29.8189338,y:0},{x:29.8189338,y:29.1728472},{x:-13.6706492,y:29.1728472}]}],transform:{rotation:-0.3910584722018495,x:164.84303987395558,y:15.68836022220381,z:0}};
+ building.payload.ports[0].point={x:8.074142299999998,y:0};
+ path.geometry.points=[{x:172.3076338678469,y:12.610762069908644,z:0},{x:172.1132385996745,y:12.139263947205928,z:0},{x:143.48000000000002,y:3.51,z:0},{x:143.48000000000002,y:3,z:0}];
+ nwValidateRelationships(base,nwCreateStructureMeter());const before=structuredClone(base);
+ // Screenshot suggests nearly reversed frontage; exact request missing.
+ // A half-turn tests the far-face class using the actual accepted pose.
+ const q={operation:'rotate',targetIds:[building.id],angleDegrees:180};
+ const chosen=nwChooseRotation(base,q,nwCreateStructureMeter()),after=chosen.proposal.project;
+ nwValidateRelationships(after,nwCreateStructureMeter());
+ assert.deepEqual(nwVerifyReviewedRotationDelta(base,after,q,chosen.plan,chosen.proposal.effects,nwCreateStructureMeter()),chosen.proposal.effects);
+ assert.deepEqual(nwBuildReviewedRotation(base,q,chosen.plan,nwCreateStructureMeter()).project,after);
+ const b=after.world.entities.find(e=>e.id===building.id),p=after.world.entities.find(e=>e.id===path.id),c=after.world.relations.find(e=>e.id===edge.id);
+ assert.deepEqual(b.geometry.polygons,building.geometry.polygons);
+ assert.deepEqual(p.geometry.points[0],{...nwPosePoint(b.payload.ports[0].point,b.geometry.transform),z:0});
+ assert(p.geometry.points.length<=4);
+ if(c.targetId!==edge.targetId||c.payload.targetPort.side!==edge.payload.targetPort.side)assert(chosen.plan.reassignments.some(r=>r.connectionId===edge.id&&r.roadId===c.targetId&&r.side===c.payload.targetPort.side&&r.distance===c.payload.targetPort.distance));
+ assert.deepEqual(after.world.allocation,w.allocation);
+ assert.deepEqual(after.world.entities.map(e=>e.id),w.entities.map(e=>e.id));
+ assert.deepEqual(after.world.relations.map(r=>r.id),w.relations.map(r=>r.id));
+ const affected=new Set(chosen.proposal.effects.map(e=>e.id));
+ for(const e of w.entities)if(!affected.has(e.id))assert.deepEqual(after.world.entities.find(n=>n.id===e.id),e);
+ for(const r of w.relations)if(!affected.has(r.id))assert.deepEqual(after.world.relations.find(n=>n.id===r.id),r);
+ assert.deepEqual(base,before);
+});

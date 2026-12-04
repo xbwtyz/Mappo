@@ -184,11 +184,52 @@ function nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional=fal
   const {cos,sin}=nwPoseBasis(building.geometry.transform.rotation),x=cos*normal.x-sin*normal.y,y=sin*normal.x+cos*normal.y;
   entrance.direction={x:x||0,y:y||0};entrance.axis=x===0?'y':'x';entrance.sign=Math.sign(x||y);
  }
- return {path,binding,connection,es,...entrance};
+ return {path,binding,connection,es,...entrance,farFace:directional?.farFace===true};
 }
 // Shared stationary-network translation recovery (single and group). Preserve the
 // ordinary valid route; otherwise try the bounded frontage turn families.
 // Never rank a route that fails actual local clearance. No new authority.
+// Last-resort two-bend route for a turned-away doorway. Extend the
+// outward ray beyond the padded consumer envelope, then run parallel
+// to the provider and enter its real edge perpendicularly. Unlike the
+// ordinary station kernel, the side of the infinite supporting line
+// at the doorway does not determine the side at a finite road end.
+// No route is admitted unless the existing exact predicates accept it.
+function nwFarFaceStation(c,road,m,requiredSide){
+ if(road.geometry.interior.length)return null; // bounded straight-provider fallback
+ const a=c.es.get(road.payload.startId).geometry.position,b=c.es.get(road.payload.endId).geometry.position;
+ const len=Math.hypot(b.x-a.x,b.y-a.y),r=road.payload.width/2,rad=c.path.payload.width/2,pad=rad+.02;
+ if(!(len>2*pad))return null;
+ const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,{x:vx,y:vy}=c.direction,bb=c.bounds,span=Math.hypot(bb.maxX-bb.minX,bb.maxY-bb.minY);
+ const point=(x,y)=>({x:x||0,y:y||0,z:0}),along=p=>(p.x-a.x)*ux+(p.y-a.y)*uy,candidates=[];
+ for(const side of requiredSide===null?['left','right']:[requiredSide]){
+  m.spend();const sign=side==='left'?1:-1,nx=-uy*sign,ny=ux*sign,away=vx*nx+vy*ny;
+  if(!(away>0))continue;
+  const normal=p=>(p.x-a.x)*nx+(p.y-a.y)*ny;
+  let outer=-Infinity;
+  for(const x of [bb.minX,bb.maxX])for(const y of [bb.minY,bb.maxY]){m.spend();outer=Math.max(outer,normal({x,y}));}
+  const travel=Math.max(pad,(Math.max(outer+pad,r+pad)-normal(c.entry))/away);
+  if(!Number.isFinite(travel)||travel>2*(span+r+pad))continue;
+  for(const t of [travel,travel+2*rad+1]){
+   m.spend();const first=point(c.entry.x+vx*t,c.entry.y+vy*t),h=normal(first),s=along(first);
+   const inset=Math.min(len/2,r+pad);
+   for(const distance of new Set([Math.max(pad,Math.min(len-pad,s)),Math.max(inset,Math.min(len-inset,s)),pad,len-pad])){
+    m.spend();if(!(distance>rad+.001&&len-distance>rad+.001&&h-r>rad+.001))continue;
+    const corner=point(a.x+ux*distance+nx*h,a.y+uy*distance+ny*h);
+    if(Math.hypot(first.x-corner.x,first.y-corner.y)<=rad+.001)continue;
+    const end=point(a.x+ux*distance+nx*r,a.y+uy*distance+ny*r);
+    candidates.push({roadId:road.id,station:{kind:'roadStation',distance,side},end,bends:[first,corner],length:t+Math.hypot(first.x-corner.x,first.y-corner.y)+h-r});
+   }
+  }
+ }
+ candidates.sort((a,b)=>{m.spend();return a.length-b.length||a.station.distance-b.station.distance||(a.station.side<b.station.side?-1:a.station.side>b.station.side?1:0);});
+ for(const plan of candidates){
+  m.spend();const points=nwRepairPoints(c,plan),path={...c.path,geometry:{...c.path.geometry,points}},connection={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:plan.station}};
+  try{nwValidateCandidatePath(points,m);nwValidateExclusiveAccessRoute(path,c.binding,connection,c.es,m);return plan;}
+  catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;}
+ }
+ return null;
+}
 function nwValidatedMovementStation(c,road,m,allowBent,requiredSide=null){
  if(road?.kind!=='road'||road.payload.rights!=='public'||!allowBent&&road.geometry.interior.length)return null;
  const original=allowBent?nwRepairMovementStation(c,road,m,requiredSide):nwRepairStation(c,road,m);
@@ -203,7 +244,7 @@ function nwValidatedMovementStation(c,road,m,allowBent,requiredSide=null){
  const bounds=c.bounds??nwAccessConsumerBounds(c.es.get(c.binding.sourceId),m);
  let route;
  try{route=nwAccessBentFrontage({...c,direction,bounds},road,m,requiredSide,true);}
- catch(error){if(!nwIsEngineRefusal(error,'access','geometry','relationships'))throw error;return null;}
+ catch(error){if(!nwIsEngineRefusal(error,'access','geometry','relationships'))throw error;return c.farFace?nwFarFaceStation({...c,direction,bounds},road,m,requiredSide):null;}
  const points=c.entranceEnd==='start'?route.points:[...route.points].reverse();
  let length=0;for(let i=0;i<points.length-1;i++){m.spend();length+=nwRoadSegmentMetrics(points,i).length;}
  return {roadId:road.id,station:route.station,end:points.at(-1),...(points.length>2?{bends:points.slice(1,-1)}:{}),length};

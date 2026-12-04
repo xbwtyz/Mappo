@@ -122,7 +122,7 @@ function nwRotationStage(base,context,m,strategy,reviewed=null,preferBetter=fals
    // and actual local clearance before provider ranking; keep moving-road
    // and group rotation contracts unchanged.
    const validateRoutes=movingBuilding&&!movingRoad&&context.selected.size===1&&old.geometry.points.length>2;
-   const directional={bounds,stagedFace:validateRoutes};
+   const directional={bounds,stagedFace:validateRoutes,farFace:validateRoutes};
    const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,directional,allowBent,validateRoutes):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,directional,allowBent,preferBetter,validateRoutes):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,directional,allowBent,true,validateRoutes);
    if(row)rows.delete(connection.id);
    const roadId=repair.roadId||connection.targetId;
