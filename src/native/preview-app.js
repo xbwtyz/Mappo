@@ -651,7 +651,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     const operation=d.kind==='parcel'?(d.targetId?'land-reshape-polygon':'land-create-polygon'):(d.targetId?'container-reshape-polygon':'container-create-polygon');
     q={operation,polygons,...(d.targetId?{targetId:d.targetId}:d.kind==='parcel'?{}:{containerKind:d.kind})};
    }
-   previewEditorRequest(q);el('nw-preview-label').textContent='REVIEW — land drawing · E applies';paint();
+   previewEditorRequest(q,d.kind==='building'?{session:d.base.session,revision:d.base.revision}:undefined);el('nw-preview-label').textContent='REVIEW — land drawing · E applies';paint();
   }catch(error){if(d.base===host.view()&&!review){landDraft=d;d.hover=null;}reportError(error);paint();}
  }
  function startSharedEdgePick(targetId,otherId){
