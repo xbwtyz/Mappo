@@ -1004,6 +1004,31 @@ for(const engine of [chromium,firefox]){
    assert(Math.abs(stamped.geometry.transform.y-original.geometry.transform.y-36)<=stampTolerance);
    console.log('ROYAL_STAMP '+JSON.stringify({engine:engine.name(),liveImmutable:true,cancel:true,clickReview:true,apply:true,pose:true}));
    await setupDraw();assert.match(await get('nw-clipboard-status').textContent(),/empty/i);
+   // Mounted public hierarchy Review/Apply; original endpoints and unselected
+   // member remain untouched. Use explicit IDs rather than hit-test ambiguity.
+   const lineage=await page.evaluate(()=>{
+    const a=window.Mappo,apply=q=>{const r=a.edit.preview(q);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;};
+    const box=x=>({minX:x,minY:600,maxX:x+8,maxY:608});
+    const parent=apply({operation:'container-create',containerKind:'settlement',...box(600)});
+    const region=apply({operation:'container-create',containerKind:'region',...box(612)});
+    const parcel=apply({operation:'land-create',...box(624)});
+    const outsider=apply({operation:'land-create',...box(636)});
+    apply({operation:'admin-attach',sourceId:region,targetId:parent,relationKind:'member-of'});
+    apply({operation:'admin-attach',sourceId:parcel,targetId:region,relationKind:'admin-owner'});
+    apply({operation:'admin-attach',sourceId:outsider,targetId:region,relationKind:'admin-owner'});
+    return {parent,region,parcel,outsider};
+   });
+   const lineageBase=await snapshot(),lineageReview=await page.evaluate(({parent,region,parcel})=>window.Mappo.edit.preview({operation:'replicate',targetIds:[parent,region,parcel],mode:'copy',dx:0,dy:30}),lineage);
+   assert.equal(lineageReview.effects.length,5);assert.deepEqual(await snapshot(),lineageBase);assert(await get('nw-apply').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const lineageAfter=await snapshot(),newByKind=kind=>lineageReview.effects.find(e=>e.kind===kind).id;
+   assert.equal(await get('nw-selection-count').textContent(),'3 selected');
+   assert(lineageAfter.project.world.relations.some(r=>r.kind==='member-of'&&r.sourceId===newByKind('region')&&r.targetId===newByKind('settlement')));
+   assert(lineageAfter.project.world.relations.some(r=>r.kind==='admin-owner'&&r.sourceId===newByKind('parcel')&&r.targetId===newByKind('region')));
+   for(const r of lineageBase.project.world.relations)assert.deepEqual(lineageAfter.project.world.relations.find(x=>x.id===r.id),r);
+   assert(!lineageAfter.project.world.relations.some(r=>r.sourceId===lineage.outsider&&r.targetId===newByKind('region')));
+   console.log('ROYAL_LINEAGE '+JSON.stringify({engine:engine.name(),selectedRoots:3,internalLinks:2,originalsPreserved:true,reviewImmutable:true}));
+   await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }
   // RC-7B: prove the actual compiled editor uses the ratified path, not

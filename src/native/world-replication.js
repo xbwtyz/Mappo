@@ -34,9 +34,9 @@ function nwRepContext(base,request,m){
   const incident=inc.get(id)||[],owners=incident.filter(r=>['admin-owner','member-of'].includes(r.kind)&&r.sourceId===id),bindings=incident.filter(r=>r.kind==='access-binding'&&r.sourceId===id);
   const incoming=territory?incident.filter(r=>['admin-owner','member-of'].includes(r.kind)&&r.targetId===id):[];
   if(owners.length+bindings.length+incoming.length!==incident.length)nwRepFail('unsupported incident relationship','UNSUPPORTED_CAPABILITY',[id]);
-  // Boundary-only copies do not acquire incoming members. Explicitly selected
-  // related parent/child roots need a separate hierarchy-remapping contract.
-  if(copy&&owners.some(r=>i.targetIds.includes(r.targetId)))nwRepFail('selected administrative parent and child require hierarchy replication','UNSUPPORTED_CAPABILITY',[id]);
+  // Only explicitly selected roots are duplicated. Incoming members
+  // outside the selection remain attached to their original territory.
+  // Internal outgoing links are remapped during deterministic reservation replay.
   for(const r of owners){m.spend();require(r.id,copy?'create':'rebind','automated',{guard:true});if(copy)require(r.targetId,'create');}
   let path=null,binding=null,connection=null;
   if(e.kind==='building'&&e.payload.functionalClass==='access-required'){
@@ -119,7 +119,10 @@ function nwRepRecords(c,m,plan=null){
  }
  for(const row of c.rows){
   m.spend();const building=entities.get(id(row.e.id));
-  if(c.copy)for(const r of row.owners){m.spend();relations.set(id(r.id),{...r,id:id(r.id),sourceId:building.id});}
+  if(c.copy)for(const r of row.owners){
+   m.spend();const targetId=idMap.get(r.targetId)??r.targetId;
+   relations.set(id(r.id),{...r,id:id(r.id),sourceId:building.id,targetId});
+  }
   if(!row.path)continue;
   const path=c.copy?{...row.path,id:id(row.path.id),origin:'reconstructed'}:row.path;
   const binding={...row.binding,id:id(row.binding.id),sourceId:building.id,targetId:path.id};

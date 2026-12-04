@@ -1973,7 +1973,7 @@ test('Royal Territories copies boundaries without moving members, with exact par
  const r=api.edit.preview(q),id=r.effects.find(e=>e.kind==='region').id,relId=r.effects.find(e=>e.kind==='member-of').id;
  assert.equal(r.effects.length,2);assert(r.effects.every(e=>e.action==='create'));assert.notEqual(id,region);
  assert.equal(host.view().document.project,base);api.edit.cancel(r.reviewId);
- assert.throws(()=>api.edit.preview({...q,targetIds:[region,parent]}),e=>nwGetDiagnostic(e)?.code==='UNSUPPORTED_CAPABILITY');
+ const pair=api.edit.preview({...q,targetIds:[region,parent]});assert.equal(pair.effects.length,3);api.edit.cancel(pair.reviewId);assert.equal(host.view().document.project,base);
  assert.throws(()=>api.edit.preview({...q,mode:'mirror-x',dx:0}),e=>nwGetDiagnostic(e)?.code==='UNSUPPORTED_CAPABILITY');
  const again=apply(q);assert.deepEqual(again.effects,r.effects);
  const after=host.view().document.project,copy=api.world.getEntity(id);
@@ -1989,4 +1989,48 @@ test('Royal Territories copies boundaries without moving members, with exact par
  const s=apply({operation:'replicate',targetIds:[parent],mode:'copy',dx:40,dy:0});
  const sid=s.effects.find(e=>e.kind==='settlement').id;assert.equal(s.effects.length,1);assert(!host.view().document.project.world.relations.some(r=>r.targetId===sid));
  assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(host.save()).document.project),nwCanonicalWorldBytes(host.view().document.project));
+});
+
+test('Royal Lineage copies exactly selected hierarchy, remaps internal links, retains external parents and excludes unselected descendants',()=>{
+ const {api,host}=fixture(),apply=q=>{const r=api.edit.preview(q);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r;};
+ const rect=(x,y)=>({minX:x,minY:y,maxX:x+8,maxY:y+8});
+ const outer=apply({operation:'container-create',containerKind:'settlement',...rect(5000,5000)}).effects[0].id;
+ const parent=apply({operation:'container-create',containerKind:'settlement',...rect(5010,5000)}).effects[0].id;
+ const region=apply({operation:'container-create',containerKind:'region',...rect(5020,5000)}).effects[0].id;
+ const parcel=apply({operation:'land-create',...rect(5030,5000)}).effects[0].id;
+ const building=apply({operation:'building-create',...rect(5040,5000),height:3,angleDegrees:37}).effects[0].id;
+ const outsider=apply({operation:'land-create',...rect(5050,5000)}).effects[0].id;
+ const attach=(sourceId,targetId,relationKind)=>apply({operation:'admin-attach',sourceId,targetId,relationKind}).effects[0].id;
+ attach(parent,outer,'member-of');attach(region,parent,'admin-owner');attach(parcel,region,'admin-owner');attach(building,region,'member-of');attach(outsider,region,'admin-owner');
+ const base=host.view().document.project,ids=[parent,region,parcel,building],q={operation:'replicate',targetIds:ids,mode:'copy',dx:0,dy:30};
+ const chosen=nwChooseReplication(base,q,nwCreateStructureMeter(2000000));
+ const result=nwBuildReviewedReplication(base,q,chosen.plan,nwCreateStructureMeter(4000000));
+ const map=new Map(chosen.plan.reservation.addresses.map(r=>[r.key,r.id]));
+ assert.equal(chosen.proposal.effects.length,8);assert.equal(map.size,8);assert(!map.has(outsider));assert(!map.has(outer));
+ assert.deepEqual(result.project,chosen.proposal.project);
+ nwVerifyReplicationDelta(base,result.project,q,chosen.plan,result.effects,nwCreateStructureMeter(4000000));
+ const r=api.edit.preview(q);assert.deepEqual(r.effects,result.effects);assert.equal(host.view().document.project,base);
+ api.edit.cancel(r.reviewId);const reverse=api.edit.preview({...q,targetIds:[...ids].reverse()});assert.deepEqual(reverse.effects,r.effects);api.edit.cancel(reverse.reviewId);
+ const approved=apply(q);assert.deepEqual(approved.effects,r.effects);
+ const after=host.view().document.project;
+ assert.equal(after.world.entities.length,base.world.entities.length+4);assert.equal(after.world.relations.length,base.world.relations.length+4);
+ for(const e of base.world.entities)assert.deepEqual(after.world.entities.find(x=>x.id===e.id),e);
+ for(const e of base.world.relations)assert.deepEqual(after.world.relations.find(x=>x.id===e.id),e);
+ for(const id of ids){
+  const a=base.world.entities.find(e=>e.id===id),b=after.world.entities.find(e=>e.id===map.get(id));
+  assert.equal(b.kind,a.kind);assert.deepEqual(b.payload,a.payload);
+  if(a.kind==='building')assert.deepEqual(b.geometry.transform,{...a.geometry.transform,y:a.geometry.transform.y+30});
+  else assert.deepEqual(b.geometry.polygons,a.geometry.polygons.map(p=>({outer:p.outer.map(v=>({...v,y:v.y+30})),holes:p.holes.map(h=>h.map(v=>({...v,y:v.y+30})))})));
+ }
+ for(const old of base.world.relations.filter(r=>ids.includes(r.sourceId))){
+  const copy=after.world.relations.find(r=>r.id===map.get(old.id));
+  assert.deepEqual(copy,{...old,id:map.get(old.id),sourceId:map.get(old.sourceId),targetId:map.get(old.targetId)??old.targetId});
+ }
+ assert(!after.world.relations.some(r=>r.sourceId===outsider&&r.targetId===map.get(region)));
+ const altered=structuredClone(after),internal=altered.world.relations.find(r=>r.sourceId===map.get(parcel));
+ internal.targetId=region;
+ assert.throws(()=>nwVerifyReplicationDelta(base,altered,q,chosen.plan,result.effects,nwCreateStructureMeter(4000000)),e=>nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');
+ nwValidateRelationships(after);
+ api.edit.undo();assert.deepEqual(host.view().document.project.world.relations,base.world.relations);api.edit.redo();assert.deepEqual(host.view().document.project,after);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(host.save()).document.project),nwCanonicalWorldBytes(after));
 });
