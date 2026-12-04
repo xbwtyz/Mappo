@@ -62,3 +62,16 @@ test('independent authority and shared budget fail closed',()=>{
  assert.throws(()=>nwVerifyGroupMovementDelta(locked,next,q,r.plan,r.proposal.effects),/hard-protected/);
  assert.deepEqual(p,before);
 });
+
+test('RL-A2 verifier rejects tampered region and settlement displacement independently',()=>{
+ const p=gen(),before=structuredClone(p),ids=['region','settlement','parcel'].map(kind=>es(p,kind)[0].id),q=req(ids,10,5);
+ const r=nwChooseGroupCandidate(p,q),{project,effects}=r.proposal;
+ assert.equal(r.plan.strategy,'direct');
+ assert.deepEqual(nwVerifyGroupMovementDelta(p,project,q,r.plan,effects),effects);
+ for(const kind of ['region','settlement']){
+  const bad=structuredClone(project),target=get(bad,es(p,kind)[0].id);
+  target.geometry.polygons[0].outer[0].x+=1;
+  assert.throws(()=>nwVerifyGroupMovementDelta(p,bad,q,r.plan,effects),new RegExp('exact '+kind+' displacement'));
+ }
+ assert.deepEqual(p,before);
+});

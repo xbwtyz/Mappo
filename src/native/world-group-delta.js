@@ -119,7 +119,7 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
   }
   if(selected.has(e.id)&&['parcel','region','settlement'].includes(e.kind)){
    const polygons=e.geometry.polygons.map(p=>{m.spend();return {outer:p.outer.map(shift),holes:p.holes.map(h=>h.map(shift))};});
-   if(!eq({...e,geometry:{...e.geometry,polygons}},n))nwGroupDeltaFail('exact area displacement differs: '+e.id);
+   if(!eq({...e,geometry:{...e.geometry,polygons}},n))nwGroupDeltaFail('exact '+e.kind+' displacement differs: '+e.id);
    mark(e,'translate');continue;
   }
   if(e.kind!=='accessPath'&&!eq(e,n))nwGroupDeltaFail('unrelated entity changed: '+e.id);
