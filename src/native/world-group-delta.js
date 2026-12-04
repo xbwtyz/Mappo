@@ -50,8 +50,8 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
  // Bent provider admission uses the same fixed-provider geometry kernel
  // with independently derived original records and actual staged roots.
  // No candidate builder, provider discovery or proposed effects trusted.
- if(validateRoutes||(allowBent&&(road.geometry.interior.length||originalRoad.geometry.interior.length))||old.length===4||vx!==0&&vy!==0||consumer.geometry.transform.rotation!==0){
-  const dx=move?i.dx:0,dy=move?i.dy:0,alternate=road.id!==originalRoad.id||validateRoutes&&newEdge.payload.targetPort.side!==edge.payload.targetPort.side;
+ if(validateRoutes===true||(allowBent&&(road.geometry.interior.length||originalRoad.geometry.interior.length))||old.length===4||vx!==0&&vy!==0||consumer.geometry.transform.rotation!==0){
+  const dx=move?i.dx:0,dy=move?i.dy:0,alternate=road.id!==originalRoad.id||validateRoutes===true&&newEdge.payload.targetPort.side!==edge.payload.targetPort.side;
   const row=alternate?{connectionId:edge.id,roadId:road.id,side:newEdge.payload.targetPort.side,distance:newEdge.payload.targetPort.distance}:null;
   const repair=alternate?nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,dx,dy,row,m,false,allowBent,true,validateRoutes):nwAccessGroupSameProvider(path,binding,edge,road,positions,dx,dy,m,false,allowBent,validateRoutes);
   const station=newEdge.payload.targetPort;
@@ -65,7 +65,7 @@ function nwGroupDeltaRepair(path,binding,edge,originalRoad,road,positions,move,i
  // replaced only by a strictly better route (no provider rediscovery).
  if(road.id!==originalRoad.id){
   const row={connectionId:edge.id,roadId:road.id,side:newEdge.payload.targetPort.side,distance:newEdge.payload.targetPort.distance};
-  nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,move?i.dx:0,move?i.dy:0,row,m,false,allowBent,true);
+  nwAccessGroupReviewed(path,binding,edge,positions.get(originalRoad.id),positions,move?i.dx:0,move?i.dy:0,row,m,false,allowBent,true,validateRoutes);
  }
  if((vx===0)===(vy===0))nwGroupDeltaFail('invalid original entrance departure');
  const port=consumer.payload.ports.find(p=>{m.spend();return p.key===binding.payload.entrance.key;});
@@ -154,7 +154,7 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
    const providerChanged=nr.targetId!==edge.targetId,sideChanged=nr.payload.targetPort.side!==edge.payload.targetPort.side;
    const alternate=providerChanged||junctions.size===0&&sideChanged;
    if(alternate&&strategy!=='alternate-provider'||!alternate&&sideChanged)nwGroupDeltaFail('unauthorized provider or side change');
-   nwGroupDeltaRepair(path,binding,edge,provider,road,next,moves,i,n,nr,m,junctions.size===0||strategy==='same-provider'&&road.geometry.interior.length>0,junctions.size===0);
+   nwGroupDeltaRepair(path,binding,edge,provider,road,next,moves,i,n,nr,m,junctions.size===0||strategy==='same-provider'&&road.geometry.interior.length>0,junctions.size===0?true:'moving-network');
    for(const id of [binding.id,provider.id,road.id]){m.spend();repairGuards.add(id);}
    if(!eq(path,n)){mark(path,'reshape');repairs++;}
    if(!eq(edge,nr)){mark(edge,'rebind');repairs++;}

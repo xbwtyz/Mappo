@@ -66,7 +66,7 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
    const row=reviewedRows.get(r.id);
    // C1c: admit bent providers only when the entire road network stays stationary.
    const allowBent=inventory.movedJunctionIds.length===0||strategy==='same-provider'&&road.geometry.interior.length>0;
-   const validateRoutes=inventory.movedJunctionIds.length===0;
+   const validateRoutes=inventory.movedJunctionIds.length===0?true:'moving-network';
    const repair=strategy==='alternate-provider'?(reviewed===null?nwAccessGroupReassign(path,binding,r,road,after,mx,my,authority,m,false,allowBent,preferBetter,validateRoutes):nwAccessGroupReviewed(path,binding,r,road,after,mx,my,row,m,false,allowBent,true,validateRoutes)):nwAccessGroupSameProvider(path,binding,r,road,after,mx,my,m,false,allowBent,validateRoutes);
    if(row)reviewedRows.delete(r.id);
    const roadId=repair.roadId||road.id;
@@ -78,7 +78,7 @@ export function nwBuildGroupTranslation(base,request,m=nwCreateStructureMeter(),
    if(roadId!==road.id||repair.station.distance!==t.distance||repair.station.side!==t.side){
     const replacement={...r,targetId:roadId,payload:{...r.payload,targetPort:repair.station}};
     // A stationary provider side change is also a reviewed reassignment.
-    if(roadId!==road.id||strategy==='alternate-provider'&&validateRoutes&&repair.station.side!==t.side){m.spend();reassignments.push({connectionId:r.id,roadId,side:repair.station.side,distance:repair.station.distance});nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:replacement});}
+    if(roadId!==road.id||strategy==='alternate-provider'&&validateRoutes===true&&repair.station.side!==t.side){m.spend();reassignments.push({connectionId:r.id,roadId,side:repair.station.side,distance:repair.station.distance});nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:replacement});}
     changedEdges.set(r.id,replacement);
     mark({id:r.id,kind:r.kind,action:'rebind',actor:'automated'});repairs++;
    }

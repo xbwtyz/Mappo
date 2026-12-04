@@ -5,7 +5,7 @@ import { nwGenerateTown } from '../src/native/town-generator.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 import { nwBuildGroupTranslation } from '../src/native/world-group-translation.js';
 import { nwChooseGroupCandidate,nwBuildReviewedGroup,nwNormalizeCoordinated,nwChooseCoordinated,nwBuildCoordinated,nwVerifyCoordinatedDelta } from '../src/native/world-coordinator.js';
-import { nwGroupRouteImproves,nwGroupRouteScores,nwCompareAccessScores,nwAccessGroupReassign,nwAccessRouteScore,nwAccessRoadDistance } from '../src/native/world-access.js';
+import { nwGroupRouteImproves,nwGroupRouteScores,nwCompareAccessScores,nwAccessGroupReassign,nwAccessGroupSameProvider,nwAccessRouteScore,nwAccessRoadDistance } from '../src/native/world-access.js';
 import { nwChooseRotation,nwBuildReviewedRotation,nwVerifyReviewedRotationDelta } from '../src/native/world-rotation-edit.js';
 import { nwChooseScale,nwBuildScale,nwBuildReviewedScale,nwVerifyReviewedScaleDelta } from '../src/native/world-scale-edit.js';
 import { nwVerifyGroupDelta } from '../src/native/world-group-delta.js';
@@ -368,4 +368,23 @@ test('owner full-city single movement shares stationary group recovery and exact
   nwValidateRelationships(after,nwCreateStructureMeter());assert.deepEqual(p,original);
   console.log('OWNER_SINGLE_ACCESS '+JSON.stringify({building:id.split(':').at(-1),dx:-12,dy,providerY,side:next.payload.targetPort.side,road:next.targetId,sameRoad:next.targetId===edge.targetId,length:score(points,next.targetId).length,groupLength:score(group.points,group.roadId).length,reviewWork:root.snapshot().spent}));
  }
+});
+
+test('II-C3 moving-network admission rejects an obstructed ordinary station before ranking',()=>{
+ const p=gen(),roads=es(p,'road'),q=req(roads.map(e=>e.id),0,1);
+ const moved=nwBuildGroupTranslation(p,q,nwCreateStructureMeter(),'same-provider').project;
+ const path=es(p,'accessPath')[0],binding=p.world.relations.find(e=>e.kind==='access-binding'&&e.targetId===path.id),connection=p.world.relations.find(e=>e.kind==='connection'&&e.sourceId===path.id);
+ const staged=new Map(moved.world.entities.map(e=>[e.id,e])),road=staged.get(connection.targetId);
+ const repair=(mode)=>nwAccessGroupSameProvider(path,binding,connection,road,staged,0,0,nwCreateStructureMeter(),false,false,mode);
+ const ordinary=repair(false);assert.deepEqual(repair('moving-network'),ordinary);
+ // Isolated local admission witness: add a synthetic crossing corridor to the
+ // staged geometry, not to the accepted project or its relationship graph.
+ const a=ordinary.points[0],b=ordinary.points[1],x=(a.x+b.x)/2,y=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+ assert(len>0);
+ const j=staged.get(road.payload.startId),start='local-blocker-start',end='local-blocker-end',blocker='local-blocker-road';
+ staged.set(start,{...j,id:start,geometry:{...j.geometry,position:{x:x-dy/len*10,y:y+dx/len*10,z:0}}});
+ staged.set(end,{...j,id:end,geometry:{...j.geometry,position:{x:x+dy/len*10,y:y-dx/len*10,z:0}}});
+ staged.set(blocker,{...road,id:blocker,geometry:{...road.geometry,interior:[]},payload:{...road.payload,startId:start,endId:end}});
+ assert.deepEqual(repair(false),ordinary);
+ assert.throws(()=>repair('moving-network'),/no eligible same-provider same-side station/);
 });
