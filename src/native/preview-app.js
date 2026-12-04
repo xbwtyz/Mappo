@@ -67,7 +67,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreateEditorHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null;
- let landDraft=null;
+ let landDraft=null,vertexReturnTool='select';
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
  let inspectorInfo=null,inspectorRoots=[],disconnectedIds=[],presentedConnectivity=null;
@@ -93,7 +93,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const label=name=>nwPreferenceLabel(keys[name]);
   el('nw-pref-help').textContent='Hover to inspect; click to select. '+label('cycle')+' cycles overlapping objects; right-click to select or add an overlap. Hold '+label('move')+' + left drag to move the selection; ordinary drag pans. Shift + click toggles selection; Shift + drag adds enclosed objects.';
   el('nw-pref-nudge-help').textContent='Nudge: up '+label('up')+', down '+label('down')+', left '+label('left')+', right '+label('right')+'. Delete previews deletion; '+label('apply')+' applies, Esc cancels.';
-  el('nw-pref-axis-help').textContent=label('axisX')+' / '+label('axisY')+': toggle X / Y drag axis before grabbing.';
+  el('nw-pref-axis-help').textContent=label('axisX')+' / '+label('axisY')+': toggle X / Y drag axis before grabbing. '+label('vertices')+': toggle vertex editing.';
   el('nw-apply').textContent='Apply reviewed edit ('+label('apply')+')';
   for(const hint of doc.querySelectorAll('[data-nw-apply-key]'))hint.textContent=label('apply');
  }
@@ -199,6 +199,19 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  let frontageGuide=null,vertexGuide=null,vertexBase=null,vertexKeys=[];
  function vertexMode(){return el('nw-vertex-mode').value;}
+ function exitVertexMode(){
+  const prior=vertexReturnTool;vertexReturnTool='select';clearReview();el('nw-vertex-mode').value='off';vertexKeys=[];syncVertexOptions();
+  if(['vertices','road-shape'].includes(workbench.active())){if(!editorCommands.describe(prior)?.enabled||!workbench.activate(prior))workbench.activate('select');}
+  paint();status('Vertex mode exited');
+ }
+ function toggleVertexMode(){
+  if(vertexMode()!=='off'){exitVertexMode();return;}
+  const tool=inspectorInfo?.kind==='road'?'road-shape':'vertices',command=editorCommands.describe(tool);
+  if(selectedIds.length!==1||!vertexGuide||!command?.enabled){status(command?.reason||'Select one editable area, road or access path',true);return;}
+  const current=workbench.active();vertexReturnTool=['select','move','rotate','scale'].includes(current)?current:'select';
+  clearReview();if(!workbench.activate(tool))return;
+  el('nw-vertex-mode').value='points';vertexKeys=[];el('nw-frontage-pick').checked=false;syncVertexOptions();paint();status('Vertex point mode · '+nwPreferenceLabel(editorPreferences.keys.vertices)+' or Esc exits');
+ }
  function syncVertex(view){
   vertexBase=view;vertexGuide=selectedId?nwVertexGuide(view.plan,selectedId):null;vertexKeys=[];el('nw-vertex-replacement').value='';
   el('nw-vertex-mode').disabled=!vertexGuide;if(!vertexGuide)el('nw-vertex-mode').value='off';
@@ -1555,13 +1568,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(editable(e.target))return;
   if(surveyMode!=='off'){if(e.key==='Escape'){e.preventDefault();surveyReset(true);paint();}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();el('nw-survey-back').click();}return;}
   if(e.key==='Escape'&&el('nw-frontage-pick').checked){e.preventDefault();el('nw-frontage-pick').checked=false;paint();return;}
-  if(e.key==='Escape'&&vertexMode()!=='off'){e.preventDefault();el('nw-vertex-mode').value='off';vertexKeys=[];syncVertexOptions();paint();return;}
+  if(e.key==='Escape'&&vertexMode()!=='off'){e.preventDefault();exitVertexMode();return;}
   if(e.key==='Escape'&&selectedIds.length>1){e.preventDefault();inspect(null);return;}
   const key=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='z'){
    e.preventDefault();if(review){blocked();return;}if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replayFromUI(e.shiftKey?'redo':'undo');return;
   }
   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||gesture)return;
+  if(key===editorPreferences.keys.vertices){e.preventDefault();if(!e.repeat)toggleVertexMode();return;}
   if(key===editorPreferences.keys.move){e.preventDefault();if(!e.repeat&&workbench.canTranslate())moveKey=true;return;}
   if(key===editorPreferences.keys.axisX||key===editorPreferences.keys.axisY){e.preventDefault();if(!e.repeat){const axis=key===editorPreferences.keys.axisX?'x':'y',field=el('nw-drag-axis');field.value=field.value===axis?'free':axis;}return;}
   if(key===editorPreferences.keys.cycle&&hoverPoint){e.preventDefault();if(!e.repeat)try{selectAt(hoverPoint,true);}catch(err){reportError(err);}return;}

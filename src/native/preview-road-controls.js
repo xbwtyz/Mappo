@@ -51,7 +51,7 @@ export function nwCreateRoadControls(doc,aside,advancedPanel){
  function restore(){for(const {node,mark} of homes.values())mark.after(node);sharedAt=null;vertexAt=null;}
  function routeVertices(parent){if(vertexAt===parent)return;for(const id of vertexIds)parent.append(homes.get(id).node);vertexAt=parent;}
  function routeShared(parent){if(sharedAt===parent)return;for(const id of shared){const node=homes.get(id).node;if(parent===connection)parent.insertBefore(node,get('nw-road-create'));else parent.append(node);}sharedAt=parent;}
- function allowed(tool,kind,count){return tool==='road-shape'?kind==='road':tool==='road-create'?count<=1:tool==='road-topology'?['road','junction'].includes(kind):tool==='vertices'?['parcel','building','accessPath'].includes(kind):true;}
+ function allowed(tool,kind,count){return tool==='road-shape'?kind==='road':tool==='road-create'?count<=1:tool==='road-topology'?['road','junction'].includes(kind):tool==='vertices'?['parcel','building','accessPath','region','settlement'].includes(kind):true;}
  return Object.freeze({allowed,
   render(tool,{advanced=false,busy=false,kind,count}){
    if(compact!==!advanced){if(advanced)restore();else borrow();compact=!advanced;}
@@ -60,7 +60,7 @@ export function nwCreateRoadControls(doc,aside,advancedPanel){
    topology.hidden=advanced||tool!=='road-topology';topology.disabled=busy||!['road','junction'].includes(kind);
    split.hidden=crossing.hidden=kind!=='road';merge.hidden=weld.hidden=kind!=='junction';
    if(!advanced)routeShared(tool==='road-topology'&&kind==='road'?crossFields:connection);
-   vertices.hidden=advanced||tool!=='vertices';vertices.disabled=busy||!['parcel','building','accessPath'].includes(kind);
+   vertices.hidden=advanced||tool!=='vertices';vertices.disabled=busy||!['parcel','building','accessPath','region','settlement'].includes(kind);
    if(!advanced)routeVertices(tool==='vertices'?areaFields:points);
    const edges=get('nw-vertex-mode').querySelector('option[value="edges"]');
    edges.disabled=!advanced&&(tool==='road-shape'||tool==='vertices'&&kind==='accessPath');

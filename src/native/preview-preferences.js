@@ -1,7 +1,7 @@
 // RE-19: local editor preferences only; no world or authority access.
 export const NW_PREF_KEY='mappo.native.preferences.v1';
 export const NW_PREF_LIMIT=4096;
-export const NW_PREF_KEYS=Object.freeze({move:'q',apply:'e',cycle:'c',axisX:'x',axisY:'y',up:'w,arrowup',down:'s,arrowdown',left:'a,arrowleft',right:'d,arrowright'});
+export const NW_PREF_KEYS=Object.freeze({move:'q',apply:'e',cycle:'c',axisX:'x',axisY:'y',up:'w,arrowup',down:'s,arrowdown',left:'a,arrowleft',right:'d,arrowright',vertices:'v'});
 export const NW_PREF_FIELDS=Object.freeze({
  'nw-nudge-step':Object.freeze({value:'1',min:.001,max:100}),
  'nw-live-snap':Object.freeze({value:false}),
@@ -20,7 +20,9 @@ export function nwValidatePreferences(value){
  if(!value||value.version!==1||!value.keys||!value.fields)throw Error('Unsupported editor preferences');
  const out=nwPreferenceDefaults(),used=new Set();
  for(const name of Object.keys(NW_PREF_KEYS)){
-  const raw=value.keys[name];
+  // Older local preference records predate the vertex binding. Keep every
+  // existing assignment, choosing an unused key if V was already taken.
+  const raw=name==='vertices'&&!Object.hasOwn(value.keys,name)?['v',...'abcdefghijklmnopqrstuvwxy'].find(k=>!used.has(k)):value.keys[name];
   if(typeof raw!=='string'||raw.length>24)throw Error('Invalid shortcut: '+name);
   const keys=raw.toLowerCase().split(',').map(k=>k.trim()),direction=['up','down','left','right'].includes(name);
   if(keys.length>(direction?2:1)||keys.some(k=>!/^(?:[a-y]|arrowup|arrowdown|arrowleft|arrowright)$/.test(k)))throw Error('Use a letter A–Y or arrow key for '+name);

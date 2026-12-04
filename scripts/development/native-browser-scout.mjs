@@ -97,6 +97,27 @@ for(const engine of [chromium,firefox]){
    await get('nw-tool-select').click();await get('nw-fit').click();
    console.log('ROYAL_FREEDOM '+JSON.stringify({engine:engine.name(),selection:true,toolSwitch:true,clear:true,sameToolPreserved:true,zoomPreserved:true,staleRejected:true,historyUnchanged:true}));
   }
+  {
+   const id=base.project.world.entities.find(e=>e.kind==='parcel').id,h=await page.evaluate(()=>window.Mappo.edit.history());
+   await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(id);await get('nw-tool-move').click();
+   const pending=await page.evaluate(id=>window.Mappo.edit.preview({operation:'translate',targetId:id,dx:1,dy:0}),id);
+   const press=async key=>{await get('nw-map').focus();await page.keyboard.press(key);};
+   await press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'points');assert.equal(await get('nw-tool-vertices').getAttribute('aria-pressed'),'true');
+   assert.equal(await get('nw-selected-id').textContent(),id);assert(await get('nw-apply').isDisabled());
+   assert.equal(await page.evaluate(r=>{try{window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id));return 'accepted';}catch(e){return e.diagnostic?.code;}},pending),'STALE_REVIEW');
+   await press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'off');assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');assert.equal(await get('nw-selected-id').textContent(),id);
+   await press('v');await press('Escape');assert.equal(await get('nw-vertex-mode').inputValue(),'off');assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');
+   await get('nw-preferences').evaluate(el=>{el.open=true;});
+   await get('nw-pref-vertices').fill('b');await get('nw-pref-save').click();
+   assert.equal(await get('nw-pref-vertices').inputValue(),'b');
+   await press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'off');await press('b');assert.equal(await get('nw-vertex-mode').inputValue(),'points');
+   await press('b');assert.equal(await get('nw-vertex-mode').inputValue(),'off');
+   await get('nw-pref-vertices').focus();await page.keyboard.press('b');assert.equal(await get('nw-vertex-mode').inputValue(),'off');
+   await get('nw-pref-reset').click();await get('nw-preferences').evaluate(el=>{el.open=false;});
+   assert.equal(await get('nw-pref-vertices').inputValue(),'v');assert.deepEqual(await snapshot(),base);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),h);
+   await get('nw-tool-select').click();
+   console.log('ROYAL_VERTEX_SHORTCUT '+JSON.stringify({engine:engine.name(),toggle:true,restoreTool:true,selection:true,staleRejected:true,escape:true,customBinding:true,inputSafety:true,historyUnchanged:true}));
+  }
   await page.evaluate(()=>window.Mappo.edit.preview({operation:'translate',targetId:window.__scoutParcel,dx:1,dy:0}));
   await get('nw-apply').click();
   const moved=await snapshot();

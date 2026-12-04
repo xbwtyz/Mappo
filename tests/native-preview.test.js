@@ -441,3 +441,14 @@ test('Royal Freedom F3: gesture consent is limited to exact selected-area transf
  ])assert(!nwEditorRoutineGesture(changed,ids));
  assert(!nwEditorRoutineGesture(base,['a']));assert(!nwEditorRoutineGesture(null,ids));
 });
+
+test('Royal Instruments III: vertex binding is customizable and older preferences retain existing shortcuts',()=>{
+ const fresh=nwPreferenceDefaults();assert.equal(fresh.keys.vertices,'v');
+ const old=structuredClone(fresh);delete old.keys.vertices;assert.deepEqual(nwValidatePreferences(old),fresh);
+ old.keys.apply='v';const upgraded=nwValidatePreferences(old);assert.equal(upgraded.keys.apply,'v');assert.notEqual(upgraded.keys.vertices,'v');
+ assert.deepEqual(Object.fromEntries(Object.entries(upgraded.keys).filter(([key])=>key!=='vertices')),old.keys);
+ const custom={...fresh,keys:{...fresh.keys,vertices:'b'}};assert.equal(nwValidatePreferences(custom).keys.vertices,'b');
+ assert.throws(()=>nwValidatePreferences({...fresh,keys:{...fresh.keys,vertices:'q'}}),/conflict/);
+ let raw=null;const storage=()=>({getItem:()=>raw,setItem:(_,v)=>{raw=v;}});
+ assert(nwSavePreferences(storage,custom));assert.deepEqual(nwLoadPreferences(storage).value,custom);
+});
