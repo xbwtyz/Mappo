@@ -517,7 +517,7 @@ async function calamityHostFactory(){
  source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,url).href));
  function inject(anchor,replacement){assert.equal(source.split(anchor).length,2,'fault anchor changed: '+anchor);source=source.replace(anchor,replacement);}
  inject("geometryMode='scan'}={})","geometryMode='scan',calamity=()=>{}}={})");
- inject('const reservation=service||vertex||frontage','calamity("review-after-choice",m);\n  const reservation=service||vertex||frontage');
+ inject('const reservation=construction?chosen.plan:service||vertex||frontage','calamity("review-after-choice",m);\n  const reservation=construction?chosen.plan:service||vertex||frontage');
  inject('if(service)nwVerifyAccessServiceDelta(project,proposal.project','calamity("review-verifier",m);\n  if(service)nwVerifyAccessServiceDelta(project,proposal.project');
  inject('const project=p.base.document.project;','const project=p.base.document.project;calamity("apply-before-replay",m);');
  inject('if(p.service)nwVerifyAccessServiceDelta(project,next.project','calamity("apply-verifier",m);\n   if(p.service)nwVerifyAccessServiceDelta(project,next.project');
@@ -1903,5 +1903,5 @@ test('RL-A3 functional insertion atomically creates one building and its reviewe
  const beforeUndo=host.view();api.edit.undo();assert.equal(api.world.getEntity(id),null);assert.deepEqual(host.view().document.project.world.entities,base.document.project.world.entities);api.edit.redo();assert.deepEqual(host.view().document.project,beforeUndo.document.project);
  const accepted=host.view();assert.throws(()=>api.edit.preview(q));assert.equal(host.view(),accepted);
  assert.throws(()=>api.edit.preview({...q,frontage:'invalid'}));assert.equal(host.view(),accepted);
- const archive=api.world.exportArchive();api.world.importArchive({text:archive,replace:true});assert.deepEqual(host.view().document.project,after);
+ const archive=api.world.exportArchive();api.world.importArchive({text:archive,replace:true});assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(after));
 });
