@@ -389,3 +389,25 @@ test('RB-2 supports exact T termination, multi-site construction and refuses ove
  assert(multi.effects.some(e=>e.id===a.id&&e.action==='reshape'));assert(multi.effects.some(e=>e.id===b.id&&e.action==='reshape'));
  assert.throws(()=>build([{x:20,y:0},{x:80,y:0}]),/ambiguous-overlap/);
 });
+
+test('II-C4 composed road drawing recovers a blocked stationary provider via final crossroads fragments',()=>{
+ const {f,r,crossing,path,building,binding,edge}=servedMovingCrossroads(),before=structuredClone(f);
+ const q=nwNormalizeRoadEdit({operation:'road-draw',nodes:[{x:-20,y:20},{x:120,y:20}],width:6});
+ const res=nwReserveRoadEdit(f,q),out=nwBuildRoadEdit(f,q,res),w=out.project.world,get=id=>w.entities.find(e=>e.id===id);
+ const c=w.relations.find(e=>e.id===edge.id),provider=get(c.targetId);
+ assert.notEqual(c.targetId,r.id);assert.deepEqual(get(path.id).geometry.points,[p(72,35),p(72,23)]);
+ assert.equal(c.payload.targetPort.side,'left');
+ assert.equal(get(provider.payload.startId).geometry.position.y,20);assert.equal(get(provider.payload.endId).geometry.position.y,20);
+ assert(w.entities.some(e=>e.kind==='junction'&&e.geometry.position.x===40&&e.geometry.position.y===20));
+ assert.deepEqual(get(building.id),building);assert.deepEqual(w.relations.find(e=>e.id===binding.id),binding);
+ assert.deepEqual(get(r.id),r);assert.notDeepEqual(get(crossing.id),crossing);
+ assert(out.effects.some(e=>e.id===path.id&&e.action==='reshape'));assert(out.effects.some(e=>e.id===edge.id&&e.action==='rebind'));
+ assert(!out.effects.some(e=>e.action==='retire'));
+ assert.deepEqual(nwBuildRoadEdit(f,q,res).project,out.project);
+ assert.deepEqual(nwVerifyRoadEditDelta(f,out.project,q,res,out.effects),out.effects);
+ const tampered=structuredClone(out.project);tampered.world.relations.find(e=>e.id===edge.id).payload.targetPort.distance++;
+ assert.throws(()=>nwVerifyRoadEditDelta(f,tampered,q,res,out.effects),/station delta differs/);
+ const locked=structuredClone(f);locked.world.policies.locks.push({targetId:path.id,aspect:'geometry'});
+ assert.throws(()=>nwBuildRoadEdit(locked,q,nwReserveRoadEdit(locked,q)),/hard-protected|permission denied/);
+ assert.deepEqual(f,before);
+});

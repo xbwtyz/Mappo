@@ -5,7 +5,7 @@ import { nwCreateStructureMeter,nwValidateStructure,nwPlanAddresses } from './wo
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import { nwValidateRelationships,nwRetainRoadStation,nwValidateExclusiveAccessRoute } from './world-relationships.js';
 import {nwMoveBentStation} from './world-transformation.js';
-import {nwRepairCrossroadsAccess} from './world-access.js';
+import {nwRepairCrossroadsAccess,nwAccessGroupReassign} from './world-access.js';
 import { nwSegmentRelation,nwOrientation,nwGeometrySegmentsNear,nwRoadCentreline,nwValidateRoadCorridorContact,nwRoadTerminalDegrees,nwBoundedStraightInterior,NW_ROAD_CONSTRUCTION_DEVIATION } from './world-geometry.js';
 const NW_CROSSROADS_CONTACT_LIMIT=256;
 const nwCrossroadsFail=(message,code='INVALID_INPUT',evidence={})=>{throw new NwDiagnosticError(code,'Native crossroads: '+message,evidence,'crossroads');};
@@ -374,6 +374,7 @@ function nwForgePlan(base,staged,m,drawingIds=null){
  const finalEntities=new Map(es);
  for(const e of replacements.values()){m.spend();finalEntities.set(e.id,e);}
  for(const e of created){m.spend();finalEntities.set(e.id,e);}
+ let drawingAuthority=null;
  stationEdges.sort((a,b)=>{m.spend();return nwCrossroadsCompare(a.id,b.id);});
  for(const edge of stationEdges){
   m.spend();const locator=edge.payload.targetPort,path=es.get(edge.sourceId),fragments=spans.get(edge.targetId)||[{road:finalEntities.get(edge.targetId),end:Infinity}];
@@ -403,7 +404,19 @@ function nwForgePlan(base,staged,m,drawingIds=null){
    if(!exclusive||!nwIsEngineRefusal(e,'geometry','relationships','crossroads','move'))throw e;
    // Reconstruct only the original path, on a continuation of its own
    // provider and original side. No retirement or fresh access identity.
-   const repair=nwRepairCrossroadsAccess(path,binding,edge,fragments.map(s=>{m.spend();return s.road;}),finalEntities,m);
+   let repair;
+   try{repair=nwRepairCrossroadsAccess(path,binding,edge,fragments.map(s=>{m.spend();return s.road;}),finalEntities,m);}
+   catch(error){
+    // For a drawing obstructing a stationary unsplit provider, the existing
+    // creation recovery policy may select a different locally valid provider.
+    // Keep moving/split-provider continuation semantics unchanged.
+    if(drawingIds===null||changed.has(edge.targetId)||!nwIsEngineRefusal(error,'geometry','relationships','access'))throw error;
+    for(const id of [edge.targetId,path.id,edge.id,binding.id,binding.sourceId])guard(id,'rebind');
+    guard(path.id,'reshape');
+    if(!drawingAuthority)drawingAuthority=nwCreateAuthority({...w,entities:[...finalEntities.values()],allocation:reservation.allocation},m);
+    repair=nwAccessGroupReassign(path,binding,edge,finalEntities.get(edge.targetId),finalEntities,0,0,drawingAuthority,m,false,true,true,true);
+    nwRequireAuthority(drawingAuthority,{id:repair.roadId,actor:'automated',action:'rebind'},{guard:true,defaultAllowed:true});
+   }
    chosen=finalEntities.get(repair.roadId);station=repair.station;points=repair.points;
   }
   const pathChanged=!nwCrossroadsEqual(points,path.geometry.points,m),stationChanged=chosen.id!==edge.targetId||station.distance!==locator.distance||station.side!==locator.side;
