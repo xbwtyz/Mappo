@@ -3,12 +3,13 @@ import {mkdir,readFile,writeFile,readdir,copyFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {plan,seedFor,presetFor} from './royal-inquisition-plan.mjs';
 import {mutants} from './royal-inquisition-mutants.mjs';
+import {urbanTrials} from './royal-inquisition-urban.mjs';
 import {writeErrorAtlas} from './royal-inquisition-atlas.mjs';
 const profile=process.env.MAPPO_INQUISITION_PROFILE,source=process.env.GITHUB_SHA,run=process.env.GITHUB_RUN_ID,attempt=process.env.GITHUB_RUN_ATTEMPT;
 const p=plan(profile),dir='artifacts/royal-inquisition',root='inquisition-lanes';
 if(!/^[a-f0-9]{40}$/.test(source??'')||!/^\d+$/.test(run??'')||attempt!=='1')throw Error('Exact hosted investigation required');
 await mkdir(dir,{recursive:true});
-const errors=[],engine={version:3,source,profile,plannedScenarios:p.count,randomStepsPerScenario:p.steps,chainStepsPerScenario:p.steps/2,cases:[],failures:[],refusals:[],work:[],sensitivity:[],coverage:{reversible:{},chain:{},network:{},presets:{}},lanes:[]};
+const errors=[],engine={version:3,source,profile,plannedScenarios:p.count,randomStepsPerScenario:p.steps,chainStepsPerScenario:p.steps/2,cases:[],failures:[],refusals:[],work:[],sensitivity:[],urban:[],coverage:{reversible:{},chain:{},network:{},presets:{}},lanes:[]};
 const browser={version:3,source,profile,plannedCases:p.browserCount*2,keyTrialsPerCase:p.keyTrials,cases:[],lanes:[]};
 const fail=(label,message)=>errors.push({label,message}),seen=new Set(),equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b),sum=(rows,key)=>rows.reduce((n,r)=>n+(r[key]??0),0);
 for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
@@ -37,6 +38,7 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
    if(kind==='engine'){
     try{info.progress=JSON.parse(await readFile(join(folder,'engine-progress.json'),'utf8'));}catch{}
     engine.failures.push(...r.failures);engine.refusals.push(...r.refusals);engine.work.push(...r.work);
+    if(Array.isArray(r.urban)){const keys=new Set();for(const u of r.urban){const key=u.case+'|'+u.trial;if(!lane.cases.includes(u.case)||!urbanTrials.includes(u.trial)||keys.has(key)||u.seed!==seedFor(u.case)||u.preset!==presetFor(u.case))throw Error('Urban evidence identity mismatch');keys.add(key);engine.urban.push(u);}if(keys.size!==lane.cases.length*urbanTrials.length)fail(label,'Urban coverage incomplete');}else fail(label,'Urban evidence absent');
     if(lane.lane===1){if(Array.isArray(r.sensitivity))engine.sensitivity.push(...r.sensitivity);else fail(label,'Mutation evidence missing');}
     else if(r.sensitivity!==undefined)fail(label,'Unexpected mutation lane');
     if(r.summary?.coverageComplete!==true||r.refusals.length||r.failures.length)fail(label,'Engine coverage/refusal/failure gate');
@@ -47,7 +49,7 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
    }else if(!r.summary||r.summary.failed||r.summary.committed+r.summary.canceled!==lane.cases.length*p.keyTrials)fail(label,'Mounted coverage gate');
    dest.lanes.push(info);
   }catch(e){fail(label,String(e.message));}
-  for(const name of names.filter(n=>/^(?:engine-\d+-(?:initial|failure|refusal-\d+)\.mappo\.json|(?:chromium|firefox)-\d+-failure\.(?:png|mappo\.json))$/.test(n))){
+  for(const name of names.filter(n=>/^(?:engine-\d+-(?:initial|failure|refusal-\d+|urban-\d+-(?:initial|failure))\.mappo\.json|(?:chromium|firefox)-\d+-failure\.(?:png|mappo\.json))$/.test(n))){
    if(seen.has(name)){fail(label,'Duplicate evidence '+name);continue;}seen.add(name);await copyFile(join(folder,name),join(dir,name));
   }
  }
@@ -61,7 +63,9 @@ const sensitivityComplete=equal(observed,expectedMutants)&&engine.sensitivity.ev
 const witnessCount=engine.work.filter(r=>r.independentWitness===true).length,expectedWitness=p.count*(p.steps+p.steps/2+8);
 if(witnessCount!==expectedWitness)fail('engine witness','Independent geometry witnesses '+witnessCount+'/'+expectedWitness);
 if(!sensitivityComplete)fail('engine sensitivity','Missing, inconclusive or surviving mutants: '+engine.sensitivity.filter(r=>!['detected-by-assertion','detected-by-engine-rejection'].includes(r.status)).map(r=>r.id+' ('+r.status+')').join(', '));
-engine.summary={sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+const urbanStatuses=engine.urban.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{}),urbanComplete=engine.urban.length===p.count*urbanTrials.length&&engine.urban.every(r=>['accepted','expected-refusal'].includes(r.status));
+if(!urbanComplete)fail('engine urban','Urban coverage requires review: '+JSON.stringify(urbanStatuses));
+engine.summary={urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 const keys=browser.cases.flatMap(r=>r.keys);
 browser.summary={passed:browser.cases.filter(r=>r.status==='passed').length,failed:browser.cases.filter(r=>r.status==='failed').length,keys:keys.reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:keys.filter(r=>r.status==='committed').length,canceled:keys.filter(r=>r.status==='canceled').length};
 if(browser.cases.length!==browser.plannedCases||browser.summary.committed+browser.summary.canceled!==browser.plannedCases*p.keyTrials||['a','d','w','s'].some(k=>browser.summary.keys[k]!==browser.plannedCases*p.keyTrials/4))fail('browser aggregate','Global mounted coverage incomplete');

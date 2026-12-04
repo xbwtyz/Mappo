@@ -10,6 +10,7 @@ import {assignment,seedFor,presetFor} from './royal-inquisition-plan.mjs';
 import {verifyRequestedGeometry} from './royal-inquisition-witness.mjs';
 import {runSensitivity,isDetected} from './royal-inquisition-mutation.mjs';
 import {mutants} from './royal-inquisition-mutants.mjs';
+import {runUrban,urbanTrials} from './royal-inquisition-urban.mjs';
 
 const profiles={focused:[4,12],standard:[12,24],deep:[24,36]};
 const profile=process.env.MAPPO_INQUISITION_PROFILE;
@@ -17,7 +18,7 @@ if(!Object.hasOwn(profiles,profile))throw Error('Explicit bounded investigation 
 const [,steps]=profiles[profile],dir='artifacts/royal-inquisition',lane=assignment(profile,'engine',process.env.MAPPO_INQUISITION_LANE),count=lane.cases.length;
 mkdirSync(dir,{recursive:true});
 const families=['translate','rotate','scale-uniform','scale-independent'],presets=['small','medium','large'];
-const report={version:2,source:process.env.GITHUB_SHA??null,profile,lane:lane.lane,assignedCases:lane.cases,plannedScenarios:count,randomStepsPerScenario:steps,chainStepsPerScenario:steps/2,cases:[],failures:[],work:[],coverage:{reversible:{},chain:{},network:{},presets:{}},refusals:[]};
+const report={version:2,source:process.env.GITHUB_SHA??null,profile,lane:lane.lane,assignedCases:lane.cases,plannedScenarios:count,randomStepsPerScenario:steps,chainStepsPerScenario:steps/2,cases:[],failures:[],work:[],urban:[],coverage:{reversible:{},chain:{},network:{},presets:{}},refusals:[]};
 const bump=(bucket,key,field='attempted')=>{const r=report.coverage[bucket][key]??={attempted:0,accepted:0,refused:0};r[field]++;};
 const family=q=>q.operation==='group-translate'?'translate':q.operation==='rotate'?'rotate':Object.hasOwn(q,'factorX')?'scale-independent':'scale-uniform';
 function atomicJson(name,value){const path=dir+'/'+name;writeFileSync(path+'.tmp',JSON.stringify(value,null,2)+'\n');renameSync(path+'.tmp',path);}
@@ -105,6 +106,7 @@ for(const i of lane.cases){
  bump('presets',preset);active={case:i,seed,preset};progress('fixture');
  let h,fixture;
  try{
+  runUrban({seed,preset,caseId:i,capture:captureErrorArchive,progress,onRow:row=>{report.urban.push(row);save();}});
   h=nwCreateEditorHost();h.generate({preset,seed,name:'Royal Inquisition '+seed});
   const bounds={minX:1000,minY:1000,maxX:1010,maxY:1010};
   const building=create(h,{operation:'building-create',...bounds,height:3});
@@ -217,12 +219,13 @@ for(const i of lane.cases){
  report.cases.push(row);save();active=null;progress('case-complete');
 }
 if(lane.lane===1){progress('mutation-sensitivity');report.sensitivity=runSensitivity(rows=>{report.sensitivity=[...rows];save();});}
+const urbanComplete=report.urban.length===count*urbanTrials.length&&report.urban.every(r=>['accepted','expected-refusal'].includes(r.status));
 const sensitivityComplete=lane.lane!==1||(report.sensitivity.length===mutants.length&&report.sensitivity.every(isDetected));
 const stats=key=>{const values=report.work.map(r=>r[key]).sort((a,b)=>a-b);return {count:values.length,p50:values.length?values[Math.floor((values.length-1)*.5)]:null,p95:values.length?values[Math.ceil(values.length*.95)-1]:null,max:values.at(-1)??null};};
 const complete=families.every(key=>report.coverage.reversible[key]?.attempted===count*steps/4&&report.coverage.reversible[key]?.accepted===count*steps/4)
  &&Object.values(report.coverage.chain).reduce((sum,r)=>sum+r.attempted,0)===count*steps/2
  &&Object.values(report.coverage.chain).every(r=>r.attempted===r.accepted+r.refused)
  &&lane.cases.every(i=>report.cases.some(r=>r.case===i&&r.status==='passed'));
-report.summary={sensitivityComplete,passed:report.cases.filter(r=>r.status==='passed').length,failed:report.failures.length,coverageComplete:complete,coverage:report.coverage,reviewableRefusals:report.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+report.summary={sensitivityComplete,urbanComplete,urban:{planned:count*urbanTrials.length,observed:report.urban.length,statuses:report.urban.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{})},passed:report.cases.filter(r=>r.status==='passed').length,failed:report.failures.length,coverageComplete:complete,coverage:report.coverage,reviewableRefusals:report.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 save();progress('complete');console.log('ROYAL_INQUISITION_ENGINE '+JSON.stringify(report.summary));
-if(report.cases.length!==count||report.failures.length||!complete||report.refusals.length||!sensitivityComplete)process.exitCode=1;
+if(report.cases.length!==count||report.failures.length||!complete||report.refusals.length||!sensitivityComplete||!urbanComplete)process.exitCode=1;

@@ -8,7 +8,7 @@ export function expectedPoint(p,q){
  if(q.operation==='group-translate'||q.operation==='translate')return {x:p.x+q.dx,y:p.y+q.dy};
  const dx=p.x-q.pivot.x,dy=p.y-q.pivot.y;
  if(q.operation==='rotate'){const a=q.angleDegrees*Math.PI/180;return {x:q.pivot.x+dx*Math.cos(a)-dy*Math.sin(a),y:q.pivot.y+dx*Math.sin(a)+dy*Math.cos(a)};}
- if(q.operation==='scale'&&q.mode==='group')return {x:q.pivot.x+dx*(q.factorX??q.factor),y:q.pivot.y+dy*(q.factorY??q.factor)};
+ if(q.operation==='scale'&&['group','resize'].includes(q.mode))return {x:q.pivot.x+dx*(q.factorX??q.factor),y:q.pivot.y+dy*(q.factorY??q.factor)};
  throw Error('Unsupported independent witness operation');
 }
 export function verifyRequestedGeometry(before,after,q,ids){
