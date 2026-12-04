@@ -12,7 +12,7 @@ import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,n
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
 import { nwVertexGuide,nwVertexPick,nwVertexInsertionHit,nwVertexMovementPoints,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
-import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diagnostics.js';
+import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay,nwDiagnosticAdvice } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
 import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
@@ -231,11 +231,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    panel.dataset.code=d?.code||'REVIEW_RETIREMENT';
    el('nw-diagnostic-code').textContent=d?d.code:'Proposed retirement — not applied';
    el('nw-diagnostic-message').textContent=d?d.message:'Retirement requires explicit approval of the reviewed effects.';
+   el('nw-diagnostic-advice').textContent=nwDiagnosticAdvice(d);
+   const evidence=el('nw-diagnostic-evidence');evidence.replaceChildren();
+   for(const row of overlay.evidence){const li=doc.createElement('li');li.textContent=row.kind+' · '+row.id+' — '+row.codes.join(', ')+(row.sourceId?' · endpoints '+row.sourceId+' → '+row.targetId:'');evidence.append(li);}
+   el('nw-diagnostic-evidence-empty').hidden=overlay.evidence.length>0;
    const refs=d?.geometryRefs||[];el('nw-diagnostic-precision').textContent=refs.map(r=>r.part+' · '+r.recordId+(r.polygonIndex!==undefined?' · polygon '+(r.polygonIndex+1)+' / ring '+r.ringIndex:'')+(r.index!==undefined?' / index '+r.index:'')).join(' | ');
    el('nw-diagnostic-records').textContent=overlay.records.length+' located accepted record(s)'+(overlay.unlocatedCount?' · '+overlay.unlocatedCount+' without drawable geometry':'')+(overlay.causes.length?' · '+overlay.causes.length+' rejected strategy cause(s)':'')+(overlay.retirementCount?' · '+overlay.retirementCount+' proposed retirement(s)':'')+(overlay.records.length?' · outlines show accepted positions, not failed destinations':' · no verified map location');
    el('nw-diagnostic-focus').disabled=!overlay.bounds;
    const list=el('nw-diagnostic-causes');list.replaceChildren();
-   for(const cause of overlay.causes){const li=doc.createElement('li');li.textContent=cause.code+' — '+cause.message;list.append(li);}
+   for(const cause of overlay.causes){const li=doc.createElement('li');li.textContent=cause.code+' — '+cause.message+(cause.affectedRecordIds.length?' · involved: '+cause.affectedRecordIds.join(', '):' · no specific record identified');list.append(li);}
   }else{delete panel.dataset.code;}
   return overlay;
  }

@@ -4,6 +4,33 @@ import { nwGetDiagnostic,nwGetDiagnosticCauses } from './world-diagnostic.js';
 import { nwWorldToScreen } from './preview-renderer.js';
 const nwDiagnosticColors=Object.freeze({geometry:'#c43531',relationship:'#a76612',authority:'#526d99',candidate:'#8b4b8f',retirement:'#bb5425'});
 const nwDiagnosticPriority=['retirement','authority','geometry','relationship','candidate'];
+// Presentation guidance only; a strategy refusal is not a global proof.
+const nwDiagnosticGuidance=Object.freeze({
+ INVALID_INPUT:'Check the entered values or selected controls, then try again.',
+ UNSUPPORTED_CAPABILITY:'This edit is not supported for the current selection or shape. Try a supported tool or a smaller edit.',
+ GEOMETRIC_CONFLICT:'The proposed geometry violates a rule. Adjust the boundary or placement and review again.',
+ RELATIONSHIP_CONFLICT:'The edit conflicts with a connection or relationship. Inspect the involved entrance, route or linked objects.',
+ AUTHORITY_RESTRICTION:'A permission or protection prevents this edit. Inspect the relevant rules and locks.',
+ RESOURCE_EXHAUSTED:'The operation exceeded its bounded work allowance. Try a smaller selection or simpler edit.',
+ STALE_REVIEW:'The edit no longer matches the current city. Select the current geometry and create a fresh review.',
+ CONSENT_REQUIRED:'Review the listed changes and explicitly approve the current edit if intended.',
+ INTERNAL_VERIFICATION_DEFECT:'Independent verification could not confirm this edit. Preserve the city and report the exact failed request.',
+ CANDIDATE_UNSUPPORTED:'One attempted strategy does not support this edit. Inspect the rejection details.',
+ CANDIDATE_UNAVAILABLE:'No eligible candidate was found for this strategy. Try a different position or shape.',
+ MOVE_STATION_CONFLICT:'The attempted access station could not be preserved. Check its approach and available space.',
+ MOVE_ALTERNATE_CONFLICT:'The alternate access connection did not pass validation. Check nearby eligible routes.',
+ OPTIONAL_RECONSTRUCTION_CAP:'The optional reconstruction reached its bounded limit. Try a smaller edit.',
+ NO_VERIFIED_CANDIDATE:'None of the attempted strategies passed validation. Inspect the individual causes; another position or shape may work.'
+});
+export function nwDiagnosticAdvice(d){return d?nwDiagnosticGuidance[d.code]??'Inspect the technical details before retrying.':'Review the proposed retirements before applying.';}
+export function nwDiagnosticEvidence(view,diagnostic,causes=[],retired=[]){
+ const ids=[...new Set([...(diagnostic?.affectedRecordIds??[]),...retired.map(e=>e.id)])],wanted=new Set(ids),world=view.document.project.world,found=new Map();
+ for(const e of [...world.entities,...world.relations])if(wanted.has(e.id))found.set(e.id,e);
+ return Object.freeze(ids.map(id=>{
+  const e=found.get(id),codes=[...new Set([...(diagnostic?.affectedRecordIds.includes(id)?[diagnostic.code]:[]),...causes.filter(c=>c.affectedRecordIds.includes(id)).map(c=>c.code),...(retired.some(r=>r.id===id)?['REVIEW_RETIREMENT']:[])])];
+  return Object.freeze({id,kind:e?.kind??'unlocated record',codes:Object.freeze(codes),...(e&&Object.hasOwn(e,'sourceId')?{sourceId:e.sourceId,targetId:e.targetId}:{})});
+ }));
+}
 export function nwBuildDiagnosticOverlay(view,error=null,review=null){
  if(!view)return null;
  const diagnostic=nwGetDiagnostic(error),causes=nwGetDiagnosticCauses(error);
@@ -32,7 +59,7 @@ export function nwBuildDiagnosticOverlay(view,error=null,review=null){
  }
  for(const id of categories.keys())unlocated.add(id);
  const bounds=records.length?Object.freeze({minX,minY,maxX,maxY}):null;
- return Object.freeze({diagnostic,causes,records:Object.freeze(records),unlocatedCount:unlocated.size,retirementCount:retired.length,bounds});
+ return Object.freeze({diagnostic,causes,evidence:nwDiagnosticEvidence(view,diagnostic,causes,retired),records:Object.freeze(records),unlocatedCount:unlocated.size,retirementCount:retired.length,bounds});
 }
 export function nwDrawDiagnosticOverlay(ctx,overlay,camera,width,height){
  if(!overlay?.records.length)return;

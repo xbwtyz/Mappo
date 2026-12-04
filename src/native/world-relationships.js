@@ -1,6 +1,6 @@
 import {nwLedgerMeasure} from './world-ledger.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
-import { NwDiagnosticError } from './world-diagnostic.js';
+import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
 import { nwCreateStructureMeter } from './world-structure.js';
@@ -8,6 +8,12 @@ import { nwValidateGeometryForReview,nwReviewObstructionMode,nwRecordReviewObstr
 
 const NW_ACCESS_TOL=0.001;
 function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
+// Enrich only genuine relationship refusals without existing record evidence.
+function nwLawInvolved(error,ids){
+ const d=nwGetDiagnostic(error);
+ if(nwIsEngineRefusal(error,'relationships')&&d.code==='RELATIONSHIP_CONFLICT'&&!d.affectedRecordIds.length)throw new NwDiagnosticError(d.code,d.message,{affectedRecordIds:[...new Set(ids)].slice(0,32)},'relationships');
+ throw error;
+}
 function nwLawDistance(a,b){return nwRoadSegmentLength(a,b);}
 function nwLawClose(a,b){return nwLawDistance(a,b)<=NW_ACCESS_TOL;}
 function nwLawSame(a,b){return a.x===b.x&&a.y===b.y;}
@@ -233,6 +239,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
  }
  for(const r of project.world.relations){
   m.spend();const a=es.get(r.sourceId),b=es.get(r.targetId),p=r.payload;
+  try{
   if(r.kind==='admin-owner'||r.kind==='member-of'){
    if(!['settlement','region'].includes(b.kind))nwLawFail('invalid administrative target');
    if(r.kind==='admin-owner'){
@@ -261,6 +268,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
    nwLawUnique(connectionKeys,key,'connection endpoint');
    connections.set(key,{road:b,station});
   }
+  }catch(error){nwLawInvolved(error,[r.id,a.id,b.id]);}
  }
  nwLawCycle(owners,m);
  for(const e of es.values()){
@@ -269,7 +277,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
    // AE-D04/05: unmet requirement is valid editor state, not satisfied
    // service. Keep a genuine named entrance even without a provider.
    if(!e.payload.ports.length)nwLawFail('missing required entrance','RELATIONSHIP_CONFLICT',{affectedRecordIds:[e.id]});
-   for(const port of e.payload.ports)nwLawEntrance(e,{kind:'port',key:port.key},m);
+   for(const port of e.payload.ports)try{nwLawEntrance(e,{kind:'port',key:port.key},m);}catch(error){nwLawInvolved(error,[e.id]);}
   }
  }
  // Every explicit connection must describe a real terminal even without a
@@ -302,11 +310,11 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
   if(start&&end)nwLawFail('two road terminals require later through-route capability');
   const consumer=consumers[0],terminal=start||end;
   if(consumer&&(!terminal||(consumer.end==='start'?!!start:!!end)))nwLawFail('required route does not terminate at eligible road');
-  if(terminal){const ordered=nwLawPathFrom(path,start?'end':'start');nwLawRoadClear(ordered,radius,terminal.station,terminal.road,es,m);}
+  if(terminal){const ordered=nwLawPathFrom(path,start?'end':'start');try{nwLawRoadClear(ordered,radius,terminal.station,terminal.road,es,m);}catch(error){nwLawInvolved(error,[path.id,terminal.road.id]);}}
   const pathBox=filter?nwLawObstructionBox([path.geometry.points],m):null;
   for(const [id,polygons] of buildingPolys){
    m.spend();if(counters)counters.buildingVisits++;
-   if(consumer?.consumer===id){if(counters)counters.buildingExact++;nwLawBuildingEntranceClear(nwLawPathFrom(path,consumer.end),radius,es.get(id),consumer.entrance,polygons,m);}
+   if(consumer?.consumer===id){if(counters)counters.buildingExact++;try{nwLawBuildingEntranceClear(nwLawPathFrom(path,consumer.end),radius,es.get(id),consumer.entrance,polygons,m);}catch(error){nwLawInvolved(error,[path.id,id]);}}
    else{
     if(filter&&!nwLawObstructionMayMeet(pathBox,buildingBoxes.get(id),radius)){if(counters)counters.filtered++;continue;}
     if(counters)counters.buildingExact++;

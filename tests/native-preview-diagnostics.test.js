@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NwDiagnosticError,nwCreateCandidateFailure,nwGetDiagnostic,nwGetDiagnosticCauses } from '../src/native/world-diagnostic.js';
-import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from '../src/native/preview-diagnostics.js';
+import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay,nwDiagnosticAdvice } from '../src/native/preview-diagnostics.js';
 import { nwCreatePreviewHost } from '../src/native/preview-host.js';
 function fixture(preset='small'){let n=0;const host=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});return {host,view:host.generate({preset,seed:42,name:'Eyes'})};}
 test('terminal evidence keeps genuine strategy causes and resolves accepted records without guessing',()=>{
@@ -30,4 +30,25 @@ test('terminal overlay cannot expand beyond the bounded aggregate evidence',()=>
  const causes=[new NwDiagnosticError('GEOMETRIC_CONFLICT','first',{affectedRecordIds:ids.slice(0,32)}),new NwDiagnosticError('RELATIONSHIP_CONFLICT','second',{affectedRecordIds:ids.slice(32,64)})];
  const e=nwCreateCandidateFailure('no candidate',causes.map(nwGetDiagnostic)),o=nwBuildDiagnosticOverlay(view,e);
  assert.equal(o.records.length,32);assert(o.records.every(r=>e.diagnostic.affectedRecordIds.includes(r.row.id)));
+});
+
+import {nwValidateGeometry} from '../src/native/world-geometry.js';
+import {nwValidateRelationships} from '../src/native/world-relationships.js';
+test('Royal Clarity identifies actual records and their cause codes, with honest absence of evidence',()=>{
+ const {view}=fixture(),building=view.document.project.world.entities.find(e=>e.kind==='building'),binding=view.document.project.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id),road=view.plan.roads[0];
+ const error=nwCreateCandidateFailure('no candidate',[nwGetDiagnostic(new NwDiagnosticError('RELATIONSHIP_CONFLICT','bad entrance',{affectedRecordIds:[building.id,binding.id]})),nwGetDiagnostic(new NwDiagnosticError('GEOMETRIC_CONFLICT','obstruction',{affectedRecordIds:[building.id,road.id]}))]);
+ const o=nwBuildDiagnosticOverlay(view,error),entry=o.evidence.find(e=>e.id===binding.id);
+ assert.equal(entry.kind,'access-binding');assert.equal(entry.sourceId,binding.sourceId);assert.equal(entry.targetId,binding.targetId);
+ assert.deepEqual(o.evidence.find(e=>e.id===building.id).codes,['NO_VERIFIED_CANDIDATE','RELATIONSHIP_CONFLICT','GEOMETRIC_CONFLICT']);
+ assert.match(nwDiagnosticAdvice(o.diagnostic),/attempted strategies/);
+ const empty=nwBuildDiagnosticOverlay(view,new NwDiagnosticError('INVALID_INPUT','bad number'));assert.deepEqual(empty.evidence,[]);assert.match(nwDiagnosticAdvice(empty.diagnostic),/entered values/);
+});
+test('shape and relationship checks preserve the genuine failure code and identify their actual inputs',()=>{
+ const {view}=fixture(),shape=structuredClone(view.document.project),parcel=shape.world.entities.find(e=>e.kind==='parcel');
+ const v=parcel.geometry.polygons[0].outer[0],x=v.x+1000,y=v.y+1000;
+ parcel.geometry.polygons[0].holes.push([{x,y},{x,y:y+2},{x:x+2,y:y+2},{x:x+2,y}]);
+ assert.throws(()=>nwValidateGeometry(shape),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT'&&nwGetDiagnostic(e).affectedRecordIds.includes(parcel.id));
+ const relation=structuredClone(view.document.project),binding=relation.world.relations.find(r=>r.kind==='access-binding');
+ binding.payload.entrance.key='missing-port';
+ assert.throws(()=>nwValidateRelationships(relation),e=>nwGetDiagnostic(e)?.code==='RELATIONSHIP_CONFLICT'&&[binding.id,binding.sourceId,binding.targetId].every(id=>nwGetDiagnostic(e).affectedRecordIds.includes(id)));
 });

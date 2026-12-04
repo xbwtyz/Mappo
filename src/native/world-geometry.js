@@ -1,6 +1,6 @@
 import {nwLedgerMeasure} from './world-ledger.js';
 import { nwPosePoint } from './world-pose.js';
-import { NwDiagnosticError } from './world-diagnostic.js';
+import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal } from './world-diagnostic.js';
 // NW-01c B: native geometry and flat physical interaction stage.
 // Structural validation is mandatory first. No mutation, legacy imports or
 // accepted-world authority. Coordinates refer to represented binary64 values.
@@ -546,6 +546,7 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelem
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
  for(const e of entities.values()){
   m.spend();const g=e.geometry;
+  try{
   if(g.kind==='area')nwGeoCheckCached(g.polygons,m);
   else if(g.kind==='localArea'){
    nwGeoCheckCached(g.polygons,m);
@@ -559,6 +560,10 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelem
    const points=g.kind==='path'?nwRoadCentreline(e,entities):g.points;
    nwGeoCheckPath(points,m);
    if(e.kind==='road')roads.push({id:e.id,startId:e.payload.startId,endId:e.payload.endId,points,radius:e.payload.width/2,box:nwGeoBox(points,m)});
+  }
+  }catch(error){
+   const d=nwGetDiagnostic(error);if(nwIsEngineRefusal(error,'geometry')&&d.code==='GEOMETRIC_CONFLICT'&&!d.affectedRecordIds.length)throw new NwDiagnosticError(d.code,d.message,{affectedRecordIds:[e.id]},'geometry');
+   throw error;
   }
  }
  const rState=broadPhase==='adaptive'?nwGeoGridBuild(roads,m,previous?.roads,indexContext!==null):{index:null,mode:'scan'};

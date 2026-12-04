@@ -89,6 +89,10 @@ for(const engine of [chromium,firefox]){
    const capture=JSON.parse(await get('nw-failed-request').inputValue());
    assert.equal(capture.request.operation,'scale');assert.equal(capture.request.factor,100);assert.deepEqual(capture.request.targetIds,[id]);
    assert.equal(capture.revision,base.revision);assert.equal(capture.worldId,base.project.world.id);assert.equal(capture.diagnostic.code,code);
+   assert(await get('nw-diagnostic-advice').isVisible());assert((await get('nw-diagnostic-advice').textContent()).trim().length>0);
+   const reportedIds=capture.diagnostic.affectedRecordIds,shown=await get('nw-diagnostic-evidence').locator('li').allTextContents();
+   assert.equal(shown.length,reportedIds.length);for(const id of reportedIds)assert(shown.some(s=>s.includes(id)));
+   assert.equal(await get('nw-diagnostic-evidence-empty').isVisible(),reportedIds.length===0);
    assert.deepEqual(await snapshot(),base);assert(await get('nw-apply').isDisabled());
    await get('nw-map').focus();await page.keyboard.press('Escape');
    assert.equal(await get('nw-failed-request').inputValue(),'');assert(await get('nw-failed-request-panel').isHidden());
