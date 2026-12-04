@@ -60,11 +60,16 @@ export function nwVertexInsertionHit(guide,point,camera,width,height){
  }
  return best&&second-best.distance>1?best:null;
 }
+// Shared endpoint union for both detached drawing and submitted movement.
+export function nwVertexMovementPoints(guide,keys){
+ if(!guide)return [];
+ const selected=new Set(keys),pointKeys=new Set(keys);
+ for(const e of guide.edges)if(selected.has(e.key))for(const k of e.pointKeys)pointKeys.add(k);
+ return guide.points.filter(p=>p.editable&&pointKeys.has(p.key));
+}
 export function nwVertexVisual(plan,guide,keys,dx,dy){
  if(!guide)return plan;
- const selected=new Set(keys),pointKeys=new Set();
- for(const p of guide.points)if(p.editable&&selected.has(p.key))pointKeys.add(p.key);
- for(const e of guide.edges)if(selected.has(e.key))for(const k of e.pointKeys)if(guide.points.some(p=>p.key===k&&p.editable))pointKeys.add(k);
+ const pointKeys=new Set(nwVertexMovementPoints(guide,keys).map(p=>p.key));
  const ring=(r,p,h)=>r.map((v,i)=>pointKeys.has('p:'+p+':'+h+':'+i)?{...v,x:v.x+dx,y:v.y+dy}:v);
  return guide.area?{...plan,areas:plan.areas.map(a=>a.id===guide.id?{...a,polygons:a.polygons.map((p,i)=>({outer:ring(p.outer,i,0),holes:p.holes.map((h,j)=>ring(h,i,j+1))}))}:a)}:
  {...plan,roads:plan.roads.map(a=>a.id===guide.id?{...a,points:ring(a.points,0,0)}:a),paths:plan.paths.map(a=>a.id===guide.id?{...a,points:ring(a.points,0,0)}:a)};

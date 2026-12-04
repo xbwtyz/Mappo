@@ -258,7 +258,7 @@ test('Royal Dexterity D2: expanded pivot capture retains nearest handle priority
  assert.equal(nwPickAreaHandle(layout,{x:p.x+12,y:p.y},5),null);
 });
 
-import {nwVertexGuide,nwVertexInsertFraction,nwVertexInsertionHit,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual,nwBoundaryCorner,nwCornerIntent,nwCornerVisual} from '../src/native/preview-vertices.js';
+import {nwVertexGuide,nwVertexInsertFraction,nwVertexInsertionHit,nwVertexMovementPoints,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual,nwBoundaryCorner,nwCornerIntent,nwCornerVisual} from '../src/native/preview-vertices.js';
 test('Royal Boundary B1: only the selected supporting edge moves, not intermediate features or holes',()=>{
  const ring=[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:12,y:10},{x:12,y:6},{x:0,y:6}],hole=[{x:2,y:2},{x:4,y:2},{x:4,y:4},{x:2,y:4}];
  const entity={id:'r',kind:'region',geometry:{polygons:[{outer:ring,holes:[hole]}]}},p={areas:[{id:'r',kind:'region',polygons:entity.geometry.polygons}],roads:[],paths:[]},g=nwVertexGuide(p,'r'),east=nwBoundarySide(g,'e');
@@ -343,4 +343,16 @@ test('vertex insertion hit zone is forgiving in screen pixels, excludes endpoint
  assert.equal(nwVertexInsertionHit({edges:[edge,other]},{x:120,y:96},camera,w,h),null);
  assert.equal(nwVertexInsertionHit({edges:[edge,other]},{x:120,y:99},camera,w,h).edge,edge);
  assert.equal(nwVertexInsertionHit(g,{x:110,y:112},{...camera,zoom:2},w,h).fraction,.25);
+});
+
+test('Royal Chisel: selected edges share one deduplicated movement endpoint inventory',()=>{
+ const ring=[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],hole=[{x:3,y:3},{x:3,y:6},{x:6,y:6},{x:6,y:3}];
+ const plan={areas:[{id:'a',kind:'parcel',polygons:[{outer:ring,holes:[hole]}]}],roads:[],paths:[]},guide=nwVertexGuide(plan,'a'),keys=['e:0:0:0','e:0:0:1','e:0:0:0'];
+ assert.deepEqual(nwVertexMovementPoints(guide,keys).map(p=>p.address.vertexIndex),[0,1,2]);
+ const visual=nwVertexVisual(plan,guide,keys,2,1).areas[0].polygons[0];
+ assert.deepEqual(visual.outer,[{x:2,y:1},{x:22,y:1},{x:22,y:11},ring[3]]);assert.deepEqual(visual.holes,[hole]);
+ assert.deepEqual(plan.areas[0].polygons[0].outer,ring);
+ const mixed=nwVertexMovementPoints(guide,['e:0:0:0','e:0:1:0']);assert.equal(mixed.length,4);
+ const pathPlan={areas:[],roads:[{id:'r',points:ring}],paths:[]},pg=nwVertexGuide(pathPlan,'r');
+ assert.deepEqual(nwVertexMovementPoints(pg,['e:0:0:0','e:0:0:2']).map(p=>p.address),[1,2]);
 });

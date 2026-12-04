@@ -1065,6 +1065,22 @@ for(const engine of [chromium,firefox]){
    assert.equal(contextRing.length,newRing.length+1);assert.deepEqual(contextRing.filter((_,i)=>i!==4),newRing);
    assert.deepEqual(contextAfter.project.world.relations,sculptAfter.project.world.relations);
    console.log('ROYAL_SCULPTOR_CONTEXT '+JSON.stringify({engine:engine.name(),offEdgePixels:6,vertexOnly:true,pointModeRetained:true,cancel:true,apply:true}));
+   const chiselId=await page.evaluate(()=>{const a=window.Mappo,r=a.edit.preview({operation:'container-create',containerKind:'region',minX:700,minY:600,maxX:760,maxY:640});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;});
+   await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(chiselId);await get('nw-tool-select').click();await get('nw-fit').click();
+   const chiselBase=await snapshot(),chiselRing=entity(chiselBase,chiselId).geometry.polygons[0].outer;
+   const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+   const edge0=await drawPoint(midpoint(chiselRing[0],chiselRing[1])),edge1=await drawPoint(midpoint(chiselRing[1],chiselRing[2]));
+   await get('nw-vertex-mode').selectOption('edges');await page.mouse.click(edge0.screen.x,edge0.screen.y);
+   await page.keyboard.down('Shift');try{await page.mouse.click(edge1.screen.x,edge1.screen.y);}finally{await page.keyboard.up('Shift');}
+   assert.match(await get('nw-vertex-count').textContent(),/2 control/);assert.deepEqual(await snapshot(),chiselBase);
+   await get('nw-vertex-dx').fill('3');await get('nw-vertex-dy').fill('2');await get('nw-vertex-move').click();
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),chiselBase);
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const chiselAfter=await snapshot(),movedRing=entity(chiselAfter,chiselId).geometry.polygons[0].outer;
+   assert.deepEqual(movedRing,chiselRing.map((v,i)=>i<3?{x:v.x+3,y:v.y+2}:v));
+   assert.deepEqual(chiselAfter.project.world.relations,chiselBase.project.world.relations);
+   assert.deepEqual(chiselAfter.project.world.entities.filter(e=>e.id!==chiselId),chiselBase.project.world.entities.filter(e=>e.id!==chiselId));
+   console.log('ROYAL_CHISEL '+JSON.stringify({engine:engine.name(),shiftMultiEdge:true,sharedEndpointOnce:true,reviewImmutable:true,exactMovement:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }

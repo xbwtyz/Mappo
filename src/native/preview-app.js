@@ -10,7 +10,7 @@ import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDr
 import { nwCreateRecoverySlot } from './preview-intelligence.js';
 import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwPreferenceLabel,nwLoadPreferences,nwSavePreferences} from './preview-preferences.js';
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
-import { nwVertexGuide,nwVertexPick,nwVertexInsertionHit,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
+import { nwVertexGuide,nwVertexPick,nwVertexInsertionHit,nwVertexMovementPoints,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
@@ -304,11 +304,11 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function vertexIntent(op,dx=0,dy=0){
   if(vertexBase!==host.view()||!vertexGuide||!vertexKeys.length)throw new NwDiagnosticError('STALE_REVIEW','Select current control points first',{},'editor');
-  const guide=vertexGuide,keys=new Set(vertexKeys),points=guide.points.filter(p=>keys.has(p.key)&&p.editable),edge=guide.edges.find(e=>keys.has(e.key));let q;
+  const guide=vertexGuide,keys=new Set(vertexKeys),points=guide.points.filter(p=>keys.has(p.key)&&p.editable),edges=guide.edges.filter(e=>keys.has(e.key)),edge=edges[0],movingPoints=op==='move'&&vertexMode()==='edges'?nwVertexMovementPoints(guide,vertexKeys):points;let q;
   if(['region','settlement'].includes(guide.kind)){
    const original=vertexBase.document.project.world.entities.find(e=>e.id===guide.id),polygons=original.geometry.polygons;
-   const moved=new Set(points.map(p=>p.key));
-   if(op==='move'&&vertexMode()==='edges'){if(!edge)throw new NwDiagnosticError('INVALID_INPUT','Choose one boundary edge',{},'editor');for(const key of edge.pointKeys)moved.add(key);}
+   const moved=new Set(movingPoints.map(p=>p.key));
+   if(op==='move'&&vertexMode()==='edges'&&!edges.length)throw new NwDiagnosticError('INVALID_INPUT','Choose boundary edges',{},'editor');
    let inserted=null;
    if(op==='insert'){
     const raw=el('nw-vertex-fraction').value;if(!edge||!raw.trim())throw new NwDiagnosticError('INVALID_INPUT','Choose edge and interior fraction',{},'editor');
@@ -329,14 +329,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }else if(op==='delete')q=guide.area?{operation:'vertex-delete',vertices:points.map(p=>p.address)}:{operation:'path-point-delete',targetId:guide.id,pointIndices:points.map(p=>p.address)};
   else if(vertexMode()==='edges'){
    if(!guide.area||!edge)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Select polygon edge or use point mode for paths',{},'editor');
-   q={operation:'edge-move',edge:edge.address,dx,dy};
+   q=edges.length===1?{operation:'edge-move',edge:edge.address,dx,dy}:{operation:'vertex-move',vertices:movingPoints.map(p=>p.address),dx,dy};
   }else q=guide.area?{operation:'vertex-move',vertices:points.map(p=>p.address),dx,dy}:{operation:'path-point-move',targetId:guide.id,pointIndices:points.map(p=>p.address),dx,dy};
   // Explicitly choose the established recovery family if a simple functional
   // entrance face is affected. No speculative retry on generic failure.
   const entity=host.view().document.project.world.entities.find(e=>e.id===guide.id),front=frontageGuide?.current,replacement=el('nw-vertex-replacement').value.trim();
   if(entity?.kind==='building'&&frontageGuide&&entity.geometry.polygons.length===1&&!entity.geometry.polygons[0].holes.length){
    const n=entity.geometry.polygons[0].outer.length,ends=front?[front.edgeIndex,(front.edgeIndex+1)%n]:[];
-   const affected=front&&(op==='insert'?edge?.address.vertexIndex===front.edgeIndex:vertexMode()==='edges'?edge&&[edge.address.vertexIndex,(edge.address.vertexIndex+1)%n].some(i=>ends.includes(i)):points.some(p=>ends.includes(p.address.vertexIndex)));
+   const affected=front&&(op==='insert'?edge?.address.vertexIndex===front.edgeIndex:movingPoints.some(p=>p.address.polygonIndex===front.polygonIndex&&p.address.ringIndex===0&&ends.includes(p.address.vertexIndex)));
    if(affected||replacement){if(replacement&&(!/^\\d+$/.test(replacement)||Number(replacement)<1))throw new NwDiagnosticError('INVALID_INPUT','Replacement edge must be a positive one-based index',{},'editor');q={operation:'vertex-frontage',edit:q,...(replacement?{replacementEdge:Number(replacement)-1}:{})};}
   }else if(replacement)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Replacement frontage requires a simple functional building',{},'editor');
   return q;
@@ -992,7 +992,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    // Only a known same-topology vertex move can be superseded through
    // its visible point addresses. Other pending edits remain guarded.
    const matching=visible&&visible.points.length===vertexGuide.points.length&&visible.edges.length===vertexGuide.edges.length&&visible.points.every((p,i)=>p.key===vertexGuide.points[i].key)&&visible.edges.every((p,i)=>p.key===vertexGuide.edges[i].key);
-   const picked=!review||matching?(mode==='insert'?nwVertexInsertionHit(vertexGuide,start,camera,width,height)?.edge:nwVertexPick(matching?visible:vertexGuide,mode,start,camera,width,height)):null;
+   const picked=!review||matching?(mode==='insert'?nwVertexInsertionHit(vertexGuide,start,camera,width,height)?.edge:nwVertexPick(matching?visible:vertexGuide,mode,start,camera,width,height,mode==='edges'?14:9)):null;
    const hit=picked&&(mode==='points'?vertexGuide.points:vertexGuide.edges).find(p=>p.key===picked.key);
    // Resolve insertion on pointer-up only; dragging an edge or empty map
    // pans instead. Preserve existing reviews and vertex selection.
@@ -1000,8 +1000,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertexPan:true,mode,hitKey:hit?.key??null,camera:{...camera},moved:false};
     canvas.setPointerCapture(e.pointerId);paint();return;
    }
-   if(mode==='points'&&e.shiftKey){chooseVertex(hit.key,true);paint();return;}
-   if(!vertexKeys.includes(hit.key)||mode!=='points')chooseVertex(hit.key);
+   if((mode==='points'||mode==='edges'&&vertexGuide.area)&&e.shiftKey){chooseVertex(hit.key,true);paint();return;}
+   if(!vertexKeys.includes(hit.key))chooseVertex(hit.key);
    gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertex:true,keys:[...vertexKeys],camera:{...camera},moved:false,dx:0,dy:0,axis:'free'};
    const anchor=mode==='points'?hit.point:{x:(hit.a.x+hit.b.x)/2,y:(hit.a.y+hit.b.y)/2};
    // Exclude the selected geometry itself and its directly related companions.
