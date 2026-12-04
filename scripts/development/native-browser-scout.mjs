@@ -789,6 +789,54 @@ for(const engine of [chromium,firefox]){
      assert(apiReview.requiresConsent);assert.deepEqual(await snapshot(),beforeApi);await get('nw-cancel').click();
      await get('nw-auto-commit-gesture').uncheck();console.log('ROYAL_ROUTINE_GESTURE '+JSON.stringify({engine:engine.name(),liveImmutable:true,releaseCommit:true,rootOnly:true,undoRedo:true,apiConsent:true}));
     }
+    // Integration Trial V1: the same inserted and moved region passes
+    // through pending boundary -> V -> routine point edit -> restored
+    // transform tool -> reviewed boundary -> history -> offline archive.
+    {
+     const id=insertedIds[2],before=await snapshot(),hist=await page.evaluate(()=>window.Mappo.edit.history());
+     const getRegion=s=>s.project.world.entities.find(e=>e.id===id);
+     const press=async key=>{await get('nw-map').focus();await page.keyboard.press(key);};
+     await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(id);
+     await get('nw-tool-scale').click();await get('nw-transform-guides').check();await get('nw-pivot-mode').selectOption('center');
+     await get('nw-geometry-snap').selectOption('off');await get('nw-live-snap').uncheck();
+     await get('nw-auto-commit-gesture').check();await get('nw-allow-access-loss').uncheck();
+     const boundary=async base=>{
+      const f=await captureDrawFrame(),layout=nwAreaHandleLayout(nwRenderPlan(base.project),[id],f.camera,f.rect.width,f.rect.height),h=layout.handles.find(h=>h.edge==='e');
+      const from={x:f.rect.x+h.x,y:f.rect.y+h.y};
+      assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',from),'integration side grip obscured');
+      await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x+12,from.y,{steps:4});
+      assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),base);
+      await page.mouse.up();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.match(await get('nw-preview-label').textContent(),/boundary expansion/);assert.deepEqual(await snapshot(),base);
+     };
+     await boundary(before);
+     await press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'points');assert(await get('nw-apply').isDisabled());
+     assert.equal(await get('nw-selected-id').textContent(),id);assert.deepEqual(await snapshot(),before);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),hist);
+     const ring=getRegion(before).geometry.polygons[0].outer,v=ring[0],cx=ring.reduce((n,p)=>n+p.x,0)/ring.length,cy=ring.reduce((n,p)=>n+p.y,0)/ring.length;
+     const {screen:p,frame:f}=await drawPoint(v),dx=v.x<cx?-9:9,dy=v.y<cy?9:-9;
+     await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+dx,p.y+dy,{steps:4});
+     assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),before);
+     await page.mouse.up();const moved=await snapshot();assert.equal(moved.revision,before.revision+1);assert(await get('nw-apply').isDisabled(),await get('nw-status').textContent());
+     const mx=Math.round(dx/f.camera.zoom*1000)/1000,my=Math.round(-dy/f.camera.zoom*1000)/1000;
+     assert.deepEqual(getRegion(moved).geometry.polygons[0].outer,ring.map((v,i)=>i===0?{x:v.x+mx||0,y:v.y+my||0}:v));
+     assert.deepEqual(moved.project.world.entities.filter(e=>e.id!==id),before.project.world.entities.filter(e=>e.id!==id));assert.deepEqual(moved.project.world.relations,before.project.world.relations);
+     await press('v');assert.equal(await get('nw-tool-scale').getAttribute('aria-pressed'),'true');assert.equal(await get('nw-selected-id').textContent(),id);
+     await get('nw-undo').click();const restored=await snapshot();assert.deepEqual(restored.project,before.project);
+     await get('nw-redo').click();assert.deepEqual((await snapshot()).project,moved.project);
+     await get('nw-undo').click();const edgeBase=await snapshot();assert.deepEqual(edgeBase.project,before.project);
+     await boundary(edgeBase);await press('e');const expanded=await snapshot();
+     assert.equal(expanded.revision,edgeBase.revision+1);assert(await get('nw-apply').isDisabled());
+     const east=Math.max(...ring.map(p=>p.x)),expandedRing=getRegion(expanded).geometry.polygons[0].outer;
+     for(let k=0;k<ring.length;k++){assert.equal(expandedRing[k].y,ring[k].y);if(ring[k].x===east)assert(expandedRing[k].x>east);else assert.equal(expandedRing[k].x,ring[k].x);}
+     assert.deepEqual(expanded.project.world.relations,edgeBase.project.world.relations);
+     await get('nw-undo').click();assert.deepEqual((await snapshot()).project,edgeBase.project);
+     await get('nw-redo').click();assert.deepEqual((await snapshot()).project,expanded.project);
+     const download=page.waitForEvent('download');await get('nw-save').click();const bytes=await readFile(await (await download).path());
+     await get('nw-open').setInputFiles({name:'royal-integration-v1.mappo.json',mimeType:'application/json',buffer:bytes});
+     await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native archive opened');
+     assert.deepEqual(nwCanonicalWorldBytes((await snapshot()).project),nwCanonicalWorldBytes(expanded.project));assert(await get('nw-apply').isDisabled());
+     await get('nw-auto-commit-gesture').uncheck();await get('nw-transform-guides').uncheck();await get('nw-tool-select').click();
+     console.log('ROYAL_INTEGRATION_V1 '+JSON.stringify({engine:engine.name(),oneObject:true,boundaryConsent:true,vSupersession:true,pointReleaseCommit:true,restoredScaleTool:true,exactGeometry:true,undoRedo:true,archiveRoundTrip:true}));
+    }
     console.log('ROYAL_LANDS_ACCEPTANCE '+JSON.stringify({engine:engine.name(),insertMenu:true,allFourKinds:true,move:true,rotateControl:true,resizeControl:true}));
    await setupDraw();
    await page.evaluate(()=>{const a=window.Mappo,r=a.edit.preview({operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));});
