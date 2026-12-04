@@ -970,7 +970,7 @@ for(const engine of [chromium,firefox]){
    const clipTwo=await snapshot(),copies=clipTwo.project.world.entities.filter(e=>e.kind==='building'&&!entity(clipBase,e.id));
    assert.equal(copies.length,2);assert.deepEqual(copies.map(e=>e.geometry.transform.x-original.geometry.transform.x).sort((a,b)=>a-b),[20,40]);
    assert(copies.every(e=>e.geometry.transform.rotation===original.geometry.transform.rotation));
-   await get('nw-copy-dx').fill('50');await get('nw-map').focus();await page.keyboard.press('Control+v');
+   await get('nw-copy-dx').fill('60');await get('nw-map').focus();await page.keyboard.press('Control+v');
    assert(await get('nw-apply').isEnabled());await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),clipTwo);
    await setupDraw();assert.match(await get('nw-clipboard-status').textContent(),/empty/i);
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
