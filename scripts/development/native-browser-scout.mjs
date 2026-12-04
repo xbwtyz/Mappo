@@ -1081,6 +1081,7 @@ for(const engine of [chromium,firefox]){
    assert.equal(contextRing.length,newRing.length+1);assert.deepEqual(contextRing.filter((_,i)=>i!==4),newRing);
    assert.deepEqual(contextAfter.project.world.relations,sculptAfter.project.world.relations);
    console.log('ROYAL_SCULPTOR_CONTEXT '+JSON.stringify({engine:engine.name(),offEdgePixels:6,vertexOnly:true,pointModeRetained:true,cancel:true,apply:true}));
+   await get('nw-vertex-mode').selectOption('off');
    const chiselId=await page.evaluate(()=>{const a=window.Mappo,r=a.edit.preview({operation:'container-create',containerKind:'region',minX:700,minY:600,maxX:760,maxY:640});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;});
    await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(chiselId);await get('nw-tool-select').click();await get('nw-fit').click();
    const chiselBase=await snapshot(),chiselRing=entity(chiselBase,chiselId).geometry.polygons[0].outer;
@@ -1098,6 +1099,7 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual(chiselAfter.project.world.entities.filter(e=>e.id!==chiselId),chiselBase.project.world.entities.filter(e=>e.id!==chiselId));
    console.log('ROYAL_CHISEL '+JSON.stringify({engine:engine.name(),shiftMultiEdge:true,sharedEndpointOnce:true,reviewImmutable:true,exactMovement:true}));
    // Append a hole to the existing region, preserving the accepted outer ring.
+   await get('nw-vertex-mode').selectOption('off');
    await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(chiselId);await get('nw-tool-select').click();await get('nw-fit').click();
    const engravingBase=await snapshot(),engravingPolygon=entity(engravingBase,chiselId).geometry.polygons[0];
    const holePoints=[];for(const p of [{x:716,y:612},{x:738,y:612},{x:738,y:628},{x:716,y:628}])holePoints.push(await drawPoint(p));
@@ -1173,6 +1175,23 @@ for(const engine of [chromium,firefox]){
    assert(Math.abs(moved.x*edgeVector.x+moved.y*edgeVector.y)<1e-7);assert.deepEqual(angledAfter.project.world.relations,angledBase.project.world.relations);
    await get('nw-undo').click();assert.deepEqual((await snapshot()).project,angledBase.project);await get('nw-transform-guides').uncheck();
    console.log('ROYAL_ANGLES '+JSON.stringify({engine:engine.name(),physicalSkewGrip:true,normalMotion:true,untouchedVertices:true,undo:true}));
+   // Owner QA: V must not refit the city, even when compact toolbar rows
+   // disappear. Screen projection of the same point and zoom stay fixed.
+   const wasAdvanced=await get('nw-all-controls').getAttribute('aria-expanded')==='true';
+   if(wasAdvanced)await get('nw-all-controls').click();
+   await get('nw-tool-select').click();await get('nw-fit').click();await get('nw-zoom-in').click();
+   const cameraBase=await snapshot(),cameraBefore=await captureDrawFrame(),probe=angledPlan.areas.find(a=>a.id===angledId).polygons[0].outer[0];
+   const assertStable=async()=>{const f=await captureDrawFrame(),a=nwFramePoint(cameraBefore,probe),b=nwFramePoint(f,probe);assert.equal(f.camera.zoom,cameraBefore.camera.zoom);assert(Math.hypot(a.x-b.x,a.y-b.y)<.5,'vertex mode shifted map '+JSON.stringify({a,b}));};
+   await get('nw-map').focus();await page.keyboard.press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'points');await assertStable();
+   assert(await get('nw-entity').isDisabled());assert(await get('nw-kind').isDisabled());assert(await get('nw-clear').isDisabled());
+   const other=await drawPoint({x:825,y:625});await page.mouse.click(other.screen.x,other.screen.y);
+   await page.mouse.move(other.screen.x,other.screen.y);await get('nw-map').focus();await page.keyboard.press('c');
+   await page.mouse.click(other.screen.x,other.screen.y,{button:'right'});assert.equal(await get('nw-selected-id').textContent(),angledId);assert(await get('nw-context-clear').isDisabled());
+   await page.keyboard.press('Escape');assert.equal(await get('nw-vertex-mode').inputValue(),'points');assert.deepEqual(await snapshot(),cameraBase);
+   await get('nw-map').focus();await page.keyboard.press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'off');await assertStable();
+   assert(await get('nw-entity').isEnabled());await get('nw-entity').selectOption(buildingId);assert.equal(await get('nw-selected-id').textContent(),buildingId);
+   if(wasAdvanced)await get('nw-all-controls').click();
+   console.log('ROYAL_VERTEX_FOCUS '+JSON.stringify({engine:engine.name(),screenAnchor:true,zoomPreserved:true,selectionLocked:true,unlockedOnExit:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }

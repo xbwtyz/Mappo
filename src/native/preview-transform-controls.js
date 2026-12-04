@@ -53,7 +53,7 @@ export function nwCreateTransformControls(doc,{header,toolbar,moveOptions,onLayo
    const kind=get('nw-selected-kind').textContent;
    const description=kind==='road'?'Road: rotation and translation handles; scaling unavailable.':kind==='junction'?'Junction: translation handles; select a network for rotation.':['parcel','building','region','settlement'].includes(kind)?'Area: numeric transforms and drag handles.':kind==='Multiple selection'?'Group transforms depend on the selected object kinds.':'Select an object to see supported transforms.';
    if(availability.textContent!==description)availability.textContent=description;
-   if(visibleTool!==tool){visibleTool=tool;close();if(!busy)onLayout();}
+   if(visibleTool!==tool){const preserve=['vertices','road-shape'].includes(tool)||['vertices','road-shape'].includes(visibleTool);visibleTool=tool;close();if(!busy)onLayout(preserve);}
   }
  });
 }

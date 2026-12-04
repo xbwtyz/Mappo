@@ -142,7 +142,7 @@ export function nwLandRingAddition(polygons,points,ring,polygonIndex=polygons.le
 }
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
- const host=nwCreateEditorHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
+ const host=nwCreateEditorHost();let camera=null,canvasCenter=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
  let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null,vertexContextPoint=null,ringContextPoint=null;
  let landDraft=null,insertionDraft=null,stampDraft=null,vertexReturnTool='select';
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
@@ -156,7 +156,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  Object.defineProperty(win,'Mappo',{value:integration.api,writable:false,configurable:false,enumerable:true});
  const status=(s,error=false)=>{el('nw-status').textContent=s;el('nw-status').dataset.error=String(error);};
  const blocked=()=>status('Apply or cancel this edit first',true);
- const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!gesture||!!roadDraft||!!landDraft||!!insertionDraft||!!stampDraft,onBlocked:blocked,onLayout:()=>{cancelGesture();layoutFitPending=true;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
+ const workbench=nwCreateWorkbench(doc,win,{busy:()=>!!gesture||!!roadDraft||!!landDraft||!!insertionDraft||!!stampDraft,onBlocked:blocked,onLayout:(preserve=false)=>{cancelGesture();if(!preserve)layoutFitPending=true;queuePaint();},onToolChange:()=>{moveKey=false;clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();paint();}});
  function clearDiagnostic(){diagnosticError=null;diagnosticCache=null;const panel=el('nw-diagnostic');panel.hidden=true;delete panel.dataset.code;el('nw-failed-request').value='';el('nw-failed-request-panel').hidden=true;}
  let presenting=false,recoveryTimer=null,recoveryEnabled=false,restoringRecovery=false;
  const recovery=nwCreateRecoverySlot(()=>win.localStorage);
@@ -281,6 +281,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  let frontageGuide=null,vertexGuide=null,vertexBase=null,vertexKeys=[],vertexMoveReview=null;
  function vertexMode(){return el('nw-vertex-mode').value;}
+ function selectionUnlocked(){if(vertexMode()==='off')return true;status('Exit vertex mode before selecting another object');return false;}
  function exitVertexMode(){
   const prior=vertexReturnTool;vertexReturnTool='select';clearReview();el('nw-vertex-mode').value='off';vertexKeys=[];syncVertexOptions();
   if(['vertices','road-shape'].includes(workbench.active())){if(!editorCommands.describe(prior)?.enabled||!workbench.activate(prior))workbench.activate('select');}
@@ -308,6 +309,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function vertexControls(){
   const mode=vertexMode(),active=!!vertexGuide&&mode!=='off'&&vertexBase===host.view(),ready=active&&!review&&!gesture;
+  for(const id of ['nw-entity','nw-kind','nw-clear','nw-select-all','nw-select-invert'])el(id).disabled=mode!=='off';
   el('nw-vertex-index').disabled=!ready;
   el('nw-vertex-move').disabled=!ready||!vertexKeys.length||mode==='insert'||mode==='edges'&&!vertexGuide.area;
   el('nw-vertex-insert').disabled=!ready||mode!=='insert'||vertexKeys.length!==1;
@@ -473,7 +475,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const cw=Math.max(1,Math.round(width*dpr)),ch=Math.max(1,Math.round(height*dpr));
   if(canvas.width!==cw)canvas.width=cw;if(canvas.height!==ch)canvas.height=ch;
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  const rect=canvas.getBoundingClientRect(),center={x:rect.left+rect.width/2,y:rect.top+rect.height/2};
   if(!camera||layoutFitPending){camera=workbench.fit(view.plan.bounds,nwFitCamera);layoutFitPending=false;}
+  else if(canvasCenter&&(center.x!==canvasCenter.x||center.y!==canvasCenter.y))camera=nwPanCamera(camera,canvasCenter.x-center.x,canvasCenter.y-center.y);
+  canvasCenter=center;
   const transform=gesture?.transform;
   const vertexLive=gesture?.vertex&&gesture.moved&&gesture.base===view?(gesture.boundary?.corner?nwCornerVisual(view.plan,gesture.boundary.guide,gesture.boundary.corner,gesture.dx,gesture.dy):nwVertexVisual(view.plan,gesture.boundary?.guide??vertexGuide,gesture.keys,gesture.dx,gesture.dy)):null;
   const live=gesture?.edit&&gesture.moved&&gesture.base===view?nwLiveVisual(gesture.descriptor,transform?(gesture.sample?transform==='rotate'?{angle:gesture.sample.angleDegrees*Math.PI/180}:{scaleX:gesture.sample.factorX??gesture.sample.factor,scaleY:gesture.sample.factorY??gesture.sample.factor}:null):{dx:gesture.dx-gesture.offset.dx,dy:gesture.dy-gesture.offset.dy}):null;
@@ -503,9 +508,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   weldButton.textContent=weldPick?'Cancel weld':'Weld to junction';weldButton.setAttribute('aria-pressed',String(!!weldPick));
   el('nw-weld-hint').textContent=weldPick?'Source junction '+weldPick.sourceId.split(':').at(-1)+' · choose a distinct destination on map · Esc cancels':review?.intent.operation==='junction-weld'?'Review weld · E applies · Esc cancels':'';
   const busy=!!review||!!gesture||(!!roadDraft||!!landDraft||!!insertionDraft||!!stampDraft),groupChosen=!!el('nw-saved-groups').value;
-  el('nw-next-disconnected').disabled=busy||!disconnectedIds.length;
+  el('nw-next-disconnected').disabled=busy||vertexMode()!=='off'||!disconnectedIds.length;
   for(const button of el('nw-details').querySelectorAll('[data-nw-access-service]'))button.disabled=busy;
-  el('nw-group-save').disabled=busy||!selectedIds.length;el('nw-group-recall').disabled=busy||!groupChosen;el('nw-group-delete').disabled=busy||!groupChosen;el('nw-select-related').disabled=busy||!selectedIds.length;el('nw-focus-selection').disabled=!!gesture||!selectedIds.length;
+  el('nw-group-save').disabled=busy||!selectedIds.length;el('nw-group-recall').disabled=busy||vertexMode()!=='off'||!groupChosen;el('nw-group-delete').disabled=busy||!groupChosen;el('nw-select-related').disabled=busy||vertexMode()!=='off'||!selectedIds.length;el('nw-focus-selection').disabled=!!gesture||!selectedIds.length;
   if(!live)showFacts();
   syncHistory();el('nw-generate').disabled=busy;el('nw-open').disabled=busy;
   el('nw-zoom').textContent=camera.zoom.toFixed(2)+' px/m';
@@ -754,6 +759,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   });
  }
  function selectAt(point,cycle=false,toggle=false){
+  if(vertexMode()!=='off')return;
   const hits=selectionHits(point);
   if((cycle||toggle)&&!hits.length)return;
   
@@ -763,6 +769,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   queueHover(point);
  }
  function selectBox(g){
+  if(vertexMode()!=='off')return;
   const {width,height}=dimensions(),a=nwScreenToWorld(g.start,g.camera,width,height),b=nwScreenToWorld(g.end,g.camera,width,height);
   const ids=new Set(g.base.document.project.world.entities.map(e=>e.id));
   const allowed=adminAllowed(g.base,g.kind),hits=nwBoxNativeCandidates(layerPlan(review?.plan||g.base.plan),a,b,g.kind).filter(h=>ids.has(h.id)&&allowed.has(h.id));
@@ -835,7 +842,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     summary.textContent=c.occupied+' occupying buildings ('+c.contained+' contained, '+c.partialOverlap+' partial), '+c.boundaryContact+' boundary-only; roads: '+c.roadCenterlineContact+' centerline / '+c.roadCorridorContact+' corridor contacts; revision '+result.revision;
     select.disabled=!c.occupied;
    }catch(e){result=null;select.disabled=true;summary.textContent='Census unavailable: '+String(e.message).slice(0,200);}});
-   select.addEventListener('click',()=>{if(review||gesture||!result||host.view().revision!==result.revision||selectedId!==info.id)return;inspectSelection(result.buildings.filter(b=>['contained','partial-overlap'].includes(b.classification)).map(b=>b.id));});
+   select.addEventListener('click',()=>{if(!selectionUnlocked()||review||gesture||!result||host.view().revision!==result.revision||selectedId!==info.id)return;inspectSelection(result.buildings.filter(b=>['contained','partial-overlap'].includes(b.classification)).map(b=>b.id));});
    dd.append(query,doc.createTextNode(' '),summary,doc.createTextNode(' '),select);root.append(dt,dd);
   }
   {
@@ -881,7 +888,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function inspectSelection(ids,priorSelection=selectedIds){
   clearReview();
   const view=host.view(),entities=view?.document.project.world.entities||[],byId=new Map(entities.map(e=>[e.id,e]));
-  selectedIds=nwSelectionIds([],ids).filter(id=>byId.has(id));if(selectedIds.length!==priorSelection.length||selectedIds.some(id=>!priorSelection.includes(id)))syncPivot(null);el('nw-survey-selection-result').textContent='';
+  selectedIds=nwSelectionIds([],ids).filter(id=>byId.has(id));if(selectedIds.length!==priorSelection.length||selectedIds.some(id=>!priorSelection.includes(id))){el('nw-vertex-mode').value='off';syncPivot(null);}el('nw-survey-selection-result').textContent='';
   // Explicit selection (dropdown, recalled group or API) can reveal its
   // layers. Picking and bulk operations never select hidden geometry.
   adminReveal(selectedIds,view);
@@ -942,7 +949,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-identity').textContent=w.id;
   el('nw-revision').textContent=String(view.revision);
   const v=view.document.workspace?.view;
-  if(!keep){camera=v&&!v.fitOnLoad?{...v.camera}:null;layoutFitPending=false;}gesture=null;selectedId=null;selectedIds=[];
+  if(!keep){camera=v&&!v.fitOnLoad?{...v.camera}:null;canvasCenter=null;layoutFitPending=false;}gesture=null;selectedId=null;selectedIds=[];
   const list=el('nw-entity'),empty=doc.createElement('option');empty.value='';empty.textContent='No selection';
   const options=[empty],entities=[...w.entities].sort((a,b)=>a.kind<b.kind?-1:a.kind>b.kind?1:a.id<b.id?-1:a.id>b.id?1:0);
   for(const e of entities){const option=doc.createElement('option');option.value=e.id;option.textContent=e.kind+' · '+e.id.slice(e.id.lastIndexOf(':')+1);options.push(option);}
@@ -1300,7 +1307,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-origin-filter').addEventListener('change',()=>{filterCache=null;cancelGesture();if(clearHover())paint();});
  for(const kind of NW_ADMIN_LAYERS)el('nw-layer-'+kind).addEventListener('change',()=>{
   const field=el('nw-layer-'+kind);
-  if(!adminIdle()){field.checked=!hiddenLayers.has(kind);return;}
+  if(!adminIdle()||vertexMode()!=='off'&&inspectorInfo?.kind===kind&&!field.checked){field.checked=!hiddenLayers.has(kind);return;}
   if(field.checked)hiddenLayers.delete(kind);else hiddenLayers.add(kind);
   layerCache=null;filterCache=null;clearHover();
   const v=host.view(),visible=selectedIds.filter(id=>v.document.project.world.entities.some(e=>e.id===id&&!hiddenLayers.has(e.kind)));
@@ -1310,7 +1317,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!adminIdle())return;hiddenLayers.clear();layerCache=null;filterCache=null;for(const kind of NW_ADMIN_LAYERS)el('nw-layer-'+kind).checked=true;clearHover();paint();
  });
  for(const [id,invert] of [['nw-select-all',false],['nw-select-invert',true]])el(id).addEventListener('click',()=>{
-  if(!adminIdle())return;const v=host.view();inspectSelection(nwAdminBulk(v.document.project,hiddenLayers,el('nw-kind').value,el('nw-origin-filter').value,selectedIds,invert));
+  if(!selectionUnlocked()||!adminIdle())return;const v=host.view();inspectSelection(nwAdminBulk(v.document.project,hiddenLayers,el('nw-kind').value,el('nw-origin-filter').value,selectedIds,invert));
  });
  el('nw-select-related').addEventListener('click',()=>editorCommands.run('related'));
  el('nw-focus-selection').addEventListener('click',()=>editorCommands.run('focus'));
@@ -1319,7 +1326,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!adminIdle())return;try{const name=savedGroups.save(el('nw-group-name').value,selectedIds,adminExisting());adminSync();el('nw-saved-groups').value=name;adminSync();status('Selection group saved');}catch(e){reportError(e);}
  });
  el('nw-group-recall').addEventListener('click',()=>{
-  if(!adminIdle())return;const ids=savedGroups.recall(el('nw-saved-groups').value,adminExisting());if(!ids.length){status('No surviving members in this group');return;}inspectSelection(ids);status('Selection group recalled');
+  if(!selectionUnlocked()||!adminIdle())return;const ids=savedGroups.recall(el('nw-saved-groups').value,adminExisting());if(!ids.length){status('No surviving members in this group');return;}inspectSelection(ids);status('Selection group recalled');
  });
  el('nw-group-delete').addEventListener('click',()=>{if(adminIdle()&&savedGroups.remove(el('nw-saved-groups').value)){adminSync();status('Selection group deleted');}});
  function currentRingContext(){
@@ -1353,7 +1360,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     const {width,height}=dimensions(),hit=nwVertexInsertionHit(vertexGuide,local(e),camera,width,height);
     if(hit)vertexContextPoint={base:vertexBase,id:vertexGuide.id,key:hit.edge.key,fraction:hit.fraction};
    }
-   if(!review&&selectedIds.length===1&&camera&&!el('nw-frontage-pick').checked){
+   if(!review&&vertexMode()==='off'&&selectedIds.length===1&&camera&&!el('nw-frontage-pick').checked){
     const base=host.view(),area=base.plan.areas.find(p=>p.id===selectedId&&['building','parcel','region','settlement'].includes(p.kind));
     if(area&&selectionHits(local(e)).some(h=>h.id===area.id)){
      const {width,height}=dimensions(),point=nwScreenToWorld(local(e),camera,width,height);
@@ -1366,7 +1373,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  });
  doc.addEventListener('pointerdown',e=>{if(!el('nw-context-menu').contains(e.target))adminCloseMenu();});
  doc.addEventListener('focusin',e=>{if(!el('nw-context-menu').hidden&&!el('nw-context-menu').contains(e.target))adminCloseMenu();});
- el('nw-entity').addEventListener('change',()=>{if(gesture||roadDraft||landDraft||insertionDraft||stampDraft){el('nw-entity').value=selectedId||'';blocked();return;}const id=el('nw-entity').value;if(id!==selectedId||selectedIds.length>1||!review)inspect(id);});
+ el('nw-entity').addEventListener('change',()=>{if(!selectionUnlocked()){el('nw-entity').value=selectedId||'';return;}if(gesture||roadDraft||landDraft||insertionDraft||stampDraft){el('nw-entity').value=selectedId||'';blocked();return;}const id=el('nw-entity').value;if(id!==selectedId||selectedIds.length>1||!review)inspect(id);});
  el('nw-clear').addEventListener('click',()=>editorCommands.run('clear'));
  for(const id of ['nw-live-snap','nw-grid-step','nw-drag-axis','nw-geometry-snap','nw-snap-radius','nw-snap-pixel-cap'])el(id).addEventListener('change',()=>cancelGesture());
  function requestPublicReview(request){
@@ -1597,7 +1604,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  el('nw-rotation-clearance').addEventListener('change',()=>{clearReview();paint();});
  el('nw-allow-access-loss').addEventListener('change',()=>{clearReview();paint();});
  el('nw-next-disconnected').addEventListener('click',()=>{
-  if(!adminIdle()||!disconnectedIds.length)return;
+  if(!selectionUnlocked()||!adminIdle()||!disconnectedIds.length)return;
   const index=(disconnectedIds.indexOf(selectedId)+1)%disconnectedIds.length;
   inspect(disconnectedIds[index]);adminFocus();status('Disconnected building '+(index+1)+' of '+disconnectedIds.length+' · Reconnect access in inspector');
  });
@@ -1853,7 +1860,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(key===editorPreferences.keys.vertices){e.preventDefault();if(!e.repeat)toggleVertexMode();return;}
   if(key===editorPreferences.keys.move){e.preventDefault();if(!e.repeat&&workbench.canModifierTranslate()&&vertexMode()==='off'&&!el('nw-frontage-pick').checked)moveKey=true;return;}
   if(key===editorPreferences.keys.axisX||key===editorPreferences.keys.axisY){e.preventDefault();if(!e.repeat){const axis=key===editorPreferences.keys.axisX?'x':'y',field=el('nw-drag-axis');field.value=field.value===axis?'free':axis;}return;}
-  if(key===editorPreferences.keys.cycle&&hoverPoint){e.preventDefault();if(!e.repeat)try{selectAt(hoverPoint,true);}catch(err){reportError(err);}return;}
+  if(key===editorPreferences.keys.cycle&&hoverPoint){e.preventDefault();if(!selectionUnlocked())return;if(!e.repeat)try{selectAt(hoverPoint,true);}catch(err){reportError(err);}return;}
   if(key==='delete'){
    if(vertexMode()!=='off'){e.preventDefault();if(!e.repeat&&vertexMode()==='points'&&vertexKeys.length)previewVertexControl('delete');else if(!e.repeat)status('Select editable control points to delete');return;}
    if(!selectedIds.length)return;
@@ -1995,8 +2002,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'stamp',label:'Paste on map',visible:()=>!!replicationClipboard,reason:()=>weldPick||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked?'Finish current targeting first':structural('nw-paste-map','Copied source changed or missing; copy again'),run:()=>startStamp()},
    {id:'paste',label:'Preview numeric paste',visible:()=>!!replicationClipboard,reason:()=>structural('nw-paste','Copied source changed or missing; copy again'),run:pasteSelection},
    {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 eligible area objects'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
-   {id:'related',label:'Select related',visible:selected,reason:()=>structural('nw-select-related','No related selection available'),run:()=>{if(adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
-   {id:'clear',label:'Clear selection',visible:selected,reviewSafe:true,run:()=>inspect(null)},
+   {id:'related',label:'Select related',visible:selected,reason:()=>vertexMode()!=='off'?'Exit vertex mode first':structural('nw-select-related','No related selection available'),run:()=>{if(selectionUnlocked()&&adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
+   {id:'clear',label:'Clear selection',visible:selected,reviewSafe:true,reason:()=>vertexMode()!=='off'?'Exit vertex mode first':'',run:()=>{if(selectionUnlocked())inspect(null)}},
    {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':selectedIds.length>1&&inspectorRoots.some(e=>['region','settlement'].includes(e.kind))?'Delete territories individually; their members are preserved':inspectorRoots.some(e=>!['parcel','building','road','junction','region','settlement'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{
     const kind=el('nw-selected-kind').textContent,territory=['region','settlement'].includes(kind),request=selectedIds.length>1?{operation:'group-retire',targetIds:[...selectedIds]}:{operation:territory?'container-retire':kind==='road'?'road-retire':kind==='junction'?'junction-retire':'retire',targetId:selectedId};
     previewEditorRequest(request);
