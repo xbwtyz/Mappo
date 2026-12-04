@@ -117,10 +117,16 @@ function nwRotationStage(base,context,m,strategy,reviewed=null,preferBetter=fals
    for(const id of [bs[0].id,cs[0].targetId]){m.spend();nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
    const connection=cs[0],road=after.get(connection.targetId),row=rows.get(connection.id);
    const allowBent=movingBuilding&&!movingRoad||strategy==='same-provider'&&road.geometry.interior.length>0;
-   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,{bounds},allowBent):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,{bounds},allowBent,preferBetter):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,{bounds},allowBent,true);
+   // Isolated building rotation with an existing bent route can leave a
+   // nominal station unusable. Admit candidates against the staged face
+   // and actual local clearance before provider ranking; keep moving-road
+   // and group rotation contracts unchanged.
+   const validateRoutes=movingBuilding&&!movingRoad&&context.selected.size===1&&old.geometry.points.length>2;
+   const directional={bounds,stagedFace:validateRoutes};
+   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(source,bs[0],connection,road,after,0,0,m,directional,allowBent,validateRoutes):reviewed===null?nwAccessGroupReassign(source,bs[0],connection,road,after,0,0,authority,m,directional,allowBent,preferBetter,validateRoutes):nwAccessGroupReviewed(source,bs[0],connection,road,after,0,0,row,m,directional,allowBent,true,validateRoutes);
    if(row)rows.delete(connection.id);
    const roadId=repair.roadId||connection.targetId;
-   if(roadId!==connection.targetId){
+   if(roadId!==connection.targetId||validateRoutes&&repair.station.side!==connection.payload.targetPort.side){
     const override={...connection,targetId:roadId,payload:{...connection.payload,targetPort:repair.station}};
     nwRequireAuthority(authority,{id:roadId,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
     nwRequireAuthority(authority,{id:connection.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:override});

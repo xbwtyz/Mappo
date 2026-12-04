@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
 import { nwCreateStructureMeter } from '../src/native/world-structure.js';
 import { nwBuildScale,nwChooseScale,nwVerifyReviewedScaleDelta,nwBuildReviewedScale } from '../src/native/world-scale-edit.js';
-import { nwChooseRotation } from '../src/native/world-rotation-edit.js';
+import { nwChooseRotation,nwBuildReviewedRotation,nwVerifyReviewedRotationDelta } from '../src/native/world-rotation-edit.js';
 import { nwValidateRelationships } from '../src/native/world-relationships.js';
 import { nwPosePoint } from '../src/native/world-pose.js';
 const city=()=>nwGenerateTown({preset:'small',seed:42,name:'Royal Reconnection',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
@@ -312,5 +312,31 @@ test('RR-B07b: oblique derivative of the owner archive retains strict reviewed p
   assert.equal(b.geometry.transform.rotation,angle);
   assert.equal(after.world.relations.find(e=>e.id===edge.id).targetId,edge.targetId);
   assert.deepEqual(after.world.allocation,w.allocation);assert.deepEqual(base,before);
+ }
+});
+
+test('RR-B08: isolated near-quarter rotations of the owner two-bend approach use verified access admission',()=>{
+ const {base,w,building,path,edge}=trappedEntranceFixture(),before=structuredClone(base);
+ // Representative clockwise turns from the previous accepted archive;
+ // the new screenshot does not contain the exact failed rotation.
+ for(const angleDegrees of [-80,-90]){
+  const q={operation:'rotate',targetIds:[building.id],angleDegrees};
+  const chosen=nwChooseRotation(base,q,nwCreateStructureMeter()),after=chosen.proposal.project;
+  nwValidateRelationships(after,nwCreateStructureMeter());
+  assert.deepEqual(nwVerifyReviewedRotationDelta(base,after,q,chosen.plan,chosen.proposal.effects,nwCreateStructureMeter()),chosen.proposal.effects);
+  assert.deepEqual(nwBuildReviewedRotation(base,q,chosen.plan,nwCreateStructureMeter()).project,after);
+  const b=after.world.entities.find(e=>e.id===building.id),p=after.world.entities.find(e=>e.id===path.id),c=after.world.relations.find(e=>e.id===edge.id);
+  assert.deepEqual(b.geometry.polygons,building.geometry.polygons);
+  assert.deepEqual(p.geometry.points[0],{...nwPosePoint(b.payload.ports[0].point,b.geometry.transform),z:0});
+  if(c.targetId!==edge.targetId||c.payload.targetPort.side!==edge.payload.targetPort.side){
+   assert(chosen.plan.reassignments.some(r=>r.connectionId===edge.id&&r.roadId===c.targetId&&r.side===c.payload.targetPort.side&&r.distance===c.payload.targetPort.distance));
+  }
+  assert.deepEqual(after.world.allocation,w.allocation);
+  assert.deepEqual(after.world.entities.map(e=>e.id),w.entities.map(e=>e.id));
+  assert.deepEqual(after.world.relations.map(r=>r.id),w.relations.map(r=>r.id));
+  const affected=new Set(chosen.proposal.effects.map(e=>e.id));
+  for(const e of w.entities)if(!affected.has(e.id))assert.deepEqual(after.world.entities.find(n=>n.id===e.id),e);
+  for(const r of w.relations)if(!affected.has(r.id))assert.deepEqual(after.world.relations.find(n=>n.id===r.id),r);
+  assert.deepEqual(base,before);
  }
 });
