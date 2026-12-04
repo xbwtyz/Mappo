@@ -27,7 +27,7 @@ import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacemen
 // Session-local, immutable source witness. Current-world replication remains
 // the only authority for geometry, relationships, allocation and permissions.
 function nwClipboardWitness(view,ids){
- const world=view?.document.project.world;if(!world||!Array.isArray(ids)||!ids.length||ids.length>8||new Set(ids).size!==ids.length)return null;
+ const world=view?.document.project.world;if(!world||!Array.isArray(ids)||!ids.length||ids.length>NW_LIMITS.entities||new Set(ids).size!==ids.length)return null;
  const byId=new Map(world.entities.map(e=>[e.id,e])),roots=new Set(ids);
  if(ids.some(id=>!['parcel','building','region','settlement'].includes(byId.get(id)?.kind)))return null;
  const captured=new Set(roots);
@@ -46,7 +46,7 @@ export function nwClipboardState(clipboard,view){
 }
 // Detached stamp geometry; the public replication engine remains authoritative.
 export function nwStampSource(plan,ids,mode){
- if(!Array.isArray(ids)||!ids.length||ids.length>8||new Set(ids).size!==ids.length||!['copy','copy-mirror-x','copy-mirror-y'].includes(mode))return null;
+ if(!Array.isArray(ids)||!ids.length||ids.length>NW_LIMITS.entities||new Set(ids).size!==ids.length||!['copy','copy-mirror-x','copy-mirror-y'].includes(mode))return null;
  const wanted=new Set(ids),areas=plan.areas.filter(a=>wanted.has(a.id)&&['parcel','building','region','settlement'].includes(a.kind));
  if(areas.length!==ids.length)return null;
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
@@ -58,7 +58,7 @@ export function nwStampSource(plan,ids,mode){
 export function nwStampSample(source,point){
  if(!source||!Number.isFinite(point?.x)||!Number.isFinite(point?.y))return null;
  const dx=point.x-source.anchor.x,dy=point.y-source.anchor.y,axis=source.mode.endsWith('-x')?'x':source.mode.endsWith('-y')?'y':null;
- const valid=Math.abs(dx)<=100&&Math.abs(dy)<=100&&(source.mode!=='copy'||dx!==0||dy!==0);
+ const valid=Math.abs(dx)<=NW_TRANSLATION_MAX&&Math.abs(dy)<=NW_TRANSLATION_MAX&&(source.mode!=='copy'||dx!==0||dy!==0);
  const ring=vs=>{const out=vs.map(v=>({x:(axis==='x'?2*source.anchor.x-v.x:v.x)+dx,y:(axis==='y'?2*source.anchor.y-v.y:v.y)+dy}));return axis?out.reverse():out;};
  return {valid,dx,dy,areas:source.areas.map(a=>({...a,polygons:a.polygons.map(p=>({outer:ring(p.outer),holes:p.holes.map(ring)}))}))};
 }
@@ -913,8 +913,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   el('nw-rotation-clearance').checked=false;
    const areaOnly=roots.length>0&&roots.every(e=>['parcel','building'].includes(e.kind)),scalable=roots.length>0&&roots.every(e=>['parcel','building','region','settlement'].includes(e.kind));
    el('nw-formation-preview').disabled=!areaOnly||roots.length<2||roots.length>12;
-   for(const id of ['nw-copy','nw-duplicate'])el(id).disabled=!scalable||roots.length>8;
-   for(const id of ['nw-mirror-x','nw-mirror-y'])el(id).disabled=!areaOnly||roots.length>8;
+   for(const id of ['nw-copy','nw-duplicate'])el(id).disabled=!scalable||roots.length>NW_LIMITS.entities;
+   for(const id of ['nw-mirror-x','nw-mirror-y'])el(id).disabled=!areaOnly||roots.length>NW_LIMITS.entities;
    syncClipboard(view);
   el('nw-resize').disabled=!scalable||group;
    el('nw-group-scale').disabled=!scalable||!group;
@@ -1564,7 +1564,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   return state;
  }
  function copySelection(){
-  const captured=nwCaptureClipboard(host.view(),selectedIds);if(!captured){status('Select 1–8 parcels, buildings, regions or settlements to copy',true);return;}
+  const captured=nwCaptureClipboard(host.view(),selectedIds);if(!captured){status('Select eligible parcels, buildings, regions or settlements to copy',true);return;}
   replicationClipboard=captured;clipboardCache=null;syncClipboard();status('Copied '+captured.ids.length+' area(s)');
  }
  function pasteSelection(){
@@ -1583,7 +1583,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const d=stampDraft;if(!d||gesture||d.base!==host.view())return;
   if(screen)d.point=insertionPoint(screen);
   const sample=nwStampSample(d.source,d.point);
-  if(!sample?.valid){status('Paste needs a nonzero translation or reflection within 100 m per axis',true);paint();return;}
+  if(!sample?.valid){status('Paste needs a nonzero translation or reflection within the native coordinate envelope',true);paint();return;}
   try{
    previewEditorRequest({operation:'replicate',targetIds:d.source.ids,mode:d.source.mode,dx:sample.dx,dy:sample.dy});
    el('nw-preview-label').textContent='REVIEW — paste · E applies';paint();
@@ -2042,10 +2042,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'protections',label:'Protections',visible:selected,reviewSafe:true,reason:c=>c.ids.length!==1?'Select one object or its relationship':'',run:()=>workbench.activate('protections')},
    {id:'workspace',label:'Workspace',reviewSafe:true,run:()=>workbench.activate('workspace')},
    {id:'focus',label:'Focus selection',visible:selected,reviewSafe:true,reason:()=>structural('nw-focus-selection','Nothing to focus'),run:adminFocus},
-   {id:'copy',label:'Copy selection',visible:area,reason:()=>structural('nw-copy','Select up to 8 eligible area objects'),run:copySelection},
+   {id:'copy',label:'Copy selection',visible:area,reason:()=>structural('nw-copy','Select eligible area objects'),run:copySelection},
    {id:'stamp',label:'Paste on map',visible:()=>!!replicationClipboard,reason:()=>weldPick||surveyMode!=='off'||vertexMode()!=='off'||el('nw-frontage-pick').checked?'Finish current targeting first':structural('nw-paste-map','Copied source changed or missing; copy again'),run:()=>startStamp()},
    {id:'paste',label:'Preview numeric paste',visible:()=>!!replicationClipboard,reason:()=>structural('nw-paste','Copied source changed or missing; copy again'),run:pasteSelection},
-   {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 eligible area objects'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
+   {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select eligible area objects'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
    {id:'related',label:'Select related',visible:selected,reason:()=>vertexMode()!=='off'?'Exit vertex mode first':structural('nw-select-related','No related selection available'),run:()=>{if(selectionUnlocked()&&adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
    {id:'clear',label:'Clear selection',visible:selected,reviewSafe:true,reason:()=>vertexMode()!=='off'?'Exit vertex mode first':'',run:()=>{if(selectionUnlocked())inspect(null)}},
    {id:'retire',label:'Review deletion',visible:selected,reason:()=>!selectedIds.length?'Select objects':selectedIds.length>1&&inspectorRoots.some(e=>['region','settlement'].includes(e.kind))?'Delete territories individually; their members are preserved':inspectorRoots.some(e=>!['parcel','building','road','junction','region','settlement'].includes(e.kind))?'No supported deletion operation':permissionReason('retire'),run:()=>{try{

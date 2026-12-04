@@ -2086,3 +2086,27 @@ test('Royal Codex: ring destinations, initial orientation and nested corner refe
  const edge={targetId:id,polygonIndex:0,ringIndex:0,vertexIndex:0},edit={operation:'corner-move',edges:[edge,{...edge,vertexIndex:1}],dx:1,dy:1};assert(nwManifestAccepts(schema,{operation:'vertex-frontage',edit}));assert(!nwManifestAccepts(schema,{...edit,allowAccessLoss:true}));
  assert(m.operations.find(o=>o.operation==='building-ring-add').referenceRequired);assert(m.operations.find(o=>o.operation==='corner-move').referenceRequired);
 });
+
+test('Abolition of Eight: public 16-root distant paste, repeat, undo/redo and bounded refusal',()=>{
+ const {api,host}=fixture(),doc=structuredClone(host.view().document),w=doc.project.world,ns=w.allocation.namespaces[0];
+ const ids=Array.from({length:16},(_,i)=>'e:'+ns.namespace+':'+(++ns.highWater));
+ w.entities.push(...ids.map((id,i)=>({id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}],holes:[]}],transform:{x:600+(i%8)*4,y:600+Math.floor(i/8)*4,z:0,rotation:0}},payload:{functionalClass:'decorative',height:3,ports:[]}})));
+ host.open(nwEncodeNativeDocument(doc));const base=host.view(),originals=ids.map(id=>api.world.getEntity(id));
+ const q={operation:'replicate',targetIds:ids,mode:'copy',dx:0,dy:250};
+ const r=api.edit.preview(q);assert.equal(r.effects.length,16);assert.equal(host.view(),base);
+ assert.throws(()=>api.edit.apply(r.reviewId,r.effects.slice(1).map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');assert.equal(host.view(),base);
+ const apply=intent=>{const review=api.edit.preview(intent);api.edit.apply(review.reviewId,review.effects.map(e=>e.id));return review;};
+ const first=apply(q),one=host.view();assert.equal(host.history().undo,1);
+ assert.equal(new Set(first.effects.map(e=>e.id)).size,16);
+ assert.deepEqual(ids.map(id=>api.world.getEntity(id)),originals);
+ const second=apply({...q,dy:500}),two=host.view();assert.equal(host.history().undo,2);
+ assert(second.effects.every(e=>!first.effects.some(f=>f.id===e.id)));
+ api.edit.undo();assert.deepEqual(host.view().document.project.world.entities,one.document.project.world.entities);assert.equal(host.history().redo,1);
+ api.edit.redo();assert.deepEqual(host.view().document.project,two.document.project);
+ const before=host.view(),history=host.history();
+ assert.throws(()=>api.edit.preview(q),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT');assert.equal(host.view(),before);assert.deepEqual(host.history(),history);
+ assert.throws(()=>nwChooseReplication(base.document.project,q,nwCreateStructureMeter(8)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ assert.throws(()=>api.edit.preview({...q,targetIds:Array.from({length:4097},(_,i)=>'e:'+ns.namespace+':'+(i+1))}),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ assert.throws(()=>api.edit.preview({...q,dy:200001}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>api.edit.preview({...q,dy:100000}),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT');assert.equal(host.view(),before);
+});

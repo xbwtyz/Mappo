@@ -94,6 +94,9 @@ jobs:
           set -e
           printf '%s\n' "$status" > artifacts/royal-inquisition/exit-status.txt
           test "$status" = 0
+      - name: Run all eight Royal Replication Trials
+        if: inputs.profile == 'deep' && matrix.lane == 1
+        run: timeout 480s node scripts/development/royal-replication-trials.mjs
       - name: Preserve lane evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

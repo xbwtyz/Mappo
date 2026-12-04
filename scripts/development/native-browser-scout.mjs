@@ -1085,6 +1085,20 @@ for(const engine of [chromium,firefox]){
    assert(Math.abs(stamped.geometry.transform.y-original.geometry.transform.y-36)<=stampTolerance);
    console.log('ROYAL_STAMP '+JSON.stringify({engine:engine.name(),liveImmutable:true,cancel:true,clickReview:true,apply:true,pose:true}));
    await setupDraw();assert.match(await get('nw-clipboard-status').textContent(),/empty/i);
+   // Nine roots exercise real keyboard clipboard, map stamp, distant numeric paste and atomic history.
+   const bulkIds=await page.evaluate(text=>{const a=window.Mappo,doc=JSON.parse(text),w=doc.project.world;w.entities=[];w.relations=[];w.policies.rules=[];w.policies.locks=[];a.world.importArchive({text:JSON.stringify(doc),replace:true});const ids=[];for(let i=0;i<9;i++){const x=700+i*4,r=a.edit.preview({operation:'building-create',minX:x,minY:700,maxX:x+2,maxY:702,height:3});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));ids.push(r.effects.find(e=>e.kind==='building').id);}return ids;},drawArchive);
+   await get('nw-kind').selectOption('building');await get('nw-origin-filter').selectOption('all');await get('nw-select-all').click();
+   assert.equal(await get('nw-selection-count').textContent(),'9 selected');assert(await get('nw-copy').isEnabled());
+   await get('nw-map').focus();await page.keyboard.press('Control+c');assert.match(await get('nw-clipboard-status').textContent(),/9 copied/);
+   await get('nw-copy-dx').fill('0');await get('nw-copy-dy').fill('250');await get('nw-copy-mode').selectOption('copy');
+   const bulkBefore=await snapshot();await get('nw-map').focus();await page.keyboard.press('Control+v');assert.match(await get('nw-preview-label').textContent(),/LIVE.*paste/);await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),bulkBefore);
+   await get('nw-map').focus();await page.keyboard.press('Control+Shift+v');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());await page.keyboard.press('e');
+   const bulkAfter=await snapshot();assert.equal(bulkAfter.project.world.entities.length,bulkBefore.project.world.entities.length+9);for(const id of bulkIds)assert.deepEqual(entity(bulkAfter,id),entity(bulkBefore,id));
+   assert.match(await get('nw-clipboard-status').textContent(),/9 copied/);
+   await page.evaluate(()=>window.Mappo.edit.undo());assert.deepEqual((await snapshot()).project.world.entities,bulkBefore.project.world.entities);
+   await page.evaluate(()=>window.Mappo.edit.redo());assert.deepEqual((await snapshot()).project,bulkAfter.project);
+   console.log('ROYAL_ABOLITION '+JSON.stringify({engine:engine.name(),roots:9,offset:250,clipboard:true,stamp:true,paste:true,undoRedo:true}));
+   await setupDraw();
    // Mounted public hierarchy Review/Apply; original endpoints and unselected
    // member remain untouched. Use explicit IDs rather than hit-test ambiguity.
    const lineage=await page.evaluate(()=>{

@@ -547,7 +547,7 @@ test('stamp uses group bounds, reflects holes and retains relative geometry with
  const plan={areas:[a,b]},before=JSON.stringify(plan),source=nwStampSource(plan,['a','b'],'copy');
  assert.deepEqual(source.anchor,{x:7,y:3});const s=nwStampSample(source,{x:27,y:13});
  assert(s.valid);assert.deepEqual([s.dx,s.dy],[20,10]);assert.deepEqual(s.areas[1].polygons[0].outer[0],{x:30,y:10});
- assert(!nwStampSample(source,source.anchor).valid);assert(!nwStampSample(source,{x:108,y:3}).valid);
+ assert(!nwStampSample(source,source.anchor).valid);assert(nwStampSample(source,{x:108,y:3}).valid);assert(!nwStampSample(source,{x:200008,y:3}).valid);
  const mirror=nwStampSource(plan,['a','b'],'copy-mirror-x'),m=nwStampSample(mirror,{x:27,y:13});
  assert.deepEqual(m.areas[0].polygons[0].outer.at(-1),{x:34,y:10});assert.deepEqual(m.areas[0].polygons[0].holes[0].at(-1),{x:33,y:11});
  assert(nwStampSample(mirror,mirror.anchor).valid);assert.equal(JSON.stringify(plan),before);assert.equal(nwStampSource(plan,['missing'],'copy'),null);
@@ -570,4 +570,14 @@ test('Royal Engraver appends one ring to the chosen polygon without replacing ex
  const part=rect(60,0,10).reverse(),more=nwLandRingAddition(appended,part,'outer');
  assert.deepEqual(more.slice(0,2),appended);assert.deepEqual(more[2],{outer:part.slice().reverse(),holes:[]});
  assert.equal(JSON.stringify(polygons),original);assert.throws(()=>nwLandRingAddition(polygons,hole,'hole',2));assert.throws(()=>nwLandRingAddition(polygons,[],'outer'));assert.throws(()=>nwLandRingAddition(polygons,[hole[0],hole[0],hole[1]],'hole',1));
+});
+
+test('Abolition of Eight: clipboard and stamp accept 16 roots and distant placement',()=>{
+ const entities=Array.from({length:16},(_,i)=>({id:'area-'+i,kind:'parcel',geometry:{x:i}})),ids=entities.map(e=>e.id);
+ const view={session:'city',document:{project:{world:{entities,relations:[]}}}};
+ const clipboard=nwCaptureClipboard(view,ids);assert.equal(clipboard.ids.length,16);
+ assert.equal(nwClipboardState(clipboard,view),'ready');
+ const plan={areas:ids.map((id,i)=>({id,kind:'parcel',polygons:[{outer:[{x:i*4,y:0},{x:i*4+2,y:0},{x:i*4+2,y:2},{x:i*4,y:2}],holes:[]}]}))};
+ const before=JSON.stringify(plan),stamp=nwStampSource(plan,ids,'copy'),sample=nwStampSample(stamp,{x:stamp.anchor.x,y:stamp.anchor.y+250});
+ assert(sample.valid);assert.equal(sample.areas.length,16);assert.equal(JSON.stringify(plan),before);
 });

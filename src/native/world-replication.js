@@ -1,23 +1,26 @@
 // RE-14: bounded area replication and reflection, no road topology copying.
 // All reservations are private, deterministic and against the accepted base.
 import {NwDiagnosticError,nwIsEngineRefusal,nwGetDiagnostic,nwCreateCandidateFailure} from './world-diagnostic.js';
-import {nwCreateStructureMeter,nwPlanAddresses,nwParseAddress} from './world-structure.js';
+import {NW_LIMITS,nwCreateStructureMeter,nwPlanAddresses,nwParseAddress} from './world-structure.js';
 import {nwGroupCanonicalSort} from './world-group-intent.js';
 import {nwGeometryWorldPolygons,nwEntranceFacePosition} from './world-geometry.js';
 import {nwPoseBasis} from './world-pose.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import {nwAccessFrontageProvider,nwAccessRouteScore,nwCompareAccessScores} from './world-access.js';
 import {nwValidateRelationships} from './world-relationships.js';
-export const NW_REPLICATION_LIMIT=8;
+import {NW_TRANSLATION_MAX} from './world-primitives.js';
+// Selection is bounded by world inventory; actual edits share the host work meter.
 function nwRepFail(s,code='INVALID_INPUT',ids=[]){throw new NwDiagnosticError(code,'Native replication: '+s,{affectedRecordIds:ids},'replication');}
 function nwRepEq(a,b,m){if(a===b)return true;const x=JSON.stringify(a),y=JSON.stringify(b);m.spend(1+Math.ceil((x.length+y.length)/32));return x===y;}
 export function nwNormalizeReplication(q,m=nwCreateStructureMeter()){
  m.spend();const keys=['operation','targetIds','mode','dx','dy'];
  if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwRepFail('invalid request fields');
- if(q.operation!=='replicate'||!['copy','copy-mirror-x','copy-mirror-y','mirror-x','mirror-y'].includes(q.mode)||![q.dx,q.dy].every(v=>Number.isFinite(v)&&Math.abs(v)<=100))nwRepFail('invalid mode or displacement');
+ if(q.operation!=='replicate'||!['copy','copy-mirror-x','copy-mirror-y','mirror-x','mirror-y'].includes(q.mode)||![q.dx,q.dy].every(v=>Number.isFinite(v)&&Math.abs(v)<=NW_TRANSLATION_MAX))nwRepFail('invalid mode or displacement');
  if(q.mode.startsWith('mirror-')&&(q.dx||q.dy)||q.mode==='copy'&&!q.dx&&!q.dy)nwRepFail('invalid placement for mode');
  const a=q.targetIds;
- if(!Array.isArray(a)||Object.getPrototypeOf(a)!==Array.prototype||!a.length||a.length>NW_REPLICATION_LIMIT||Reflect.ownKeys(a).length!==a.length+1)nwRepFail('select 1–8 areas');
+ if(!Array.isArray(a)||Object.getPrototypeOf(a)!==Array.prototype||!a.length)nwRepFail('select at least one eligible area');
+ if(a.length>NW_LIMITS.entities)nwRepFail('selection exceeds native world entity capacity','RESOURCE_EXHAUSTED');
+ m.spend(a.length);if(Reflect.ownKeys(a).length!==a.length+1)nwRepFail('invalid target list');
  const ids=new Set();for(let k=0;k<a.length;k++){m.spend();const d=Object.getOwnPropertyDescriptor(a,String(k)),v=d?.value;if(!d?.enumerable||!Object.hasOwn(d,'value')||typeof v!=='string'||v.length>51||ids.has(v))nwRepFail('invalid or duplicate ID');nwParseAddress(v);ids.add(v);}
  return Object.freeze({operation:'replicate',targetIds:Object.freeze(nwGroupCanonicalSort(ids,x=>x,m)),mode:q.mode,dx:q.dx||0,dy:q.dy||0});
 }
@@ -66,6 +69,11 @@ function nwRepContext(base,request,m){
    for(const r of w.policies.locks){m.spend();if(scopes.has(r.targetId)&&r.aspect==='existence')nwRepFail('protected creation scope','AUTHORITY_RESTRICTION',[r.targetId]);}
   }
  }
+ if(copy){
+  let entityCount=w.entities.length,relationCount=w.relations.length;
+  for(const row of rows){m.spend();entityCount+=1+(row.path?1:0);relationCount+=row.owners.length+(row.path?2:0);}
+  if(entityCount>NW_LIMITS.entities||relationCount>NW_LIMITS.relations)nwRepFail('copy exceeds native world entity or relation capacity','RESOURCE_EXHAUSTED');
+ }
  const reservation=nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,copy?[...ids]:[],m);
  return {i,w,es,rows,require,copy,axis,pivot:axis?(lo+hi)/2:0,reservation};
 }
@@ -112,7 +120,8 @@ function nwRepRoute(c,row,building,path,binding,connection,es,m,provider){
  return best.route;
 }
 function nwRepRecords(c,m,plan=null){
- const idMap=new Map(c.reservation.addresses.map(r=>[r.key,r.id])),id=x=>c.copy?idMap.get(x):x,es=new Map(c.es),entities=new Map(),relations=new Map(),providers=[];
+ const idMap=new Map(c.reservation.addresses.map(r=>{m.spend();return [r.key,r.id];})),id=x=>c.copy?idMap.get(x):x,es=new Map(c.es),entities=new Map(),relations=new Map(),providers=[],reviewedProviders=new Map();
+ if(plan)for(const p of plan.providers){m.spend();if(reviewedProviders.has(p.sourceId))nwRepFail('duplicate reviewed route','INTERNAL_VERIFICATION_DEFECT');reviewedProviders.set(p.sourceId,p.roadId);}
  for(const row of c.rows){
   const e=nwRepTransform(c,row.e,m),next=c.copy?{...e,id:id(e.id),origin:'authored'}:e;
   es.set(next.id,next);entities.set(next.id,next);
@@ -127,7 +136,7 @@ function nwRepRecords(c,m,plan=null){
   const path=c.copy?{...row.path,id:id(row.path.id),origin:'reconstructed'}:row.path;
   const binding={...row.binding,id:id(row.binding.id),sourceId:building.id,targetId:path.id};
   const edge={...row.connection,id:id(row.connection.id),sourceId:path.id};
-  const provider=plan?.providers.find(p=>p.sourceId===row.e.id)?.roadId;
+  const provider=reviewedProviders.get(row.e.id);
   if(plan&&!provider)nwRepFail('reviewed route missing','INTERNAL_VERIFICATION_DEFECT');
   const route=nwRepRoute(c,row,building,path,binding,edge,es,m,provider);
   const nextPath={...path,geometry:{...path.geometry,points:route.points}},nextEdge={...edge,targetId:route.roadId,payload:{...edge.payload,targetPort:route.station}};

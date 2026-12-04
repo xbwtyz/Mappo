@@ -173,7 +173,7 @@
     "journalBytes": 131072,
     "localRecoveryBytes": 1048576,
     "vertexDisplacementMetersPerAxis": 100,
-    "replicationDisplacementMetersPerAxis": 100
+    "replicationDisplacementMetersPerAxis": 200000
   },
   "methods": {
     "world.generate": {
@@ -837,18 +837,18 @@
                       "minLength": 1
                     },
                     "minItems": 1,
-                    "maxItems": 8,
+                    "maxItems": 4096,
                     "uniqueItems": true
                   },
                   "dx": {
                     "type": "number",
-                    "minimum": -100,
-                    "maximum": 100
+                    "minimum": -200000,
+                    "maximum": 200000
                   },
                   "dy": {
                     "type": "number",
-                    "minimum": -100,
-                    "maximum": 100
+                    "minimum": -200000,
+                    "maximum": 200000
                   }
                 },
                 "required": [
@@ -3460,18 +3460,18 @@
               "minLength": 1
             },
             "minItems": 1,
-            "maxItems": 8,
+            "maxItems": 4096,
             "uniqueItems": true
           },
           "dx": {
             "type": "number",
-            "minimum": -100,
-            "maximum": 100
+            "minimum": -200000,
+            "maximum": 200000
           },
           "dy": {
             "type": "number",
-            "minimum": -100,
-            "maximum": 100
+            "minimum": -200000,
+            "maximum": 200000
           }
         },
         "required": [
@@ -3483,7 +3483,7 @@
         ],
         "additionalProperties": false
       },
-      "note": "In-place mirror requires zero offsets; ordinary copy requires nonzero offset.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Copy preserves disconnected single-entrance functional state and remaps outgoing administrative links to selected fresh parent copies; incoming unselected members remain with originals. Strict review may expose createdDisconnectedIds."
+      "note": "Selection is bounded by native entity capacity; actual copies are subject to entity/relation capacity and shared review/apply work budgets. Destination geometry must remain inside native coordinate bounds. In-place mirror requires zero offsets; ordinary copy requires nonzero offset.  Alternate provider recovery uses shared physical corridor proximity, length, bend count and deterministic tie-breaks (replication length-first). Existing preservation strategies and validity/authority checks remain mandatory. Copy preserves disconnected single-entrance functional state and remaps outgoing administrative links to selected fresh parent copies; incoming unselected members remain with originals. Strict review may expose createdDisconnectedIds."
     },
     {
       "operation": "frontage",

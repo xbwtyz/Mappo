@@ -21,6 +21,7 @@ Use a fresh disposable Schema 12 city and a separate copy of any important save.
 - [ ] Copy one area, paste repeatedly at mouse positions, then use numeric paste and reflected copy.
 - [ ] Copy a mixed eligible group; compare spacing, pose and holes. Copy related selected parent/child roots; copied links target copied parents, not unselected children.
 - [ ] Copy an explicitly disconnected functional building; no implicit reconnection. Copy a connected building; review its actual access effects.
+- [ ] Copy at least nine eligible areas, paste twice with different legal offsets (including more than 100 m), and undo/redo the whole batch as one transaction. Check originals and clipboard remain unchanged.
 - [ ] Change/delete a copied source or companion; stale clipboard refuses. Open/generate clears clipboard.
 
 ## 4 — Royal Sculptor II
