@@ -1189,7 +1189,11 @@ for(const engine of [chromium,firefox]){
    await page.mouse.click(other.screen.x,other.screen.y,{button:'right'});assert.equal(await get('nw-selected-id').textContent(),angledId);assert(await get('nw-context-clear').isDisabled());
    await page.keyboard.press('Escape');assert.equal(await get('nw-vertex-mode').inputValue(),'points');assert.deepEqual(await snapshot(),cameraBase);
    await get('nw-map').focus();await page.keyboard.press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'off');await assertStable();
-   assert(await get('nw-entity').isEnabled());await get('nw-entity').selectOption(buildingId);assert.equal(await get('nw-selected-id').textContent(),buildingId);
+   // Compact inspector intentionally collapses Find or filter selection.
+   // Open its actual disclosure before interacting with the restored picker.
+   assert(await get('nw-entity').isEnabled());const focusPicker=get('nw-selection-picker');
+   if(await focusPicker.getAttribute('open')===null)await focusPicker.locator('summary').click();
+   assert(await get('nw-entity').isVisible());await get('nw-entity').selectOption(buildingId);assert.equal(await get('nw-selected-id').textContent(),buildingId);
    if(wasAdvanced)await get('nw-all-controls').click();
    console.log('ROYAL_VERTEX_FOCUS '+JSON.stringify({engine:engine.name(),screenAnchor:true,zoomPreserved:true,selectionLocked:true,unlockedOnExit:true}));
    await setupDraw();
