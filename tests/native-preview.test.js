@@ -1,5 +1,5 @@
 import {nwEditorRoutineVertexGesture} from '../src/native/preview-app.js';
-import {nwEditorRoutineGesture,nwCaptureClipboard,nwClipboardState} from '../src/native/preview-app.js';
+import {nwEditorRoutineGesture,nwCaptureClipboard,nwClipboardState,nwStampSource,nwStampSample} from '../src/native/preview-app.js';
 import {NW_PREF_KEY,NW_PREF_LIMIT,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwLoadPreferences,nwSavePreferences} from '../src/native/preview-preferences.js';
 import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
@@ -539,4 +539,16 @@ test('clipboard witness survives unrelated revisions and repeat copies, refuses 
  assert.equal(nwClipboardState(clipboard,base),'ready');
  assert.equal(nwClipboardState(clipboard,view([source,path,other],undefined,'new-city')),'empty');
  assert.equal(nwCaptureClipboard(base,['r']),null);assert.equal(nwCaptureClipboard(base,['b','b']),null);
+});
+
+test('stamp uses group bounds, reflects holes and retains relative geometry without changing source',()=>{
+ const a={id:'a',kind:'parcel',polygons:[{outer:[{x:0,y:0},{x:4,y:0},{x:4,y:4},{x:0,y:4}],holes:[[{x:1,y:1},{x:1,y:2},{x:2,y:2},{x:2,y:1}]]}]};
+ const b={id:'b',kind:'building',polygons:[{outer:[{x:10,y:0},{x:14,y:2},{x:12,y:6}],holes:[]}]};
+ const plan={areas:[a,b]},before=JSON.stringify(plan),source=nwStampSource(plan,['a','b'],'copy');
+ assert.deepEqual(source.anchor,{x:7,y:3});const s=nwStampSample(source,{x:27,y:13});
+ assert(s.valid);assert.deepEqual([s.dx,s.dy],[20,10]);assert.deepEqual(s.areas[1].polygons[0].outer[0],{x:30,y:10});
+ assert(!nwStampSample(source,source.anchor).valid);assert(!nwStampSample(source,{x:108,y:3}).valid);
+ const mirror=nwStampSource(plan,['a','b'],'copy-mirror-x'),m=nwStampSample(mirror,{x:27,y:13});
+ assert.deepEqual(m.areas[0].polygons[0].outer.at(-1),{x:34,y:10});assert.deepEqual(m.areas[0].polygons[0].holes[0].at(-1),{x:33,y:11});
+ assert(nwStampSample(mirror,mirror.anchor).valid);assert.equal(JSON.stringify(plan),before);assert.equal(nwStampSource(plan,['missing'],'copy'),null);
 });

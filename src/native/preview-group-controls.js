@@ -9,13 +9,13 @@ export function nwCreateGroupControls(doc,aside,advancedPanel){
  const selection=fields('nw-group-selection-panel','Bulk selection','Uses current kind, origin and visible layers. Select all replaces the selection; Invert toggles matching objects.');
  const saved=fields('nw-group-saved-panel','Saved selections','Session-only named selections. Recall skips missing members; undo can restore them.');
  const formation=fields('nw-group-formation-panel','Arrange footprints','Align 2–12 parcels/buildings; distribute 3–12. All changes are reviewed together.');
- const replication=fields('nw-group-replication-panel','Copy, duplicate and mirror','Supports 1–8 parcels/buildings. Copy remains reusable across unrelated edits in this city session. Changed or missing sources require recopy or undo. Ctrl/Cmd+C and V on the map; paste requires Review and Apply.');
+ const replication=fields('nw-group-replication-panel','Copy, duplicate and mirror','Supports 1–8 parcels/buildings. Copy remains reusable across unrelated edits in this city session. Changed or missing sources require recopy or undo. Ctrl/Cmd+C copies, Ctrl/Cmd+V positions on the map, Ctrl/Cmd+Shift+V previews numeric offsets. Click or E reviews, E applies.');
  const guidance=make('p','nw-group-availability');guidance.setAttribute('role','status');panel.insertBefore(guidance,formation);
  const rows=[
   [selection,['nw-origin-filter','nw-select-all','nw-select-invert']],
   [saved,['nw-group-name','nw-group-save','nw-saved-groups','nw-group-recall','nw-group-delete']],
   [formation,['nw-formation-mode','nw-formation-preview']],
-  [replication,['nw-copy-dx','nw-copy-dy','nw-copy-mode','nw-copy','nw-paste','nw-duplicate','nw-clipboard-status','nw-mirror-x','nw-mirror-y']]
+  [replication,['nw-copy-dx','nw-copy-dy','nw-copy-mode','nw-copy','nw-paste-map','nw-paste','nw-duplicate','nw-clipboard-status','nw-mirror-x','nw-mirror-y']]
  ];
  const style=make('style');style.textContent=`
  #nw-group-panel fieldset{min-width:0;border:1px solid #d5dccd;border-radius:5px;padding:8px;margin:9px 0}
