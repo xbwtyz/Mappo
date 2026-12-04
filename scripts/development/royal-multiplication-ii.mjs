@@ -23,7 +23,7 @@ function fixture(c){
  const building=(i,extra=false)=>{
   const irregular=c.cohort==='irregular'&&!extra,outer=irregular?[{x:0,y:0},{x:2,y:0},{x:2,y:1},{x:1,y:1},{x:1,y:2},{x:0,y:2}]:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}];
   const functional=c.cohort==='disconnected'&&!extra;
-  return {id:id(),kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer,holes:[]}],transform:{x:(i%32)*4+(c.cohort==='connected'?600:0),y:Math.floor(i/32)*4+(extra?(c.cohort==='connected'?600:-250):0),z:0,rotation:irregular&&i%2?Math.PI/2:0}},payload:{functionalClass:functional?'access-required':'decorative',height:3,ports:functional?[{key:'entry',point:{x:1,y:0},role:'entrance'}]:[]}};
+  return {id:id(),kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer,holes:[]}],transform:{x:(i%32)*(irregular?6:4)+(c.cohort==='connected'?600:0),y:Math.floor(i/32)*(irregular?6:4)+(extra?(c.cohort==='connected'?600:-250):0),z:0,rotation:irregular&&i%2?Math.PI/2:0}},payload:{functionalClass:functional?'access-required':'decorative',height:3,ports:functional?[{key:'entry',point:{x:1,y:0},role:'entrance'}]:[]}};
  };
  if(c.cohort==='connected'){
   const b=w.entities.find(e=>e.kind==='building'&&e.geometry.transform.y>0),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===b.id);
@@ -113,7 +113,7 @@ for(const c of multiplicationII){
    if(c.kind==='access'||c.count<=128&&c.background===0)assert.equal(indexed.out.status,'accepted');
   }
   row.status='observed';
- }catch(e){row.status='defect';row.error=String(e.stack??e);rows.push(row);await save();throw e;}
+ }catch(e){row.status='defect';row.error=String(e.stack??e);rows.push(row);await save();console.error('ROYAL_MULTIPLICATION_II_DEFECT '+JSON.stringify(row));throw e;}
  rows.push(row);await save();
  console.log('ROYAL_MULTIPLICATION_II '+JSON.stringify(row));
 }
