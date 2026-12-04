@@ -1,5 +1,5 @@
 import {nwEditorRoutineVertexGesture} from '../src/native/preview-app.js';
-import {nwEditorRoutineGesture} from '../src/native/preview-app.js';
+import {nwEditorRoutineGesture,nwCaptureClipboard,nwClipboardState} from '../src/native/preview-app.js';
 import {NW_PREF_KEY,NW_PREF_LIMIT,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwLoadPreferences,nwSavePreferences} from '../src/native/preview-preferences.js';
 import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
@@ -523,4 +523,20 @@ test('Royal Architect P4B: detached orientation preserves center and size',()=>{
  }
  assert.equal(nwInsertionRequest('building',p,{angleDegrees:361}),null);assert.equal(nwInsertionRequest('building',p,{angleDegrees:NaN}),null);
  assert(!Object.hasOwn(nwInsertionRequest('parcel',p,{angleDegrees:90}),'angleDegrees'));
+});
+
+test('clipboard witness survives unrelated revisions and repeat copies, refuses changed sources and replacement sessions',()=>{
+ const source={id:'b',kind:'building',geometry:{x:1}},path={id:'p',kind:'accessPath',geometry:{x:2}},other={id:'r',kind:'road',geometry:{x:3}};
+ const binding={id:'bind',kind:'access-binding',sourceId:'b',targetId:'p'},connection={id:'conn',kind:'connection',sourceId:'p',targetId:'r'};
+ const view=(entities,relations=[binding,connection],session='city',revision=1)=>({session,revision,document:{project:{world:{entities,relations}}}});
+ const base=view([source,path,other]),clipboard=nwCaptureClipboard(base,['b']);
+ assert(Object.isFrozen(clipboard));assert(Object.isFrozen(clipboard.ids));assert.equal(nwClipboardState(clipboard,base),'ready');
+ assert.equal(nwClipboardState(clipboard,view([source,path,{...other,geometry:{x:4}},{...source,id:'copy'}],undefined,'city',2)),'ready');
+ assert.equal(nwClipboardState(clipboard,view([{...source,geometry:{x:5}},path,other])),'changed');
+ assert.equal(nwClipboardState(clipboard,view([source,{...path,geometry:{x:9}},other])),'changed');
+ assert.equal(nwClipboardState(clipboard,view([source,path,other],[binding,{...connection,targetId:'r2'}])),'changed');
+ assert.equal(nwClipboardState(clipboard,view([path,other])),'changed');
+ assert.equal(nwClipboardState(clipboard,base),'ready');
+ assert.equal(nwClipboardState(clipboard,view([source,path,other],undefined,'new-city')),'empty');
+ assert.equal(nwCaptureClipboard(base,['r']),null);assert.equal(nwCaptureClipboard(base,['b','b']),null);
 });

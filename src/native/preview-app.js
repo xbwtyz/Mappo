@@ -24,6 +24,26 @@ import { nwCreatePublicApi } from './public-api.js';
 import { nwBoundaryHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
 import { nwFrontageGuide,nwPickFrontageEdge,nwDrawFrontageGuide } from './preview-frontage.js';
 import { nwLiveTranslation,nwLiveGroupTranslation,nwLiveVisual,nwLiveDisplacement,nwLiveFeedbackInventory,nwLiveSnapDisplacement,nwLiveGridStepValid,nwLiveFeedback,nwLiveBackground } from './preview-live.js';
+// Session-local, immutable source witness. Current-world replication remains
+// the only authority for geometry, relationships, allocation and permissions.
+function nwClipboardWitness(view,ids){
+ const world=view?.document.project.world;if(!world||!Array.isArray(ids)||!ids.length||ids.length>8||new Set(ids).size!==ids.length)return null;
+ const byId=new Map(world.entities.map(e=>[e.id,e])),roots=new Set(ids);
+ if(ids.some(id=>!['parcel','building'].includes(byId.get(id)?.kind)))return null;
+ const captured=new Set(roots);
+ for(const r of world.relations)if(r.kind==='access-binding'&&roots.has(r.sourceId))captured.add(r.targetId);
+ const records=[...captured].sort().map(id=>byId.get(id));
+ if(records.some(e=>!e))return null;
+ const relations=world.relations.filter(r=>captured.has(r.sourceId)||captured.has(r.targetId)).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+ return JSON.stringify([records,relations]);
+}
+export function nwCaptureClipboard(view,ids){
+ const witness=nwClipboardWitness(view,ids);return witness===null?null:Object.freeze({session:view.session,ids:Object.freeze([...ids].sort()),witness});
+}
+export function nwClipboardState(clipboard,view){
+ if(!clipboard||!view||clipboard.session!==view.session)return 'empty';
+ return nwClipboardWitness(view,clipboard.ids)===clipboard.witness?'ready':'changed';
+}
 // Editor-only preference: never modify external API requests.
 export function nwEditorConnectivityRequest(request,enabled,policy,targetKind){
  if(!enabled||Object.hasOwn(request,'allowAccessLoss')||request.directOnly===true||
@@ -92,7 +112,7 @@ export function nwEditorConnectivityText(review){
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreateEditorHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
- let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null;
+ let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null;
  let landDraft=null,insertionDraft=null,vertexReturnTool='select';
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
@@ -849,7 +869,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const areaOnly=roots.length>0&&roots.every(e=>['parcel','building'].includes(e.kind)),scalable=roots.length>0&&roots.every(e=>['parcel','building','region','settlement'].includes(e.kind));
    el('nw-formation-preview').disabled=!areaOnly||roots.length<2||roots.length>12;
    for(const id of ['nw-copy','nw-duplicate','nw-mirror-x','nw-mirror-y'])el(id).disabled=!areaOnly||roots.length>8;
-   el('nw-paste').disabled=replicationClipboard?.base!==view;el('nw-clipboard-status').textContent=replicationClipboard?.base===view?replicationClipboard.ids.length+' copied area(s)':'Clipboard empty or stale';
+   syncClipboard(view);
   el('nw-resize').disabled=!scalable||group;
    el('nw-group-scale').disabled=!scalable||!group;
    el('nw-spacing-scale').disabled=!areaOnly||!group;
@@ -1407,9 +1427,24 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function previewReplication(mode,ids){
   try{const mirror=mode.startsWith('mirror-'),x=el('nw-copy-dx').value,y=el('nw-copy-dy').value;if(!mirror&&(!x.trim()||!y.trim()))throw new NwDiagnosticError('INVALID_INPUT','Enter both copy offsets');previewEditorRequest({operation:'replicate',targetIds:[...ids],mode,dx:mirror?0:Number(x),dy:mirror?0:Number(y)});}catch(e){reportError(e);}
  }
- function copySelection(){replicationClipboard={base:host.view(),ids:[...selectedIds]};el('nw-paste').disabled=false;el('nw-clipboard-status').textContent=selectedIds.length+' copied area(s)';}
+ function syncClipboard(view=host.view()){
+  if(replicationClipboard&&replicationClipboard.session!==view?.session){replicationClipboard=null;clipboardCache=null;}
+  if(!clipboardCache||clipboardCache.view!==view||clipboardCache.clipboard!==replicationClipboard)clipboardCache={view,clipboard:replicationClipboard,state:nwClipboardState(replicationClipboard,view)};
+  const state=clipboardCache.state;
+  el('nw-paste').disabled=state!=='ready';
+  el('nw-clipboard-status').textContent=state==='ready'?replicationClipboard.ids.length+' copied area(s) · reusable':state==='changed'?'Copied source changed or missing · copy again or undo source edit':'Clipboard empty';
+  return state;
+ }
+ function copySelection(){
+  const captured=nwCaptureClipboard(host.view(),selectedIds);if(!captured){status('Select 1–8 parcels or buildings to copy',true);return;}
+  replicationClipboard=captured;clipboardCache=null;syncClipboard();status('Copied '+captured.ids.length+' area(s)');
+ }
+ function pasteSelection(){
+  if(syncClipboard()!=='ready'){status('Clipboard unavailable; copy eligible areas again',true);return;}
+  previewReplication(el('nw-copy-mode').value,replicationClipboard.ids);
+ }
  el('nw-copy').addEventListener('click',()=>editorCommands.run('copy'));
- el('nw-paste').addEventListener('click',()=>{if(replicationClipboard?.base===host.view())previewReplication(el('nw-copy-mode').value,replicationClipboard.ids);});
+ el('nw-paste').addEventListener('click',()=>editorCommands.run('paste'));
  el('nw-duplicate').addEventListener('click',()=>editorCommands.run('duplicate'));
  el('nw-mirror-x').addEventListener('click',()=>previewReplication('mirror-x',selectedIds));
  el('nw-mirror-y').addEventListener('click',()=>previewReplication('mirror-y',selectedIds));
@@ -1696,6 +1731,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='z'){
    e.preventDefault();if(review){blocked();return;}if(e.shiftKey?!el('nw-redo').disabled:!el('nw-undo').disabled)replayFromUI(e.shiftKey?'redo':'undo');return;
   }
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(key==='c'||key==='v')&&e.target===canvas&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
+   e.preventDefault();if(!e.repeat)editorCommands.run(key==='c'?'copy':'paste');return;
+  }
   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||gesture)return;
   if(key===editorPreferences.keys.pivot){e.preventDefault();if(!e.repeat&&selectedIds.length&&workbench.active()==='select'&&vertexMode()==='off'){clearReview();syncPivot(null);paint();status('Pivot reset to selection center');}return;}
   if(key===editorPreferences.keys.vertices){e.preventDefault();if(!e.repeat)toggleVertexMode();return;}
@@ -1840,6 +1878,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'workspace',label:'Workspace',reviewSafe:true,run:()=>workbench.activate('workspace')},
    {id:'focus',label:'Focus selection',visible:selected,reviewSafe:true,reason:()=>structural('nw-focus-selection','Nothing to focus'),run:adminFocus},
    {id:'copy',label:'Copy selection',visible:area,reason:()=>structural('nw-copy','Select up to 8 parcels/buildings'),run:copySelection},
+   {id:'paste',label:'Preview paste',visible:()=>!!replicationClipboard,reason:()=>structural('nw-paste','Copied source changed or missing; copy again'),run:pasteSelection},
    {id:'duplicate',label:'Preview duplicate',visible:area,reason:()=>structural('nw-duplicate','Select up to 8 parcels/buildings'),run:()=>previewReplication(el('nw-copy-mode').value,selectedIds)},
    {id:'related',label:'Select related',visible:selected,reason:()=>structural('nw-select-related','No related selection available'),run:()=>{if(adminIdle())inspectSelection(nwAdminRelated(host.view().document.project,selectedIds));}},
    {id:'clear',label:'Clear selection',visible:selected,reviewSafe:true,run:()=>inspect(null)},

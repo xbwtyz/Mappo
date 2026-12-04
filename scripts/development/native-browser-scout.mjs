@@ -951,6 +951,29 @@ for(const engine of [chromium,firefox]){
    assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),constructionBase);await get('nw-map').focus();await page.keyboard.press('e');
    const constructionAfter=await snapshot(),newBuilding=constructionAfter.project.world.entities.find(e=>e.kind==='building'&&!constructionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(newBuilding.payload.functionalClass,'access-required');assert.equal(newBuilding.geometry.transform.rotation,-Math.PI/2);assert.deepEqual(newBuilding.payload.ports[0].point,{x:10,y:5});assert(constructionAfter.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===newBuilding.id));
    console.log('ROYAL_CONSTRUCTION '+JSON.stringify({engine:engine.name(),functionalInsert:true,atomicAccess:true}));
+   // Reusable clipboard against real mounted public Review/Apply.
+   const applyClipboardIntent=async q=>page.evaluate(intent=>{const a=window.Mappo,r=a.edit.preview(intent);a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects.find(e=>e.kind==='building')?.id;},q);
+   const sourceId=await applyClipboardIntent({operation:'building-create',minX:600,minY:600,maxX:608,maxY:608,height:3,angleDegrees:37});
+   await get('nw-entity').selectOption(sourceId);await get('nw-map').focus();await page.keyboard.press('Control+c');
+   assert.match(await get('nw-clipboard-status').textContent(),/reusable/);
+   await applyClipboardIntent({operation:'building-create',minX:660,minY:660,maxX:668,maxY:668,height:3});
+   await get('nw-copy-dx').fill('20');await get('nw-copy-dy').fill('0');await get('nw-copy-mode').selectOption('copy');
+   const clipBase=await snapshot(),original=entity(clipBase,sourceId);
+   await get('nw-map').focus();await page.keyboard.press('Control+v');
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),clipBase);
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const clipOne=await snapshot();assert.deepEqual(entity(clipOne,sourceId),original);
+   assert.match(await get('nw-clipboard-status').textContent(),/reusable/);
+   await get('nw-copy-dx').fill('40');await get('nw-map').focus();await page.keyboard.press('Control+v');
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),clipOne);
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const clipTwo=await snapshot(),copies=clipTwo.project.world.entities.filter(e=>e.kind==='building'&&!entity(clipBase,e.id));
+   assert.equal(copies.length,2);assert.deepEqual(copies.map(e=>e.geometry.transform.x-original.geometry.transform.x).sort((a,b)=>a-b),[20,40]);
+   assert(copies.every(e=>e.geometry.transform.rotation===original.geometry.transform.rotation));
+   await get('nw-copy-dx').fill('50');await get('nw-map').focus();await page.keyboard.press('Control+v');
+   assert(await get('nw-apply').isEnabled());await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),clipTwo);
+   await setupDraw();assert.match(await get('nw-clipboard-status').textContent(),/empty/i);
+   console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }
   // RC-7B: prove the actual compiled editor uses the ratified path, not
   // merely the test host. Same fixture, real public Review/Apply, exact

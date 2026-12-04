@@ -9,7 +9,7 @@ export function nwCreateGroupControls(doc,aside,advancedPanel){
  const selection=fields('nw-group-selection-panel','Bulk selection','Uses current kind, origin and visible layers. Select all replaces the selection; Invert toggles matching objects.');
  const saved=fields('nw-group-saved-panel','Saved selections','Session-only named selections. Recall skips missing members; undo can restore them.');
  const formation=fields('nw-group-formation-panel','Arrange footprints','Align 2–12 parcels/buildings; distribute 3–12. All changes are reviewed together.');
- const replication=fields('nw-group-replication-panel','Copy, duplicate and mirror','Supports 1–8 parcels/buildings. Clipboard belongs to the current world revision; copied IDs are allocated only on Apply.');
+ const replication=fields('nw-group-replication-panel','Copy, duplicate and mirror','Supports 1–8 parcels/buildings. Copy remains reusable across unrelated edits in this city session. Changed or missing sources require recopy or undo. Ctrl/Cmd+C and V on the map; paste requires Review and Apply.');
  const guidance=make('p','nw-group-availability');guidance.setAttribute('role','status');panel.insertBefore(guidance,formation);
  const rows=[
   [selection,['nw-origin-filter','nw-select-all','nw-select-invert']],
