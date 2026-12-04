@@ -47,6 +47,9 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(errors,[]);
   await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');
   const get=id=>page.locator('#'+id),snapshot=()=>page.evaluate(()=>window.Mappo.world.getSnapshot());
+  assert(await get('nw-auto-commit-gesture').isChecked());
+  // Retain manual-review coverage in historical pointer witnesses.
+  await get('nw-auto-commit-gesture').uncheck();
   await get('nw-all-controls').click();
   assert.match(await get('nw-counts').textContent(),/7 roads · 24 buildings · 24 parcels/);
   const pixels=await page.evaluate(()=>{
@@ -347,6 +350,7 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual(await snapshot(),pointerBase);
    await get('nw-cancel').click();assert.deepEqual(await snapshot(),pointerBase);
   };
+  await get('nw-auto-commit-gesture').check(); // permissive/collateral pointer reviews must still wait for E
   const movePixels=Math.max(6,frame.camera.zoom);
   await drag(center,{x:center.x+movePixels,y:center.y},'Q drag',true);
   const rotate=screen(layout.handles.find(h=>h.kind==='rotate'&&!h.corner));
@@ -373,7 +377,7 @@ for(const engine of [chromium,firefox]){
   assert.match(await get('nw-preview-label').textContent(),/resize/);
   assert.deepEqual(await snapshot(),pointerBase);await get('nw-cancel').click();assert.deepEqual(await snapshot(),pointerBase);
   console.log('ROYAL_FREEDOM_HANDLES '+JSON.stringify({engine:engine.name(),clickPreserved:true,translationToResize:true,acceptedImmutable:true,cancel:true}));
-  await checkbox.uncheck();
+  await get('nw-auto-commit-gesture').uncheck();await checkbox.uncheck();
   console.log('NATIVE_EDITOR_CONNECTIVITY_POINTER '+JSON.stringify({engine:engine.name(),qDrag:true,rotationGrip:true,resizeCorner:true,liveImmutable:true,cancel:true}));
   // CW-4: one mounted served bent road with an unequal-width continuation.
   // Use the qualified seed-42 public API fixture, not a random city corpus.
@@ -688,6 +692,23 @@ for(const engine of [chromium,firefox]){
      await openOverlap();await get('nw-context-select-overlap').click();assert.equal(await get('nw-selected-id').textContent(),parcelId);
      assert.deepEqual(await snapshot(),groupAfter);assert(await get('nw-apply').isDisabled());
      console.log('ROYAL_INTERACTION '+JSON.stringify({engine:engine.name(),lowerLayerPreserved:true,groupPreserved:true,addOverlap:true,cycleOverlap:true,acceptedUnchanged:true}));
+    }
+    {
+     const regionId=insertedIds[2],b=await snapshot(),region=b.project.world.entities.find(e=>e.id===regionId),ring=region.geometry.polygons[0].outer;
+     await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(regionId);await get('nw-tool-move').click();
+     await get('nw-auto-commit-gesture').check();await get('nw-allow-access-loss').uncheck();
+     const world={x:ring.reduce((n,p)=>n+p.x,0)/ring.length,y:ring.reduce((n,p)=>n+p.y,0)/ring.length};
+     const {screen,frame}=await drawPoint(world),pixels=Math.max(8,Math.round(frame.camera.zoom));
+     await get('nw-map').focus();await page.mouse.move(screen.x,screen.y);await page.mouse.down();await page.mouse.move(screen.x+pixels,screen.y,{steps:5});
+     assert.deepEqual(await snapshot(),b);await page.mouse.up();
+     const committed=await snapshot();assert.equal(committed.revision,b.revision+1);assert(await get('nw-apply').isDisabled(),await get('nw-status').textContent());
+     assert.notDeepEqual(committed.project.world.entities.find(e=>e.id===regionId),region);
+     assert.deepEqual(committed.project.world.entities.filter(e=>e.id!==regionId),b.project.world.entities.filter(e=>e.id!==regionId));assert.deepEqual(committed.project.world.relations,b.project.world.relations);
+     await get('nw-undo').click();assert.deepEqual((await snapshot()).project,b.project);
+     await get('nw-redo').click();assert.deepEqual((await snapshot()).project,committed.project);
+     const beforeApi=await snapshot(),apiReview=await page.evaluate(id=>window.Mappo.edit.preview({operation:'translate',targetId:id,dx:1,dy:0}),regionId);
+     assert(apiReview.requiresConsent);assert.deepEqual(await snapshot(),beforeApi);await get('nw-cancel').click();
+     await get('nw-auto-commit-gesture').uncheck();console.log('ROYAL_ROUTINE_GESTURE '+JSON.stringify({engine:engine.name(),liveImmutable:true,releaseCommit:true,rootOnly:true,undoRedo:true,apiConsent:true}));
     }
     console.log('ROYAL_LANDS_ACCEPTANCE '+JSON.stringify({engine:engine.name(),insertMenu:true,allFourKinds:true,move:true,rotateControl:true,resizeControl:true}));
    await setupDraw();

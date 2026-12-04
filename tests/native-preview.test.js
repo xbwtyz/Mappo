@@ -1,3 +1,4 @@
+import {nwEditorRoutineGesture} from '../src/native/preview-app.js';
 import {NW_PREF_KEY,NW_PREF_LIMIT,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwLoadPreferences,nwSavePreferences} from '../src/native/preview-preferences.js';
 import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
@@ -418,4 +419,25 @@ test('RL-A4 context picking preserves selected lower layers and adds or cycles o
  assert.equal(nwNextOverlap(hits,hits.map(h=>h.id),true),null);
  assert.equal(nwNextOverlap([],current),null);
  assert.deepEqual({hits,current},before);
+});
+
+test('Royal Freedom F3: gesture consent is limited to exact selected-area transforms',()=>{
+ const ids=['a','b'],base={intent:{operation:'group-translate',targetIds:ids},connectivity:{mode:'strict',authorizedLossIds:[]},effects:ids.map(id=>({id,kind:'parcel',action:'translate',actor:'manual'}))};
+ assert(nwEditorRoutineGesture(base,ids));assert(nwEditorRoutineGesture({...base,intent:{targetId:'a'},effects:[base.effects[0]]},['a']));
+ assert(nwEditorRoutineGesture({...base,intent:{operation:'scale',targetIds:ids},effects:base.effects.map(e=>({...e,action:'reshape'}))},ids));
+ assert(nwEditorRoutineGesture({...base,intent:{operation:'rotate',targetIds:ids},effects:base.effects.map(e=>({...e,action:'rotate'}))},ids));
+ for(const changed of [
+ {...base,effects:[...base.effects,{id:'c',kind:'accessPath',action:'reshape',actor:'automated'}]},
+ {...base,effects:[...base.effects,{id:'c',kind:'building',action:'retire',actor:'automated'}]},
+ {...base,effects:[{...base.effects[0],kind:'road'},base.effects[1]]},
+ {...base,effects:[{...base.effects[0],actor:'automated'},base.effects[1]]},
+ {...base,effects:[base.effects[0],base.effects[0]]},
+ {...base,connectivity:{mode:'permissive',authorizedLossIds:[]}},
+ {...base,connectivity:{mode:'strict',authorizedLossIds:['a']}},
+ {...base,intent:{...base.intent,allowClearance:true}},
+ {...base,intent:{...base.intent,allowReconstruction:true}},
+ {...base,intent:{...base.intent,operation:'retire'}},
+ {...base,policyTransfers:[{}]}
+ ])assert(!nwEditorRoutineGesture(changed,ids));
+ assert(!nwEditorRoutineGesture(base,['a']));assert(!nwEditorRoutineGesture(null,ids));
 });

@@ -85,6 +85,7 @@ export function nwCreateWorkbench(doc,win,{busy,onBlocked,onLayout,onToolChange=
  // These are the actual existing nodes, including the full exact effects.
  const strip=make('section','nw-review-strip');strip.setAttribute('aria-label','Current edit');
  const row=make('div','nw-review-main'),state=make('span','nw-review-state','Accepted city');state.setAttribute('role','status');row.append(state);
+ const routineLabel=make('label',null),routine=make('input','nw-auto-commit-gesture');routine.type='checkbox';routine.checked=true;routineLabel.append(routine,doc.createTextNode(' Commit routine drags'));routineLabel.title='Apply a validated selected-area-only transform on release; collateral changes still require explicit Apply.';row.append(routineLabel);
  for(const id of ['nw-cancel','nw-apply'])take(id,row);strip.append(row);
  for(const id of ['nw-preview-label','nw-live-feedback','nw-connectivity-review'])take(id,strip);
  const effects=make('details','nw-review-details');effects.append(make('summary',null,'Affected records and exact effects'));take('nw-effects',effects);strip.append(effects);take('nw-diagnostic',strip);map.append(strip);take('nw-hover',map);

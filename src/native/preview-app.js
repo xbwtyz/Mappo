@@ -29,6 +29,18 @@ export function nwEditorConnectivityRequest(request,enabled,policy,targetKind){
     !policy.permissiveOperations.includes(request.operation)||request.operation==='translate'&&['parcel','region','settlement'].includes(targetKind))return request;
  return {...request,allowAccessLoss:true};
 }
+// UI gesture completion supplies consent only for exact, root-only area
+// transforms. External previews, permissive requests and any collateral
+// effect still need the user's separate explicit Apply.
+export function nwEditorRoutineGesture(review,ids){
+ if(!review||!Array.isArray(ids)||!ids.length||review.connectivity?.mode!=='strict'||review.connectivity.authorizedLossIds?.length!==0||review.allowClearance===true||review.intent?.allowClearance===true||review.intent?.allowReconstruction===true||review.intent?.allowAccessLoss===true||review.policyTransfers?.length)return false;
+ const intent=review.intent,op=intent?.operation;
+ if(op!==undefined&&!['coordinated-move','group-translate','rotate','scale'].includes(op))return false;
+ const roots=intent?.targetIds??[intent?.targetId],selected=new Set(ids);
+ if(!Array.isArray(roots)||roots.length!==selected.size||new Set(roots).size!==roots.length||roots.some(id=>!selected.has(id)))return false;
+ const action=op==='rotate'?'rotate':op==='scale'?'reshape':'translate',effects=review.effects;
+ return Array.isArray(effects)&&effects.length===roots.length&&new Set(effects.map(e=>e.id)).size===roots.length&&effects.every(e=>selected.has(e.id)&&['parcel','building','region','settlement'].includes(e.kind)&&e.action===action&&(e.actor===undefined||e.actor==='manual'));
+}
 export function nwEditorConnectivityText(review){
  if(!review)return '';
  const connectivity=review.connectivity;
@@ -1005,6 +1017,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
      previewScale({operation:'scale',mode:g.target.length===1?'resize':'group',targetIds:[...g.target],...g.sample,...(g.grip?.localFrame?{axisSpace:'local'}:{}),...g.pivotFields});
      if(g.grip){syncPivot(g.priorPivot?.pivot);paint();}
     }
+    commitRoutineGesture(g.target);
     return;
    }
    if(g.box){try{if(g.moved)selectBox(g);else selectAt(local(e),false,true);}catch(err){reportError(err);}paint();return;}
@@ -1018,7 +1031,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     return;
    }
    if(g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy)){
-    if(!preview()&&g.prior){
+    if(preview())commitRoutineGesture(g.target);
+    else if(g.prior){
      // A failed refinement must not visually reset a valid earlier review.
      // Re-review the old intent from the accepted world; never reuse stale
      // approval or promote the visual starting scene into accepted state.
@@ -1456,6 +1470,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    else{el('nw-revision').textContent=String(result.revision);inspect(id);status('Native move applied');}
    });
   }catch(e){nwObserveFailure(()=>{clearReview();paint();},e,{stage:'cleanup'});reportError(e);if(propagate)throw e;}
+ }
+ function commitRoutineGesture(ids){
+  if(el('nw-auto-commit-gesture').checked&&nwEditorRoutineGesture(review,ids)&&host.isReviewCurrent(review))el('nw-apply').click();
  }
  el('nw-apply').addEventListener('click',()=>{
   if(!review||gesture)return;

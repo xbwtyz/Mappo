@@ -52,6 +52,8 @@ for(const engine of [chromium,firefox]){
   try{await page.waitForFunction(()=>document.getElementById('nw-status').textContent==='Native city generated');}
   catch(error){throw new Error('Native preview startup failed: '+JSON.stringify({errors,status:await page.locator('#nw-status').textContent()}),{cause:error});}
   const get=id=>page.locator('#'+id);
+  // Existing exhaustive manual-review operation fixtures retain their explicit E workflow.
+  await get('nw-auto-commit-gesture').uncheck();
   // Existing exhaustive operation fixtures use the retained full-control workspace.
   // R2's default compact shell is exercised separately below with real input.
   await get('nw-all-controls').click();
