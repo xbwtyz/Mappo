@@ -1096,6 +1096,18 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual(engraved.project.world.relations,engravingBase.project.world.relations);assert.deepEqual(engraved.project.world.entities.filter(e=>e.id!==chiselId),engravingBase.project.world.entities.filter(e=>e.id!==chiselId));
    await get('nw-undo').click();assert.deepEqual((await snapshot()).project,engravingBase.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,engraved.project);
    console.log('ROYAL_ENGRAVER '+JSON.stringify({engine:engine.name(),appendHole:true,originalOuter:true,reviewImmutable:true,undoRedo:true}));
+   const buildingId=await page.evaluate(()=>{const a=window.Mappo,r=a.edit.preview({operation:'building-create',minX:800,minY:600,maxX:850,maxY:650,height:4});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects[0].id;});
+   await get('nw-kind').selectOption('building');await get('nw-entity').selectOption(buildingId);await get('nw-tool-select').click();await get('nw-fit').click();
+   const ringBase=await snapshot(),originalBuilding=entity(ringBase,buildingId),contextPoint=await drawPoint({x:825,y:625}),ringPoints=[];
+   for(const p of [{x:812,y:612},{x:838,y:612},{x:838,y:638},{x:812,y:638}])ringPoints.push(await drawPoint(p));
+   await page.mouse.click(contextPoint.screen.x,contextPoint.screen.y,{button:'right'});assert(await get('nw-context-add-hole-context').isVisible());assert(await get('nw-context-add-part-context').isVisible());
+   await get('nw-context-add-hole-context').click();assert.match(await get('nw-preview-label').textContent(),/LIVE.*land drawing/);
+   for(const p of ringPoints)await page.mouse.click(p.screen.x,p.screen.y);
+   assert.deepEqual(await snapshot(),ringBase);await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),ringBase);
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const ringAfter=await snapshot(),newBuildingRing=entity(ringAfter,buildingId);assert.equal(newBuildingRing.geometry.polygons[0].holes.length,1);
+   assert.deepEqual(newBuildingRing.geometry.polygons[0].outer,originalBuilding.geometry.polygons[0].outer);assert.deepEqual(newBuildingRing.geometry.transform,originalBuilding.geometry.transform);assert.deepEqual(ringAfter.project.world.relations,ringBase.project.world.relations);
+   console.log('ROYAL_BUILDING_ENGRAVER '+JSON.stringify({engine:engine.name(),contextHole:true,contextPartVisible:true,posePreserved:true,immutableReview:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }

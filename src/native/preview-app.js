@@ -3,7 +3,7 @@ import {nwCreateApiPlayground} from './preview-api-playground.js';
 import {nwCreateAuthority} from './world-authority.js';
 import {nwCreateWorkbench} from './preview-workbench.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
-import {nwPlacementAngle,nwBuildingPlacementPose,nwPosePoint} from './world-pose.js';
+import {nwPlacementAngle,nwBuildingPlacementPose,nwPosePoint,nwPoseBasis} from './world-pose.js';
 import {NW_SURVEY_LIMIT,nwSurveyMeasure,nwSurveySelection,nwSurveyText,nwDrawSurvey} from './preview-survey.js';
 import {NW_ADMIN_LAYERS,nwAdminLayerPlan,nwAdminFilter,nwAdminBulk,nwAdminRelated,nwAdminFocus,nwCreateSavedGroups} from './preview-administration.js';
 import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDrawSnap,nwAngularReference,nwAngularSnap,nwWeldSnapInventory,nwWeldSnap } from './preview-snap.js';
@@ -18,7 +18,7 @@ import { nwCreateEditorHost,nwEditorHostWork } from './preview-host.js';
 import { nwFitCamera,nwDrawNative,nwScreenToWorld,nwWorldToScreen } from './preview-renderer.js';
 import { nwPanCamera,nwZoomCamera,nwPickNative,nwPickNativeCandidates,nwBoxNativeCandidates,nwSelectionIds,nwContextSelection,nwNextOverlap,nwInspectEntity } from './preview-inspection.js';
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
-import { nwInteriorSplitPoint } from './world-geometry.js';
+import { nwInteriorSplitPoint,nwGeometryPointLocation } from './world-geometry.js';
 import { NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwCreatePublicApi } from './public-api.js';
 import { nwBoundaryHandleLayout,nwDrawAreaHandles,nwPickAreaHandle,nwSampleAreaHandle,nwAxisScaleGrip,nwSampleAxisScale,nwSamplePivotDrag } from './preview-handles.js';
@@ -143,7 +143,7 @@ export function nwLandRingAddition(polygons,points,ring,polygonIndex=polygons.le
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreateEditorHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
- let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null,vertexContextPoint=null;
+ let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null,vertexContextPoint=null,ringContextPoint=null;
  let landDraft=null,insertionDraft=null,stampDraft=null,vertexReturnTool='select';
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
@@ -433,7 +433,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   for(const e of view.document.project.world.entities)if(selected.has(e.id)&&hiddenLayers.delete(e.kind)){el('nw-layer-'+e.kind).checked=true;changed=true;}
   if(changed){layerCache=null;filterCache=null;}
  }
- function adminCloseMenu(){insertContextPoint=null;roadContextPoint=null;vertexContextPoint=null;workbench.closeContext();}
+ function adminCloseMenu(){insertContextPoint=null;roadContextPoint=null;vertexContextPoint=null;ringContextPoint=null;workbench.closeContext();}
  function surveyReset(off=false){
   surveyPoints=[];surveyDone=false;surveyHit=null;surveyView=host.view();
   if(off){surveyMode='off';el('nw-survey-mode').value='off';}
@@ -614,15 +614,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||Math.abs(p.x)>NW_LIMITS.coordinate||Math.abs(p.y)>NW_LIMITS.coordinate)throw new NwDiagnosticError('INVALID_INPUT','Land drawing point outside coordinate limits',{},'editor');
   return {point:{x:p.x||0,y:p.y||0},hit};
  }
- function startLandDraft(){
+ function startLandDraft(modeOverride=null,indexOverride=null){
   if(review||gesture||roadDraft||landDraft||insertionDraft||stampDraft){blocked();return;}
-  const mode=el('nw-land-draw-kind').value,append=mode==='append-hole'||mode==='append-part',reshape=mode==='reshape'||append,view=host.view(),target=reshape?view.document.project.world.entities.find(e=>e.id===selectedId):null;
-  if(reshape&&(selectedIds.length!==1||!['parcel','region','settlement'].includes(target?.kind))){status('Select one parcel, region or settlement to edit its boundary',true);return;}
-  const polygons=append?target.geometry.polygons:[],hole=mode==='append-hole',index=hole?Number(el('nw-land-draw-polygon').value)-1:null;
+  const mode=modeOverride??el('nw-land-draw-kind').value,append=mode==='append-hole'||mode==='append-part',reshape=mode==='reshape'||append,view=host.view(),target=reshape?view.document.project.world.entities.find(e=>e.id===selectedId):null;
+  if(reshape&&(selectedIds.length!==1||!['parcel','region','settlement',...(append?['building']:[])].includes(target?.kind))){status('Select one eligible area to edit its boundary',true);return;}
+  const building=target?.kind==='building',polygons=append?(building?view.plan.areas.find(e=>e.id===target.id).polygons:target.geometry.polygons):[],hole=mode==='append-hole',index=hole?(indexOverride??Number(el('nw-land-draw-polygon').value)-1):null;
   if(hole&&(!Number.isInteger(index)||index<0||index>=polygons.length||polygons[index].holes.length>=NW_LIMITS.rings-1)){status('Choose an existing polygon number with room for a hole',true);return;}
   if(mode==='append-part'&&polygons.length>=NW_LIMITS.polygons){status('Polygon part limit reached',true);return;}
   clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();moveKey=false;
-  landDraft={base:view,kind:target?.kind||mode,targetId:target?.id||null,polygons,ring:hole?'hole':'outer',append,holePolygonIndex:index,points:[],hover:null};
+  landDraft={base:view,kind:target?.kind||mode,targetId:target?.id||null,polygons,ring:hole?'hole':'outer',append,holePolygonIndex:index,pose:building?target.geometry.transform:null,points:[],hover:null};
   canvas.focus({preventScroll:true});status(append?'Draw one new '+(hole?'hole in polygon '+(index+1):'separate polygon part')+' · E reviews · Esc cancels':'Land drawing: click vertices · E reviews · Esc cancels');paint();
  }
  function landDraftRing(d){
@@ -642,8 +642,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(d.shared){if(d.hover)finishSharedEdge(d,d.hover.point);return;}
    const polygons=d.append||d.points.length?landDraftRing(d):d.polygons;
    if(!polygons.length)throw new NwDiagnosticError('INVALID_INPUT','Draw an exterior ring first',{},'editor');
-   const operation=d.kind==='parcel'?(d.targetId?'land-reshape-polygon':'land-create-polygon'):(d.targetId?'container-reshape-polygon':'container-create-polygon');
-   const q={operation,polygons,...(d.targetId?{targetId:d.targetId}:d.kind==='parcel'?{}:{containerKind:d.kind})};
+   let q;
+   if(d.kind==='building'){
+    const ring=d.ring==='hole'?polygons[d.holePolygonIndex].holes.at(-1):polygons.at(-1).outer,{cos,sin}=nwPoseBasis(d.pose.rotation);
+    const points=ring.map(p=>{const x=p.x-d.pose.x,y=p.y-d.pose.y;return {x:cos*x+sin*y||0,y:-sin*x+cos*y||0};});
+    q={operation:'building-ring-add',targetId:d.targetId,polygonIndex:d.ring==='hole'?d.holePolygonIndex:null,points};
+   }else{
+    const operation=d.kind==='parcel'?(d.targetId?'land-reshape-polygon':'land-create-polygon'):(d.targetId?'container-reshape-polygon':'container-create-polygon');
+    q={operation,polygons,...(d.targetId?{targetId:d.targetId}:d.kind==='parcel'?{}:{containerKind:d.kind})};
+   }
    previewEditorRequest(q);el('nw-preview-label').textContent='REVIEW — land drawing · E applies';paint();
   }catch(error){if(d.base===host.view()&&!review){landDraft=d;d.hover=null;}reportError(error);paint();}
  }
@@ -1308,6 +1315,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!adminIdle())return;const ids=savedGroups.recall(el('nw-saved-groups').value,adminExisting());if(!ids.length){status('No surviving members in this group');return;}inspectSelection(ids);status('Selection group recalled');
  });
  el('nw-group-delete').addEventListener('click',()=>{if(adminIdle()&&savedGroups.remove(el('nw-saved-groups').value)){adminSync();status('Selection group deleted');}});
+ function currentRingContext(){
+  const p=ringContextPoint;return p&&p.base===host.view()&&selectedIds.length===1&&selectedId===p.id&&!review&&!gesture?p:null;
+ }
+ function startContextRing(hole){
+  const p=currentRingContext();if(!p||hole&&p.polygonIndex===null)return;
+  el('nw-land-draw-kind').value=hole?'append-hole':'append-part';
+  if(hole)el('nw-land-draw-polygon').value=String(p.polygonIndex+1);
+  startLandDraft(hole?'append-hole':'append-part',p.polygonIndex);
+ }
  function currentVertexContext(){
   const p=vertexContextPoint;
   return p&&p.base===host.view()&&vertexBase===p.base&&vertexGuide?.id===p.id&&selectedId===p.id&&vertexMode()!=='off'&&!review&&!gesture?p:null;
@@ -1329,6 +1345,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(!review&&vertexMode()!=='off'&&vertexBase===host.view()&&vertexGuide&&camera){
     const {width,height}=dimensions(),hit=nwVertexInsertionHit(vertexGuide,local(e),camera,width,height);
     if(hit)vertexContextPoint={base:vertexBase,id:vertexGuide.id,key:hit.edge.key,fraction:hit.fraction};
+   }
+   if(!review&&selectedIds.length===1&&camera&&!el('nw-frontage-pick').checked){
+    const base=host.view(),area=base.plan.areas.find(p=>p.id===selectedId&&['building','parcel','region','settlement'].includes(p.kind));
+    if(area&&selectionHits(local(e)).some(h=>h.id===area.id)){
+     const {width,height}=dimensions(),point=nwScreenToWorld(local(e),camera,width,height);
+     const candidates=area.polygons.flatMap((p,i)=>nwGeometryPointLocation(point,[p],nwCreateStructureMeter(20000))!=='outside'?[i]:[]);
+     ringContextPoint={base,id:area.id,polygonIndex:candidates.length===1?candidates[0]:area.polygons.length===1?0:null,part:area.polygons.length<NW_LIMITS.polygons};
+    }
    }
    workbench.openContext(e.clientX,e.clientY);
   }catch(error){adminCloseMenu();reportError(error);}
@@ -1607,7 +1631,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }catch(e){reportError(e);}
  }
  el('nw-land-preview').addEventListener('click',previewLand);
- el('nw-land-draw-start').addEventListener('click',startLandDraft);
+ el('nw-land-draw-start').addEventListener('click',()=>startLandDraft());
  el('nw-land-draw-hole').addEventListener('click',()=>nextLandRing('hole'));
  el('nw-land-draw-part').addEventListener('click',()=>nextLandRing('outer'));
  el('nw-land-draw-review').addEventListener('click',finishLandDraft);
@@ -1948,6 +1972,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'select-overlap',label:'Select next overlapping object',visible:()=>contextOverlaps().length>1,run:()=>selectContextOverlap(false)},
    {id:'add-overlap',label:'Add overlapping object to selection',visible:()=>{const hits=contextOverlaps();return selectedIds.length>0&&hits.length>1&&nwNextOverlap(hits,selectedIds,true)!==null;},run:()=>selectContextOverlap(true)},
    ...['building','building-functional','parcel','region','settlement'].map(kind=>({id:'insert-'+kind,label:kind==='building'?'Building (decorative)':kind==='building-functional'?'Building (functional)':kind[0].toUpperCase()+kind.slice(1),visible:()=>!!insertContextPoint,run:()=>insertAtContext(kind)})),
+   {id:'add-hole-context',label:'Add hole',visible:()=>{const p=currentRingContext();return !!p&&p.polygonIndex!==null;},run:()=>startContextRing(true)},
+   {id:'add-part-context',label:'Add separate polygon part',visible:()=>!!currentRingContext()?.part,run:()=>startContextRing(false)},
    {id:'vertex-insert-context',label:'Insert vertex here',visible:()=>!!currentVertexContext(),run:insertContextVertex},
    {id:'start-road',label:'Start road here',visible:()=>!!roadContextPoint&&!roadDraft,run:startRoadDraft},
    {id:'road-create',label:'Create road',reviewSafe:true,reason:c=>c.ids.length>1?'Clear the group selection to create roads':'',run:()=>workbench.activate('road-create')},

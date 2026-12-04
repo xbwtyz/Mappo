@@ -9,7 +9,7 @@ function fixture(factMode='warm'){
  let n=0;const host=nwCreatePreviewHost({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
  let review=null;
- const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='replicate'){review=host.previewReplication(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(['access-disconnect','access-reconnect','access-regenerate'].includes(q.operation)){review=host.previewAccessService(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else if(['create','reshape','split','building-create','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign'].includes(q.operation)){review=host.previewLand(q);}else if(['retire','group-retire'].includes(q.operation)){review=host.previewClearance(q);}else if(q.operation==='policy'){review=host.previewPolicy(q);}else if(['translate-direct','translate-access','translate-adaptive'].includes(q.operation)){const {operation,...d}=q;review=operation==='translate-direct'?host.previewMove(d):operation==='translate-access'?host.previewAccess(d):host.previewClearance({...d,operation:'adaptive-move'});}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
+ const integration=nwCreatePublicApi({view:()=>host.view(),requestReview:q=>{if(['vertex-move','vertex-insert','vertex-delete','edge-move','vertex-frontage','path-point-move','path-point-insert','path-point-delete','building-ring-add'].includes(q.operation)){review=host.previewVertex(q);}else if(q.operation==='replicate'){review=host.previewReplication(q);}else if(q.operation==='formation'){review=host.previewFormation(q);}else if(['access-disconnect','access-reconnect','access-regenerate'].includes(q.operation)){review=host.previewAccessService(q);}else if(q.operation==='frontage'){review=host.previewFrontage(q);}else if(q.operation==='scale'){review=host.previewScale(q);}else if(q.operation==='rotate'){const {allowClearance,...intent}=q;review=host.previewRotation(intent,allowClearance);}else if(q.operation==='group-translate'){const {allowClearance,directOnly,...intent}=q;review=host.previewGroup(intent,allowClearance,directOnly);}else if(['create','reshape','split','building-create','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign'].includes(q.operation)){review=host.previewLand(q);}else if(['retire','group-retire'].includes(q.operation)){review=host.previewClearance(q);}else if(q.operation==='policy'){review=host.previewPolicy(q);}else if(['translate-direct','translate-access','translate-adaptive'].includes(q.operation)){const {operation,...d}=q;review=operation==='translate-direct'?host.previewMove(d):operation==='translate-access'?host.previewAccess(d):host.previewClearance({...d,operation:'adaptive-move'});}else review=q.operation?host.previewRoad(q):host.previewCoordinated(q);return review;},
   isReviewCurrent:r=>host.isReviewCurrent(r),
   requestApply:(r,ids)=>{const result=host.applyMove(r,ids);integration.publish('apply');return result;},
   requestCancel:r=>{assert(host.isReviewCurrent(r));host.cancelMove();},
@@ -2033,4 +2033,29 @@ test('Royal Lineage copies exactly selected hierarchy, remaps internal links, re
  nwValidateRelationships(after);
  api.edit.undo();assert.deepEqual(host.view().document.project.world.relations,base.world.relations);api.edit.redo();assert.deepEqual(host.view().document.project,after);
  assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(host.save()).document.project),nwCanonicalWorldBytes(after));
+});
+
+test('building ring addition preserves existing local footprint, pose, payload and exact relationship inventory',()=>{
+ const {api,host}=fixture(),apply=q=>{const r=api.edit.preview(q);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r;};
+ const id=apply({operation:'building-create',minX:5000,minY:5000,maxX:5020,maxY:5020,height:4,angleDegrees:37}).effects[0].id;
+ const base=host.view().document.project,b=api.world.getEntity(id),hole=[{x:4,y:4},{x:4,y:8},{x:8,y:8},{x:8,y:4}],part=[{x:30,y:0},{x:38,y:0},{x:38,y:8},{x:30,y:8}];
+ const q={operation:'building-ring-add',targetId:id,polygonIndex:0,points:hole};
+ const r=api.edit.preview(q);assert.equal(host.view().document.project,base);assert.deepEqual(r.effects,[{id,kind:'building',action:'reshape',actor:'manual'}]);api.edit.cancel(r.reviewId);
+ apply(q);const withHole=api.world.getEntity(id);assert.deepEqual(withHole.geometry,{...b.geometry,polygons:[{outer:b.geometry.polygons[0].outer,holes:[hole]}]});assert.deepEqual(withHole.payload,b.payload);
+ apply({...q,polygonIndex:null,points:part});const after=host.view().document.project,withPart=api.world.getEntity(id);
+ assert.deepEqual(withPart.geometry,{...withHole.geometry,polygons:[...withHole.geometry.polygons,{outer:part,holes:[]}]});
+ assert.deepEqual(after.world.relations,base.world.relations);assert.deepEqual(after.world.allocation,base.world.allocation);
+ assert.deepEqual(after.world.entities.filter(e=>e.id!==id),base.world.entities.filter(e=>e.id!==id));
+ assert.throws(()=>api.edit.preview({...q,polygonIndex:8}));assert.throws(()=>api.edit.preview({...q,points:part.slice().reverse()}));
+ assert.equal(host.view().document.project,after);api.edit.undo();assert.deepEqual(api.world.getEntity(id),withHole);api.edit.redo();assert.deepEqual(api.world.getEntity(id),withPart);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(host.save()).document.project),nwCanonicalWorldBytes(after));
+});
+test('connected building interior ring preserves the existing entrance and access without reconstruction',()=>{
+ const {api,host,b}=replicationFunctionalFixture(),base=host.view().document.project,outer=b.geometry.polygons[0].outer;
+ const x=Math.min(...outer.map(p=>p.x)),y=Math.min(...outer.map(p=>p.y)),w=Math.max(...outer.map(p=>p.x))-x,h=Math.max(...outer.map(p=>p.y))-y;
+ const points=[{x:x+w*.25,y:y+h*.25},{x:x+w*.25,y:y+h*.5},{x:x+w*.5,y:y+h*.5},{x:x+w*.5,y:y+h*.25}];
+ const r=api.edit.preview({operation:'building-ring-add',targetId:b.id,polygonIndex:0,points});
+ assert.equal(r.effects.length,1);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));const after=host.view().document.project;
+ assert.deepEqual(after.world.relations,base.world.relations);assert.deepEqual(after.world.entities.filter(e=>e.id!==b.id),base.world.entities.filter(e=>e.id!==b.id));
+ assert.deepEqual(api.world.getEntity(b.id).payload,b.payload);nwValidateRelationships(after);
 });
