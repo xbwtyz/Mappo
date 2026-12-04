@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {credentialKinds,workflowFindings,auditCounts} from '../scripts/development/native-security-sentinel.mjs';
 test('Royal Guard active draft workflow external actions and browser containers are immutable',()=>{
  const refs={"checkout":"11d5960a326750d5838078e36cf38b85af677262","setup-node":"49933ea5288caeca8642d1e84afbd3f7d6820020","upload-artifact":"ea165f8d65b6e75b540449e92b4886f43607fa02","download-artifact":"d3f86a106a0bac45b974a628896c90dbdf5c8093"};
- for(const name of ['ci.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml','royal-procession.yml']){
+ for(const name of ['ci.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml','royal-procession.yml','royal-inquisition.yml']){
   const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
   const actions=[...workflow.matchAll(/\buses:\s*([^\s#]+)/g)].map(m=>m[1]);
   assert(actions.length>0,name);
@@ -20,7 +20,7 @@ test('Royal Guard active draft workflow external actions and browser containers 
 
 
 test('Royal Guard every active CI setup-node step pins and verifies the exact toolchain',()=>{
- for(const [name,count] of [['native-preview.yml',2],['native-successor.yml',4],['native-security-sentinel.yml',1],['royal-procession.yml',1]]){
+ for(const [name,count] of [['native-preview.yml',2],['native-successor.yml',4],['native-security-sentinel.yml',1],['royal-procession.yml',1],['royal-inquisition.yml',1]]){
   const workflow=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
   assert.equal([...workflow.matchAll(/^\s*node-version:\s*'22\.23\.5'\s*$/gm)].length,count,name);
   assert.equal([...workflow.matchAll(/^\s*node-version:/gm)].length,count,name);
@@ -38,7 +38,7 @@ test('Royal Guard Sentinel recognizes credential patterns without emitting token
 });
 
 test('Royal Guard Sentinel checks active workflows and fails closed on malformed audit responses',()=>{
- for(const name of ['ci.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml','royal-procession.yml']){
+ for(const name of ['ci.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml','royal-procession.yml','royal-inquisition.yml']){
   const text=readFileSync(new URL('../.github/workflows/'+name,import.meta.url),'utf8');
   assert.deepEqual(workflowFindings(text),[],name);
   assert(workflowFindings(text.replace(/actions\/checkout@[a-f0-9]{40}/,'actions/checkout@v4')).includes('unapproved-action-reference'));
@@ -57,4 +57,13 @@ test('Royal Guard Sentinel checks active workflows and fails closed on malformed
  const report={auditReportVersion:2,metadata:{vulnerabilities:v}};
  assert.deepEqual(auditCounts(report),v);
  for(const bad of [null,{}, {...report,error:{}},{...report,metadata:{vulnerabilities:{...v,total:0}}}])assert.throws(()=>auditCounts(bad));
+});
+
+test('Royal Inquisition remains owner-dispatched and fail closed before checkout',()=>{
+ const text=readFileSync(new URL('../.github/workflows/royal-inquisition.yml',import.meta.url),'utf8');
+ const triggers=text.slice(text.indexOf('\non:\n'),text.indexOf('\npermissions:\n'));
+ assert.deepEqual([...triggers.matchAll(/^  ([a-z_]+):/gm)].map(m=>m[1]),['workflow_dispatch']);
+ for(const fragment of ["github.actor == 'xbwtyz'","github.triggering_actor == 'xbwtyz'","github.run_attempt == 1","inputs.approval == true","github.event_name == 'workflow_dispatch'","environment: royal-inquisition-owner","timeout-minutes: 15","secrets.ROYAL_INQUISITION_ENABLED","timeout 360s","timeout 240s"])assert(text.includes(fragment),fragment);
+ assert(text.indexOf('test "$OWNER_GATE" = enabled')<text.indexOf('uses: actions/checkout@'));
+ assert.deepEqual(workflowFindings(text),[]);
 });
