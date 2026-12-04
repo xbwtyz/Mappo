@@ -214,12 +214,16 @@ function nwCrossroadsDelta(i,plan,res,m){
  return {entities,relations,effects};
 }
 function nwCrossroadsRelation(r,d){return d?{...r,targetId:d.targetId,payload:{...r.payload,targetPort:{...r.payload.targetPort,distance:d.distance}}}:r;}
-function nwBuildCrossroads(base,i,res,plan,m){
+function nwStageCrossroads(base,i,res,plan,m){
  const w=base.world,delta=nwCrossroadsDelta(i,plan,res,m),entities=w.entities.map(e=>{m.spend();const next=delta.entities.get(e.id)||e;delta.entities.delete(e.id);return next;});
  for(const e of delta.entities.values()){m.spend();entities.push(e);}
  const relations=w.relations.map(r=>{m.spend();return nwCrossroadsRelation(r,delta.relations.get(r.id));});
- const project={...base,world:{...w,entities,relations,allocation:res.allocation}},evidence=nwValidateRelationships(project,m);
- return {project,intent:i,effects:delta.effects,evidence};
+ const project={...base,world:{...w,entities,relations,allocation:res.allocation}};
+ return {project,intent:i,effects:delta.effects,reservation:res};
+}
+function nwBuildCrossroads(base,i,res,plan,m){
+ const root=nwStageCrossroads(base,i,res,plan,m);
+ return {project:root.project,intent:i,effects:root.effects,evidence:nwValidateRelationships(root.project,m)};
 }
 function nwVerifyCrossroads(base,after,i,res,plan,reported,m){
  const a=base.world,b=after.world,eq=(x,y)=>nwRoadEditEq(x,y,m),delta=nwCrossroadsDelta(i,plan,res,m);
@@ -487,13 +491,30 @@ function nwRoadDrawCrossing(plan,m){
 // separate; the review retains exact provider/station witnesses.
 function nwRoadCreationRoot(base,i,m){
  if(i.operation==='road-draw')return nwRoadDrawPlan(base,i,m);
+ if(i.operation==='road-create-crossroads'){
+  const plan=nwCrossroadsPlan(base,i,m);return nwStageCrossroads(base,i,plan.reservation,plan,m);
+ }
  if(i.operation!=='road-create')nwRoadEditFail('invalid creation recovery root','INTERNAL_VERIFICATION_DEFECT');
  nwRoadEditScope(base,i,m);
  const w=base.world,reservation=nwPlanAddresses(w.allocation,w.allocation.namespaces[0].namespace,['road'],m),record=nwRoadEditNew(i,reservation);
  return {intent:i,reservation,created:[record],project:{...base,world:{...w,entities:[...w.entities,record],allocation:reservation.allocation}},effects:[{id:record.id,kind:'road',action:'create',actor:'manual'}]};
 }
 function nwRoadCreationRecovery(base,root,m,rows=null){
- const inventory=nwInventoryAffectedAccess(base,root.project,m);
+ const explicit=root.intent.operation==='road-create-crossroads';
+ // Retain the original exact-crossing behavior when it already validates.
+ // Only obstructed, unchanged providers enter creation recovery; the
+ // existing split/station remap and its scope remain authoritative.
+ if(explicit){
+  let valid=false;
+  try{nwValidateRelationships(root.project,m);valid=true;}
+  catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;}
+  if(valid){
+   if(rows!==null)nwRoadEditFail('unexpected explicit crossroads recovery','INTERNAL_VERIFICATION_DEFECT');
+   return null;
+  }
+ }
+ const affected=nwInventoryAffectedAccess(base,root.project,m);
+ const inventory=explicit?affected.filter(dep=>{m.spend();return dep.causes.length===1&&dep.causes[0]==='obstruction';}):affected;
  if(!inventory.length){
   if(rows!==null)nwRoadEditFail('unexpected creation recovery plan','INTERNAL_VERIFICATION_DEFECT');
   return null;
@@ -537,7 +558,7 @@ function nwRoadCreationReviewed(base,i,res,m){
  return {root,repair};
 }
 export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
- if(i.operation==='road-draw'||i.operation==='road-create'){
+ if(i.operation==='road-draw'||i.operation==='road-create'||i.operation==='road-create-crossroads'){
   const root=nwRoadCreationRoot(base,i,m),repair=nwRoadCreationRecovery(base,root,m);
   return repair?{strategy:'road-creation-access',reservation:root.reservation,rows:repair.rows}:root.reservation;
  }
@@ -558,7 +579,6 @@ export function nwReserveRoadEdit(base,i,m=nwCreateStructureMeter()){
   return plan.reservation;
  }
  if(i.operation==='road-merge')return nwRoadMergePlan(base,i,m).reservation;
- if(i.operation==='road-create-crossroads')return nwCrossroadsPlan(base,i,m).reservation;
  if(i.operation==='road-split'){
   nwRoadSplitPlan(base,i,m);
   const a=base.world.allocation;

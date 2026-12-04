@@ -411,3 +411,30 @@ test('II-C4 composed road drawing recovers a blocked stationary provider via fin
  assert.throws(()=>nwBuildRoadEdit(locked,q,nwReserveRoadEdit(locked,q)),/hard-protected|permission denied/);
  assert.deepEqual(f,before);
 });
+
+test('Royal Passage U2: explicit exact crossing repairs blocked unrelated provider with reviewed station',()=>{
+ const {f,r,crossing,path,building,binding,edge}=servedMovingCrossroads();
+ const a=junction(f,p(-20,20)),b=junction(f,p(120,20));
+ nwValidateRelationships(f);const before=structuredClone(f);
+ const q=nwNormalizeRoadEdit({operation:'road-create-crossroads',targetId:crossing.id,startId:a.id,endId:b.id,width:6});
+ const res=nwReserveRoadEdit(f,q);assert.equal(res.strategy,'road-creation-access');assert.equal(res.rows.length,1);
+ const out=nwBuildRoadEdit(f,q,res),w=out.project.world,get=id=>w.entities.find(e=>e.id===id);
+ const c=w.relations.find(e=>e.id===edge.id),provider=get(c.targetId);
+ assert.notEqual(c.targetId,r.id);assert.deepEqual(get(path.id).geometry.points,[p(72,35),p(72,23)]);
+ assert.equal(c.payload.targetPort.side,'left');
+ assert.equal(get(provider.payload.startId).geometry.position.y,20);assert.equal(get(provider.payload.endId).geometry.position.y,20);
+ assert(w.entities.some(e=>e.kind==='junction'&&e.geometry.position.x===40&&e.geometry.position.y===20));
+ assert.deepEqual(get(building.id),building);assert.deepEqual(w.relations.find(e=>e.id===binding.id),binding);assert.deepEqual(get(r.id),r);
+ assert(out.effects.some(e=>e.id===path.id&&e.action==='reshape'&&e.actor==='automated'));
+ assert(out.effects.some(e=>e.id===edge.id&&e.action==='rebind'&&e.actor==='automated'));
+ assert(!out.effects.some(e=>e.action==='retire'));
+ assert.deepEqual(nwBuildRoadEdit(f,q,res).project,out.project);
+ assert.deepEqual(nwVerifyRoadEditDelta(f,out.project,q,res,out.effects),out.effects);
+ const bad=structuredClone(out.project);bad.world.relations.find(e=>e.id===edge.id).payload.targetPort.distance++;
+ assert.throws(()=>nwVerifyRoadEditDelta(f,bad,q,res,out.effects),/delta differs/);
+ const wrong=structuredClone(res);wrong.rows[0].distance++;
+ assert.throws(()=>nwBuildRoadEdit(f,q,wrong),/reviewed.*station/);
+ const locked=structuredClone(f);locked.world.policies.locks.push({targetId:path.id,aspect:'geometry'});
+ assert.throws(()=>nwReserveRoadEdit(locked,q),/hard-protected|permission denied/);
+ assert.deepEqual(f,before);
+});
