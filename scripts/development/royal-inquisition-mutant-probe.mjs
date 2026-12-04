@@ -12,8 +12,36 @@ function run(probe){
  const create=q=>{const r=h.previewLand(q);apply(r);return r.effects.find(e=>e.action==='create'&&['building','region'].includes(e.kind)).id;};
  if(probe==='station'){
   const base=project();nwValidateRelationships(base,nwCreateStructureMeter());
-  const bad=structuredClone(base),connection=bad.world.relations.find(r=>r.kind==='connection'),path=bad.world.entities.find(e=>e.id===connection.sourceId);
-  const point=connection.payload.sourcePort.end==='end'?path.geometry.points.at(-1):path.geometry.points[0];point.x+=.5;
+  // Change only the declared station along the same straight segment. The
+  // actual corridor, entrance, approach direction and road remain unchanged.
+  // Independently locate a station with enough margin for a 0.5 m offset.
+  const bad=structuredClone(base),byId=new Map(bad.world.entities.map(e=>[e.id,e]));
+  let witness=null;
+  for(const connection of bad.world.relations){
+   if(connection.kind!=='connection')continue;
+   const road=byId.get(connection.targetId),path=byId.get(connection.sourceId),loc=connection.payload.targetPort;
+   if(road?.kind!=='road'||path?.kind!=='accessPath'||loc.kind!=='roadStation')continue;
+   const points=[byId.get(road.payload.startId).geometry.position,...road.geometry.interior,byId.get(road.payload.endId).geometry.position];
+   let left=loc.distance;
+   for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],len=Math.hypot(b.x-a.x,b.y-a.y);
+    if(left>0&&left<len){
+     const shift=left+.5<len-.01?.5:left-.5>.01?-.5:0;
+     if(shift){
+      const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,radius=road.payload.width/2,side=loc.side==='left'?1:-1;
+      const at=d=>({x:a.x+ux*d-uy*radius*side,y:a.y+uy*d+ux*radius*side});
+      const endpoint=connection.payload.sourcePort.end==='end'?path.geometry.points.at(-1):path.geometry.points[0];
+      assert(Math.hypot(endpoint.x-at(left).x,endpoint.y-at(left).y)<=.001001,'Control station must coincide');
+      assert(Math.hypot(endpoint.x-at(left+shift).x,endpoint.y-at(left+shift).y)>.49,'Corrupted station must independently disagree');
+      witness={loc,shift};break;
+     }
+    }
+    left-=len;
+   }
+   if(witness)break;
+  }
+  assert(witness,'No interior station available for controlled locator corruption');
+  witness.loc.distance+=witness.shift;
   assert.throws(()=>nwValidateRelationships(bad,nwCreateStructureMeter()),e=>e?.diagnostic?.code==='RELATIONSHIP_CONFLICT');
   return;
  }
