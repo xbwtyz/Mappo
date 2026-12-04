@@ -58,16 +58,28 @@ function nwLandScope(w,target,split,m){
  if(split&&incident.some(r=>r.kind!=='admin-owner'||r.sourceId!==target.id))nwLandFail('unsupported subdivision relationship','UNSUPPORTED_CAPABILITY');
  return incident;
 }
-const NW_CONTAINER_OPERATIONS=['container-create','container-reshape','container-retire'];
+const NW_CONTAINER_OPERATIONS=['container-create','container-reshape','container-retire','building-create'];
+function nwLandIsCreation(i){return i.operation==='container-create'||i.operation==='building-create';}
+function nwLandCreationKey(i){return i.operation==='building-create'?'building':'container';}
+function nwLandNewArea(i,id){
+ if(i.operation!=='building-create')return {id,kind:i.containerKind,origin:'authored',geometry:nwLandGeometry(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}};
+ const b=nwLandBounds(i),w=b.maxX-b.minX,h=b.maxY-b.minY;
+ return {id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],holes:[]}],transform:{x:b.minX,y:b.minY,z:0,rotation:0}},payload:{functionalClass:'decorative',height:i.height,ports:[]}};
+}
 function nwLandContainerIntent(q){
  const op=q.operation,create=op==='container-create',retire=op==='container-retire';
+ if(op==='building-create'){
+  nwLandFields(q,['operation','minX','minY','maxX','maxY','height']);
+  if(typeof q.height!=='number'||!Number.isFinite(q.height)||q.height<=0||q.height>NW_LIMITS.coordinate)nwLandFail('invalid building height');
+  return Object.freeze({operation:op,...nwLandBounds(q),height:q.height});
+ }
  const keys=['operation',...(create?['containerKind']:['targetId']),...(!retire?(Object.hasOwn(q,'polygons')?['polygons']:['minX','minY','maxX','maxY']):[])];
  if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwLandFail('invalid container request fields');
  if(create&&!['settlement','region'].includes(q.containerKind)||!create&&(typeof q.targetId!=='string'||!q.targetId))nwLandFail('invalid container target or kind');
  return Object.freeze({operation:op,...(create?{containerKind:q.containerKind}:{targetId:q.targetId}),...(!retire?nwLandShape(q):{})});
 }
 function nwLandContainerScope(w,i,m){
- if(i.operation==='container-create'){nwLandScope(w,null,false,m);return {target:null,incident:[]};}
+ if(nwLandIsCreation(i)){nwLandScope(w,null,false,m);return {target:null,incident:[]};}
  let target=null;const records=new Map(),scopes=new Set();
  for(const e of w.entities){m.spend();records.set(e.id,e);if(['settlement','region'].includes(e.kind))scopes.add(e.id);if(e.id===i.targetId)target=e;}
  if(!target||!scopes.has(target.id))nwLandFail('select a settlement or region');
@@ -89,11 +101,11 @@ function nwLandContainerScope(w,i,m){
 }
 function nwLandContainerReserve(base,i,m){
  nwLandContainerScope(base.world,i,m);
- return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,i.operation==='container-create'?['container']:[],m);
+ return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,nwLandIsCreation(i)?[nwLandCreationKey(i)]:[],m);
 }
 function nwLandContainerBuild(base,i,res,m){
- const w=base.world,{target,incident}=nwLandContainerScope(w,i,m),create=i.operation==='container-create',retire=i.operation==='container-retire',effects=[],entities=[],relations=[],removed=new Set(incident.map(r=>r.id));
- const addition=create?{id:nwLandId(res,'container'),kind:i.containerKind,origin:'authored',geometry:nwLandGeometry(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}}:null;
+ const w=base.world,{target,incident}=nwLandContainerScope(w,i,m),create=nwLandIsCreation(i),retire=i.operation==='container-retire',effects=[],entities=[],relations=[],removed=new Set(incident.map(r=>r.id));
+ const addition=create?nwLandNewArea(i,nwLandId(res,nwLandCreationKey(i))):null;
  const continuation=!create&&!retire?{...target,geometry:nwLandGeometry(i)}:null;
  if(continuation&&JSON.stringify(continuation.geometry)===JSON.stringify(target.geometry))nwLandFail('no actual reshape');
  for(const e of w.entities){m.spend();if(retire&&e.id===target.id)continue;entities.push(continuation&&e.id===target.id?continuation:e);}
@@ -107,8 +119,8 @@ function nwLandContainerBuild(base,i,res,m){
 function nwLandContainerVerify(before,after,i,res,reported,m){
  const a=before.world,b=after.world,fail=s=>nwLandFail('container delta '+s,'INTERNAL_VERIFICATION_DEFECT');
  const eq=(x,y)=>{if(x===y)return true;const u=JSON.stringify(x),v=JSON.stringify(y);m.spend(1+Math.ceil((u.length+v.length)/32));return u===v;};
- const {target,incident}=nwLandContainerScope(a,i,m),create=i.operation==='container-create',retire=i.operation==='container-retire';
- const expected=nwLandContainerReserve(before,i,m),newId=nwLandId(expected,'container');
+ const {target,incident}=nwLandContainerScope(a,i,m),create=nwLandIsCreation(i),retire=i.operation==='container-retire';
+ const expected=nwLandContainerReserve(before,i,m),newId=nwLandId(expected,nwLandCreationKey(i));
  if(!eq(res,expected)||!eq(b.allocation,create?expected.allocation:a.allocation))fail('allocation differs');
  if(!eq({...before,world:null},{...after,world:null})||!eq({...a,entities:null,relations:null,allocation:null},{...b,entities:null,relations:null,allocation:null}))fail('unrelated metadata changed');
  const old=new Map(),seen=new Set(),effects=[],removed=new Map(incident.map(r=>[r.id,r]));
@@ -119,7 +131,7 @@ function nwLandContainerVerify(before,after,i,res,reported,m){
    if(!create&&!retire&&e.id===target.id){if(eq(e,prior)||!eq(e,{...prior,geometry:nwLandGeometry(i)}))fail('incorrect boundary');effects.push({id:e.id,kind:e.kind,action:'reshape',actor:'manual'});}
    else if(!eq(e,prior))fail('unrelated entity changed');
   }else{
-   if(!create||e.id!==newId||!eq(e,{id:newId,kind:i.containerKind,origin:'authored',geometry:nwLandGeometry(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}}))fail('unexpected new entity');
+   if(!create||e.id!==newId||!eq(e,nwLandNewArea(i,newId)))fail('unexpected new entity');
    effects.push({id:e.id,kind:e.kind,action:'create',actor:'manual'});
   }
  }

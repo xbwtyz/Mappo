@@ -18,7 +18,7 @@ export function nwCreatePlaygroundSession(){
   if(op==='scale')return pending=host.previewScale(q);
   if(op==='rotate'){const {allowClearance,...intent}=q;return pending=host.previewRotation(intent,allowClearance);}
   if(op==='group-translate'){const {allowClearance,directOnly,...intent}=q;return pending=host.previewGroup(intent,allowClearance,directOnly);}
-  if(['create','reshape','split','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign'].includes(op))return pending=host.previewLand(q);
+  if(['create','reshape','split','building-create','land-merge','land-shared-edge','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign'].includes(op))return pending=host.previewLand(q);
   if(['retire','group-retire'].includes(op))return pending=host.previewClearance(q);
   if(op==='policy')return pending=host.previewPolicy(q);
   if(['road-create','road-retire','junction-create','junction-retire','road-split','road-create-crossroads','road-merge','road-reshape','road-width','junction-weld'].includes(op))return pending=host.previewRoad(q);
