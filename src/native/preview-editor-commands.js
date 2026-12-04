@@ -21,7 +21,7 @@ export function nwCreateEditorCommands({context,definitions,onRefused=()=>{}}){
 export function nwCreateCommandButtons(doc,parent,prefix,commands,run){
  const buttons=[];
  for(const id of commands.ids){
-  if((id.startsWith('insert-')||['select-overlap','add-overlap'].includes(id))&&prefix!=='nw-context-')continue;
+  if((id.startsWith('insert-')||['select-overlap','add-overlap','vertex-insert-context'].includes(id))&&prefix!=='nw-context-')continue;
   let button=doc.getElementById(prefix+id);
   if(!button){button=doc.createElement('button');button.id=prefix+id;}
   parent.append(button);

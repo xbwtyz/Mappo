@@ -1045,6 +1045,26 @@ for(const engine of [chromium,firefox]){
    assert.equal(newRing.length,sculptRing.length+1);assert.deepEqual(newRing[1],{x:a0.x+(b0.x-a0.x)*clickFraction,y:a0.y+(b0.y-a0.y)*clickFraction});
    assert.deepEqual(newRing.filter((_,i)=>i!==1),sculptRing);assert.deepEqual(sculptAfter.project.world.relations,sculptBase.project.world.relations);
    console.log('ROYAL_SCULPTOR_INSERT '+JSON.stringify({engine:engine.name(),nonMidpoint:true,exactFraction:true,reviewImmutable:true,unchangedRelations:true}));
+   // Use the opposite edge and deliberately right-click six CSS pixels
+   // outside it, not on the mathematically exact line.
+   const oppositeA=newRing[3],oppositeB=newRing[4],mid={x:(oppositeA.x+oppositeB.x)/2,y:(oppositeA.y+oppositeB.y)/2};
+   const target=await drawPoint(mid),pa=nwFramePoint(target.frame,oppositeA),pb=nwFramePoint(target.frame,oppositeB);
+   const length=Math.hypot(pb.x-pa.x,pb.y-pa.y),right={x:Math.round(target.screen.x+(pa.y-pb.y)/length*6),y:Math.round(target.screen.y+(pb.x-pa.x)/length*6)};
+   await get('nw-vertex-mode').selectOption('off');
+   await page.mouse.click(right.x,right.y,{button:'right'});assert(await get('nw-context-vertex-insert-context').isHidden());
+   await page.keyboard.press('Escape');
+   await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(lineage.region);
+   await get('nw-vertex-mode').selectOption('points');
+   await page.mouse.click(right.x,right.y,{button:'right'});assert(await get('nw-context-vertex-insert-context').isVisible());assert(await get('nw-context-vertex-insert-context').isEnabled());
+   await get('nw-context-vertex-insert-context').click();
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),sculptAfter);assert.equal(await get('nw-vertex-mode').inputValue(),'points');
+   await get('nw-map').focus();await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),sculptAfter);
+   await page.mouse.click(right.x,right.y,{button:'right'});await get('nw-context-vertex-insert-context').click();
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const contextAfter=await snapshot(),contextRing=entity(contextAfter,lineage.region).geometry.polygons[0].outer;
+   assert.equal(contextRing.length,newRing.length+1);assert.deepEqual(contextRing.filter((_,i)=>i!==4),newRing);
+   assert.deepEqual(contextAfter.project.world.relations,sculptAfter.project.world.relations);
+   console.log('ROYAL_SCULPTOR_CONTEXT '+JSON.stringify({engine:engine.name(),offEdgePixels:6,vertexOnly:true,pointModeRetained:true,cancel:true,apply:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }

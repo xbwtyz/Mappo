@@ -45,6 +45,21 @@ export function nwVertexInsertFraction(edge,point,camera,width,height){
  const t=((point.x-a.x)*dx+(point.y-a.y)*dy)/l;
  return Number.isFinite(t)&&t>0&&t<1?t:null;
 }
+// CSS-pixel hit zone, independent of world scale. Do not guess at
+// nearly equidistant edges, or create near-endpoint accidental slivers.
+export function nwVertexInsertionHit(guide,point,camera,width,height){
+ if(!guide||!Number.isFinite(point?.x)||!Number.isFinite(point?.y))return null;
+ let best=null,second=Infinity;
+ for(const edge of guide.edges){
+  const a=nwWorldToScreen(edge.a,camera,width,height),b=nwWorldToScreen(edge.b,camera,width,height),length=Math.hypot(b.x-a.x,b.y-a.y);
+  const fraction=nwVertexInsertFraction(edge,point,camera,width,height);
+  if(fraction===null||Math.min(fraction,1-fraction)*length<Math.min(5,length*.2))continue;
+  const d=Math.hypot(point.x-(a.x+(b.x-a.x)*fraction),point.y-(a.y+(b.y-a.y)*fraction));
+  if(d>14)continue;
+  if(!best||d<best.distance){if(best)second=best.distance;best={edge,fraction,distance:d};}else second=Math.min(second,d);
+ }
+ return best&&second-best.distance>1?best:null;
+}
 export function nwVertexVisual(plan,guide,keys,dx,dy){
  if(!guide)return plan;
  const selected=new Set(keys),pointKeys=new Set();

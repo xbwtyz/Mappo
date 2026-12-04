@@ -258,7 +258,7 @@ test('Royal Dexterity D2: expanded pivot capture retains nearest handle priority
  assert.equal(nwPickAreaHandle(layout,{x:p.x+12,y:p.y},5),null);
 });
 
-import {nwVertexGuide,nwVertexInsertFraction,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual,nwBoundaryCorner,nwCornerIntent,nwCornerVisual} from '../src/native/preview-vertices.js';
+import {nwVertexGuide,nwVertexInsertFraction,nwVertexInsertionHit,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual,nwBoundaryCorner,nwCornerIntent,nwCornerVisual} from '../src/native/preview-vertices.js';
 test('Royal Boundary B1: only the selected supporting edge moves, not intermediate features or holes',()=>{
  const ring=[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:12,y:10},{x:12,y:6},{x:0,y:6}],hole=[{x:2,y:2},{x:4,y:2},{x:4,y:4},{x:2,y:4}];
  const entity={id:'r',kind:'region',geometry:{polygons:[{outer:ring,holes:[hole]}]}},p={areas:[{id:'r',kind:'region',polygons:entity.geometry.polygons}],roads:[],paths:[]},g=nwVertexGuide(p,'r'),east=nwBoundarySide(g,'e');
@@ -329,4 +329,18 @@ test('Royal Sculptor II: edge insertion follows the projected click, not the mid
  assert.equal(nwVertexInsertFraction(diagonal,{x:120,y:80},camera,width,height),.25);
  assert.equal(nwVertexInsertFraction({a:edge.a,b:edge.a},{x:120,y:100},camera,width,height),null);
  const reverse={a:edge.b,b:edge.a};assert.equal(nwVertexInsertFraction(reverse,{x:120,y:100},camera,width,height),.75);
+});
+
+test('vertex insertion hit zone is forgiving in screen pixels, excludes endpoints and ambiguous edges',()=>{
+ const camera={x:0,y:0,zoom:4},w=200,h=200,edge={key:'e',a:{x:0,y:0},b:{x:20,y:0}},g={edges:[edge]};
+ for(const dy of [-14,-8,0,8,14]){
+  const hit=nwVertexInsertionHit(g,{x:120,y:100+dy},camera,w,h);assert.equal(hit.edge,edge);assert.equal(hit.fraction,.25);
+ }
+ assert.equal(nwVertexInsertionHit(g,{x:120,y:115},camera,w,h),null);
+ assert.equal(nwVertexInsertionHit(g,{x:103,y:100},camera,w,h),null);
+ assert.equal(nwVertexInsertionHit(g,{x:98,y:100},camera,w,h),null);
+ const other={key:'other',a:{x:0,y:2},b:{x:20,y:2}};
+ assert.equal(nwVertexInsertionHit({edges:[edge,other]},{x:120,y:96},camera,w,h),null);
+ assert.equal(nwVertexInsertionHit({edges:[edge,other]},{x:120,y:99},camera,w,h).edge,edge);
+ assert.equal(nwVertexInsertionHit(g,{x:110,y:112},{...camera,zoom:2},w,h).fraction,.25);
 });

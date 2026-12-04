@@ -10,7 +10,7 @@ import { nwSnapInventory,nwSnapAnchor,nwSnapMovingAnchor,nwSnapDisplacement,nwDr
 import { nwCreateRecoverySlot } from './preview-intelligence.js';
 import {NW_PREF_KEYS,NW_PREF_FIELDS,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwPreferenceLabel,nwLoadPreferences,nwSavePreferences} from './preview-preferences.js';
 import { nwFinishAccepted,nwObserveFailure } from './preview-failure.js';
-import { nwVertexGuide,nwVertexPick,nwVertexInsertFraction,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
+import { nwVertexGuide,nwVertexPick,nwVertexInsertionHit,nwVertexVisual,nwDrawVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwBoundaryCorner,nwCornerIntent,nwCornerVisual } from './preview-vertices.js';
 import { NW_VERTEX_OPERATIONS,nwVertexOperation,nwVertexTarget } from './world-vertex-edit.js';
 import { nwBuildDiagnosticOverlay,nwDrawDiagnosticOverlay } from './preview-diagnostics.js';
 import { NwDiagnosticError,nwGetDiagnostic } from './world-diagnostic.js';
@@ -131,7 +131,7 @@ export function nwEditorConnectivityText(review){
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreateEditorHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
- let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null;
+ let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null,vertexContextPoint=null;
  let landDraft=null,insertionDraft=null,stampDraft=null,vertexReturnTool='select';
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
@@ -421,7 +421,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   for(const e of view.document.project.world.entities)if(selected.has(e.id)&&hiddenLayers.delete(e.kind)){el('nw-layer-'+e.kind).checked=true;changed=true;}
   if(changed){layerCache=null;filterCache=null;}
  }
- function adminCloseMenu(){insertContextPoint=null;roadContextPoint=null;workbench.closeContext();}
+ function adminCloseMenu(){insertContextPoint=null;roadContextPoint=null;vertexContextPoint=null;workbench.closeContext();}
  function surveyReset(off=false){
   surveyPoints=[];surveyDone=false;surveyHit=null;surveyView=host.view();
   if(off){surveyMode='off';el('nw-survey-mode').value='off';}
@@ -992,7 +992,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    // Only a known same-topology vertex move can be superseded through
    // its visible point addresses. Other pending edits remain guarded.
    const matching=visible&&visible.points.length===vertexGuide.points.length&&visible.edges.length===vertexGuide.edges.length&&visible.points.every((p,i)=>p.key===vertexGuide.points[i].key)&&visible.edges.every((p,i)=>p.key===vertexGuide.edges[i].key);
-   const picked=!review||matching?nwVertexPick(matching?visible:vertexGuide,mode,start,camera,width,height):null;
+   const picked=!review||matching?(mode==='insert'?nwVertexInsertionHit(vertexGuide,start,camera,width,height)?.edge:nwVertexPick(matching?visible:vertexGuide,mode,start,camera,width,height)):null;
    const hit=picked&&(mode==='points'?vertexGuide.points:vertexGuide.edges).find(p=>p.key===picked.key);
    // Resolve insertion on pointer-up only; dragging an edge or empty map
    // pans instead. Preserve existing reviews and vertex selection.
@@ -1167,9 +1167,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(g.vertexPan){
    if(!g.moved&&!review&&g.base===host.view()&&g.target===selectedIds&&g.mode===vertexMode()){
     if(g.mode==='insert'&&g.hitKey){
-     const edge=vertexGuide.edges.find(e=>e.key===g.hitKey),{width,height}=dimensions(),fraction=nwVertexInsertFraction(edge,local(e),g.camera,width,height);
-     if(fraction===null){status('Click inside an edge, away from its endpoints',true);paint();return;}
-     chooseVertex(g.hitKey);el('nw-vertex-fraction').value=String(fraction);previewVertexControl('insert');return;
+     const {width,height}=dimensions(),hit=nwVertexInsertionHit(vertexGuide,local(e),g.camera,width,height);
+     if(!hit||hit.edge.key!==g.hitKey){status('Click inside an unambiguous edge, away from its endpoints',true);paint();return;}
+     chooseVertex(g.hitKey);el('nw-vertex-fraction').value=String(hit.fraction);previewVertexControl('insert');return;
     }
     if(g.hitKey&&g.mode==='edges'&&!vertexGuide.area){chooseVertex(g.hitKey);status('Use point mode to reshape paths');}
     else if(!g.hitKey)chooseVertex(null);
@@ -1300,6 +1300,14 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!adminIdle())return;const ids=savedGroups.recall(el('nw-saved-groups').value,adminExisting());if(!ids.length){status('No surviving members in this group');return;}inspectSelection(ids);status('Selection group recalled');
  });
  el('nw-group-delete').addEventListener('click',()=>{if(adminIdle()&&savedGroups.remove(el('nw-saved-groups').value)){adminSync();status('Selection group deleted');}});
+ function currentVertexContext(){
+  const p=vertexContextPoint;
+  return p&&p.base===host.view()&&vertexBase===p.base&&vertexGuide?.id===p.id&&selectedId===p.id&&vertexMode()!=='off'&&!review&&!gesture?p:null;
+ }
+ function insertContextVertex(){
+  const p=currentVertexContext();if(!p)return;
+  chooseVertex(p.key);el('nw-vertex-fraction').value=String(p.fraction);previewVertexControl('insert');
+ }
  canvas.addEventListener('contextmenu',e=>{
   e.preventDefault();if(gesture||surveyMode!=='off'||weldPick||roadDraft||landDraft||insertionDraft||stampDraft)return;
   try{
@@ -1309,6 +1317,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
     const {width,height}=dimensions(),point=nwScreenToWorld(local(e),camera,width,height);insertContextPoint={base:host.view(),point,screen:local(e)};
     try{const hit=roadDrawPoint(local(e));roadContextPoint={base:host.view(),hit};}catch{roadContextPoint=null;}
+   }
+   if(!review&&vertexMode()!=='off'&&vertexBase===host.view()&&vertexGuide&&camera){
+    const {width,height}=dimensions(),hit=nwVertexInsertionHit(vertexGuide,local(e),camera,width,height);
+    if(hit)vertexContextPoint={base:vertexBase,id:vertexGuide.id,key:hit.edge.key,fraction:hit.fraction};
    }
    workbench.openContext(e.clientX,e.clientY);
   }catch(error){adminCloseMenu();reportError(error);}
@@ -1928,6 +1940,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'select-overlap',label:'Select next overlapping object',visible:()=>contextOverlaps().length>1,run:()=>selectContextOverlap(false)},
    {id:'add-overlap',label:'Add overlapping object to selection',visible:()=>{const hits=contextOverlaps();return selectedIds.length>0&&hits.length>1&&nwNextOverlap(hits,selectedIds,true)!==null;},run:()=>selectContextOverlap(true)},
    ...['building','building-functional','parcel','region','settlement'].map(kind=>({id:'insert-'+kind,label:kind==='building'?'Building (decorative)':kind==='building-functional'?'Building (functional)':kind[0].toUpperCase()+kind.slice(1),visible:()=>!!insertContextPoint,run:()=>insertAtContext(kind)})),
+   {id:'vertex-insert-context',label:'Insert vertex here',visible:()=>!!currentVertexContext(),run:insertContextVertex},
    {id:'start-road',label:'Start road here',visible:()=>!!roadContextPoint&&!roadDraft,run:startRoadDraft},
    {id:'road-create',label:'Create road',reviewSafe:true,reason:c=>c.ids.length>1?'Clear the group selection to create roads':'',run:()=>workbench.activate('road-create')},
    {id:'road-shape',label:'Road shape',visible:()=>inspectorInfo?.kind==='road',reviewSafe:true,reason:()=>inspectorInfo?.kind!=='road'?'Select one road':permissionReason('reshape'),run:()=>workbench.activate('road-shape')},
