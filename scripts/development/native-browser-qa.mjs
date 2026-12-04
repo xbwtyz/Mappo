@@ -1431,12 +1431,13 @@ for(const engine of [chromium,firefox]){
     });
     const points=parcel.geometry.polygons[0].outer,minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxY=Math.max(...points.map(p=>p.y));
     const c={x:box.x+box.width/2+((minX+maxX)/2-cam.x)*cam.zoom,y:box.y+box.height/2-((minY+maxY)/2-cam.y)*cam.zoom};
-    const top=c.y-(maxY-minY)*cam.zoom/2,rotation={x:c.x,y:Math.min(top-24,c.y-32)},dist=c.y-rotation.y;
-    await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(c.x-dist,c.y,{steps:4});
+    const initialLayout=nwAreaHandleLayout(nwRenderPlan(hb.project),[parcel.id],cam,box.width,box.height),rotationGrip=initialLayout.handles.find(h=>h.kind==='rotate'&&h.corner==='ne'),rotation={x:box.x+rotationGrip.x,y:box.y+rotationGrip.y};
+    const rx=rotation.x-c.x,ry=rotation.y-c.y,quarter={x:c.x+ry,y:c.y-rx};
+    await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(quarter.x,quarter.y,{steps:4});
     assert.match(await get('nw-preview-label').textContent(),/LIVE/);assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hb);
     await page.waitForFunction(()=>window.__guideRects.some(r=>r.alpha<1));
     await page.keyboard.press('Escape');await page.mouse.up();assert(await get('nw-apply').isDisabled());
-    await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(c.x-dist,c.y,{steps:4});await page.mouse.up();
+    await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(quarter.x,quarter.y,{steps:4});await page.mouse.up();
     assert(await get('nw-apply').isEnabled());assert(Math.abs(Number(await get('nw-angle').inputValue())-90)<2);
     const reviewedGuide=await page.evaluate(()=>window.__guideRects.at(-1));
     assert(reviewedGuide&&reviewedGuide.alpha<1,'rotation review must retain pending instruments');
@@ -1446,7 +1447,7 @@ for(const engine of [chromium,firefox]){
     const expected={x:Math.min(...rotated.map(v=>v.x)),y:Math.min(...rotated.map(v=>v.y))};
     expected.w=Math.max(...rotated.map(v=>v.x))-expected.x;expected.h=Math.max(...rotated.map(v=>v.y))-expected.y;
     for(const k of ['x','y','w','h'])assert(Math.abs(reviewedGuide[k]-expected[k])<.1,`rotation guide ${k}: actual ${reviewedGuide[k]}, expected ${expected[k]}`);
-    const reviewedRotation={x:c.x,y:Math.min(box.y+expected.y-24,c.y-32)};
+    const reviewedRotation={x:box.x+expected.x+expected.w/2+Math.max(24,expected.w/2)+24,y:box.y+expected.y+expected.h/2-Math.max(24,expected.h/2)-24};
     await page.mouse.click(reviewedRotation.x,reviewedRotation.y);
     assert(await get('nw-apply').isEnabled(),'clicking a pending guide must not clear the review');
     assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),hb);
@@ -1456,7 +1457,7 @@ for(const engine of [chromium,firefox]){
     const angularBase=await page.evaluate(()=>({world:window.Mappo.world.getSnapshot(),history:window.Mappo.edit.history()}));
     const angleMode=await get('nw-angle-snap').inputValue(),angleStep=await get('nw-angle-step').inputValue(),angleTolerance=await get('nw-angle-tolerance').inputValue();
     await get('nw-angle-step').fill('15');await get('nw-angle-tolerance').fill('5');
-    const rawAngle=87*Math.PI/180,offAxis={x:c.x-dist*Math.sin(rawAngle),y:c.y-dist*Math.cos(rawAngle)};
+    const rawAngle=87*Math.PI/180,offAxis={x:c.x+rx*Math.cos(rawAngle)+ry*Math.sin(rawAngle),y:c.y-rx*Math.sin(rawAngle)+ry*Math.cos(rawAngle)};
     for(const mode of ['increment','geometry']){
      await get('nw-angle-snap').selectOption(mode);
      await page.mouse.move(rotation.x,rotation.y);await page.mouse.down();await page.mouse.move(offAxis.x,offAxis.y,{steps:4});
@@ -1503,7 +1504,7 @@ for(const engine of [chromium,firefox]){
      else assert(Math.abs(Number(await get('nw-scale-factor').inputValue())-.75)<.02);
      await get('nw-map').focus();await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
     }
-    console.log('ROYAL_INSTRUMENTS_II_CORNERS '+JSON.stringify({browser:engine.name(),rotationCorners:4,scaleCorners:4,live:true,review:true,cancel:true,primaryScaleHistory:true}));
+    console.log('ROYAL_INSTRUMENTS_II_CORNERS '+JSON.stringify({browser:engine.name(),rotationCorners:1,scaleCorners:4,live:true,review:true,cancel:true,primaryScaleHistory:true}));
     await get('nw-transform-guides').uncheck();
     // RE-11C custom numeric pivot and public API share exact reviewed intent.
     await get('nw-pivot-mode').selectOption('custom');await get('nw-pivot-x').fill('0');await get('nw-pivot-y').fill('0');

@@ -28,7 +28,7 @@ test('RL-A1 single territory handles match parcel controls without changing the 
   const territory={areas:[{...plan.areas[0],kind}]},before=structuredClone(territory);
   const layout=nwAreaHandleLayout(territory,['a'],camera,200,100);
   assert.deepEqual(layout,expected);
-  assert.equal(layout.handles.filter(h=>h.kind==='rotate'&&h.corner).length,4);
+  assert.equal(layout.handles.filter(h=>h.kind==='rotate').length,1);assert.equal(layout.handles.find(h=>h.kind==='rotate').corner,'ne');
   assert.equal(layout.handles.filter(h=>h.kind==='scale'&&h.corner).length,4);
   assert.equal(layout.handles.filter(h=>h.kind==='scale'&&h.edge).length,4);
   assert.deepEqual(layout.handles.filter(h=>h.kind==='move').map(h=>h.axis),['x','y']);
@@ -139,13 +139,13 @@ test('active transform only picks its visible handle; legacy combined mode remai
  assert.equal(nwPickAreaHandle(layout,scale),scale);
 });
 
-test('Royal Instruments II: four proportional resize corners and four rotation corners share one pivot',()=>{
+test('Royal Dexterity D1: four resize corners and a single top-right rotation target share one pivot',()=>{
  const camera={x:10,y:5,zoom:2};
  for(const zoom of [.01,2,100])for(const pivot of [null,{x:20,y:0},{x:-10,y:30}]){
   const layout=nwAreaHandleLayout(plan,['a'],{...camera,zoom},1000,600,pivot),center=layout.handles[0];
   for(const kind of ['rotate','scale']){
    const corners=layout.handles.filter(h=>h.kind===kind&&h.corner);
-   assert.deepEqual(corners.map(h=>h.corner).sort(),['ne','nw','se','sw']);
+   assert.deepEqual(corners.map(h=>h.corner).sort(),kind==='rotate'?['ne']:['ne','nw','se','sw']);
    for(const h of corners){
     assert.equal(nwPickAreaHandle(layout,h,9,kind),h);
     assert.equal(nwPickAreaHandle(layout,h,9,kind==='rotate'?'scale':'rotate'),null);
@@ -167,7 +167,7 @@ test('Royal Instruments II: mixed, road and junction gizmos use the native rotat
   const layout=nwAreaHandleLayout(render,ids,camera,1000,600);
   assert(layout);assert(!layout.handles.some(h=>h.kind==='scale'));
   if(ids.length===1&&ids[0]===j.id){assert.deepEqual(layout.pivot,{x:j.geometry.position.x,y:j.geometry.position.y});assert(!layout.handles.some(h=>h.kind==='rotate'));}
-  else{assert.deepEqual(layout.pivot,nwResolveRotationPivot(project,{targetIds:ids},nwCreateStructureMeter()));assert.equal(layout.handles.filter(h=>h.kind==='rotate'&&h.corner).length,4);}
+  else{assert.deepEqual(layout.pivot,nwResolveRotationPivot(project,{targetIds:ids},nwCreateStructureMeter()));assert.equal(layout.handles.filter(h=>h.kind==='rotate').length,1);assert.equal(layout.handles.find(h=>h.kind==='rotate').corner,'ne');}
   const arrows=layout.handles.filter(h=>h.kind==='move');assert.deepEqual(arrows.map(h=>h.axis),['x','y']);
   for(const h of arrows){assert.equal(nwPickAreaHandle(layout,h),h);assert.equal(nwPickAreaHandle(layout,h,9,'rotate'),null);}
   assert.deepEqual(layout,nwAreaHandleLayout(render,[...ids].reverse(),camera,1000,600));
@@ -221,7 +221,7 @@ test('dense area selection retains a single bounded deterministic handle invento
  assert(ids.length>=40);
  for(const [width,height] of [[1920,1080],[2560,720]])for(const zoom of [.01,1,10]){
   const camera={x:0,y:0,zoom},layout=nwAreaHandleLayout(render,ids,camera,width,height);
-  assert(layout);assert.equal(layout.handles.length,16);
+  assert(layout);assert.equal(layout.handles.length,12);
   assert.deepEqual(layout,nwAreaHandleLayout(render,[...ids].reverse(),camera,width,height));
   for(const handle of layout.handles)assert.equal(nwPickAreaHandle(layout,handle),handle);
  }
@@ -236,4 +236,15 @@ test('junction drag weld attraction is identity-bound, bounded, axis-respecting 
  assert.equal(nwWeldSnap(inv,{x:0,y:0},{dx:6,dy:2}),null);
  assert.equal(nwWeldSnap(nwWeldSnapInventory(p,'source',new Set(['source','target','hidden']),cam,400,300),{x:0,y:0},{dx:8,dy:2}),null);
  assert.deepEqual(p,before);
+});
+
+test('Royal Dexterity D1: removed rotation targets do not intercept pointer hits',()=>{
+ for(const zoom of [.01,2,100]){
+  const camera={x:10,y:5,zoom},layout=nwAreaHandleLayout(plan,['a'],camera,1000,600),b=layout.bounds,c=layout.handles[0];
+  const cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2,hx=Math.max(24,(b.right-b.left)/2),hy=Math.max(24,(b.bottom-b.top)/2);
+  const removed=[{x:c.x,y:Math.min(b.top-24,c.y-32)},...[[1,1],[-1,-1],[-1,1]].map(([x,y])=>({x:cx+x*(hx+24),y:cy+y*(hy+24)}))];
+  assert.deepEqual(layout.handles.filter(h=>h.kind==='rotate').map(h=>h.corner),['ne']);
+  for(const p of removed){assert.equal(nwPickAreaHandle(layout,p,9,'rotate'),null);assert.notEqual(nwPickAreaHandle(layout,p)?.kind,'rotate');}
+  for(const h of layout.handles.filter(h=>h.kind==='scale'&&h.corner))assert.equal(nwPickAreaHandle(layout,h),h);
+ }
 });

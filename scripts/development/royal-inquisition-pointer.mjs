@@ -32,6 +32,7 @@ export async function runPointer({page,row,get,snapshot,ids,rng}){
   if(!wasOpen)await admin.locator(':scope > summary').click();
   await get('nw-zoom-out').click();await get('nw-zoom-out').click();
  };
+ await get('nw-auto-commit-gesture').uncheck(); // retain explicit review semantics in this manual-Apply witness
  await focus(ids.building,'building');
  await get('nw-transform-guides').check();
  await get('nw-unified').check();
@@ -92,7 +93,7 @@ export async function runPointer({page,row,get,snapshot,ids,rng}){
    const before=await snapshot(),f=await frame(),layout=nwAreaHandleLayout(nwRenderPlan(before.project),[ids.building],f.camera,f.rect.width,f.rect.height);
    assert(layout);const c=layout.handles[0],worldPivot=layout.pivot;
    const screen=p=>({x:p.x+f.rect.x,y:p.y+f.rect.y}),center=screen(c),rotate=name.startsWith('rotate');
-   const grip=layout.handles.find(h=>rotate?h.kind==='rotate'&&!h.corner:h.kind==='scale'&&h.corner==='se');assert(grip);
+   const grip=layout.handles.find(h=>rotate?h.kind==='rotate'&&h.corner==='ne':h.kind==='scale'&&h.corner==='se');assert(grip);
    const from=rounded(screen(grip)),x=from.x-center.x,y=center.y-from.y;
    const angle=name==='rotate-oblique'?(rng(2)?37:-37):90,rad=angle*Math.PI/180,factor=.72+rng(9)/100;
    const to=rounded(rotate?{x:center.x+x*Math.cos(rad)-y*Math.sin(rad),y:center.y-(x*Math.sin(rad)+y*Math.cos(rad))}:{x:center.x+x*factor,y:center.y-y*factor});

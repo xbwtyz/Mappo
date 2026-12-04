@@ -47,8 +47,6 @@ export function nwAreaHandleLayout(plan,ids,camera,width,height,customPivot=null
  const hx=Math.max(24,(bottomRight.x-topLeft.x)/2),hy=Math.max(24,(bottomRight.y-topLeft.y)/2);
  const corners=[['se',1,1],['nw',-1,-1],['ne',1,-1],['sw',-1,1]];
  const handles=[{kind:'pivot',x:center.x,y:center.y}];
- // Retain the familiar upper rotation handle during the transition.
- if(canRotate)handles.push({kind:'rotate',x:center.x,y:Math.min(topLeft.y-24,center.y-32)});
  const cornerHandles=(kind,extra)=>corners.map(([corner,sx,sy])=>{
   let x=cx+sx*(hx+extra),y=cy+sy*(hy+extra);
   // Avoid a custom pivot occluding a corner. Shift only the screen
@@ -56,11 +54,11 @@ export function nwAreaHandleLayout(plan,ids,camera,width,height,customPivot=null
   if(Math.hypot(x-center.x,y-center.y)<18){x+=sx*32;y+=sy*32;}
   return {kind,corner,x,y};
  });
- // Order is deterministic and legacy kind-based callers still find the
- // upper rotation and bottom-right proportional scale handles first.
+ // Four proportional resize corners, one top-right rotation affordance.
+ // Removed rotation handles are absent from both drawing and hit testing.
  if(areaOnly)handles.push(...cornerHandles('scale',0));
- if(canRotate)handles.push(...cornerHandles('rotate',24));
- for(let i=2;i<handles.length;i++){
+ if(canRotate)handles.push(cornerHandles('rotate',24).find(h=>h.corner==='ne'));
+ for(let i=1;i<handles.length;i++){
   const h=handles[i],sx=h.corner.endsWith('e')?1:-1,sy=h.corner.startsWith('s')?1:-1;
   // Bounded screen-only separation from earlier handles, including a
   // displaced custom pivot. No change to drag origin or world geometry.
@@ -126,16 +124,13 @@ export function nwDrawAreaHandles(ctx,layout,pending=false,mode='all'){
   }else if(h.kind==='move'){
    ctx.save();ctx.translate(h.x,h.y);if(h.axis==='y')ctx.rotate(-Math.PI/2);
    ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(8,0);ctx.lineTo(3,-5);ctx.moveTo(8,0);ctx.lineTo(3,5);ctx.moveTo(-8,0);ctx.lineTo(-3,-5);ctx.moveTo(-8,0);ctx.lineTo(-3,5);ctx.stroke();ctx.restore();
-  }else if(h.kind==='rotate'&&h.corner){
-   // Directional circular-arrow affordance outside each resize corner.
-   const angle={nw:Math.PI,ne:-Math.PI/2,se:0,sw:Math.PI/2}[h.corner];
-   ctx.save();ctx.translate(h.x,h.y);ctx.rotate(angle);
+  }else if(h.kind==='rotate'){
+   // The single circular arrow and guide identify the true pivot.
+   ctx.beginPath();ctx.moveTo(pivot.x,pivot.y);ctx.lineTo(h.x,h.y);ctx.stroke();
+   ctx.save();ctx.translate(h.x,h.y);ctx.rotate(-Math.PI/2);
    ctx.beginPath();ctx.arc(0,0,7,-Math.PI*.85,Math.PI*.55);ctx.stroke();
    const ex=7*Math.cos(Math.PI*.55),ey=7*Math.sin(Math.PI*.55);
    ctx.beginPath();ctx.moveTo(ex+6,ey-1);ctx.lineTo(ex,ey);ctx.lineTo(ex+1,ey-6);ctx.stroke();ctx.restore();
-  }else if(h.kind==='rotate'){
-   ctx.beginPath();ctx.moveTo(pivot.x,pivot.y);ctx.lineTo(h.x,h.y);ctx.stroke();
-   ctx.beginPath();ctx.arc(h.x,h.y,6,0,2*Math.PI);ctx.fill();ctx.stroke();
   }
  }
  ctx.beginPath();ctx.moveTo(pivot.x-5,pivot.y);ctx.lineTo(pivot.x+5,pivot.y);ctx.moveTo(pivot.x,pivot.y-5);ctx.lineTo(pivot.x,pivot.y+5);ctx.stroke();

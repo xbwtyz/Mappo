@@ -353,7 +353,8 @@ for(const engine of [chromium,firefox]){
   await get('nw-auto-commit-gesture').check(); // permissive/collateral pointer reviews must still wait for E
   const movePixels=Math.max(6,frame.camera.zoom);
   await drag(center,{x:center.x+movePixels,y:center.y},'Q drag',true);
-  const rotate=screen(layout.handles.find(h=>h.kind==='rotate'&&!h.corner));
+  assert.deepEqual(layout.handles.filter(h=>h.kind==='rotate').map(h=>h.corner),['ne']);
+  const rotate=screen(layout.handles.find(h=>h.kind==='rotate'&&h.corner==='ne'));
   await drag(rotate,{x:center.x+(rotate.y-center.y),y:center.y-(rotate.x-center.x)},'rotation grip');
   const scale=screen(layout.handles.find(h=>h.kind==='scale'&&h.corner==='se'));
   await drag(scale,{x:center.x+(scale.x-center.x)*.75,y:center.y+(scale.y-center.y)*.75},'resize corner');
