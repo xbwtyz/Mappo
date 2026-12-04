@@ -183,8 +183,13 @@ test('Royal Passage U1: saved parallel entrance retains provider near a shared j
  const p=JSON.parse(readFileSync(new URL('./fixtures/royal-renovations/rr-b02.json',import.meta.url),'utf8')).project,w=p.world;
  const id=n=>w.entities.find(e=>e.id.endsWith(':'+n)).id,ids=new Set([189,192,186,182,97,101,102].map(id));
  const base={...p,world:{...w,entities:w.entities.filter(e=>ids.has(e.id)),relations:w.relations.filter(r=>ids.has(r.sourceId)&&ids.has(r.targetId))}};
- nwValidateRelationships(base);const before=structuredClone(base),q={targetId:id(186),dx:1,dy:0};
+ nwValidateRelationships(base);const before=structuredClone(base);
+ // A 1m longitudinal slide retains an interior station and does not force
+ // repair. Move beyond the original 2.3734m station instead.
+ const q={targetId:id(186),dx:2.5,dy:0};
+ assert.throws(()=>nwBuildTranslation(base,q),e=>e.diagnostic?.code==='MOVE_STATION_CONFLICT');
  const out=nwBuildTranslation(base,q,undefined,true);
+ assert(out.effects.some(e=>e.id===id(192)&&e.action==='reshape'));
  nwVerifyRoadRepairDelta(base,out.project,q,out.effects);
  nwValidateRelationships(out.project);
  const edge=base.world.relations.find(r=>r.kind==='connection'),next=out.project.world.relations.find(r=>r.id===edge.id);
