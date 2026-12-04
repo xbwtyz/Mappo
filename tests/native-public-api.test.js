@@ -1926,3 +1926,23 @@ test('Royal Architect P4B: public rotated functional construction commits one bu
  assert.equal(d.geometry.transform.rotation,37*(Math.PI/180));const center=nwConstructionPosePoint({x:6,y:4},d.geometry.transform);assert(Math.abs(center.x-7106)<1e-9&&Math.abs(center.y-7104)<1e-9);
  const final=host.view().document.project,archive=api.world.exportArchive();api.world.importArchive({text:archive,replace:true});assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),nwCanonicalWorldBytes(final));
 });
+
+test('Royal Replication copies disconnected functional building without inventing access or losing existing connectivity',()=>{
+ const {api,host,b}=replicationFunctionalFixture();
+ const cut=api.edit.preview({operation:'access-disconnect',targetId:b.id});api.edit.apply(cut.reviewId,cut.effects.map(e=>e.id));
+ const before=host.view(),source=api.world.getEntity(b.id),q={operation:'replicate',targetIds:[b.id],mode:'copy',dx:20,dy:0};
+ const r=api.edit.preview(q),id=r.effects.find(e=>e.kind==='building').id;
+ assert.notEqual(id,b.id);assert.equal(r.effects.length,1);assert.equal(r.effects[0].action,'create');
+ assert.deepEqual(r.connectivity,{mode:'strict',authorizedLossIds:[],createdDisconnectedIds:[id]});assert.equal(host.view(),before);
+ api.edit.cancel(r.reviewId);assert.equal(host.view(),before);
+ const again=api.edit.preview(q);assert.deepEqual(again.effects,r.effects);
+ api.edit.apply(again.reviewId,again.effects.map(e=>e.id));
+ const after=host.view().document.project,copy=api.world.getEntity(id);
+ assert.deepEqual(copy.payload,source.payload);assert.deepEqual(copy.geometry.transform,{...source.geometry.transform,x:source.geometry.transform.x+20});
+ assert.deepEqual(api.world.getEntity(b.id),source);assert.deepEqual(after.world.relations,before.document.project.world.relations);
+ assert.equal(after.world.entities.filter(e=>e.kind==='accessPath').length,0);nwValidateRelationships(after);
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(host.save()).document.project),nwCanonicalWorldBytes(after));
+ api.edit.undo();assert(!api.world.getEntities('building').some(e=>e.id===id));api.edit.redo();assert.deepEqual(api.world.getEntity(id),copy);
+ const mirror=api.edit.preview({operation:'replicate',targetIds:[id],mode:'mirror-x',dx:0,dy:0});
+ assert(!mirror.connectivity?.createdDisconnectedIds?.length);api.edit.cancel(mirror.reviewId);
+});

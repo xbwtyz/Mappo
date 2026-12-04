@@ -87,12 +87,30 @@ export function nwReviewConnectivity(before,after,intent,declared,effects,m){
   if(!oldBindings.has(id))nwConnectivityFail('only existing connected consumers may lose access','RELATIONSHIP_CONFLICT',id);
   if(effectCounts.get(id)!==1)nwConnectivityFail('loss consumer missing exact affected-record consent','INTERNAL_VERIFICATION_DEFECT',id);
  }
+ // Copying an already disconnected source is creation, not loss. Restrict
+ // this exception to replication copies, require fresh exact create effects,
+ // and leave the independent replication delta proof responsible for mapping
+ // each new ID to its precise source, geometry, allocation and relations.
+ if(intent.operation==='replicate'&&['copy','copy-mirror-x','copy-mirror-y'].includes(intent.mode)){
+  const prior=nwDisconnectedIds(before,m),post=nwDisconnectedIds(after,m);
+  let expected=0;for(const id of intent.targetIds){m.spend();if(prior.has(id))expected++;}
+  const created=[];
+  for(const id of post){m.spend();if(!prior.has(id))created.push(id);}
+  if(expected||created.length){
+   const old=new Set();for(const e of before.world.entities){m.spend();old.add(e.id);}
+   const byId=new Map();for(const e of effects){m.spend();if(!byId.has(e.id))byId.set(e.id,[]);byId.get(e.id).push(e);}
+   if(ids.length||created.length!==expected)nwConnectivityFail('unexpected disconnected copy count','RELATIONSHIP_CONFLICT');
+   for(const id of created){m.spend();const effect=byId.get(id);if(old.has(id)||effect?.length!==1||effect[0].kind!=='building'||effect[0].action!=='create')nwConnectivityFail('disconnected copy is not a fresh reviewed building','RELATIONSHIP_CONFLICT',id);}
+   return Object.freeze({mode:policy.mode,authorizedLossIds:Object.freeze([]),createdDisconnectedIds:Object.freeze(nwConnectivityIds(created,m))});
+  }
+  return Object.freeze({mode:policy.mode,authorizedLossIds:Object.freeze([])});
+ }
  const actual=nwAssertExactConnectivityLoss(before,after,ids,m);
  return Object.freeze({mode:policy.mode,authorizedLossIds:Object.freeze(actual)});
 }
 export function nwVerifyConnectivityReview(before,after,intent,declared,effects,review,m){
  const actual=nwReviewConnectivity(before,after,intent,declared,effects,m);
- if(!review||review.mode!==actual.mode||!Array.isArray(review.authorizedLossIds)||!nwConnectivitySame(review.authorizedLossIds,actual.authorizedLossIds,m))
+ if(!review||review.mode!==actual.mode||!Array.isArray(review.authorizedLossIds)||!nwConnectivitySame(review.authorizedLossIds,actual.authorizedLossIds,m)||!Array.isArray(review.createdDisconnectedIds??[])||!nwConnectivitySame(review.createdDisconnectedIds??[],actual.createdDisconnectedIds??[],m))
   nwConnectivityFail('reviewed connectivity authorization differs','INTERNAL_VERIFICATION_DEFECT');
  return actual;
 }

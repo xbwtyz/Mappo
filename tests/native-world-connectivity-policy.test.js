@@ -68,3 +68,18 @@ test('RP-1 ratified draft validity differs from strict functional completeness, 
  assert.throws(()=>nwValidateRelationships(invalid,meter()),code('GEOMETRIC_CONFLICT'));
  assert.throws(()=>nwEncodeNativeDocument({...generated,project:invalid}),code('GEOMETRIC_CONFLICT'));
 });
+
+test('disconnected replication admission separates new creation from existing loss',()=>{
+ const {a,b,one,two}=fixture(),before=one.project,after=structuredClone(before);
+ const id=b.id.replace(/:\d+$/,':999999');
+ after.world.entities.push({...a,id});
+ const q={operation:'replicate',mode:'copy',targetIds:[a.id]},effects=[{id,kind:'building',action:'create'}];
+ const r=nwReviewConnectivity(before,after,q,[],effects,meter());
+ assert.deepEqual(r,{mode:'strict',authorizedLossIds:[],createdDisconnectedIds:[id]});
+ assert.deepEqual(nwVerifyConnectivityReview(before,after,q,[],effects,r,meter()),r);
+ assert.throws(()=>nwVerifyConnectivityReview(before,after,q,[],effects,{mode:'strict',authorizedLossIds:[]},meter()),code('INTERNAL_VERIFICATION_DEFECT'));
+ assert.throws(()=>nwReviewConnectivity(before,after,{...q,targetIds:[b.id]},[],effects,meter()),code('RELATIONSHIP_CONFLICT'));
+ assert.throws(()=>nwReviewConnectivity(before,two.project,q,[],[{id:b.id,kind:'building',action:'create'}],meter()),code('RELATIONSHIP_CONFLICT'));
+ assert.throws(()=>nwReviewConnectivity(before,after,q,[],[],meter()),code('RELATIONSHIP_CONFLICT'));
+ assert.throws(()=>nwReviewConnectivity(before,after,{operation:'building-create'},[],effects,meter()),code('RELATIONSHIP_CONFLICT'));
+});

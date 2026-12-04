@@ -36,6 +36,10 @@ function nwRepContext(base,request,m){
   for(const r of owners){m.spend();require(r.id,copy?'create':'rebind','automated',{guard:true});if(copy)require(r.targetId,'create');}
   let path=null,binding=null,connection=null;
   if(e.kind==='building'&&e.payload.functionalClass==='access-required'){
+   if(e.payload.ports.length!==1||bindings.length>1)nwRepFail('one named entrance required','UNSUPPORTED_CAPABILITY',[id]);
+   if(bindings.length===0){
+    // An already disconnected root remains disconnected; no path or binding is allocated.
+   }else{
    if(bindings.length!==1||e.payload.ports.length!==1)nwRepFail('one exclusive named entrance required','UNSUPPORTED_CAPABILITY',[id]);
    binding=bindings[0];path=es.get(binding.targetId);
    const rs=inc.get(path?.id)||[],cs=rs.filter(r=>r.kind==='connection'&&r.sourceId===path.id);
@@ -43,6 +47,7 @@ function nwRepContext(base,request,m){
    connection=cs[0];
    require(id,copy?'create':'rebind');require(path.id,copy?'create':'reshape','automated');
    require(binding.id,copy?'create':'rebind','automated',{guard:true});require(connection.id,copy?'create':'rebind','automated');require(connection.targetId,'rebind','automated',{guard:true});
+   }
   }else if(bindings.length)nwRepFail('unexpected access binding','UNSUPPORTED_CAPABILITY',[id]);
   for(const rid of [id,...owners.map(r=>r.id),...(path?[path.id,binding.id,connection.id]:[])]){m.spend();if(ids.has(rid))nwRepFail('shared replication records','UNSUPPORTED_CAPABILITY',[rid]);ids.add(rid);}
   if(axis)for(const p of nwGeometryWorldPolygons(e,m))for(const v of p.outer){m.spend();lo=Math.min(lo,v[axis]);hi=Math.max(hi,v[axis]);}

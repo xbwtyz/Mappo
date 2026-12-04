@@ -115,6 +115,7 @@ export function nwEditorConnectivityText(review){
   connectivity?.mode!=='permissive'?'Strict connectivity preservation':
   ids.length?'Access loss — '+ids.length+' building(s) will become disconnected. Review before Apply: '+ids.join(', '):'Permissive recovery — no new disconnections';
  if(op==='access-disconnect'&&ids.length)message+=': '+ids.join(', ');
+ if(connectivity?.createdDisconnectedIds?.length)message+=' | '+connectivity.createdDisconnectedIds.length+' copied building(s) remain disconnected: '+connectivity.createdDisconnectedIds.join(', ');
  // Count only actual reviewed access-path effects. A creation and retirement
  // may concern different consumers, so do not infer one-to-one replacements.
  const paths=(review.effects??[]).filter(e=>e.kind==='accessPath');
