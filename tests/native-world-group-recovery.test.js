@@ -427,5 +427,9 @@ test('RR-B02 Stubborn Highways: complete owner archive representative U-network 
   census.push({dx,dy,result:'accepted',strategy:r.plan.strategy,work:m.snapshot().spent,reshapedPaths:r.proposal.effects.filter(e=>e.kind==='accessPath'&&e.action==='reshape').length,reboundConnections:r.proposal.effects.filter(e=>e.kind==='connection'&&e.action==='rebind').length});
  }
  assert.equal(census.length,cases.length);
+ // Trial B established these six movements as fully verified successes.
+ // Subsequent recovery work must not lose them.
+ const previouslyAccepted=new Set(['0.25,0','-0.25,0','0,0.25','-1,0','0,1','0.5,0.5']);
+ for(const row of census)if(previouslyAccepted.has([row.dx,row.dy].join(',')))assert.equal(row.result,'accepted',JSON.stringify(row));
  console.log('RR_B02_HIGHWAYS_CENSUS '+JSON.stringify({roots,accepted:census.filter(x=>x.result==='accepted').length,total:census.length,cases:census}));
 });

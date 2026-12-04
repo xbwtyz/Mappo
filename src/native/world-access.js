@@ -208,6 +208,51 @@ function nwValidatedMovementStation(c,road,m,allowBent,requiredSide=null){
  let length=0;for(let i=0;i<points.length-1;i++){m.spend();length+=nwRoadSegmentMetrics(points,i).length;}
  return {roadId:road.id,station:route.station,end:points.at(-1),...(points.length>2?{bends:points.slice(1,-1)}:{}),length};
 }
+// Last-resort bounded endpoint inset for an existing fixed entrance on its
+// original straight provider. Preserve an existing oblique first leg or
+// extend the parallel ray; do not discover providers or add new route families
+// to ordinary successful candidates.
+function nwGroupJunctionInsetStation(c,road,m,requiredSide){
+ if(road?.id!==c.connection.targetId||road.payload.rights!=='public'||road.geometry.interior.length)return null;
+ const old=c.entranceEnd==='start'?c.path.geometry.points:[...c.path.geometry.points].reverse();
+ if(old.length<3||old.length>4||old[0].x!==c.entry.x||old[0].y!==c.entry.y)return null;
+ const a=c.es.get(road.payload.startId).geometry.position,b=c.es.get(road.payload.endId).geometry.position;
+ const len=Math.hypot(b.x-a.x,b.y-a.y),r=road.payload.width/2,rad=c.path.payload.width/2,inset=r+rad+.01;
+ if(!(len>2*inset))return null;
+ const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len;
+ const side=(c.entry.x-a.x)*(-uy)+(c.entry.y-a.y)*ux>0?'left':'right',sign=side==='left'?1:-1,nx=-uy*sign,ny=ux*sign;
+ if(requiredSide!==null&&side!==requiredSide)return null;
+ const along=p=>(p.x-a.x)*ux+(p.y-a.y)*uy;
+ const normal=p=>(p.x-a.x)*nx+(p.y-a.y)*ny;
+ const point=(x,y)=>({x:x||0,y:y||0,z:0});
+ const vx=old[1].x-old[0].x,vy=old[1].y-old[0].y,parallel=vx*(b.y-a.y)===vy*(b.x-a.x);
+ if(!parallel&&old.length!==4)return null;
+ const original=along(old.at(-1)),samples=[Math.max(inset,Math.min(len-inset,original)),inset,len-inset],candidates=[];
+ for(const distance of new Set(samples)){
+  m.spend();const end=point(a.x+ux*distance+nx*r,a.y+uy*distance+ny*r);
+  let bends;
+  if(parallel){
+   const travel=(distance-along(c.entry))*(vx*ux+vy*uy)/Math.hypot(vx,vy);
+   if(travel<=rad+.001)continue;
+   const h=normal(c.entry);
+   bends=[point(a.x+ux*distance+nx*h,a.y+uy*distance+ny*h)];
+  }else{
+   const first=old[1],h=normal(first);
+   if(h<=r+rad+.001)continue;
+   const corner=point(a.x+ux*distance+nx*h,a.y+uy*distance+ny*h);
+   if(Math.hypot(corner.x-first.x,corner.y-first.y)<=rad+.001)continue;
+   bends=[first,corner];
+  }
+  const plan={roadId:road.id,station:{kind:'roadStation',distance,side},end,bends};
+  const points=nwRepairPoints(c,plan),path={...c.path,geometry:{...c.path.geometry,points}},edge={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:plan.station}};
+  try{nwValidateCandidatePath(points,m);nwValidateExclusiveAccessRoute(path,c.binding,edge,c.es,m);}
+  catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;continue;}
+  let length=0;for(let j=1;j<points.length;j++){m.spend();length+=nwRoadSegmentMetrics(points,j-1).length;}
+  candidates.push({...plan,length});
+ }
+ candidates.sort((a,b)=>{m.spend();return a.length-b.length||a.station.distance-b.station.distance;});
+ return candidates[0]??null;
+}
 function nwGroupStation(c,road,m,allowBent,requiredSide,validateRoutes){
  if(validateRoutes===true)return nwValidatedMovementStation(c,road,m,allowBent,requiredSide);
  // A parallel doorway cannot use the positive-approach cardinal projection.
@@ -216,16 +261,16 @@ function nwGroupStation(c,road,m,allowBent,requiredSide,validateRoutes){
  if(validateRoutes==='moving-network'&&road?.kind==='road'&&!road.geometry.interior.length){
   m.spend();const a=c.es.get(road.payload.startId).geometry.position,b=c.es.get(road.payload.endId).geometry.position;
   const d=c.direction??{x:c.axis==='x'?c.sign:0,y:c.axis==='y'?c.sign:0};
-  if(d.x*(b.y-a.y)===d.y*(b.x-a.x))return nwValidatedMovementStation(c,road,m,allowBent,requiredSide);
+  if(d.x*(b.y-a.y)===d.y*(b.x-a.x))return nwValidatedMovementStation(c,road,m,allowBent,requiredSide)??nwGroupJunctionInsetStation(c,road,m,requiredSide);
  }
  const plan=allowBent?nwRepairMovementStation(c,road,m,requiredSide):nwRepairStation(c,road,m);
  // Other moving-network candidates retain ordinary station admission.
  if(validateRoutes==='moving-network'&&plan){
   const points=nwRepairPoints(c,plan),path={...c.path,geometry:{...c.path.geometry,points}},connection={...c.connection,targetId:road.id,payload:{...c.connection.payload,targetPort:plan.station}};
   try{nwValidateCandidatePath(points,m);nwValidateExclusiveAccessRoute(path,c.binding,connection,c.es,m);}
-  catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;return null;}
+  catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;return nwGroupJunctionInsetStation(c,road,m,requiredSide);}
  }
- return plan;
+ return validateRoutes==='moving-network'&&!plan?nwGroupJunctionInsetStation(c,road,m,requiredSide):plan;
 }
 export function nwAccessGroupSameProvider(path,binding,connection,road,es,dx,dy,m,directional=false,allowBent=false,validateRoutes=false){
  const c=nwGroupAccessContext(path,binding,connection,es,dx,dy,m,directional);
