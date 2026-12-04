@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
+import { nwGeometryWorldPolygons } from '../src/native/world-geometry.js';
 import { NW_LIMITS, nwCreateStructureMeter } from '../src/native/world-structure.js';
 import {
   nwNormalizeRotationIntent, nwResolveRotationPivot, nwCreateRotation,
@@ -88,7 +89,19 @@ test('accepted geometry defines building, road and group pivots without introduc
   reordered.world.entities.reverse();
   assert.deepEqual(nwResolveRotationPivot(reordered, nwNormalizeRotationIntent(request(ids), meter), meter), group);
   assert.throws(() => pivot([start.id]), diagnostic('UNSUPPORTED_CAPABILITY'));
-  assert.throws(() => pivot([entities.find(entity => entity.kind === 'region').id]), diagnostic('UNSUPPORTED_CAPABILITY'));
+  for (const kind of ['region', 'settlement']) {
+    const territory = entities.find(entity => entity.kind === kind);
+    assert(territory, 'expected generated ' + kind);
+    const points = nwGeometryWorldPolygons(territory, nwCreateStructureMeter()).flatMap(poly => poly.outer);
+    assert(points.length >= 3);
+    assert.deepEqual(pivot([territory.id]), {
+      x: (Math.min(...points.map(p => p.x)) + Math.max(...points.map(p => p.x))) / 2 || 0,
+      y: (Math.min(...points.map(p => p.y)) + Math.max(...points.map(p => p.y))) / 2 || 0
+    });
+  }
+  const access = entities.find(entity => !['parcel','building','road','junction','region','settlement'].includes(entity.kind));
+  assert(access, 'expected an unsupported generated root');
+  assert.throws(() => pivot([access.id]), diagnostic('UNSUPPORTED_CAPABILITY'));
   assert.throws(() => pivot([targetId(999)]), diagnostic('INVALID_INPUT'));
   assert.deepEqual(project, before);
 });

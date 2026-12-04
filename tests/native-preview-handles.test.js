@@ -17,10 +17,23 @@ test('area instruments are immutable CSS-pixel guides with a world pivot',()=>{
  assert.deepEqual(small.pivot,layout.pivot);
  for(const h of small.handles.slice(1))assert(Math.hypot(h.x-small.handles[0].x,h.y-small.handles[0].y)>=31.99);
 });
-test('mixed, unknown, duplicate and unsupported selections do not advertise area controls',()=>{
+test('empty, unknown, duplicate and unsupported selections do not advertise area controls',()=>{
  for(const ids of [[],['a','a'],['a','missing'],['missing']])assert.equal(nwAreaHandleLayout(plan,ids,{x:0,y:0,zoom:1},100,100),null);
- assert.equal(nwAreaHandleLayout({areas:[{...plan.areas[0],kind:'region'}]},['a'],{x:0,y:0,zoom:1},100,100),null);
+ assert.equal(nwAreaHandleLayout({areas:[{...plan.areas[0],kind:'unsupported'}]},['a'],{x:0,y:0,zoom:1},100,100),null);
  assert.equal(nwAreaHandleLayout(plan,['a'],{x:0,y:0,zoom:0},100,100),null);
+});
+test('RL-A1 single territory handles match parcel controls without changing the render plan',()=>{
+ const camera={x:10,y:5,zoom:2},expected=nwAreaHandleLayout(plan,['a'],camera,200,100);
+ for(const kind of ['region','settlement']){
+  const territory={areas:[{...plan.areas[0],kind}]},before=structuredClone(territory);
+  const layout=nwAreaHandleLayout(territory,['a'],camera,200,100);
+  assert.deepEqual(layout,expected);
+  assert.equal(layout.handles.filter(h=>h.kind==='rotate'&&h.corner).length,4);
+  assert.equal(layout.handles.filter(h=>h.kind==='scale'&&h.corner).length,4);
+  assert.equal(layout.handles.filter(h=>h.kind==='scale'&&h.edge).length,4);
+  assert.deepEqual(layout.handles.filter(h=>h.kind==='move').map(h=>h.axis),['x','y']);
+  assert.deepEqual(territory,before);
+ }
 });
 test('generated selection guides share the authoritative accepted scaling pivot',()=>{
  const project=nwGenerateTown({preset:'small',seed:42,name:'Royal Instruments',worldNamespace:'fedcba9876543210fedcba9876543210',allocationNamespace:'0123456789abcdef0123456789abcdef'}).project;
