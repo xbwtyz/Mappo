@@ -2630,6 +2630,16 @@
                     "type": "number",
                     "exclusiveMinimum": 0,
                     "maximum": 100000
+                  },
+                  "frontage": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "south",
+                      "east",
+                      "north",
+                      "west"
+                    ]
                   }
                 },
                 "required": [
@@ -5265,7 +5275,7 @@
     },
     {
       "operation": "building-create",
-      "description": "Create an independent rectangular decorative building with exact reviewed footprint and height; no automatic access or ownership.",
+      "description": "Create a rectangular decorative building by default; optional frontage creates a functional building and its public access atomically.",
       "referenceRequired": false,
       "requestSchema": {
         "type": "object",
@@ -5297,6 +5307,16 @@
             "type": "number",
             "exclusiveMinimum": 0,
             "maximum": 100000
+          },
+          "frontage": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "south",
+              "east",
+              "north",
+              "west"
+            ]
           }
         },
         "required": [

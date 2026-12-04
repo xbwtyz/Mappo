@@ -412,10 +412,10 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function insertAtContext(kind){
   const start=insertContextPoint;if(!start||start.base!==host.view()||review||gesture||landDraft||roadDraft)return;
-  const size={building:10,parcel:20,region:60,settlement:100}[kind];if(!size)return;
+  const size={building:10,'building-functional':10,parcel:20,region:60,settlement:100}[kind];if(!size)return;
   const {x,y}=start.point,h=size/2,bounds={minX:x-h,minY:y-h,maxX:x+h,maxY:y+h};
-  const q=kind==='building'?{operation:'building-create',...bounds,height:3}:kind==='parcel'?{operation:'land-create',...bounds}:{operation:'container-create',containerKind:kind,...bounds};
-  try{previewEditorRequest(q);el('nw-preview-label').textContent='REVIEW — insert '+kind+(kind==='building'?' (decorative)':'')+' · E applies';paint();}catch(error){reportError(error);}
+  const q=kind==='building'||kind==='building-functional'?{operation:'building-create',...bounds,height:3,...(kind==='building-functional'?{frontage:'auto'}:{})}:kind==='parcel'?{operation:'land-create',...bounds}:{operation:'container-create',containerKind:kind,...bounds};
+  try{previewEditorRequest(q);el('nw-preview-label').textContent='REVIEW — insert '+(kind==='building-functional'?'functional building + road access':kind)+(kind==='building'?' (decorative)':'')+' · E applies';paint();}catch(error){reportError(error);}
  }
  function startRoadDraft(){
   const start=roadContextPoint;if(!start||start.base!==host.view()||review||gesture)return;
@@ -1632,7 +1632,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'move',label:'Move',visible:selected,reviewSafe:sameTool('move'),reason:()=>structural('nw-preview','Selection cannot move')||permissionReason('translate'),run:()=>workbench.activate('move')},
    {id:'rotate',label:'Rotate',visible:selected,reviewSafe:sameTool('rotate'),reason:()=>structural('nw-rotate','Selection cannot rotate')||permissionReason('rotate'),run:()=>workbench.activate('rotate')},
    {id:'scale',label:'Scale',visible:selected,reviewSafe:sameTool('scale'),reason:()=>['nw-resize','nw-group-scale','nw-spacing-scale'].every(id=>el(id).disabled)?'Scaling requires an eligible area':permissionReason('reshape'),run:()=>workbench.activate('scale')},
-   ...['building','parcel','region','settlement'].map(kind=>({id:'insert-'+kind,label:kind[0].toUpperCase()+kind.slice(1),visible:()=>!!insertContextPoint,run:()=>insertAtContext(kind)})),
+   ...['building','building-functional','parcel','region','settlement'].map(kind=>({id:'insert-'+kind,label:kind==='building'?'Building (decorative)':kind==='building-functional'?'Building (functional)':kind[0].toUpperCase()+kind.slice(1),visible:()=>!!insertContextPoint,run:()=>insertAtContext(kind)})),
    {id:'start-road',label:'Start road here',visible:()=>!!roadContextPoint&&!roadDraft,run:startRoadDraft},
    {id:'road-create',label:'Create road',reviewSafe:sameTool('road-create'),reason:c=>c.ids.length>1?'Clear the group selection to create roads':'',run:()=>workbench.activate('road-create')},
    {id:'road-shape',label:'Road shape',visible:()=>inspectorInfo?.kind==='road',reviewSafe:sameTool('road-shape'),reason:()=>inspectorInfo?.kind!=='road'?'Select one road':permissionReason('reshape'),run:()=>workbench.activate('road-shape')},

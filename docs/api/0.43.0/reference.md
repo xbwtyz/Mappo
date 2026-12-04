@@ -358,3 +358,7 @@ Right-click Insert submenu offers Building, Parcel, Region and Settlement. Cente
 ### Royal Assembly (RL-A2 candidate)
 
 Explicitly selected regions and settlements may participate in existing group-translate, rotate and group scale requests alongside other eligible roots. Geographic containment and administrative membership do not expand the selection. The same independent delta verification, authority, bounded recovery, and exact Review/Apply consent apply. Network roots remain ineligible for scaling; local-axis resize is single-building only. Group retirement, replication and formation eligibility are unchanged. No new request fields, methods, capabilities or schema changes.
+
+### Royal Construction (RL-A3 candidate)
+
+`building-create` now accepts optional `frontage: 'auto' | 'south' | 'east' | 'north' | 'west'`. Omission preserves decorative behavior. A specified frontage creates an access-required building with a midpoint entrance and a verified public access path, binding and road connection in one Review/Apply transaction. Auto tries faces in nearest-provider order using the existing bounded access search and common work meter. If no legal route is found, nothing is committed. No inferred ownership, demolition or extra treasury. Right-click Insert → Building (functional) uses auto; Building (decorative) retains the original behavior.

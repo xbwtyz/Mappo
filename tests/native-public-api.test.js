@@ -1887,3 +1887,21 @@ test('RL-A2 mixed territory transforms share exact consent, explicit selection a
  apply({operation:'policy',kind:'lock',targetId:region,aspect:'pose',enabled:true});
  const locked=host.view();assert.throws(()=>api.edit.preview(requests[0]),e=>e.diagnostic?.code==='AUTHORITY_RESTRICTION');assert.equal(host.view(),locked);
 });
+
+test('RL-A3 functional insertion atomically creates one building and its reviewed public access',()=>{
+ const {api,host}=fixture(),apply=q=>{const r=api.edit.preview(q);return api.edit.apply(r.reviewId,r.effects.map(e=>e.id));};
+ apply({operation:'road-draw',nodes:[{x:7000,y:7000},{x:7040,y:7000}],width:6});
+ const base=host.view(),q={operation:'building-create',minX:7015,minY:7010,maxX:7025,maxY:7020,height:3,frontage:'auto'};
+ const r=api.edit.preview(q);assert.equal(host.view(),base);assert.deepEqual(r.effects.map(e=>e.kind).sort(),['access-binding','accessPath','building','connection'].sort());assert(r.effects.every(e=>e.action==='create'));
+ assert.throws(()=>api.edit.apply(r.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');assert.equal(host.view(),base);
+ const committed=apply(q),after=host.view().document.project,id=committed.effects.find(e=>e.kind==='building').id,building=api.world.getEntity(id);
+ assert.equal(building.payload.functionalClass,'access-required');assert.deepEqual(building.payload.ports,[{key:'entry',point:{x:5,y:0},role:'entrance'}]);
+ const binding=after.world.relations.find(x=>x.kind==='access-binding'&&x.sourceId===id),path=api.world.getEntity(binding.targetId),connection=after.world.relations.find(x=>x.kind==='connection'&&x.sourceId===path.id);
+ assert.equal(api.world.getEntity(connection.targetId).kind,'road');assert.equal(path.payload.width,1);
+ for(const old of base.document.project.world.entities)assert.deepEqual(api.world.getEntity(old.id),old);
+ assert.deepEqual(after.world.relations.filter(x=>x.id!==binding.id&&x.id!==connection.id),base.document.project.world.relations);
+ const beforeUndo=host.view();api.edit.undo();assert.equal(api.world.getEntity(id),null);assert.deepEqual(host.view().document.project.world.entities,base.document.project.world.entities);api.edit.redo();assert.deepEqual(host.view().document.project,beforeUndo.document.project);
+ const accepted=host.view();assert.throws(()=>api.edit.preview(q));assert.equal(host.view(),accepted);
+ assert.throws(()=>api.edit.preview({...q,frontage:'invalid'}));assert.equal(host.view(),accepted);
+ const archive=api.world.exportArchive();api.world.importArchive({text:archive,replace:true});assert.deepEqual(host.view().document.project,after);
+});

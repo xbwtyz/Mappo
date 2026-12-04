@@ -1,4 +1,6 @@
-import { NwDiagnosticError } from './world-diagnostic.js';
+import { NwDiagnosticError,nwIsEngineRefusal } from './world-diagnostic.js';
+import { nwChooseAccessService,nwBuildAccessService,nwVerifyAccessServiceDelta } from './world-access-service.js';
+import { nwAccessProviderRows } from './world-access.js';
 // NW-05 A: explicitly authored rectangular land; no automatic clearance.
 import { nwCreateStructureMeter,nwPlanAddresses,NW_LIMITS } from './world-structure.js';
 import { nwValidateRelationships } from './world-relationships.js';
@@ -64,14 +66,22 @@ function nwLandCreationKey(i){return i.operation==='building-create'?'building':
 function nwLandNewArea(i,id){
  if(i.operation!=='building-create')return {id,kind:i.containerKind,origin:'authored',geometry:nwLandGeometry(i),payload:i.containerKind==='region'?{role:'conceptual'}:{}};
  const b=nwLandBounds(i),w=b.maxX-b.minX,h=b.maxY-b.minY;
- return {id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],holes:[]}],transform:{x:b.minX,y:b.minY,z:0,rotation:0}},payload:{functionalClass:'decorative',height:i.height,ports:[]}};
+ return {id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],holes:[]}],transform:{x:b.minX,y:b.minY,z:0,rotation:0}},payload:{functionalClass:i.frontage?'access-required':'decorative',height:i.height,ports:i.frontage?[{key:'entry',point:nwConstructionPort(i.frontage,w,h),role:'entrance'}]:[]}};
 }
+const NW_CONSTRUCTION_FACES=Object.freeze(['south','east','north','west']);
+function nwConstructionPort(side,w,h){
+ const point={south:{x:w/2,y:0},east:{x:w,y:h/2},north:{x:w/2,y:h},west:{x:0,y:h/2}}[side];
+ if(!NW_CONSTRUCTION_FACES.includes(side))nwLandFail('unresolved construction frontage','INTERNAL_VERIFICATION_DEFECT');
+ return point;
+}
+export function nwIsFunctionalConstruction(i){return i.operation==='building-create'&&Object.hasOwn(i,'frontage');}
 function nwLandContainerIntent(q){
  const op=q.operation,create=op==='container-create',retire=op==='container-retire';
  if(op==='building-create'){
-  nwLandFields(q,['operation','minX','minY','maxX','maxY','height']);
+  nwLandFields(q,['operation','minX','minY','maxX','maxY','height',...(Object.hasOwn(q,'frontage')?['frontage']:[])]);
+  if(Object.hasOwn(q,'frontage')&&!['auto',...NW_CONSTRUCTION_FACES].includes(q.frontage))nwLandFail('invalid construction frontage');
   if(typeof q.height!=='number'||!Number.isFinite(q.height)||q.height<=0||q.height>NW_LIMITS.coordinate)nwLandFail('invalid building height');
-  return Object.freeze({operation:op,...nwLandBounds(q),height:q.height});
+  return Object.freeze({operation:op,...nwLandBounds(q),height:q.height,...(Object.hasOwn(q,'frontage')?{frontage:q.frontage}:{})});
  }
  const keys=['operation',...(create?['containerKind']:['targetId']),...(!retire?(Object.hasOwn(q,'polygons')?['polygons']:['minX','minY','maxX','maxY']):[])];
  if(![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');}))nwLandFail('invalid container request fields');
@@ -358,4 +368,55 @@ export function nwVerifyLandDelta(before,after,intent,reservation,reported,m=nwC
  effects.sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);
  if(!eq(effects,reported))fail('effect inventory differs');
  return effects;
+}
+
+// RL-A3: compose existing detached creation and reconnect. The intermediate
+// disconnected building is never an accepted revision. All four new IDs
+// belong to the same reviewed transaction, under the original work meter.
+function nwConstructionStage(base,i,face,res,m){
+ if(!NW_CONSTRUCTION_FACES.includes(face)||i.frontage!=='auto'&&i.frontage!==face)nwLandFail('invalid reviewed construction frontage','INTERNAL_VERIFICATION_DEFECT');
+ const resolved={...i,frontage:face},stage=nwLandContainerBuild(base,resolved,res,m);
+ return {resolved,stage,accessIntent:{operation:'access-reconnect',targetId:nwLandId(res,'building')}};
+}
+function nwConstructionEffects(creation,connection,id,m){
+ const effects=[...creation,...connection.filter(e=>{m.spend();return e.id!==id;})];
+ return effects.sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+}
+export function nwChooseFunctionalConstruction(base,i,m){
+ const res=nwLandContainerReserve(base,i,m),es=new Map();
+ for(const entity of base.world.entities){m.spend();es.set(entity.id,entity);}
+ const b=nwLandBounds(i),w=b.maxX-b.minX,h=b.maxY-b.minY;
+ const faces=(i.frontage==='auto'?NW_CONSTRUCTION_FACES:[i.frontage]).map((face,index)=>{
+  const p=nwConstructionPort(face,w,h),rows=nwAccessProviderRows(es,{x:b.minX+p.x,y:b.minY+p.y},m);
+  return {face,index,proximity:rows[0]?.proximity??Infinity};
+ }).sort((a,b)=>{m.spend();return a.proximity-b.proximity||a.index-b.index;});
+ let last=null;
+ for(const {face} of faces){
+  m.spend();const {stage,accessIntent}=nwConstructionStage(base,i,face,res,m);
+  try{
+   const chosen=nwChooseAccessService(stage.project,accessIntent,m);
+   return {plan:{land:res,face,access:chosen.plan},proposal:{...chosen.proposal,intent:i,effects:nwConstructionEffects(stage.effects,chosen.proposal.effects,accessIntent.targetId,m)}};
+  }catch(error){
+   if(!nwIsEngineRefusal(error,'access-service','access','geometry','relationships'))throw error;
+   last=error;
+  }
+ }
+ if(last)throw last;
+ nwLandFail('no eligible road access for functional construction','CANDIDATE_UNAVAILABLE');
+}
+export function nwBuildFunctionalConstruction(base,i,plan,m){
+ const {stage,accessIntent}=nwConstructionStage(base,i,plan.face,plan.land,m),connection=nwBuildAccessService(stage.project,accessIntent,plan.access,m);
+ return {...connection,intent:i,effects:nwConstructionEffects(stage.effects,connection.effects,accessIntent.targetId,m)};
+}
+export function nwVerifyFunctionalConstruction(base,after,i,plan,reported,m){
+ if(!plan||Object.keys(plan).sort().join(',')!=='access,face,land')nwLandFail('invalid construction plan','INTERNAL_VERIFICATION_DEFECT');
+ const {resolved,stage,accessIntent}=nwConstructionStage(base,i,plan.face,plan.land,m);
+ const creation=nwLandContainerVerify(base,stage.project,resolved,plan.land,stage.effects,m);
+ const id=accessIntent.targetId;
+ const serviceEffects=[{id,kind:'building',action:'connect',actor:'manual'},...reported.filter(e=>{m.spend();return e.id!==id;})].sort((a,b)=>{m.spend();return a.id<b.id?-1:a.id>b.id?1:0;});
+ const connection=nwVerifyAccessServiceDelta(stage.project,after,accessIntent,plan.access,serviceEffects,m);
+ const expected=nwConstructionEffects(creation,connection,id,m);
+ const a=JSON.stringify(expected),b=JSON.stringify(reported);m.spend(1+Math.ceil((a.length+b.length)/32));
+ if(a!==b)nwLandFail('construction effect inventory differs','INTERNAL_VERIFICATION_DEFECT');
+ return expected;
 }

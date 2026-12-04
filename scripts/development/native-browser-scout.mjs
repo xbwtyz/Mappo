@@ -639,6 +639,13 @@ for(const engine of [chromium,firefox]){
     assert.deepEqual(groupAfter.project.world.relations,groupBefore.project.world.relations);
     console.log('ROYAL_ASSEMBLY '+JSON.stringify({engine:engine.name(),mixedTranslation:true,rotationControl:true,groupScaleControl:true,independentAxisControl:true,unchangedOccupants:true}));
     console.log('ROYAL_LANDS_ACCEPTANCE '+JSON.stringify({engine:engine.name(),insertMenu:true,allFourKinds:true,move:true,rotateControl:true,resizeControl:true}));
+   await setupDraw();
+   await page.evaluate(()=>{const a=window.Mappo,r=a.edit.preview({operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));});
+   await get('nw-fit').click();
+   const constructionBase=await snapshot(),position=await drawPoint({x:520,y:515});await page.mouse.click(position.screen.x,position.screen.y,{button:'right'});await get('nw-context-insert').click();await get('nw-context-insert-building-functional').click();
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),constructionBase);await get('nw-map').focus();await page.keyboard.press('e');
+   const constructionAfter=await snapshot(),newBuilding=constructionAfter.project.world.entities.find(e=>e.kind==='building'&&!constructionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(newBuilding.payload.functionalClass,'access-required');assert(constructionAfter.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===newBuilding.id));
+   console.log('ROYAL_CONSTRUCTION '+JSON.stringify({engine:engine.name(),functionalInsert:true,atomicAccess:true}));
   }
   // RC-7B: prove the actual compiled editor uses the ratified path, not
   // merely the test host. Same fixture, real public Review/Apply, exact

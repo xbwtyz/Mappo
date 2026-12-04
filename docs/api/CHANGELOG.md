@@ -2,6 +2,8 @@
 
 ## 0.43.0 — Royal Lands acceptance improvements (candidate)
 
+- RL-A3 candidate: optional `building-create.frontage` creates a functional building and verified access in one transaction; omission retains decorative behavior.
+
 - `building-create`, `edit.buildingCreate`; native region and settlement translation, rotation and scale roots. Context Insert menu.
 - RL-A2 candidate: mixed territory group translation, rotation and scaling with explicit selection and unchanged ownership. Existing request shapes and capabilities; normal Scout qualification pending.
 
