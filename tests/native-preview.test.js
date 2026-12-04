@@ -1,3 +1,4 @@
+import {nwEditorRoutineVertexGesture} from '../src/native/preview-app.js';
 import {nwEditorRoutineGesture} from '../src/native/preview-app.js';
 import {NW_PREF_KEY,NW_PREF_LIMIT,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwLoadPreferences,nwSavePreferences} from '../src/native/preview-preferences.js';
 import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
@@ -451,4 +452,16 @@ test('Royal Instruments III: vertex binding is customizable and older preference
  assert.throws(()=>nwValidatePreferences({...fresh,keys:{...fresh.keys,vertices:'q'}}),/conflict/);
  let raw=null;const storage=()=>({getItem:()=>raw,setItem:(_,v)=>{raw=v;}});
  assert(nwSavePreferences(storage,custom));assert.deepEqual(nwLoadPreferences(storage).value,custom);
+});
+
+test('Royal Instruments III: only strict root-only vertex movements qualify for pointer release consent',()=>{
+ const ids=['a'],q={operation:'vertex-move',vertices:[{targetId:'a',polygonIndex:0,ringIndex:0,vertexIndex:0}],dx:1,dy:0},r={intent:q,connectivity:{mode:'strict',authorizedLossIds:[]},effects:[{id:'a',kind:'parcel',action:'reshape',actor:'manual'}]};
+ assert(nwEditorRoutineVertexGesture(r,ids,q));
+ assert(nwEditorRoutineVertexGesture({...r,effects:[{...r.effects[0],kind:'region'}]},ids,{operation:'container-reshape-polygon',targetId:'a'}));
+ for(const op of ['vertex-insert','vertex-delete','vertex-frontage','path-point-move','retire'])assert(!nwEditorRoutineVertexGesture(r,ids,{...q,operation:op}));
+ assert(!nwEditorRoutineVertexGesture(r,ids,{...q,allowAccessLoss:true}));
+ assert(!nwEditorRoutineVertexGesture({...r,connectivity:{mode:'permissive',authorizedLossIds:[]}},ids,q));
+ assert(!nwEditorRoutineVertexGesture({...r,effects:[...r.effects,{id:'b',kind:'accessPath',action:'reshape'}]},ids,q));
+ assert(!nwEditorRoutineVertexGesture({...r,effects:[{...r.effects[0],kind:'road'}]},ids,q));
+ assert(!nwEditorRoutineVertexGesture(r,['b'],q));
 });

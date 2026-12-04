@@ -41,6 +41,16 @@ export function nwEditorRoutineGesture(review,ids){
  const action=op==='rotate'?'rotate':op==='scale'?'reshape':'translate',effects=review.effects;
  return Array.isArray(effects)&&effects.length===roots.length&&new Set(effects.map(e=>e.id)).size===roots.length&&effects.every(e=>selected.has(e.id)&&['parcel','building','region','settlement'].includes(e.kind)&&e.action===action&&(e.actor===undefined||e.actor==='manual'));
 }
+// Only a trusted physical move gesture invokes this classifier. A
+// container polygon request is produced by moving existing controls,
+// never by the insertion/deletion or external API entry points.
+export function nwEditorRoutineVertexGesture(review,ids,request){
+ if(!review||!Array.isArray(ids)||ids.length!==1||!request||!['vertex-move','edge-move','container-reshape-polygon'].includes(request.operation))return false;
+ const id=ids[0],target=request.operation==='container-reshape-polygon'?request.targetId:nwVertexTarget(request);
+ if(target!==id||review.connectivity?.mode!=='strict'||review.connectivity.authorizedLossIds?.length!==0||request.allowAccessLoss===true||review.intent?.allowAccessLoss===true||review.policyTransfers?.length)return false;
+ const effects=review.effects;
+ return Array.isArray(effects)&&effects.length===1&&effects[0].id===id&&['parcel','building','region','settlement'].includes(effects[0].kind)&&effects[0].action==='reshape'&&(effects[0].actor===undefined||effects[0].actor==='manual');
+}
 export function nwEditorConnectivityText(review){
  if(!review)return '';
  const connectivity=review.connectivity;
@@ -197,7 +207,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    ['rotate','scale'].includes(review?.intent.operation)?review.intent.pivot??areaHandles(view,width,height)?.pivot:undefined;
   return areaHandles(view,width,height,live||review?.plan||view.plan,fixedPivot);
  }
- let frontageGuide=null,vertexGuide=null,vertexBase=null,vertexKeys=[];
+ let frontageGuide=null,vertexGuide=null,vertexBase=null,vertexKeys=[],vertexMoveReview=null;
  function vertexMode(){return el('nw-vertex-mode').value;}
  function exitVertexMode(){
   const prior=vertexReturnTool;vertexReturnTool='select';clearReview();el('nw-vertex-mode').value='off';vertexKeys=[];syncVertexOptions();
@@ -275,9 +285,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }else if(replacement)throw new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Replacement frontage requires a simple functional building',{},'editor');
   return q;
  }
- function previewVertexControl(op,dx,dy){
+ function previewVertexControl(op,dx,dy,pointer=false){
   if(review||gesture){status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit first');return;}
-  try{const q=vertexIntent(op,dx,dy);previewEditorRequest(q,{session:vertexBase.session,revision:vertexBase.revision});}catch(error){reportError(error);}
+  try{
+   const q=vertexIntent(op,dx,dy),keys=[...vertexKeys],id=vertexGuide.id;
+   previewEditorRequest(q,{session:vertexBase.session,revision:vertexBase.revision});
+   if(op==='move'&&review&&vertexGuide?.id===id){
+    // Review dispatch can refresh the inspector. Retain the existing
+    // control addresses for a same-topology move, not a topology edit.
+    vertexKeys=keys;vertexMoveReview=review;syncVertexOptions();paint();
+    if(pointer&&el('nw-auto-commit-gesture').checked&&nwEditorRoutineVertexGesture(review,selectedIds,q)&&host.isReviewCurrent(review))el('nw-apply').click();
+   }
+  }catch(error){reportError(error);}
  }
 
  function syncFrontage(view){
@@ -867,10 +886,15 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   if(e.button===0&&vertexMode()!=='off'&&vertexGuide){
    if(vertexBase!==host.view()||e.ctrlKey||e.metaKey||e.altKey)return;
-   const mode=vertexMode(),hit=review?null:nwVertexPick(vertexGuide,mode,start,camera,width,height);
+   const mode=vertexMode(),visible=review===vertexMoveReview&&review?nwVertexGuide(review.plan,selectedId):null;
+   // Only a known same-topology vertex move can be superseded through
+   // its visible point addresses. Other pending edits remain guarded.
+   const matching=visible&&visible.points.length===vertexGuide.points.length&&visible.edges.length===vertexGuide.edges.length&&visible.points.every((p,i)=>p.key===vertexGuide.points[i].key)&&visible.edges.every((p,i)=>p.key===vertexGuide.edges[i].key);
+   const picked=!review||matching?nwVertexPick(matching?visible:vertexGuide,mode,start,camera,width,height):null;
+   const hit=picked&&(mode==='points'?vertexGuide.points:vertexGuide.edges).find(p=>p.key===picked.key);
    // Resolve insertion on pointer-up only; dragging an edge or empty map
    // pans instead. Preserve existing reviews and vertex selection.
-   if(review||mode==='insert'||!hit||mode==='edges'&&!vertexGuide.area){
+   if(review&&!matching||review&&mode==='insert'||mode==='insert'||!hit||mode==='edges'&&!vertexGuide.area){
     gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertexPan:true,mode,hitKey:hit?.key??null,camera:{...camera},moved:false};
     canvas.setPointerCapture(e.pointerId);paint();return;
    }
@@ -982,7 +1006,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    queuePaint();return;
   }
   if(gesture.vertex){
-   if(gesture.boundary&&!gesture.moved){clearDiagnostic();host.cancelMove();review=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';}
+   if(!gesture.moved){clearDiagnostic();host.cancelMove();review=null;vertexMoveReview=null;nudge=null;el('nw-apply').disabled=true;el('nw-effects').textContent='';}
    gesture.moved=true;const raw=nwLiveDisplacement(gesture.start,p,gesture.camera.zoom),delta=gesture.boundary?nwBoundaryDisplacement(gesture.boundary.side,raw.dx,raw.dy):sampleSnap(gesture,raw,raw);gesture.dx=delta.dx;gesture.dy=delta.dy;
    el('nw-preview-label').textContent='LIVE — unvalidated · release to review';queuePaint();return;
   }
@@ -1040,8 +1064,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(g.vertex){
    if(g.moved&&g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy)){
     if(g.boundary){try{const b=g.boundary,q=nwBoundaryIntent(b.entity,b.side,g.dx,g.dy,b.frontage);previewEditorRequest(q,{session:g.base.session,revision:g.base.revision});el('nw-preview-label').textContent='REVIEW — boundary expansion · '+Math.hypot(g.dx,g.dy).toFixed(3)+' m';}catch(error){reportError(error);}}
-    else previewVertexControl('move',g.dx,g.dy);
-   }else paint();
+    else previewVertexControl('move',g.dx,g.dy,true);
+   }else{if(g.moved&&!review){el('nw-preview-label').textContent='Accepted city';}paint();}
    return;
   }
   if(g.transform){

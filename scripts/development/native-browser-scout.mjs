@@ -687,10 +687,29 @@ for(const engine of [chromium,firefox]){
   await page.mouse.move(Math.round(sculptScreen.x),Math.round(sculptScreen.y));await page.mouse.down();await page.mouse.move(Math.round(sculptScreen.x)-18,Math.round(sculptScreen.y)-12,{steps:4});
   assert.deepEqual(await snapshot(),sculptBase);await page.mouse.up();
   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),sculptBase);
+  // I2: click the visible moved control without discarding its review,
+  // then drag it again. The new displacement starts at accepted geometry.
+  const initialX=Math.round(sculptScreen.x),initialY=Math.round(sculptScreen.y),movedX=initialX-18,movedY=initialY-12;
+  await page.mouse.click(movedX,movedY);assert(await get('nw-apply').isEnabled());
+  await page.mouse.move(movedX,movedY);await page.mouse.down();await page.mouse.move(movedX-12,movedY-8,{steps:4});
+  assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),sculptBase);await page.mouse.up();
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),sculptBase);
   await get('nw-map').focus();await page.keyboard.press('e');const sculpted=await snapshot(),sculptRegion=sculpted.project.world.entities.find(e=>e.id===canvasRegion.id);
+  const expectedDx=Math.round(-12/sculptFrame.camera.zoom*1000)/1000,expectedDy=Math.round(8/sculptFrame.camera.zoom*1000)/1000;
+  assert.deepEqual(sculptRegion.geometry.polygons[0].outer,canvasRegion.geometry.polygons[0].outer.map((p,i)=>i===0?{x:p.x+expectedDx,y:p.y+expectedDy}:p));
   assert.notDeepEqual(sculptRegion.geometry.polygons,canvasRegion.geometry.polygons);assert.deepEqual(sculptRegion.geometry.polygons[0].holes,canvasRegion.geometry.polygons[0].holes);
   assert.deepEqual(sculpted.project.world.entities.filter(e=>e.id!==canvasRegion.id),sculptBase.project.world.entities.filter(e=>e.id!==canvasRegion.id));assert.deepEqual(sculpted.project.world.relations,sculptBase.project.world.relations);
   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,sculptBase.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,sculpted.project);
+  // Same root-only point edit can now commit on release with the toggle on.
+  await get('nw-undo').click();const autoBase=await snapshot();assert.deepEqual(autoBase.project,sculptBase.project);
+  await get('nw-auto-commit-gesture').check();
+  await page.mouse.move(initialX,initialY);await page.mouse.down();await page.mouse.move(initialX-12,initialY-8,{steps:4});
+  assert.deepEqual(await snapshot(),autoBase);await page.mouse.up();
+  const autoAfter=await snapshot();assert.equal(autoAfter.revision,autoBase.revision+1);assert.deepEqual(autoAfter.project,sculpted.project);
+  assert(await get('nw-apply').isDisabled());await get('nw-undo').click();assert.deepEqual((await snapshot()).project,autoBase.project);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,autoAfter.project);
+  await get('nw-auto-commit-gesture').uncheck();
+  console.log('ROYAL_VERTEX_FREEDOM '+JSON.stringify({engine:engine.name(),clickPreserves:true,replacementFromAccepted:true,releaseCommit:true,undoRedo:true}));
   await get('nw-vertex-mode').selectOption('off');
   await page.setViewportSize({width:3840,height:1080});await get('nw-tool-land').click();
   const pairMake=async(x)=>page.evaluate(x=>{const a=window.Mappo,r=a.edit.preview({operation:'land-create',minX:x,minY:65,maxX:x+20,maxY:85});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r.effects.find(e=>e.kind==='parcel').id;},x);
