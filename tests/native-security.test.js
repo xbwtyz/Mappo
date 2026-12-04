@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {credentialKinds,workflowFindings,auditCounts} from '../scripts/development/native-security-sentinel.mjs';
 import {plan,assignment,seedFor} from '../scripts/development/royal-inquisition-plan.mjs';
+import {mutants} from '../scripts/development/royal-inquisition-mutants.mjs';
 test('Royal Guard active draft workflow external actions and browser containers are immutable',()=>{
  const refs={"checkout":"11d5960a326750d5838078e36cf38b85af677262","setup-node":"49933ea5288caeca8642d1e84afbd3f7d6820020","upload-artifact":"ea165f8d65b6e75b540449e92b4886f43607fa02","download-artifact":"d3f86a106a0bac45b974a628896c90dbdf5c8093"};
  for(const name of ['ci.yml','native-preview.yml','native-successor.yml','native-security-sentinel.yml','royal-procession.yml','royal-inquisition.yml']){
@@ -79,5 +80,15 @@ test('Royal Inquisition exact deterministic independent lane plans',()=>{
   for(const engine of ['chromium','firefox'])assert.deepEqual(p.browsers.filter(r=>r.engine===engine).flatMap(r=>r.cases).sort((a,b)=>a-b),Array.from({length:cases},(_,i)=>i));
   for(const lane of p.engine)assert.deepEqual(assignment(profile,'engine',String(lane.lane)),lane);
   assert.throws(()=>assignment(profile,'engine','0'));
+ }
+});
+
+test('Royal Heresy mutation manifest is unique and anchored to current production source',()=>{
+ assert.equal(mutants.length,9);
+ assert.equal(new Set(mutants.map(m=>m.id)).size,mutants.length);
+ for(const m of mutants){
+  assert(m.path.startsWith('src/native/'));assert.notEqual(m.from,m.to);
+  const source=readFileSync(new URL('../'+m.path,import.meta.url),'utf8');
+  assert.equal(source.split(m.from).length,2,m.id);
  }
 });

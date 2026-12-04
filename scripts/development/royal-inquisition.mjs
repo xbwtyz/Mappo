@@ -7,6 +7,9 @@ import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
 import {assignment,seedFor,presetFor} from './royal-inquisition-plan.mjs';
+import {verifyRequestedGeometry} from './royal-inquisition-witness.mjs';
+import {runSensitivity,isDetected} from './royal-inquisition-mutation.mjs';
+import {mutants} from './royal-inquisition-mutants.mjs';
 
 const profiles={focused:[4,12],standard:[12,24],deep:[24,36]};
 const profile=process.env.MAPPO_INQUISITION_PROFILE;
@@ -68,9 +71,10 @@ function transaction(h,q,trace,ids,phase='fixed',prepared=null){
  assert.equal(result.revision,before.revision+1);
  sameExisting(before.document.project,after,ids);
  assert.deepEqual(after.world.allocation,before.document.project.world.allocation);
+ verifyRequestedGeometry(before.document.project,after,q,ids);
  nwValidateRelationships(after,nwCreateStructureMeter());
  const work=h.attemptWork();assert(work.review.spent<=2000000&&work.apply.spent<=4000000);
- const row={phase,operation:q.operation,family:family(q),review:work.review.spent,apply:work.apply.spent,elapsedMs:Math.round(performance.now()-start)};
+ const row={phase,operation:q.operation,family:family(q),independentWitness:true,review:work.review.spent,apply:work.apply.spent,elapsedMs:Math.round(performance.now()-start)};
  report.work.push(row);trace.push({q,...row});return result;
 }
 function refuse(h,fn,expected){
@@ -212,11 +216,13 @@ for(const i of lane.cases){
  }
  report.cases.push(row);save();active=null;progress('case-complete');
 }
+if(lane.lane===1){progress('mutation-sensitivity');report.sensitivity=runSensitivity(rows=>{report.sensitivity=[...rows];save();});}
+const sensitivityComplete=lane.lane!==1||(report.sensitivity.length===mutants.length&&report.sensitivity.every(isDetected));
 const stats=key=>{const values=report.work.map(r=>r[key]).sort((a,b)=>a-b);return {count:values.length,p50:values.length?values[Math.floor((values.length-1)*.5)]:null,p95:values.length?values[Math.ceil(values.length*.95)-1]:null,max:values.at(-1)??null};};
 const complete=families.every(key=>report.coverage.reversible[key]?.attempted===count*steps/4&&report.coverage.reversible[key]?.accepted===count*steps/4)
  &&Object.values(report.coverage.chain).reduce((sum,r)=>sum+r.attempted,0)===count*steps/2
  &&Object.values(report.coverage.chain).every(r=>r.attempted===r.accepted+r.refused)
  &&lane.cases.every(i=>report.cases.some(r=>r.case===i&&r.status==='passed'));
-report.summary={passed:report.cases.filter(r=>r.status==='passed').length,failed:report.failures.length,coverageComplete:complete,coverage:report.coverage,reviewableRefusals:report.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+report.summary={sensitivityComplete,passed:report.cases.filter(r=>r.status==='passed').length,failed:report.failures.length,coverageComplete:complete,coverage:report.coverage,reviewableRefusals:report.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 save();progress('complete');console.log('ROYAL_INQUISITION_ENGINE '+JSON.stringify(report.summary));
-if(report.cases.length!==count||report.failures.length||!complete||report.refusals.length)process.exitCode=1;
+if(report.cases.length!==count||report.failures.length||!complete||report.refusals.length||!sensitivityComplete)process.exitCode=1;
