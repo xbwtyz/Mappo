@@ -1,4 +1,4 @@
-import { nwGetDiagnostic,nwIsEngineRefusal,nwCreateCandidateFailure,nwRequireIndependentVerification,NwDiagnosticError } from '../src/native/world-diagnostic.js';
+import { nwGetDiagnostic,nwGetDiagnosticCauses,nwIsEngineRefusal,nwCreateCandidateFailure,nwRequireIndependentVerification,NwDiagnosticError } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nwGenerateTown } from '../src/native/town-generator.js';
@@ -389,4 +389,43 @@ test('II-C3 moving-network admission rejects an obstructed ordinary station befo
  staged.set(blocker,{...road,id:blocker,geometry:{...road.geometry,interior:[]},payload:{...road.payload,startId:start,endId:end}});
  assert.deepEqual(repair(false),ordinary);
  assert.throws(()=>repair('moving-network'),/no eligible same-provider same-side station/);
+});
+
+test('RR-B02 Stubborn Highways: complete owner archive representative U-network movement census',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const p=JSON.parse(readFileSync(new URL('./fixtures/royal-renovations/rr-b02.json',import.meta.url),'utf8')).project;
+ const base=structuredClone(p),w=p.world,id=n=>w.entities.find(e=>e.id.endsWith(':'+n)).id;
+ assert.equal(w.entities.length,94);assert.equal(w.relations.length,102);
+ nwValidateRelationships(p,nwCreateStructureMeter());
+ const roots=[182,183,186].map(id),closure=[97,98,101,102].map(id);
+ const cases=[[.25,0],[-.25,0],[0,.25],[0,-.25],[1,0],[-1,0],[0,1],[0,-1],[.5,.5]];
+ const census=[];
+ for(const [dx,dy] of cases){
+  const q=req(roots,dx,dy),m=nwCreateStructureMeter(2000000);
+  let r;
+  try{r=nwChooseGroupCandidate(p,q,m);}
+  catch(error){
+   const d=nwGetDiagnostic(error),causes=nwGetDiagnosticCauses(error);
+   // This is a census, not a blanket acceptance expectation: only genuine
+   // bounded candidate refusals qualify as recorded outcomes. Do not hide
+   // authority, resource exhaustion or independent verifier failures.
+   assert.equal(d?.code,'NO_VERIFIED_CANDIDATE',error.stack);assert(causes.length>0);
+   assert(causes.every(c=>['GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','CANDIDATE_UNAVAILABLE','CANDIDATE_UNSUPPORTED','MOVE_STATION_CONFLICT','MOVE_ALTERNATE_CONFLICT'].includes(c.code)));
+   census.push({dx,dy,result:'refused',work:m.snapshot().spent,causes:causes.map(c=>({code:c.code,message:c.message,records:c.affectedRecordIds}))});
+   assert.deepEqual(p,base);continue;
+  }
+  const after=r.proposal.project;
+  for(const j of closure){const old=get(p,j).geometry.position;assert.deepEqual(get(after,j).geometry.position,{...old,x:old.x+dx||0,y:old.y+dy||0});}
+  for(const b of es(p,'building'))assert.deepEqual(get(after,b.id),b);
+  for(const b of w.relations.filter(e=>e.kind==='access-binding'))assert.deepEqual(after.world.relations.find(e=>e.id===b.id),b);
+  assert(!r.proposal.effects.some(e=>e.action==='retire'));
+  nwValidateRelationships(after,nwCreateStructureMeter());
+  const replay=nwBuildReviewedGroup(p,q,r.plan,nwCreateStructureMeter(4000000));
+  assert.deepEqual(replay.project,after);
+  assert.deepEqual(nwVerifyGroupDelta(p,after,q,r.plan,r.proposal.effects,nwCreateStructureMeter(4000000)),r.proposal.effects);
+  assert.deepEqual(p,base);
+  census.push({dx,dy,result:'accepted',strategy:r.plan.strategy,work:m.snapshot().spent,reshapedPaths:r.proposal.effects.filter(e=>e.kind==='accessPath'&&e.action==='reshape').length,reboundConnections:r.proposal.effects.filter(e=>e.kind==='connection'&&e.action==='rebind').length});
+ }
+ assert.equal(census.length,cases.length);
+ console.log('RR_B02_HIGHWAYS_CENSUS '+JSON.stringify({roots,accepted:census.filter(x=>x.result==='accepted').length,total:census.length,cases:census}));
 });
