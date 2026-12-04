@@ -1932,14 +1932,27 @@ test('Royal Replication copies disconnected functional building without inventin
  const cut=api.edit.preview({operation:'access-disconnect',targetId:b.id});api.edit.apply(cut.reviewId,cut.effects.map(e=>e.id));
  const before=host.view(),source=api.world.getEntity(b.id),q={operation:'replicate',targetIds:[b.id],mode:'copy',dx:20,dy:0};
  const r=api.edit.preview(q),id=r.effects.find(e=>e.kind==='building').id;
- assert.notEqual(id,b.id);assert.equal(r.effects.length,1);assert.equal(r.effects[0].action,'create');
+ const owners=before.document.project.world.relations.filter(r=>r.sourceId===b.id&&['admin-owner','member-of'].includes(r.kind));
+ assert.notEqual(id,b.id);assert.equal(r.effects.length,1+owners.length);assert(r.effects.every(e=>e.action==='create'));
+ assert.deepEqual(r.effects.map(e=>e.kind).sort(),['building',...owners.map(r=>r.kind)].sort());
+ assert(owners.length>0,'fixture must exercise administrative relationship copying');
  assert.deepEqual(r.connectivity,{mode:'strict',authorizedLossIds:[],createdDisconnectedIds:[id]});assert.equal(host.view(),before);
  api.edit.cancel(r.reviewId);assert.equal(host.view(),before);
  const again=api.edit.preview(q);assert.deepEqual(again.effects,r.effects);
  api.edit.apply(again.reviewId,again.effects.map(e=>e.id));
  const after=host.view().document.project,copy=api.world.getEntity(id);
  assert.deepEqual(copy.payload,source.payload);assert.deepEqual(copy.geometry.transform,{...source.geometry.transform,x:source.geometry.transform.x+20});
- assert.deepEqual(api.world.getEntity(b.id),source);assert.deepEqual(after.world.relations,before.document.project.world.relations);
+ assert.deepEqual(api.world.getEntity(b.id),source);
+ for(const e of before.document.project.world.entities)assert.deepEqual(after.world.entities.find(x=>x.id===e.id),e);
+ const oldRelations=before.document.project.world.relations,oldIds=new Set(oldRelations.map(r=>r.id));
+ for(const rel of oldRelations)assert.deepEqual(after.world.relations.find(x=>x.id===rel.id),rel);
+ const added=after.world.relations.filter(r=>!oldIds.has(r.id));
+ assert.equal(added.length,owners.length);
+ assert.deepEqual(added.map(r=>r.id).sort(),r.effects.filter(e=>e.kind!=='building').map(e=>e.id).sort());
+ for(const owner of owners){
+  const matches=added.filter(rel=>rel.kind===owner.kind&&rel.targetId===owner.targetId);
+  assert.equal(matches.length,1);assert.deepEqual(matches[0],{...owner,id:matches[0].id,sourceId:id});
+ }
  assert.equal(after.world.entities.filter(e=>e.kind==='accessPath').length,0);nwValidateRelationships(after);
  assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(host.save()).document.project),nwCanonicalWorldBytes(after));
  api.edit.undo();assert(!api.world.getEntities('building').some(e=>e.id===id));api.edit.redo();assert.deepEqual(api.world.getEntity(id),copy);
