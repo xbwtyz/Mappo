@@ -56,7 +56,9 @@ function validateCopy(c,base,after,q,effects){
  for(const b of buildings){assert.equal(b.origin,'authored');assert(expected.delete(key(b)));}
  assert.equal(expected.size,0);
  if(c.cohort==='connected'){
-  assert.equal(added.length,4);const b=buildings[0],path=added.find(e=>e.kind==='accessPath'),binding=added.find(e=>e.kind==='access-binding'),connection=added.find(e=>e.kind==='connection');
+  const owners=base.world.relations.filter(r=>['admin-owner','member-of'].includes(r.kind)&&r.sourceId===roots[0].id);
+  assert.equal(added.length,4+owners.length);const b=buildings[0],path=added.find(e=>e.kind==='accessPath'),binding=added.find(e=>e.kind==='access-binding'),connection=added.find(e=>e.kind==='connection');
+  for(const owner of owners){const copy=added.find(r=>r.kind===owner.kind&&r.sourceId===b.id&&r.targetId===owner.targetId);assert(copy);assert.deepEqual(copy.payload,owner.payload);}
   assert(path&&binding&&connection);assert.equal(binding.sourceId,b.id);assert.equal(binding.targetId,path.id);assert.equal(connection.sourceId,path.id);assert(after.world.entities.some(e=>e.kind==='road'&&e.id===connection.targetId));
  }else assert.equal(added.length,c.count);
 }
