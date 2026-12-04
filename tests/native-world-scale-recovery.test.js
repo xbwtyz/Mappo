@@ -226,6 +226,8 @@ test('owner near-quarter-turn left edge resize repairs the actual saved entrance
  building.payload.ports[0].point={x:4,y:7};
  path.geometry.points=[{x:171.77657393266554,y:75.63093093688767,z:0},{x:169.77683795735564,y:75.59843433627518,z:0},{x:169.77683795735564,y:85,z:0}];
  edge.payload.targetPort.distance=25.77683795735564;
+ // The generator freezes allocation reservations; reconstruct only the detached fixture.
+ w.allocation=structuredClone(w.allocation);
  w.allocation.namespaces[0].highWater=376;
  w.entities.push({id:id(373),kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{holes:[],outer:[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}]}],transform:{rotation:0,x:190.1868598836797,y:51.5016725051985,z:0}},payload:{functionalClass:'access-required',height:3,ports:[{key:'entry',point:{x:0,y:5},role:'entrance'}]}},
  {id:id(376),kind:'accessPath',origin:'reconstructed',geometry:{kind:'freePath',points:[{x:190.1868598836797,y:56.5016725051985,z:0},{x:188.1868598836797,y:56.5016725051985,z:0},{x:188.1868598836797,y:47,z:0}]},payload:{rights:'public',width:1}});
