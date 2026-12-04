@@ -140,3 +140,22 @@ test('U-08D3: disconnected combined vertex frontage has exact shape, named port,
  const after=h.applyMove(review,review.effects.map(e=>e.id)).document.project;assert.deepEqual(bytes(after),bytes(r.proposal.project));
  assert.deepEqual(bytes(h.undo().document.project),bytes(base));assert.deepEqual(bytes(h.redo().document.project),bytes(after));
 });
+
+import {nwVertexGuide,nwBoundarySide,nwBoundaryIntent,nwBoundaryDisplacement} from '../src/native/preview-vertices.js';
+test('Royal Boundary B2: grip on functional frontage preserves its edge, named entrance and access through reviewed Apply',()=>{
+ const {h,base,id}=fixture(),before=h.view(),old=get(base,id),front=nwFrontageGuide(before,id).current;
+ assert(front);const guide=nwVertexGuide(before.plan,id),side=['e','w','n','s'].map(s=>nwBoundarySide(guide,s)).find(s=>s?.edge.address.vertexIndex===front.edgeIndex);
+ assert(side,'fixture requires an axis-aligned frontage');
+ const d=nwBoundaryDisplacement(side,-side.axis.x*.25,-side.axis.y*.25),q=nwBoundaryIntent(old,side,d.dx,d.dy,front);
+ assert.equal(q.operation,'vertex-frontage');assert.equal(q.allowAccessLoss,false);assert(!Object.hasOwn(q,'replacementEdge'));
+ const binding=base.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===id),r=h.previewVertex(q);
+ assert.equal(r.connectivity.mode,'strict');assert.deepEqual(r.connectivity.authorizedLossIds,[]);assert(r.effects.every(e=>!['create','retire'].includes(e.action)));
+ assert.equal(h.view(),before);const accepted=h.applyMove(r,r.effects.map(e=>e.id)),after=accepted.document.project,b=get(after,id);
+ const nextFront=nwFrontageGuide(accepted,id).current;
+ assert.equal(nextFront.edgeIndex,front.edgeIndex);assert.equal(b.payload.ports[0].key,old.payload.ports[0].key);
+ assert.deepEqual(after.world.relations.find(e=>e.id===binding.id),binding);
+ assert(get(after,binding.targetId));assert.deepEqual(b.geometry.transform,old.geometry.transform);
+ const ring=old.geometry.polygons[0].outer,indices=[front.edgeIndex,(front.edgeIndex+1)%ring.length];
+ assert.deepEqual(b.geometry.polygons[0].outer,ring.map((v,i)=>indices.includes(i)?{x:v.x+d.dx||0,y:v.y+d.dy||0}:v));
+ nwValidateRelationships(after,meter());assert.deepEqual(bytes(h.undo().document.project),bytes(base));assert.deepEqual(bytes(h.redo().document.project),bytes(after));
+});
