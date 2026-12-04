@@ -56,7 +56,8 @@ export function nwDrawVertexGuide(ctx,guide,mode,keys,camera,width,height,pendin
 }
 
 // Boundary grips select one complete supporting exterior edge in the
-// displayed world/local frame. Never guess between disjoint or split faces.
+// displayed world/local frame. A contiguous collinear chain is one side;
+// never guess between disjoint supporting faces.
 export function nwBoundarySide(guide,side,angle=0){
  if(!guide?.area||!['e','w','n','s'].includes(side)||!Number.isFinite(angle))return null;
  const c=Math.cos(angle),s=Math.sin(angle),axis=side==='e'?{x:c,y:s}:side==='w'?{x:-c,y:-s}:side==='n'?{x:-s,y:c}:{x:s,y:-c};
@@ -66,21 +67,34 @@ export function nwBoundarySide(guide,side,angle=0){
  let hi=-Infinity,lo=Infinity;for(const p of exterior){const n=project(p.point);hi=Math.max(hi,n);lo=Math.min(lo,n);}
  const tolerance=Math.max(1e-9,(hi-lo)*1e-10);
  const rows=guide.edges.filter(e=>e.address.ringIndex===0&&Math.abs(project(e.a)-hi)<=tolerance&&Math.abs(project(e.b)-hi)<=tolerance);
- return rows.length===1?{edge:rows[0],axis}:null;
+ if(rows.length===1)return {edge:rows[0],axis};
+ if(rows.length<2||rows.some(e=>e.address.polygonIndex!==rows[0].address.polygonIndex))return null;
+ // One connected open chain with precisely two endpoints. All edges
+ // already lie on the same supporting line. Preserve every vertex.
+ const counts=new Map();
+ for(const e of rows)for(const k of e.pointKeys)counts.set(k,(counts.get(k)||0)+1);
+ if(counts.size!==rows.length+1||[...counts.values()].filter(n=>n===1).length!==2||[...counts.values()].some(n=>n>2))return null;
+ const reached=new Set(rows[0].pointKeys),pending=rows.slice(1);
+ while(pending.length){
+  const i=pending.findIndex(e=>e.pointKeys.some(k=>reached.has(k)));if(i<0)return null;
+  for(const k of pending.splice(i,1)[0].pointKeys)reached.add(k);
+ }
+ const vertices=guide.points.filter(p=>reached.has(p.key)).map(p=>p.address);
+ return {edge:rows[0],edges:rows,vertices,axis};
 }
 export function nwBoundaryDisplacement(side,dx,dy){
  const d=dx*side.axis.x+dy*side.axis.y;
  return {dx:d*side.axis.x||0,dy:d*side.axis.y||0};
 }
 export function nwBoundaryIntent(entity,side,dx,dy,frontage){
- const address=side.edge.address;
+ const address=side.edge.address,ring=entity.geometry.polygons[address.polygonIndex].outer,indices=side.vertices?side.vertices.map(v=>v.vertexIndex):[address.vertexIndex,(address.vertexIndex+1)%ring.length],selected=new Set(indices);
  if(['region','settlement'].includes(entity.kind)){
-  const {polygonIndex,vertexIndex}=address;
-  return {operation:'container-reshape-polygon',targetId:entity.id,polygons:entity.geometry.polygons.map((p,i)=>i!==polygonIndex?p:{...p,outer:p.outer.map((v,j)=>j===vertexIndex||j===(vertexIndex+1)%p.outer.length?{x:v.x+dx||0,y:v.y+dy||0}:v)})};
+  const {polygonIndex}=address;
+  return {operation:'container-reshape-polygon',targetId:entity.id,polygons:entity.geometry.polygons.map((p,i)=>i!==polygonIndex?p:{...p,outer:p.outer.map((v,j)=>selected.has(j)?{x:v.x+dx||0,y:v.y+dy||0}:v)})};
  }
- const q={operation:'edge-move',edge:address,dx,dy};
+ const q=side.vertices?{operation:'vertex-move',vertices:side.vertices,dx,dy}:{operation:'edge-move',edge:address,dx,dy};
  if(entity.kind==='building'&&frontage&&entity.geometry.polygons.length===1&&!entity.geometry.polygons[0].holes.length){
-  const n=entity.geometry.polygons[0].outer.length,indices=[address.vertexIndex,(address.vertexIndex+1)%n];
+  const n=entity.geometry.polygons[0].outer.length;
   if(address.polygonIndex===frontage.polygonIndex&&indices.some(i=>i===frontage.edgeIndex||i===(frontage.edgeIndex+1)%n))return {operation:'vertex-frontage',edit:q,allowAccessLoss:false};
  }
  return {...q,allowAccessLoss:false};
@@ -91,7 +105,7 @@ export function nwBoundaryIntent(entity,side,dx,dy,frontage){
 export function nwBoundaryCorner(guide,corner,angle=0){
  if(!['ne','nw','se','sw'].includes(corner))return null;
  const a=nwBoundarySide(guide,corner[0],angle),b=nwBoundarySide(guide,corner[1],angle);
- if(!a||!b||a.edge.address.polygonIndex!==b.edge.address.polygonIndex||a.edge.key===b.edge.key||!a.edge.pointKeys.some(k=>b.edge.pointKeys.includes(k)))return null;
+ if(!a||!b||a.edges||b.edges||a.edge.address.polygonIndex!==b.edge.address.polygonIndex||a.edge.key===b.edge.key||!a.edge.pointKeys.some(k=>b.edge.pointKeys.includes(k)))return null;
  return {sides:[a,b]};
 }
 function nwCornerDeltas(corner,dx,dy){

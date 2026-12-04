@@ -929,7 +929,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(hit?.kind==='scale'&&(hit.edge||hit.corner)){
      const guide=nwVertexGuide(base.plan,selectedId),angle=layout.localFrame?.angle??0,side=hit.edge?nwBoundarySide(guide,hit.edge,angle):null,corner=hit.corner?nwBoundaryCorner(guide,hit.corner,angle):null;
      if(!side&&!corner){status('Boundary is ambiguous; use vertex mode or numeric scaling',true);return;}
-     gesture={id:e.pointerId,start,base,target:selectedIds,vertex:true,boundary:{guide,side,corner,entity:inspectorRoots[0],frontage:frontageGuide?.current},keys:side?[side.edge.key]:corner.sides.map(s=>s.edge.key),camera:{...camera},moved:false,dx:0,dy:0};
+     gesture={id:e.pointerId,start,base,target:selectedIds,vertex:true,boundary:{guide,side,corner,entity:inspectorRoots[0],frontage:frontageGuide?.current},keys:side?(side.edges??[side.edge]).map(e=>e.key):corner.sides.map(s=>s.edge.key),camera:{...camera},moved:false,dx:0,dy:0};
      el('nw-apply').disabled=true;canvas.setPointerCapture(e.pointerId);return;
     }
     if(hit?.kind==='move')axisHandle=hit;

@@ -267,7 +267,12 @@ test('Royal Boundary B1: only the selected supporting edge moves, not intermedia
  assert.deepEqual(q.polygons[0],{outer:expected,holes:[hole]});assert.deepEqual(nwVertexVisual(p,g,[east.edge.key],3,0).areas[0].polygons,q.polygons);
  assert.deepEqual(entity.geometry.polygons[0].outer,ring);
  const split={...p,areas:[{...p.areas[0],polygons:[{outer:[ring[0],ring[1],{x:20,y:5},...ring.slice(2)],holes:[hole]}]}]};
- assert.equal(nwBoundarySide(nwVertexGuide(split,'r'),'e'),null);
+ const splitGuide=nwVertexGuide(split,'r'),splitSide=nwBoundarySide(splitGuide,'e');
+ assert.equal(splitSide.edges.length,2);assert.equal(splitSide.vertices.length,3);
+ const splitEntity={...entity,geometry:{polygons:split.areas[0].polygons}},qSplit=nwBoundaryIntent(splitEntity,splitSide,3,0);
+ assert.deepEqual(qSplit.polygons[0],{outer:splitEntity.geometry.polygons[0].outer.map(v=>v.x===20?{x:23,y:v.y}:v),holes:[hole]});
+ assert.deepEqual(nwVertexVisual(split,splitGuide,splitSide.edges.map(e=>e.key),3,0).areas[0].polygons,qSplit.polygons);
+ assert.equal(nwBoundaryCorner(splitGuide,'ne'),null);
  const angle=Math.PI/4,c=Math.cos(angle),s=Math.sin(angle),rotated={...p,areas:[{...p.areas[0],polygons:[{outer:ring.map(v=>({x:v.x*c-v.y*s,y:v.x*s+v.y*c})),holes:[]}]}]};
  const local=nwBoundarySide(nwVertexGuide(rotated,'r'),'e',angle);assert.equal(local.edge.address.vertexIndex,1);
  const d=nwBoundaryDisplacement(local,3*c,3*s);assert(Math.abs(d.dx-3*c)<1e-9&&Math.abs(d.dy-3*s)<1e-9);
@@ -301,4 +306,14 @@ test('Royal Instruments IV: rotated building automatically exposes eight physica
   for(let i=0;i<layout.handles.length;i++)for(let j=0;j<i;j++)assert(Math.hypot(layout.handles[i].x-layout.handles[j].x,layout.handles[i].y-layout.handles[j].y)>=18.999999);
  }
  assert.deepEqual(nwBoundaryHandleLayout(plan,['a'],camera,w,h,null,0),nwAreaHandleLayout(plan,['a'],camera,w,h));
+});
+
+test('Royal Instruments IV P2C: split support chains wrap ring origin but disjoint extrema are withheld',()=>{
+ const ring=[{x:20,y:5},{x:20,y:10},{x:0,y:10},{x:0,y:0},{x:20,y:0}],entity={id:'r',kind:'parcel',geometry:{polygons:[{outer:ring,holes:[]}]}},p={areas:[{id:'r',kind:'parcel',polygons:entity.geometry.polygons}],roads:[],paths:[]},g=nwVertexGuide(p,'r');
+ const side=nwBoundarySide(g,'e');assert.deepEqual(side.vertices.map(v=>v.vertexIndex),[0,1,4]);
+ assert.deepEqual(nwBoundaryIntent(entity,side,2,0),{operation:'vertex-move',vertices:side.vertices,dx:2,dy:0,allowAccessLoss:false});
+ const disjoint=[{x:0,y:0},{x:20,y:0},{x:20,y:3},{x:15,y:3},{x:15,y:7},{x:20,y:7},{x:20,y:10},{x:0,y:10}];
+ assert.equal(nwBoundarySide(nwVertexGuide({...p,areas:[{...p.areas[0],polygons:[{outer:disjoint,holes:[]}]}]},'r'),'e'),null);
+ const multipart={...p,areas:[{...p.areas[0],polygons:[...entity.geometry.polygons,{outer:ring.map(v=>({x:v.x,y:v.y+20})),holes:[]}]}]};
+ assert.equal(nwBoundarySide(nwVertexGuide(multipart,'r'),'e'),null);
 });

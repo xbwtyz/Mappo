@@ -171,3 +171,14 @@ test('Royal Diagonals: functional building corner contraction retains frontage a
  assert.deepEqual(after.world.relations.find(e=>e.id===binding.id),binding);assert(get(after,binding.targetId));nwValidateRelationships(after,meter());
  assert.deepEqual(bytes(h.undo().document.project),bytes(base));assert.deepEqual(bytes(h.redo().document.project),bytes(after));
 });
+
+test('Royal Instruments IV P2C: contiguous split side of a parcel reviews and commits through existing multi-vertex operation',()=>{
+ const {h,base}=fixture(),parcel=base.world.entities.find(e=>e.kind==='parcel'),id=parcel.id,initial=h.view(),guide=nwVertexGuide(initial.plan,id),edge=nwBoundarySide(guide,'e').edge.address;
+ const insert=h.previewVertex({operation:'vertex-insert',edge,fraction:.5});const inserted=h.applyMove(insert,insert.effects.map(e=>e.id)),old=get(inserted.document.project,id),g=nwVertexGuide(inserted.plan,id),side=nwBoundarySide(g,'e');
+ assert(side&&side.vertices.length===3);
+ const q=nwBoundaryIntent(old,side,.25,0);assert.equal(q.operation,'vertex-move');const review=h.previewVertex(q);assert.equal(h.view(),inserted);
+ const next=h.applyMove(review,review.effects.map(e=>e.id)),after=get(next.document.project,id),selected=new Set(side.vertices.map(v=>v.vertexIndex));
+ assert.deepEqual(after.geometry.polygons[0].outer,old.geometry.polygons[0].outer.map((v,i)=>selected.has(i)?{x:v.x+.25,y:v.y}:v));
+ assert.deepEqual(next.document.project.world.relations,inserted.document.project.world.relations);
+ assert.deepEqual(bytes(h.undo().document.project),bytes(inserted.document.project));assert.deepEqual(bytes(h.redo().document.project),bytes(next.document.project));
+});
