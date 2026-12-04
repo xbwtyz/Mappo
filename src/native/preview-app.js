@@ -848,15 +848,17 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    configureGeometrySnap(gesture,gesture.base.plan,anchor,excluded);
    canvas.setPointerCapture(e.pointerId);paint();return;
   }
-  // Pending handles are visible but cannot start an unrelated transaction.
-  // Do not let a click on a visible guide fall through and cancel the review.
-  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&review&&guidesVisible()&&
-     nwPickAreaHandle(visibleAreaHandles(host.view(),width,height),start,9,workbench.handleMode())){
-   status('Apply ('+nwPreferenceLabel(editorPreferences.keys.apply)+') or cancel (Esc) the reviewed edit before another transform');return;
-  }
+  // Hit the currently visible handle, then derive the new transform from
+  // the accepted geometry. Translate the pointer coordinates to the
+  // corresponding accepted handle so the discarded proposal cannot alter
+  // the new scale factor or rotation angle.
   let axisHandle=null;
-  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!review&&guidesVisible()){
-    const base=host.view(),layout=areaHandles(base,width,height),hit=nwPickAreaHandle(layout,start,9,workbench.handleMode());
+  if(e.button===0&&!moveKey&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&guidesVisible()){
+    const base=host.view(),layout=areaHandles(base,width,height),visible=review?visibleAreaHandles(base,width,height):layout;
+    const picked=nwPickAreaHandle(visible,start,9,workbench.handleMode());
+    const hit=picked&&layout?.handles.find(h=>h.kind===picked.kind&&h.corner===picked.corner&&h.edge===picked.edge&&h.axis===picked.axis);
+    if(picked&&!hit){status('Handle unavailable on accepted geometry',true);return;}
+    if(review&&hit?.kind==='pivot'){status('Finish or discard the current edit before changing its pivot');return;}
     if(e.altKey&&!(hit?.kind==='scale'&&(hit.corner||hit.edge)))return;
     if(hit?.kind==='pivot'&&['select','rotate','scale'].includes(workbench.active())&&layout.handles.some(h=>h.kind==='rotate'||h.kind==='scale')){
      gesture={id:e.pointerId,start,base,target:selectedIds,pivotDrag:true,pivot:layout.pivot,priorPivot:pivotFields(),camera:{...camera},moved:false,sample:null};
@@ -870,7 +872,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
      const priorPivot=pivotFields(),grip=independent?nwAxisScaleGrip(layout,hit,camera,width,height,!!priorPivot?.pivot):null;
      if(independent&&!grip){status('Axis resize requires a pivot separated from the grip',true);return;}
      const descriptor={...source,operation:transform==='rotate'?'rotate':'resize',pivot:grip?.pivot??layout.pivot,...(grip?.localFrame?{axisAngle:grip.localFrame.angle}:{})},field=transform==='rotate'?'nw-angle':'nw-scale-factor';
-     gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(base.plan,descriptor),center:layout.handles[0],pivotFields:grip?{pivot:grip.pivot}:priorPivot,priorPivot,grip,sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
+     const sampleOffset={x:hit.x-picked.x,y:hit.y-picked.y};
+     gesture={id:e.pointerId,start,base,target:selectedIds,edit:true,moved:false,transform,descriptor,background:nwLiveBackground(base.plan,descriptor),center:layout.handles[0],sampleOffset,sampleStart:{x:start.x+sampleOffset.x,y:start.y+sampleOffset.y},pivotFields:grip?{pivot:grip.pivot}:priorPivot,priorPivot,grip,sample:null,field,previousValue:el(field).value,allowClearance:el('nw-rotation-clearance').checked};
      if(transform==='rotate'){
       gesture.angularMode=el('nw-angle-snap').value;gesture.angularStep=Number(el('nw-angle-step').value);gesture.angularTolerance=Number(el('nw-angle-tolerance').value);
       if(['geometry','both'].includes(gesture.angularMode)){
@@ -885,12 +888,13 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    const box=e.button===0&&e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
   if(e.button===0&&(moveKey||workbench.moving())&&!box&&selectedIds.length>1&&!groupMovable){reportError(new NwDiagnosticError('UNSUPPORTED_CAPABILITY','Group contains an unsupported movement root',{},'editor'));return;}
   let edit=!!axisHandle,offset={dx:0,dy:0};
+  if(axisHandle&&reviewedTranslation())offset=reviewedTranslation();
   if(!axisHandle&&e.button===0&&(moveKey||workbench.moving())&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(selectedId||groupMovable)&&!el('nw-preview').disabled){
    const kind=groupMovable?'auto':el('nw-selected-kind').textContent,p=nwScreenToWorld(start,camera,width,height),prior=reviewedTranslation(),ids=new Set(selectedIds);
    // Hit-test the visible selected geometry, not the accepted location
    // behind it. Restrict picking to this ID, including overlapping parcels.
    const plan=review?.plan||host.view().plan,only={...plan,areas:plan.areas.filter(a=>ids.has(a.id)),roads:plan.roads.filter(a=>ids.has(a.id)),junctions:plan.junctions.filter(a=>ids.has(a.id)),paths:[]};
-   try{edit=(!review||!!prior)&&ids.has(nwPickNative(only,p,camera,kind));}catch(err){reportError(err);return;}
+   try{edit=ids.has(nwPickNative(only,p,camera,kind));}catch(err){reportError(err);return;}
    if(edit&&prior)offset=prior;
   }
   const base=host.view(),prior=edit?reviewedTranslation():null,scene=prior?review.plan:base.plan;
@@ -943,7 +947,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   gesture.moved=true;
   if(gesture.transform){
-    gesture.sample=gesture.grip?nwSampleAxisScale(gesture.grip,gesture.start,p):nwSampleAreaHandle(gesture.transform,gesture.center,gesture.start,p);
+    const samplePoint={x:p.x+gesture.sampleOffset.x,y:p.y+gesture.sampleOffset.y};
+    gesture.sample=gesture.grip?nwSampleAxisScale(gesture.grip,gesture.sampleStart,samplePoint):nwSampleAreaHandle(gesture.transform,gesture.center,gesture.sampleStart,samplePoint);
     if(gesture.transform==='rotate'&&gesture.sample){
      gesture.angularHit=nwAngularSnap(gesture.sample.angleDegrees,gesture.angularMode,gesture.angularStep,gesture.angularTolerance,gesture.angularReference,gesture.angularInventory);
      if(gesture.angularHit)gesture.sample={angleDegrees:gesture.angularHit.angleDegrees};
@@ -990,7 +995,8 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   }
   if(g.vertex){if(g.moved&&g.base===host.view()&&g.target===selectedIds&&(g.dx||g.dy))previewVertexControl('move',g.dx,g.dy);else paint();return;}
   if(g.transform){
-    if(!g.moved||!g.sample||g.base!==host.view()||g.target!==selectedIds||
+    if(!g.moved){paint();return;}
+    if(!g.sample||g.base!==host.view()||g.target!==selectedIds||
       (g.transform==='rotate'?g.sample.angleDegrees===0:g.grip?g.sample.factorX===1&&g.sample.factorY===1:g.sample.factor===1)){
      el(g.field).value=g.previousValue;clearReview();paint();return;
     }

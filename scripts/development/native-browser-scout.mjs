@@ -353,6 +353,26 @@ for(const engine of [chromium,firefox]){
   await drag(rotate,{x:center.x+(rotate.y-center.y),y:center.y-(rotate.x-center.x)},'rotation grip');
   const scale=screen(layout.handles.find(h=>h.kind==='scale'&&h.corner==='se'));
   await drag(scale,{x:center.x+(scale.x-center.x)*.75,y:center.y+(scale.y-center.y)*.75},'resize corner');
+  // F2: create a genuine pending translation with the same physical
+  // Q-drag used above, then hit the translated preview's scale handle.
+  // The next gesture starts from the accepted building, not its draft.
+  await get('nw-map').focus();await page.keyboard.down('q');
+  try{await page.mouse.move(center.x,center.y);await page.mouse.down();await page.mouse.move(center.x+movePixels,center.y,{steps:5});await page.mouse.up();}
+  finally{await page.keyboard.up('q');}
+  assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+  const oldEffects=await get('nw-effects').textContent(),dx=Number(await get('nw-dx').inputValue()),dy=Number(await get('nw-dy').inputValue());
+  assert(dx||dy);
+  const movedScale={x:scale.x+dx*frame.camera.zoom,y:scale.y-dy*frame.camera.zoom};
+  // A plain click on the pending handle is not a new edit.
+  assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',movedScale));
+  await page.mouse.click(movedScale.x,movedScale.y);assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),oldEffects);
+  await page.mouse.move(movedScale.x,movedScale.y);await page.mouse.down();
+  await page.mouse.move(movedScale.x+(center.x-scale.x)*.25,movedScale.y+(center.y-scale.y)*.25,{steps:5});
+  assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),pointerBase);
+  await page.mouse.up();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+  assert.match(await get('nw-preview-label').textContent(),/resize/);
+  assert.deepEqual(await snapshot(),pointerBase);await get('nw-cancel').click();assert.deepEqual(await snapshot(),pointerBase);
+  console.log('ROYAL_FREEDOM_HANDLES '+JSON.stringify({engine:engine.name(),clickPreserved:true,translationToResize:true,acceptedImmutable:true,cancel:true}));
   await checkbox.uncheck();
   console.log('NATIVE_EDITOR_CONNECTIVITY_POINTER '+JSON.stringify({engine:engine.name(),qDrag:true,rotationGrip:true,resizeCorner:true,liveImmutable:true,cancel:true}));
   // CW-4: one mounted served bent road with an unequal-width continuation.
