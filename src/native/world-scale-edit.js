@@ -66,15 +66,19 @@ export function nwBuildScale(base,request,m,strategy='direct',reviewed=null,pref
   if(strategy==='direct')points[k]=entry;
   else{
    guard(binding.id);guard(road.id);
+   // Existing two-bend routes can have a short departure swallowed by a
+   // proportional resize. Reuse the bounded locally validated station
+   // and frontage-turn kernel already qualified for independent axes.
+   const validateRoutes=axisScale||path.geometry.points.length===4;
    const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace:axisScale&&stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY},row=rows.get(edge.id);
-   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,after,0,0,m,directional,true,axisScale):
-    reviewed===null?nwAccessGroupReassign(path,binding,edge,road,after,0,0,authority,m,directional,true,preferBetter,axisScale):
-    nwAccessGroupReviewed(path,binding,edge,road,after,0,0,row,m,directional,true,true,axisScale);
+   const repair=strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,after,0,0,m,directional,true,validateRoutes):
+    reviewed===null?nwAccessGroupReassign(path,binding,edge,road,after,0,0,authority,m,directional,true,preferBetter,validateRoutes):
+    nwAccessGroupReviewed(path,binding,edge,road,after,0,0,row,m,directional,true,true,validateRoutes);
    if(row)rows.delete(edge.id);
    const roadId=repair.roadId||road.id;
    guard(roadId);points=repair.points;
    replacement={...edge,targetId:roadId,payload:{...edge.payload,targetPort:repair.station}};
-   if(roadId!==road.id||axisScale&&repair.station.side!==edge.payload.targetPort.side)reassignments.push({connectionId:edge.id,roadId,side:repair.station.side,distance:repair.station.distance});
+   if(roadId!==road.id||validateRoutes&&repair.station.side!==edge.payload.targetPort.side)reassignments.push({connectionId:edge.id,roadId,side:repair.station.side,distance:repair.station.distance});
   }
   if(!equal(points,path.geometry.points,m)){
    check(path.id,'reshape');after.set(pathId,{...path,geometry:{...path.geometry,points}});
@@ -193,13 +197,17 @@ export function nwVerifyReviewedScaleDelta(base,after,request,plan,reported,m){
    points[binding.payload.providerPort.end==='start'?0:points.length-1]={...nwPosePoint(port.point,consumer.geometry.transform),z:0};
   }else{
    guard(binding.id);guard(road.id);
+   // Existing two-bend routes can have a short departure swallowed by a
+   // proportional resize. Reuse the bounded locally validated station
+   // and frontage-turn kernel already qualified for independent axes.
+   const validateRoutes=axisScale||path.geometry.points.length===4;
    const directional={bounds:bounds(consumer,m),stagedEntry:true,stagedFace:axisScale&&stage.intent.axisSpace!=='local'&&stage.intent.factorX!==stage.intent.factorY},row=rows.get(edge.id);
-   const repair=plan.strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,expected,0,0,m,directional,true,axisScale):
-    nwAccessGroupReviewed(path,binding,edge,road,expected,0,0,row,m,directional,true,true,axisScale);
+   const repair=plan.strategy==='same-provider'?nwAccessGroupSameProvider(path,binding,edge,road,expected,0,0,m,directional,true,validateRoutes):
+    nwAccessGroupReviewed(path,binding,edge,road,expected,0,0,row,m,directional,true,true,validateRoutes);
    const roadId=repair.roadId||road.id;
    guard(roadId);
    points=repair.points;nextEdge={...edge,targetId:roadId,payload:{...edge.payload,targetPort:repair.station}};
-   if(roadId!==road.id||axisScale&&repair.station.side!==edge.payload.targetPort.side){
+   if(roadId!==road.id||validateRoutes&&repair.station.side!==edge.payload.targetPort.side){
     actualRows.push({connectionId:edge.id,roadId,side:repair.station.side,distance:repair.station.distance});
     rows.delete(edge.id);
    }

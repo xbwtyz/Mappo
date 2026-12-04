@@ -252,3 +252,37 @@ test('owner near-quarter-turn left edge resize repairs the actual saved entrance
   assert.deepEqual(after.world.allocation,w.allocation);assert.deepEqual(base,before);
  }
 });
+
+// RR-B07: owner save new-world.mappo(8).json, building #70, path #22,
+// connection #94. Reconstruct the medium seed-42 world and its altered
+// records; the original failed scale factor is not recorded.
+test('owner two-bend access survives representative proportional expansions through validated station recovery',()=>{
+ const ns='81b50437df4abdb74e7f16b106c75881',id=n=>'e:'+ns+':'+n;
+ const base=nwGenerateTown({preset:'medium',seed:42,name:'First Living City',worldNamespace:'78a1a5058dccdfef66b4f7da5a697b12',allocationNamespace:ns}).project,w=base.world;
+ const building=w.entities.find(e=>e.id===id(70)),path=w.entities.find(e=>e.id===id(22)),edge=w.relations.find(e=>e.id===id(94));
+ assert.equal(building.kind,'building');assert.equal(path.kind,'accessPath');assert.equal(edge.sourceId,path.id);
+ building.geometry={kind:'localArea',polygons:[{holes:[],outer:[{x:-7.046,y:0},{x:15.369,y:0},{x:15.369,y:15.036},{x:-7.046,y:15.036}]}],transform:{rotation:0,x:173.70600000000002,y:18.578000000000003,z:0}};
+ building.payload.ports[0].point={x:4.161499999999999,y:0};
+ path.geometry.points=[{x:177.8675,y:18.578000000000003,z:0},{x:177.8675,y:18.068,z:0},{x:143.48000000000002,y:3.51,z:0},{x:143.48000000000002,y:3,z:0}];
+ edge.targetId=id(185);edge.payload.targetPort={distance:47.480000000000004,kind:'roadStation',side:'left'};
+ assert.equal(w.entities.length,90);assert.equal(w.relations.length,98);
+ nwValidateRelationships(base,nwCreateStructureMeter());
+ const before=structuredClone(base);
+ for(const factor of [1.1,1.25,1.5]){
+  const q={operation:'scale',mode:'resize',targetIds:[building.id],factor};
+  assert.throws(()=>nwBuildScale(base,q,nwCreateStructureMeter(),'direct'),code('RELATIONSHIP_CONFLICT'));
+  const chosen=nwChooseScale(base,q,nwCreateStructureMeter()),after=chosen.proposal.project;
+  nwValidateRelationships(after,nwCreateStructureMeter());
+  assert.deepEqual(nwVerifyReviewedScaleDelta(base,after,q,chosen.plan,chosen.proposal.effects,nwCreateStructureMeter()),chosen.proposal.effects);
+  assert.deepEqual(nwBuildReviewedScale(base,q,chosen.plan,nwCreateStructureMeter()).project,after);
+  const next=after.world.entities.find(e=>e.id===building.id),route=after.world.entities.find(e=>e.id===path.id),connection=after.world.relations.find(e=>e.id===edge.id);
+  assert.equal(connection.targetId,edge.targetId);assert.equal(connection.payload.targetPort.side,'left');
+  assert.deepEqual(route.geometry.points[0],{...nwPosePoint(next.payload.ports[0].point,next.geometry.transform),z:0});
+  assert.equal(route.geometry.points.length<=4,true);
+  assert.deepEqual(after.world.allocation,w.allocation);
+  const affected=new Set(chosen.proposal.effects.map(e=>e.id));
+  for(const e of w.entities)if(!affected.has(e.id))assert.deepEqual(after.world.entities.find(n=>n.id===e.id),e);
+  for(const r of w.relations)if(!affected.has(r.id))assert.deepEqual(after.world.relations.find(n=>n.id===r.id),r);
+  assert.deepEqual(base,before);
+ }
+});
