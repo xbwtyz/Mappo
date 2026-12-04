@@ -552,3 +552,13 @@ test('stamp uses group bounds, reflects holes and retains relative geometry with
  assert.deepEqual(m.areas[0].polygons[0].outer.at(-1),{x:34,y:10});assert.deepEqual(m.areas[0].polygons[0].holes[0].at(-1),{x:33,y:11});
  assert(nwStampSample(mirror,mirror.anchor).valid);assert.equal(JSON.stringify(plan),before);assert.equal(nwStampSource(plan,['missing'],'copy'),null);
 });
+
+test('territory clipboard and live stamp include region and settlement boundaries',()=>{
+ const region={id:'r',kind:'region',geometry:{kind:'area',polygons:[{outer:[{x:0,y:0},{x:4,y:0},{x:4,y:4},{x:0,y:4}],holes:[]}]}};
+ const settlement={...region,id:'s',kind:'settlement'};
+ const view={session:'city',document:{project:{world:{entities:[region,settlement],relations:[]}}}};
+ assert.equal(nwClipboardState(nwCaptureClipboard(view,['r','s']),view),'ready');
+ const plan={areas:[region,settlement].map(e=>({id:e.id,kind:e.kind,polygons:e.geometry.polygons}))};
+ const stamp=nwStampSample(nwStampSource(plan,['r','s'],'copy'),{x:22,y:2});
+ assert(stamp.valid);assert.equal(stamp.areas.length,2);assert.deepEqual(stamp.areas[0].polygons[0].outer[0],{x:20,y:0});
+});

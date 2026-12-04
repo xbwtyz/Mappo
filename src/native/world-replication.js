@@ -28,11 +28,15 @@ function nwRepContext(base,request,m){
  const require=(id,action,actor='manual',opts={})=>nwRequireAuthority(authority,{id,action,actor},{defaultAllowed:true,...opts});
  let lo=Infinity,hi=-Infinity;
  for(const id of i.targetIds){
-  m.spend();const e=es.get(id);if(!e||!['parcel','building'].includes(e.kind))nwRepFail('only parcel/building roots supported','UNSUPPORTED_CAPABILITY',[id]);
+  m.spend();const e=es.get(id),territory=['region','settlement'].includes(e?.kind);if(!e||!['parcel','building','region','settlement'].includes(e.kind)||territory&&!copy)nwRepFail('area copies supported; in-place mirror requires parcels or buildings','UNSUPPORTED_CAPABILITY',[id]);
   require(id,copy?'create':'reshape');
   if(!copy&&e.kind==='building')require(id,'rotate');
   const incident=inc.get(id)||[],owners=incident.filter(r=>['admin-owner','member-of'].includes(r.kind)&&r.sourceId===id),bindings=incident.filter(r=>r.kind==='access-binding'&&r.sourceId===id);
-  if(owners.length+bindings.length!==incident.length)nwRepFail('unsupported incident relationship','UNSUPPORTED_CAPABILITY',[id]);
+  const incoming=territory?incident.filter(r=>['admin-owner','member-of'].includes(r.kind)&&r.targetId===id):[];
+  if(owners.length+bindings.length+incoming.length!==incident.length)nwRepFail('unsupported incident relationship','UNSUPPORTED_CAPABILITY',[id]);
+  // Boundary-only copies do not acquire incoming members. Explicitly selected
+  // related parent/child roots need a separate hierarchy-remapping contract.
+  if(copy&&owners.some(r=>i.targetIds.includes(r.targetId)))nwRepFail('selected administrative parent and child require hierarchy replication','UNSUPPORTED_CAPABILITY',[id]);
   for(const r of owners){m.spend();require(r.id,copy?'create':'rebind','automated',{guard:true});if(copy)require(r.targetId,'create');}
   let path=null,binding=null,connection=null;
   if(e.kind==='building'&&e.payload.functionalClass==='access-required'){
@@ -73,7 +77,7 @@ function nwRepTransform(c,e,m){
  const ring=(r,fn)=>{const out=r.map(fn);return c.axis?out.reverse():out;};
  const polygons=(ps,fn)=>ps.map(p=>({outer:ring(p.outer,fn),holes:p.holes.map(h=>ring(h,fn))}));
  let geometry,payload=e.payload;
- if(e.kind==='parcel')geometry={...e.geometry,polygons:polygons(e.geometry.polygons,world)};
+ if(e.kind!=='building')geometry={...e.geometry,polygons:polygons(e.geometry.polygons,world)};
  else{
   const t=e.geometry.transform,position=world(t);
   let rotation=t.rotation;

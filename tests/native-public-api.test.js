@@ -1959,3 +1959,34 @@ test('Royal Replication copies disconnected functional building without inventin
  const mirror=api.edit.preview({operation:'replicate',targetIds:[id],mode:'mirror-x',dx:0,dy:0});
  assert(!mirror.connectivity?.createdDisconnectedIds?.length);api.edit.cancel(mirror.reviewId);
 });
+
+test('Royal Territories copies boundaries without moving members, with exact parent relation and fresh identity',()=>{
+ const {api,host}=fixture(),apply=q=>{const r=api.edit.preview(q);api.edit.apply(r.reviewId,r.effects.map(e=>e.id));return r;};
+ const bounds={minX:5000,minY:5000,maxX:5010,maxY:5010};
+ const parent=apply({operation:'container-create',containerKind:'settlement',...bounds}).effects[0].id;
+ const region=apply({operation:'container-create-polygon',containerKind:'region',polygons:[{outer:[{x:5000,y:5000},{x:5010,y:5000},{x:5010,y:5010},{x:5000,y:5010}],holes:[[{x:5002,y:5002},{x:5002,y:5004},{x:5004,y:5004},{x:5004,y:5002}]]}]}).effects[0].id;
+ const parcel=apply({operation:'land-create',minX:5001,minY:5001,maxX:5002,maxY:5002}).effects[0].id;
+ const link=apply({operation:'admin-attach',sourceId:region,targetId:parent,relationKind:'member-of'}).effects[0].id;
+ const incoming=apply({operation:'admin-attach',sourceId:parcel,targetId:region,relationKind:'admin-owner'}).effects[0].id;
+ const base=host.view().document.project,source=api.world.getEntity(region),originalLink=base.world.relations.find(r=>r.id===link);
+ const q={operation:'replicate',targetIds:[region],mode:'copy-mirror-x',dx:30,dy:0};
+ const r=api.edit.preview(q),id=r.effects.find(e=>e.kind==='region').id,relId=r.effects.find(e=>e.kind==='member-of').id;
+ assert.equal(r.effects.length,2);assert(r.effects.every(e=>e.action==='create'));assert.notEqual(id,region);
+ assert.equal(host.view().document.project,base);api.edit.cancel(r.reviewId);
+ assert.throws(()=>api.edit.preview({...q,targetIds:[region,parent]}),e=>nwGetDiagnostic(e)?.code==='UNSUPPORTED_CAPABILITY');
+ assert.throws(()=>api.edit.preview({...q,mode:'mirror-x',dx:0}),e=>nwGetDiagnostic(e)?.code==='UNSUPPORTED_CAPABILITY');
+ const again=apply(q);assert.deepEqual(again.effects,r.effects);
+ const after=host.view().document.project,copy=api.world.getEntity(id);
+ assert.deepEqual(copy.payload,source.payload);assert.equal(copy.geometry.kind,'area');
+ const reflect=ring=>ring.map(p=>({x:10010-p.x+30,y:p.y})).reverse();
+ assert.deepEqual(copy.geometry.polygons,source.geometry.polygons.map(p=>({outer:reflect(p.outer),holes:p.holes.map(reflect)})));
+ for(const e of base.world.entities)assert.deepEqual(after.world.entities.find(x=>x.id===e.id),e);
+ for(const e of base.world.relations)assert.deepEqual(after.world.relations.find(x=>x.id===e.id),e);
+ assert.deepEqual(after.world.relations.find(x=>x.id===relId),{...originalLink,id:relId,sourceId:id});
+ assert.equal(after.world.relations.find(x=>x.id===incoming).targetId,region);
+ assert(!after.world.relations.some(x=>x.targetId===id));
+ api.edit.undo();assert(!api.world.getEntities('region').some(e=>e.id===id));api.edit.redo();assert.deepEqual(api.world.getEntity(id),copy);
+ const s=apply({operation:'replicate',targetIds:[parent],mode:'copy',dx:40,dy:0});
+ const sid=s.effects.find(e=>e.kind==='settlement').id;assert.equal(s.effects.length,1);assert(!host.view().document.project.world.relations.some(r=>r.targetId===sid));
+ assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(host.save()).document.project),nwCanonicalWorldBytes(host.view().document.project));
+});
