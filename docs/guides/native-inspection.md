@@ -32,7 +32,7 @@ Use a fresh disposable Schema 12 city and a separate copy of any important save.
 - [ ] Delete a selected vertex, cancel, then apply a valid deletion; verify topology and undo/redo.
 
 ## 5 — Roads, Royal Passage and administration
-- [ ] Draw an independent road, extend to existing junctions, weld junctions, reshape interior points and test eligible split/merge. Right-click a straight road off its centerline and choose Split road here; verify the projected junction, connected segments, preserved access, cancel and undo/redo. Bent roads must explain why splitting is unavailable.
+- [ ] Draw an independent road, extend to existing junctions, weld junctions, reshape interior points and test eligible split/merge. Right-click straight and bent roads off their centerline and choose Split road here; verify projected junction, connected pieces, preserved vertices and access, cancel and undo/redo. Split directly at an interior vertex and verify exact promotion without a duplicate vertex. Ambiguous targets, endpoint cuts and protected geometry must refuse.
 - [ ] Move a road/junction with nearby functional buildings; inspect access-path recovery and all topology effects.
 - [ ] Set a building entrance explicitly, disconnect and reconnect; verify strict movement does not silently disconnect.
 - [ ] Attach/detach/reassign eligible administrative links; count occupants separately from ownership.

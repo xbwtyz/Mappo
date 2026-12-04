@@ -690,9 +690,9 @@ for(const engine of [chromium,firefox]){
   const cutKind=await get('nw-kind').inputValue();
   await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(dc));
   await get('nw-kind').selectOption('road');await get('nw-tool-select').click();await get('nw-fit').click();
-  const cutBase=await snapshot(),cutPoint=await drawPoint({x:55,y:1}),cutMenu=get('nw-context-split-road-context');
-  const cutDistance=cutPoint.frame.camera.x+(cutPoint.screen.x-cutPoint.frame.rect.x-cutPoint.frame.rect.width/2)/cutPoint.frame.camera.zoom;
+  const cutBase=await snapshot(),cutMenu=get('nw-context-split-road-context');let cutDistance;
   const cutReview=async()=>{
+   const cutPoint=await drawPoint({x:55,y:1});cutDistance=cutPoint.frame.camera.x+((cutPoint.screen.x-cutPoint.frame.rect.x)-cutPoint.frame.rect.width/2)/cutPoint.frame.camera.zoom;
    await page.mouse.click(cutPoint.screen.x,cutPoint.screen.y,{button:'right'});
    assert.equal(await get('nw-selected-id').textContent(),dcIds.targetId);assert(await cutMenu.isVisible());assert(await cutMenu.isEnabled(),await cutMenu.getAttribute('title'));
    await cutMenu.click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),cutBase);
@@ -706,8 +706,32 @@ for(const engine of [chromium,firefox]){
   const cutConnection=cutAfter.project.world.relations.find(r=>r.id===dcIds.connectionId);
   assert.equal(cutConnection.targetId,cutRoad.id);assert(Math.abs(cutConnection.payload.targetPort.distance-(72-cutJunction.geometry.position.x))<1e-8);
   assert.deepEqual(entity(cutAfter,dcIds.pathId),entity(cutBase,dcIds.pathId));
-  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,cutBase.project);
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,{...cutBase.project,world:{...cutBase.project.world,allocation:cutAfter.project.world.allocation}});
   await get('nw-redo').click();assert.deepEqual((await snapshot()).project,cutAfter.project);
+  // Served polyline: the first two segments total 50 m rather than 30.
+  // The existing horizontal serving segment stays physically identical.
+  const bentCutArchive=structuredClone(dc),bentWorld=bentCutArchive.project.world;
+  bentWorld.entities.find(e=>e.id===dcIds.targetId).geometry.interior=[{x:15,y:-20,z:0},{x:30,y:0,z:0}];
+  bentWorld.relations.find(r=>r.id===dcIds.connectionId).payload.targetPort.distance=92;
+  for(const onVertex of [false,true]){
+   await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(bentCutArchive));
+   await get('nw-kind').selectOption('road');await get('nw-tool-select').click();await get('nw-fit').click();
+   const before=await snapshot(),hit=await drawPoint(onVertex?{x:30,y:0}:{x:55,y:1});
+   const x=hit.frame.camera.x+((hit.screen.x-hit.frame.rect.x)-hit.frame.rect.width/2)/hit.frame.camera.zoom;
+   await page.mouse.click(hit.screen.x,hit.screen.y,{button:'right'});assert.equal(await get('nw-selected-id').textContent(),dcIds.targetId);
+   assert(await cutMenu.isEnabled(),await cutMenu.getAttribute('title'));await cutMenu.click();
+   assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),before);
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const after=await snapshot(),added=after.project.world.entities.filter(e=>!entity(before,e.id)),j=added.find(e=>e.kind==='junction'),tail=added.find(e=>e.kind==='road');
+   assert.equal(added.length,2);assert(j&&tail);
+   assert(Math.abs(j.geometry.position.x-(onVertex?30:x))<1e-8);assert.equal(j.geometry.position.y,0);
+   assert.deepEqual(entity(after,dcIds.targetId).geometry.interior,onVertex?[{x:15,y:-20,z:0}]:[{x:15,y:-20,z:0},{x:30,y:0,z:0}]);
+   assert.deepEqual(tail.geometry.interior,[]);
+   assert.equal(tail.payload.startId,j.id);assert.equal(entity(after,dcIds.targetId).payload.endId,j.id);
+   const connection=after.project.world.relations.find(r=>r.id===dcIds.connectionId);
+   assert.equal(connection.targetId,tail.id);assert(Math.abs(connection.payload.targetPort.distance-(72-j.geometry.position.x))<1e-8);
+   assert.deepEqual(entity(after,dcIds.pathId),entity(before,dcIds.pathId));
+  }
   await get('nw-kind').selectOption(cutKind);
   console.log('ROYAL_CUT '+JSON.stringify({engine:engine.name(),mouseProjection:true,reviewImmutable:true,cancel:true,sharedJunction:true,accessRebound:true,undoRedo:true}));
   // RL-4: mounted map authoring through the public polygon transaction.

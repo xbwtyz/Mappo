@@ -635,3 +635,33 @@ test('RR-B05 road draw and road-create recover obstructed access without retirin
  const undo=host.undo().document.project;assert.deepEqual(undo.world.entities,before.world.entities);assert.deepEqual(undo.world.relations,before.world.relations);
  assert.deepEqual(nwCanonicalWorldBytes(host.redo().document.project),nwCanonicalWorldBytes(after));
 });
+
+test('Royal Cut II partitions a polyline exactly, promotes vertices and rejects forged deltas',()=>{
+ for(const [distance,point,left,right] of [
+  [35,{x:328,y:309,z:0},[{x:320,y:315,z:0}],[{x:340,y:300,z:0}]],
+  [25,{x:320,y:315,z:0},[],[{x:340,y:300,z:0}]],
+  [50,{x:340,y:300,z:0},[{x:320,y:315,z:0}],[]],
+  [80,{x:370,y:300,z:0},[{x:320,y:315,z:0},{x:340,y:300,z:0}],[]]
+ ]){
+  const {h,add}=crossroadsFixture(),startId=add(300,300),endId=add(400,300);
+  const r=h.previewRoad({operation:'road-create',startId,endId,width:2});apply(h,r);const targetId=r.effects[0].id;
+  apply(h,h.previewRoad({operation:'road-reshape',targetId,interior:[{x:320,y:315},{x:340,y:300}]}));
+  const before=h.view(),base=before.document.project,q={operation:'road-split',targetId,distance};
+  const res=nwReserveRoadEdit(base,q),candidate=nwBuildRoadEdit(base,q,res);
+  assert.deepEqual(nwVerifyRoadEditDelta(base,candidate.project,q,res,candidate.effects),candidate.effects);
+  let review=h.previewRoad(q);assert.equal(h.view(),before);h.cancelMove();assert.throws(()=>apply(h,review),/Stale/);
+  review=h.previewRoad(q);assert.throws(()=>h.applyMove(review,[targetId]),/consent/);
+  const after=apply(h,h.previewRoad(q)),find=(p,id)=>p.world.entities.find(e=>e.id===id),j=review.effects.find(e=>e.kind==='junction').id,tail=review.effects.find(e=>e.kind==='road'&&e.action==='create').id;
+  assert.deepEqual(find(after,j).geometry.position,point);
+  const old=find(base,targetId);
+  assert.deepEqual(find(after,targetId),{...old,geometry:{...old.geometry,interior:left},payload:{...old.payload,endId:j}});
+  assert.deepEqual(find(after,tail),{...old,id:tail,origin:'authored',geometry:{...old.geometry,interior:right},payload:{...old.payload,startId:j}});
+  const forged=structuredClone(candidate.project);find(forged,targetId).geometry.interior.push({x:301,y:301,z:0});
+  assert.throws(()=>nwVerifyRoadEditDelta(base,forged,q,res,candidate.effects),/split entity delta/);
+  const locked=structuredClone(base);locked.world.policies.locks.push({targetId,aspect:'geometry'});
+  assert.throws(()=>nwReserveRoadEdit(locked,q),/hard-protected/);
+  assert.deepEqual(h.undo().document.project,{...base,world:{...base.world,allocation:after.world.allocation}});
+  assert.deepEqual(h.redo().document.project,after);
+  assert.deepEqual(nwCanonicalWorldBytes(nwDecodeNativeDocument(h.save()).document.project),nwCanonicalWorldBytes(after));
+ }
+});

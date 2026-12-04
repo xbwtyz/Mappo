@@ -1378,13 +1378,23 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     const {width,height}=dimensions(),point=nwScreenToWorld(local(e),camera,width,height);insertContextPoint={base:host.view(),point,screen:local(e)};
     const base=host.view(),road=selectedIds.length===1&&base.plan.roads.find(r=>r.id===selectedId);
     if(road&&selectionHits(local(e)).some(h=>h.id===road.id)){
-     let distance=null,reason='';
-     if(road.points.length!==2)reason='Splitting roads with interior bends is not yet supported';
-     else{
-      const [a,b]=road.points,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-      distance=((point.x-a.x)*dx+(point.y-a.y)*dy)/len;
-      if(!Number.isFinite(distance)||distance<=0.001||len-distance<=0.001)reason='Choose a point strictly inside the road, away from its junctions';
+     let distance=null,reason='',prefix=0;
+     const vertices=[],segments=[];
+     for(let k=0;k<road.points.length-1;k++){
+      const a=road.points[k],b=road.points[k+1],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+      const along=Math.max(0,Math.min(len,((point.x-a.x)*dx+(point.y-a.y)*dy)/len));
+      segments.push({station:prefix+along,gap:Math.hypot(point.x-a.x-dx*along/len,point.y-a.y-dy*along/len)});
+      prefix+=len;
+      if(k<road.points.length-2){const gap=Math.hypot(point.x-b.x,point.y-b.y)*camera.zoom;if(gap<=9)vertices.push({station:prefix,gap});}
      }
+     vertices.sort((a,b)=>a.gap-b.gap);segments.sort((a,b)=>a.gap-b.gap);
+     if(vertices.length&&vertices[1]&&vertices[1].gap-vertices[0].gap<=1)reason='Ambiguous road vertex; zoom in';
+     else if(vertices.length)distance=vertices[0].station;
+     else if(segments.length){
+      distance=segments[0].station;
+      if(segments.some(s=>Math.abs(s.station-distance)>0.001&&(s.gap-segments[0].gap)*camera.zoom<=1))reason='Ambiguous road segment; zoom in';
+     }
+     if(!reason&&(!Number.isFinite(distance)||distance<=0.001||prefix-distance<=0.001))reason='Choose a point strictly inside the road, away from its junctions';
      roadSplitContext={base,id:road.id,distance,reason};
     }
     try{const hit=roadDrawPoint(local(e));roadContextPoint={base:host.view(),hit};}catch{roadContextPoint=null;}
