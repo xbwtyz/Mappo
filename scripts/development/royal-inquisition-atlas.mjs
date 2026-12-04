@@ -9,13 +9,21 @@ const exists=async p=>{try{await access(p);return true;}catch{return false;}};
 export async function writeErrorAtlas(dir,browserReport){
  let engine=null,engineReportError=null;
  try{engine=JSON.parse(await readFile(dir+'/engine-report.json','utf8'));}catch(e){engineReportError=String(e.message);}
+ let progress=null;try{progress=JSON.parse(await readFile(dir+'/engine-progress.json','utf8'));}catch{}
+ const engineExit=process.env.MAPPO_INQUISITION_ENGINE_EXIT??null;
  const entries=[];
  for(const f of engine?.failures??[])entries.push({kind:'engine failure',seed:f.seed,preset:f.preset,code:f.error?.code,message:f.error?.message,archive:f.archive,archiveError:f.archiveError,intent:f.lastRecordedIntent,state:'accepted archive at catch; not necessarily the rejected candidate'});
  for(const f of engine?.refusals??[])entries.push({kind:'unexpected review refusal',seed:f.seed,preset:f.preset,step:f.step,code:f.code,message:f.message,archive:f.archive,archiveError:f.archiveError,representativeArchive:f.representativeArchive,intent:f.q,state:'accepted state immediately before refused edit'});
  for(const f of browserReport.cases.filter(r=>r.status==='failed'))entries.push({kind:'browser failure',engine:f.engine,case:f.case,seed:f.seed,message:f.error,archive:f.archive,archiveError:f.archiveError,screenshot:f.screenshot,screenshotError:f.screenshotError,state:'actual browser at failure'});
- const atlas={version:1,source:browserReport.source,profile:browserReport.profile,engineReportError,engineScreenshotCap:cap,entries};
+ const completed=engine?.cases?.length??0,planned=engine?.plannedScenarios??progress?.planned??null;
+ const engineComplete=!!engine?.summary&&completed===planned;
+ const execution={engineExit,engineComplete,completed,planned,progress};
+ if(!engineComplete||engineExit==='124'||engineExit==='137'){
+  entries.unshift({kind:'incomplete engine investigation',seed:progress?.active?.seed,preset:progress?.active?.preset,message:(engineExit==='124'?'Engine subprocess exceeded its wall-clock limit. ':engineExit==='137'?'Engine subprocess was killed. ':'Engine completion evidence missing. ')+completed+'/'+(planned??'?')+' scenarios recorded.',intent:progress?.intent,state:'Execution failure; no demonstrated geometric defect',screenshotError:'No verified failing geometry to photograph'});
+ }
+ const atlas={version:2,source:browserReport.source,profile:browserReport.profile,engineReportError,execution,engineScreenshotCap:cap,entries};
  const save=async()=>{
-  const summary={findings:entries.length,images:entries.filter(e=>e.screenshot).length,withoutImage:entries.filter(e=>!e.screenshot).length,engineReportAvailable:!!engine};
+  const summary={findings:entries.length,images:entries.filter(e=>e.screenshot).length,withoutImage:entries.filter(e=>!e.screenshot).length,engineReportAvailable:!!engine,engineComplete,engineExit,completed,planned};
   atlas.summary=summary;
   await writeFile(dir+'/error-atlas.json',JSON.stringify(atlas,null,2)+'\n');
   const link=(name,label)=>safeName(name)?'<a href="'+esc(name)+'">'+esc(label)+'</a>':'';

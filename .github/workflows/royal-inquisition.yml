@@ -68,9 +68,9 @@ jobs:
         run: |
           mkdir -p artifacts/royal-inquisition
           set +e
-          timeout 360s node scripts/development/royal-inquisition.mjs
+          timeout 600s node scripts/development/royal-inquisition.mjs
           engine_status=$?
-          timeout 240s node scripts/development/royal-inquisition-browser.mjs
+          MAPPO_INQUISITION_ENGINE_EXIT="$engine_status" timeout 180s node scripts/development/royal-inquisition-browser.mjs
           browser_status=$?
           set -e
           printf 'engine=%s\nbrowser=%s\n' "$engine_status" "$browser_status" > artifacts/royal-inquisition/exit-status.txt

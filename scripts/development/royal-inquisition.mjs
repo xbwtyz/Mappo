@@ -1,6 +1,6 @@
 // Owner-dispatched exploration only. Not part of ordinary Node test inventory.
 import assert from 'node:assert/strict';
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync,renameSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
 import {nwCreateEditorHost} from '../../src/native/preview-host.js';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
@@ -16,7 +16,11 @@ const families=['translate','rotate','scale-uniform','scale-independent'],preset
 const report={version:2,source:process.env.GITHUB_SHA??null,profile,plannedScenarios:count,randomStepsPerScenario:steps,chainStepsPerScenario:steps/2,cases:[],failures:[],work:[],coverage:{reversible:{},chain:{},network:{},presets:{}},refusals:[]};
 const bump=(bucket,key,field='attempted')=>{const r=report.coverage[bucket][key]??={attempted:0,accepted:0,refused:0};r[field]++;};
 const family=q=>q.operation==='group-translate'?'translate':q.operation==='rotate'?'rotate':Object.hasOwn(q,'factorX')?'scale-independent':'scale-uniform';
-const save=()=>writeFileSync(dir+'/engine-report.json',JSON.stringify(report,null,2)+'\n');
+function atomicJson(name,value){const path=dir+'/'+name;writeFileSync(path+'.tmp',JSON.stringify(value,null,2)+'\n');renameSync(path+'.tmp',path);}
+const save=()=>atomicJson('engine-report.json',report);
+let active=null;
+function progress(phase,intent=null){atomicJson('engine-progress.json',{source:report.source,profile,planned:count,completed:report.cases.length,active,phase,intent});}
+save();progress('starting');
 // Preserve exact accepted state for a bounded sample of distinct refusals.
 // Every refusal remains in the report, even when the screenshot cap is hit.
 const refusalEvidence=new Map();
@@ -53,8 +57,10 @@ function preview(h,q){
  if(q.operation==='translate')return h.previewMove({targetId:q.targetId,dx:q.dx,dy:q.dy});
  throw Error('Unknown exploratory operation');
 }
-function transaction(h,q,trace,ids,phase='fixed'){
- const before=h.view(),start=performance.now();trace.push({phase,attempt:q});const r=preview(h,q);
+function transaction(h,q,trace,ids,phase='fixed',prepared=null){
+ const before=h.view(),start=prepared?.start??performance.now();
+ if(!prepared){progress(phase,q);trace.push({phase,attempt:q});}
+ const r=prepared?.review??preview(h,q);
  assert.equal(h.view(),before,'review mutated accepted state');
  assert.deepEqual(r.effects.map(e=>e.id).sort(),[...ids].sort(),'unselected effect');
  const result=apply(h,r),after=result.document.project;
@@ -74,7 +80,7 @@ function refuse(h,fn,expected){
 // Network checks permit only reviewed effects; independently inspect all
 // unaffected entity/relation records and the published relationship graph.
 function network(h,q,trace,reviewer=()=>h.previewRoad(q)){
- const before=h.view(),start=performance.now(),key=q.operation;trace.push({phase:'network',attempt:q});bump('network',key);
+ const before=h.view(),start=performance.now(),key=q.operation;progress('network',q);trace.push({phase:'network',attempt:q});bump('network',key);
  const r=reviewer();assert.equal(h.view(),before);
  const affected=new Set(r.effects.map(e=>e.id)),result=apply(h,r),after=result.document.project;
  assert.equal(result.revision,before.revision+1);
@@ -91,7 +97,7 @@ function network(h,q,trace,reviewer=()=>h.previewRoad(q)){
 }
 for(let i=0;i<count;i++){
  const seed=(42+Math.imul(i,2654435761))>>>0,rng=random(seed),trace=[],preset=presets[i%3],row={seed,preset,steps,trace};
- bump('presets',preset);
+ bump('presets',preset);active={case:i,seed,preset};progress('fixture');
  let h,fixture;
  try{
   h=nwCreateEditorHost();h.generate({preset,seed,name:'Royal Inquisition '+seed});
@@ -132,11 +138,13 @@ for(let i=0;i<count;i++){
   const chain=deck(steps/2,rng),offset={x:0,y:0};let last=null;
   for(let n=0;n<chain.length;n++){
    const op=chain[n],key=families[op],q=intent(op,ids,{x:pivot.x+offset.x,y:pivot.y+offset.y},rng,{chain:true,offset});
-   const before=h.view(),history=h.history();bump('chain',key);
+   const before=h.view(),history=h.history(),start=performance.now();bump('chain',key);
+   progress('chain-review',q);trace.push({phase:'chain',attempt:q});
+   let reviewed;
    try{
-    // Probe review first, so only a clean refusal at review is classified
-    // separately. Any failure during Apply or verification is a hard failure.
-    const r=preview(h,q);assert.equal(h.view(),before);h.cancelMove();assert.equal(h.view(),before);
+    // Keep the exact valid review for Apply; no redundant second review.
+    // Only clean review refusals are classified separately.
+    reviewed=preview(h,q);assert.equal(h.view(),before);
    }catch(error){
     if(!['GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','NO_VERIFIED_CANDIDATE','CANDIDATE_UNAVAILABLE','CANDIDATE_UNSUPPORTED'].includes(error.diagnostic?.code))throw error;
     assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
@@ -147,7 +155,7 @@ for(let i=0;i<count;i++){
     }else if(refusalEvidence.has(signature))finding.representativeArchive=refusalEvidence.get(signature);
     report.refusals.push(finding);trace.push({phase:'chain',refusal:finding});bump('chain',key,'refused');save();continue;
    }
-   transaction(h,q,trace,ids,'chain');bump('chain',key,'accepted');
+   progress('chain-apply',q);transaction(h,q,trace,ids,'chain',{review:reviewed,start});bump('chain',key,'accepted');
    if(op===0){offset.x+=q.dx;offset.y+=q.dy;}
    last={before:before.document.project,after:project(h)};
    if(n%4===0){const copy=nwCreateEditorHost();copy.open(h.save());eq(project(copy),last.after);}
@@ -160,7 +168,7 @@ for(let i=0;i<count;i++){
   // appear in one revision and preserve every pre-existing record.
   network(h,{operation:'road-draw',nodes:[{x:2000,y:2000},{x:2040,y:2000}],width:6},trace);
   const base=h.view(),q={operation:'building-create',minX:2015,minY:2010,maxX:2025,maxY:2020,height:3,frontage:'auto'};
-  trace.push({phase:'functional-construction',attempt:q});const rr=h.previewLand(q);
+  progress('functional-construction',q);trace.push({phase:'functional-construction',attempt:q});const rr=h.previewLand(q);
   assert.equal(h.view(),base);assert.deepEqual(rr.effects.map(e=>e.kind).sort(),['access-binding','accessPath','building','connection'].sort());
   const out=apply(h,rr).document.project,newId=rr.effects.find(e=>e.kind==='building').id;
   const binding=out.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===newId);
@@ -201,7 +209,7 @@ for(let i=0;i<count;i++){
   if(h?.view())Object.assign(finding,captureErrorArchive(h,'engine-'+i+'-failure.mappo.json'));
   report.failures.push(finding);
  }
- report.cases.push(row);save();
+ report.cases.push(row);save();active=null;progress('case-complete');
 }
 const stats=key=>{const values=report.work.map(r=>r[key]).sort((a,b)=>a-b);return {count:values.length,p50:values.length?values[Math.floor((values.length-1)*.5)]:null,p95:values.length?values[Math.ceil(values.length*.95)-1]:null,max:values.at(-1)??null};};
 const complete=families.every(key=>report.coverage.reversible[key]?.attempted===count*steps/4&&report.coverage.reversible[key]?.accepted===count*steps/4)
@@ -209,5 +217,5 @@ const complete=families.every(key=>report.coverage.reversible[key]?.attempted===
  &&Object.values(report.coverage.chain).every(r=>r.attempted===r.accepted+r.refused)
  &&presets.every(key=>report.coverage.presets[key]?.accepted>0);
 report.summary={passed:report.cases.filter(r=>r.status==='passed').length,failed:report.failures.length,coverageComplete:complete,coverage:report.coverage,reviewableRefusals:report.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
-save();console.log('ROYAL_INQUISITION_ENGINE '+JSON.stringify(report.summary));
+save();progress('complete');console.log('ROYAL_INQUISITION_ENGINE '+JSON.stringify(report.summary));
 if(report.cases.length!==count||report.failures.length||!complete||report.refusals.length)process.exitCode=1;

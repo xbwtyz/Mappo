@@ -63,7 +63,7 @@ test('Royal Inquisition remains owner-dispatched and fail closed before checkout
  const text=readFileSync(new URL('../.github/workflows/royal-inquisition.yml',import.meta.url),'utf8');
  const triggers=text.slice(text.indexOf('\non:\n'),text.indexOf('\npermissions:\n'));
  assert.deepEqual([...triggers.matchAll(/^  ([a-z_]+):/gm)].map(m=>m[1]),['workflow_dispatch']);
- for(const fragment of ["github.actor == 'xbwtyz'","github.triggering_actor == 'xbwtyz'","github.run_attempt == 1","inputs.approval == true","github.event_name == 'workflow_dispatch'","environment: royal-inquisition-owner","timeout-minutes: 15","secrets.ROYAL_INQUISITION_ENABLED","timeout 360s","timeout 240s"])assert(text.includes(fragment),fragment);
+ for(const fragment of ["github.actor == 'xbwtyz'","github.triggering_actor == 'xbwtyz'","github.run_attempt == 1","inputs.approval == true","github.event_name == 'workflow_dispatch'","environment: royal-inquisition-owner","timeout-minutes: 15","secrets.ROYAL_INQUISITION_ENABLED","timeout 600s","timeout 180s","MAPPO_INQUISITION_ENGINE_EXIT"])assert(text.includes(fragment),fragment);
  assert(text.indexOf('test "$OWNER_GATE" = enabled')<text.indexOf('uses: actions/checkout@'));
  assert.deepEqual(workflowFindings(text),[]);
 });
