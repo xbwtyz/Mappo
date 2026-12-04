@@ -808,13 +808,22 @@ for(const engine of [chromium,firefox]){
   }
   {
    let insertionBase=await setupDraw();const insertedIds=[];await get('nw-tool-select').click();
+   const cancelPoint=await drawPoint({x:80,y:40});await page.mouse.click(cancelPoint.screen.x,cancelPoint.screen.y,{button:'right'});await get('nw-context-insert').click();await get('nw-context-insert-parcel').click();
+   assert.match(await get('nw-preview-label').textContent(),/LIVE.*insert/);assert(await get('nw-apply').isDisabled());
+   await page.mouse.move(cancelPoint.screen.x+10,cancelPoint.screen.y+10);await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),insertionBase);
+   console.log('ROYAL_PLACEMENT_CANCEL '+JSON.stringify({engine:engine.name(),detached:true,cancel:true}));
    for(const kind of ['building','parcel','region','settlement']){
-    const point=await drawPoint({x:80,y:40});await page.mouse.click(point.screen.x,point.screen.y,{button:'right'});
+    const point=await drawPoint({x:70,y:40});await page.mouse.click(point.screen.x,point.screen.y,{button:'right'});
     await get('nw-context-insert').click();
     for(const option of ['building','parcel','region','settlement'])assert(await get('nw-context-insert-'+option).isVisible());
-    await get('nw-context-insert-'+kind).click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),insertionBase);
+    await get('nw-context-insert-'+kind).click();assert.match(await get('nw-preview-label').textContent(),/LIVE.*insert/);assert(await get('nw-apply').isDisabled());assert.deepEqual(await snapshot(),insertionBase);
+    const destination=await drawPoint({x:80,y:40});await page.mouse.move(destination.screen.x,destination.screen.y);assert.deepEqual(await snapshot(),insertionBase);
+    await page.mouse.click(destination.screen.x,destination.screen.y);assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),insertionBase);
     await get('nw-map').focus();await page.keyboard.press('e');const inserted=await snapshot(),added=inserted.project.world.entities.find(e=>!insertionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(added.kind,kind);insertedIds.push(added.id);
     if(kind==='building')assert.equal(added.payload.functionalClass,'decorative');
+    const ring=added.geometry.polygons[0].outer,pose=added.geometry.transform??{x:0,y:0},tolerance=1/destination.frame.camera.zoom+.001;
+    assert(Math.abs((Math.min(...ring.map(v=>v.x))+Math.max(...ring.map(v=>v.x)))/2+pose.x-80)<=tolerance);
+    assert(Math.abs((Math.min(...ring.map(v=>v.y))+Math.max(...ring.map(v=>v.y)))/2+pose.y-40)<=tolerance);
     if(['region','settlement'].includes(kind)){
      await get('nw-kind').selectOption(kind);await get('nw-entity').selectOption(added.id);
      assert(await get('nw-preview').isEnabled());assert(await get('nw-rotate').isEnabled());assert(await get('nw-resize').isEnabled());
@@ -918,6 +927,8 @@ for(const engine of [chromium,firefox]){
    await page.evaluate(()=>{const a=window.Mappo,r=a.edit.preview({operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6});a.edit.apply(r.reviewId,r.effects.map(e=>e.id));});
    await get('nw-fit').click();
    const constructionBase=await snapshot(),position=await drawPoint({x:520,y:515});await page.mouse.click(position.screen.x,position.screen.y,{button:'right'});await get('nw-context-insert').click();await get('nw-context-insert-building-functional').click();
+   assert.match(await get('nw-preview-label').textContent(),/LIVE.*insert/);assert.deepEqual(await snapshot(),constructionBase);
+   await page.mouse.click(position.screen.x,position.screen.y);
    assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),constructionBase);await get('nw-map').focus();await page.keyboard.press('e');
    const constructionAfter=await snapshot(),newBuilding=constructionAfter.project.world.entities.find(e=>e.kind==='building'&&!constructionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(newBuilding.payload.functionalClass,'access-required');assert(constructionAfter.project.world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===newBuilding.id));
    console.log('ROYAL_CONSTRUCTION '+JSON.stringify({engine:engine.name(),functionalInsert:true,atomicAccess:true}));

@@ -490,3 +490,14 @@ test('Royal Instruments IV P2B: strict root-only side and corner releases share 
   assert(!nwEditorRoutineVertexGesture({...review,effects:[{...review.effects[0],actor:'automated'}]},ids,q));
  }
 });
+
+import {nwInsertionRequest} from '../src/native/preview-app.js';
+test('Royal Placement: detached footprints retain type, dimensions and relocated center',()=>{
+ const point={x:42.5,y:-10.25},before=structuredClone(point);
+ for(const [kind,size,operation] of [['building',10,'building-create'],['building-functional',10,'building-create'],['parcel',20,'land-create'],['region',60,'container-create'],['settlement',100,'container-create']]){
+  const q=nwInsertionRequest(kind,point);assert.equal(q.operation,operation);assert.equal(q.maxX-q.minX,size);assert.equal(q.maxY-q.minY,size);assert.equal((q.minX+q.maxX)/2,point.x);assert.equal((q.minY+q.maxY)/2,point.y);
+  const next=nwInsertionRequest(kind,{x:point.x+4,y:point.y-3});assert.equal(next.minX,q.minX+4);assert.equal(next.minY,q.minY-3);
+  if(kind==='building-functional')assert.equal(q.frontage,'auto');if(kind==='building')assert(!Object.hasOwn(q,'frontage'));if(operation==='container-create')assert.equal(q.containerKind,kind);
+ }
+ assert.deepEqual(point,before);assert.equal(nwInsertionRequest('road',point),null);assert.equal(nwInsertionRequest('building',{x:NaN,y:0}),null);
+});
