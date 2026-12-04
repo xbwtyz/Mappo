@@ -4,6 +4,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
 import {verifyNativePreview} from './native-standalone.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
+import {writeErrorAtlas} from './royal-inquisition-atlas.mjs';
 const profiles={focused:1,standard:2,deep:3},profile=process.env.MAPPO_INQUISITION_PROFILE;
 if(!Object.hasOwn(profiles,profile))throw Error('Explicit bounded investigation profile required');
 const count=profiles[profile],dir='artifacts/royal-inquisition',keyTrials={focused:4,standard:8,deep:12}[profile];
@@ -71,11 +72,13 @@ for(const engine of [chromium,firefox]){
   }catch(error){
    row.status='failed';row.error=String(error.stack||error).slice(0,4000);
    row.pageErrors=errors;row.network=network;
-   try{await page.screenshot({path:dir+'/'+engine.name()+'-'+i+'-failure.png'});}catch{}
-   try{await writeFile(dir+'/'+engine.name()+'-'+i+'-failure.mappo.json',await page.evaluate(()=>window.Mappo.world.exportArchive()));}catch{}
+   try{const name=engine.name()+'-'+i+'-failure.png';await page.screenshot({path:dir+'/'+name,timeout:5000});row.screenshot=name;}catch(e){row.screenshotError=String(e.message).slice(0,1000);}
+   try{const name=engine.name()+'-'+i+'-failure.mappo.json';await writeFile(dir+'/'+name,await page.evaluate(()=>window.Mappo.world.exportArchive()));row.archive=name;}catch(e){row.archiveError=String(e.message).slice(0,1000);}
   }finally{await context.close();report.cases.push(row);await save();}
  }}finally{await browser.close();}
 }
 report.summary={passed:report.cases.filter(r=>r.status==='passed').length,failed:report.cases.filter(r=>r.status==='failed').length,keys:report.cases.flatMap(r=>r.keys).reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='committed').length,canceled:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='canceled').length};await save();
 console.log('ROYAL_INQUISITION_BROWSER '+JSON.stringify(report.summary));
+const atlas=await writeErrorAtlas(dir,report);
+console.log('ROYAL_INQUISITION_ATLAS '+JSON.stringify(atlas));
 if(report.cases.length!==report.plannedCases||report.summary.failed||report.summary.committed+report.summary.canceled!==report.plannedCases*keyTrials||['a','d','w','s'].some(k=>report.summary.keys[k]!==report.plannedCases*keyTrials/4))process.exitCode=1;
