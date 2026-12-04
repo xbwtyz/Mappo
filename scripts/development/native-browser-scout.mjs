@@ -853,12 +853,27 @@ for(const engine of [chromium,firefox]){
    const groupBefore=await snapshot();
     await page.evaluate(ids=>window.Mappo.edit.preview({operation:'group-translate',targetIds:ids,dx:10,dy:5,directOnly:true}),insertedIds);
     assert(await get('nw-preview').isEnabled());assert(await get('nw-rotate').isEnabled());assert(await get('nw-group-scale').isEnabled());assert(await get('nw-axis-scale').isEnabled());
-    assert(await get('nw-retire').isDisabled());assert(await get('nw-copy').isDisabled());assert.deepEqual(await snapshot(),groupBefore);
+    assert(await get('nw-retire').isDisabled());assert(await get('nw-copy').isEnabled());assert(await get('nw-mirror-x').isDisabled());assert(await get('nw-formation-preview').isDisabled());assert.deepEqual(await snapshot(),groupBefore);
     await get('nw-apply').click();const groupAfter=await snapshot();
     for(const id of insertedIds)assert.notDeepEqual(groupAfter.project.world.entities.find(e=>e.id===id).geometry,groupBefore.project.world.entities.find(e=>e.id===id).geometry);
     assert.deepEqual(groupAfter.project.world.entities.filter(e=>!insertedIds.includes(e.id)),groupBefore.project.world.entities.filter(e=>!insertedIds.includes(e.id)));
     assert.deepEqual(groupAfter.project.world.relations,groupBefore.project.world.relations);
     console.log('ROYAL_ASSEMBLY '+JSON.stringify({engine:engine.name(),mixedTranslation:true,rotationControl:true,groupScaleControl:true,independentAxisControl:true,unchangedOccupants:true}));
+     // P6B: the previously disabled territorial copy controls now have
+     // their own mounted Review/cancel witness; mirror and formation stay gated.
+     for(const [kind,index] of [['region',2],['settlement',3]]){
+      const source=groupAfter.project.world.entities.find(e=>e.id===insertedIds[index]),ring=source.geometry.polygons[0].outer;
+      await get('nw-kind').selectOption(kind);await get('nw-entity').selectOption(source.id);await get('nw-tool-select').click();
+      assert(await get('nw-copy').isEnabled());assert(await get('nw-duplicate').isEnabled());assert(await get('nw-mirror-x').isDisabled());
+      await get('nw-copy-mode').selectOption('copy');await get('nw-map').focus();await page.keyboard.press('Control+c');
+      assert.match(await get('nw-clipboard-status').textContent(),/reusable/);
+      const destination=await drawPoint({x:(Math.min(...ring.map(p=>p.x))+Math.max(...ring.map(p=>p.x)))/2+20,y:(Math.min(...ring.map(p=>p.y))+Math.max(...ring.map(p=>p.y)))/2});
+      await page.keyboard.press('Control+v');assert.match(await get('nw-preview-label').textContent(),/LIVE.*paste/);assert(await get('nw-apply').isDisabled());
+      await page.mouse.move(destination.screen.x,destination.screen.y);assert.deepEqual(await snapshot(),groupAfter);
+      await page.mouse.click(destination.screen.x,destination.screen.y);assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
+      assert.deepEqual(await snapshot(),groupAfter);await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),groupAfter);
+     }
+     console.log('ROYAL_TERRITORIES '+JSON.stringify({engine:engine.name(),region:true,settlement:true,liveImmutable:true,reviewCancel:true,mirrorGated:true}));
     {
      const [buildingId,parcelId,regionId]=insertedIds,b=groupAfter.project.world.entities.find(e=>e.id===buildingId),t=b.geometry.transform;
      await get('nw-kind').selectOption('auto');await get('nw-entity').selectOption(regionId);
