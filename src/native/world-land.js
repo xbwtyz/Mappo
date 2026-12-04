@@ -132,7 +132,72 @@ function nwLandContainerVerify(before,after,i,res,reported,m){
  if(!eq(effects,reported))fail('effect inventory differs');
  nwValidateRelationships(after,m);return effects;
 }
+const NW_ADMIN_OPERATIONS=['admin-attach','admin-detach','admin-reassign'];
+function nwAdminIntent(q){
+ const op=q.operation,keys=op==='admin-attach'?['operation','sourceId','targetId','relationKind']:op==='admin-detach'?['operation','relationId']:['operation','relationId','targetId'];
+ const values=nwLandFields(q,keys);if(values.slice(1).some(v=>typeof v!=='string'||!v||v.length>128))nwLandFail('invalid administrative request');
+ if(op==='admin-attach'&&!['admin-owner','member-of'].includes(q.relationKind))nwLandFail('invalid administrative relation kind');
+ return Object.freeze(Object.fromEntries(keys.map((k,i)=>[k,values[i]])));
+}
+// Scope edits deliberately refuse unresolved policy-bearing transfers. Existing
+// direct policies on entities are retained; inherited scope changes must not
+// remove or introduce any policy before the Royal Law reconciliation gate.
+function nwAdminPlan(w,i,m){
+ const es=new Map(),parents=new Map();let old=null;
+ for(const e of w.entities){m.spend();es.set(e.id,e);}
+ for(const r of w.relations){m.spend();if(r.id===i.relationId)old=r;}
+ if(i.operation!=='admin-attach'&&(!old||!['admin-owner','member-of'].includes(old.kind)))nwLandFail('select an administrative relation');
+ const kind=old?.kind||i.relationKind,source=old?.sourceId||i.sourceId,dest=i.operation==='admin-detach'?null:i.targetId;
+ if(!es.has(source)||dest!==null&&(!['settlement','region'].includes(es.get(dest)?.kind)||source===dest)||old&&dest===old.targetId)nwLandFail('invalid administrative endpoints or unchanged link');
+ const authority=nwCreateAuthority(w,m),guard=(id,action)=>nwRequireAuthority(authority,{id,actor:'manual',action},{guard:true});
+ guard(source,old?'detach':'connect');if(old){guard(old.id,dest?'rebind':'detach');guard(old.targetId,'detach');}if(dest){guard(source,'connect');guard(dest,'connect');}
+ for(const r of w.relations){
+  m.spend();if(!['admin-owner','member-of'].includes(r.kind))continue;
+  if(r.id===old?.id)continue;
+  if(dest&&r.sourceId===source&&r.kind===kind&&(kind==='admin-owner'||r.targetId===dest))nwLandFail('duplicate owner or membership','RELATIONSHIP_CONFLICT');
+  const ps=parents.get(r.sourceId)||[];ps.push(r.targetId);parents.set(r.sourceId,ps);
+ }
+ const ancestors=starts=>{const seen=new Set(),todo=starts.filter(Boolean);while(todo.length){m.spend();const id=todo.pop();if(seen.has(id))continue;seen.add(id);for(const p of parents.get(id)||[]){m.spend();todo.push(p);}}return seen;};
+ if(dest&&ancestors([dest]).has(source))nwLandFail('administrative relationship cycle','RELATIONSHIP_CONFLICT');
+ const scopes=ancestors([source,old?.targetId,dest]);if(old)scopes.add(old.id);
+ // A scope's other policies can affect descendants, even if the link itself
+ // is allowed. Refuse this bounded initial capability instead of guessing.
+ for(const row of [...w.policies.rules,...w.policies.locks]){m.spend();if(scopes.has(row.targetId))nwLandFail('administrative policy reconciliation required','AUTHORITY_RESTRICTION',{affectedRecordIds:[row.targetId]});}
+ return {old,kind,source,dest};
+}
+function nwAdminReserve(base,i,m){
+ const p=nwAdminPlan(base.world,i,m);
+ return nwPlanAddresses(base.world.allocation,base.world.allocation.namespaces[0].namespace,p.old?[]:['admin-link'],m);
+}
+function nwAdminEffect(p,res){
+ const id=p.old?.id||nwLandId(res,'admin-link');
+ return {id,kind:p.kind,action:p.old?(p.dest?'rebind':'retire'):'create',actor:'manual'};
+}
+function nwAdminBuild(base,i,res,m){
+ const w=base.world,p=nwAdminPlan(w,i,m),effect=nwAdminEffect(p,res),relations=[];
+ for(const r of w.relations){m.spend();if(r.id!==p.old?.id)relations.push(r);else if(p.dest)relations.push({...r,targetId:p.dest});}
+ if(!p.old)relations.push({id:effect.id,kind:p.kind,sourceId:p.source,targetId:p.dest,payload:p.kind==='member-of'?{role:'member'}:{}});
+ const project={...base,world:{...w,relations,allocation:p.old?w.allocation:res.allocation}};
+ return {project,intent:i,effects:[effect],evidence:nwValidateRelationships(project,m)};
+}
+function nwAdminVerify(before,after,i,res,reported,m){
+ const a=before.world,b=after.world,p=nwAdminPlan(a,i,m),expected=nwAdminReserve(before,i,m);
+ const fail=s=>nwLandFail('administrative delta '+s,'INTERNAL_VERIFICATION_DEFECT');
+ const eq=(x,y)=>{if(x===y)return true;const u=JSON.stringify(x),v=JSON.stringify(y);m.spend(1+Math.ceil((u.length+v.length)/32));return u===v;};
+ if(!eq(res,expected)||!eq(b.allocation,p.old?a.allocation:expected.allocation)||!eq({...before,world:null},{...after,world:null})||!eq({...a,relations:null,allocation:null},{...b,relations:null,allocation:null}))fail('allocation or unrelated records changed');
+ const effect=nwAdminEffect(p,expected),prior=new Map(a.relations.map(r=>[r.id,r])),seen=new Set();
+ for(const r of b.relations){m.spend();if(seen.has(r.id))fail('duplicate relation');seen.add(r.id);const old=prior.get(r.id);
+  if(r.id===effect.id){
+   if(p.old){if(!p.dest||!eq(r,{...p.old,targetId:p.dest}))fail('incorrect reassignment');}
+   else if(!eq(r,{id:effect.id,kind:p.kind,sourceId:p.source,targetId:p.dest,payload:p.kind==='member-of'?{role:'member'}:{}}))fail('incorrect new link');
+  }else if(!old||!eq(r,old))fail('unrelated relation changed');
+ }
+ for(const r of a.relations){m.spend();if(!seen.has(r.id)&&!(p.old?.id===r.id&&!p.dest))fail('missing relation');}
+ if(Boolean(p.dest)!==seen.has(effect.id)||!eq(reported,[effect]))fail('effect inventory differs');
+ nwValidateRelationships(after,m);return [effect];
+}
 export function nwNormalizeLandIntent(q){
+ if(q&&NW_ADMIN_OPERATIONS.includes(q.operation))return nwAdminIntent(q);
  if(q&&NW_CONTAINER_OPERATIONS.includes(q.operation))return nwLandContainerIntent(q);
  if(!q||!['create','reshape','split'].includes(q.operation))nwLandFail('unsupported land operation','UNSUPPORTED_CAPABILITY');
  const operation=q.operation,targetId=operation==='create'?null:q.targetId;
@@ -145,6 +210,7 @@ export function nwNormalizeLandIntent(q){
 }
 // Reservation is computed only by the trusted host against its exact base.
 export function nwReserveLand(base,intent,m){
+ if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminReserve(base,intent,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerReserve(base,intent,m);
  const w=base.world,target=intent.operation==='create'?null:nwLandTarget(w,intent.targetId,m);
  const incident=nwLandScope(w,target,intent.operation==='split',m);
@@ -159,6 +225,7 @@ function nwLandHalves(target,intent){
  return [nwLandRectangle({...b,[hi]:intent.cut}),nwLandRectangle({...b,[lo]:intent.cut})];
 }
 export function nwBuildLand(base,intent,reservation,m=nwCreateStructureMeter()){
+ if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminBuild(base,intent,reservation,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerBuild(base,intent,reservation,m);
  const w=base.world,target=intent.operation==='create'?null:nwLandTarget(w,intent.targetId,m);
  const incident=nwLandScope(w,target,intent.operation==='split',m),effects=[],entities=[],relations=[...w.relations];
@@ -180,6 +247,7 @@ export function nwBuildLand(base,intent,reservation,m=nwCreateStructureMeter()){
 }
 // Independently inspect the actual delta and intent, not the proposal write list.
 export function nwVerifyLandDelta(before,after,intent,reservation,reported,m=nwCreateStructureMeter()){
+ if(NW_ADMIN_OPERATIONS.includes(intent.operation))return nwAdminVerify(before,after,intent,reservation,reported,m);
  if(NW_CONTAINER_OPERATIONS.includes(intent.operation))return nwLandContainerVerify(before,after,intent,reservation,reported,m);
  const a=before.world,b=after.world;
  const eq=(x,y)=>{if(x===y)return true;const s=JSON.stringify(x),t=JSON.stringify(y);m.spend(1+Math.ceil((s.length+t.length)/32));return s===t;};

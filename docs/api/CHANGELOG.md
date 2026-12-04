@@ -1,5 +1,9 @@
 # Royal Archives — public API compatibility and changelog
 
+## 0.40.0 — Royal Surveyors administration (candidate)
+
+- Three explicit administrative link commands, `edit.administration`; policy and cycle safeguards, no schema change. Qualification pending.
+
 ## 0.39.0 — Royal Census of Lands (candidate)
 
 - Read-only `world.getLandCensus(id)` and `world.landCensus` capability. Exact geographic building classifications and road contact; no persisted or inferred ownership, no area percentage. Qualification pending.

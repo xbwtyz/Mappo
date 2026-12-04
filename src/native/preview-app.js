@@ -540,6 +540,16 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    select.addEventListener('click',()=>{if(review||gesture||!result||host.view().revision!==result.revision||selectedId!==info.id)return;inspectSelection(result.buildings.filter(b=>['contained','partial-overlap'].includes(b.classification)).map(b=>b.id));});
    dd.append(query,doc.createTextNode(' '),summary,doc.createTextNode(' '),select);root.append(dt,dd);
   }
+  {
+   const w=host.view().document.project.world,dt=doc.createElement('dt'),dd=doc.createElement('dd'),kind=doc.createElement('select'),destination=doc.createElement('select'),existing=doc.createElement('select');
+   dt.textContent='Administrative links';kind.dataset.nwAdmin='kind';destination.dataset.nwAdmin='destination';existing.dataset.nwAdmin='existing';
+   const option=(select,value,label)=>{const q=doc.createElement('option');q.value=value;q.textContent=label;select.append(q);};
+   option(kind,'admin-owner','Owner');option(kind,'member-of','Membership');option(destination,'','Choose destination');option(existing,'','Choose outgoing link');
+   for(const e of w.entities)if(e.id!==info.id&&['region','settlement'].includes(e.kind))option(destination,e.id,e.kind+' '+e.id);
+   for(const r of w.relations)if(r.sourceId===info.id&&['admin-owner','member-of'].includes(r.kind))option(existing,r.id,r.kind+' → '+r.targetId);
+   const action=(name,label,make)=>{const b=doc.createElement('button');b.type='button';b.dataset.nwAdmin=name;b.textContent=label;b.addEventListener('click',()=>{if(review||gesture)return;try{previewEditorRequest(make());}catch(e){reportError(e);}});return b;};
+   dd.append(kind,destination,action('attach','Review attach',()=>({operation:'admin-attach',sourceId:info.id,targetId:destination.value,relationKind:kind.value})),existing,action('reassign','Review reassign',()=>({operation:'admin-reassign',relationId:existing.value,targetId:destination.value})),action('detach','Review detach',()=>({operation:'admin-detach',relationId:existing.value})));root.append(dt,dd);
+  }
   add('Relationships',info.relations.length);
   for(const rel of info.relations)add(rel.kind,(rel.direction==='out'?'To ':'From ')+rel.otherId);
   add('Locks',info.locks.length?info.locks.join(', '):'None');
@@ -960,8 +970,9 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
     if(request.targetIds.length!==selectedIds.length||!request.targetIds.every(id=>selectedIds.includes(id)))inspectSelection(request.targetIds);
     review=host.previewClearance(request);displayRoadReview(true);el('nw-preview-label').textContent='REVIEW — group deletion';return review;
    }
-   if(['create','reshape','split','container-create','container-reshape','container-retire','retire','policy'].includes(request.operation)){
-    if(request.targetId&&request.operation!=='policy'&&selectedId!==request.targetId)inspect(request.targetId);
+   if(['create','reshape','split','container-create','container-reshape','container-retire','admin-attach','admin-detach','admin-reassign','retire','policy'].includes(request.operation)){
+    if(request.operation.startsWith('admin-')){const source=request.sourceId||host.view().document.project.world.relations.find(r=>r.id===request.relationId)?.sourceId;if(source&&selectedId!==source)inspect(source);}
+    else if(request.targetId&&request.operation!=='policy'&&selectedId!==request.targetId)inspect(request.targetId);
     review=request.operation==='policy'?host.previewPolicy(request):request.operation==='retire'?host.previewClearance(request):host.previewLand(request);
     displayRoadReview(true);return review;
    }

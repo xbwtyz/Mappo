@@ -31,7 +31,7 @@ globalThis.__royalRatificationOracle=({bytes,intent})=>['scan','adaptive-seal'].
  return {base,review:r.work,apply:h.attemptWork().apply.spent,project:out.document.project,effects:r.effects,reviewStages,applyStages};
 });
 })();`;
-const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.39.0/manifest.json',import.meta.url),'utf8'));
+const apiContract=JSON.parse(await readFile(new URL('../../docs/api/0.40.0/manifest.json',import.meta.url),'utf8'));
 const inventory=nwExpectedApiInventory(apiContract),results=[],rotation=[],representative=[];
 const mode=process.env.MAPPO_PREVIEW_MODE||'scout';
 if(!['scout','vanguard-rotation'].includes(mode))throw Error('Invalid bounded browser mode');
@@ -173,6 +173,15 @@ for(const engine of [chromium,firefox]){
   await get('nw-kind').selectOption('settlement');await get('nw-entity').selectOption(polySettlement.id);
   await page.locator('[data-nw-census="query"]').click();assert.match(await get('nw-details').textContent(),/0 occupying buildings/);
   assert.deepEqual(await snapshot(),censusBase);console.log('ROYAL_CENSUS '+JSON.stringify({engine:engine.name(),acceptedRevision:true,readOnly:true,inspector:true}));
+  const surveyBase=await snapshot(),surveySource=surveyBase.project.world.entities.find(e=>e.kind==='parcel');
+  await get('nw-kind').selectOption('parcel');await get('nw-entity').selectOption(surveySource.id);
+  await page.locator('[data-nw-admin="kind"]').selectOption('member-of');await page.locator('[data-nw-admin="destination"]').selectOption(polySettlement.id);
+  await page.locator('[data-nw-admin="attach"]').click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),surveyBase);
+  await get('nw-apply').click();const surveyAttached=await snapshot(),link=surveyAttached.project.world.relations.find(r=>!surveyBase.project.world.relations.some(x=>x.id===r.id));
+  assert.equal(link.kind,'member-of');assert.equal(link.sourceId,surveySource.id);assert.equal(link.targetId,polySettlement.id);assert.deepEqual(surveyAttached.project.world.entities,surveyBase.project.world.entities);
+  const detach=await page.evaluate(relationId=>window.Mappo.edit.preview({operation:'admin-detach',relationId}),link.id);await page.evaluate(r=>window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id)),detach);
+  assert.deepEqual((await snapshot()).project.world.relations,surveyBase.project.world.relations);
+  console.log('ROYAL_SURVEYORS_ADMIN '+JSON.stringify({engine:engine.name(),attach:true,detach:true,contentsPreserved:true,apiParity:true}));
   await get('nw-kind').selectOption('auto');
   console.log('ROYAL_BOUNDARIES '+JSON.stringify({engine:engine.name(),concave:true,holes:true,multipart:true,apiParity:true,undoRedo:true}));
   await get('nw-open').setInputFiles({name:'rl1-restore.mappo.json',mimeType:'application/json',buffer:saved});
