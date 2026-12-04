@@ -141,7 +141,7 @@ test('U-08D3: disconnected combined vertex frontage has exact shape, named port,
  assert.deepEqual(bytes(h.undo().document.project),bytes(base));assert.deepEqual(bytes(h.redo().document.project),bytes(after));
 });
 
-import {nwVertexGuide,nwBoundarySide,nwBoundaryIntent,nwBoundaryDisplacement} from '../src/native/preview-vertices.js';
+import {nwVertexGuide,nwBoundarySide,nwBoundaryIntent,nwBoundaryDisplacement,nwBoundaryCorner,nwCornerIntent} from '../src/native/preview-vertices.js';
 test('Royal Boundary B2: grip on functional frontage preserves its edge, named entrance and access through reviewed Apply',()=>{
  const {h,base,id}=fixture(),before=h.view(),old=get(base,id),front=nwFrontageGuide(before,id).current;
  assert(front);const guide=nwVertexGuide(before.plan,id),side=['e','w','n','s'].map(s=>nwBoundarySide(guide,s)).find(s=>s?.edge.address.vertexIndex===front.edgeIndex);
@@ -158,4 +158,16 @@ test('Royal Boundary B2: grip on functional frontage preserves its edge, named e
  const ring=old.geometry.polygons[0].outer,indices=[front.edgeIndex,(front.edgeIndex+1)%ring.length];
  assert.deepEqual(b.geometry.polygons[0].outer,ring.map((v,i)=>indices.includes(i)?{x:v.x+d.dx||0,y:v.y+d.dy||0}:v));
  nwValidateRelationships(after,meter());assert.deepEqual(bytes(h.undo().document.project),bytes(base));assert.deepEqual(bytes(h.redo().document.project),bytes(after));
+});
+
+test('Royal Diagonals: functional building corner contraction retains frontage and exact undo/redo',()=>{
+ const {h,base,id}=fixture(),before=h.view(),old=get(base,id),front=nwFrontageGuide(before,id).current,guide=nwVertexGuide(before.plan,id),corner=nwBoundaryCorner(guide,'se');
+ assert(corner&&front);const q=nwCornerIntent(old,corner,-.25,.25,front);
+ assert.equal(q.operation,'vertex-frontage');assert.equal(q.edit.operation,'corner-move');
+ const binding=base.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===id),review=h.previewVertex(q);assert.equal(review.connectivity.mode,'strict');assert.deepEqual(review.connectivity.authorizedLossIds,[]);assert.equal(h.view(),before);
+ const accepted=h.applyMove(review,review.effects.map(e=>e.id)),after=accepted.document.project,b=get(after,id),ring=old.geometry.polygons[0].outer,maxX=Math.max(...ring.map(v=>v.x)),minY=Math.min(...ring.map(v=>v.y));
+ assert.deepEqual(b.geometry.polygons[0].outer,ring.map(v=>({x:v.x+(v.x===maxX?-.25:0),y:v.y+(v.y===minY?.25:0)})));
+ assert.deepEqual(b.geometry.transform,old.geometry.transform);assert.equal(nwFrontageGuide(accepted,id).current.edgeIndex,front.edgeIndex);
+ assert.deepEqual(after.world.relations.find(e=>e.id===binding.id),binding);assert(get(after,binding.targetId));nwValidateRelationships(after,meter());
+ assert.deepEqual(bytes(h.undo().document.project),bytes(base));assert.deepEqual(bytes(h.redo().document.project),bytes(after));
 });

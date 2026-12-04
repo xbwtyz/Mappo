@@ -85,3 +85,36 @@ export function nwBoundaryIntent(entity,side,dx,dy,frontage){
  }
  return {...q,allowAccessLoss:false};
 }
+
+// A corner is two unique supporting exterior edges sharing one vertex.
+// Refuse a bounding-box corner with no actual adjacent edge pair.
+export function nwBoundaryCorner(guide,corner,angle=0){
+ if(!['ne','nw','se','sw'].includes(corner))return null;
+ const a=nwBoundarySide(guide,corner[0],angle),b=nwBoundarySide(guide,corner[1],angle);
+ if(!a||!b||a.edge.address.polygonIndex!==b.edge.address.polygonIndex||a.edge.key===b.edge.key||!a.edge.pointKeys.some(k=>b.edge.pointKeys.includes(k)))return null;
+ return {sides:[a,b]};
+}
+function nwCornerDeltas(corner,dx,dy){
+ const out=new Map();
+ for(const side of corner.sides){
+  const d=nwBoundaryDisplacement(side,dx,dy);
+  for(const key of side.edge.pointKeys){const old=out.get(key)??{dx:0,dy:0};out.set(key,{dx:old.dx+d.dx,dy:old.dy+d.dy});}
+ }
+ return out;
+}
+function nwCornerPolygons(polygons,corner,dx,dy){
+ const deltas=nwCornerDeltas(corner,dx,dy);
+ return polygons.map((p,i)=>({...p,outer:p.outer.map((v,j)=>{const d=deltas.get('p:'+i+':0:'+j);return d?{...v,x:v.x+d.dx||0,y:v.y+d.dy||0}:v;})}));
+}
+export function nwCornerVisual(plan,guide,corner,dx,dy){
+ return {...plan,areas:plan.areas.map(a=>a.id===guide.id?{...a,polygons:nwCornerPolygons(a.polygons,corner,dx,dy)}:a)};
+}
+export function nwCornerIntent(entity,corner,dx,dy,frontage){
+ if(['region','settlement'].includes(entity.kind))return {operation:'container-reshape-polygon',targetId:entity.id,polygons:nwCornerPolygons(entity.geometry.polygons,corner,dx,dy)};
+ const q={operation:'corner-move',edges:corner.sides.map(s=>s.edge.address),dx,dy};
+ if(entity.kind==='building'&&frontage&&entity.geometry.polygons.length===1&&!entity.geometry.polygons[0].holes.length){
+  const n=entity.geometry.polygons[0].outer.length,keys=nwCornerDeltas(corner,dx,dy);
+  if(keys.has('p:'+frontage.polygonIndex+':0:'+frontage.edgeIndex)||keys.has('p:'+frontage.polygonIndex+':0:'+((frontage.edgeIndex+1)%n)))return {operation:'vertex-frontage',edit:q,allowAccessLoss:false};
+ }
+ return q;
+}

@@ -385,7 +385,7 @@ for(const engine of [chromium,firefox]){
   assert.equal(await get('nw-pivot-mode').inputValue(),'center');
   assert.deepEqual(await snapshot(),pointerBase);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),pivotHistory);
   console.log('ROYAL_PIVOT '+JSON.stringify({engine:engine.name(),expandedCapture:true,drag:true,reset:true,hoverHelp:true,historyUnchanged:true}));
-  const drag=async(from,to,label,move=false)=>{
+  const drag=async(from,to,label,move=false,strict=false)=>{
    assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',from),label+' grip obscured');
    await get('nw-map').focus();
    if(move)await page.keyboard.down('q');
@@ -396,7 +396,7 @@ for(const engine of [chromium,firefox]){
     await page.mouse.up();
    }finally{if(move)await page.keyboard.up('q');}
    assert(await get('nw-apply').isEnabled(),label+': '+await get('nw-status').textContent());
-   assert.match(await panel.textContent(),/Permissive recovery|Access loss/,label);
+   if(strict)assert.match(await get('nw-preview-label').textContent(),/corner boundary expansion/);else assert.match(await panel.textContent(),/Permissive recovery|Access loss/,label);
    assert.deepEqual(await snapshot(),pointerBase);
    await get('nw-cancel').click();assert.deepEqual(await snapshot(),pointerBase);
   };
@@ -410,7 +410,7 @@ for(const engine of [chromium,firefox]){
   const rotate=screen(layout.handles.find(h=>h.kind==='rotate'&&h.corner==='ne'));
   await drag(rotate,{x:center.x+(rotate.y-center.y),y:center.y-(rotate.x-center.x)},'rotation grip');
   const scale=screen(layout.handles.find(h=>h.kind==='scale'&&h.corner==='se'));
-  await drag(scale,{x:center.x+(scale.x-center.x)*.75,y:center.y+(scale.y-center.y)*.75},'resize corner');
+  await drag(scale,{x:center.x+(scale.x-center.x)*.75,y:center.y+(scale.y-center.y)*.75},'resize corner',false,true);
   // F2: create a genuine pending translation with the same physical
   // Q-drag used above, then hit the translated preview's scale handle.
   // The next gesture starts from the accepted building, not its draft.
@@ -428,7 +428,7 @@ for(const engine of [chromium,firefox]){
   await page.mouse.move(movedScale.x+(center.x-scale.x)*.25,movedScale.y+(center.y-scale.y)*.25,{steps:5});
   assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),pointerBase);
   await page.mouse.up();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
-  assert.match(await get('nw-preview-label').textContent(),/resize/);
+  assert.match(await get('nw-preview-label').textContent(),/corner boundary expansion/);
   assert.deepEqual(await snapshot(),pointerBase);await get('nw-cancel').click();assert.deepEqual(await snapshot(),pointerBase);
   console.log('ROYAL_FREEDOM_HANDLES '+JSON.stringify({engine:engine.name(),clickPreserved:true,translationToResize:true,acceptedImmutable:true,cancel:true}));
   await get('nw-auto-commit-gesture').uncheck();await checkbox.uncheck();
@@ -691,6 +691,20 @@ for(const engine of [chromium,firefox]){
     await get('nw-redo').click();assert.deepEqual((await snapshot()).project,after.project);
     await get('nw-undo').click();assert.deepEqual((await snapshot()).project,initial.project);
    }
+   // Four actual corner drags: move the two supporting sides and no
+   // intermediate/inner geometry, then undo back to the accepted base.
+   for(const [name,dx,dy] of [['ne',12,-10],['nw',-12,-10],['se',12,10],['sw',-12,10]]){
+    const before=await snapshot(),region=before.project.world.entities.find(e=>e.id===canvasRegion.id),old=region.geometry.polygons[0],h=layout.handles.find(h=>h.kind==='scale'&&h.corner===name),from={x:f.rect.x+h.x,y:f.rect.y+h.y};
+    await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x+dx,from.y+dy,{steps:4});
+    assert.match(await get('nw-preview-label').textContent(),/LIVE.*unvalidated/);assert.deepEqual(await snapshot(),before);await page.mouse.up();
+    assert(await get('nw-apply').isEnabled(),name+': '+await get('nw-status').textContent());assert.match(await get('nw-preview-label').textContent(),/corner boundary expansion/);
+    await get('nw-apply').click();const after=await snapshot(),next=after.project.world.entities.find(e=>e.id===region.id).geometry.polygons[0],sx=Math.sign(dx),sy=-Math.sign(dy),ex=Math.max(...old.outer.map(v=>sx*v.x)),ey=Math.max(...old.outer.map(v=>sy*v.y));
+    assert.deepEqual(next.holes,old.holes);
+    for(let i=0;i<old.outer.length;i++){const a=old.outer[i],b=next.outer[i];if(sx*a.x===ex)assert(sx*b.x>ex);else assert.equal(b.x,a.x);if(sy*a.y===ey)assert(sy*b.y>ey);else assert.equal(b.y,a.y);}
+    assert.deepEqual(after.project.world.entities.filter(e=>e.id!==region.id),before.project.world.entities.filter(e=>e.id!==region.id));assert.deepEqual(after.project.world.relations,before.project.world.relations);
+    await get('nw-undo').click();assert.deepEqual((await snapshot()).project,before.project);
+   }
+   console.log('ROYAL_DIAGONALS '+JSON.stringify({engine:engine.name(),corners:4,oppositeFixed:true,holes:true,liveImmutable:true,undo:true}));
    // A short inward east contraction stays clear of the existing hole.
    const before=await snapshot(),h=layout.handles.find(h=>h.edge==='e'),from={x:f.rect.x+h.x,y:f.rect.y+h.y};
    await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x-6,from.y,{steps:4});await page.mouse.up();

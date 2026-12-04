@@ -258,7 +258,7 @@ test('Royal Dexterity D2: expanded pivot capture retains nearest handle priority
  assert.equal(nwPickAreaHandle(layout,{x:p.x+12,y:p.y},5),null);
 });
 
-import {nwVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual} from '../src/native/preview-vertices.js';
+import {nwVertexGuide,nwBoundarySide,nwBoundaryDisplacement,nwBoundaryIntent,nwVertexVisual,nwBoundaryCorner,nwCornerIntent,nwCornerVisual} from '../src/native/preview-vertices.js';
 test('Royal Boundary B1: only the selected supporting edge moves, not intermediate features or holes',()=>{
  const ring=[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:12,y:10},{x:12,y:6},{x:0,y:6}],hole=[{x:2,y:2},{x:4,y:2},{x:4,y:4},{x:2,y:4}];
  const entity={id:'r',kind:'region',geometry:{polygons:[{outer:ring,holes:[hole]}]}},p={areas:[{id:'r',kind:'region',polygons:entity.geometry.polygons}],roads:[],paths:[]},g=nwVertexGuide(p,'r'),east=nwBoundarySide(g,'e');
@@ -273,4 +273,16 @@ test('Royal Boundary B1: only the selected supporting edge moves, not intermedia
  const d=nwBoundaryDisplacement(local,3*c,3*s);assert(Math.abs(d.dx-3*c)<1e-9&&Math.abs(d.dy-3*s)<1e-9);
  const rect=nwVertexGuide({...plan,roads:[],paths:[]},'a');
  for(const [side,index] of [['e',1],['w',3],['n',2],['s',0]])assert.equal(nwBoundarySide(rect,side).edge.address.vertexIndex,index);
+});
+
+test('Royal Diagonals: adjacent supporting sides move independently, holes and opposite corner stay fixed',()=>{
+ const ring=[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],hole=[{x:3,y:3},{x:5,y:3},{x:5,y:5},{x:3,y:5}],entity={id:'r',kind:'region',geometry:{polygons:[{outer:ring,holes:[hole]}]}},p={areas:[{id:'r',kind:'region',polygons:entity.geometry.polygons}],roads:[],paths:[]},g=nwVertexGuide(p,'r');
+ for(const name of ['ne','nw','se','sw']){
+  const c=nwBoundaryCorner(g,name),dx=name[1]==='e'?3:-3,dy=name[0]==='n'?2:-2,expected=ring.map(v=>({x:v.x+(v.x===(dx>0?20:0)?dx:0),y:v.y+(v.y===(dy>0?10:0)?dy:0)}));
+  assert(c);const q=nwCornerIntent(entity,c,dx,dy);
+  assert.deepEqual(q.polygons,[{outer:expected,holes:[hole]}]);assert.deepEqual(nwCornerVisual(p,g,c,dx,dy).areas[0].polygons,q.polygons);
+ }
+ assert.deepEqual(entity.geometry.polygons[0].outer,ring);
+ const angle=Math.PI/4,c=Math.cos(angle),s=Math.sin(angle),rotated={...p,areas:[{...p.areas[0],polygons:[{outer:ring.map(v=>({x:v.x*c-v.y*s,y:v.x*s+v.y*c})),holes:[]}]}]};
+ assert(nwBoundaryCorner(nwVertexGuide(rotated,'r'),'ne',angle));assert.equal(nwBoundaryCorner(nwVertexGuide(rotated,'r'),'ne'),null);
 });

@@ -287,6 +287,53 @@ function nwVertexFaceContains(a,b,p,width,m){
  const f=nwEntranceFacePosition(a,b,p,m);
  return !!f&&f.along>=width/2&&f.len-f.along>=width/2;
 }
+// One atomic two-edge displacement. The shared vertex receives both
+// normal components; the two neighbouring vertices receive only one.
+// The original edge addresses and exact world displacement are replayed.
+function nwCornerContext(base,q,m,allowFrontage=false){
+ const keys=['operation','edges','dx','dy'];m.spend(4);
+ if(!q||typeof q!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(q))||Reflect.ownKeys(q).length!==keys.length||keys.some(k=>{const d=Object.getOwnPropertyDescriptor(q,k);return !d?.enumerable||!Object.hasOwn(d,'value');})||q.operation!=='corner-move'||!Array.isArray(q.edges)||q.edges.length!==2||![q.dx,q.dy].every(n=>Number.isFinite(n)&&Math.abs(n)<=100)||(!q.dx&&!q.dy))nwVertexFail('invalid corner displacement');
+ const selection=nwResolveVertexSelection(base,q.edges,m),a=selection[0].address,b=selection[1].address,id=a.targetId,entity=nwVertexEntity(base,id,m);
+ if(a.polygonIndex!==b.polygonIndex||a.ringIndex!==0||b.ringIndex!==0)nwVertexFail('one exterior corner required','UNSUPPORTED_CAPABILITY',id);
+ const ring=nwVertexRing(entity,a),n=ring.length,edgeIndices=[a.vertexIndex,b.vertexIndex];
+ if(!((a.vertexIndex+1)%n===b.vertexIndex||(b.vertexIndex+1)%n===a.vertexIndex))nwVertexFail('corner edges must be adjacent','INVALID_INPUT',id);
+ const basis=entity.kind==='building'?nwPoseBasis(entity.geometry.transform.rotation):{cos:1,sin:0};
+ const dx=basis.cos*q.dx+basis.sin*q.dy,dy=-basis.sin*q.dx+basis.cos*q.dy,axes=edgeIndices.map(i=>{
+  const p=ring[i],r=ring[(i+1)%n],len=Math.hypot(r.x-p.x,r.y-p.y);m.spend();
+  if(!len)nwVertexFail('degenerate corner edge','GEOMETRIC_CONFLICT',id);
+  return {x:(r.y-p.y)/len,y:-(r.x-p.x)/len};
+ });
+ if(Math.abs(axes[0].x*axes[1].x+axes[0].y*axes[1].y)>1e-9)nwVertexFail('orthogonal corner edges required','UNSUPPORTED_CAPABILITY',id);
+ const deltas=new Map();
+ for(let j=0;j<2;j++){
+  const axis=axes[j],d=dx*axis.x+dy*axis.y;
+  for(const i of [edgeIndices[j],(edgeIndices[j]+1)%n]){
+   m.spend();const prior=deltas.get(i)??{x:0,y:0};deltas.set(i,{x:prior.x+d*axis.x,y:prior.y+d*axis.y});
+  }
+ }
+ const front=entity.kind==='building'&&entity.payload.ports.length?nwVertexFrontageWitness(base,id,m):null;
+ if(front&&(front.status!=='unique-exterior'||!allowFrontage&&front.polygonIndex===a.polygonIndex&&[front.edgeIndex,(front.edgeIndex+1)%n].some(i=>deltas.has(i))))nwVertexFail('corner affects functional frontage; use frontage recovery','UNSUPPORTED_CAPABILITY',id);
+ const authority=nwCreateAuthority(base.world,m);nwRequireAuthority(authority,{id,actor:'manual',action:'reshape'});
+ for(const r of base.world.relations){m.spend();if(r.sourceId===id||r.targetId===id)nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});}
+ const outer=ring.map((p,i)=>{m.spend();const d=deltas.get(i);return d&&(d.x||d.y)?nwVertexMovedPoint(p,d.x,d.y,id,m):p;});
+ const geometry={...entity.geometry,polygons:entity.geometry.polygons.map((p,i)=>{m.spend();return i===a.polygonIndex?{...p,outer}:p;})};
+ const intent=Object.freeze({operation:'corner-move',edges:Object.freeze(selection.map(v=>v.address)),dx:q.dx||0,dy:q.dy||0});
+ return {id,entity,front,ring,n,outer,geometry,intent,polygonIndex:a.polygonIndex};
+}
+export function nwBuildCornerMove(base,q,m){
+ const c=nwCornerContext(base,q,m),next={...c.entity,geometry:c.geometry};
+ nwValidateAreaShape(next,m);
+ const project={...base,world:{...base.world,entities:base.world.entities.map(e=>{m.spend();return e.id===c.id?next:e;})}};
+ return {project,intent:c.intent,effects:[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}],evidence:nwValidateRelationships(project,m)};
+}
+export function nwVerifyCornerMoveDelta(base,after,q,reported,m){
+ const c=nwCornerContext(base,q,m),a=base.world,b=after.world,fail=()=>nwVertexFail('corner displacement delta mismatch','INTERNAL_VERIFICATION_DEFECT',c.id);
+ if(!nwRecoveryEqual({...base,world:{...a,entities:[]}},{...after,world:{...b,entities:[]}},m)||a.entities.length!==b.entities.length)fail();
+ for(let i=0;i<a.entities.length;i++){m.spend();const old=a.entities[i];if(!nwRecoveryEqual(old.id===c.id?{...old,geometry:c.geometry}:old,b.entities[i],m))fail();}
+ const effects=[{id:c.id,kind:c.entity.kind,action:'reshape',actor:'manual'}];
+ if(!nwRecoveryEqual(effects,reported,m))fail();
+ nwValidateRelationships(after,m);return effects;
+}
 function nwVertexRecoveryStage(base,q,m){
  m.spend();
  const keys=['operation','edit',...(q&&Object.hasOwn(q,'replacementEdge')?['replacementEdge']:[]),...(q&&Object.hasOwn(q,'allowAccessLoss')?['allowAccessLoss']:[])];
@@ -296,7 +343,11 @@ function nwVertexRecoveryStage(base,q,m){
  const op=Object.getOwnPropertyDescriptor(q.edit||{},'operation');
  if(!op?.enumerable||!Object.hasOwn(op,'value'))nwVertexFail('invalid nested edit operation');
  let c,outer,lineage;
- if(op.value==='vertex-move'){
+ if(op.value==='corner-move'){
+  c=nwCornerContext(base,q.edit,m,true);
+  if(c.polygonIndex!==0||c.entity.geometry.polygons.length!==1||c.entity.geometry.polygons[0].holes.length)nwVertexFail('corner frontage recovery requires a single exterior ring','UNSUPPORTED_CAPABILITY',c.id);
+  outer=c.outer;lineage=nwTopologyLineage(c,m);
+ }else if(op.value==='vertex-move'){
   const move=nwVertexMoveContext(base,q.edit,m,true),ring=move.entity.geometry.polygons[0].outer;
   c={...move,ring,n:ring.length,front:nwVertexFrontageWitness(base,move.entity.id,m)};
   outer=ring.map((p,i)=>{m.spend();return move.indices.has(i)?nwVertexMovedPoint(p,move.dx,move.dy,move.entity.id,m):p;});
@@ -334,7 +385,7 @@ function nwVertexRecoveryStage(base,q,m){
    const oldA=c.ring[front.edgeIndex],oldB=c.ring[(front.edgeIndex+1)%c.n];
    // Same-topology movement retains the old relative position; split and
    // merge retain the old actual port only on its uniquely valid child.
-   const displaced=['vertex-move','edge-move'].includes(c.intent.operation);
+   const displaced=['vertex-move','edge-move','corner-move'].includes(c.intent.operation);
    let p=displaced&&(!same(a,oldA)||!same(b,oldB))?lerp(a,b,front.fraction):{...port};
    // For a continuing moved face, preserve the fraction if it fits; if
    // shortening leaves insufficient end clearance, recenter on that face.
@@ -343,7 +394,7 @@ function nwVertexRecoveryStage(base,q,m){
    if(nwVertexFaceContains(a,b,p,width,m))choices.push({i,p});
   }
   if(choices.length!==1){
-   if(['vertex-move','edge-move'].includes(c.intent.operation))nwVertexFail('reshaped frontage cannot accommodate the full-width entrance','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'edge',polygonIndex:front.polygonIndex,ringIndex:front.ringIndex,index:front.edgeIndex}]);
+   if(['vertex-move','edge-move','corner-move'].includes(c.intent.operation))nwVertexFail('reshaped frontage cannot accommodate the full-width entrance','GEOMETRIC_CONFLICT',id,[{recordId:id,part:'edge',polygonIndex:front.polygonIndex,ringIndex:front.ringIndex,index:front.edgeIndex}]);
    nwVertexFail('frontage continuity is ambiguous or too narrow; explicitly select a replacement edge','UNSUPPORTED_CAPABILITY',id);
   }
   edgeIndex=choices[0].i;point=choices[0].p;

@@ -1486,12 +1486,12 @@ for(const engine of [chromium,firefox]){
     await page.mouse.move(handle.x,handle.y);await page.mouse.down();await page.mouse.move((c.x+handle.x)/2,(c.y+handle.y)/2,{steps:4});
     await page.waitForFunction(w=>window.__guideRects.some(r=>r.alpha<1&&r.w<w*.8),(maxX-minX)*cam.zoom);
     await page.mouse.up();
-    assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/resize/);
-    const scaleGuide=await page.evaluate(()=>window.__guideRects.at(-1)),factor=Number(await get('nw-scale-factor').inputValue());
-    assert(scaleGuide&&scaleGuide.alpha<1&&factor<.8);
-    assert(Math.abs(scaleGuide.w-(maxX-minX)*cam.zoom*factor)<.1&&Math.abs(scaleGuide.h-(maxY-minY)*cam.zoom*factor)<.1,'reviewed scale guide must match transformed bounds');
+    assert(await get('nw-apply').isEnabled());assert.match(await get('nw-preview-label').textContent(),/corner boundary expansion/);
+    const scaleGuide=await page.evaluate(()=>window.__guideRects.at(-1));assert(scaleGuide&&scaleGuide.alpha<1);
     await page.evaluate(()=>window.__guideRestore());
-    await get('nw-map').focus();await page.keyboard.press('e');assert.equal(await get('nw-status').textContent(),'Scaling applied');
+    await get('nw-map').focus();await page.keyboard.press('e');
+    const cornerAfter=await page.evaluate(()=>window.Mappo.world.getSnapshot()),cornerRing=cornerAfter.project.world.entities.find(e=>e.id===parcel.id).geometry.polygons[0].outer;
+    assert(cornerRing.some(p=>p.x===minX&&p.y===maxY));
     await get('nw-undo').click();assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
     // Every new corner is a real reviewed gesture, not a decorative mark.
     for(const h of cornerLayout.handles.filter(h=>h.corner&&!(h.kind==='scale'&&h.corner==='se'))){
@@ -1501,7 +1501,7 @@ for(const engine of [chromium,firefox]){
      assert(await get('nw-apply').isEnabled(),h.kind+' '+h.corner+' must produce a review');
      assert.deepEqual((await page.evaluate(()=>window.Mappo.world.getSnapshot())).project,hb.project);
      if(h.kind==='rotate')assert(Math.abs(Number(await get('nw-angle').inputValue())-90)<2);
-     else assert(Math.abs(Number(await get('nw-scale-factor').inputValue())-.75)<.02);
+     else assert.match(await get('nw-preview-label').textContent(),/corner boundary expansion/);
      await get('nw-map').focus();await page.keyboard.press('Escape');assert(await get('nw-apply').isDisabled());
     }
     console.log('ROYAL_INSTRUMENTS_II_CORNERS '+JSON.stringify({browser:engine.name(),rotationCorners:1,scaleCorners:4,live:true,review:true,cancel:true,primaryScaleHistory:true}));
