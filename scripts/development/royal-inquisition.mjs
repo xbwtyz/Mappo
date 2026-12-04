@@ -6,14 +6,15 @@ import {nwCreateEditorHost} from '../../src/native/preview-host.js';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
+import {assignment,seedFor,presetFor} from './royal-inquisition-plan.mjs';
 
 const profiles={focused:[4,12],standard:[12,24],deep:[24,36]};
 const profile=process.env.MAPPO_INQUISITION_PROFILE;
 if(!Object.hasOwn(profiles,profile))throw Error('Explicit bounded investigation profile required');
-const [count,steps]=profiles[profile],dir='artifacts/royal-inquisition';
+const [,steps]=profiles[profile],dir='artifacts/royal-inquisition',lane=assignment(profile,'engine',process.env.MAPPO_INQUISITION_LANE),count=lane.cases.length;
 mkdirSync(dir,{recursive:true});
 const families=['translate','rotate','scale-uniform','scale-independent'],presets=['small','medium','large'];
-const report={version:2,source:process.env.GITHUB_SHA??null,profile,plannedScenarios:count,randomStepsPerScenario:steps,chainStepsPerScenario:steps/2,cases:[],failures:[],work:[],coverage:{reversible:{},chain:{},network:{},presets:{}},refusals:[]};
+const report={version:2,source:process.env.GITHUB_SHA??null,profile,lane:lane.lane,assignedCases:lane.cases,plannedScenarios:count,randomStepsPerScenario:steps,chainStepsPerScenario:steps/2,cases:[],failures:[],work:[],coverage:{reversible:{},chain:{},network:{},presets:{}},refusals:[]};
 const bump=(bucket,key,field='attempted')=>{const r=report.coverage[bucket][key]??={attempted:0,accepted:0,refused:0};r[field]++;};
 const family=q=>q.operation==='group-translate'?'translate':q.operation==='rotate'?'rotate':Object.hasOwn(q,'factorX')?'scale-independent':'scale-uniform';
 function atomicJson(name,value){const path=dir+'/'+name;writeFileSync(path+'.tmp',JSON.stringify(value,null,2)+'\n');renameSync(path+'.tmp',path);}
@@ -95,8 +96,8 @@ function network(h,q,trace,reviewer=()=>h.previewRoad(q)){
  const row={phase:'network',operation:key,review:work.review.spent,apply:work.apply.spent,elapsedMs:Math.round(performance.now()-start)};
  report.work.push(row);trace.push({q,...row});bump('network',key,'accepted');return r;
 }
-for(let i=0;i<count;i++){
- const seed=(42+Math.imul(i,2654435761))>>>0,rng=random(seed),trace=[],preset=presets[i%3],row={seed,preset,steps,trace};
+for(const i of lane.cases){
+ const seed=seedFor(i),rng=random(seed),trace=[],preset=presetFor(i),row={case:i,seed,preset,steps,trace};
  bump('presets',preset);active={case:i,seed,preset};progress('fixture');
  let h,fixture;
  try{
@@ -215,7 +216,7 @@ const stats=key=>{const values=report.work.map(r=>r[key]).sort((a,b)=>a-b);retur
 const complete=families.every(key=>report.coverage.reversible[key]?.attempted===count*steps/4&&report.coverage.reversible[key]?.accepted===count*steps/4)
  &&Object.values(report.coverage.chain).reduce((sum,r)=>sum+r.attempted,0)===count*steps/2
  &&Object.values(report.coverage.chain).every(r=>r.attempted===r.accepted+r.refused)
- &&presets.every(key=>report.coverage.presets[key]?.accepted>0);
+ &&lane.cases.every(i=>report.cases.some(r=>r.case===i&&r.status==='passed'));
 report.summary={passed:report.cases.filter(r=>r.status==='passed').length,failed:report.failures.length,coverageComplete:complete,coverage:report.coverage,reviewableRefusals:report.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 save();progress('complete');console.log('ROYAL_INQUISITION_ENGINE '+JSON.stringify(report.summary));
 if(report.cases.length!==count||report.failures.length||!complete||report.refusals.length)process.exitCode=1;

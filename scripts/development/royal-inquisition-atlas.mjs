@@ -12,6 +12,7 @@ export async function writeErrorAtlas(dir,browserReport){
  let progress=null;try{progress=JSON.parse(await readFile(dir+'/engine-progress.json','utf8'));}catch{}
  const engineExit=process.env.MAPPO_INQUISITION_ENGINE_EXIT??null;
  const entries=[];
+ for(const e of [...(engine?.executionErrors??[]),...(browserReport.executionErrors??[])])entries.push({kind:'investigation lane failure',message:e.label+': '+e.message,state:'Execution or coverage failure; not necessarily a geometric defect',screenshotError:'No verified failing geometry to photograph'});
  for(const f of engine?.failures??[])entries.push({kind:'engine failure',seed:f.seed,preset:f.preset,code:f.error?.code,message:f.error?.message,archive:f.archive,archiveError:f.archiveError,intent:f.lastRecordedIntent,state:'accepted archive at catch; not necessarily the rejected candidate'});
  for(const f of engine?.refusals??[])entries.push({kind:'unexpected review refusal',seed:f.seed,preset:f.preset,step:f.step,code:f.code,message:f.message,archive:f.archive,archiveError:f.archiveError,representativeArchive:f.representativeArchive,intent:f.q,state:'accepted state immediately before refused edit'});
  for(const f of browserReport.cases.filter(r=>r.status==='failed'))entries.push({kind:'browser failure',engine:f.engine,case:f.case,seed:f.seed,message:f.error,archive:f.archive,archiveError:f.archiveError,screenshot:f.screenshot,screenshotError:f.screenshotError,state:'actual browser at failure'});

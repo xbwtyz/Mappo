@@ -1,0 +1,68 @@
+// Same-run coverage gate; missing, duplicate or incomplete lane evidence fails closed.
+import {mkdir,readFile,writeFile,readdir,copyFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {plan,seedFor,presetFor} from './royal-inquisition-plan.mjs';
+import {writeErrorAtlas} from './royal-inquisition-atlas.mjs';
+const profile=process.env.MAPPO_INQUISITION_PROFILE,source=process.env.GITHUB_SHA,run=process.env.GITHUB_RUN_ID,attempt=process.env.GITHUB_RUN_ATTEMPT;
+const p=plan(profile),dir='artifacts/royal-inquisition',root='inquisition-lanes';
+if(!/^[a-f0-9]{40}$/.test(source??'')||!/^\d+$/.test(run??'')||attempt!=='1')throw Error('Exact hosted investigation required');
+await mkdir(dir,{recursive:true});
+const errors=[],engine={version:3,source,profile,plannedScenarios:p.count,randomStepsPerScenario:p.steps,chainStepsPerScenario:p.steps/2,cases:[],failures:[],refusals:[],work:[],coverage:{reversible:{},chain:{},network:{},presets:{}},lanes:[]};
+const browser={version:3,source,profile,plannedCases:p.browserCount*2,keyTrialsPerCase:p.keyTrials,cases:[],lanes:[]};
+const fail=(label,message)=>errors.push({label,message}),seen=new Set(),equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b),sum=(rows,key)=>rows.reduce((n,r)=>n+(r[key]??0),0);
+for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
+ for(const lane of lanes){
+  const label=kind+'-'+lane.lane,folder=join(root,'inquisition-'+run+'-'+attempt+'-'+label),dest=kind==='engine'?engine:browser;
+  let names=[];
+  try{names=await readdir(folder);}catch{fail(label,'Artifact unavailable');continue;}
+  try{
+   const exit=(await readFile(join(folder,'exit-status.txt'),'utf8')).trim();
+   if(exit!=='0')fail(label,'Process exit '+exit);
+   const r=JSON.parse(await readFile(join(folder,kind+'-report.json'),'utf8'));
+   if(r.source!==source||r.profile!==profile||r.lane!==lane.lane||!equal(r.assignedCases,lane.cases))throw Error('Report identity differs from plan');
+   if(kind==='browser'&&r.engine!==lane.engine)throw Error('Browser identity differs from plan');
+   if(!Array.isArray(r.cases))throw Error('Missing case records');
+   const cases=new Set();
+   for(const row of r.cases){
+    if(!lane.cases.includes(row.case)||cases.has(row.case)||!['passed','failed'].includes(row.status))throw Error('Invalid or duplicate case');
+    cases.add(row.case);
+    if(kind==='engine'&&(row.seed!==seedFor(row.case)||row.preset!==presetFor(row.case)))throw Error('Case seed/preset differs from plan');
+    if(kind==='browser'&&(row.engine!==lane.engine||row.seed!==42+row.case*7919))throw Error('Mounted case identity differs');
+   }
+   if(cases.size!==lane.cases.length||!r.summary)fail(label,'Incomplete cases or final summary');
+   if(r.cases.some(x=>x.status!=='passed'))fail(label,'One or more cases failed');
+   dest.cases.push(...r.cases);
+   const info={lane:lane.lane,assigned:lane.cases,exit,completed:cases.size,summary:r.summary??null};
+   if(kind==='engine'){
+    try{info.progress=JSON.parse(await readFile(join(folder,'engine-progress.json'),'utf8'));}catch{}
+    engine.failures.push(...r.failures);engine.refusals.push(...r.refusals);engine.work.push(...r.work);
+    if(r.summary?.coverageComplete!==true||r.refusals.length||r.failures.length)fail(label,'Engine coverage/refusal/failure gate');
+    for(const [bucket,rows] of Object.entries(r.coverage))for(const [key,v] of Object.entries(rows)){
+     const total=engine.coverage[bucket][key]??={attempted:0,accepted:0,refused:0};
+     for(const field of ['attempted','accepted','refused']){if(!Number.isSafeInteger(v[field])||v[field]<0)throw Error('Invalid coverage counter');total[field]+=v[field];}
+    }
+   }else if(!r.summary||r.summary.failed||r.summary.committed+r.summary.canceled!==lane.cases.length*p.keyTrials)fail(label,'Mounted coverage gate');
+   dest.lanes.push(info);
+  }catch(e){fail(label,String(e.message));}
+  for(const name of names.filter(n=>/^(?:engine-\d+-(?:initial|failure|refusal-\d+)\.mappo\.json|(?:chromium|firefox)-\d+-failure\.(?:png|mappo\.json))$/.test(n))){
+   if(seen.has(name)){fail(label,'Duplicate evidence '+name);continue;}seen.add(name);await copyFile(join(folder,name),join(dir,name));
+  }
+ }
+}
+const stats=key=>{const v=engine.work.map(r=>r[key]).sort((a,b)=>a-b);return {count:v.length,p50:v.length?v[Math.floor((v.length-1)*.5)]:null,p95:v.length?v[Math.ceil(v.length*.95)-1]:null,max:v.at(-1)??null};};
+const families=['translate','rotate','scale-uniform','scale-independent'];
+const coverageComplete=engine.cases.length===p.count&&families.every(k=>engine.coverage.reversible[k]?.attempted===p.count*p.steps/4&&engine.coverage.reversible[k]?.accepted===p.count*p.steps/4)&&sum(Object.values(engine.coverage.chain),'attempted')===p.count*p.steps/2&&sum(Object.values(engine.coverage.chain),'accepted')===p.count*p.steps/2&&sum(Object.values(engine.coverage.network),'accepted')===p.count*9;
+if(!coverageComplete)fail('engine aggregate','Global coverage incomplete');
+engine.summary={passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+const keys=browser.cases.flatMap(r=>r.keys);
+browser.summary={passed:browser.cases.filter(r=>r.status==='passed').length,failed:browser.cases.filter(r=>r.status==='failed').length,keys:keys.reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:keys.filter(r=>r.status==='committed').length,canceled:keys.filter(r=>r.status==='canceled').length};
+if(browser.cases.length!==browser.plannedCases||browser.summary.committed+browser.summary.canceled!==browser.plannedCases*p.keyTrials||['a','d','w','s'].some(k=>browser.summary.keys[k]!==browser.plannedCases*p.keyTrials/4))fail('browser aggregate','Global mounted coverage incomplete');
+const jobs={engine:process.env.MAPPO_ENGINE_RESULT,browser:process.env.MAPPO_BROWSER_RESULT};
+for(const [kind,result] of Object.entries(jobs))if(result!=='success')fail(kind+' matrix','Job result '+result);
+engine.executionErrors=errors.filter(e=>e.label.startsWith('engine'));
+browser.executionErrors=errors.filter(e=>e.label.startsWith('browser'));
+for(const [name,obj] of [['engine-report',engine],['browser-report',browser],['investigation-summary',{source,profile,jobs,errors,engine:engine.summary,browser:browser.summary}]])await writeFile(join(dir,name+'.json'),JSON.stringify(obj,null,2)+'\n');
+console.log('ROYAL_INQUISITION_COMBINED '+JSON.stringify({source,profile,errors,engine:engine.summary,browser:browser.summary}));
+const atlas=await writeErrorAtlas(dir,browser);
+console.log('ROYAL_INQUISITION_ATLAS '+JSON.stringify(atlas));
+if(errors.length)process.exitCode=1;

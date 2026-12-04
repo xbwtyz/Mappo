@@ -4,18 +4,18 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {chromium,firefox} from 'playwright';
 import {verifyNativePreview} from './native-standalone.mjs';
 import {nwCanonicalWorldBytes} from '../../src/native/world-archive.js';
-import {writeErrorAtlas} from './royal-inquisition-atlas.mjs';
+import {assignment} from './royal-inquisition-plan.mjs';
 const profiles={focused:1,standard:2,deep:3},profile=process.env.MAPPO_INQUISITION_PROFILE;
 if(!Object.hasOwn(profiles,profile))throw Error('Explicit bounded investigation profile required');
-const count=profiles[profile],dir='artifacts/royal-inquisition',keyTrials={focused:4,standard:8,deep:12}[profile];
+const lane=assignment(profile,'browser',process.env.MAPPO_INQUISITION_LANE),count=lane.cases.length,dir='artifacts/royal-inquisition',keyTrials={focused:4,standard:8,deep:12}[profile];
 function random(seed){let state=seed>>>0;return n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n);};}
 function keys(n,rng){const result=[];while(result.length<n){const batch=['a','d','w','s'];for(let i=3;i>0;i--){const j=rng(i+1);[batch[i],batch[j]]=[batch[j],batch[i]];}result.push(...batch);}return result.slice(0,n);}
 await mkdir(dir,{recursive:true});await verifyNativePreview();
-const report={version:2,source:process.env.GITHUB_SHA??null,profile,plannedCases:count*2,keyTrialsPerCase:keyTrials,cases:[]};
+const report={version:2,source:process.env.GITHUB_SHA??null,profile,lane:lane.lane,assignedCases:lane.cases,engine:lane.engine,plannedCases:count,keyTrialsPerCase:keyTrials,cases:[]};
 const save=()=>writeFile(dir+'/browser-report.json',JSON.stringify(report,null,2)+'\n');
-for(const engine of [chromium,firefox]){
+for(const engine of [lane.engine==='chromium'?chromium:firefox]){
  const browser=await engine.launch({headless:true});
- try{for(let i=0;i<count;i++){
+ try{for(const i of lane.cases){
   const row={engine:engine.name(),case:i,seed:42+i*7919,viewport:[{width:1600,height:900},{width:3840,height:1080},{width:1280,height:800}][i],trace:[],keys:[]},context=await browser.newContext({viewport:row.viewport,offline:true,acceptDownloads:true}),page=await context.newPage();
   page.setDefaultTimeout(10000);const errors=[],network=[];
   page.on('pageerror',e=>errors.push(String(e.message)));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
@@ -79,6 +79,4 @@ for(const engine of [chromium,firefox]){
 }
 report.summary={passed:report.cases.filter(r=>r.status==='passed').length,failed:report.cases.filter(r=>r.status==='failed').length,keys:report.cases.flatMap(r=>r.keys).reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='committed').length,canceled:report.cases.flatMap(r=>r.keys).filter(r=>r.status==='canceled').length};await save();
 console.log('ROYAL_INQUISITION_BROWSER '+JSON.stringify(report.summary));
-const atlas=await writeErrorAtlas(dir,report);
-console.log('ROYAL_INQUISITION_ATLAS '+JSON.stringify(atlas));
 if(report.cases.length!==report.plannedCases||report.summary.failed||report.summary.committed+report.summary.canceled!==report.plannedCases*keyTrials||['a','d','w','s'].some(k=>report.summary.keys[k]!==report.plannedCases*keyTrials/4))process.exitCode=1;
