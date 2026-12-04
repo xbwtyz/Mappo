@@ -614,10 +614,26 @@ for(const engine of [chromium,firefox]){
   // RB-3A: actual right-click menu and pointer construction in both browsers.
   // Reimport the independent unserved network for each bounded witness.
   const drawArchive=JSON.stringify(weldArchive),drawWidth=6;
-  const captureDrawFrame=()=>nwCaptureCameraFrame(async()=>{
-   const event=page.waitForEvent('download');await get('nw-save').click();
-   return JSON.parse((await readFile(await (await event).path())).toString('utf8'));
-  },()=>get('nw-map').boundingBox());
+  // Camera witnesses need the actual mounted Save payload, not dozens of
+  // browser-managed downloads. Capture the Blob at the save handoff only,
+  // restoring both browser methods synchronously before reading its bytes.
+  // Keep the separate real download/import witnesses unchanged.
+  const captureDrawFrame=()=>nwCaptureCameraFrame(()=>page.evaluate(async()=>{
+   const make=URL.createObjectURL,click=HTMLAnchorElement.prototype.click,blobs=new Map();
+   let captured=null,deliveries=0;
+   try{
+    URL.createObjectURL=function(blob){const url=make.call(URL,blob);blobs.set(url,blob);return url;};
+    HTMLAnchorElement.prototype.click=function(){
+     if(this.download==='new-world.mappo.json'&&blobs.has(this.href)){captured=blobs.get(this.href);deliveries++;return;}
+     return click.call(this);
+    };
+    const save=document.getElementById('nw-save');if(save.disabled)throw Error('Camera witness: Save disabled');
+    save.focus({preventScroll:true});save.click();
+   }finally{URL.createObjectURL=make;HTMLAnchorElement.prototype.click=click;}
+   const status=document.getElementById('nw-status').textContent;
+   if(deliveries!==1||!(captured instanceof Blob)||captured.type!=='application/json'||status!=='Native download prepared')throw Error('Camera witness: expected one actual Save payload; '+status);
+   return JSON.parse(await captured.text());
+  }),()=>get('nw-map').boundingBox());
   const drawPoint=async(world)=>{
    const frame=await captureDrawFrame(),p=nwFramePoint(frame,world),screen={x:Math.round(p.x),y:Math.round(p.y)};
    assert(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id==='nw-map',screen),'road drawing point obscured '+JSON.stringify(world));
