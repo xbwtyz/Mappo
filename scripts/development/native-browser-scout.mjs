@@ -685,6 +685,31 @@ for(const engine of [chromium,firefox]){
   const site=crossedNew.find(e=>e.kind==='junction'&&Math.abs(e.geometry.position.y)<1e-8);
   assert(site);assert.equal(crossed.project.world.entities.filter(e=>e.kind==='road'&&[e.payload.startId,e.payload.endId].includes(site.id)).length,4);
   console.log('ROYAL_ROADBUILDER '+JSON.stringify({engine:engine.name(),standalone:true,independentChain:true,existingJunction:true,crossroads:true,apiParity:true,cancel:true,liveImmutable:true,undoRedo:true,archive:true}));
+  // Royal Cut: actual context click on a served road, not a numeric field.
+  // Keep the existing archive/validation route and compare public replay.
+  const cutKind=await get('nw-kind').inputValue();
+  await page.evaluate(text=>window.Mappo.world.importArchive({text,replace:true}),JSON.stringify(dc));
+  await get('nw-kind').selectOption('road');await get('nw-tool-select').click();await get('nw-fit').click();
+  const cutBase=await snapshot(),cutPoint=await drawPoint({x:55,y:1}),cutMenu=get('nw-context-split-road-context');
+  const cutDistance=cutPoint.frame.camera.x+(cutPoint.screen.x-cutPoint.frame.rect.x-cutPoint.frame.rect.width/2)/cutPoint.frame.camera.zoom;
+  const cutReview=async()=>{
+   await page.mouse.click(cutPoint.screen.x,cutPoint.screen.y,{button:'right'});
+   assert.equal(await get('nw-selected-id').textContent(),dcIds.targetId);assert(await cutMenu.isVisible());assert(await cutMenu.isEnabled(),await cutMenu.getAttribute('title'));
+   await cutMenu.click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),cutBase);
+  };
+  await cutReview();await get('nw-cancel').click();assert.deepEqual(await snapshot(),cutBase);
+  await cutReview();await get('nw-map').focus();await page.keyboard.press('e');
+  const cutAfter=await snapshot(),cutAdded=cutAfter.project.world.entities.filter(e=>!entity(cutBase,e.id)),cutJunction=cutAdded.find(e=>e.kind==='junction'),cutRoad=cutAdded.find(e=>e.kind==='road');
+  assert.equal(cutAdded.length,2);assert(cutJunction&&cutRoad);
+  assert(Math.abs(cutJunction.geometry.position.x-cutDistance)<1e-8);assert.equal(cutJunction.geometry.position.y,0);
+  assert.equal(entity(cutAfter,dcIds.targetId).payload.endId,cutJunction.id);assert.equal(cutRoad.payload.startId,cutJunction.id);assert.equal(cutRoad.payload.endId,entity(cutBase,dcIds.targetId).payload.endId);
+  const cutConnection=cutAfter.project.world.relations.find(r=>r.id===dcIds.connectionId);
+  assert.equal(cutConnection.targetId,cutRoad.id);assert(Math.abs(cutConnection.payload.targetPort.distance-(72-cutJunction.geometry.position.x))<1e-8);
+  assert.deepEqual(entity(cutAfter,dcIds.pathId),entity(cutBase,dcIds.pathId));
+  await get('nw-undo').click();assert.deepEqual((await snapshot()).project,cutBase.project);
+  await get('nw-redo').click();assert.deepEqual((await snapshot()).project,cutAfter.project);
+  await get('nw-kind').selectOption(cutKind);
+  console.log('ROYAL_CUT '+JSON.stringify({engine:engine.name(),mouseProjection:true,reviewImmutable:true,cancel:true,sharedJunction:true,accessRebound:true,undoRedo:true}));
   // RL-4: mounted map authoring through the public polygon transaction.
   const canvasBase=await setupDraw();await get('nw-tool-land').click();
   await get('nw-geometry-snap').selectOption('off');

@@ -143,7 +143,7 @@ export function nwLandRingAddition(polygons,points,ring,polygonIndex=polygons.le
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreateEditorHost();let camera=null,canvasCenter=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
- let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,roadDraft=null,roadContextPoint=null,insertContextPoint=null,vertexContextPoint=null,ringContextPoint=null;
+ let diagnosticError=null,diagnosticCache=null,replicationClipboard=null,clipboardCache=null,weldPick=null,roadDraft=null,roadContextPoint=null,roadSplitContext=null,insertContextPoint=null,vertexContextPoint=null,ringContextPoint=null;
  let landDraft=null,insertionDraft=null,stampDraft=null,vertexReturnTool='select';
  let surveyPoints=[],surveyDone=false,surveyHit=null,surveyMode='off',surveyView=null;
  const hiddenLayers=new Set(),savedGroups=nwCreateSavedGroups();let layerCache=null,filterCache=null;
@@ -439,7 +439,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   for(const e of view.document.project.world.entities)if(selected.has(e.id)&&hiddenLayers.delete(e.kind)){el('nw-layer-'+e.kind).checked=true;changed=true;}
   if(changed){layerCache=null;filterCache=null;}
  }
- function adminCloseMenu(){insertContextPoint=null;roadContextPoint=null;vertexContextPoint=null;ringContextPoint=null;workbench.closeContext();}
+ function adminCloseMenu(){insertContextPoint=null;roadContextPoint=null;roadSplitContext=null;vertexContextPoint=null;ringContextPoint=null;workbench.closeContext();}
  function surveyReset(off=false){
   surveyPoints=[];surveyDone=false;surveyHit=null;surveyView=host.view();
   if(off){surveyMode='off';el('nw-survey-mode').value='off';}
@@ -1340,6 +1340,16 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   if(!selectionUnlocked()||!adminIdle())return;const ids=savedGroups.recall(el('nw-saved-groups').value,adminExisting());if(!ids.length){status('No surviving members in this group');return;}inspectSelection(ids);status('Selection group recalled');
  });
  el('nw-group-delete').addEventListener('click',()=>{if(adminIdle()&&savedGroups.remove(el('nw-saved-groups').value)){adminSync();status('Selection group deleted');}});
+ function currentRoadSplitContext(){
+  const p=roadSplitContext;return p&&p.base===host.view()&&selectedIds.length===1&&selectedId===p.id&&vertexMode()==='off'&&!review&&!gesture&&!el('nw-frontage-pick').checked?p:null;
+ }
+ function splitRoadAtContext(){
+  const p=currentRoadSplitContext();if(!p||p.reason)return;
+  try{
+   previewEditorRequest({operation:'road-split',targetId:p.id,distance:p.distance});
+   el('nw-preview-label').textContent='REVIEW — road split · E applies';canvas.focus({preventScroll:true});
+  }catch(error){reportError(error);paint();}
+ }
  function currentRingContext(){
   const p=ringContextPoint;return p&&p.base===host.view()&&selectedIds.length===1&&selectedId===p.id&&!review&&!gesture?p:null;
  }
@@ -1363,8 +1373,20 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    if(vertexMode()==='off'&&!el('nw-frontage-pick').checked){
     const hits=selectionHits(local(e)),next=nwContextSelection(selectedIds,hits);if(next!==selectedIds)inspectSelection(next);
    }
+   roadSplitContext=null;
    if(!review&&vertexMode()==='off'&&!el('nw-frontage-pick').checked){
     const {width,height}=dimensions(),point=nwScreenToWorld(local(e),camera,width,height);insertContextPoint={base:host.view(),point,screen:local(e)};
+    const base=host.view(),road=selectedIds.length===1&&base.plan.roads.find(r=>r.id===selectedId);
+    if(road&&selectionHits(local(e)).some(h=>h.id===road.id)){
+     let distance=null,reason='';
+     if(road.points.length!==2)reason='Splitting roads with interior bends is not yet supported';
+     else{
+      const [a,b]=road.points,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+      distance=((point.x-a.x)*dx+(point.y-a.y)*dy)/len;
+      if(!Number.isFinite(distance)||distance<=0.001||len-distance<=0.001)reason='Choose a point strictly inside the road, away from its junctions';
+     }
+     roadSplitContext={base,id:road.id,distance,reason};
+    }
     try{const hit=roadDrawPoint(local(e));roadContextPoint={base:host.view(),hit};}catch{roadContextPoint=null;}
    }
    if(!review&&vertexMode()!=='off'&&vertexBase===host.view()&&vertexGuide&&camera){
@@ -1997,6 +2019,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    {id:'add-hole-context',label:'Add hole',visible:()=>{const p=currentRingContext();return !!p&&p.polygonIndex!==null;},run:()=>startContextRing(true)},
    {id:'add-part-context',label:'Add separate polygon part',visible:()=>!!currentRingContext()?.part,run:()=>startContextRing(false)},
    {id:'vertex-insert-context',label:'Insert vertex here',visible:()=>!!currentVertexContext(),run:insertContextVertex},
+   {id:'split-road-context',label:'Split road here',visible:()=>!!currentRoadSplitContext(),reason:()=>currentRoadSplitContext()?.reason||permissionReason('reshape')||permissionReason('detach')||permissionReason('connect'),run:splitRoadAtContext},
    {id:'start-road',label:'Start road here',visible:()=>!!roadContextPoint&&!roadDraft,run:startRoadDraft},
    {id:'road-create',label:'Create road',reviewSafe:true,reason:c=>c.ids.length>1?'Clear the group selection to create roads':'',run:()=>workbench.activate('road-create')},
    {id:'road-shape',label:'Road shape',visible:()=>inspectorInfo?.kind==='road',reviewSafe:true,reason:()=>inspectorInfo?.kind!=='road'?'Select one road':permissionReason('reshape'),run:()=>workbench.activate('road-shape')},
