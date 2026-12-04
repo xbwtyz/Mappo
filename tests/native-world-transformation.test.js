@@ -141,3 +141,25 @@ test('RR-B02 saved oblique road admits direct longitudinal single and group move
  assert.deepEqual(base,before);
  assert.throws(()=>nwBuildTranslation(base,{targetId:road.id,dx:0,dy:1}),/station|disconnect/);
 });
+
+// RR-B02: saved building 189 departs parallel to its serving road 186.
+// A one-bend cardinal projection with a strictly positive approach cannot
+// represent this route, but the shared bounded turn sampler can.
+test('RR-B02 parallel doorway survives road translation with fixed provider and entrance',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {nwValidateRelationships}=await import('../src/native/world-relationships.js');
+ const {nwVerifyRoadRepairDelta}=await import('../src/native/world-transaction-delta.js');
+ const p=JSON.parse(readFileSync(new URL('./fixtures/royal-renovations/rr-b02.json',import.meta.url),'utf8')).project,w=p.world;
+ const building=w.entities.find(e=>e.id.endsWith(':189')),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===building.id),path=get(p,binding.targetId),edge=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id),road=get(p,edge.targetId);
+ assert(road.id.endsWith(':186'));assert.equal(path.geometry.points[0].y,path.geometry.points[1].y);
+ const ids=new Set([building.id,path.id,road.id,road.payload.startId,road.payload.endId]);
+ const base={...p,world:{...w,entities:w.entities.filter(e=>ids.has(e.id)),relations:w.relations.filter(r=>ids.has(r.sourceId)&&ids.has(r.targetId))}};
+ nwValidateRelationships(base);const before=structuredClone(base),intent={targetId:road.id,dx:0,dy:-1};
+ assert.throws(()=>nwBuildTranslation(base,intent),/station|disconnect/);
+ const result=nwBuildTranslation(base,intent,undefined,true),after=result.project;
+ nwVerifyRoadRepairDelta(base,after,intent,result.effects);
+ assert.deepEqual(get(after,building.id),building);assert.deepEqual(get(after,path.id).geometry.points[0],path.geometry.points[0]);
+ const connection=after.world.relations.find(r=>r.id===edge.id);assert.equal(connection.targetId,road.id);assert.equal(connection.payload.targetPort.side,edge.payload.targetPort.side);
+ assert.equal(get(after,path.id).geometry.points.at(-1).y,46);
+ assert(result.effects.every(e=>!['retire','create'].includes(e.action)));assert.deepEqual(base,before);
+});

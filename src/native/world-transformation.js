@@ -85,6 +85,18 @@ function nwMoveRepairRoute(w,es,after,road,path,r,m,side=r.payload.targetPort.si
   return {points:repair.points,distance:repair.station.distance};
  }
 
+ // Preserve the legacy fast candidate where it fits. If its one-bend
+ // geometry cannot reach the side or span, use the shared locally validated
+ // turn sampler (bounded to the same provider and side, no global search).
+ const fallback=()=>{
+  let repair;
+  try{repair=nwAccessGroupSameProvider(path,binding,{...r,targetId:road.id,payload:{...r.payload,targetPort:{...r.payload.targetPort,side}}},after.get(road.id),after,0,0,m,false,true,true);}
+  catch(error){if(!nwIsEngineRefusal(error,'access'))throw error;nwMoveFail(error.message,'MOVE_ALTERNATE_CONFLICT',{affectedRecordIds:[path.id]});}
+  const authority=nwCreateAuthority(w,m);
+  for(const id of new Set([binding.id,r.targetId,road.id]))nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
+  if(road.id!==r.targetId){nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true});nwRequireAuthority(authority,{id:r.id,actor:'automated',action:'rebind'},{defaultAllowed:true,recordOverride:{...r,targetId:road.id}});}
+  return {points:repair.points,distance:repair.station.distance};
+ };
  if((vx===0)===(vy===0))nwMoveFail('road repair requires cardinal entrance departure','CANDIDATE_UNSUPPORTED');
  const dx=Math.sign(vx),dy=Math.sign(vy),[a,b]=nwMoveRoadEnds(road,after);
  const len=Math.hypot(b.x-a.x,b.y-a.y),sign=side==='left'?1:-1;
@@ -92,14 +104,15 @@ function nwMoveRepairRoute(w,es,after,road,path,r,m,side=r.payload.targetPort.si
  const ux=(b.x-a.x)/len,uy=(b.y-a.y)/len,nx=-uy*sign,ny=ux*sign;
  const height=(entry.x-a.x)*nx+(entry.y-a.y)*ny-road.payload.width/2;
  const approach=-(dx*nx+dy*ny),radius=path.payload.width/2;
- if(approach<=0||height<=radius+0.001)nwMoveFail('entrance cannot reach original road side','MOVE_ALTERNATE_CONFLICT');
+ if(height<=radius+0.001)nwMoveFail('entrance cannot reach original road side','MOVE_ALTERNATE_CONFLICT');
+ if(approach<=0)return fallback();
  const straight=dx===-nx&&dy===-ny;
  const travel=straight?0:height/(2*approach);
  const bend={...entry,x:entry.x+dx*travel||0,y:entry.y+dy*travel||0};
  const distance=(bend.x-a.x)*ux+(bend.y-a.y)*uy;
- if(distance<=radius+0.001||len-distance<=radius+0.001)nwMoveFail('repaired road station outside usable span','MOVE_ALTERNATE_CONFLICT');
+ if(distance<=radius+0.001||len-distance<=radius+0.001)return fallback();
  const terminal={...entry,x:a.x+ux*distance+nx*road.payload.width/2||0,y:a.y+uy*distance+ny*road.payload.width/2||0};
- if(!straight&&(travel<=radius+0.001||Math.hypot(terminal.x-bend.x,terminal.y-bend.y)<=radius+0.001))nwMoveFail('insufficient entrance or terminal clearance','MOVE_ALTERNATE_CONFLICT');
+ if(!straight&&(travel<=radius+0.001||Math.hypot(terminal.x-bend.x,terminal.y-bend.y)<=radius+0.001))return fallback();
  const next=straight?[entry,terminal]:[entry,bend,terminal];
  const authority=nwCreateAuthority(w,m);
  for(const id of new Set([binding.id,r.targetId,road.id]))nwRequireAuthority(authority,{id,actor:'automated',action:'rebind'},{defaultAllowed:true,guard:true});
