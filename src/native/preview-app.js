@@ -1023,7 +1023,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
    // Resolve insertion on pointer-up only; dragging an edge or empty map
    // pans instead. Preserve existing reviews and vertex selection.
    if(review&&!matching||review&&mode==='insert'||mode==='insert'||!hit||mode==='edges'&&!vertexGuide.area){
-    gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertexPan:true,mode,hitKey:hit?.key??null,camera:{...camera},moved:false};
+    gesture={id:e.pointerId,start,base:host.view(),target:selectedIds,vertexPan:true,mode,hitKey:hit?.key??null,allowObjectSwitch:!e.shiftKey,camera:{...camera},moved:false};
     canvas.setPointerCapture(e.pointerId);paint();return;
    }
    if((mode==='points'||mode==='edges'&&vertexGuide.area)&&e.shiftKey){chooseVertex(hit.key,true);paint();return;}
@@ -1201,7 +1201,18 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
      chooseVertex(g.hitKey);el('nw-vertex-fraction').value=String(hit.fraction);previewVertexControl('insert');return;
     }
     if(g.hitKey&&g.mode==='edges'&&!vertexGuide.area){chooseVertex(g.hitKey);status('Use point mode to reshape paths');}
-    else if(!g.hitKey)chooseVertex(null);
+    else if(!g.hitKey){
+     // A plain click on a different accepted object exits vertex mode.
+     // Resolve only after release so panning and control hits take priority.
+     // Empty space, modifier gestures and pending reviews never switch.
+     if(g.allowObjectSwitch&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      try{
+       const id=selectionHits(local(e))[0]?.id;
+       if(id&&id!==selectedId){exitVertexMode();inspect(id);status('Vertex mode exited · selected another object');return;}
+      }catch(error){reportError(error);paint();return;}
+     }
+     chooseVertex(null);
+    }
    }
    paint();return;
   }

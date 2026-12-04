@@ -1184,18 +1184,24 @@ for(const engine of [chromium,firefox]){
    const assertStable=async()=>{const f=await captureDrawFrame(),a=nwFramePoint(cameraBefore,probe),b=nwFramePoint(f,probe);assert.equal(f.camera.zoom,cameraBefore.camera.zoom);assert(Math.hypot(a.x-b.x,a.y-b.y)<.5,'vertex mode shifted map '+JSON.stringify({a,b}));};
    await get('nw-map').focus();await page.keyboard.press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'points');await assertStable();
    assert(await get('nw-entity').isDisabled());assert(await get('nw-kind').isDisabled());assert(await get('nw-clear').isDisabled());
-   const other=await drawPoint({x:825,y:625});await page.mouse.click(other.screen.x,other.screen.y);
+   // The old test clicked inside the other building's hole. Use that
+   // empty point to prove no switch, and its solid wall for real picking.
+   const empty=await drawPoint({x:825,y:625});await page.mouse.click(empty.screen.x,empty.screen.y);
+   assert.equal(await get('nw-selected-id').textContent(),angledId);assert.equal(await get('nw-vertex-mode').inputValue(),'points');
+   const other=await drawPoint({x:805,y:625});
    await page.mouse.move(other.screen.x,other.screen.y);await get('nw-map').focus();await page.keyboard.press('c');
    await page.mouse.click(other.screen.x,other.screen.y,{button:'right'});assert.equal(await get('nw-selected-id').textContent(),angledId);assert(await get('nw-context-clear').isDisabled());
    await page.keyboard.press('Escape');assert.equal(await get('nw-vertex-mode').inputValue(),'points');assert.deepEqual(await snapshot(),cameraBase);
-   await get('nw-map').focus();await page.keyboard.press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'off');await assertStable();
+   await page.mouse.click(other.screen.x,other.screen.y);assert.equal(await get('nw-vertex-mode').inputValue(),'off');assert.equal(await get('nw-selected-id').textContent(),buildingId);assert.equal(await get('nw-tool-select').getAttribute('aria-pressed'),'true');await assertStable();assert.deepEqual(await snapshot(),cameraBase);
+   await get('nw-map').focus();await page.keyboard.press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'points');
+   await page.keyboard.press('v');assert.equal(await get('nw-vertex-mode').inputValue(),'off');await assertStable();
    // Compact inspector intentionally collapses Find or filter selection.
    // Open its actual disclosure before interacting with the restored picker.
    assert(await get('nw-entity').isEnabled());const focusPicker=get('nw-selection-picker');
    if(await focusPicker.getAttribute('open')===null)await focusPicker.locator('summary').click();
    assert(await get('nw-entity').isVisible());await get('nw-entity').selectOption(buildingId);assert.equal(await get('nw-selected-id').textContent(),buildingId);
    if(wasAdvanced)await get('nw-all-controls').click();
-   console.log('ROYAL_VERTEX_FOCUS '+JSON.stringify({engine:engine.name(),screenAnchor:true,zoomPreserved:true,selectionLocked:true,unlockedOnExit:true}));
+   console.log('ROYAL_VERTEX_FOCUS '+JSON.stringify({engine:engine.name(),screenAnchor:true,zoomPreserved:true,emptyClickPreservesMode:true,contextAndCycleLocked:true,clickExitsAndSelects:true,unlockedOnExit:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }

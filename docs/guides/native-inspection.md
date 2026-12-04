@@ -24,7 +24,7 @@ Use a fresh disposable Schema 12 city and a separate copy of any important save.
 - [ ] Change/delete a copied source or companion; stale clipboard refuses. Open/generate clears clipboard.
 
 ## 4 — Royal Sculptor II
-- [ ] V on a building, parcel, region, settlement and road; preserve current screen position and zoom entering/exiting. Click/right-click another object or press C while active; selection stays locked until exit. Move points and supported edges; V exits without replacing accepted state.
+- [ ] V on a building, parcel, region, settlement and road; preserve current screen position and zoom entering/exiting. Click another selectable object on its solid footprint; vertex mode exits and the new object is selected without a camera shift. Empty-space clicks, right-click and C retain the current target; pending reviews and control hits take priority. Move points and supported edges; V exits without replacing accepted state.
 - [ ] Shift-select adjacent polygon edges and drag one; shared vertex moves exactly once, unselected points stay fixed.
 - [ ] Right-click several pixels off an eligible edge and Insert vertex here; insertion occurs at the projected non-midpoint location. Check diagonal edges, zoom changes, near endpoints and normal-mode absence.
 - [ ] Add a hole and a separate polygon part through right-click; original rings and object ID remain intact.
