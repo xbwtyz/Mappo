@@ -1,0 +1,69 @@
+# Royal Handbook — MappoStudio native editor
+
+Development build 0.4.0-dev · Schema 12 · API 0.43.0.
+Baseline: qualified Royal Lexicon 61e56e739c3d00b592b8cae4d00b0a6b1cb8c3ad, Native Qualification [47423014261](https://github.com/xbwtyz/Mappo/actions/runs/47423014261). Not a release or deployment.
+
+[Manual inspection checklist](native-inspection.md) · [Developer API](../api/0.43.0/reference.md) · [Campaign](../plans/0.4x/royal-renovations.md)
+
+## Start safely
+
+Download the standalone HTML from the exact successful Native Qualification browser artifact, extract it and open in Firefox or Chromium. It runs offline. Use a disposable city or a backup for experiments. Generate a seeded city or enable the roads-only playground. Generate and Open native replace the current world; save important work first. Use Save native to export the accepted project as JSON. Open native accepts only Schema 12; no older-save migration. Undo/redo is bounded session history, not a substitute for portable backups.
+
+## Editing model
+
+Single-click an object to select it. Shift-click to adjust a selection; C cycles overlapping objects at the hovered location. Right-click for contextual commands and overlap selection. The inspector shows object facts and eligible primary actions; More commands and Advanced tools expose additional controls. Zoom with the wheel, drag unoccupied space to pan, use Fit city or Focus selection to frame objects.
+
+A LIVE gesture is a detached, unvalidated drawing. Release or finish drawing to request a verified REVIEW; the accepted city is unchanged until Apply. Read all effects, particularly access changes and retirements. E applies the current review; Escape cancels. Some drawing modes use E first to review, then E to apply. Optional routine gesture auto-commit only applies to eligible strict root-only operations; dependent edits, topology changes and other consent-bound changes still require review. Refusal leaves accepted geometry intact. Save exports accepted state, not an unfinished draft.
+
+## Default keyboard shortcuts
+
+Bindings Q/E/C/X/Y/WASD/arrows/V/P can be customized in editor preferences. Click the map to focus it first. Text entry, modal targeting and pending-review guards take precedence.
+
+| Input | Behavior |
+| --- | --- |
+| Q + left drag | Move selected objects in eligible editing tools |
+| W/A/S/D or arrow keys | Nudge by configured metres; E applies reviewed movement |
+| X / Y | Toggle world-axis movement constraint |
+| E | Apply current review; finish/review eligible drawing or placement |
+| Escape | Cancel current gesture, review or targeting; exit vertex mode when idle |
+| V | Enter/exit vertex mode on one eligible selected object |
+| P | Restore selection-center pivot in ordinary Edit |
+| C | Cycle objects overlapping the hovered map location |
+| Delete | Review object deletion; in vertex point mode, review selected point deletion |
+| Backspace | Remove the latest point during eligible drawing drafts |
+| Ctrl/Cmd+C | Capture reusable selection clipboard |
+| Ctrl/Cmd+V | Start mouse-positioned paste |
+| Ctrl/Cmd+Shift+V | Preview numeric-offset paste |
+| Ctrl/Cmd+Z / Shift+Ctrl/Cmd+Z | Undo / redo accepted edits |
+
+## Move, rotate and resize
+
+Select one or more eligible objects, hold Q and drag, or use numeric offsets. Geographic containment or administrative membership does not implicitly add objects to a group. Rotation uses the top-right circular grip; drag the pivot to set a custom center, or press P to reset. Transform handles track the selected geometry. Local building axes follow its rotation.
+
+Ordinary boundary grips move supporting exterior sides; a corner moves two adjacent supported sides. Unsupported ambiguous boundaries may omit grips; use vertex controls or numeric scale instead. **Holed buildings are the exception:** side and corner resize grips scale all rings and entrance points together about the opposite side/corner, using the rotated local frame when applicable. Territory boundary grips and independent vertex edits do not automatically scale holes. A hole can still be edited separately in vertex mode. Strict access recovery may refuse a transform if no valid connection is found.
+
+## Create and replicate
+
+Right-click open map space, Insert → Building (decorative or functional), Parcel, Region or Settlement. Set available dimensions and initial building orientation, then position the draft and click or E to review. Decorative buildings have no required entrance; functional insertion requires verified service. A valid-looking ghost is not proof of legal placement.
+
+Select up to eight eligible buildings, parcels, regions or settlements. Ctrl/Cmd+C captures the source; Ctrl/Cmd+V begins a mouse stamp. Click or E to review, E to apply. Repeat paste without copying again. Numeric paste and reflected-copy options are available under the copy controls. Copy offsets are bounded to 100 m per axis. Changing or deleting captured source records or their access companions invalidates the clipboard; opening or generating a world clears it. Copied disconnected buildings stay disconnected. Connected copies require legal service. Selected parent/child administrative links remap to the new copies; external parents stay linked to originals, and unselected contents are not recursively copied. In-place territory mirror is not supported.
+
+## Vertices, holes and polygon parts
+
+Select a single area, road or access path; V enters eligible vertex editing. Choose Control points, Polygon edges or Insert on edge / segment. Click a control; Shift-click toggles multiple points or area edges. Drag any selected control to move the selected endpoints together; shared vertices move once. Road/path endpoints use dedicated topology tools, not arbitrary vertex deletion. Right-click within the 14 CSS-pixel capture zone of an unambiguous eligible edge in vertex mode and choose Insert vertex here. The point is projected onto the edge; endpoint/ambiguity checks prevent unintended insertions. Numeric insertion fraction remains available. Review and apply before further editing.
+
+For a selected building, parcel, region or settlement, right-click that object and choose Add hole or Add separate polygon part when available. Click the new ring's vertices; E reviews, E applies, Escape cancels. Backspace removes the last draft vertex. The original rings remain intact. For multipart holes, the clicked polygon determines the target; Advanced tools → Land Liberation also allows explicit polygon number. Geometry and existing access must remain valid. Do not confuse Add hole with full Replace selected boundary.
+
+## Roads and access
+
+Right-click Start road here where available, or use Create road. Click positions or existing junctions to draw a network segment; finish and review with E. Separate networks are allowed. Drag a selected junction toward another to review a weld; inspect resulting topology before Apply. Road shape controls manipulate interior points. Topology controls handle split, merge and retirement when eligible. Not every crossing or junction width change is supported.
+
+For an eligible functional building, Frontage → Pick exterior edge on map allows explicit entrance selection. Existing access must either remain valid or be recovered under the chosen permitted operation. Use explicit disconnect/reconnect/regenerate commands when intended. Strict is the default: no automatic disconnection or demolition without the appropriate verified authorization. Disconnected functional buildings are valid editor state, not connected service.
+
+## Administration, deletion and diagnostics
+
+Land tools expose explicit administrative links, eligible parcel consolidation and an occupant census. Spatial occupation is not ownership. Moving or copying territory boundaries does not automatically move their contents. Select a region/settlement and Delete or Review deletion: its boundary and eligible administrative links are retired, not its member objects. Mixed territory group deletion remains unsupported. Protect records with the existing rule/lock tools; permissions are not a bypass of structural integrity.
+
+On refusal, inspect the exact diagnostic code, plain-language guidance, listed involved records and per-strategy causes. Focus involved records highlights accepted positions, not a fabricated failed destination. Some checks cannot identify a specific record. Expand Exact failed request (copy for bug report) and copy the JSON. Save the native archive, record the build commit, tool, selection and gesture, and include a screenshot. A failed candidate is not proof that all possible edits are impossible.
+
+See the [inspection checklist](native-inspection.md) for manual verification. Automated qualification covers representative behavior, not every possible city or edit.

@@ -1,4 +1,6 @@
-# Mappo User Guide
+# Mappo User Guide (historical)
+
+For New World / Schema 12 / 0.4.0-dev, use the [native editor handbook](native-editor.md) and [manual inspection checklist](native-inspection.md). The instructions below describe older published builds, not the current native editor.
 
 **Stable release:** [v0.2.0](https://github.com/xbwtyz/Mappo/releases/tag/v0.2.0) · [Standalone HTML](../../dist/mappo-0.2.0.html) · [Hosted Pages (separate deployment)](https://xbwtyz.github.io/Mappo/) · [Docs index](../README.md)
 

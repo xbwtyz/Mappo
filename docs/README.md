@@ -10,6 +10,7 @@
 | Organization | [Operation Housekeeping](plans/0.4x/operation-housekeeping.md) |
 | Architecture and engineering | [Open Kingdom developer charter](plans/0.4x/open-kingdom-developer-charter.md) · [Operation Fireproof](plans/0.4x/operation-fireproof.md) |
 | Public API | [Version 0.43.0 reference](api/0.43.0/reference.md) · [Manifest](api/0.43.0/manifest.json) · [Changelog](api/CHANGELOG.md) |
+| Native editor handbook | [Current Schema 12 controls](guides/native-editor.md) · [Manual inspection](guides/native-inspection.md) |
 | Native editing | [Royal Instruments II](plans/0.4x/royal-instruments-ii.md) · [Royal Renaissance](plans/0.4x/royal-renaissance.md) |
 | Network work | [Connected road width reconciliation](plans/0.4x/connected-road-width-reconciliation.md) |
 | Governance and CI | [Development rules](contributing/development-rules.md) · [CI policy](contributing/ci-policy.md) · [Bounded work cycle](contributing/dev-opt-work-cycle.md) |
