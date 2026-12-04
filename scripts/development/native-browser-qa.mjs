@@ -2018,14 +2018,11 @@ for(const engine of [chromium,firefox]){
     await page.mouse.up();assert(await get('nw-apply').isEnabled());
     assert.equal(await get('nw-review-strip').getAttribute('data-state'),'review');
     const held=await get('nw-effects').textContent();assert(held.includes(road.id));
-    // A disabled tool does not dispatch a click or replace the review status.
+    // Selection/tool navigation is now available during review; keep this
+    // particular move pending for the repeated-translation assertion.
     const selectTool=get('nw-tool-select'),selectCommand=get('nw-inspector-select');
-    assert(await selectTool.isDisabled());assert(await selectCommand.isDisabled());
-    assert.equal(await selectTool.getAttribute('title'),'Apply or cancel this edit first');
-    assert.equal(await selectCommand.getAttribute('title'),await selectTool.getAttribute('title'));
+    assert(await selectTool.isEnabled());assert(await selectCommand.isEnabled());
     assert.equal(await selectCommand.getAttribute('aria-describedby'),'nw-inspector-reasons');
-    assert(await get('nw-inspector-reasons').isVisible());
-    assert.match(await get('nw-inspector-reasons').textContent(),/Select: Apply or cancel this edit first/);
     assert.equal(await get('nw-tool-move').getAttribute('aria-pressed'),'true');
     assert.equal(await get('nw-review-strip').getAttribute('data-state'),'review');
     assert(await get('nw-apply').isEnabled());
@@ -2073,9 +2070,9 @@ for(const engine of [chromium,firefox]){
    const rotationEffects=await expectedEffects({operation:'rotate',targetIds:[parcel.id],angleDegrees:30,pivot,allowClearance:false});
    await get('nw-angle').fill('30');await get('nw-rotate').click();assert.equal(await get('nw-effects').textContent(),rotationEffects);
    assert.deepEqual(await page.evaluate(()=>window.Mappo.world.getSnapshot()),base);
-   // Same active tool must not cancel a pending edit, and another tool must be refused.
+   // Same active tool must not cancel a pending edit; another eligible tool is available.
    await get('nw-tool-rotate').click();assert(await get('nw-apply').isEnabled());
-   assert(await get('nw-tool-scale').isDisabled());assert.equal(await get('nw-tool-rotate').getAttribute('aria-pressed'),'true');
+   assert(await get('nw-tool-scale').isEnabled());assert.equal(await get('nw-tool-rotate').getAttribute('aria-pressed'),'true');
    assert.equal(await get('nw-effects').textContent(),rotationEffects);
    await get('nw-map').focus();await page.keyboard.press('d');assert.equal(await get('nw-effects').textContent(),rotationEffects);
    await page.keyboard.press('e');const rotated=await page.evaluate(()=>window.Mappo.world.getSnapshot());
@@ -2377,7 +2374,7 @@ for(const engine of [chromium,firefox]){
    // Existing group translation review, exact effects and retained selection.
    const move=await probe({operation:'group-translate',targetIds:pair.map(e=>e.id),dx:1,dy:0});
    await get('nw-tool-move').click();await get('nw-dx').fill('1');await get('nw-dy').fill('0');await get('nw-preview').click();await reviewed(base,move);
-   assert(await get('nw-tool-groups').isDisabled());await get('nw-cancel').click();assert.deepEqual(await snap(),base);
+   assert(await get('nw-tool-groups').isEnabled());await get('nw-tool-groups').click();assert(await get('nw-apply').isDisabled());assert.deepEqual(await snap(),base);
    await get('nw-tool-groups').click();assert.equal(await get('nw-selection-count').textContent(),'2 selected');
    // Find a qualified alignment pair in the same bounded small fixture.
    const choice=await page.evaluate(ids=>{const a=window.Mappo;for(const x of ids)for(const y of ids){if(x===y)continue;try{const q={operation:'formation',targetIds:[x,y],mode:'left'},r=a.edit.preview(q);a.edit.cancel(r.reviewId);return {q,effects:r.effects};}catch(e){if(e.diagnostic?.code!=='INVALID_INPUT')throw e;}}return null;},parcels.slice(0,8).map(e=>e.id));
@@ -2427,7 +2424,7 @@ for(const engine of [chromium,firefox]){
    await chooseKind('parcel');await chooseEntity(parcel.id);await get('nw-inspector-vertices').click();assert(await get('nw-vertices-panel').isVisible());assert(await get('nw-vertex-mode').evaluate(e=>!!e.closest('#nw-vertices-panel')));
    const insert=await probe({operation:'vertex-insert',edge:{targetId:parcel.id,polygonIndex:0,ringIndex:0,vertexIndex:0},fraction:.5},true);
    await get('nw-vertex-mode').selectOption('insert');await get('nw-vertex-index').selectOption('e:0:0:0');await get('nw-vertex-fraction').fill('0.5');await get('nw-vertex-insert').click();await reviewed(base,insert);
-   assert(await get('nw-tool-land').isDisabled());await get('nw-cancel').click();assert.deepEqual(await snap(),base);
+   assert(await get('nw-tool-land').isEnabled());await get('nw-tool-land').click();assert(await get('nw-apply').isDisabled());assert.deepEqual(await snap(),base);
    await chooseKind('building');await chooseEntity(building.id);await get('nw-inspector-frontage').click();assert(await get('nw-frontage-panel').isVisible());
    const frontage=await probe({operation:'frontage',targetId:building.id,polygonIndex:0,edgeIndex:1},true);
    await get('nw-frontage-edge').selectOption('0:1');await get('nw-frontage-preview').click();await reviewed(base,frontage);await get('nw-cancel').click();
@@ -2490,7 +2487,7 @@ for(const engine of [chromium,firefox]){
    await get('nw-tool-land').click();await get('nw-land-operation').selectOption('create');
    for(const [id,v] of [['nw-land-minx','300'],['nw-land-miny','300'],['nw-land-maxx','320'],['nw-land-maxy','320']])await get(id).fill(v);
    await get('nw-land-preview').click();assert(await get('nw-apply').isEnabled());const effects=await get('nw-effects').textContent();
-   for(const id of ['nw-generate','nw-open','nw-undo','nw-redo','nw-open-api-playground','nw-tool-select'])assert(await get(id).isDisabled(),id+' must retain pending review');
+   for(const id of ['nw-generate','nw-open','nw-undo','nw-redo','nw-open-api-playground'])assert(await get(id).isDisabled(),id+' must retain pending review');
    // Programmatic archive probe still saves accepted state, never proposal.
    const archived=await readCameraArchive();assert.deepEqual(nwCanonicalWorldBytes(archived.project),nwCanonicalWorldBytes(base.world.project));
    assert.deepEqual(await snap(),base);assert(await get('nw-apply').isEnabled());assert.equal(await get('nw-effects').textContent(),effects);

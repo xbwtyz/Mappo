@@ -76,6 +76,24 @@ for(const engine of [chromium,firefox]){
   assert.deepEqual(await snapshot(),base);
   assert(await get('nw-apply').isEnabled());
   await get('nw-cancel').click();assert.deepEqual(await snapshot(),base);
+  // Freedom of Interaction: selecting another accepted object or switching
+  // tools cancels the old token, while zoom and reselecting the active tool
+  // preserve it. No automatic publication or history change.
+  {
+   const h=await page.evaluate(()=>window.Mappo.edit.history());
+   const ids=base.project.world.entities.filter(e=>e.kind==='parcel').slice(0,2).map(e=>e.id);
+   await get('nw-tool-move').click();
+   const review=async()=>page.evaluate(id=>window.Mappo.edit.preview({operation:'translate',targetId:id,dx:1,dy:0}),ids[0]);
+   const stale=async r=>{assert.equal(await page.evaluate(r=>{try{window.Mappo.edit.apply(r.reviewId,r.effects.map(e=>e.id));return 'accepted';}catch(e){return e.diagnostic?.code;}},r),'STALE_REVIEW');};
+   const first=await review();await get('nw-tool-move').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-zoom-in').click();assert(await get('nw-apply').isEnabled());
+   await get('nw-entity').selectOption(ids[1]);assert.equal(await get('nw-selected-id').textContent(),ids[1]);assert(await get('nw-apply').isDisabled());await stale(first);
+   const second=await review();await get('nw-tool-rotate').click();assert(await get('nw-apply').isDisabled());await stale(second);
+   const third=await review();await get('nw-clear').click();assert(await get('nw-apply').isDisabled());await stale(third);
+   assert.deepEqual(await snapshot(),base);assert.deepEqual(await page.evaluate(()=>window.Mappo.edit.history()),h);
+   await get('nw-tool-select').click();await get('nw-fit').click();
+   console.log('ROYAL_FREEDOM '+JSON.stringify({engine:engine.name(),selection:true,toolSwitch:true,clear:true,sameToolPreserved:true,zoomPreserved:true,staleRejected:true,historyUnchanged:true}));
+  }
   await page.evaluate(()=>window.Mappo.edit.preview({operation:'translate',targetId:window.__scoutParcel,dx:1,dy:0}));
   await get('nw-apply').click();
   const moved=await snapshot();
