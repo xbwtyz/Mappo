@@ -2,7 +2,8 @@
 
 ## 0.43.0 — Royal Lands acceptance improvements (candidate)
 
-- `building-create`, `edit.buildingCreate`; native region and settlement translation, rotation and scale roots. Context Insert menu. Qualification pending.
+- `building-create`, `edit.buildingCreate`; native region and settlement translation, rotation and scale roots. Context Insert menu.
+- RL-A2 candidate: mixed territory group translation, rotation and scaling with explicit selection and unchanged ownership. Existing request shapes and capabilities; normal Scout qualification pending.
 
 ## 0.42.0 — Royal Law II authority audit (candidate)
 

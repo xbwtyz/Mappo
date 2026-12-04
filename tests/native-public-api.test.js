@@ -89,7 +89,7 @@ test('group API rejects malformed or unsupported intent without dispatch or muta
  for(const value of malformed){assert.throws(()=>api.edit.preview(value));assert.equal(host.view(),before);assert.equal(host.history().undo,0);}
  const accessor={...q};Object.defineProperty(accessor,'allowClearance',{enumerable:true,get(){throw Error('getter executed');}});
  assert.throws(()=>api.edit.preview(accessor),/unsupported group request field/);
- assert.throws(()=>api.edit.preview({...q,targetIds:[ids[0],api.world.getEntities('region')[0].id]}),/unsupported selected root/);
+ assert.throws(()=>api.edit.preview({...q,targetIds:[ids[0],api.world.getEntities('accessPath')[0].id]}),/unsupported selected root/);
 });
 test('group API recovery uses existing consent-bound coordinator',()=>{
  const {host,api,review}=fixture(),before=host.view(),ids=api.world.getEntities('road').map(e=>e.id);
@@ -1857,4 +1857,33 @@ test('Royal Lands acceptance: insert decorative building and transform independe
   api.edit.undo();api.edit.redo();assert.deepEqual(host.view().document.project,after);
   apply({operation:'policy',kind:'lock',targetId:id,aspect:'pose',enabled:true});const locked=host.view();assert.throws(()=>api.edit.preview(q),e=>e.diagnostic?.code==='AUTHORITY_RESTRICTION');assert.equal(host.view(),locked);
  }
+});
+
+test('RL-A2 mixed territory transforms share exact consent, explicit selection and history',()=>{
+ const {api,host}=fixture(),apply=q=>{const r=api.edit.preview(q);return api.edit.apply(r.reviewId,r.effects.map(e=>e.id));};
+ const bounds={minX:7000,minY:7000,maxX:7010,maxY:7010};
+ const region=apply({operation:'container-create',containerKind:'region',...bounds}).effects[0].id;
+ const settlement=apply({operation:'container-create',containerKind:'settlement',minX:6990,minY:6990,maxX:7030,maxY:7030}).effects[0].id;
+ const parcel=apply({operation:'land-create',minX:7100,minY:7100,maxX:7110,maxY:7110}).effects[0].id;
+ const building=apply({operation:'building-create',...bounds,height:3}).effects[0].id;
+ const ids=[region,settlement,parcel,building],selected=new Set(ids),pivot={x:7000,y:7000};
+ const base=host.view().document.project;
+ const requests=[{operation:'group-translate',targetIds:ids,dx:10,dy:20,directOnly:true},{operation:'rotate',targetIds:ids,angleDegrees:90,pivot},{operation:'scale',mode:'group',targetIds:ids,factor:2,pivot},{operation:'scale',mode:'group',targetIds:ids,factorX:.5,factorY:2,pivot}];
+ for(const q of requests){
+  const before=host.view(),r=api.edit.preview(q);
+  assert.equal(host.view(),before);assert.deepEqual(r.effects.map(e=>e.id).sort(),[...ids].sort());
+  assert.throws(()=>api.edit.apply(r.reviewId,[]),e=>e.diagnostic?.code==='CONSENT_REQUIRED');
+  apply(q);const after=host.view().document.project;
+  assert.deepEqual(after.world.entities.filter(e=>!selected.has(e.id)),base.world.entities.filter(e=>!selected.has(e.id)));
+  assert.deepEqual(after.world.relations,base.world.relations);assert.deepEqual(after.world.allocation,base.world.allocation);
+  const map=p=>q.operation==='group-translate'?{...p,x:p.x+q.dx,y:p.y+q.dy}:q.operation==='rotate'?{...p,x:pivot.x-(p.y-pivot.y),y:pivot.y+(p.x-pivot.x)}:{...p,x:pivot.x+(p.x-pivot.x)*(q.factorX??q.factor),y:pivot.y+(p.y-pivot.y)*(q.factorY??q.factor)};
+  for(const id of [region,settlement,parcel]){
+   const prior=before.document.project.world.entities.find(e=>e.id===id);
+   const now=after.world.entities.find(e=>e.id===id);
+   assert.deepEqual(now.geometry.polygons,prior.geometry.polygons.map(p=>({outer:p.outer.map(map),holes:p.holes.map(h=>h.map(map))})));
+  }
+  api.edit.undo();assert.deepEqual(host.view().document.project,before.document.project);api.edit.redo();assert.deepEqual(host.view().document.project,after);
+ }
+ apply({operation:'policy',kind:'lock',targetId:region,aspect:'pose',enabled:true});
+ const locked=host.view();assert.throws(()=>api.edit.preview(requests[0]),e=>e.diagnostic?.code==='AUTHORITY_RESTRICTION');assert.equal(host.view(),locked);
 });

@@ -16,7 +16,11 @@ test('canonical immutable group intent refuses malformed roots and displacement'
  assert(Object.isFrozen(i)&&Object.isFrozen(i.targetIds));assert.deepEqual(q,before);
  for(const bad of [req([a.id]),req([a.id,a.id]),req([a.id,b.id],0,0),req([a.id,b.id],Infinity,0),req([a.id,b.id],0,Infinity),req([a.id,b.id],NaN,1),req([a.id,,b.id]),req([a.id,42]),{...req([a.id,b.id]),extra:1}])assert.throws(()=>nwNormalizeGroupIntent(bad),/Native group/);
  assert.throws(()=>nwInventoryGroupTranslation(p,req([a.id,'unknown'])),/unknown selected root/);
- assert.throws(()=>nwInventoryGroupTranslation(p,req([a.id,entities(p,'region')[0].id])),/unsupported selected root/);
+ assert.throws(()=>nwInventoryGroupTranslation(p,req([a.id,entities(p,'accessPath')[0].id])),/unsupported selected root/);
+ const territories=['region','settlement'].map(kind=>entities(p,kind)[0]);
+ const territoryInventory=nwInventoryGroupTranslation(p,req(territories.map(e=>e.id)));
+ assert.deepEqual(territoryInventory.mandatoryEffects,territories.map(e=>({id:e.id,kind:e.kind,action:'translate',actor:'manual'})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0));
+ assert.deepEqual(territoryInventory.affectedRoads,[]);assert.deepEqual(territoryInventory.affectedAccessPaths,[]);
  const road=entities(p,'road')[0];road.geometry.interior.push({x:1,y:2,z:0});
  const bent=nwInventoryGroupTranslation(p,req([a.id,road.id]));assert.equal(bent.affectedRoads.find(r=>r.id===road.id).rigid,true);
 });

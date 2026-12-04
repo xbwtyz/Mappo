@@ -26,7 +26,7 @@ export function nwLiveGroupTranslation(plan,project,targetIds,reassignments=[]){
  if(selected.size!==targetIds.length)return null;
  for(const id of selected){
   const e=entities.get(id);
-  if(!e||!['building','parcel','road','junction'].includes(e.kind))return null;
+  if(!e||!['building','parcel','road','junction','region','settlement'].includes(e.kind))return null;
   if(e.kind==='junction')moved.add(id);
   if(e.kind==='road'){moved.add(e.payload.startId);moved.add(e.payload.endId);}
  }

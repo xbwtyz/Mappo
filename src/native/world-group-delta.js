@@ -97,7 +97,7 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
  const shift=p=>{m.spend();const x=p.x+i.dx||0,y=p.y+i.dy||0;if(i.dx&&x===p.x||i.dy&&y===p.y)nwGroupDeltaFail('unrepresentable displacement');return {...p,x,y};};
  for(const id of selected){
   m.spend();const e=old.get(id);
-  if(!e||!['parcel','building','junction','road'].includes(e.kind))nwGroupDeltaFail('invalid selected root: '+id);
+  if(!e||!['parcel','building','junction','road','region','settlement'].includes(e.kind))nwGroupDeltaFail('invalid selected root: '+id);
   if(e.kind==='junction')junctions.add(id);
   if(e.kind==='road'){junctions.add(e.payload.startId);junctions.add(e.payload.endId);}
  }
@@ -117,9 +117,9 @@ function nwVerifyGroupMovementRecords(base,after,request,plan,reported,m,authori
    if(!eq({...e,geometry:{...e.geometry,transform:shift(e.geometry.transform)}},n))nwGroupDeltaFail('exact building displacement differs: '+e.id);
    mark(e,'translate');continue;
   }
-  if(selected.has(e.id)&&e.kind==='parcel'){
+  if(selected.has(e.id)&&['parcel','region','settlement'].includes(e.kind)){
    const polygons=e.geometry.polygons.map(p=>{m.spend();return {outer:p.outer.map(shift),holes:p.holes.map(h=>h.map(shift))};});
-   if(!eq({...e,geometry:{...e.geometry,polygons}},n))nwGroupDeltaFail('exact parcel displacement differs: '+e.id);
+   if(!eq({...e,geometry:{...e.geometry,polygons}},n))nwGroupDeltaFail('exact area displacement differs: '+e.id);
    mark(e,'translate');continue;
   }
   if(e.kind!=='accessPath'&&!eq(e,n))nwGroupDeltaFail('unrelated entity changed: '+e.id);
@@ -234,7 +234,7 @@ export function nwVerifyGroupDelta(base,after,request,plan,reported,m=nwCreateSt
  const old=nwGroupDeltaIndex(a.entities,m),next=nwGroupDeltaIndex(b.entities,m),edges=nwGroupDeltaIndex(a.relations,m),newEdges=nwGroupDeltaIndex(b.relations,m),selected=new Set(i.targetIds),junctions=new Set(),protectedIds=new Set(i.targetIds),affectedRoads=[],movedBuildings=[],roots=[],consumers=new Map(),bindings=new Map();
  for(const id of selected){
   m.spend();const e=old.get(id),n=next.get(id);
-  if(!e||!n||!['road','junction','building','parcel'].includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)nwGroupDeltaFail('selected root missing or unsupported: '+id);
+  if(!e||!n||!['road','junction','building','parcel','region','settlement'].includes(e.kind)||e.kind==='road'&&e.geometry.interior.length)nwGroupDeltaFail('selected root missing or unsupported: '+id);
   if(e.kind==='junction')junctions.add(id);
   if(e.kind==='road'){junctions.add(e.payload.startId);junctions.add(e.payload.endId);}
   if(e.kind==='building')movedBuildings.push(nwGeometryWorldPolygons(n,m));

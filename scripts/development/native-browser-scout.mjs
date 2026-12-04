@@ -613,13 +613,13 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual(await snapshot(),lawBase);console.log('ROYAL_LAW_AUDIT '+JSON.stringify({engine:engine.name(),readOnly:true,scope:true,decisions:18,apiParity:true}));
   }
   {
-   let insertionBase=await setupDraw();await get('nw-tool-select').click();
+   let insertionBase=await setupDraw();const insertedIds=[];await get('nw-tool-select').click();
    for(const kind of ['building','parcel','region','settlement']){
     const point=await drawPoint({x:80,y:40});await page.mouse.click(point.screen.x,point.screen.y,{button:'right'});
     await get('nw-context-insert').click();
     for(const option of ['building','parcel','region','settlement'])assert(await get('nw-context-insert-'+option).isVisible());
     await get('nw-context-insert-'+kind).click();assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),insertionBase);
-    await get('nw-map').focus();await page.keyboard.press('e');const inserted=await snapshot(),added=inserted.project.world.entities.find(e=>!insertionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(added.kind,kind);
+    await get('nw-map').focus();await page.keyboard.press('e');const inserted=await snapshot(),added=inserted.project.world.entities.find(e=>!insertionBase.project.world.entities.some(x=>x.id===e.id));assert.equal(added.kind,kind);insertedIds.push(added.id);
     if(kind==='building')assert.equal(added.payload.functionalClass,'decorative');
     if(['region','settlement'].includes(kind)){
      await get('nw-kind').selectOption(kind);await get('nw-entity').selectOption(added.id);
@@ -629,7 +629,16 @@ for(const engine of [chromium,firefox]){
      await get('nw-tool-select').click();insertionBase=translated;
     }else insertionBase=inserted;
    }
-   console.log('ROYAL_LANDS_ACCEPTANCE '+JSON.stringify({engine:engine.name(),insertMenu:true,allFourKinds:true,move:true,rotateControl:true,resizeControl:true}));
+   const groupBefore=await snapshot();
+    await page.evaluate(ids=>window.Mappo.edit.preview({operation:'group-translate',targetIds:ids,dx:10,dy:5,directOnly:true}),insertedIds);
+    assert(await get('nw-preview').isEnabled());assert(await get('nw-rotate').isEnabled());assert(await get('nw-group-scale').isEnabled());assert(await get('nw-axis-scale').isEnabled());
+    assert(await get('nw-retire').isDisabled());assert(await get('nw-copy').isDisabled());assert.deepEqual(await snapshot(),groupBefore);
+    await get('nw-apply').click();const groupAfter=await snapshot();
+    for(const id of insertedIds)assert.notDeepEqual(groupAfter.project.world.entities.find(e=>e.id===id).geometry,groupBefore.project.world.entities.find(e=>e.id===id).geometry);
+    assert.deepEqual(groupAfter.project.world.entities.filter(e=>!insertedIds.includes(e.id)),groupBefore.project.world.entities.filter(e=>!insertedIds.includes(e.id)));
+    assert.deepEqual(groupAfter.project.world.relations,groupBefore.project.world.relations);
+    console.log('ROYAL_ASSEMBLY '+JSON.stringify({engine:engine.name(),mixedTranslation:true,rotationControl:true,groupScaleControl:true,independentAxisControl:true,unchangedOccupants:true}));
+    console.log('ROYAL_LANDS_ACCEPTANCE '+JSON.stringify({engine:engine.name(),insertMenu:true,allFourKinds:true,move:true,rotateControl:true,resizeControl:true}));
   }
   // RC-7B: prove the actual compiled editor uses the ratified path, not
   // merely the test host. Same fixture, real public Review/Apply, exact

@@ -3,7 +3,7 @@ import { NwDiagnosticError } from './world-diagnostic.js';
 // RE-7B: detached group intent and dependency inventory, not a candidate or receipt.
 // Input base is an already validated native project. Never mutate or authorize it here.
 import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
-const NW_GROUP_KINDS=['parcel','building','road','junction'];
+const NW_GROUP_KINDS=['parcel','building','road','junction','region','settlement'];
 function nwGroupFail(s,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,'Native group: '+s,evidence);}
 // Bottom-up merge passes have a fixed, bounded charge for a given count:
 // one copied item per pass, at most one comparison per item. Precharge

@@ -28,7 +28,7 @@ export function nwStageGroupRoots(base,request,m){
   if(e.kind==='junction')replace(original,{...original.geometry,position:movedPoint(original.geometry.position)});
   else if(e.kind==='road'&&e.actor==='manual'&&original.geometry.interior.length)replace(original,{...original.geometry,interior:original.geometry.interior.map(movedPoint)});
   else if(e.kind==='building')replace(original,{...original.geometry,transform:movedPoint(original.geometry.transform)});
-  else if(e.kind==='parcel'){
+  else if(['parcel','region','settlement'].includes(e.kind)){
    const ring=ps=>ps.map(movedPoint);
    replace(original,{...original.geometry,polygons:original.geometry.polygons.map(p=>{m.spend();return {outer:ring(p.outer),holes:p.holes.map(ring)};})});
   }
