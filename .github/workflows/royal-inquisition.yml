@@ -97,6 +97,9 @@ jobs:
       - name: Run all eight Royal Replication Trials
         if: inputs.profile == 'deep' && matrix.lane == 1
         run: timeout 480s node scripts/development/royal-replication-trials.mjs
+      - name: Royal Multiplication capacity and geometry research
+        if: inputs.profile == 'deep' && matrix.lane == 2
+        run: timeout 180s node scripts/development/royal-multiplication.mjs
       - name: Preserve lane evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
