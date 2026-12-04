@@ -868,7 +868,9 @@ for(const engine of [chromium,firefox]){
       await get('nw-copy-mode').selectOption('copy');await get('nw-map').focus();await page.keyboard.press('Control+c');
       assert.match(await get('nw-clipboard-status').textContent(),/reusable/);
       const destination=await drawPoint({x:(Math.min(...ring.map(p=>p.x))+Math.max(...ring.map(p=>p.x)))/2+20,y:(Math.min(...ring.map(p=>p.y))+Math.max(...ring.map(p=>p.y)))/2});
-      await page.keyboard.press('Control+v');assert.match(await get('nw-preview-label').textContent(),/LIVE.*paste/);assert(await get('nw-apply').isDisabled());
+      // drawPoint exports an archive via the Save button, which owns focus.
+      await get('nw-map').focus();assert(await get('nw-map').evaluate(node=>node===document.activeElement));
+      await page.keyboard.press('Control+v');assert.match(await get('nw-preview-label').textContent(),/LIVE.*paste/,await get('nw-status').textContent());assert(await get('nw-apply').isDisabled());
       await page.mouse.move(destination.screen.x,destination.screen.y);assert.deepEqual(await snapshot(),groupAfter);
       await page.mouse.click(destination.screen.x,destination.screen.y);assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());
       assert.deepEqual(await snapshot(),groupAfter);await page.keyboard.press('Escape');assert.deepEqual(await snapshot(),groupAfter);
