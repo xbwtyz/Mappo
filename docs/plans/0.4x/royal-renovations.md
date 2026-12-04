@@ -1,0 +1,61 @@
+# Royal Renovations — Age of Refinement
+
+Owner authorized RR-01 Royal Inspection after qualified Third Inquisition. Royal Law II RW-1B remains suspended until explicit owner authorization. Schema 12, API 0.43.0, Treasury 2M Review / 4M Apply, public API, exact consent and independent world verification unchanged. No legacy migration, hierarchy tree, optimization campaign, full CI or Inquisition dispatch.
+
+## RR-01 baseline
+
+Exact source dc1284a21d212bd0d7b0b6b7becb6f3dd61dd8fd; [Scout](https://github.com/xbwtyz/Mappo/actions/runs/47260193906) and [Sentinel](https://github.com/xbwtyz/Mappo/actions/runs/47260193960) passed. [Playable Scout artifact](https://github.com/xbwtyz/Mappo/actions/runs/47260193906/artifacts/15806695418) contains standalone HTML, SHA-256 5a7e925511b79693a146526fb1269b4792c79f487a36e28d71765b9ef9543c4c, 971910 bytes, manifest source verified. Both Chromium and Firefox report offline generation, render, API, review, history, archive, invalid-state preservation and representative rotation. Third Inquisition passed at runtime-equivalent e0221bd; not exhaustive. No manual owner acceptance claimed.
+
+## Capability inventory and acceptance checklist
+
+Use fresh small city seed 42, medium city seed 42, roads-only playground, and a saved copy for destructive experiments. Start with default bindings/preferences, then repeat relevant cases with snapping and custom keys. Record browser, viewport, source, seed or archive, selected IDs, steps, expected/observed, diagnostic and screenshot. Clean refusals of invalid edits are passes; unsupported documented functionality is a gap, not corruption. Every accepted edit must preserve unrelated records, match reviewed effects, undo/redo and survive archive reopen. No production edits in RR-01.
+
+| ID | Manual action | Expected |
+| --- | --- | --- |
+| I01 | Generate small/medium/large and roads-only; fit, pan, zoom | Render and pick align; roads-only has no buildings; no frozen UI |
+| I02 | Single-click each entity kind, Shift-click, Shift-drag marquee | Exact selected objects; no accidental movement |
+| I03 | Overlapping building/parcel/region/settlement; cycle C, right-click overlap/select/add | Selected lower layer or group preserved; cycle picks next eligible hit |
+| I04 | Hide layers, pick, marquee and snap; explicitly select hidden object | Hidden layers excluded from picking/snap; explicit selection reveals layer |
+| I05 | Q-drag, release, E; repeat; refine pending drag then E | Requested destination; no snapback or premature accepted mutation |
+| I06 | WASD/arrows; change nudge increment; Escape during live drag | Correct world displacement; cancellation restores accepted pose |
+| I07 | Move parcel, region, settlement and mixed selection | Only selected roots move; geographic occupancy not administrative ownership |
+| I08 | Rotate building twice 90 degrees then oblique; mixed group and custom pivot | Correct arbitrary rotation; valid access repaired or clean refusal |
+| I09 | Uniform corner and independent edge resizing; rotated building local axes | Correct dimensions and pivot; no unintended shear or lost entrance |
+| I10 | Scale group geometry and spacing separately; align formation | Correct selected-root geometry/spacing and no unrelated changes |
+| I11 | Right-click Insert decorative/functional building, parcel, region, settlement | Appropriate reviewed creation; no automatic ownership; functional access or valid explicit refusal |
+| I12 | Copy/duplicate 1 and mixed 2–8 parcels/buildings; mirror | New IDs for copies, original unchanged; mirror preserves identities; valid access/relationships |
+| I13 | Try copy then unrelated accepted edit then paste; try disconnected building and territory copying | Record current limits; clipboard invalidation and unsupported replication are not silent corruption |
+| I14 | Right-click open map, start road; click new nodes then existing junction; separate road | Explicit reviewed network, correct endpoints, isolated roads allowed |
+| I15 | Drag junction toward junction, weld, create crossing, split/merge road | Valid topology, no dangling invalid edges or unintended retirement |
+| I16 | Bend road, move shared junction, rotate road, widen/narrow served road | Geometry valid, reviewed access repair or clear refusal |
+| I17 | Select functional frontage on map; move toward closer road and across serving road | Legal entrance, reasonable route length, eligible provider and explicit reviewed changes |
+| I18 | Disconnect/reconnect/regenerate access; edit path vertices | Explicit connectivity state; no silent loss, valid terminal and entrance |
+| I19 | Draw polygon land, hole and multipart; drag vertex, insert/delete vertex, shared-edge reshape | Requested valid boundaries; invalid self-intersection refuses; unrelated contents preserved |
+| I20 | Building vertex/edge reshape, including frontage-adjacent edge | Valid geometry and entrance; otherwise precise refusal |
+| I21 | Delete single/group building/parcel/road/junction; retire region/settlement via Land | Exact reviewed retirements; surviving contents and permitted relationships preserved |
+| I22 | Land census before/after movement; explicit admin attach/detach | Geography and ownership separate; correct accepted snapshot |
+| I23 | Lock geometry or pose, attempt prohibited action, cancel, wrong/stale consent via API playground | Clean refusal, unchanged accepted world; no UI bypass |
+| I24 | Undo/redo mixed creation/movement/deletion; export/reopen archive; reset cancel | History restores expected semantics, IDs never reused, explicit replacement |
+| I25 | Inspector, context commands, keyboard focus, tool changes, diagnostics, recovery at desktop/ultrawide | Visible applicable controls; clear disabled reasons; no trapped focus |
+| I26 | Save preferences/reload; custom shortcuts, geometry/grid/angle snap | Correct settings retained, no saved edit authority |
+| I27 | Repeat difficult historical movement/rotation/access cases from actual owner saves | Reproducible outcomes; preserve exact archive and intent for regression |
+
+## Persistent defect and capability-gap register
+
+Statuses: source-confirmed gap, reported/unreproduced, reproduced, fixing, qualified, owner-accepted, deferred. Severity: P0 corruption/data loss or authority bypass; P1 core workflow blocked; P2 usability/capability; P3 polish. Source inspection is not a manual reproduction. Promote to defect only when intended behavior and actual failure are established.
+
+| ID | Classification | Evidence | Proposed disposition |
+| --- | --- | --- | --- |
+| RR-G01 | P2 source-confirmed UI gap | preview-app.js context retire permits only parcel/building/road/junction; Royal Lands supports single container retirement via Land | RR-02/09 expose consistent eligible single-container action; group retirement separate |
+| RR-G02 | P2 source-confirmed limitation | preview-app.js clipboard bound to accepted view; paste unavailable after accepted edit | RR-05 design explicit stable copy snapshot semantics before changing |
+| RR-G03 | P2 source-confirmed capability limitation | world-replication.js supports 1–8 parcel/building roots, requires exclusive connected route for functional building; no territory/road topology replication | RR-05 review desired scope; preserve authority and explicit relations |
+| RR-G04 | P2 open usability risk | insertion is existing default rectangle and immediate reviewed creation; richer pointer placement/dimensions not established | RR-04 inspect and design |
+| RR-G05 | P2 open verification gap | previous historical bug patterns tested synthetically; exact owner saves not all replayed | collect owner evidence and add minimal ordinary regressions when reproduced |
+
+No confirmed new production defect from RR-01 static audit alone. Manual checklist pending owner execution. Existing limits do not constitute authorization to relax safety.
+
+## Proposed next operations
+
+RR-02 Royal Hand: select/drag/overlap/snap/cancel consistency. RR-03 Royal Transformer: resize, rotate, pivot, repeated and mixed transforms. RR-04 Royal Foundry: contextual insertion and placement. RR-05 Royal Replicator: bounded copy workflow and approved capability gaps. RR-06 Royal Roadworks: road editing and topology. RR-07 Royal Passage: access quality/frontage and explicit service. RR-08 Royal Sculptor II: vertices/edges/boundary editing. RR-09 Royal Housekeeping: practical inspector, controls and diagnostics. RR-10 Royal Grand Opening: consolidated build, feature/API documentation and owner acceptance.
+
+Proposed batches RR-02/03, RR-04/05, RR-06/07, RR-08/09, RR-10; actual defect evidence may change priority. RR-01 authorized; subsequent features scoped before implementation. Ordinary Scout for qualification, no additional exploratory dispatch without specific permission.

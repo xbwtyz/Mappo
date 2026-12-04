@@ -62,3 +62,5 @@ Royal Lands: RL-4A qualified at `33238de48234c9c367f803c1dce328780781d95a`; RL-4
 Royal Law II: RW-1A authority audit submitted, API 0.42.0. RW-1B scope impact proof next.
 
 Owner acceptance detour RL-A1: Insert submenu and independent container transforms submitted; Royal Law II RW-1B paused.
+
+Royal Renovations: [RR-01 Royal Inspection and defect register](0.4x/royal-renovations.md) opened after Operation Heresy qualification; owner manual acceptance pending. Royal Law II remains suspended.
