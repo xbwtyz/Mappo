@@ -1081,6 +1081,21 @@ for(const engine of [chromium,firefox]){
    assert.deepEqual(chiselAfter.project.world.relations,chiselBase.project.world.relations);
    assert.deepEqual(chiselAfter.project.world.entities.filter(e=>e.id!==chiselId),chiselBase.project.world.entities.filter(e=>e.id!==chiselId));
    console.log('ROYAL_CHISEL '+JSON.stringify({engine:engine.name(),shiftMultiEdge:true,sharedEndpointOnce:true,reviewImmutable:true,exactMovement:true}));
+   // Append a hole to the existing region, preserving the accepted outer ring.
+   await get('nw-kind').selectOption('region');await get('nw-entity').selectOption(chiselId);await get('nw-tool-select').click();await get('nw-fit').click();
+   const engravingBase=await snapshot(),engravingPolygon=entity(engravingBase,chiselId).geometry.polygons[0];
+   const holePoints=[];for(const p of [{x:716,y:612},{x:738,y:612},{x:738,y:628},{x:716,y:628}])holePoints.push(await drawPoint(p));
+   await get('nw-land-draw-kind').selectOption('append-hole');await get('nw-land-draw-polygon').fill('1');await get('nw-land-draw-start').click();
+   assert.match(await get('nw-preview-label').textContent(),/LIVE.*land drawing/);assert(await get('nw-land-draw-part').isDisabled());
+   for(const p of holePoints)await page.mouse.click(p.screen.x,p.screen.y);
+   assert.deepEqual(await snapshot(),engravingBase);
+   await get('nw-map').focus();await page.keyboard.press('e');assert(await get('nw-apply').isEnabled(),await get('nw-status').textContent());assert.deepEqual(await snapshot(),engravingBase);
+   await get('nw-map').focus();await page.keyboard.press('e');
+   const engraved=await snapshot(),engravedPolygon=entity(engraved,chiselId).geometry.polygons[0];
+   assert.deepEqual(engravedPolygon.outer,engravingPolygon.outer);assert.equal(engravedPolygon.holes.length,engravingPolygon.holes.length+1);assert.equal(engravedPolygon.holes.at(-1).length,4);
+   assert.deepEqual(engraved.project.world.relations,engravingBase.project.world.relations);assert.deepEqual(engraved.project.world.entities.filter(e=>e.id!==chiselId),engravingBase.project.world.entities.filter(e=>e.id!==chiselId));
+   await get('nw-undo').click();assert.deepEqual((await snapshot()).project,engravingBase.project);await get('nw-redo').click();assert.deepEqual((await snapshot()).project,engraved.project);
+   console.log('ROYAL_ENGRAVER '+JSON.stringify({engine:engine.name(),appendHole:true,originalOuter:true,reviewImmutable:true,undoRedo:true}));
    await setupDraw();
    console.log('ROYAL_CLIPBOARD '+JSON.stringify({engine:engine.name(),unrelatedEdit:true,repeatedPaste:true,exactPose:true,reviewCancel:true,sessionReset:true}));
   }

@@ -1,5 +1,5 @@
 import {nwEditorRoutineVertexGesture} from '../src/native/preview-app.js';
-import {nwEditorRoutineGesture,nwCaptureClipboard,nwClipboardState,nwStampSource,nwStampSample} from '../src/native/preview-app.js';
+import {nwEditorRoutineGesture,nwCaptureClipboard,nwClipboardState,nwStampSource,nwStampSample,nwLandRingAddition} from '../src/native/preview-app.js';
 import {NW_PREF_KEY,NW_PREF_LIMIT,nwPreferenceDefaults,nwValidatePreferences,nwPreferenceDirection,nwLoadPreferences,nwSavePreferences} from '../src/native/preview-preferences.js';
 import { nwGetDiagnostic } from '../src/native/world-diagnostic.js';
 import test from 'node:test';
@@ -561,4 +561,13 @@ test('territory clipboard and live stamp include region and settlement boundarie
  const plan={areas:[region,settlement].map(e=>({id:e.id,kind:e.kind,polygons:e.geometry.polygons}))};
  const stamp=nwStampSample(nwStampSource(plan,['r','s'],'copy'),{x:22,y:2});
  assert(stamp.valid);assert.equal(stamp.areas.length,2);assert.deepEqual(stamp.areas[0].polygons[0].outer[0],{x:20,y:0});
+});
+
+test('Royal Engraver appends one ring to the chosen polygon without replacing existing geometry',()=>{
+ const rect=(x,y,w)=>[{x,y},{x:x+w,y},{x:x+w,y:y+w},{x,y:y+w}];
+ const polygons=[{outer:rect(0,0,20),holes:[rect(2,2,2).reverse()]},{outer:rect(30,0,20),holes:[]}],original=JSON.stringify(polygons),hole=rect(35,5,4);
+ const appended=nwLandRingAddition(polygons,hole,'hole',1);assert.deepEqual(appended[0],polygons[0]);assert.deepEqual(appended[1].outer,polygons[1].outer);assert.deepEqual(appended[1].holes,[hole.slice().reverse()]);
+ const part=rect(60,0,10).reverse(),more=nwLandRingAddition(appended,part,'outer');
+ assert.deepEqual(more.slice(0,2),appended);assert.deepEqual(more[2],{outer:part.slice().reverse(),holes:[]});
+ assert.equal(JSON.stringify(polygons),original);assert.throws(()=>nwLandRingAddition(polygons,hole,'hole',2));assert.throws(()=>nwLandRingAddition(polygons,[],'outer'));assert.throws(()=>nwLandRingAddition(polygons,[hole[0],hole[0],hole[1]],'hole',1));
 });

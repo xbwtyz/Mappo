@@ -128,6 +128,18 @@ export function nwEditorConnectivityText(review){
  }else if(op==='access-regenerate'&&review.intent.transferPolicy===true)message+=' | No direct rules to transfer';
  return message;
 }
+// Construct a detached ring addition. Existing rings are never rewritten.
+export function nwLandRingAddition(polygons,points,ring,polygonIndex=polygons.length-1){
+ if(!['outer','hole'].includes(ring)||points.length<3||points.length>NW_LIMITS.vertices||new Set(points.map(p=>p.x+','+p.y)).size!==points.length||points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))throw new NwDiagnosticError('INVALID_INPUT','Draw at least three distinct ring vertices',{},'editor');
+ if(ring==='outer'&&polygons.length>=NW_LIMITS.polygons||ring==='hole'&&(!Number.isInteger(polygonIndex)||polygonIndex<0||polygonIndex>=polygons.length||polygons[polygonIndex].holes.length>=NW_LIMITS.rings-1))throw new NwDiagnosticError('INVALID_INPUT','Choose an eligible polygon with capacity for the new ring',{},'editor');
+ const r=points.map(p=>({x:p.x,y:p.y})),origin=r[0];let sum=0;
+ for(let i=1;i<r.length-1;i++)sum+=(r[i].x-origin.x)*(r[i+1].y-origin.y)-(r[i].y-origin.y)*(r[i+1].x-origin.x);
+ if(!Number.isFinite(sum)||!sum)throw new NwDiagnosticError('GEOMETRIC_CONFLICT','Ring has no oriented area',{},'editor');
+ if((sum>0)!==(ring==='outer'))r.reverse();
+ const result=polygons.map(p=>({outer:p.outer,holes:[...p.holes]}));
+ if(ring==='outer')result.push({outer:r,holes:[]});else result[polygonIndex].holes.push(r);
+ return result;
+}
 export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  const el=id=>doc.getElementById(id),canvas=el('nw-map'),ctx=canvas.getContext('2d');
  const host=nwCreateEditorHost();let camera=null,layoutFitPending=false,openRequest=0,selectedId=null,gesture=null,review=null,frame=null,nudge=null;
@@ -604,24 +616,20 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  }
  function startLandDraft(){
   if(review||gesture||roadDraft||landDraft||insertionDraft||stampDraft){blocked();return;}
-  const mode=el('nw-land-draw-kind').value,reshape=mode==='reshape',view=host.view(),target=reshape?view.document.project.world.entities.find(e=>e.id===selectedId):null;
-  if(reshape&&!['parcel','region','settlement'].includes(target?.kind)){status('Select one parcel, region or settlement to replace its boundary',true);return;}
+  const mode=el('nw-land-draw-kind').value,append=mode==='append-hole'||mode==='append-part',reshape=mode==='reshape'||append,view=host.view(),target=reshape?view.document.project.world.entities.find(e=>e.id===selectedId):null;
+  if(reshape&&(selectedIds.length!==1||!['parcel','region','settlement'].includes(target?.kind))){status('Select one parcel, region or settlement to edit its boundary',true);return;}
+  const polygons=append?target.geometry.polygons:[],hole=mode==='append-hole',index=hole?Number(el('nw-land-draw-polygon').value)-1:null;
+  if(hole&&(!Number.isInteger(index)||index<0||index>=polygons.length||polygons[index].holes.length>=NW_LIMITS.rings-1)){status('Choose an existing polygon number with room for a hole',true);return;}
+  if(mode==='append-part'&&polygons.length>=NW_LIMITS.polygons){status('Polygon part limit reached',true);return;}
   clearReview();el('nw-vertex-mode').value='off';el('nw-frontage-pick').checked=false;vertexKeys=[];syncVertexOptions();moveKey=false;
-  landDraft={base:view,kind:target?.kind||mode,targetId:target?.id||null,polygons:[],ring:'outer',points:[],hover:null};
-  canvas.focus({preventScroll:true});status('Land drawing: click vertices · E reviews · Esc cancels');paint();
+  landDraft={base:view,kind:target?.kind||mode,targetId:target?.id||null,polygons,ring:hole?'hole':'outer',append,holePolygonIndex:index,points:[],hover:null};
+  canvas.focus({preventScroll:true});status(append?'Draw one new '+(hole?'hole in polygon '+(index+1):'separate polygon part')+' · E reviews · Esc cancels':'Land drawing: click vertices · E reviews · Esc cancels');paint();
  }
  function landDraftRing(d){
-  if(d.points.length<3)throw new NwDiagnosticError('INVALID_INPUT','Draw at least three distinct ring vertices',{},'editor');
-  const r=d.points.map(p=>({...p})),origin=r[0];let sum=0;
-  for(let i=1;i<r.length-1;i++)sum+=(r[i].x-origin.x)*(r[i+1].y-origin.y)-(r[i].y-origin.y)*(r[i+1].x-origin.x);
-  if(!sum)throw new NwDiagnosticError('GEOMETRIC_CONFLICT','Ring has no oriented area',{},'editor');
-  if((sum>0)!==(d.ring==='outer'))r.reverse();
-  const polygons=d.polygons.map(p=>({outer:p.outer,holes:[...p.holes]}));
-  if(d.ring==='outer')polygons.push({outer:r,holes:[]});else polygons.at(-1).holes.push(r);
-  return polygons;
+  return nwLandRingAddition(d.polygons,d.points,d.ring,d.holePolygonIndex??d.polygons.length-1);
  }
  function nextLandRing(ring){
-  const d=landDraft;if(!d||gesture||d.base!==host.view())return;
+  const d=landDraft;if(!d||d.append||gesture||d.base!==host.view())return;
   try{
    const polygons=landDraftRing(d);
    if(ring==='outer'&&polygons.length>=NW_LIMITS.polygons||ring==='hole'&&polygons.at(-1).holes.length>=NW_LIMITS.rings-1)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Native land ring limit reached',{},'editor');
@@ -632,7 +640,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   const d=landDraft;if(!d||gesture||d.base!==host.view())return;
   try{
    if(d.shared){if(d.hover)finishSharedEdge(d,d.hover.point);return;}
-   const polygons=d.points.length?landDraftRing(d):d.polygons;
+   const polygons=d.append||d.points.length?landDraftRing(d):d.polygons;
    if(!polygons.length)throw new NwDiagnosticError('INVALID_INPUT','Draw an exterior ring first',{},'editor');
    const operation=d.kind==='parcel'?(d.targetId?'land-reshape-polygon':'land-create-polygon'):(d.targetId?'container-reshape-polygon':'container-create-polygon');
    const q={operation,polygons,...(d.targetId?{targetId:d.targetId}:d.kind==='parcel'?{}:{containerKind:d.kind})};
@@ -673,7 +681,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
  function paintLandDraft(width,height){
   const d=landDraft;
   el('nw-land-draw-start').disabled=!!d||!!review||!!gesture||!!roadDraft||!!insertionDraft||!!stampDraft;
-  for(const id of ['nw-land-draw-hole','nw-land-draw-part','nw-land-draw-review','nw-land-draw-back'])el(id).disabled=!d||!!gesture||!!d.shared;
+  for(const id of ['nw-land-draw-hole','nw-land-draw-part','nw-land-draw-review','nw-land-draw-back'])el(id).disabled=!d||!!gesture||!!d.shared||!!d.append&&['nw-land-draw-hole','nw-land-draw-part'].includes(id);
   if(!d||d.base!==host.view())return;
   if(d.shared){
    const line=(cut,color,dashed)=>{const a=d.axis==='x'?{x:cut,y:d.lo}:{x:d.lo,y:cut},b=d.axis==='x'?{x:cut,y:d.hi}:{x:d.hi,y:cut},p=nwWorldToScreen(a,camera,width,height),q=nwWorldToScreen(b,camera,width,height);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.setLineDash(dashed?[5,3]:[]);ctx.stroke();};
@@ -687,7 +695,7 @@ export function nwMountPreview(doc=globalThis.document,win=globalThis.window){
   for(const v of d.points){const p=xy(v);ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.stroke();}
   ctx.restore();if(d.hover?.hit)nwDrawSnap(ctx,d.hover.hit,camera,width,height);
   el('nw-preview-label').textContent='LIVE — land drawing · E reviews';
-  el('nw-live-feedback').textContent=d.kind+' · '+d.ring+' ring · '+d.points.length+' vertices · '+d.polygons.length+' finished parts · unvalidated';
+  el('nw-live-feedback').textContent=d.kind+' · '+(d.append?(d.ring==='hole'?'adding hole to polygon '+(d.holePolygonIndex+1):'adding separate part'):d.ring+' ring')+' · '+d.points.length+' vertices · '+d.polygons.length+' existing/finished parts · unvalidated';
  }
  function paintRoadDraft(width,height){
   if(!roadDraft||roadDraft.base!==host.view())return;
