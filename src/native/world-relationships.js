@@ -3,7 +3,7 @@ import { nwPosePoint,nwPoseBasis } from './world-pose.js';
 import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal } from './world-diagnostic.js';
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
-import { nwCreateStructureMeter } from './world-structure.js';
+import { nwCreateStructureMeter,nwValidateStructure,nwIsNativeWorkMeter } from './world-structure.js';
 import { nwValidateGeometryForReview,nwReviewObstructionMode,nwRecordReviewObstructions,nwBeginReviewObstructions,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation,nwBuildObstructionGrid,nwQueryObstructionGrid,nwCreateResearchLocalGeometry,nwCreateGeometryIndexContext,nwOpenGeometryReview,nwResetGeometryIndexContext } from './world-geometry.js';
 
 const NW_ACCESS_TOL=0.001;
@@ -289,12 +289,23 @@ function nwLawObstructionMayMeet(a,b,pad){
 // Transaction-local seal. No caller-supplied receipts, no cross-meter or
 // cross-transaction reuse. Only canonical's redundant gate may consume it.
 const NW_CANONICAL_SEALS=new WeakMap();
-function nwSealImmutable(root,m){
+// Same-Apply proof only. Full independently reconstructed law must succeed
+// before this private state freezes and authenticates a project reference.
+const NW_RESEARCH_APPLY_LAW=new WeakMap();
+export function nwWithResearchApplyLaw(m,construct,complete,stats){
+ if(!nwIsNativeWorkMeter(m)||NW_RESEARCH_APPLY_LAW.has(m))nwLawFail('invalid Apply law scope','INTERNAL_VERIFICATION_DEFECT');
+ const state={phase:'capture',project:null,evidence:null,immutable:false,stats};
+ NW_RESEARCH_APPLY_LAW.set(m,state);
+ try{const next=construct();state.phase='reuse';return complete(next);}
+ finally{NW_RESEARCH_APPLY_LAW.delete(m);}
+}
+function nwSealImmutable(root,m,freeze=false){
  const seen=new Set(),todo=[root];
  while(todo.length){
   const v=todo.pop();m.spend();
   if(v===null||typeof v!=='object'){if(!['string','number','boolean'].includes(typeof v)&&v!==null)return false;continue;}
   if(seen.has(v))continue;
+  if(freeze)Object.freeze(v);
   if(!Object.isFrozen(v)||!(Array.isArray(v)?Object.getPrototypeOf(v)===Array.prototype:[Object.prototype,null].includes(Object.getPrototypeOf(v))))return false;
   seen.add(v);const keys=Reflect.ownKeys(v);m.spend(1+keys.length);
   for(const k of keys){
@@ -309,7 +320,9 @@ function nwSealImmutable(root,m){
 export function nwWithCanonicalSeal(project,m,verify,encode,{researchGrid=false}={}){
  if(NW_CANONICAL_SEALS.has(m))nwLawFail('nested canonical seal','INTERNAL_VERIFICATION_DEFECT');
  // A bounded, charged deep check is required; shallow freeze is insufficient.
- const state={project,immutable:nwSealImmutable(project,m),phase:'verify',validated:false,used:false,researchGrid:researchGrid===true};
+ const applyLaw=NW_RESEARCH_APPLY_LAW.get(m),sameApply=applyLaw?.phase==='reuse'&&applyLaw.immutable&&applyLaw.project===project;
+ const immutable=sameApply?(m.spend(),true):nwSealImmutable(project,m);
+ const state={project,immutable,phase:'verify',validated:false,used:false,researchGrid:researchGrid===true};
  NW_CANONICAL_SEALS.set(m,state);
  try{
   const proof=verify();state.phase='encode';
@@ -344,6 +357,14 @@ export function nwWithResearchRelationshipGrid(m,run){
 export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=NW_RESEARCH_RELATIONSHIP_GRID.has(m)?'grid':nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
  const result=nwLedgerMeasure(m,'relationships',()=>{
  const local=NW_LOCAL_CANDIDATE_SCOPES.get(m);
+ const applyLaw=NW_RESEARCH_APPLY_LAW.get(m);
+ if(applyLaw?.phase==='reuse'&&!local&&!strictConnectivity&&!obstructionTelemetry&&obstructionMode==='grid'&&NW_RESEARCH_RELATIONSHIP_GRID.has(m)){
+  if(applyLaw.immutable&&applyLaw.project===project){
+   nwValidateStructure(project,m);applyLaw.stats.reused++;
+   return Object.freeze({...applyLaw.evidence,work:m.snapshot()});
+  }
+  applyLaw.stats.fallbacks++;
+ }
  if(local&&!strictConnectivity&&!obstructionTelemetry&&obstructionMode==='grid'){
   local.stats.calls++;
   let proof;
@@ -491,6 +512,17 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
  },project);
  const seal=NW_CANONICAL_SEALS.get(m);
  if(seal?.phase==='verify'&&seal.immutable&&seal.project===project&&strictConnectivity===false&&(seal.researchGrid?obstructionMode==='grid'&&NW_RESEARCH_RELATIONSHIP_GRID.has(m):obstructionMode==='bounds')&&nwReviewObstructionMode(m)==='bounds'&&!obstructionTelemetry)seal.validated=true;
+ const applyLaw=NW_RESEARCH_APPLY_LAW.get(m);
+ if(applyLaw?.phase==='capture'&&!NW_LOCAL_CANDIDATE_SCOPES.has(m)&&!strictConnectivity&&!obstructionTelemetry&&obstructionMode==='grid'&&NW_RESEARCH_RELATIONSHIP_GRID.has(m)){
+  const before=m.snapshot().spent;
+  // Structural/full geometry law has already admitted plain native JSON.
+  // Freeze immediately at this successful gate, before returning to the
+  // builder; no mutable interval may precede authentication.
+  if(nwSealImmutable(project,m,true)){
+   applyLaw.project=project;applyLaw.evidence=result;applyLaw.immutable=true;
+   applyLaw.stats.captured++;applyLaw.stats.immutableWork+=m.snapshot().spent-before;
+  }
+ }
  return result;
 }
 // Detached Service Districts experiment. Never installed on a host,

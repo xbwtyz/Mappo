@@ -11,6 +11,10 @@ export function nwIsProceduralOrigin(origin){return origin==='generated'||origin
 const NW_ACTIONS=['rotate','translate','reshape','connect','detach','rebind','create','retire','reconstruct'];
 const NW_KINDS=['settlement','region','junction','road','parcel','building','accessPath'];
 function nwFail(message,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native world structure: '+message).slice(0,1000),evidence,'structure');}
+const NW_NATIVE_WORK_METERS=new WeakSet();
+// Research proof scopes may authenticate a native root meter without
+// accepting caller-supplied spend/snapshot implementations as authority.
+export function nwIsNativeWorkMeter(m){return NW_NATIVE_WORK_METERS.has(m);}
 export function nwCreateStructureMeter(limit=NW_LIMITS.work){
  if(!Number.isSafeInteger(limit)||limit<1||limit>NW_LIMITS.work)nwFail('invalid work limit');
  return nwWorkMeter(limit);
@@ -19,11 +23,12 @@ export function nwCreateStructureMeter(limit=NW_LIMITS.work){
 export function nwCreateResearchEditMeter(){return nwWorkMeter(NW_RESEARCH_EDIT_WORK);}
 function nwWorkMeter(limit){
  let spent=0;
- return Object.freeze({spend(n=1){
+ const meter=Object.freeze({spend(n=1){
   if(!Number.isSafeInteger(n)||n<1)nwFail('work exhausted','INTERNAL_VERIFICATION_DEFECT');
   if(n>limit-spent)nwFail('work exhausted','RESOURCE_EXHAUSTED',{work:{spent,budget:limit}});
   spent+=n;
  },snapshot(){return Object.freeze({spent,remaining:limit-spent});}});
+ NW_NATIVE_WORK_METERS.add(meter);return meter;
 }
 function nwRecord(v,keys,label,m){
  m.spend(1+keys.length);
