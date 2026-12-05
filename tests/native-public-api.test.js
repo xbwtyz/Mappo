@@ -2501,3 +2501,22 @@ test('Royal Gatehouse E: research host independently adopts and saves full conne
  assert.throws(()=>nwCreatePreviewHost({researchAdmissionGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({...opts,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+test('Royal Movement Locality A: scoped candidate discovery preserves coordinated movement and independent replay',()=>{
+ const input=unitedCityFixture(16),opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true};
+ const outcomes=[];
+ for(const researchMovementBounds of [false,true]){
+  let n=10000;const h=nwCreatePreviewHost({...opts,researchMovementBounds,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});h.open(input.bytes);
+  const base=h.view(),history=h.history(),r=h.previewCoordinated(input.requests.move);
+  assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+  const after=h.applyMove(r,r.effects.map(e=>e.id));nwValidateRelationships(after.document.project);
+  assert.deepEqual(assertUnitedRoadNetwork(after.document.project),input.counts);
+  outcomes.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity,strategy:r.strategy,work:h.attemptWork()});
+  assert.deepEqual(h.undo().document.project,base.document.project);assert.deepEqual(h.redo().document.project,after.document.project);
+ }
+ const {work:reference,...a}=outcomes[0],{work:research,...b}=outcomes[1];
+ assert.deepEqual(b,a);assert.equal(research.review.limit,reference.review.limit);assert.equal(research.apply.limit,reference.apply.limit);
+ assert.throws(()=>nwCreatePreviewHost({researchMovementBounds:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementBounds:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});

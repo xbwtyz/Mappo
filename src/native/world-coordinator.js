@@ -11,7 +11,7 @@ import { nwVerifyGroupDelta,nwVerifyGroupMovementDelta } from './world-group-del
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
-import { nwValidateRelationships } from './world-relationships.js';
+import { nwValidateRelationships,nwWithResearchRouteBounds } from './world-relationships.js';
 import { nwWithGeometryCandidate,nwWithCoordinatorProof } from './world-geometry.js';
 import {nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads} from './world-crossroads.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
@@ -197,7 +197,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  nwValidateRelationships(after,m);
  return reported;
 }
-export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000)){
+export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false){
  const m=nwCoordSearchMeter(root),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(!target)nwCoordFail('unknown target','INVALID_INPUT');
  if(i.allowAccessLoss&&!['building','road','junction'].includes(target.kind))nwCoordFail('permissive access requires a building or network root','UNSUPPORTED_CAPABILITY');
@@ -300,7 +300,11 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000))
  if(target.payload.functionalClass==='access-required'){
   const before=m.snapshot().spent;
   try{
-   routes=nwAccessPlans(base,nwCoordAccessIntent(i),m);
+   // Scope the existing conservative obstruction filter to discovery on
+   // the actual non-renewable search lease. Do not alter provider order,
+   // candidate cap, clearance discovery, reconstruction or proof.
+   const discover=()=>nwAccessPlans(base,nwCoordAccessIntent(i),m);
+   routes=researchMovementBounds&&!i.allowAccessLoss&&!i.allowClearance&&!i.allowReconstruction?nwWithResearchRouteBounds(m,discover):discover();
    if(!routes.length&&!directWinner)throw new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Native access repair: no eligible locally validated road station',{},'access');
   }catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;attempts.push(nwLedgerAttempt({strategy:'access',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)}));}
   if(directWinner){
