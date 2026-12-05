@@ -2543,3 +2543,26 @@ test('Royal Movement Locality C: fresh candidate grids preserve independent coor
  assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementBounds:false,researchMovementGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+test('Royal Proof Consolidation A: outer movement proofs use fresh grids with exact independent results',()=>{
+ const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchMovementBounds:true,researchMovementGrid:true};
+ for(const tiles of [16,32]){
+  const input=unitedCityFixture(tiles,{admission:'grid'}),outcomes=[];
+  for(const researchMovementProofGrid of [false,true]){
+   let n=10000;const h=nwCreatePreviewHost({...opts,researchMovementProofGrid,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   h.open(input.bytes);const base=h.view(),history=h.history(),r=h.previewCoordinated(input.requests.move);
+   assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+   const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
+   nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+   assert.deepEqual(assertUnitedRoadNetwork(after.document.project),input.counts);
+   assert.deepEqual(h.undo().document.project,base.document.project);assert.deepEqual(h.redo().document.project,after.document.project);
+   outcomes.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity,strategy:r.strategy,attempts:r.attempts,work});
+  }
+  const {work:a,...reference}=outcomes[0],{work:b,...grid}=outcomes[1];
+  assert.deepEqual(grid,reference);assert.equal(b.review.limit,a.review.limit);assert.equal(b.apply.limit,a.apply.limit);
+  if(tiles===32){assert(b.review.spent<a.review.spent,'outer grid must reduce 256-building Review work');assert(b.apply.spent<a.apply.spent,'outer grid must reduce 256-building Apply work');}
+ }
+ assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementGrid:false,researchMovementProofGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementProofGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
