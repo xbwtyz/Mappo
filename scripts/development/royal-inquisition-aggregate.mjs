@@ -318,6 +318,29 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       if(!(split?.accounting?.review?.detailByKind?.['relationship-building-obstruction']?.calls>0)||!(split?.accounting?.review?.detailByKind?.['relationship-road-obstruction']?.calls>0))throw Error('Relationship obstruction census missing');
       engine.unitedNeighborhoods={timing:connected.timing,planned:connectedKeys.length,observed:connected.rows.length,accepted:connected.rows.filter(r=>r.status==='accepted').length,oraclePassed:connected.rows.filter(r=>r.oracle==='passed').length,reversible:connected.rows.filter(r=>r.replay?.status==='passed').length,rows:connected.rows};
       await copyFile(join(folder,'united-neighborhoods.json'),join(dir,'united-neighborhoods.json'));
+      const treasury=JSON.parse(await readFile(join(folder,'royal-treasury.json'),'utf8'));
+      const treasuryKeys=[16,32].flatMap(tiles=>Object.entries({move:['research'],copy:['research','connected-locality','radius-100'],split:['research','highway-proof-grid']}).flatMap(([operation,cs])=>cs.map(contender=>({tiles,buildings:tiles*8,operation,contender,budgetFactor:2}))));
+      if(treasury.source!==source||!equal(treasury.timing,connected.timing)||!Array.isArray(treasury.rows)||!equal(treasury.rows.map(({tiles,buildings,operation,contender,budgetFactor})=>({tiles,buildings,operation,contender,budgetFactor})),treasuryKeys))throw Error('Treasury coverage mismatch');
+      for(const row of treasury.rows){
+       validRowTiming(row);validDetail(row);
+       const control=connected.rows.find(v=>v.tiles===row.tiles&&v.operation===row.operation&&v.contender===row.contender);
+       if(row.controlStatus!==control.status||row.radius!==control.radius||!equal(row.counts,control.counts))throw Error('Treasury control mismatch');
+       if(!['accepted','semantic-refusal','resource-refusal'].includes(row.status)||!['fixture','open','review','apply'].includes(row.phase))throw Error('Invalid Treasury outcome');
+       for(const [phase,limit] of [['review',4000000],['apply',8000000]]){const w=row.work?.[phase];if(w&&(!Number.isSafeInteger(w.spent)||w.limit!==limit||w.spent<0||w.spent>limit||w.remaining!==limit-w.spent))throw Error('Treasury meter mismatch');}
+       if(['review','apply'].includes(row.phase)&&row.work?.review?.limit!==4000000)throw Error('Treasury Review allowance missing');
+       if(row.phase==='apply'&&row.work?.apply?.limit!==8000000)throw Error('Treasury Apply allowance missing');
+       if(row.status==='accepted'){
+        if(row.phase!=='apply'||row.work?.review?.success!==true||row.work?.apply?.success!==true||!['passed','resource-refusal'].includes(row.oracle)||!['passed','resource-refusal'].includes(row.replay?.status))throw Error('Incomplete Treasury acceptance');
+        validReplayTiming(row.replay);for(const w of [row.replay.undo,row.replay.redo,row.replay.refusalWork].filter(Boolean))if(w.limit!==8000000)throw Error('Treasury history allowance mismatch');
+        if(row.replay.status==='passed'&&(!equal(row.replay.steps,['undo','redo'])||row.replay.undo?.success!==true||row.replay.redo?.success!==true))throw Error('Treasury replay proof missing');
+        if(row.replay.status==='resource-refusal'&&row.replay.refusalWork?.success!==false)throw Error('Treasury replay refusal proof missing');
+       }else if(['review','apply'].includes(row.phase)&&row.work?.[row.phase]?.success!==false)throw Error('Treasury atomic refusal missing');
+       if(control.status==='accepted'&&(row.status!=='accepted'||row.controlComparison!=='exact'))throw Error('Treasury admission or parity regression');
+       if(control.replay?.status==='passed'&&row.replay?.status!=='passed')throw Error('Treasury replay regression');
+       const expected=control.status==='accepted'?'exact':row.status==='accepted'?'new-acceptance':'both-refused';if(row.controlComparison!==expected)throw Error('Treasury outcome comparison missing');
+      }
+      engine.treasury={planned:treasuryKeys.length,observed:treasury.rows.length,rows:treasury.rows};
+      await copyFile(join(folder,'royal-treasury.json'),join(dir,'royal-treasury.json'));
      }catch(e){fail('engine living cities',String(e.message));}
     }
     if(r.summary?.coverageComplete!==true||r.refusals.length||r.failures.length)fail(label,'Engine coverage/refusal/failure gate');

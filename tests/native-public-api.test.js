@@ -619,7 +619,7 @@ test('replication refuses copying protected source, duplicate roots and unsuppor
 
 
 import {nwEncodeNativeDocument,nwDecodeNativeDocument} from '../src/native/world-archive.js';
-import {nwCreateStructureMeter} from '../src/native/world-structure.js';
+import {nwCreateStructureMeter,nwCreateResearchEditMeter} from '../src/native/world-structure.js';
 import {nwGeometryWorldPolygons,nwBuildObstructionGrid,nwQueryObstructionGrid} from '../src/native/world-geometry.js';
 import {nwPosePoint} from '../src/native/world-pose.js';
 import {nwChooseReplication,nwBuildReviewedReplication,nwVerifyReplicationDelta} from '../src/native/world-replication.js';
@@ -2357,4 +2357,22 @@ test('Liberation of Highways: fresh candidate and proof grid road split retains 
  assert.throws(()=>nwCreatePreviewHost({...opts,researchRelationshipGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({researchRelationshipGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  const m=nwCreateStructureMeter(1);assert.throws(()=>nwWithResearchRelationshipGrid(m,()=>nwValidateRelationships(doc.project,m)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');assert.equal(nwWithResearchRelationshipGrid(m,()=>true),true);
+});
+
+
+test('Royal Treasury: doubled edit allowances remain research-only, exact and bounded',()=>{
+ assert.throws(()=>nwCreateStructureMeter(8000000),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ const meter=nwCreateResearchEditMeter();meter.spend(8000000);assert.deepEqual(meter.snapshot(),{spent:8000000,remaining:0});assert.throws(()=>meter.spend(),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ const {host:original,b}=replicationFunctionalFixture(),bytes=original.save(),q={operation:'replicate',targetIds:[b.id],mode:'copy',dx:20,dy:0};
+ const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true};
+ const results=[];
+ for(const researchDoubleWork of [false,true]){
+  let n=100;const h=nwCreatePreviewHost({...opts,researchDoubleWork,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});h.open(bytes);
+  const base=h.view(),r=h.previewReplication(q);assert.equal(h.view(),base);const after=h.applyMove(r,r.effects.map(e=>e.id)),factor=researchDoubleWork?2:1,work=h.attemptWork();
+  assert.equal(work.review.limit,2000000*factor);assert.equal(work.apply.limit,4000000*factor);nwValidateRelationships(after.document.project);
+  results.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity});
+  assert.deepEqual(h.undo().document.project,{...base.document.project,world:{...base.document.project.world,allocation:after.document.project.world.allocation}});assert.equal(h.historyWork().limit,4000000*factor);
+  assert.deepEqual(h.redo().document.project,after.document.project);assert.equal(h.historyWork().limit,4000000*factor);
+ }
+ assert.deepEqual(results[1],results[0]);assert.throws(()=>nwCreatePreviewHost({researchDoubleWork:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');assert.throws(()=>nwCreatePreviewHost({...opts,researchDoubleWork:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });

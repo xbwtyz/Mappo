@@ -17,7 +17,7 @@ import { nwEncodeNativeDocument,nwDecodeNativeDocument } from './world-archive.j
 import { nwValidateRelationships,nwWithCanonicalSeal,nwWithResearchRouteBounds,nwWithResearchRelationshipGrid } from './world-relationships.js';
 import { nwRenderPlan } from './preview-renderer.js';
 import { nwBuildTranslation } from './world-transformation.js';
-import { nwCreateStructureMeter,nwAssertMonotoneAllocation } from './world-structure.js';
+import { nwCreateStructureMeter,nwCreateResearchEditMeter,nwAssertMonotoneAllocation } from './world-structure.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
 import { nwCanonicalWorldBytes,NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwNormalizeLandIntent,nwReserveLand,nwBuildLand,nwVerifyLandDelta,nwIsFunctionalConstruction,nwChooseFunctionalConstruction,nwBuildFunctionalConstruction,nwVerifyFunctionalConstruction } from './world-land.js';
@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchConnectedLocality=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false}={}){
+ if(typeof researchDoubleWork!=='boolean'||researchDoubleWork&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Double work allowance is research-only');
  if(typeof researchHighwayProofGrid!=='boolean'||researchHighwayProofGrid&&(!researchRelationshipGrid||qualifiedOnly))throw new NwDiagnosticError('INVALID_INPUT','Highway proof grid contender is research-only');
  if(typeof researchRelationshipGrid!=='boolean'||researchRelationshipGrid&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Highway grid contender is research-only');
  if(researchAccessRadius!==null&&(![25,50,100,200].includes(researchAccessRadius)||!researchConnectedLocality||qualifiedOnly))throw new NwDiagnosticError('INVALID_INPUT','Local Access radius contender is research-only');
@@ -87,7 +88,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  function resetIndex(){if(indexContext)nwResetGeometryIndexContext(indexContext);}
  let facts=null,adoptionWork=0,maintenanceWork=0,lastReviewWork=null,lastApplyWork=null;
  let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[];
- const EDIT_WORK=6000000,REVIEW_WORK=2000000,APPLY_WORK=EDIT_WORK-REVIEW_WORK,HISTORY_BYTES=16*1024*1024,HISTORY_ENTRIES=32;
+ const EDIT_WORK=researchDoubleWork?12000000:6000000,REVIEW_WORK=researchDoubleWork?4000000:2000000,APPLY_WORK=EDIT_WORK-REVIEW_WORK,HISTORY_BYTES=16*1024*1024,HISTORY_ENTRIES=32;
+ const editMeter=limit=>researchDoubleWork&&limit===8000000?nwCreateResearchEditMeter():nwCreateStructureMeter(limit);
  function fresh(excluded){
   for(let i=0;i<16;i++){const n=entropy();if(typeof n!=='string'||!/^[a-f0-9]{32}$/.test(n))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Invalid secure namespace');if(!used.has(n)&&!excluded.has(n)){excluded.add(n);return n;}}
   throw new NwDiagnosticError('RESOURCE_EXHAUSTED','Unable to allocate a distinct secure namespace');
@@ -156,7 +158,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   pending=null;resetIndex();lastIndexReview=null;lastIndexApply=null;
   const from=direction==='undo'?undoStack:redoStack,to=direction==='undo'?redoStack:undoStack;
   if(!accepted||!from.length)throw new NwDiagnosticError('INVALID_INPUT','No '+direction+' history');
-  const base=accepted,entry=from.at(-1),m=nwCreateStructureMeter(APPLY_WORK);
+  const base=accepted,entry=from.at(-1),m=editMeter(APPLY_WORK);
   let success=false;const historyScopes=[];
   lastHistoryWork=null;
   // No retained candidate/proof/previous replay index or seal. Each
@@ -215,7 +217,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  }
  function prepare(request,kind,allowGroupClearance=false,directOnly=false){
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
-  const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
+  const base=accepted,m=nwAttachFacts(editMeter(REVIEW_WORK),facts),project=base.document.project;
   lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;lastIndexApply=null;lastSealReview=null;lastSealApply=null;let success=false;
   const localityBase=researchLocality&&['move','replication'].includes(kind)?project:null;
   const openIndexReview=()=>nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'||optimizedApply,localBase:localityBase});
@@ -299,7 +301,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   previewPolicy(request){return prepare(request,'policy');},
   previewCoordinated(request){return prepare(request,'coordinated');},
   previewGroup(request,allowClearance=false,directOnly=false){return prepare(request,'group',allowClearance,directOnly);},
-  eligibility(query){if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');const m=nwCreateStructureMeter(REVIEW_WORK);return nwCreateAuthority(accepted.document.project.world,m).resolve({targetId:query.targetId,actor:query.actor,action:query.action});},
+  eligibility(query){if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');const m=nwCreateStructureMeter(2000000);return nwCreateAuthority(accepted.document.project.world,m).resolve({targetId:query.targetId,actor:query.actor,action:query.action});},
   isReviewCurrent(review){return !!pending&&pending.review===review&&pending.base===accepted;},
   cancelMove(){pending=null;resetIndex();},
   applyMove(review,approvedIds){
@@ -307,7 +309,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    if(!p||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Stale or absent move review');
    const expected=review.effects.map(e=>e.id);
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw new NwDiagnosticError('CONSENT_REQUIRED','Exact affected-record consent required');
-   const m=nwCreateStructureMeter(APPLY_WORK);let success=false;
+   const m=editMeter(APPLY_WORK);let success=false;
    const eligible=optimizedApply&&p.indexEligible&&(p.localityEligible||researchReplicationIndex&&p.replication||nwHostProofEligible({...p,intent:review.intent}));
    // Apply never borrows Review state, facts, index or approval. Each phase
    // gets a fresh context using the original Apply meter, then discards it.

@@ -14,9 +14,9 @@ const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows},null,2)+'\n');
 const code=e=>nwGetDiagnostic(e)?.code;
-function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null,relationshipGrid=false,highwayProofGrid=false){
+function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null,relationshipGrid=false,highwayProofGrid=false,doubleWork=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius,researchRelationshipGrid:relationshipGrid,researchHighwayProofGrid:highwayProofGrid}):nwCreateEditorHost(options);
+ return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius,researchRelationshipGrid:relationshipGrid,researchHighwayProofGrid:highwayProofGrid,researchDoubleWork:doubleWork}):nwCreateEditorHost(options);
 }
 function fixture(population){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'Living Cities'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -179,7 +179,9 @@ assert.equal(rows.length,36);
 // VII-08-A: connected neighborhood baseline. Each tile has internally
 // connected roads and real functional access; tiles are separate networks.
 // No production Locality eligibility extension.
-const neighborhoods=[];
+const neighborhoods=[],treasury=[];
+const saveTreasury=()=>writeFile(dir+'/royal-treasury.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows:treasury},null,2)+'\n');
+const treasuryContenders={move:['research'],copy:['research','connected-locality','radius-100'],split:['research','highway-proof-grid']};
 const saveNeighborhoods=()=>writeFile(dir+'/united-neighborhoods.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows:neighborhoods},null,2)+'\n');
 function neighborhoodFixture(tiles){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'United Neighborhoods'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -210,7 +212,7 @@ function neighborhoodFixture(tiles){
  return {bytes:nwEncodeNativeDocument(doc),counts,requests};
 }
 function neighborhoodTrial(row,input){
- const research=row.contender!=='reference';const h=host(research,research,research,'adaptive-seal',row.contender==='connected-locality'||row.radius!==undefined,row.radius??null,['highway-grid','highway-proof-grid'].includes(row.contender),row.contender==='highway-proof-grid');row.phase='open';
+ const research=row.contender!=='reference';const h=host(research,research,research,'adaptive-seal',row.contender==='connected-locality'||row.radius!==undefined,row.radius??null,['highway-grid','highway-proof-grid'].includes(row.contender),row.contender==='highway-proof-grid',row.budgetFactor===2);row.phase='open';
  try{timed(row,'open',()=>h.open(input.bytes));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
  const base=h.view(),history=h.history(),q=input.requests[row.operation];
  let review,after;row.phase='review';
@@ -256,9 +258,10 @@ for(const tiles of [1,4,16,32]){
   let reference=null,prior=null,researchOutcome=null,researchRow=null,localOutcome=null,localRow=null,highwayOutcome=null,highwayRow=null;
   for(const contender of operation==='copy'?['reference','research','connected-locality','radius-25','radius-50','radius-100','radius-200']:operation==='split'?['reference','research','highway-grid','highway-proof-grid']:['reference','research']){
    const row={tiles,buildings:tiles*8,operation,contender,fixtureMs:preparation.fixtureMs};if(contender.startsWith('radius-'))row.radius=Number(contender.slice(7));
+   let treasuryControl=null;
    if(!input)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
    else{
-    row.counts=input.counts;const outcome=neighborhoodTrial(row,input);
+    row.counts=input.counts;const outcome=neighborhoodTrial(row,input);treasuryControl=outcome;
     if(contender==='reference'){reference=outcome;prior=row;}
     else if(row.radius===undefined&&reference){if(!outcome){neighborhoods.push(row);await saveNeighborhoods();console.log('ROYAL_UNITED_NEIGHBORHOOD '+JSON.stringify(row));}assert(outcome,'Connected research admission regression');assert.deepEqual(outcome,reference);row.parity='exact';if(prior.replay.status==='passed')assert.equal(row.replay.status,'passed','Connected replay regression');}
     else if(row.radius===undefined&&prior?.status==='semantic-refusal'&&row.status!=='resource-refusal'){assert.equal(row.status,prior.status);assert.equal(row.code,prior.code);row.parity='semantic';}
@@ -285,7 +288,21 @@ for(const tiles of [1,4,16,32]){
     }
    }
    neighborhoods.push(row);await saveNeighborhoods();console.log('ROYAL_UNITED_NEIGHBORHOOD '+JSON.stringify(row));
+   if(tiles>=16&&treasuryContenders[operation].includes(contender)){
+    const doubled={tiles,buildings:tiles*8,operation,contender,fixtureMs:preparation.fixtureMs,budgetFactor:2,controlStatus:row.status};if(row.radius!==undefined)doubled.radius=row.radius;
+    let result=null;
+    if(!input)Object.assign(doubled,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
+    else{doubled.counts=input.counts;result=neighborhoodTrial(doubled,input);}
+    doubled.controlComparison=row.status==='accepted'?(doubled.status==='accepted'?'exact':'lost-accepted-control'):(doubled.status==='accepted'?'new-acceptance':'both-refused');
+    treasury.push(doubled);await saveTreasury();console.log('ROYAL_TREASURY '+JSON.stringify(doubled));
+    if(row.status==='accepted'){
+     assert(result,'Doubled allowance admission regression');
+     // Exact committed outcome is retained outside the control trial's local block.
+     assert.deepEqual(result,treasuryControl,'Doubled allowance result regression');
+     if(row.replay?.status==='passed')assert.equal(doubled.replay.status,'passed','Doubled allowance replay regression');
+    }
+   }
   }
  }
 }
-assert.equal(neighborhoods.length,52);
+assert.equal(neighborhoods.length,52);assert.equal(treasury.length,12);

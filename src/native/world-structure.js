@@ -13,6 +13,11 @@ const NW_KINDS=['settlement','region','junction','road','parcel','building','acc
 function nwFail(message,code='INVALID_INPUT',evidence={}){throw new NwDiagnosticError(code,('Native world structure: '+message).slice(0,1000),evidence,'structure');}
 export function nwCreateStructureMeter(limit=NW_LIMITS.work){
  if(!Number.isSafeInteger(limit)||limit<1||limit>NW_LIMITS.work)nwFail('invalid work limit');
+ return nwWorkMeter(limit);
+}
+// Explicit fixed research allowance; ordinary structural meter and limits stay unchanged.
+export function nwCreateResearchEditMeter(){return nwWorkMeter(8000000);}
+function nwWorkMeter(limit){
  let spent=0;
  return Object.freeze({spend(n=1){
   if(!Number.isSafeInteger(n)||n<1)nwFail('work exhausted','INTERNAL_VERIFICATION_DEFECT');
