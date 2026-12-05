@@ -2232,12 +2232,15 @@ test('United Neighborhoods research retains qualified coordinated-move canonical
 test('Royal Dependency Charter: detached route bounds preserve reference route decisions and changed obstacles',()=>{
  const {base,b,binding,path,connection}=replicationFunctionalFixture();
  const entities=new Map(base.world.entities.map(e=>[e.id,e]));
- const obstacle={...b,id:'research-obstacle',geometry:{...b.geometry,transform:{...b.geometry.transform,x:b.geometry.transform.x+10000}}};
+ // Detached witness IDs must still satisfy the native diagnostic address contract.
+ const ns=base.world.allocation.namespaces[0],obstacleId='e:'+ns.namespace+':'+(ns.highWater+1),roadId='e:'+ns.namespace+':'+(ns.highWater+2);
+ assert(!entities.has(obstacleId)&&!entities.has(roadId));
+ const obstacle={...b,id:obstacleId,geometry:{...b.geometry,transform:{...b.geometry.transform,x:b.geometry.transform.x+10000}}};
  const check=(es,filtered,m)=>{try{const run=()=>nwValidateExclusiveAccessRoute(path,binding,connection,es,m);return {result:filtered?nwWithResearchRouteBounds(m,run):run()};}catch(e){const d=nwGetDiagnostic(e);if(!d)throw e;return {code:d.code,message:d.message,ids:d.affectedRecordIds};}};
- const variants=[new Map(entities),new Map([...entities,[obstacle.id,obstacle]]),new Map([...entities,[obstacle.id,{...obstacle,geometry:b.geometry}]]),new Map([...entities,['research-road',{...entities.get(connection.targetId),id:'research-road'}]])];
+ const variants=[new Map(entities),new Map([...entities,[obstacle.id,obstacle]]),new Map([...entities,[obstacle.id,{...obstacle,geometry:b.geometry}]]),new Map([...entities,[roadId,{...entities.get(connection.targetId),id:roadId}]])];
  for(const [i,es] of variants.entries()){
   const m=nwCreateStructureMeter(),n=nwCreateStructureMeter();const a=check(es,false,m),r=check(es,true,n);assert.deepEqual(r,a);
-  if(i<2)assert.equal(r.result,true);else assert.equal(r.code,'RELATIONSHIP_CONFLICT');
+  if(i<2)assert.equal(r.result,true);else{assert.equal(r.code,'RELATIONSHIP_CONFLICT');assert.deepEqual(r.ids,[path.id,i===2?obstacleId:roadId]);}
   if(i===1)assert(n.snapshot().spent<m.snapshot().spent,'distant building must reduce exact work');
   const next=check(es,false,nwCreateStructureMeter());assert.deepEqual(next,a);
  }
