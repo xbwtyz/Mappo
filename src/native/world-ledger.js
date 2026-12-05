@@ -2,17 +2,17 @@
 // meter charges, world mutation, persistence or public API. Never enables optimization.
 let active=null;
 const EVENT_LIMIT=512,SNAPSHOT_LIMIT=262144,RETAIN_LIMIT=4194304;
-export function nwCreateRoyalLedger(){
+export function nwCreateRoyalLedger({detail=false}={}){
  let report=null;
  return Object.freeze({
   observe(run){
    if(active)throw Error('Nested Royal Ledger observation');
-   const state={events:[],attempts:[],stack:[],snapshots:new Map(),retained:0,dropped:0,skippedSnapshots:0};
+   const state={events:[],attempts:[],stack:[],detail:detail?new Map():null,snapshots:new Map(),retained:0,dropped:0,skippedSnapshots:0};
    active=state;
    try{return run();}
    finally{
     active=null;
-    report=Object.freeze({events:Object.freeze(state.events.map(Object.freeze)),attempts:Object.freeze(state.attempts.map(Object.freeze)),dropped:state.dropped,skippedSnapshots:state.skippedSnapshots,distinctSnapshots:state.snapshots.size});
+    report=Object.freeze({events:Object.freeze(state.events.map(Object.freeze)),attempts:Object.freeze(state.attempts.map(Object.freeze)),dropped:state.dropped,skippedSnapshots:state.skippedSnapshots,distinctSnapshots:state.snapshots.size,...(state.detail?{detailByKind:Object.freeze(Object.fromEntries([...state.detail].map(([k,v])=>[k,Object.freeze(v)])))}:{})});
     state.snapshots.clear();
    }
   },
@@ -60,4 +60,16 @@ export function nwLedgerAttempt(row){
   else active.dropped++;
  }
  return row;
+}
+
+// Opt-in aggregate inclusive spans. Repeated path/provider checks do not consume
+// event slots; nested categories overlap and must NOT be summed together.
+// No meter charges or validation authority; record refused calls in finally.
+export function nwLedgerDetail(m,kind,run){
+ const detail=active?.detail;
+ if(!detail)return run();
+ let entry=detail.get(kind);if(!entry){entry={calls:0,failed:0,work:0,elapsedMs:0};detail.set(kind,entry);}
+ entry.calls++;const before=m.snapshot().spent,start=performance.now();let success=false;
+ try{const result=run();success=true;return result;}
+ finally{entry.elapsedMs+=performance.now()-start;entry.work+=m.snapshot().spent-before;if(!success)entry.failed++;}
 }

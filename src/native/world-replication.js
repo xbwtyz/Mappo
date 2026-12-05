@@ -1,5 +1,6 @@
 // RE-14: bounded area replication and reflection, no road topology copying.
 // All reservations are private, deterministic and against the accepted base.
+import {nwLedgerDetail} from './world-ledger.js';
 import {NwDiagnosticError,nwIsEngineRefusal,nwGetDiagnostic,nwCreateCandidateFailure} from './world-diagnostic.js';
 import {NW_LIMITS,nwCreateStructureMeter,nwPlanAddresses,nwParseAddress} from './world-structure.js';
 import {nwGroupCanonicalSort} from './world-group-intent.js';
@@ -24,7 +25,8 @@ export function nwNormalizeReplication(q,m=nwCreateStructureMeter()){
  const ids=new Set();for(let k=0;k<a.length;k++){m.spend();const d=Object.getOwnPropertyDescriptor(a,String(k)),v=d?.value;if(!d?.enumerable||!Object.hasOwn(d,'value')||typeof v!=='string'||v.length>51||ids.has(v))nwRepFail('invalid or duplicate ID');nwParseAddress(v);ids.add(v);}
  return Object.freeze({operation:'replicate',targetIds:Object.freeze(nwGroupCanonicalSort(ids,x=>x,m)),mode:q.mode,dx:q.dx||0,dy:q.dy||0});
 }
-function nwRepContext(base,request,m){
+function nwRepContext(base,request,m){return nwLedgerDetail(m,'replication-context',()=>nwRepContextBody(base,request,m));}
+function nwRepContextBody(base,request,m){
  const i=nwNormalizeReplication(request,m),w=base.world,es=new Map(),inc=new Map(),authority=nwCreateAuthority(w,m),copy=i.mode.startsWith('copy'),axis=i.mode.endsWith('-x')?'x':i.mode.endsWith('-y')?'y':null,rows=[],ids=new Set();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  for(const r of w.relations){m.spend();for(const id of [r.sourceId,r.targetId]){if(!inc.has(id))inc.set(id,[]);inc.get(id).push(r);}}
@@ -95,7 +97,8 @@ function nwRepTransform(c,e,m){
  }
  return {...e,geometry,payload};
 }
-function nwRepRoute(c,row,building,path,binding,connection,es,m,provider){
+function nwRepRoute(c,row,building,path,binding,connection,es,m,provider){return nwLedgerDetail(m,'replication-route',()=>nwRepRouteBody(c,row,building,path,binding,connection,es,m,provider));}
+function nwRepRouteBody(c,row,building,path,binding,connection,es,m,provider){
  const port=building.payload.ports[0],t=building.geometry.transform,{cos,sin}=nwPoseBasis(t.rotation);let direction=null;
  for(const p of building.geometry.polygons)for(const ring of [p.outer,...p.holes])for(let j=0;j<ring.length;j++){
   m.spend();const a=ring[j],b=ring[(j+1)%ring.length],v=nwEntranceFacePosition(a,b,port.point,m);if(!v)continue;
@@ -111,7 +114,7 @@ function nwRepRoute(c,row,building,path,binding,connection,es,m,provider){
   try{
    c.require(road.id,'rebind','automated',{guard:true});
    c.require(row.connection.id,c.copy?'create':'rebind','automated',{recordOverride:{...row.connection,targetId:road.id}});
-   const route=nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m);
+   const route=nwLedgerDetail(m,'replication-provider',()=>nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m));
    const score=nwAccessRouteScore(route.points,road.id,row.connection.targetId,m);
    if(!best||nwCompareAccessScores(score,best.score)<0)best={route,score};
   }catch(e){if(!nwIsEngineRefusal(e,'access','geometry','relationships','authority'))throw e;if(causes.length<16)causes.push(nwGetDiagnostic(e));}
@@ -119,7 +122,8 @@ function nwRepRoute(c,row,building,path,binding,connection,es,m,provider){
  if(!best)throw nwCreateCandidateFailure('Native replication: no verified access route',causes);
  return best.route;
 }
-function nwRepRecords(c,m,plan=null){
+function nwRepRecords(c,m,plan=null){return nwLedgerDetail(m,'replication-records',()=>nwRepRecordsBody(c,m,plan));}
+function nwRepRecordsBody(c,m,plan){
  const idMap=new Map(c.reservation.addresses.map(r=>{m.spend();return [r.key,r.id];})),id=x=>c.copy?idMap.get(x):x,es=new Map(c.es),entities=new Map(),relations=new Map(),providers=[],reviewedProviders=new Map();
  if(plan)for(const p of plan.providers){m.spend();if(reviewedProviders.has(p.sourceId))nwRepFail('duplicate reviewed route','INTERNAL_VERIFICATION_DEFECT');reviewedProviders.set(p.sourceId,p.roadId);}
  for(const row of c.rows){

@@ -218,10 +218,11 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       if(study.source!==source||!Array.isArray(study.rows)||!equal(study.rows.map(({population,operation,contender})=>({population,operation,contender})),expected))throw Error('Living city coverage mismatch');
       const validTiming=(row,phases)=>{for(const phase of phases){const ms=row?.[phase+'Ms'];if(!Number.isFinite(ms)||ms<0)throw Error('Missing or invalid elapsed timing: '+phase);}};
       const validReplayTiming=replay=>validTiming(replay,replay.status==='passed'||replay.phase==='redo'?['undo','redo']:['undo']);
+      const validDetail=row=>{for(const [phase,ledger] of Object.entries(row.accounting??{})){if(!ledger.detailByKind||typeof ledger.detailByKind!=='object')throw Error('Missing cost census');for(const [kind,v] of Object.entries(ledger.detailByKind)){if(!kind||!Number.isSafeInteger(v.calls)||v.calls<1||!Number.isSafeInteger(v.failed)||v.failed<0||v.failed>v.calls||!Number.isSafeInteger(v.work)||v.work<0||v.work>row.work?.[phase]?.spent||!Number.isFinite(v.elapsedMs)||v.elapsedMs<0)throw Error('Invalid cost census: '+kind);}}};
       const validRowTiming=row=>{const phases=['fixture','open','review','apply'];validTiming(row,phases.slice(0,phases.indexOf(row.phase)+1));if(row.status==='accepted')validTiming(row,['oracle']);};
       if(study.timing?.version!==1||study.timing.unit!=='ms'||study.timing.clock!=='performance.now'||study.timing.scope!=='synchronous-engine-call'||study.timing.reviewApply!=='ledger-instrumented')throw Error('Living Cities timing metadata missing');
       for(const row of study.rows){
-       validRowTiming(row);
+       validRowTiming(row);validDetail(row);
        if(!['accepted','resource-refusal'].includes(row.status)||!['fixture','open','review','apply'].includes(row.phase))throw Error('Invalid Living city outcome');
        if(row.status==='accepted'&&(row.phase!=='apply'||row.work?.review?.success!==true||row.work?.apply?.success!==true||!['passed','resource-refusal'].includes(row.oracle)))throw Error('Incomplete Living city transaction');
        if(row.status==='resource-refusal'&&['review','apply'].includes(row.phase)&&row.work?.[row.phase]?.success!==false)throw Error('Living city atomic refusal evidence absent');
@@ -256,7 +257,7 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       if(connected.source!==source||!Array.isArray(connected.rows)||!equal(connected.rows.map(({tiles,buildings,operation,contender})=>({tiles,buildings,operation,contender})),connectedKeys))throw Error('United Neighborhoods coverage mismatch');
       if(!equal(connected.timing,study.timing))throw Error('Connected timing metadata mismatch');
       for(const row of connected.rows){
-       validRowTiming(row);
+       validRowTiming(row);validDetail(row);
        if(!['accepted','semantic-refusal','resource-refusal'].includes(row.status)||!['fixture','open','review','apply'].includes(row.phase))throw Error('Invalid neighborhood outcome');
        if(row.phase!=='fixture'&&(row.counts?.buildings!==row.buildings||row.counts?.accessPaths!==row.buildings))throw Error('Neighborhood population mismatch');
        if(row.status==='accepted'){
@@ -271,6 +272,10 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
         if(prior.replay?.status==='passed'&&row.replay?.status!=='passed')throw Error('Neighborhood replay regression');
        }
       }
+      const refusalCopy=connected.rows.find(r=>r.buildings===256&&r.operation==='copy'&&r.contender==='research');
+      if(!(refusalCopy?.accounting?.review?.detailByKind?.['replication-route']?.calls>0)||!(refusalCopy?.accounting?.review?.detailByKind?.['replication-provider']?.calls>0))throw Error('Functional replication route census missing');
+      const split=connected.rows.find(r=>r.buildings===128&&r.operation==='split'&&r.contender==='research');
+      if(!(split?.accounting?.review?.detailByKind?.['relationship-building-obstruction']?.calls>0)||!(split?.accounting?.review?.detailByKind?.['relationship-road-obstruction']?.calls>0))throw Error('Relationship obstruction census missing');
       engine.unitedNeighborhoods={timing:connected.timing,planned:connectedKeys.length,observed:connected.rows.length,accepted:connected.rows.filter(r=>r.status==='accepted').length,oraclePassed:connected.rows.filter(r=>r.oracle==='passed').length,reversible:connected.rows.filter(r=>r.replay?.status==='passed').length,rows:connected.rows};
       await copyFile(join(folder,'united-neighborhoods.json'),join(dir,'united-neighborhoods.json'));
      }catch(e){fail('engine living cities',String(e.message));}

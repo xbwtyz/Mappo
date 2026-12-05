@@ -1,3 +1,4 @@
+import {nwLedgerDetail} from './world-ledger.js';
 import { NW_TRANSLATION_MAX } from './world-primitives.js';
 import { nwGeometryWorldPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwValidateCandidatePath,nwRoadCentreline,nwRoadSegmentMetrics,nwRoadLocateStation } from './world-geometry.js';
 import { nwPosePoint,nwPoseBasis } from './world-pose.js';
@@ -691,7 +692,10 @@ function nwAccessBentFrontage(c,road,m,requiredSide=null,groupFallback=false){
 // Frontage alone uses shortest-first search. Other movement/rotation
 // callers retain their established provider/recovery policy.
 export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m,requiredSide=null){
- const c=nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true});
+ return nwLedgerDetail(m,'frontage-provider',()=>nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide));
+}
+function nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide){
+ const c=nwLedgerDetail(m,'frontage-context',()=>nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true}));
  c.direction=direction;
  if(road?.kind!=='road'||road.payload.rights!=='public')nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
  if(road.geometry.interior.length)return nwAccessBentFrontage(c,road,m,requiredSide);
@@ -717,21 +721,20 @@ export function nwAccessFrontageProvider(path,binding,connection,road,es,directi
  }
  // Retain the old candidate so this bounded search cannot lose a formerly
  // valid route merely because the new shorter families fail.
- add(nwRepairStation(c,road,m));
+ nwLedgerDetail(m,'frontage-initial-station',()=>add(nwRepairStation(c,road,m)));
  function route(bends,distance){
   m.spend();if(!(distance>minLeg&&len-distance>minLeg))return;
   const end=point(a.x+ux*distance+nx*r,a.y+uy*distance+ny*r);
   add({roadId:road.id,station:{kind:'roadStation',distance,side},end,bends});
  }
- nwAccessSampleFrontageTurns(c,a,ux,uy,nx,ny,r,rad,len,approach,height,route,m);
- candidates.sort((a,b)=>{m.spend();return a.length-b.length||a.points.length-b.points.length||(a.key<b.key?-1:a.key>b.key?1:0);});
+ nwLedgerDetail(m,'frontage-candidate-generation',()=>nwAccessSampleFrontageTurns(c,a,ux,uy,nx,ny,r,rad,len,approach,height,route,m));
+ nwLedgerDetail(m,'frontage-candidate-sort',()=>candidates.sort((a,b)=>{m.spend();return a.length-b.length||a.points.length-b.points.length||(a.key<b.key?-1:a.key>b.key?1:0);}));
  let last=null;
  for(const route of candidates){
   m.spend();
   const nextPath={...path,geometry:{...path.geometry,points:route.points}},nextEdge={...connection,targetId:road.id,payload:{...connection.payload,targetPort:route.station}};
   try{
-   nwValidateCandidatePath(route.points,m);
-   nwValidateExclusiveAccessRoute(nextPath,binding,nextEdge,es,m);
+   nwLedgerDetail(m,'frontage-candidate-proof',()=>{nwValidateCandidatePath(route.points,m);nwValidateExclusiveAccessRoute(nextPath,binding,nextEdge,es,m);});
    return {roadId:road.id,station:route.station,points:route.points};
   }catch(error){if(!nwIsEngineRefusal(error,'geometry','relationships'))throw error;last=error;}
  }

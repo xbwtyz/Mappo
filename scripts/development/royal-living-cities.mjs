@@ -30,7 +30,7 @@ function timed(row,phase,fn){
  try{return fn();}finally{row[phase+'Ms']=performance.now()-start;}
 }
 function measured(row,phase,fn){
- const ledger=nwCreateRoyalLedger();
+ const ledger=nwCreateRoyalLedger({detail:true});
  try{return ledger.observe(()=>timed(row,phase,fn));}
  finally{
   const report=ledger.stats();assert.equal(report.dropped,0);
@@ -39,7 +39,7 @@ function measured(row,phase,fn){
    assert(Number.isSafeInteger(exclusive)&&exclusive>=0);
    exclusiveByKind[e.kind]=(exclusiveByKind[e.kind]??0)+exclusive;
   }
-  row.accounting??={};row.accounting[phase]={exclusiveByKind,observedWork:Object.values(exclusiveByKind).reduce((n,v)=>n+v,0),events:report.events.length};
+  row.accounting??={};row.accounting[phase]={exclusiveByKind,observedWork:Object.values(exclusiveByKind).reduce((n,v)=>n+v,0),events:report.events.length,detailByKind:report.detailByKind};
  }
 }
 // Separate research witnesses: preserve the original transaction meters and parity result.
