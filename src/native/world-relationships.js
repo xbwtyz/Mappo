@@ -161,7 +161,7 @@ const NW_RESEARCH_ROUTE_BOUNDS=new WeakSet();
 export function nwWithResearchRouteBounds(m,run){
  if(NW_RESEARCH_ROUTE_BOUNDS.has(m))nwLawFail('nested route research scope','INVALID_INPUT');
  NW_RESEARCH_ROUTE_BOUNDS.add(m);
- try{return run();}finally{NW_RESEARCH_ROUTE_BOUNDS.delete(m);}
+ try{return nwLedgerDetail(m,'research-route-bounds',run);}finally{NW_RESEARCH_ROUTE_BOUNDS.delete(m);}
 }
 function nwResearchRouteBox(rings,m){
  const box=nwLawObstructionBox(rings,m);

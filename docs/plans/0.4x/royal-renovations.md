@@ -407,3 +407,6 @@ VII-08C qualified at f36c366 (Native Qualification 47472062642; Sentinel 4747206
 
 
 VII-08D corrective qualification: Native Qualification 47472701310, shard 7 job 145524918013. Connected Locality functional copy/replay witness passed, but Royal Calamity and RC-5D genuine late-failure injection stopped at the obsolete preview-host signature anchor. Update only the test-only anchor to the new final option; all seven injection sites and failure assertions remain unchanged. Sentinel and browser passed. Correction pending ordinary qualification.
+
+
+VII-08D qualified at 5406d26 (Native Qualification 47472988088, Sentinel 47472988077). VII-08E Connected Cities copy tournament retains the two prior contenders for all operations and adds four Connected Locality copy trials at 8, 32, 128 and 256 functional buildings (28 total rows). Require exact project/effects/connectivity and replay parity against both earlier contenders where accepted, semantic parity where comparable, independent full relationship oracle for new acceptances, and evidence that filtering is confined to candidate Review. Record inclusive research scope work and elapsed time with existing chronometer and census. A refusal is valid measured evidence, not a successful edit. No new budget, production activation or automatic deep dispatch. Pending qualification.
