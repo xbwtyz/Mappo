@@ -2339,19 +2339,21 @@ test('Royal Cartography II: detached full relationship grid retains scan and bou
 });
 
 
-test('Liberation of Highways: candidate-only grid road split retains independent proof and replay',()=>{
+test('Liberation of Highways: fresh candidate and proof grid road split retains exact result and replay',()=>{
  const original=fixture().host,doc=structuredClone(original.view().document),w=doc.project.world,ns=w.allocation.namespaces[0],b=w.entities.find(e=>e.kind==='building');
  for(let i=0;i<40;i++)w.entities.push({...structuredClone(b),id:'e:'+ns.namespace+':'+(++ns.highWater),geometry:{...structuredClone(b.geometry),transform:{...b.geometry.transform,x:2000+(i%8)*32,y:2000+Math.floor(i/8)*32}},payload:{...b.payload,functionalClass:'decorative',ports:[]}});
  const bytes=nwEncodeNativeDocument(doc),road=w.entities.find(e=>e.kind==='road'),q={operation:'road-split',targetId:road.id,distance:24};
  const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true};
  const results=[];
- for(const researchRelationshipGrid of [false,true]){
-  let n=100;const h=nwCreatePreviewHost({...opts,researchRelationshipGrid,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});h.open(bytes);
+ for(const [researchRelationshipGrid,researchHighwayProofGrid] of [[false,false],[true,false],[true,true]]){
+  let n=100;const h=nwCreatePreviewHost({...opts,researchRelationshipGrid,researchHighwayProofGrid,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});h.open(bytes);
   const base=h.view(),before=h.history(),r=h.previewRoad(q);assert.equal(h.view(),base);assert.deepEqual(h.history(),before);
   const after=h.applyMove(r,r.effects.map(e=>e.id));nwValidateRelationships(after.document.project);results.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity});
   assert.deepEqual(h.undo().document.project,{...base.document.project,world:{...base.document.project.world,allocation:after.document.project.world.allocation}});assert.deepEqual(h.redo().document.project,after.document.project);
  }
- assert.deepEqual(results[1],results[0]);
+ assert.deepEqual(results[1],results[0]);assert.deepEqual(results[2],results[0]);
+ assert.throws(()=>nwCreatePreviewHost({...opts,researchHighwayProofGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({...opts,researchHighwayProofGrid:true,researchRelationshipGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({...opts,researchRelationshipGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({researchRelationshipGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  const m=nwCreateStructureMeter(1);assert.throws(()=>nwWithResearchRelationshipGrid(m,()=>nwValidateRelationships(doc.project,m)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');assert.equal(nwWithResearchRelationshipGrid(m,()=>true),true);

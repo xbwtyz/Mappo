@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchConnectedLocality=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchConnectedLocality=false}={}){
+ if(typeof researchHighwayProofGrid!=='boolean'||researchHighwayProofGrid&&(!researchRelationshipGrid||qualifiedOnly))throw new NwDiagnosticError('INVALID_INPUT','Highway proof grid contender is research-only');
  if(typeof researchRelationshipGrid!=='boolean'||researchRelationshipGrid&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Highway grid contender is research-only');
  if(researchAccessRadius!==null&&(![25,50,100,200].includes(researchAccessRadius)||!researchConnectedLocality||qualifiedOnly))throw new NwDiagnosticError('INVALID_INPUT','Local Access radius contender is research-only');
  if(typeof researchConnectedLocality!=='boolean'||researchConnectedLocality&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Connected Locality contender is research-only');
@@ -235,7 +236,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const {chosen,reservation,proposal}=researchRelationshipGrid&&road&&intent.operation==='road-split'?nwWithResearchRelationshipGrid(m,buildCandidate):buildCandidate();
   indexReview?.close(); // Candidate scope always ends before independent proof.
   const proofEligible=!!localityBase||researchReplicationIndex&&replication||nwHostProofEligible({road,coordinated,group,intent,reservation,allowGroupClearance});
-  const reviewProof=run=>indexReview?indexReview.proof(m,proofEligible,run):run();
+  const highwayProof=researchHighwayProofGrid&&road&&intent.operation==='road-split';
+  const reviewProof=run=>{const proof=()=>indexReview?indexReview.proof(m,proofEligible,run):run();return highwayProof?nwWithResearchRelationshipGrid(m,proof):proof();};
   const verifyReview=()=>nwLedgerMeasure(m,'review-proof',()=>reviewProof(()=>{
   const connectivity=nwReviewConnectivity(project,proposal.project,proposal.intent,proposal.accessLossIds??[],proposal.effects,m);
   nwRequireIndependentVerification(()=>{
@@ -259,7 +261,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   return connectivity;
   }));
   const encodeReview=()=>nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:reviewProof(()=>nwCanonicalWorldBytes(proposal.project,m))}));
-  const sealEligible=!!indexReview&&proofEligible&&proposal.project.world.entities.length>=64&&(sealMode&&(road||group||coordinated&&reservation.strategy==='access')||researchThousand&&replication&&intent.mode==='copy');
+  const sealEligible=!highwayProof&&!!indexReview&&proofEligible&&proposal.project.world.entities.length>=64&&(sealMode&&(road||group||coordinated&&reservation.strategy==='access')||researchThousand&&replication&&intent.mode==='copy');
   const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(proposal.project),m,verifyReview,encodeReview):{proof:verifyReview(),encoded:encodeReview(),used:false};
   if(researchThousand)lastSealReview=sealed.used;
   const connectivity=sealed.proof,{plan,bytes}=sealed.encoded;
@@ -311,11 +313,13 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    // gets a fresh context using the original Apply meter, then discards it.
    const applyStats=optimizedApply?{scopes:0,calls:0,completed:0,filtered:0,rebuilt:0,reused:0}:null;
    if(p.localityEligible)Object.assign(applyStats,{localCalls:0,localPairs:0,localUnchanged:0,localFallbacks:0});
+   const highwayProof=researchHighwayProofGrid&&p.road&&review.intent.operation==='road-split';
    function applyProof(run){
-    if(!eligible)return run();
+    const checked=()=>highwayProof?nwWithResearchRelationshipGrid(m,run):run();
+    if(!eligible)return checked();
     const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token,{localBase:p.localityEligible?p.base.document.project:null});
     applyStats.scopes++;
-    try{return run();}
+    try{return checked();}
     finally{
      scope.close();nwResetGeometryIndexContext(token);
      const stats=scope.stats();applyStats.calls+=stats.calls;applyStats.completed+=stats.completed;applyStats.filtered+=stats.obstructionFiltered;applyStats.rebuilt+=stats.rebuilt;applyStats.reused+=stats.reused;
@@ -347,7 +351,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    nwAssertMonotoneAllocation(project.world.allocation,next.project.world.allocation,m);
    })));
    const encodeApply=()=>nwRequireIndependentVerification(()=>applyProof(()=>nwCanonicalWorldBytes(next.project,m)));
-   const sealEligible=eligible&&next.project.world.entities.length>=64&&(sealMode&&(p.road||p.group||p.coordinated&&p.reservation.strategy==='access')||researchThousand&&p.replication&&review.intent.mode==='copy');
+   const sealEligible=!highwayProof&&eligible&&next.project.world.entities.length>=64&&(sealMode&&(p.road||p.group||p.coordinated&&p.reservation.strategy==='access')||researchThousand&&p.replication&&review.intent.mode==='copy');
    const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(next.project),m,verifyApply,encodeApply):{proof:verifyApply(),encoded:encodeApply(),used:false};
    if(researchThousand)lastSealApply=sealed.used;
    const bytes=sealed.encoded;

@@ -242,7 +242,8 @@ export function nwCanonicalRelationshipGate(project,m){
  }
  nwValidateRelationships(project,m);
 }
-// Fresh candidate-only relationship grid; no retained proof, cache, or authority.
+// Fresh research relationship grid; no retained proof, cache, or authority.
+// Each validation constructs its own inventory. The host controls the phase scope.
 const NW_RESEARCH_RELATIONSHIP_GRID=new WeakSet();
 export function nwWithResearchRelationshipGrid(m,run){
  if(NW_RESEARCH_RELATIONSHIP_GRID.has(m))nwLawFail('nested relationship grid research scope','INVALID_INPUT');
