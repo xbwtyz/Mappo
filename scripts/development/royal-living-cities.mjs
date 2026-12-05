@@ -169,3 +169,94 @@ for(const population of [128,256,512,1024,2048,4096]){
  }
 }
 assert.equal(rows.length,36);
+
+// VII-08-A: connected neighborhood baseline. Each tile has internally
+// connected roads and real functional access; tiles are separate networks.
+// No production Locality eligibility extension.
+const neighborhoods=[];
+const saveNeighborhoods=()=>writeFile(dir+'/united-neighborhoods.json',JSON.stringify({source:process.env.GITHUB_SHA,rows:neighborhoods},null,2)+'\n');
+function neighborhoodFixture(tiles){
+ const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'United Neighborhoods'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
+ const originalEntities=w.entities,originalRelations=w.relations;
+ w.entities=[];w.relations=[];
+ for(let tile=0;tile<tiles;tile++){
+  const offset=tile*200,ids=new Map([...originalEntities,...originalRelations].map(e=>[e.id,'e:'+ns.namespace+':'+(++ns.highWater)]));
+  const point=p=>({...p,x:p.x+offset}),poly=p=>({outer:p.outer.map(point),holes:p.holes.map(h=>h.map(point))});
+  for(const original of originalEntities){
+   const e=structuredClone(original),g=e.geometry;e.id=ids.get(e.id);
+   if(g.kind==='localArea')g.transform.x+=offset;
+   else if(g.kind==='area')g.polygons=g.polygons.map(poly);
+   else if(g.kind==='point')g.position=point(g.position);
+   else if(g.kind==='freePath')g.points=g.points.map(point);
+   else if(g.kind==='path'){g.interior=g.interior.map(point);e.payload.startId=ids.get(e.payload.startId);e.payload.endId=ids.get(e.payload.endId);}
+   else throw Error('Unexpected generated neighborhood geometry '+g.kind);
+   w.entities.push(e);
+  }
+  for(const original of originalRelations){const e=structuredClone(original);e.id=ids.get(e.id);e.sourceId=ids.get(e.sourceId);e.targetId=ids.get(e.targetId);w.relations.push(e);}
+ }
+ const road=w.entities.find(e=>e.kind==='road'),connection=w.relations.find(r=>r.kind==='connection'&&r.targetId===road.id&&r.payload.targetPort.side==='left'),binding=w.relations.find(r=>r.kind==='access-binding'&&r.targetId===connection.sourceId);
+ assert(binding);
+ const counts={entities:w.entities.length,relations:w.relations.length,buildings:w.entities.filter(e=>e.kind==='building').length,roads:w.entities.filter(e=>e.kind==='road').length,junctions:w.entities.filter(e=>e.kind==='junction').length,accessPaths:w.entities.filter(e=>e.kind==='accessPath').length};
+ assert.equal(counts.buildings,tiles*8);assert.equal(counts.accessPaths,counts.buildings);
+ assert.equal(w.relations.filter(r=>r.kind==='access-binding').length,counts.buildings);
+ assert.equal(w.relations.filter(r=>r.kind==='connection').length,counts.buildings);
+ const requests={move:{targetId:binding.sourceId,dx:1,dy:0,allowClearance:false},copy:{operation:'replicate',targetIds:[binding.sourceId],mode:'copy',dx:24-connection.payload.targetPort.distance,dy:0},split:{operation:'road-split',targetId:road.id,distance:24}};
+ return {bytes:nwEncodeNativeDocument(doc),counts,requests};
+}
+function neighborhoodTrial(row,input){
+ const h=host(row.contender==='research',row.contender==='research',row.contender==='research');row.phase='open';
+ try{h.open(input.bytes);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
+ const base=h.view(),history=h.history(),q=input.requests[row.operation];
+ let review,after;row.phase='review';
+ try{
+  review=measured(row,'review',()=>row.operation==='move'?h.previewCoordinated(q):row.operation==='copy'?h.previewReplication(q):h.previewRoad(q));
+  assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+  row.phase='apply';after=measured(row,'apply',()=>h.applyMove(review,review.effects.map(e=>e.id)));
+ }catch(e){
+  const c=code(e);if(!['RESOURCE_EXHAUSTED','GEOMETRIC_CONFLICT','RELATIONSHIP_CONFLICT','AUTHORITY_RESTRICTION','CANDIDATE_UNAVAILABLE','CANDIDATE_UNSUPPORTED','NO_VERIFIED_CANDIDATE','MOVE_STATION_CONFLICT','MOVE_ALTERNATE_CONFLICT'].includes(c))throw e;
+  assert.equal(h.view(),base);assert.deepEqual(h.history(),history);row.status=c==='RESOURCE_EXHAUSTED'?'resource-refusal':'semantic-refusal';row.code=c;row.work=h.attemptWork();return null;
+ }
+ row.status='accepted';row.work=h.attemptWork();assert.equal(after.revision,base.revision+1);assert.equal(h.history().undo,1);
+ const before=base.document.project.world,world=after.document.project.world;
+ const byId=new Map(world.entities.map(e=>[e.id,e]));assert.equal(byId.size,world.entities.length);
+ if(row.operation==='move'){
+  const old=before.entities.find(e=>e.id===q.targetId),next=byId.get(q.targetId);
+  assert.equal(next.geometry.transform.x,old.geometry.transform.x+q.dx);assert.equal(next.geometry.transform.y,old.geometry.transform.y+q.dy);
+  assert(world.relations.some(r=>r.kind==='access-binding'&&r.sourceId===q.targetId));
+ }else if(row.operation==='copy'){
+  const original=new Set(before.entities.map(e=>e.id)),added=world.entities.filter(e=>!original.has(e.id)&&e.kind==='building');
+  assert.equal(added.length,1);const old=before.entities.find(e=>e.id===q.targetIds[0]);
+  assert.deepEqual(added[0].geometry,{...old.geometry,transform:{...old.geometry.transform,x:old.geometry.transform.x+q.dx,y:old.geometry.transform.y+q.dy}});
+  const binding=world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===added[0].id);assert(binding);
+  assert(world.relations.some(r=>r.kind==='connection'&&r.sourceId===binding.targetId));
+  for(const e of before.entities)assert.deepEqual(byId.get(e.id),e);
+ }else{
+  assert.equal(world.entities.filter(e=>e.kind==='road').length,before.entities.filter(e=>e.kind==='road').length+1);
+  assert.equal(world.entities.filter(e=>e.kind==='junction').length,before.entities.filter(e=>e.kind==='junction').length+1);
+  assert.equal(world.relations.filter(r=>r.kind==='access-binding').length,before.relations.filter(r=>r.kind==='access-binding').length);
+  assert.equal(world.relations.filter(r=>r.kind==='connection').length,before.relations.filter(r=>r.kind==='connection').length);
+ }
+ const m=nwCreateStructureMeter();
+ try{nwValidateRelationships(after.document.project,m);row.oracle='passed';}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.oracle='resource-refusal';}
+ row.oracleWork=m.snapshot().spent;
+ row.replay=replayWitness(h,base,after);
+ return {project:after.document.project,effects:review.effects,connectivity:review.connectivity};
+}
+for(const tiles of [1,4,16,32]){
+ let input;try{input=neighborhoodFixture(tiles);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;}
+ for(const operation of ['move','copy','split']){
+  let reference=null,prior=null;
+  for(const contender of ['reference','research']){
+   const row={tiles,buildings:tiles*8,operation,contender};
+   if(!input)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
+   else{
+    row.counts=input.counts;const outcome=neighborhoodTrial(row,input);
+    if(contender==='reference'){reference=outcome;prior=row;}
+    else if(reference){assert(outcome,'Connected research admission regression');assert.deepEqual(outcome,reference);row.parity='exact';if(prior.replay.status==='passed')assert.equal(row.replay.status,'passed','Connected replay regression');}
+    else if(prior?.status==='semantic-refusal'&&row.status!=='resource-refusal'){assert.equal(row.status,prior.status);assert.equal(row.code,prior.code);row.parity='semantic';}
+   }
+   neighborhoods.push(row);await saveNeighborhoods();console.log('ROYAL_UNITED_NEIGHBORHOOD '+JSON.stringify(row));
+  }
+ }
+}
+assert.equal(neighborhoods.length,24);
