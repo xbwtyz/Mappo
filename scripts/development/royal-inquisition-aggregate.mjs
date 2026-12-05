@@ -450,6 +450,39 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       }
       engine.liveGatehouse={planned:liveKeys.length,observed:live.rows.length,opened:live.rows.filter(r=>r.steps.includes('open')).length,accepted:live.rows.filter(r=>r.status==='accepted').length,rows:live.rows};
       await copyFile(join(folder,'royal-live-gatehouse.json'),join(dir,'royal-live-gatehouse.json'));
+      const march=JSON.parse(await readFile(join(folder,'royal-march.json'),'utf8'));
+      const marchStudy={move:['research','movement-bounds'],copy:['radius-100'],split:['highway-proof-grid'],'connector-split':['highway-proof-grid']};
+      const marchKeys=[16,32,64,128].flatMap(tiles=>Object.entries(marchStudy).filter(([op])=>tiles!==128||op==='move').flatMap(([operation,cs])=>cs.map(contender=>({tiles,buildings:tiles*8,operation,contender}))));
+      if(march.source!==source||!equal(march.timing,connected.timing)||!Array.isArray(march.rows)||!equal(march.rows.map(({tiles,buildings,operation,contender})=>({tiles,buildings,operation,contender})),marchKeys))throw Error('Royal March coverage mismatch');
+      for(const row of march.rows){
+       validRowTiming(row);validDetail(row);
+       const p=gatehouse.preparation.find(v=>v.tiles===row.tiles),encoded=gatehouse.rows.find(v=>v.tiles===row.tiles&&v.phase==='encode'&&v.status==='accepted');
+       if(row.connected!==true||row.liveAdmission!==true||!equal(row.counts,p.counts)||row.fixtureMs!==p.fixtureMs||!['accepted','semantic-refusal','resource-refusal'].includes(row.status)||!['fixture','open','review','apply'].includes(row.phase))throw Error('Royal March outcome invalid');
+       if(encoded?(row.phase==='fixture'||row.archiveSha256!==encoded.sha256):(row.phase!=='fixture'||row.status!=='resource-refusal'))throw Error('Royal March fixture identity mismatch');
+       if(row.work?.review&&row.work.review.limit!==2000000||row.work?.apply&&row.work.apply.limit!==4000000)throw Error('Royal March allowance changed');
+       if(row.status==='accepted'){
+        if(row.phase!=='apply'||row.work?.review?.success!==true||row.work?.apply?.success!==true||!['passed','resource-refusal'].includes(row.oracle)||!['passed','resource-refusal'].includes(row.replay?.status))throw Error('Royal March incomplete acceptance');
+        if(!validNetwork(row.network,row.buildings+(row.operation==='copy'?1:0)))throw Error('Royal March connectivity proof missing');
+        const delta=row.operation.includes('split')?1:0;
+        if(row.network.roads!==p.counts.roads+delta||row.network.junctions!==p.counts.junctions+delta)throw Error('Royal March topology delta mismatch');
+        if(row.oracle==='resource-refusal'){
+         validTiming(row,['gridOracle']);
+         if(!['passed','resource-refusal'].includes(row.gridOracle)||!Number.isSafeInteger(row.gridOracleWork)||row.gridOracleWork<0||row.gridOracleWork>6000000)throw Error('Royal March separate grid oracle missing');
+        }else if(row.gridOracle!==undefined)throw Error('Royal March unexpected grid oracle');
+        validReplayTiming(row.replay);
+        if(row.replay.status==='passed'&&(!equal(row.replay.steps,['undo','redo'])||row.replay.undo?.success!==true||row.replay.redo?.success!==true))throw Error('Royal March exact replay missing');
+        if(row.replay.status==='resource-refusal'&&(!['undo','redo'].includes(row.replay.phase)||row.replay.refusalWork?.success!==false))throw Error('Royal March replay refusal evidence missing');
+        if(row.contender==='radius-100'&&(row.radius!==100||!Number.isFinite(row.serviceDistance)||row.serviceDistance>100))throw Error('Royal March radius exceeded');
+       }else if(['review','apply'].includes(row.phase)&&row.work?.[row.phase]?.success!==false)throw Error('Royal March atomic refusal missing');
+       if(row.contender==='movement-bounds'){
+        const control=march.rows.find(v=>v.tiles===row.tiles&&v.operation==='move'&&v.contender==='research');
+        if(control.status==='accepted'&&(row.status!=='accepted'||row.parity!=='exact'))throw Error('Royal March movement parity regression');
+        if(control.replay?.status==='passed'&&row.replay?.status!=='passed')throw Error('Royal March movement replay regression');
+        if(control.status==='semantic-refusal'&&row.status!=='resource-refusal'&&(row.status!==control.status||row.code!==control.code||row.parity!=='semantic'))throw Error('Royal March movement semantic parity regression');
+       }
+      }
+      engine.march={planned:marchKeys.length,observed:march.rows.length,accepted:march.rows.filter(r=>r.status==='accepted').length,oraclePassed:march.rows.filter(r=>r.oracle==='passed').length,gridOraclePassed:march.rows.filter(r=>r.gridOracle==='passed').length,reversible:march.rows.filter(r=>r.replay?.status==='passed').length,rows:march.rows};
+      await copyFile(join(folder,'royal-march.json'),join(dir,'royal-march.json'));
      }catch(e){fail('engine living cities',String(e.message));}
     }
     if(r.summary?.coverageComplete!==true||r.refusals.length||r.failures.length)fail(label,'Engine coverage/refusal/failure gate');
@@ -476,7 +509,7 @@ if(witnessCount!==expectedWitness)fail('engine witness','Independent geometry wi
 if(!sensitivityComplete)fail('engine sensitivity','Missing, inconclusive or surviving mutants: '+engine.sensitivity.filter(r=>!['detected-by-assertion','detected-by-engine-rejection'].includes(r.status)).map(r=>r.id+' ('+r.status+')').join(', '));
 const urbanStatuses=engine.urban.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{}),urbanComplete=engine.urban.length===p.count*urbanTrials.length&&engine.urban.every(r=>['accepted','expected-refusal'].includes(r.status));
 if(!urbanComplete)fail('engine urban','Urban coverage requires review: '+JSON.stringify(urbanStatuses));
-engine.summary={...(profile==='deep'?{living:engine.living??null,livingCities:engine.livingCities??null,unitedNeighborhoods:engine.unitedNeighborhoods??null,treasury:engine.treasury??null,unitedKingdom:engine.unitedKingdom??null,gatehouse:engine.gatehouse??null,liveGatehouse:engine.liveGatehouse??null,immortal:engine.immortal??null,thousand:engine.thousand??null,multiplicationIV:engine.multiplicationIV??null,census:engine.census??null,multiplicationII:engine.multiplicationII??null,multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+engine.summary={...(profile==='deep'?{living:engine.living??null,livingCities:engine.livingCities??null,unitedNeighborhoods:engine.unitedNeighborhoods??null,treasury:engine.treasury??null,unitedKingdom:engine.unitedKingdom??null,gatehouse:engine.gatehouse??null,liveGatehouse:engine.liveGatehouse??null,march:engine.march??null,immortal:engine.immortal??null,thousand:engine.thousand??null,multiplicationIV:engine.multiplicationIV??null,census:engine.census??null,multiplicationII:engine.multiplicationII??null,multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 const keys=browser.cases.flatMap(r=>r.keys);
 browser.summary={passed:browser.cases.filter(r=>r.status==='passed').length,failed:browser.cases.filter(r=>r.status==='failed').length,keys:keys.reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:keys.filter(r=>r.status==='committed').length,canceled:keys.filter(r=>r.status==='canceled').length};
 if(browser.cases.length!==browser.plannedCases||browser.summary.committed+browser.summary.canceled!==browser.plannedCases*p.keyTrials||['a','d','w','s'].some(k=>browser.summary.keys[k]!==browser.plannedCases*p.keyTrials/4))fail('browser aggregate','Global mounted coverage incomplete');

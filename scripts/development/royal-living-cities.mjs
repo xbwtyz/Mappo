@@ -10,15 +10,15 @@ import {nwGetDiagnostic} from '../../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {nwCreateRoyalLedger} from '../../src/native/world-ledger.js';
-import {unitedCityFixture,assertUnitedRoadNetwork,buildUnitedCityDocument,encodeUnitedAdmission,decodeUnitedAdmission} from './royal-connected-fixture.mjs';
+import {unitedCityFixture,assertUnitedRoadNetwork,buildUnitedCityDocument,encodeUnitedAdmission,decodeUnitedAdmission,withUnitedAdmissionGrid} from './royal-connected-fixture.mjs';
 import {createHash} from 'node:crypto';
 const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows},null,2)+'\n');
 const code=e=>nwGetDiagnostic(e)?.code;
-function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null,relationshipGrid=false,highwayProofGrid=false,doubleWork=false,admissionGrid=false){
+function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null,relationshipGrid=false,highwayProofGrid=false,doubleWork=false,admissionGrid=false,movementBounds=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius,researchRelationshipGrid:relationshipGrid,researchHighwayProofGrid:highwayProofGrid,researchDoubleWork:doubleWork,researchAdmissionGrid:admissionGrid}):nwCreateEditorHost(options);
+ return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius,researchRelationshipGrid:relationshipGrid,researchHighwayProofGrid:highwayProofGrid,researchDoubleWork:doubleWork,researchAdmissionGrid:admissionGrid,researchMovementBounds:movementBounds}):nwCreateEditorHost(options);
 }
 function fixture(population){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'Living Cities'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -214,7 +214,7 @@ function neighborhoodFixture(tiles){
  return {bytes:nwEncodeNativeDocument(doc),counts,requests};
 }
 function neighborhoodTrial(row,input){
- const research=row.contender!=='reference';const h=host(research,research,research,'adaptive-seal',row.contender==='connected-locality'||row.radius!==undefined,row.radius??null,['highway-grid','highway-proof-grid'].includes(row.contender),row.contender==='highway-proof-grid',row.budgetFactor===2);row.phase='open';
+ const research=row.contender!=='reference';const h=host(research,research,research,'adaptive-seal',row.contender==='connected-locality'||row.radius!==undefined,row.radius??null,['highway-grid','highway-proof-grid'].includes(row.contender),row.contender==='highway-proof-grid',row.budgetFactor===2,row.liveAdmission===true,row.contender==='movement-bounds');row.phase='open';
  try{timed(row,'open',()=>h.open(input.bytes));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
  const base=h.view(),history=h.history(),q=input.requests[row.operation];
  if(row.connected===true)assert.deepEqual(assertUnitedRoadNetwork(base.document.project),input.counts);
@@ -252,6 +252,12 @@ function neighborhoodTrial(row,input){
  const m=nwCreateStructureMeter();
  try{timed(row,'oracle',()=>nwValidateRelationships(after.document.project,m));row.oracle='passed';}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.oracle='resource-refusal';}
  row.oracleWork=m.snapshot().spent;
+ if(row.liveAdmission===true&&row.oracle==='resource-refusal'){
+  const fresh=nwCreateStructureMeter();
+  try{timed(row,'gridOracle',()=>withUnitedAdmissionGrid(fresh,()=>nwValidateRelationships(after.document.project,fresh)));row.gridOracle='passed';}
+  catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.gridOracle='resource-refusal';}
+  row.gridOracleWork=fresh.snapshot().spent;
+ }
  if(row.connected===true){row.network=assertUnitedRoadNetwork(after.document.project);assert.equal(row.network.servedBuildings,input.counts.buildings+(row.operation==='copy'?1:0));}
  row.replay=replayWitness(h,base,after);
  if(row.connected===true&&row.replay.status==='passed')assert.deepEqual(assertUnitedRoadNetwork(h.view().document.project),row.network);
@@ -363,7 +369,8 @@ assert.equal(united.length,32);assert.equal(unitedPreparation.length,4);
 // VII-09D: one detached document per population. Identical inputs to both
 // encoders; both decoders receive identical bytes from a successful encoder.
 // No host adoption, scope reuse, changed limits, or skipped validation.
-const gatehouse=[],gatehousePreparation=[],liveGatehouse=[];
+const gatehouse=[],gatehousePreparation=[],liveGatehouse=[],march=[];
+const saveMarch=()=>writeFile(dir+'/royal-march.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows:march},null,2)+'\n');
 const saveLiveGatehouse=()=>writeFile(dir+'/royal-live-gatehouse.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows:liveGatehouse},null,2)+'\n');
 const saveGatehouse=()=>writeFile(dir+'/royal-gatehouse.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,preparation:gatehousePreparation,rows:gatehouse},null,2)+'\n');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -451,5 +458,27 @@ for(const tiles of [16,32,64,128]){
   else if(controlRow.steps.includes('open'))assert(row.steps.includes('open'),'Live Gatehouse open regression');
   liveGatehouse.push(row);await saveLiveGatehouse();console.log('ROYAL_LIVE_GATEHOUSE '+JSON.stringify(row));
  }
+
+ // VII-10B: preserve existing controls; isolate movement bounds against
+ // the same research host, with live admission enabled for both contenders.
+ const editInput={...input,bytes,requests:{...input.requests,'connector-split':{operation:'road-split',targetId:input.bridges[0],distance:52}}};
+ const study={move:['research','movement-bounds'],copy:['radius-100'],split:['highway-proof-grid'],'connector-split':['highway-proof-grid']};
+ for(const [operation,contenders] of Object.entries(study)){
+  if(tiles===128&&operation!=='move')continue;
+  let prior=null,priorRow=null;
+  for(const contender of contenders){
+   const row={tiles,buildings:tiles*8,operation,contender,connected:true,liveAdmission:true,fixtureMs:preparation.fixtureMs,counts:input.counts};
+   if(contender==='radius-100')row.radius=100;
+   let outcome=null;
+   if(!bytes)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
+   else{row.archiveSha256=digest(bytes);outcome=neighborhoodTrial(row,editInput);}
+   if(contender==='research'){prior=outcome;priorRow=row;}
+   if(contender==='movement-bounds'){
+    if(prior){assert(outcome,'Movement Bounds admission regression');assert.deepEqual(outcome,prior);row.parity='exact';if(priorRow.replay?.status==='passed')assert.equal(row.replay.status,'passed','Movement Bounds replay regression');}
+    else if(priorRow.status==='semantic-refusal'&&row.status!=='resource-refusal'){assert.equal(row.status,priorRow.status);assert.equal(row.code,priorRow.code);row.parity='semantic';}
+   }
+   march.push(row);await saveMarch();console.log('ROYAL_MARCH '+JSON.stringify(row));
+  }
+ }
 }
-assert.equal(gatehouse.length,16);assert.equal(gatehousePreparation.length,4);assert.equal(liveGatehouse.length,8);
+assert.equal(gatehouse.length,16);assert.equal(gatehousePreparation.length,4);assert.equal(liveGatehouse.length,8);assert.equal(march.length,17);
