@@ -212,7 +212,10 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),
    const {plan,proposal}=nwLedgerMeasure(m,'coordinator-candidate',()=>nwWithGeometryCandidate(root,m,()=>localCandidate&&gridEligible&&['direct','access'].includes(label)?nwWithResearchLocalCandidate(m,localCandidate.district,localCandidate.stats,construct):construct()));
    // Only complete verified candidates qualify. Failure of an independent
    // delta assertion is a defect, not a reason to try a different engine.
-   try{nwLedgerMeasure(m,'coordinator-proof',()=>nwWithCoordinatorProof(root,m,!i.allowAccessLoss&&!i.allowClearance&&!i.allowReconstruction&&['direct','access'].includes(plan.strategy),()=>candidateGrid(label,()=>nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m))));}
+   try{
+    const verify=()=>candidateGrid(label,()=>nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m));
+    nwLedgerMeasure(m,'coordinator-proof',()=>nwWithCoordinatorProof(root,m,!i.allowAccessLoss&&!i.allowClearance&&!i.allowReconstruction&&['direct','access'].includes(plan.strategy),()=>localCandidate?.proof&&gridEligible&&['direct','access'].includes(plan.strategy)?nwWithResearchLocalCandidate(m,localCandidate.proof,localCandidate.proofStats,verify):verify()));
+   }
    catch(e){if(nwDiagnosticCodeIs(e,'RESOURCE_EXHAUSTED'))throw e;nwCoordFail('independent verification failed: '+String(e?.message??e));}
    attempts.push(nwLedgerAttempt({strategy:label,result:'verified',work:m.snapshot().spent-before}));
    return {plan,proposal,attempts};

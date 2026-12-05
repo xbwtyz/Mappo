@@ -328,8 +328,9 @@ export function nwCanonicalRelationshipGate(project,m){
 // Each validation constructs its own inventory. The host controls the phase scope.
 const NW_RESEARCH_RELATIONSHIP_GRID=new WeakSet();
 const NW_LOCAL_CANDIDATE_SCOPES=new WeakMap(),NW_LOCAL_DISTRICTS=new WeakSet();
-// Candidate construction only. Full independent coordinator/Review/Apply
-// proofs retain their original validators. No receipt escapes this scope.
+// Explicit research-only candidate or independent verification scope.
+// Only immutable baseline inventory survives; no candidate result or receipt
+// is retained by the district. The caller must execute the full delta proof.
 export function nwWithResearchLocalCandidate(m,district,stats,run){
  if(!NW_LOCAL_DISTRICTS.has(district)||NW_LOCAL_CANDIDATE_SCOPES.has(m))nwLawFail('invalid local candidate scope','INVALID_INPUT');
  NW_LOCAL_CANDIDATE_SCOPES.set(m,{district,stats});
