@@ -12,9 +12,9 @@ const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,rows},null,2)+'\n');
 const code=e=>nwGetDiagnostic(e)?.code;
-function host(research){
+function host(research,locality=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return research?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true}):nwCreateEditorHost(options);
+ return research?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality}):nwCreateEditorHost(options);
 }
 function fixture(population){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'Living Cities'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -37,7 +37,7 @@ function measured(row,phase,fn){
  }
 }
 function trial(row,input){
- const h=host(row.contender==='research');row.phase='open';
+ const h=host(row.contender!=='reference',row.contender==='locality');row.phase='open';
  try{h.open(input.bytes);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
  const base=h.view(),history=h.history(),q=row.operation==='move'?{targetId:input.id,dx:-10,dy:0}:{operation:'replicate',targetIds:[input.id],mode:'copy',dx:-10,dy:0};
  let r,after;row.phase='review';
@@ -48,7 +48,9 @@ function trial(row,input){
   if(code(e)!=='RESOURCE_EXHAUSTED')throw e;
   assert.equal(h.view(),base);assert.deepEqual(h.history(),history);row.status='resource-refusal';row.code=code(e);row.work=h.attemptWork();return null;
  }
- row.status='accepted';row.work=h.attemptWork();assert.equal(after.revision,base.revision+1);assert.equal(h.history().undo,1);
+ row.status='accepted';row.work=h.attemptWork();
+ if(row.contender==='locality'){assert(row.work.indexReview?.localCalls>0);assert(row.work.indexApply?.localCalls>0);}
+ assert.equal(after.revision,base.revision+1);assert.equal(h.history().undo,1);
  const before=base.document.project.world,world=after.document.project.world,old=before.entities.find(e=>e.id===input.id);
  const map=new Map(world.entities.map(e=>[e.id,e]));assert.equal(map.size,world.entities.length);
  const changed={...old,geometry:{...old.geometry,transform:{...old.geometry.transform,x:old.geometry.transform.x-10}}};
@@ -69,17 +71,22 @@ for(const population of [128,256,512,1024,2048,4096]){
  let input,fixtureRefusal=false;
  try{input=fixture(population);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;fixtureRefusal=true;}
  for(const operation of ['move','copy']){
-  let reference=null;
-  for(const contender of ['reference','research']){
+  let reference=null,research=null;
+  for(const contender of ['reference','research','locality']){
    const row={population,operation,contender};
    if(fixtureRefusal)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
    else{
     const outcome=trial(row,input);
     if(contender==='reference')reference=outcome;
-    else if(reference){assert(outcome,'Research admission regression');assert.deepEqual(outcome,reference);row.parity='exact';}
+    else{
+     const prior=reference??research;
+     if(prior){assert(outcome,'Research admission regression');assert.deepEqual(outcome,prior);row.parity='exact';}
+     if(contender==='research')research=outcome;
+     if(contender==='locality'&&outcome)assert.equal(row.oracle,'passed','Locality independent oracle must pass');
+    }
    }
    rows.push(row);await save();console.log('ROYAL_LIVING_CITY '+JSON.stringify(row));
   }
  }
 }
-assert.equal(rows.length,24);
+assert.equal(rows.length,36);

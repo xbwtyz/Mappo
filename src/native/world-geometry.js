@@ -184,26 +184,28 @@ const NW_GEO_INDEX_CONTEXTS=new WeakMap(),NW_GEO_REVIEW_METERS=new WeakMap();
 // Root Review and explicitly scoped coordinator candidate construction.
 // No implicit propagation through leases; independent Review proofs may
 // explicitly open separate fresh contexts. Apply does not attach.
-export function nwOpenGeometryReview(m,token,{proofEnabled=false}={}){
+export function nwOpenGeometryReview(m,token,{proofEnabled=false,localBase=null}={}){
  if(!NW_GEO_INDEX_CONTEXTS.has(token)||NW_GEO_REVIEW_METERS.has(m))nwGeoFail('invalid internal review index scope','INVALID_INPUT');
  const counts={calls:0,completed:0,rebuilt:0,reused:0,updated:0,scan:0,coordinatorCalls:0,coordinatorCompleted:0,obstructionCalls:0,obstructionCompleted:0,obstructionFiltered:0,obstructionSetupWork:0};
  if(proofEnabled)Object.assign(counts,{proofScopes:0,proofCalls:0,proofCompleted:0,proofFiltered:0,proofReused:0});
- const scope={token,counts,proofEnabled};NW_GEO_REVIEW_METERS.set(m,scope);
+ if(localBase)Object.assign(counts,{localCalls:0,localPairs:0,localUnchanged:0,localFallbacks:0});
+ const scope={token,counts,proofEnabled,localBase};NW_GEO_REVIEW_METERS.set(m,scope);
  return Object.freeze({
   close(){if(NW_GEO_REVIEW_METERS.get(m)===scope)NW_GEO_REVIEW_METERS.delete(m);},
-  proof(meter,eligible,run){return proofEnabled&&eligible?nwFreshGeometryProof(meter,counts,run):run();},
+  proof(meter,eligible,run){return proofEnabled&&eligible?nwFreshGeometryProof(meter,counts,run,localBase):run();},
   stats(){return Object.freeze({...counts});}
  });
 }
 // Each independent proof creates and discards its own index. It retains the
 // original meter/lease and never inherits the candidate index or approval.
-function nwFreshGeometryProof(m,counts,run){
- const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+function nwFreshGeometryProof(m,counts,run,localBase=null){
+ const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token,{localBase});
  counts.proofScopes++;
  try{return run();}
  finally{
   scope.close();nwResetGeometryIndexContext(token);
   const stats=scope.stats();counts.proofCalls+=stats.calls;counts.proofCompleted+=stats.completed;counts.proofFiltered+=stats.obstructionFiltered;counts.proofReused+=stats.reused;
+  if(localBase)for(const key of ['localCalls','localPairs','localUnchanged','localFallbacks'])counts[key]+=stats[key];
  }
 }
 export function nwWithCoordinatorProof(root,m,eligible,run){
@@ -242,7 +244,8 @@ export function nwValidateGeometryForReview(project,m){
  const scope=NW_GEO_REVIEW_METERS.get(m);
  if(!scope)return nwValidateGeometry(project,m);
  scope.counts.calls++;if(scope.coordinator)scope.counts.coordinatorCalls++;
- const evidence=nwValidateGeometry(project,m,{broadPhase:'adaptive',indexContext:scope.token});
+ const evidence=nwValidateGeometry(project,m,{broadPhase:'adaptive',indexContext:scope.token,localBase:scope.localBase??null});
+ if(scope.localBase){if(evidence.locality){scope.counts.localCalls++;scope.counts.localPairs+=evidence.locality.pairs;scope.counts.localUnchanged+=evidence.locality.unchanged;}else scope.counts.localFallbacks++;}
  scope.counts.completed++;if(scope.coordinator)scope.counts.coordinatorCompleted++;
  for(const mode of Object.values(evidence.indexLifecycle))scope.counts[mode]++;
  return evidence;
@@ -531,7 +534,59 @@ export function nwRoadLocateStation(points,distance,side,width,tolerance,m){
 // permissions and host transition authorization remain distinct stages.
 // Optional research counters: actual outer pair visits and narrow-phase dispatches.
 // Default callers retain the same evidence shape, work charges and exact predicates.
-export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelemetry=false,broadPhase='scan',indexContext=null}={}){
+// Research-only induction from a host-owned, fully validated, recursively
+// frozen accepted base. Full structure precedes this boundary. Distinct
+// records are changed, regardless of reported effects. Pure decorative
+// worlds have only building/building cross-record geometric law.
+function nwGeoLocalBoundary(base,project,m){
+ if(!base||!Object.isFrozen(base)||!Object.isFrozen(base.world)||!Object.isFrozen(base.world.entities)||base.world.id!==project.world.id||base.world.relations.length||project.world.relations.length)return null;
+ const prior=new Map();
+ for(const e of base.world.entities){
+  m.spend();
+  if(!Object.isFrozen(e)||e.kind!=='building'||e.payload.functionalClass!=='decorative'||e.geometry.kind!=='localArea')return null;
+  prior.set(e.id,e);
+ }
+ const changed=[],unchanged=new Set();
+ for(const [i,e] of project.world.entities.entries()){
+  m.spend();
+  if(e.kind!=='building'||e.payload.functionalClass!=='decorative'||e.geometry.kind!=='localArea')return null;
+  if(prior.get(e.id)===e)unchanged.add(i);else changed.push(i);
+ }
+ // Optimization crossover only; no admission or selection restriction.
+ if(changed.length*4>project.world.entities.length)return null;
+ return {changed,unchanged};
+}
+function nwGeoLocalBuildings(project,boundary,structure,m,counts,indexContext){
+ const {changed,unchanged}=boundary,es=project.world.entities,rows=[];
+ let pairs=0;
+ if(changed.length)for(const [i,e] of es.entries()){
+  m.spend();const g=e.geometry;
+  try{
+   const ps=nwGeoPrepared(g,m);
+   if(!unchanged.has(i)){
+    nwGeoCheckCached(g.polygons,m);nwGeoCheckCached(ps,m);
+    if(e.payload.height<NW_GEOMETRY_LIMITS.edge)nwGeoFail('height below numerical floor');
+   }
+   rows.push({id:e.id,polygons:ps,box:nwGeoPolyBox(ps,m)});
+  }catch(error){
+   const d=nwGetDiagnostic(error);if(nwIsEngineRefusal(error,'geometry')&&d.code==='GEOMETRIC_CONFLICT'&&!d.affectedRecordIds.length)throw new NwDiagnosticError(d.code,d.message,{affectedRecordIds:[e.id]},'geometry');
+   throw error;
+  }
+ }
+ // Every changed record against all unchanged and every later changed
+ // record. No trusted effect list or spatial membership excludes a pair.
+ for(const i of changed)for(let j=0;j<rows.length;j++){
+  m.spend();if(i===j||j<i&&!unchanged.has(j))continue;
+  pairs++;if(counts)counts.buildingBuilding++;
+  const a=rows[Math.min(i,j)],b=rows[Math.max(i,j)];
+  if(nwGeoBoxesMeet(a.box,b.box))for(const p of a.polygons)for(const q of b.polygons){
+   m.spend();if(counts)counts.buildingBuildingNarrow++;
+   if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
+  }
+ }
+ return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:0,buildings:es.length,work:m.snapshot(),locality:Object.freeze({pairs,unchanged:unchanged.size,changed:changed.length}),...(counts?{pairTelemetry:Object.freeze(counts)}:{}),...(indexContext!==null?{indexLifecycle:Object.freeze({roads:'scan',buildings:'scan'})}:{})});
+}
+export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelemetry=false,broadPhase='scan',indexContext=null,localBase=null}={}){
  return nwLedgerMeasure(m,'geometry',()=>{
  if(broadPhase!=='scan'&&broadPhase!=='adaptive')nwGeoFail('unsupported internal broad phase','INVALID_INPUT');
  // Detach the previous state before any validation or mutation. A refusal,
@@ -543,6 +598,8 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelem
  }
  const counts=pairTelemetry?{roadRoad:0,buildingBuilding:0,roadBuilding:0,roadRoadNarrow:0,buildingBuildingNarrow:0,roadBuildingNarrow:0}:null;
  const structure=nwValidateStructure(project,m),entities=new Map(),roads=[],buildings=[];
+ const boundary=localBase?nwGeoLocalBoundary(localBase,project,m):null;
+ if(boundary)return nwGeoLocalBuildings(project,boundary,structure,m,counts,indexContext);
  for(const e of project.world.entities){m.spend();entities.set(e.id,e);}
  for(const e of entities.values()){
   m.spend();const g=e.geometry;

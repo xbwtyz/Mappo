@@ -214,17 +214,22 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
     if(profile==='deep'&&lane.lane===4){
      try{
       const study=JSON.parse(await readFile(join(folder,'living-cities.json'),'utf8'));
-      const expected=[128,256,512,1024,2048,4096].flatMap(population=>['move','copy'].flatMap(operation=>['reference','research'].map(contender=>({population,operation,contender}))));
+      const expected=[128,256,512,1024,2048,4096].flatMap(population=>['move','copy'].flatMap(operation=>['reference','research','locality'].map(contender=>({population,operation,contender}))));
       if(study.source!==source||!Array.isArray(study.rows)||!equal(study.rows.map(({population,operation,contender})=>({population,operation,contender})),expected))throw Error('Living city coverage mismatch');
       for(const row of study.rows){
        if(!['accepted','resource-refusal'].includes(row.status)||!['fixture','open','review','apply'].includes(row.phase))throw Error('Invalid Living city outcome');
        if(row.status==='accepted'&&(row.phase!=='apply'||row.work?.review?.success!==true||row.work?.apply?.success!==true||!['passed','resource-refusal'].includes(row.oracle)))throw Error('Incomplete Living city transaction');
        if(row.status==='resource-refusal'&&['review','apply'].includes(row.phase)&&row.work?.[row.phase]?.success!==false)throw Error('Living city atomic refusal evidence absent');
+       if(row.contender==='locality'&&row.status==='accepted'&&(row.oracle!=='passed'||!(row.work.indexReview?.localCalls>0)||!(row.work.indexApply?.localCalls>0)))throw Error('Locality independent proof or oracle missing');
        if(row.accounting)for(const [phase,ledger] of Object.entries(row.accounting)){
         if(!row.work?.[phase]||!Number.isSafeInteger(ledger.observedWork)||ledger.observedWork<0||ledger.observedWork>row.work[phase].spent||Object.values(ledger.exclusiveByKind).some(n=>!Number.isSafeInteger(n)||n<0)||Object.values(ledger.exclusiveByKind).reduce((n,x)=>n+x,0)!==ledger.observedWork)throw Error('Invalid Living city ledger');
        }
       }
-      engine.livingCities={planned:expected.length,observed:study.rows.length,accepted:study.rows.filter(r=>r.status==='accepted').length,rows:study.rows};
+      for(const row of study.rows.filter(r=>r.contender==='locality')){
+       const prior=study.rows.filter(r=>r.population===row.population&&r.operation===row.operation&&r.contender!=='locality');
+       if(prior.some(r=>r.status==='accepted')&&(row.status!=='accepted'||row.parity!=='exact'))throw Error('Locality parity regression');
+      }
+      engine.livingCities={planned:expected.length,observed:study.rows.length,accepted:study.rows.filter(r=>r.status==='accepted').length,localAccepted:study.rows.filter(r=>r.contender==='locality'&&r.status==='accepted').length,rows:study.rows};
       await copyFile(join(folder,'living-cities.json'),join(dir,'living-cities.json'));
      }catch(e){fail('engine living cities',String(e.message));}
     }

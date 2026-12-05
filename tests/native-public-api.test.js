@@ -2168,3 +2168,36 @@ test('Royal Multiplication II: research-only index preserves exact replication r
  assert.throws(()=>nwCreatePreviewHost({qualifiedOnly:true,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({qualifiedOnly:true,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+test('Royal Locality: immutable accepted base, exact move/copy parity and collision refusal',()=>{
+ const opts={geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true};
+ const host=locality=>{let n=100;return nwCreatePreviewHost({...opts,researchLocality:locality,entropy:()=>String(++n).padStart(32,'0')});};
+ const {host:original}=fixture(),doc=structuredClone(original.view().document),w=doc.project.world,ns=w.allocation.namespaces[0];
+ w.entities=[];w.relations=[];w.policies.rules=[];w.policies.locks=[];
+ for(let i=0;i<64;i++)w.entities.push({id:'e:'+ns.namespace+':'+(++ns.highWater),kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}],holes:[]}],transform:{x:(i%16)*4,y:Math.floor(i/16)*4,z:0,rotation:0}},payload:{functionalClass:'decorative',height:3,ports:[]}});
+ const id=w.entities[0].id,bytes=nwEncodeNativeDocument(doc);
+ for(const operation of ['move','copy']){
+  const preview=(h,dx)=>operation==='move'?h.previewMove({targetId:id,dx,dy:0}):h.previewReplication({operation:'replicate',targetIds:[id],mode:'copy',dx,dy:0});
+  const results=[];
+  for(const locality of [false,true]){
+   const h=host(locality);h.open(bytes);
+   for(const dx of [2,4]){
+    const base=h.view(),history=h.history();
+    assert.throws(()=>preview(h,dx),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT');
+    assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+   }
+   const r=preview(h,-10),after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
+   if(locality){assert(work.indexReview.localCalls>=2);assert(work.indexApply.localCalls>=2);assert(work.indexReview.localPairs>0);assert(work.indexApply.localPairs>0);}
+   results.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity});
+   h.undo();assert.deepEqual(h.redo().document.project,after.document.project);
+  }
+  assert.deepEqual(results[0],results[1]);
+ }
+ // Any nondecorative record causes conservative full-world fallback.
+ w.entities[1].payload={functionalClass:'access-required',height:3,ports:[{key:'entry',point:{x:1,y:0},role:'entrance'}]};
+ const h=host(true);h.open(nwEncodeNativeDocument(doc));const r=h.previewMove({targetId:id,dx:-10,dy:0});h.applyMove(r,r.effects.map(e=>e.id));
+ const work=h.attemptWork();assert.equal(work.indexReview.localCalls,0);assert(work.indexReview.localFallbacks>0);assert.equal(work.indexApply.localCalls,0);assert(work.indexApply.localFallbacks>0);
+ assert.throws(()=>nwCreatePreviewHost({researchLocality:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({...opts,qualifiedOnly:true,researchLocality:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});

@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+ if(typeof researchLocality!=='boolean'||researchLocality&&!researchLiving)throw new NwDiagnosticError('INVALID_INPUT','Locality contender is research-only');
  if(typeof researchLiving!=='boolean'||researchLiving&&!researchImmortal)throw new NwDiagnosticError('INVALID_INPUT','Living contender is research-only');
  if(typeof researchImmortal!=='boolean'||researchImmortal&&!researchThousand)throw new NwDiagnosticError('INVALID_INPUT','Immortal contender is research-only');
  if(typeof researchThousand!=='boolean'||researchThousand&&!researchCanonicalHistory)throw new NwDiagnosticError('INVALID_INPUT','Thousand contender is research-only');
@@ -211,7 +212,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
   const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
   lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;lastIndexApply=null;lastSealReview=null;lastSealApply=null;let success=false;
-  const openIndexReview=()=>nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'||optimizedApply});
+  const localityBase=researchLocality&&['move','replication'].includes(kind)?project:null;
+  const openIndexReview=()=>nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'||optimizedApply,localBase:localityBase});
   let indexReview=indexContext&&!qualifiedOnly?openIndexReview():null;
   try{
   const service=kind==='service',vertex=kind==='vertex',frontage=kind==='frontage',scale=kind==='scale',rotation=kind==='rotation',land=kind==='land',clearance=kind==='clearance',access=kind==='access',policy=kind==='policy',coordinated=kind==='coordinated',road=kind==='road',group=kind==='group',formation=kind==='formation',replication=kind==='replication';
@@ -227,7 +229,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   return {chosen,reservation,proposal};
   });
   indexReview?.close(); // Candidate scope always ends before independent proof.
-  const proofEligible=researchReplicationIndex&&replication||nwHostProofEligible({road,coordinated,group,intent,reservation,allowGroupClearance});
+  const proofEligible=!!localityBase||researchReplicationIndex&&replication||nwHostProofEligible({road,coordinated,group,intent,reservation,allowGroupClearance});
   const reviewProof=run=>indexReview?indexReview.proof(m,proofEligible,run):run();
   const verifyReview=()=>nwLedgerMeasure(m,'review-proof',()=>reviewProof(()=>{
   const connectivity=nwReviewConnectivity(project,proposal.project,proposal.intent,proposal.accessLossIds??[],proposal.effects,m);
@@ -257,7 +259,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(researchThousand)lastSealReview=sealed.used;
   const connectivity=sealed.proof,{plan,bytes}=sealed.encoded;
   const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
-  pending={base,review,bytes,construction,indexEligible:!!indexReview,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:construction||service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
+  pending={base,review,bytes,construction,localityEligible:!!localityBase,indexEligible:!!indexReview,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:construction||service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
   }finally{indexReview?.close();lastIndexReview=indexReview?.stats()??null;if(!success)resetIndex();lastReviewWork=Object.freeze({success,limit:REVIEW_WORK,...m.snapshot()});}
  }
  return Object.freeze({
@@ -299,18 +301,20 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const expected=review.effects.map(e=>e.id);
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw new NwDiagnosticError('CONSENT_REQUIRED','Exact affected-record consent required');
    const m=nwCreateStructureMeter(APPLY_WORK);let success=false;
-   const eligible=optimizedApply&&p.indexEligible&&(researchReplicationIndex&&p.replication||nwHostProofEligible({...p,intent:review.intent}));
+   const eligible=optimizedApply&&p.indexEligible&&(p.localityEligible||researchReplicationIndex&&p.replication||nwHostProofEligible({...p,intent:review.intent}));
    // Apply never borrows Review state, facts, index or approval. Each phase
    // gets a fresh context using the original Apply meter, then discards it.
    const applyStats=optimizedApply?{scopes:0,calls:0,completed:0,filtered:0,rebuilt:0,reused:0}:null;
+   if(p.localityEligible)Object.assign(applyStats,{localCalls:0,localPairs:0,localUnchanged:0,localFallbacks:0});
    function applyProof(run){
     if(!eligible)return run();
-    const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+    const token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token,{localBase:p.localityEligible?p.base.document.project:null});
     applyStats.scopes++;
     try{return run();}
     finally{
      scope.close();nwResetGeometryIndexContext(token);
      const stats=scope.stats();applyStats.calls+=stats.calls;applyStats.completed+=stats.completed;applyStats.filtered+=stats.obstructionFiltered;applyStats.rebuilt+=stats.rebuilt;applyStats.reused+=stats.reused;
+     if(p.localityEligible)for(const key of ['localCalls','localPairs','localUnchanged','localFallbacks'])applyStats[key]+=stats[key];
     }
    }
    try{
