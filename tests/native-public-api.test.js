@@ -620,7 +620,7 @@ test('replication refuses copying protected source, duplicate roots and unsuppor
 
 import {nwEncodeNativeDocument,nwDecodeNativeDocument} from '../src/native/world-archive.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
-import {nwGeometryWorldPolygons} from '../src/native/world-geometry.js';
+import {nwGeometryWorldPolygons,nwBuildObstructionGrid,nwQueryObstructionGrid} from '../src/native/world-geometry.js';
 import {nwPosePoint} from '../src/native/world-pose.js';
 import {nwChooseReplication,nwBuildReviewedReplication,nwVerifyReplicationDelta} from '../src/native/world-replication.js';
 // Controlled sparse city retains a real generated road and exclusive
@@ -2308,4 +2308,32 @@ test('Royal Local Access: exact straight and bent service boundary, distant-only
  for(const radius of [100,200])assert.deepEqual(run(c,radius),control);
  const wide={...c.road,payload:{...c.road.payload,width:c.road.payload.width+2}};c.es.set(wide.id,wide);
  const wider=run(c,null),wd=distance(wider);assert(wd<d);assert.deepEqual(run(c,wd),wider);
+});
+
+
+test('Royal Cartography II: fresh obstruction grid includes every reference envelope hit and preserves order or falls back',()=>{
+ const box=(x,y,w=2,h=2)=>({minX:x,minY:y,maxX:x+w,maxY:y+h});
+ const rows=Array.from({length:64},(_,i)=>({id:String(i),box:box((i%8)*32-128,Math.floor(i/8)*32-128)}));
+ rows.push({id:'overflow',box:box(-10000,-1,20000,2)});rows.push({id:'boundary',box:box(16,16)});
+ const m=nwCreateStructureMeter(),grid=nwBuildObstructionGrid(rows,m);assert(grid);
+ for(const [query,pad] of [[box(-130,-130),0],[box(13,13),1],[box(15.99999999,16,0,0),0],[box(0,0),20],[box(-500,0),0],[box(-10000,-10000,20000,20000),0]]){
+  const hits=nwQueryObstructionGrid(grid,query,pad,m);if(hits===null)continue;
+  assert.deepEqual(hits,[...new Set(hits)].sort((a,b)=>a-b));
+  for(const [i,{box:b}] of rows.entries())if(query.maxX+pad+1e-7>=b.minX&&b.maxX+pad+1e-7>=query.minX&&query.maxY+pad+1e-7>=b.minY&&b.maxY+pad+1e-7>=query.minY)assert(hits.includes(i),'missing obstruction '+i);
+ }
+ assert.equal(nwQueryObstructionGrid(grid,box(-10000,-10000,20000,20000),0,m),null);
+ assert.equal(nwBuildObstructionGrid(rows.slice(0,2),m),null);
+ const shifted=rows.map((r,i)=>i===0?{...r,box:box(15,15)}:r),fresh=nwBuildObstructionGrid(shifted,m);assert(nwQueryObstructionGrid(fresh,box(15,15),0,m).includes(0));
+});
+
+test('Royal Cartography II: detached full relationship grid retains scan and bounds admission',()=>{
+ const {base,b}=replicationFunctionalFixture(),project=structuredClone(base),w=project.world,ns=w.allocation.namespaces[0];
+ for(let i=0;i<64;i++)w.entities.push({...structuredClone(b),id:'e:'+ns.namespace+':'+(++ns.highWater),geometry:{...structuredClone(b.geometry),transform:{...b.geometry.transform,x:2000+(i%8)*32,y:2000+Math.floor(i/8)*32}},payload:{...b.payload,functionalClass:'decorative',ports:[]}});
+ // A medium generated world supplies many real consumers and connections.
+ let n=0;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0')});const medium=h.generate({preset:'medium',seed:42,name:'Cartography II'}).document.project;
+ for(const p of [project,medium]){
+  const results=['scan','bounds','grid'].map(obstructionMode=>nwValidateRelationships(p,nwCreateStructureMeter(),{obstructionMode,obstructionTelemetry:true}));
+  for(const r of results)assert.deepEqual([r.entityCount,r.relationCount,r.requiredBindings],[results[0].entityCount,results[0].relationCount,results[0].requiredBindings]);
+  assert(results[2].obstructionTelemetry.buildingVisits<=results[1].obstructionTelemetry.buildingVisits);
+ }
 });

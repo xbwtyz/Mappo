@@ -325,6 +325,10 @@ function nwGeoGridQuery(index,b,pad,min,m){
  const ordered=[];for(const i of out){m.spend();ordered.push(i);}
  return ordered.sort((a,b)=>{m.spend();return a-b;});
 }
+// Cartography II: fresh detached candidate index, no cache or proof authority.
+// Null build/query means the caller must retain the complete reference inventory.
+export function nwBuildObstructionGrid(rows,m){return nwGeoGridBuild(rows,m).index;}
+export function nwQueryObstructionGrid(index,box,pad,m){return nwGeoGridQuery(index,box,pad,0,m);}
 function nwGeoPointNearSegment(p,a,b,r,m){
  m.spend(NW_GEOMETRY_LIMITS.exactSurcharge);
  const v=nwGeoVec(a,b),w=nwGeoVec(a,p),length=nwGeoDot(v,v),dot=nwGeoDot(v,w);
