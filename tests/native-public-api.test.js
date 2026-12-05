@@ -2742,7 +2742,14 @@ test('Royal Integration II: independently scoped coordinator and Review jurisdic
    assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
    start=performance.now();const review=host.previewCoordinated(q),reviewMs=performance.now()-start,stats=host.jurisdictionStats();
    assert(stats.completed>0);
-   if(researchJurisdictionProof){assert(stats.coordinatorProof.completed>0);assert(stats.reviewProof.completed>0);}
+   if(researchJurisdictionProof){
+    // Direct translation's coordinator delta verifier checks exact changes,
+    // not relationship law. The canonical gate still executes that law in
+    // the separate outer Review scope. Access repair verifies both.
+    if(review.strategy==='direct')assert.deepEqual(stats.coordinatorProof,{calls:0,completed:0,refused:0,fallbacks:0});
+    else{assert.equal(review.strategy,'access');assert(stats.coordinatorProof.completed>0);}
+    assert(stats.reviewProof.completed>0);
+   }
    assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
    start=performance.now();const after=host.applyMove(review,review.effects.map(e=>e.id)),applyMs=performance.now()-start,work=host.attemptWork();
    assert.equal(host.jurisdictionStats(),null);
