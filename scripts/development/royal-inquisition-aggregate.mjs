@@ -8,6 +8,7 @@ import {pointerTrials,pointerMutation} from './royal-inquisition-pointer-plan.mj
 import {writeErrorAtlas} from './royal-inquisition-atlas.mjs';
 import {multiplicationCases,multiplicationKey} from './royal-multiplication-plan.mjs';
 import {multiplicationII,multiplicationIIKey} from './royal-multiplication-ii-plan.mjs';
+import {NW_LIMITS} from '../../src/native/world-structure.js';
 const profile=process.env.MAPPO_INQUISITION_PROFILE,source=process.env.GITHUB_SHA,run=process.env.GITHUB_RUN_ID,attempt=process.env.GITHUB_RUN_ATTEMPT;
 const p=plan(profile),dir='artifacts/royal-inquisition',root='inquisition-lanes';
 if(!/^[a-f0-9]{40}$/.test(source??'')||!/^\d+$/.test(run??'')||attempt!=='1')throw Error('Exact hosted investigation required');
@@ -456,8 +457,14 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       if(march.source!==source||!equal(march.timing,connected.timing)||!Array.isArray(march.rows)||!equal(march.rows.map(({tiles,buildings,operation,contender})=>({tiles,buildings,operation,contender})),marchKeys))throw Error('Royal March coverage mismatch');
       for(const row of march.rows){
         if(row.status==='accepted'&&march.rows.slice(0,march.rows.indexOf(row)).some(v=>v.tiles===row.tiles&&v.operation===row.operation&&v.status==='accepted')&&row.acceptedParity!=='exact')throw Error('Royal March accepted contender parity missing');
-       validRowTiming(row);validDetail(row);
        const p=gatehouse.preparation.find(v=>v.tiles===row.tiles),encoded=gatehouse.rows.find(v=>v.tiles===row.tiles&&v.phase==='encode'&&v.status==='accepted');
+       const capacityBlocked=!!encoded&&row.operation!=='move'&&p.counts.entities+2>NW_LIMITS.entities;
+       if(capacityBlocked){
+        validTiming(row,['fixture']);
+        if(row.status!=='capacity-blocked'||row.phase!=='capacity'||row.connected!==true||row.liveAdmission!==true||!equal(row.counts,p.counts)||row.fixtureMs!==p.fixtureMs||row.archiveSha256!==encoded.sha256||!equal(row.capacity,{entities:p.counts.entities,added:2,limit:NW_LIMITS.entities})||row.work!==undefined||row.accounting!==undefined||row.openMs!==undefined||row.reviewMs!==undefined||row.applyMs!==undefined||row.oracle!==undefined||row.replay!==undefined||row.capacityRegression!==undefined)throw Error('Royal March structural capacity preflight evidence invalid');
+        continue;
+       }
+       validRowTiming(row);validDetail(row);
        if(row.connected!==true||row.liveAdmission!==true||!equal(row.counts,p.counts)||row.fixtureMs!==p.fixtureMs||!['accepted','semantic-refusal','resource-refusal'].includes(row.status)||!['fixture','open','review','apply'].includes(row.phase))throw Error('Royal March outcome invalid');
        if(encoded?(row.phase==='fixture'||row.archiveSha256!==encoded.sha256):(row.phase!=='fixture'||row.status!=='resource-refusal'))throw Error('Royal March fixture identity mismatch');
        if(row.work?.review&&row.work.review.limit!==2000000||row.work?.apply&&row.work.apply.limit!==4000000)throw Error('Royal March allowance changed');
@@ -480,17 +487,22 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
         const expectedControl=/^movement-vanguard-grid-(8|32)$/.test(row.contender)?'movement-vanguard-grid':row.contender.startsWith('movement-vanguard-')?row.contender.replace('vanguard','seal'):row.contender.endsWith('-history')?row.contender.slice(0,-8):row.operation==='copy'?'radius-100':row.operation!=='move'?'highway-proof-grid':row.contender==='movement-bounds'?'research':row.contender==='movement-candidate-grid'?'movement-bounds':row.contender==='movement-seal-bounds'?'movement-discovery-bounds':row.contender==='movement-seal-grid'?'movement-combined':'movement-candidate-grid';
         if(row.comparedTo!==expectedControl)throw Error('Royal March movement comparator mismatch');
         const control=march.rows.find(v=>v.tiles===row.tiles&&v.operation===row.operation&&v.contender===expectedControl);
+        const cellTrial=/^movement-vanguard-grid-(8|32)$/.test(row.contender);
+        const editResourceRegression=cellTrial&&control.status==='accepted'&&row.status==='resource-refusal'&&row.code==='RESOURCE_EXHAUSTED'&&['review','apply'].includes(row.phase)&&row.work?.[row.phase]?.success===false;
+        const historyResourceRegression=cellTrial&&control.replay?.status==='passed'&&row.status==='accepted'&&row.replay?.status==='resource-refusal'&&['undo','redo'].includes(row.replay.phase)&&row.replay.refusalWork?.success===false&&row.replay.refusalWork.limit===4000000;
+        if(row.capacityRegression!==(editResourceRegression?'edit':historyResourceRegression?'history':undefined))throw Error('Royal March experimental capacity regression marker mismatch');
+        if(editResourceRegression)continue;
         if(control.oracle==='passed'&&row.oracle!=='passed')throw Error('Royal March movement scan oracle regression');
          if(control.gridOracle==='passed'&&row.gridOracle!=='passed')throw Error('Royal March grid oracle regression');
          if(row.contender.endsWith('-history')&&control.status==='accepted'&&!equal(row.work,control.work))throw Error('Royal March history-only edit work changed');
          if(['movement-vanguard-bounds','movement-vanguard-grid'].includes(row.contender)&&control.status==='accepted'&&!equal(row.work.apply,control.work.apply))throw Error('Royal March preflight Apply work changed');
         if(['movement-candidate-grid','movement-discovery-bounds','movement-discovery-grid'].includes(row.contender)&&control.status==='accepted'&&!equal(row.work?.apply,control.work?.apply))throw Error('Royal discovery-only Apply work changed');
         if(control.status==='accepted'&&(row.status!=='accepted'||row.parity!=='exact'))throw Error('Royal March movement parity regression');
-        if(control.replay?.status==='passed'&&row.replay?.status!=='passed')throw Error('Royal March movement replay regression');
+        if(control.replay?.status==='passed'&&row.replay?.status!=='passed'&&!historyResourceRegression)throw Error('Royal March movement replay regression');
         if(control.status==='semantic-refusal'&&row.status!=='resource-refusal'&&(row.status!==control.status||row.code!==control.code||row.parity!=='semantic'))throw Error('Royal March movement semantic parity regression');
        }
       }
-      engine.march={planned:marchKeys.length,observed:march.rows.length,accepted:march.rows.filter(r=>r.status==='accepted').length,oraclePassed:march.rows.filter(r=>r.oracle==='passed').length,gridOraclePassed:march.rows.filter(r=>r.gridOracle==='passed').length,reversible:march.rows.filter(r=>r.replay?.status==='passed').length,rows:march.rows};
+      engine.march={planned:marchKeys.length,observed:march.rows.length,capacityBlocked:march.rows.filter(r=>r.status==='capacity-blocked').length,experimentalCapacityRegressions:march.rows.filter(r=>r.capacityRegression!==undefined).map(r=>({buildings:r.buildings,operation:r.operation,contender:r.contender,kind:r.capacityRegression,phase:r.capacityRegression==='history'?r.replay.phase:r.phase})),accepted:march.rows.filter(r=>r.status==='accepted').length,oraclePassed:march.rows.filter(r=>r.oracle==='passed').length,gridOraclePassed:march.rows.filter(r=>r.gridOracle==='passed').length,reversible:march.rows.filter(r=>r.replay?.status==='passed').length,rows:march.rows};
       await copyFile(join(folder,'royal-march.json'),join(dir,'royal-march.json'));
      }catch(e){fail('engine living cities',String(e.message));}
     }

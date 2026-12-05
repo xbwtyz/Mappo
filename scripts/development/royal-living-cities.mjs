@@ -7,7 +7,7 @@ const timing={version:1,unit:'ms',clock:'performance.now',scope:'synchronous-eng
 import {nwCreateEditorHost,nwCreatePreviewHost} from '../../src/native/preview-host.js';
 import {nwEncodeNativeDocument} from '../../src/native/world-archive.js';
 import {nwGetDiagnostic} from '../../src/native/world-diagnostic.js';
-import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
+import {nwCreateStructureMeter,NW_LIMITS} from '../../src/native/world-structure.js';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {nwCreateRoyalLedger} from '../../src/native/world-ledger.js';
 import {unitedCityFixture,assertUnitedRoadNetwork,buildUnitedCityDocument,encodeUnitedAdmission,decodeUnitedAdmission,withUnitedAdmissionGrid} from './royal-connected-fixture.mjs';
@@ -469,6 +469,13 @@ for(const tiles of [16,32,64,128]){
    const row={tiles,buildings:tiles*8,operation,contender,connected:true,liveAdmission:true,fixtureMs:preparation.fixtureMs,counts:input.counts};
    if(['radius-100-seal','radius-100-seal-history'].includes(contender))row.radius=100;
    if(contender==='radius-100')row.radius=100;
+   // These three exact operations add two entities (building + access path,
+   // or road + junction). Do not attempt an impossible oversized fixture or
+   // mislabel this preflight as a measured engine refusal.
+   if(bytes&&operation!=='move'&&input.counts.entities+2>NW_LIMITS.entities){
+    Object.assign(row,{archiveSha256:digest(bytes),phase:'capacity',status:'capacity-blocked',capacity:{entities:input.counts.entities,added:2,limit:NW_LIMITS.entities}});
+    march.push(row);await saveMarch();console.log('ROYAL_MARCH '+JSON.stringify(row));continue;
+   }
    let outcome=null;
    if(!bytes)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
    else{row.archiveSha256=digest(bytes);outcome=neighborhoodTrial(row,editInput);}
@@ -476,9 +483,19 @@ for(const tiles of [16,32,64,128]){
     if(contender!=='research'){
      const key=/^movement-vanguard-grid-(8|32)$/.test(contender)?'movement-vanguard-grid':contender.startsWith('movement-vanguard-')?contender.replace('vanguard','seal'):contender.endsWith('-history')?contender.slice(0,-8):operation==='copy'?'radius-100':operation!=='move'?'highway-proof-grid':contender==='movement-bounds'?'research':contender==='movement-candidate-grid'?'movement-bounds':contender==='movement-seal-bounds'?'movement-discovery-bounds':contender==='movement-seal-grid'?'movement-combined':'movement-candidate-grid';
      const {outcome:prior,row:priorRow}=controls.get(key);
-     if(prior){
+     const cellTrial=/^movement-vanguard-grid-(8|32)$/.test(contender);
+     const editResourceRegression=cellTrial&&!!prior&&!outcome&&row.status==='resource-refusal'&&row.code==='RESOURCE_EXHAUSTED'&&['review','apply'].includes(row.phase)&&row.work?.[row.phase]?.success===false;
+     if(editResourceRegression){
+      // A losing experimental cell size is not ratified. The transaction
+      // runner already asserted unchanged accepted view and history.
+      row.capacityRegression='edit';
+     }else if(prior){
+      if(!outcome)console.log('ROYAL_MARCH_REJECTED '+JSON.stringify(row));
       assert(outcome,contender+' admission regression');assert.deepEqual(outcome,prior);row.parity='exact';
-      if(priorRow.replay?.status==='passed')assert.equal(row.replay.status,'passed',contender+' replay regression');
+      if(priorRow.replay?.status==='passed'){
+       if(cellTrial&&row.replay?.status==='resource-refusal'&&['undo','redo'].includes(row.replay.phase)&&row.replay.refusalWork?.success===false&&row.replay.refusalWork.limit===4000000)row.capacityRegression='history';
+       else assert.equal(row.replay.status,'passed',contender+' replay regression');
+      }
       if(priorRow.oracle==='passed')assert.equal(row.oracle,'passed',contender+' scan oracle regression');
        if(priorRow.gridOracle==='passed')assert.equal(row.gridOracle,'passed',contender+' grid oracle regression');
        if(contender.endsWith('-history'))assert.deepEqual(row.work,priorRow.work,'History-only contender must preserve exact edit work');
