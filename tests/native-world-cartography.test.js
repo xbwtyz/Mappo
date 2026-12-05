@@ -1179,3 +1179,45 @@ test('Tournament of Jurisdiction: composed local law, canonical fragments and ex
   for(const row of runJurisdictionCohort(cohort))console.log('ROYAL_JURISDICTION_COMBINED_WITNESS '+JSON.stringify(row));
  }
 });
+
+
+// March of Thousands: inspect real oversized connected inventories without
+// changing native admission. Raw JSON is not a validated native archive.
+test('March of Thousands: exact structural and archive capacity boundaries',async()=>{
+ const {buildUnitedCityDocument,encodeUnitedAdmission,decodeUnitedAdmission,assertUnitedRoadNetwork}=await import('../scripts/development/royal-connected-fixture.mjs');
+ const {NW_LIMITS,nwValidateStructure}=await import('../src/native/world-structure.js');
+ const {NW_ARCHIVE_LIMITS}=await import('../src/native/world-archive.js');
+ assert.throws(()=>buildUnitedCityDocument(256));
+ assert.equal(NW_LIMITS.entities,4096);assert.equal(NW_LIMITS.relations,8192);
+ for(const tiles of [127,128,256,512]){
+  const start=performance.now(),{document,counts}=buildUnitedCityDocument(tiles,{columns:8,capacityAudit:true}),fixtureMs=performance.now()-start;
+  assert.equal(counts.buildings,tiles*8);assert.equal(counts.entities,tiles*32-1);assert.equal(counts.relations,tiles*33);
+  const raw=new TextEncoder().encode(JSON.stringify(document));
+  let values=0,maxDepth=0;const todo=[[document,0]];
+  while(todo.length){const [v,depth]=todo.pop();values++;maxDepth=Math.max(maxDepth,depth);if(v!==null&&typeof v==='object')for(const x of Object.values(v))todo.push([x,depth+1]);}
+  const row={buildings:counts.buildings,entities:counts.entities,relations:counts.relations,components:counts.components,fixtureMs,rawJsonBytes:raw.length,rawValues:values,rawDepth:maxDepth,entityLimit:NW_LIMITS.entities,relationLimit:NW_LIMITS.relations,byteLimit:NW_ARCHIVE_LIMITS.bytes,valueLimit:NW_ARCHIVE_LIMITS.values,depthLimit:NW_ARCHIVE_LIMITS.depth,growthHeadroom:Math.max(0,NW_LIMITS.entities-counts.entities),canAddTwoEntities:counts.entities+2<=NW_LIMITS.entities};
+  const sm=nwCreateStructureMeter(),em=nwCreateStructureMeter(),dm=nwCreateStructureMeter();
+  let now=performance.now();
+  if(tiles<=128){
+   nwValidateStructure(document.project,sm);row.structure={status:'passed',work:sm.snapshot().spent,ms:performance.now()-now};
+   now=performance.now();const bytes=encodeUnitedAdmission(document,em,'grid');row.encode={status:'passed',work:em.snapshot().spent,ms:performance.now()-now,bytes:bytes.length};
+   now=performance.now();const decoded=decodeUnitedAdmission(bytes,dm,'grid');row.decode={status:'passed',work:dm.snapshot().spent,ms:performance.now()-now};
+   assert.deepEqual(assertUnitedRoadNetwork(decoded.document.project),counts);
+   assert.deepEqual(encodeUnitedAdmission(decoded.document,nwCreateStructureMeter(),'grid'),bytes);
+   row.roundtrip=true;assert.equal(row.canAddTwoEntities,tiles===127);
+  }else{
+   // Entity length must refuse at the actual native structure boundary,
+   // not because the research fixture silently truncated the city.
+   const isEntityRefusal=e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT'&&e.message.includes('entities length');
+   assert.throws(()=>nwValidateStructure(document.project,sm),isEntityRefusal);row.structure={status:'entity-capacity-refusal',work:sm.snapshot().spent,ms:performance.now()-now};
+   now=performance.now();assert.throws(()=>encodeUnitedAdmission(document,em,'grid'),isEntityRefusal);row.encode={status:'entity-capacity-refusal',work:em.snapshot().spent,ms:performance.now()-now};
+   // Decode can encounter an earlier archive parser budget/limit. Record
+   // the real diagnostic rather than inventing an entity-limit outcome.
+   now=performance.now();let refused=null;
+   try{decodeUnitedAdmission(raw,dm,'grid');}catch(e){const diag=nwGetDiagnostic(e);if(!diag)throw e;assert(isEntityRefusal(e)||diag.code==='RESOURCE_EXHAUSTED');refused={code:diag.code,message:diag.message};}
+   assert(refused);row.decode={status:'refused',...refused,work:dm.snapshot().spent,ms:performance.now()-now};
+   row.roundtrip=false;assert.equal(row.canAddTwoEntities,false);
+  }
+  console.log('ROYAL_THOUSANDS_WITNESS '+JSON.stringify(row));
+ }
+});

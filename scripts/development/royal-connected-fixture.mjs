@@ -57,8 +57,11 @@ export function assertUnitedRoadNetwork(project){
  return {components:1,reachableJunctions:seen.size,servedBuildings:buildings.length,entities:w.entities.length,relations:w.relations.length,buildings:buildings.length,roads:roads.length,junctions:junctions.length,accessPaths:paths.length};
 }
 
-export function buildUnitedCityDocument(tiles,{columns=Math.min(4,tiles)}={}){
- assert(Number.isSafeInteger(tiles)&&tiles>=1&&tiles<=128);assert(Number.isSafeInteger(columns)&&columns>=1&&columns<=tiles);
+// Explicit research-only capacity audit may construct oversized raw fixtures.
+// It cannot admit them; ordinary fixture callers retain the 128-tile bound.
+export function buildUnitedCityDocument(tiles,{columns=Math.min(4,tiles),capacityAudit=false}={}){
+ assert.equal(typeof capacityAudit,'boolean');
+ assert(Number.isSafeInteger(tiles)&&tiles>=1&&tiles<=(capacityAudit?512:128));assert(Number.isSafeInteger(columns)&&columns>=1&&columns<=tiles);
  let n=0;const host=nwCreateEditorHost({entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
  const doc=structuredClone(host.generate({preset:'small',seed:42,name:'United Kingdom'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
  const originalEntities=w.entities,originalRelations=w.relations,template=originalEntities.find(e=>e.kind==='road');
