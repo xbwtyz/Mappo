@@ -12,7 +12,7 @@ import {nwCanonicalWorldBytes,nwEncodeNativeDocument} from '../src/native/world-
 import {nwValidateGeometry,nwCreateGeometryIndexContext,nwResetGeometryIndexContext,nwOpenGeometryReview,nwWithGeometryCandidate,nwWithCoordinatorProof,nwValidateGeometryForReview} from '../src/native/world-geometry.js';
 import {RC_INDEX_OPTIONS,rcIndexRows,rcContest,rcAccessDependencyProbe} from '../scripts/development/native-cartography-index-contest.mjs';
 import {nwInventoryAffectedAccess} from '../src/native/world-access-inventory.js';
-import {nwValidateRelationships,nwWithCanonicalSeal} from '../src/native/world-relationships.js';
+import {nwValidateRelationships,nwWithCanonicalSeal,nwWithResearchRelationshipGrid} from '../src/native/world-relationships.js';
 import {nwGetDiagnostic} from '../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../src/native/world-structure.js';
 import {nwCreatePreviewHost,nwCreateEditorHost,nwEditorHostWork} from '../src/native/preview-host.js';
@@ -900,4 +900,26 @@ test('RC-7B ratified editor default, qualified admission and explicit reference 
  const group=rcCases(scan.view().document.project).find(c=>c.id==='group-access'),r=live.previewGroup(group.intent,true);
  assert.equal(live.attemptWork().indexReview,null);live.cancelMove();assert(!live.isReviewCurrent(r));
  console.log('ROYAL_RATIFICATION '+JSON.stringify({rows,referenceFallback:true,unqualifiedWidth:true,clearanceFallback:true,publicReceiptStable:true}));
+});
+
+
+test('Royal Grid Seal: scoped grid proof, mode, strictness and one use',()=>{
+ const base=rcHost('off').open(rcFixture(RC_COHORT[2])).document.project;
+ const m=nwCreateStructureMeter(),other=nwCreateStructureMeter(),token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+ const bytes=nwCanonicalWorldBytes(base),grid=run=>nwWithResearchRelationshipGrid(m,run),opts={researchGrid:true};
+ try{
+  const verify=()=>grid(()=>nwValidateRelationships(base,m)),encode=()=>grid(()=>nwCanonicalWorldBytes(base,m));
+  const trial=(v,e,expected,options=opts)=>{const r=nwWithCanonicalSeal(base,m,v,e,options);assert.equal(r.used,expected);assert.deepEqual(r.encoded,bytes);};
+  trial(verify,encode,true);
+  trial(verify,encode,false,{});
+  trial(()=>nwValidateRelationships(base,m,{obstructionMode:'grid'}),encode,false);
+  trial(()=>grid(()=>nwValidateRelationships(base,m,{strictConnectivity:true})),encode,false);
+  trial(()=>grid(()=>nwValidateRelationships(base,m,{obstructionTelemetry:true})),encode,false);
+  trial(()=>nwValidateRelationships(base,other,{obstructionMode:'grid'}),encode,false);
+  trial(verify,()=>nwCanonicalWorldBytes(base,m),false);
+  trial(verify,()=>{assert.deepEqual(encode(),bytes);return encode();},true);
+  assert.throws(()=>nwWithCanonicalSeal(base,m,()=>{verify();throw Error('refused proof');},()=>assert.fail('encoded refused proof'),opts),/refused proof/);
+  trial(()=>null,encode,false);
+  trial(verify,encode,true);
+ }finally{scope.close();nwResetGeometryIndexContext(token);}
 });

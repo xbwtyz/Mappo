@@ -284,10 +284,10 @@ function nwSealImmutable(root,m){
  }
  return true;
 }
-export function nwWithCanonicalSeal(project,m,verify,encode){
+export function nwWithCanonicalSeal(project,m,verify,encode,{researchGrid=false}={}){
  if(NW_CANONICAL_SEALS.has(m))nwLawFail('nested canonical seal','INTERNAL_VERIFICATION_DEFECT');
  // A bounded, charged deep check is required; shallow freeze is insufficient.
- const state={project,immutable:nwSealImmutable(project,m),phase:'verify',validated:false,used:false};
+ const state={project,immutable:nwSealImmutable(project,m),phase:'verify',validated:false,used:false,researchGrid:researchGrid===true};
  NW_CANONICAL_SEALS.set(m,state);
  try{
   const proof=verify();state.phase='encode';
@@ -297,7 +297,7 @@ export function nwWithCanonicalSeal(project,m,verify,encode){
 }
 export function nwCanonicalRelationshipGate(project,m){
  const seal=NW_CANONICAL_SEALS.get(m);
- if(seal?.phase==='encode'&&seal.immutable&&seal.validated&&!seal.used&&seal.project===project&&nwReviewObstructionMode(m)==='bounds'){
+ if(seal?.phase==='encode'&&seal.immutable&&seal.validated&&!seal.used&&seal.project===project&&nwReviewObstructionMode(m)==='bounds'&&(!seal.researchGrid||NW_RESEARCH_RELATIONSHIP_GRID.has(m))){
   return nwLedgerMeasure(m,'canonical-seal',()=>{m.spend();seal.used=true;});
  }
  nwValidateRelationships(project,m);
@@ -450,7 +450,7 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
  return Object.freeze({stage:'relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:bindings.size,work:m.snapshot(),...(obstructionTelemetry?{obstructionTelemetry:Object.freeze(counters)}:{})});
  },project);
  const seal=NW_CANONICAL_SEALS.get(m);
- if(seal?.phase==='verify'&&seal.immutable&&seal.project===project&&strictConnectivity===false&&obstructionMode==='bounds'&&nwReviewObstructionMode(m)==='bounds'&&!obstructionTelemetry)seal.validated=true;
+ if(seal?.phase==='verify'&&seal.immutable&&seal.project===project&&strictConnectivity===false&&(seal.researchGrid?obstructionMode==='grid'&&NW_RESEARCH_RELATIONSHIP_GRID.has(m):obstructionMode==='bounds')&&nwReviewObstructionMode(m)==='bounds'&&!obstructionTelemetry)seal.validated=true;
  return result;
 }
 const NW_LAW_ACTIONS=Object.freeze({

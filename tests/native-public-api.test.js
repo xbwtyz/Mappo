@@ -2592,3 +2592,27 @@ test('Royal Batched Discovery: bounds inventory, grid inventory and combined pro
   assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementDiscovery:mode,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  }
 });
+
+
+test('Royal Grid Seal Battalion: move, copy and road split independently preserve full proof and replay',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true};
+ const input=unitedCityFixture(16,{admission:'grid'});
+ for(const [op,options] of [['move',{researchMovementBounds:true,researchMovementGrid:true,researchMovementDiscovery:'grid',researchMovementProofGrid:true}],['copy',{researchConnectedLocality:true,researchAccessRadius:100}],['split',{researchRelationshipGrid:true,researchHighwayProofGrid:true}]]){
+  let control=null;
+  for(const researchGridSeal of [false,true]){
+   let n=10000;const h=nwCreatePreviewHost({...common,...options,researchGridSeal,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   h.open(input.bytes);const base=h.view(),history=h.history(),q=input.requests[op];
+   const r=op==='move'?h.previewCoordinated(q):op==='copy'?h.previewReplication(q):h.previewRoad(q);
+   assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+   const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
+   nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+   const network=assertUnitedRoadNetwork(after.document.project);
+   assert.equal(network.servedBuildings,input.counts.buildings+(op==='copy'?1:0));
+   assert.deepEqual(h.undo().document.project,base.document.project);assert.deepEqual(h.redo().document.project,after.document.project);
+   const result={project:after.document.project,effects:r.effects,connectivity:r.connectivity,strategy:r.strategy};
+   if(!control)control=result;else{assert.deepEqual(result,control);assert.equal(work.sealReview,true);assert.equal(work.sealApply,true);}
+   console.log('ROYAL_GRID_SEAL_WITNESS '+JSON.stringify({op,researchGridSeal,review:work.review.spent,apply:work.apply.spent,sealReview:work.sealReview,sealApply:work.sealApply}));
+  }
+ }
+ assert.throws(()=>nwCreatePreviewHost({...common,researchGridSeal:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
