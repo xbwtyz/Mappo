@@ -3,4 +3,6 @@ export const NW_NATIVE_LIMITS=Object.freeze({coordinate:100000,entities:4096,rel
 export const NW_NATIVE_ADDRESS_PATTERN=/^e:([a-f0-9]{32}):([1-9][0-9]{0,15})$/;
 
 // Largest possible displacement between two coordinates in the existing native world envelope.
+// Fixed opt-in Treasury research allowance, not a native structural limit.
+export const NW_RESEARCH_EDIT_WORK=8000000;
 export const NW_TRANSLATION_MAX=2*NW_NATIVE_LIMITS.coordinate;

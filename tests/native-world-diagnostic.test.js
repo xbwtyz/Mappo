@@ -109,3 +109,12 @@ test('U-07 nested lifecycle accepts only authentic recoverable preservation aggr
   assert.equal(nwCanRecoverCandidateFailure(e),false);
  }
 });
+
+
+test('Treasury diagnostic admits only the fixed research exhaustion allowance above the ordinary ceiling',()=>{
+ const work={spent:7999999,budget:8000000};
+ assert.deepEqual(nwCreateDiagnostic('RESOURCE_EXHAUSTED','work exhausted',{work}).work,work);
+ for(const budget of [6000001,7999999,8000001,12000000])assert.throws(()=>nwCreateDiagnostic('RESOURCE_EXHAUSTED','work exhausted',{work:{spent:0,budget}}),TypeError);
+ assert.throws(()=>nwCreateDiagnostic('GEOMETRIC_CONFLICT','conflict',{work}),TypeError);
+ assert.throws(()=>nwCreateDiagnostic('RESOURCE_EXHAUSTED','work exhausted',{work:{spent:8000001,budget:8000000}}),TypeError);
+});

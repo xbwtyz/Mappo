@@ -2362,7 +2362,7 @@ test('Liberation of Highways: fresh candidate and proof grid road split retains 
 
 test('Royal Treasury: doubled edit allowances remain research-only, exact and bounded',()=>{
  assert.throws(()=>nwCreateStructureMeter(8000000),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
- const meter=nwCreateResearchEditMeter();meter.spend(8000000);assert.deepEqual(meter.snapshot(),{spent:8000000,remaining:0});assert.throws(()=>meter.spend(),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ const meter=nwCreateResearchEditMeter();meter.spend(8000000);assert.deepEqual(meter.snapshot(),{spent:8000000,remaining:0});assert.throws(()=>meter.spend(),e=>{const d=nwGetDiagnostic(e);return d?.code==='RESOURCE_EXHAUSTED'&&d.work.spent===8000000&&d.work.budget===8000000;});
  const {host:original,b}=replicationFunctionalFixture(),bytes=original.save(),q={operation:'replicate',targetIds:[b.id],mode:'copy',dx:20,dy:0};
  const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true};
  const results=[];

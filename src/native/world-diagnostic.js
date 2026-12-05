@@ -1,6 +1,6 @@
 // RE-8A: diagnostic vocabulary, independent of accepted state and recovery policy.
 // Producers supply evidence from their actual checks, never from message parsing.
-import { NW_NATIVE_LIMITS, NW_NATIVE_ADDRESS_PATTERN } from './world-primitives.js';
+import { NW_NATIVE_LIMITS, NW_NATIVE_ADDRESS_PATTERN, NW_RESEARCH_EDIT_WORK } from './world-primitives.js';
 export const NW_DIAGNOSTIC_VERSION=1;
 export const NW_DIAGNOSTIC_LIMITS=Object.freeze({message:1000,records:32});
 const nwDiagnosticDefinitions=Object.freeze({
@@ -82,7 +82,7 @@ export function nwCreateDiagnostic(code,message,evidence={}){
  }
  if(Object.hasOwn(input,'work')){
   const {spent,budget}=nwDiagnosticRecord(input.work,['spent','budget']);
-  if(!Number.isSafeInteger(spent)||!Number.isSafeInteger(budget)||Object.is(spent,-0)||Object.is(budget,-0)||spent<0||budget<spent||budget>NW_NATIVE_LIMITS.work)nwDiagnosticInvalid('work');
+  if(!Number.isSafeInteger(spent)||!Number.isSafeInteger(budget)||Object.is(spent,-0)||Object.is(budget,-0)||spent<0||budget<spent||(budget>NW_NATIVE_LIMITS.work&&!(code==='RESOURCE_EXHAUSTED'&&budget===NW_RESEARCH_EDIT_WORK)))nwDiagnosticInvalid('work');
   diagnostic.work=Object.freeze({spent,budget});
  }
  Object.freeze(diagnostic);nwDiagnosticPayloads.add(diagnostic);return diagnostic;

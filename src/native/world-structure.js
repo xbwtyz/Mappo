@@ -1,4 +1,4 @@
-import { NW_NATIVE_LIMITS, NW_NATIVE_ADDRESS_PATTERN } from './world-primitives.js';
+import { NW_NATIVE_LIMITS, NW_NATIVE_ADDRESS_PATTERN, NW_RESEARCH_EDIT_WORK } from './world-primitives.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // Native Schema 12, NW-01c A. Structural stage only; not a load/apply gate.
 // No imports from Schema 11, no entropy, no accepted-world mutation.
@@ -16,7 +16,7 @@ export function nwCreateStructureMeter(limit=NW_LIMITS.work){
  return nwWorkMeter(limit);
 }
 // Explicit fixed research allowance; ordinary structural meter and limits stay unchanged.
-export function nwCreateResearchEditMeter(){return nwWorkMeter(8000000);}
+export function nwCreateResearchEditMeter(){return nwWorkMeter(NW_RESEARCH_EDIT_WORK);}
 function nwWorkMeter(limit){
  let spent=0;
  return Object.freeze({spend(n=1){
