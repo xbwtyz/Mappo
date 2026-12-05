@@ -381,7 +381,7 @@ test('public path insert and remove are atomic and reject endpoint movement',()=
 
 import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
 import {nwValidateRelationships,nwValidateExclusiveAccessRoute,nwWithResearchRouteBounds} from '../src/native/world-relationships.js';
-import {nwRepairReshapedRoadDependents} from '../src/native/world-access.js';
+import {nwRepairReshapedRoadDependents,nwAccessFrontageProvider} from '../src/native/world-access.js';
 import {nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta} from '../src/native/world-road-edit.js';
 import {nwBuildPathPointEdit,nwVerifyPathPointDelta} from '../src/native/world-path-vertices.js';
 test('RE-12H composed vertex transactions are identical in off, demand and warm fact modes',()=>{
@@ -2279,4 +2279,33 @@ test('Local Access doctrine: radius limits automatic copy discovery, preserves i
  assert.throws(()=>nwChooseReplication(base,q,nwCreateStructureMeter(2000000),0.000001),e=>nwGetDiagnostic(e)?.code==='NO_VERIFIED_CANDIDATE');
  assert.throws(()=>nwCreatePreviewHost({researchAccessRadius:50}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({researchAccessRadius:25,researchConnectedLocality:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+
+test('Royal Local Access: exact straight and bent service boundary, distant-only and wide-road witnesses',()=>{
+ const straight=replicationFunctionalFixture();
+ const bent=nwApiBentFrontageFixture();
+ const r=indexed(bent.api,{operation:'frontage',targetId:bent.buildingId,polygonIndex:0,edgeIndex:1});bent.api.edit.apply(r.reviewId,r.effects.map(e=>e.id));
+ const worlds=[{project:straight.base,buildingId:straight.b.id},{project:bent.host.view().document.project,buildingId:bent.buildingId}];
+ function prepared(project,buildingId){
+  const w=project.world,es=new Map(w.entities.map(e=>[e.id,e])),building=es.get(buildingId),binding=w.relations.find(r=>r.kind==='access-binding'&&r.sourceId===buildingId),path=es.get(binding.targetId),connection=w.relations.find(r=>r.kind==='connection'&&r.sourceId===path.id),road=es.get(connection.targetId);
+  const points=binding.payload.providerPort.end==='start'?path.geometry.points:[...path.geometry.points].reverse();
+  assert.equal(points.length,2);const [a,b]=points,len=Math.hypot(b.x-a.x,b.y-a.y),direction={x:(b.x-a.x)/len,y:(b.y-a.y)/len};
+  const subset=new Map([building,road,es.get(road.payload.startId),es.get(road.payload.endId),path].map(e=>[e.id,e]));
+  return {building,binding,path,connection,road,direction,es:subset};
+ }
+ const run=(c,radius)=>{const m=nwCreateStructureMeter(),points=nwGeometryWorldPolygons(c.es.get(c.building.id),m).flatMap(p=>p.outer),bounds={minX:Math.min(...points.map(p=>p.x)),maxX:Math.max(...points.map(p=>p.x)),minY:Math.min(...points.map(p=>p.y)),maxY:Math.max(...points.map(p=>p.y))};return nwAccessFrontageProvider(c.path,c.binding,c.connection,c.es.get(c.road.id),c.es,c.direction,bounds,m,null,radius);};
+ const distance=route=>Math.hypot(route.points.at(-1).x-route.points[0].x,route.points.at(-1).y-route.points[0].y);
+ for(const world of worlds){
+  const c=prepared(world.project,world.buildingId),control=run(c,null),d=distance(control);assert(d>0);assert.deepEqual(run(c,d),control);assert.deepEqual(run(c,d+0.001),control);
+  // A tighter radius may select another station, but it may never admit a terminal outside it.
+  try{const tighter=run(c,d-0.001);assert(distance(tighter)<=d-0.001);}catch(error){assert(['RELATIONSHIP_CONFLICT','GEOMETRIC_CONFLICT','CANDIDATE_UNAVAILABLE'].includes(nwGetDiagnostic(error)?.code));}
+ }
+ const c=prepared(straight.base,straight.b.id);assert.equal(c.road.geometry.interior.length,0);
+ const t=c.building.geometry.transform,far={...c.building,geometry:{...c.building.geometry,transform:{...t,x:t.x-c.direction.x*60,y:t.y-c.direction.y*60}}};
+ c.es.set(far.id,far);const control=run(c,null),d=distance(control);assert(d>50&&d<100);
+ for(const radius of [25,50])assert.throws(()=>run(c,radius),e=>['RELATIONSHIP_CONFLICT','CANDIDATE_UNAVAILABLE'].includes(nwGetDiagnostic(e)?.code));
+ for(const radius of [100,200])assert.deepEqual(run(c,radius),control);
+ const wide={...c.road,payload:{...c.road.payload,width:c.road.payload.width+2}};c.es.set(wide.id,wide);
+ const wider=run(c,null),wd=distance(wider);assert(wd<d);assert.deepEqual(run(c,wd),wider);
 });
