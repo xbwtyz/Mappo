@@ -197,7 +197,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  nwValidateRelationships(after,m);
  return reported;
 }
-export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false,researchMovementGrid=false,researchMovementDiscovery=null){
+export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false,researchMovementGrid=false,researchMovementDiscovery=null,researchMovementPreflight=false){
  const m=nwCoordSearchMeter(root),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(!target)nwCoordFail('unknown target','INVALID_INPUT');
  // Narrow, independent scopes on the actual child lease. Neither candidate
@@ -260,7 +260,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),
   return {...comparison.winner,proposal:{...comparison.winner.proposal,intent:i},attempts};
  }
  const run=plan=>({plan,proposal:nwBuildCoordinated(base,i,plan,m)});
- let winner=attempt('direct',()=>run({strategy:'direct'}));
+ let winner=attempt('direct',()=>gridEligible&&researchMovementPreflight?{plan:{strategy:'direct'},proposal:{...nwBuildTranslation(base,i,m,false,null,false,true),intent:i}}:run({strategy:'direct'}));
  const directWinner=winner;
  const accessConsumer=target.kind==='building'&&target.payload.functionalClass==='access-required';
  if(winner&&!accessConsumer)return i.allowAccessLoss&&['road','junction'].includes(target.kind)?finishPreserved(winner):winner;

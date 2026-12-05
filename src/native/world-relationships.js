@@ -152,6 +152,28 @@ function nwLawRoadClear(points,r,station,road,es,m){
  const along=(b.x-c.x)*ux+(b.y-c.y)*uy;
  if(along<=r+NW_ACCESS_TOL||length-along<=r+NW_ACCESS_TOL)nwLawFail('access cap exceeds road segment span');
 }
+// Research-only rejection preflight for a staged single-building translation.
+ // The original full law still runs for every surviving candidate and every
+ // independent proof. No preflight result is an acceptance receipt.
+export function nwPreflightMovementTerminal(world,target,changed,entities,m){
+ const moved=changed.get(target.id);if(!moved||target.kind!=='building'||target.payload.functionalClass!=='access-required')return;
+ let binding=null,connection=null;
+ for(const r of world.relations){m.spend();if(r.kind==='access-binding'&&r.sourceId===target.id){if(binding)return;binding=r;}}
+ if(!binding)return;
+ const path=changed.get(binding.targetId);
+ if(path?.kind!=='accessPath'||path.geometry.points.length<2)return;
+ for(const r of world.relations){m.spend();if(r.kind==='connection'&&r.sourceId===path.id){if(connection)return;connection=r;}}
+ if(!connection||binding.payload.providerPort.end===connection.payload.sourcePort.end)return;
+ const road=entities.get(connection.targetId);if(road?.kind!=='road'||changed.has(road.id))return;
+ const points=nwLawPathFrom(path,binding.payload.providerPort.end),radius=path.payload.width/2;
+ // Preserve ordinary handling for degenerate staged geometry.
+ if(points.some((p,i)=>{m.spend();return !Number.isFinite(p.x)||!Number.isFinite(p.y)||i>0&&nwLawSame(p,points[i-1]);}))return;
+ nwLedgerDetail(m,'research-movement-terminal-preflight',()=>{
+  const station=nwLawStation(road,connection.payload.targetPort,entities,m);
+  try{nwLawRoadClear(points,radius,station,road,entities,m);}catch(error){nwLawInvolved(error,[path.id,road.id]);}
+  try{nwLawBuildingEntranceClear(points,radius,moved,binding.payload.entrance,nwGeometryWorldPolygons(moved,m),m);}catch(error){nwLawInvolved(error,[path.id,moved.id]);}
+ });
+}
 // Validate one proposed exclusive route against the current staged records.
 // This reuses the same entrance, station and collision predicates as the full
 // relationship walk. It grants no world validity or publication authority.

@@ -2650,3 +2650,28 @@ test('Royal Reclamation: fresh history grids preserve exact allocation-monotone 
  assert.throws(()=>nwCreatePreviewHost({...common,researchHistoryGrid:true,researchAdmissionGrid:false}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({...common,researchHistoryGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+test('Royal Vanguard: staged terminal preflight rejects only invalid direct candidates, preserves sealed movement',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true};
+ const input=unitedCityFixture(16,{admission:'grid'});
+ for(const researchMovementDiscovery of ['bounds','grid']){
+  for(const q of [input.requests.move,{...input.requests.move,dx:0,dy:1}]){
+   let control=null;
+   for(const researchMovementPreflight of [false,true]){
+    let n=10000;const host=nwCreatePreviewHost({...common,researchMovementDiscovery,researchMovementPreflight,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+    host.open(input.bytes);const base=host.view(),history=host.history();
+    const review=host.previewCoordinated(q);
+    assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+    const after=host.applyMove(review,review.effects.map(e=>e.id)),work=host.attemptWork();
+    nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+    assert.deepEqual(assertUnitedRoadNetwork(after.document.project),assertUnitedRoadNetwork(base.document.project));
+    assert.deepEqual(host.undo().document.project,base.document.project);assert.deepEqual(host.redo().document.project,after.document.project);
+    const result={project:after.document.project,effects:review.effects,connectivity:review.connectivity,strategy:review.strategy,apply:work.apply};
+    if(!control)control=result;else assert.deepEqual(result,control);
+    console.log('ROYAL_VANGUARD_WITNESS '+JSON.stringify({researchMovementDiscovery,researchMovementPreflight,dx:q.dx,dy:q.dy,strategy:review.strategy,review:work.review.spent,apply:work.apply.spent}));
+   }
+  }
+ }
+ assert.throws(()=>nwCreatePreviewHost({...common,researchMovementDiscovery:'grid',researchMovementPreflight:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});

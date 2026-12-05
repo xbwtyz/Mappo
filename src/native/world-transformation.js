@@ -6,7 +6,7 @@ import { NwDiagnosticError, nwIsEngineRefusal, nwDiagnosticCodeIs } from './worl
 // NW-04 A: bounded explicit translations, no solver-selected writes.
 // The host independently derives the exact reviewed result again at Apply.
 import { nwCreateStructureMeter,NW_LIMITS,nwIsProceduralOrigin } from './world-structure.js';
-import { nwValidateRelationships,nwValidateExclusiveAccessRoute } from './world-relationships.js';
+import { nwValidateRelationships,nwValidateExclusiveAccessRoute,nwPreflightMovementTerminal } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 function nwMoveFail(message,code='CANDIDATE_UNAVAILABLE',evidence={}){throw new NwDiagnosticError(code,('Native move: '+message).slice(0,1000),evidence,'move');}
 export function nwMovePoint(p,dx,dy){return {...p,x:p.x+dx||0,y:p.y+dy||0};}
@@ -174,7 +174,7 @@ function nwMoveAlternate(w,es,after,path,r,m,reviewed){
  if(!candidates.length)nwMoveFail('no eligible alternate road station');
  return candidates[0];
 }
-export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repairRoadAccess=false,alternate=null,allowNoRepair=false){
+export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repairRoadAccess=false,alternate=null,allowNoRepair=false,researchTerminalPreflight=false){
  const intent=nwMoveIntent(request),{dx,dy}=intent,w=base.world,es=new Map(),changed=new Map(),relations=new Map(),effects=new Map();
  for(const e of w.entities){m.spend();es.set(e.id,e);}
  const reassignments=[],reviewed=new Map();
@@ -254,6 +254,7 @@ export function nwBuildTranslation(base,request,m=nwCreateStructureMeter(),repai
  const list=nwMoveSorted(effects.values());
  nwMovePolicy(w,list,intent.targetId,m);
  if(repairRoadAccess)for(const e of list){m.spend();e.actor=e.id===intent.targetId?'manual':'automated';}
+ if(researchTerminalPreflight&&!repairRoadAccess&&target.kind==='building')nwPreflightMovementTerminal(w,target,changed,es,m);
  // Exact bounded copy-on-write replacement: identity, ownership, policies
  // and all untouched entities are preserved. No create/retire/reconstruction.
  const entities=w.entities.map(e=>{m.spend();return changed.get(e.id)||e;});
