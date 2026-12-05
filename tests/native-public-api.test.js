@@ -2267,3 +2267,16 @@ test('Connected Locality candidate-only research preserves exact functional copy
  assert.throws(()=>nwCreatePreviewHost({...opts,researchConnectedLocality:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({researchConnectedLocality:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+test('Local Access doctrine: radius limits automatic copy discovery, preserves independent reconstruction and qualified-host exclusion',()=>{
+ const {base,b}=replicationFunctionalFixture(),q={operation:'replicate',targetIds:[b.id],mode:'copy',dx:20,dy:0};
+ const control=nwChooseReplication(base,q,nwCreateStructureMeter(2000000));
+ const chosen=nwChooseReplication(base,q,nwCreateStructureMeter(2000000),200);
+ assert.deepEqual(chosen.plan,control.plan);assert.deepEqual(chosen.proposal.project,control.proposal.project);
+ const after=nwBuildReviewedReplication(base,q,chosen.plan,nwCreateStructureMeter(4000000),200);
+ nwVerifyReplicationDelta(base,after.project,q,chosen.plan,after.effects,nwCreateStructureMeter(4000000),200);nwValidateRelationships(after.project);
+ assert.throws(()=>nwChooseReplication(base,q,nwCreateStructureMeter(2000000),0.000001),e=>nwGetDiagnostic(e)?.code==='NO_VERIFIED_CANDIDATE');
+ assert.throws(()=>nwCreatePreviewHost({researchAccessRadius:50}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({researchAccessRadius:25,researchConnectedLocality:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});

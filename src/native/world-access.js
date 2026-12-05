@@ -619,6 +619,19 @@ function nwAccessSampleFrontageTurns(c,a,ux,uy,nx,ny,r,rad,len,approach,height,r
 // a real bent provider. The candidate station is cumulative along the
 // complete road. Do not synthesize a temporary straight road or exempt
 // neighbouring segments from clearance checks. No new authority.
+// Research discovery radius is measured to the sampled service terminal, not route length.
+function nwAccessWithinRadius(entry,terminal,radius,m){
+ if(radius===null||radius===undefined)return true;
+ return nwLedgerDetail(m,'radius-station-check',()=>{m.spend();return Math.hypot(terminal.x-entry.x,terminal.y-entry.y)<=radius;});
+}
+function nwAccessRoadMayReach(entry,road,es,radius,m){
+ if(radius===null)return true;
+ return nwLedgerDetail(m,'radius-provider-check',()=>{
+  const points=nwRoadCentreline(road,es),pad=radius+road.payload.width/2+1e-7;
+  for(let i=1;i<points.length;i++){m.spend();const a=points[i-1],b=points[i];if(entry.x>=Math.min(a.x,b.x)-pad&&entry.x<=Math.max(a.x,b.x)+pad&&entry.y>=Math.min(a.y,b.y)-pad&&entry.y<=Math.max(a.y,b.y)+pad)return true;}
+  return false;
+ });
+}
 function nwAccessBentFrontage(c,road,m,requiredSide=null,groupFallback=false){
  const points=nwRoadCentreline(road,c.es),rad=c.path.payload.width/2,r=road.payload.width/2;
  const vx=c.direction.x,vy=c.direction.y,minLeg=rad+.001,candidates=[],seen=new Set();
@@ -637,7 +650,7 @@ function nwAccessBentFrontage(c,road,m,requiredSide=null,groupFallback=false){
 
   function add(bends,local,terminal){
    m.spend();
-   if(local<=minLeg||len-local<=minLeg)return;
+   if(local<=minLeg||len-local<=minLeg||!nwAccessWithinRadius(c.entry,terminal,c.searchRadius,m))return;
    const station={kind:'roadStation',distance:start+local,side};
    const routePoints=nwRepairPoints(c,{end:terminal,bends});
    for(let j=1;j<routePoints.length-1;){
@@ -691,13 +704,14 @@ function nwAccessBentFrontage(c,road,m,requiredSide=null,groupFallback=false){
 // than the old route. No discovery or authority is granted by this helper.
 // Frontage alone uses shortest-first search. Other movement/rotation
 // callers retain their established provider/recovery policy.
-export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m,requiredSide=null){
- return nwLedgerDetail(m,'frontage-provider',()=>nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide));
+export function nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m,requiredSide=null,searchRadius=null){
+ return nwLedgerDetail(m,'frontage-provider',()=>nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide,searchRadius));
 }
-function nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide){
+function nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,bounds,m,requiredSide,searchRadius){
  const c=nwLedgerDetail(m,'frontage-context',()=>nwGroupAccessContext(path,binding,connection,es,0,0,m,{bounds,stagedEntry:true}));
- c.direction=direction;
+ c.direction=direction;c.searchRadius=searchRadius;
  if(road?.kind!=='road'||road.payload.rights!=='public')nwRepairFail('no eligible frontage station','RELATIONSHIP_CONFLICT');
+ if(!nwAccessRoadMayReach(c.entry,road,es,searchRadius,m))nwLedgerDetail(m,'radius-provider-pruned',()=>nwRepairFail('provider outside automatic search radius','RELATIONSHIP_CONFLICT'));
  if(road.geometry.interior.length)return nwAccessBentFrontage(c,road,m,requiredSide);
  const a=es.get(road.payload.startId).geometry.position,b=es.get(road.payload.endId).geometry.position;
  const len=Math.hypot(b.x-a.x,b.y-a.y),rad=path.payload.width/2,r=road.payload.width/2;
@@ -709,7 +723,7 @@ function nwAccessFrontageProviderBody(path,binding,connection,road,es,direction,
  const candidates=[],seen=new Set();
  const point=(x,y)=>({x:x||0,y:y||0,z:0});
  function add(plan){
-  m.spend();if(!plan)return;
+  m.spend();if(!plan||!nwAccessWithinRadius(c.entry,plan.end,searchRadius,m))return;
   const points=nwRepairPoints(c,plan);
   for(let i=1;i<points.length-1;){
    m.spend();const a=points[i-1],b=points[i],d=points[i+1],ux=b.x-a.x,uy=b.y-a.y,vx=d.x-b.x,vy=d.y-b.y;

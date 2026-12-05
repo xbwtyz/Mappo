@@ -114,7 +114,7 @@ function nwRepRouteBody(c,row,building,path,binding,connection,es,m,provider){
   try{
    c.require(road.id,'rebind','automated',{guard:true});
    c.require(row.connection.id,c.copy?'create':'rebind','automated',{recordOverride:{...row.connection,targetId:road.id}});
-   const route=nwLedgerDetail(m,'replication-provider',()=>nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m));
+   const route=nwLedgerDetail(m,'replication-provider',()=>nwAccessFrontageProvider(path,binding,connection,road,es,direction,bounds,m,null,c.searchRadius??null));
    const score=nwAccessRouteScore(route.points,road.id,row.connection.targetId,m);
    if(!best||nwCompareAccessScores(score,best.score)<0)best={route,score};
   }catch(e){if(!nwIsEngineRefusal(e,'access','geometry','relationships','authority'))throw e;if(causes.length<16)causes.push(nwGetDiagnostic(e));}
@@ -162,10 +162,11 @@ function nwRepBuild(base,c,records,m){
  const project={...base,world:{...w,allocation:c.copy?c.reservation.allocation:w.allocation,entities:mergeRecords(w.entities,records.entities),relations:mergeRecords(w.relations,records.relations)}};
  const evidence=nwValidateRelationships(project,m);return {project,intent:c.i,effects:records.effects,evidence};
 }
-export function nwChooseReplication(base,i,m){const c=nwRepContext(base,i,m),records=nwRepRecords(c,m);return {plan:records.plan,proposal:nwRepBuild(base,c,records,m)};}
-export function nwBuildReviewedReplication(base,i,plan,m){const c=nwRepContext(base,i,m);return nwRepBuild(base,c,nwRepRecords(c,m,plan),m);}
-export function nwVerifyReplicationDelta(base,after,i,plan,reported,m){
- const c=nwRepContext(base,i,m),records=nwRepRecords(c,m,plan),w=after.world;
+function nwRepRadius(c,radius){if(radius!==null&&(!Number.isFinite(radius)||radius<=0))nwRepFail('invalid research search radius');c.searchRadius=c.i.mode==='copy'?radius:null;return c;}
+export function nwChooseReplication(base,i,m,radius=null){const c=nwRepRadius(nwRepContext(base,i,m),radius),records=nwRepRecords(c,m);return {plan:records.plan,proposal:nwRepBuild(base,c,records,m)};}
+export function nwBuildReviewedReplication(base,i,plan,m,radius=null){const c=nwRepRadius(nwRepContext(base,i,m),radius);return nwRepBuild(base,c,nwRepRecords(c,m,plan),m);}
+export function nwVerifyReplicationDelta(base,after,i,plan,reported,m,radius=null){
+ const c=nwRepRadius(nwRepContext(base,i,m),radius),records=nwRepRecords(c,m,plan),w=after.world;
  const bad=s=>nwRepFail(s,'INTERNAL_VERIFICATION_DEFECT');
  if(!nwRepEq({...base,world:null},{...after,world:null},m)||!nwRepEq({...c.w,allocation:null,entities:null,relations:null},{...w,allocation:null,entities:null,relations:null},m)||!nwRepEq(w.allocation,c.copy?c.reservation.allocation:c.w.allocation,m))bad('metadata or allocation differs');
  for(const [before,actual,updates] of [[c.w.entities,w.entities,records.entities],[c.w.relations,w.relations,records.relations]]){
