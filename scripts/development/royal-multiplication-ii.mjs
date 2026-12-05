@@ -13,9 +13,9 @@ import {multiplicationII,multiplicationIIKey} from './royal-multiplication-ii-pl
 const dir='artifacts/royal-inquisition',rows=[];
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/multiplication-ii.json',JSON.stringify({source:process.env.GITHUB_SHA??null,rows},null,2)+'\n');
-function makeHost(indexed,historyIndexed=false,canonicalHistory=false,thousand=false,immortal=false){
+function makeHost(indexed,historyIndexed=false,canonicalHistory=false,thousand=false,immortal=false,living=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return indexed?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed,researchCanonicalHistory:canonicalHistory,researchThousand:thousand,researchImmortal:immortal}):nwCreateEditorHost(options);
+ return indexed?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed,researchCanonicalHistory:canonicalHistory,researchThousand:thousand,researchImmortal:immortal,researchLiving:living}):nwCreateEditorHost(options);
 }
 function fixture(c){
  const h=makeHost(false),doc=structuredClone(h.generate({preset:'small',seed:42,name:'Open Kingdom'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -77,8 +77,8 @@ function observeCensus(out,phase,run){
   out.accounting??={};out.accounting[phase]={events:events.length,exclusiveByKind,observedWork:events.reduce((n,e)=>n+e.exclusiveWork,0),skippedSnapshots:report.skippedSnapshots};
  }
 }
-function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false,thousand=false,immortal=false){
- const h=makeHost(indexed,historyIndexed,canonicalHistory,thousand,immortal);h.open(fixture.bytes);
+function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false,thousand=false,immortal=false,living=false){
+ const h=makeHost(indexed,historyIndexed,canonicalHistory,thousand,immortal,living);h.open(fixture.bytes);
  if(c.kind==='protected'){
   const p=h.previewPolicy({kind:'lock',targetId:fixture.q.targetIds[0],aspect:'existence',enabled:true});h.applyMove(p,p.effects.map(e=>e.id));
  }
@@ -119,8 +119,10 @@ function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false,thous
    if(thousand){
     const law=scopes.some(v=>v.kind==='live-base-law'),fallback=scopes.some(v=>v.kind==='expected-live');
     assert(!law||!fallback);
-    assert.deepEqual(scopes.map(v=>v.kind),['stored-expected','stored-target','expected-live-exact',law?'live-base-law':'live-base',...(fallback?['expected-live']:[]),'target-law']);
-    assert(scopes.every(v=>v.success&&(v.kind==='expected-live-exact'?v.index===null:v.index?.completed===1)));
+    const bound=scopes.some(v=>v.kind==='allocation-encoding-bound');
+    assert(!bound||living);
+    assert.deepEqual(scopes.map(v=>v.kind),['stored-expected','stored-target','expected-live-exact',...(bound?['allocation-encoding-bound']:[]),law?'live-base-law':'live-base',...(fallback?['expected-live']:[]),'target-law']);
+    assert(scopes.every(v=>v.success&&(['expected-live-exact','allocation-encoding-bound'].includes(v.kind)?v.index===null:v.index?.completed===1)));
    }else if(canonicalHistory){
     const exact=scopes.filter(v=>v.kind==='expected-live-exact');
     assert.equal(exact.length,1);assert.equal(exact[0].success,true);assert.equal(exact[0].index,null);
@@ -153,7 +155,7 @@ function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false,thous
      assert.deepEqual(h.undo().document.project,withAllocation(base.document.project,after.document.project.world.allocation));life.steps.push('repeat-undo');
      assert.deepEqual(h.redo().document.project,after.document.project);life.steps.push('repeat-redo');
     }
-    const saved=h.save(),prior=h.view().document.project,opened=makeHost(true,true,true,true,true);
+    const saved=h.save(),prior=h.view().document.project,opened=makeHost(true,true,true,true,true,living);
     life.saveBytes=typeof saved==='string'?Buffer.byteLength(saved):saved.byteLength;
     opened.open(saved);assert.deepEqual(nwEncodeNativeDocument({...opened.view().document,savedAt:h.view().document.savedAt}),nwEncodeNativeDocument(h.view().document));
     assert.equal(opened.history().undo,0);assert.equal(opened.history().redo,0);life.steps.push('save-open');
@@ -180,6 +182,14 @@ for(const c of multiplicationII){
   const crown=run(c,input,true,true,true);row.crown=crown.out;
   const thousand=run(c,input,true,true,true,true);row.thousand=thousand.out;
   const immortal=run(c,input,true,true,true,true,true);row.immortal=immortal.out;
+  const living=run(c,input,true,true,true,true,true,true);row.living=living.out;
+  assert.equal(living.out.status,immortal.out.status);assert.equal(living.out.code,immortal.out.code);
+  assert.deepEqual(living.out.work.review,immortal.out.work.review);assert.deepEqual(living.out.work.apply,immortal.out.work.apply);
+  if(immortal.out.status==='accepted'){
+   assert.deepEqual(living.project,immortal.project);assert.deepEqual(living.effects,immortal.effects);assert.deepEqual(living.connectivity,immortal.connectivity);assert.equal(living.out.oracle,immortal.out.oracle);
+   if(immortal.out.history==='passed')assert.equal(living.out.history,'passed','Living history regression');
+   row.livingParity=living.out.history==='passed'?(immortal.out.history==='passed'?'preserved':'reclaimed'):'remaining-refusal';
+  }else row.livingParity='not-applicable';
   assert.equal(immortal.out.status,thousand.out.status);assert.equal(immortal.out.code,thousand.out.code);
   assert.deepEqual(immortal.out.work.review,thousand.out.work.review);assert.deepEqual(immortal.out.work.apply,thousand.out.work.apply);
   if(thousand.out.status==='accepted'){

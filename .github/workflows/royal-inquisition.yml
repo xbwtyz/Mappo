@@ -103,6 +103,9 @@ jobs:
       - name: Royal Multiplication II end-to-end replication tournament
         if: inputs.profile == 'deep' && matrix.lane == 3
         run: timeout 240s node scripts/development/royal-multiplication-ii.mjs
+      - name: Living Cities single-edit scaling baseline
+        if: inputs.profile == 'deep' && matrix.lane == 4
+        run: timeout 180s node scripts/development/royal-living-cities.mjs
       - name: Preserve lane evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

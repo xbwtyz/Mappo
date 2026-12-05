@@ -19,7 +19,7 @@ import { nwRenderPlan } from './preview-renderer.js';
 import { nwBuildTranslation } from './world-transformation.js';
 import { nwCreateStructureMeter,nwAssertMonotoneAllocation } from './world-structure.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
-import { nwCanonicalWorldBytes } from './world-archive.js';
+import { nwCanonicalWorldBytes,NW_ARCHIVE_LIMITS } from './world-archive.js';
 import { nwNormalizeLandIntent,nwReserveLand,nwBuildLand,nwVerifyLandDelta,nwIsFunctionalConstruction,nwChooseFunctionalConstruction,nwBuildFunctionalConstruction,nwVerifyFunctionalConstruction } from './world-land.js';
 import { nwNormalizeClearance,nwPlanClearance,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+ if(typeof researchLiving!=='boolean'||researchLiving&&!researchImmortal)throw new NwDiagnosticError('INVALID_INPUT','Living contender is research-only');
  if(typeof researchImmortal!=='boolean'||researchImmortal&&!researchThousand)throw new NwDiagnosticError('INVALID_INPUT','Immortal contender is research-only');
  if(typeof researchThousand!=='boolean'||researchThousand&&!researchCanonicalHistory)throw new NwDiagnosticError('INVALID_INPUT','Thousand contender is research-only');
  if(typeof researchCanonicalHistory!=='boolean'||researchCanonicalHistory&&!researchHistoryIndex)throw new NwDiagnosticError('INVALID_INPUT','Canonical history comparison is research-only');
@@ -122,6 +123,25 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   for(const k of ka){m.spend(1+Math.ceil(k.length/64));if(!Object.hasOwn(b,k)||!historyExact(a[k],b[k],m))return false;}
   return true;
  }
+ // Stored expected bytes were freshly verified in this replay. For a
+ // fixed namespace roster, only safe integer counter tokens can change.
+ // Exact live equality, monotone allocation, and fresh full live law
+ // remain mandatory. Unknown namespace additions retain full encoding.
+ function historyAllocationEncodingSafe(before,after,bytes,m){
+  m.spend();
+  if(before.namespaces.length!==after.namespaces.length)return false;
+  const rows=new Map();
+  for(const n of before.namespaces){m.spend();rows.set(n.namespace,n.highWater);}
+  let growth=0;
+  for(const n of after.namespaces){
+   m.spend();
+   const old=rows.get(n.namespace),next=n.highWater;
+   if(!Number.isSafeInteger(old)||!Number.isSafeInteger(next)||Object.is(old,-0)||Object.is(next,-0)||old<0||next<old)return false;
+   growth+=String(next).length-String(old).length;
+   rows.delete(n.namespace);
+  }
+  return rows.size===0&&bytes.byteLength+growth<=NW_ARCHIVE_LIMITS.bytes;
+ }
  function retainAllocation(project,allocation,m){
   nwAssertMonotoneAllocation(project.world.allocation,allocation,m);
   return {...project,world:{...project.world,allocation}};
@@ -162,7 +182,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    // Still validate live geometry/relationships independently; no receipt
    // crosses a meter, replay, or phase. Changed allocation retains encoding.
    const comparison=historyProof('expected-live-exact',()=>({exact:historyExact(base.document.project,expectedLive,m),sameAllocation:historyExact(expected.world.allocation,allocation,m)}),false);
-   if(comparison.exact&&comparison.sameAllocation)historyProof('live-base-law',()=>nwValidateRelationships(base.document.project,m));
+   const allocationSafe=researchLiving&&comparison.exact&&!comparison.sameAllocation&&historyProof('allocation-encoding-bound',()=>historyAllocationEncodingSafe(expected.world.allocation,allocation,expectedBytes,m),false);
+   if(comparison.exact&&(comparison.sameAllocation||allocationSafe))historyProof('live-base-law',()=>nwValidateRelationships(base.document.project,m));
    else{
     const liveBytes=canonical('live-base',base.document.project);
     if(!comparison.exact&&!sameBytes(liveBytes,canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
