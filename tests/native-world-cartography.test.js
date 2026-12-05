@@ -963,3 +963,43 @@ test('Royal Registry: exact forward/reverse relation and junction incidence inve
  relation.targetId='missing';assert.throws(()=>buildRoyalRegistry(project),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  relation.targetId=alternate;assert.throws(()=>buildRoyalRegistry(project,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
 });
+
+
+// Royal Jurisdiction II: scope actual single-building changes; compare
+// conservative index output with a complete envelope and dependency scan.
+test('Jurisdiction Decree: old/new spatial and explicit dependency inventory',async()=>{
+ const {royalJurisdiction}=await import('../scripts/development/royal-jurisdiction.mjs');
+ const {buildUnitedCityDocument}=await import('../scripts/development/royal-connected-fixture.mjs');
+ const {nwGeometryWorldPolygons,nwGeometryPathHitsPolygons}=await import('../src/native/world-geometry.js');
+ for(const tiles of [1,16,64,128]){
+  const {document,counts,requests}=buildUnitedCityDocument(tiles),base=document.project;
+  const moved=base.world.entities.find(e=>e.id===requests.move.targetId);
+  const binding=base.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===moved.id),path=base.world.entities.find(e=>e.id===binding.targetId);
+  const otherPath=base.world.entities.find(e=>e.kind==='accessPath'&&e.id!==path.id);
+  const near=otherPath.geometry.points[0],tr=moved.geometry.transform;
+  // One ordinary local movement; one adversarial staging directly on an
+  // unrelated access path. This is inventory, not a legal edit assertion.
+  for(const [dx,dy] of [[1,0],[near.x-tr.x,near.y-tr.y]]){
+   const changed={...moved,geometry:{...moved.geometry,transform:{...tr,x:tr.x+dx,y:tr.y+dy}}};
+   const points=path.geometry.points.map((p,i)=>i===(binding.payload.providerPort.end==='start'?0:path.geometry.points.length-1)?{...p,x:p.x+dx,y:p.y+dy}:p);
+   const next={...base,world:{...base.world,entities:base.world.entities.map(e=>e.id===moved.id?changed:e.id===path.id?{...path,geometry:{...path.geometry,points}}:e)}};
+   const gm=nwCreateStructureMeter(),sm=nwCreateStructureMeter();
+   let start=performance.now();const grid=royalJurisdiction(base,next,gm);const gridMs=performance.now()-start;
+   start=performance.now();const scan=royalJurisdiction(base,next,sm,{mode:'scan'});const scanMs=performance.now()-start;
+   assert(grid);assert.deepEqual(grid.boundary,scan.boundary);assert(grid.boundary.affectedPaths.includes(path.id));
+   // Independent exact obstruction witness, not the envelope implementation.
+   const oracle=nwCreateStructureMeter(),polys=nwGeometryWorldPolygons(changed,oracle);
+   for(const candidate of base.world.entities.filter(e=>e.kind==='accessPath'&&e.id!==path.id)){
+    oracle.spend();if(nwGeometryPathHitsPolygons(candidate.geometry.points,candidate.payload.width/2,polys,oracle))assert(grid.boundary.affectedPaths.includes(candidate.id),'Missed unrelated path obstruction');
+   }
+   assert(grid.boundary.readRelations.includes(binding.id));
+   console.log('ROYAL_JURISDICTION_WITNESS '+JSON.stringify({buildings:counts.buildings,dx,dy,affectedPaths:grid.boundary.affectedPaths.length,geometryPairs:grid.boundary.geometryPairs.length,routePairs:grid.boundary.routePairs.length,grid:grid.telemetry,scan:scan.telemetry,gridWork:gm.snapshot().spent,scanWork:sm.snapshot().spent,gridMs,scanMs}));
+   if(tiles===1){
+    const road=base.world.entities.find(e=>e.kind==='road');
+    const unsupported={...next,world:{...next.world,entities:next.world.entities.map(e=>e.id===road.id?{...e,payload:{...e.payload,width:e.payload.width+1}}:e)}};
+    assert.equal(royalJurisdiction(base,unsupported),null);
+    assert.throws(()=>royalJurisdiction(base,next,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+   }
+  }
+ }
+});
