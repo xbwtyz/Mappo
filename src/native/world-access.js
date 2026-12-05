@@ -513,6 +513,35 @@ export function nwAccessPlans(base,intent,m=nwCreateStructureMeter(),clearance=f
  // c.es is newly constructed by nwRepairContext. Search only reads it.
  return researchInventory&&!clearance?nwWithResearchRouteInventory(m,c.es,researchInventory,discover):discover();
 }
+// Experimental ranked agenda: equal-proximity tiers are fully generated
+// and sorted before yielding. A later tier cannot beat an earlier one;
+// the original global retained-candidate cap still applies across tiers.
+// A verified direct route admits only providers that can match/beat its
+// primary proximity score. This is a score bound, not a search radius.
+export function nwResearchAccessPlanBatches(base,intent,m,researchInventory=null,directProject=null){
+ const c=nwRepairContext(base,intent,m),rows=nwAccessProviderRows(c.es,c.entry,m);
+ if(directProject)nwAccessBetterThanDirect(base,intent,directProject,[],m);
+ const bound=directProject?nwAccessRoadDistance(c.entry,c.es.get(c.connection.targetId),c.es,m):Infinity;
+ let cursor=0,retained=0;
+ return Object.freeze({next(){
+  if(retained>=NW_ACCESS_CANDIDATES)return null;
+  const discover=()=>{
+   while(cursor<rows.length){
+    const proximity=rows[cursor].proximity;if(proximity>bound)return null;
+    const candidates=[];
+    do{
+     m.spend();const {road}=rows[cursor++],plan=nwSingleMovementStation(c,road,m,false);
+     if(plan)candidates.push({plan,score:nwAccessRouteScore(nwRepairPoints(c,plan),road.id,c.connection.targetId,m,proximity)});
+    }while(cursor<rows.length&&rows[cursor].proximity===proximity);
+    candidates.sort((a,b)=>{m.spend();return nwCompareAccessScores(a.score,b.score);});
+    const plans=candidates.slice(0,NW_ACCESS_CANDIDATES-retained).map(r=>{m.spend();return r.plan;});
+    retained+=plans.length;if(plans.length)return plans;
+   }
+   return null;
+  };
+  return researchInventory?nwWithResearchRouteInventory(m,c.es,researchInventory,discover):discover();
+ }});
+}
 // Compare an already verified direct movement against generated repair plans.
 // Score represented route points; independent candidate validation still
 // precedes replacing direct. No new search at Apply.

@@ -3232,3 +3232,104 @@ test('Royal Integration VIII: 1024 consent, stale-review and replay-budget guard
  rows.push({guard:'injected-replay-budget',passed:true,recovered:true,ms:performance.now()-start});
  assert.equal(rows.length,3);console.log('ROYAL_DIVERSIFIED_1024_GUARDS '+JSON.stringify({planned:3,passed:rows.length,rows}));
 });
+
+
+// Compare the complete ranked agenda to the unchanged eager generator.
+// Detached oracles use the existing 6M structural meter; host search stays1.4M.
+test('Royal Integration IX: proximity batches retain exact eager order, direct-score bounds and scope recovery',async()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const access=await import('../src/native/world-access.js'),law=await import('../src/native/world-relationships.js'),coord=await import('../src/native/world-coordinator.js');
+ for(const [tiles,columns] of [[2,1],[2,2],[128,1]]){
+  const input=unitedCityFixture(tiles,{columns,admission:'grid'});let n=10000;
+  const host=nwCreatePreviewHost({...common,entropy:()=>String(++n).padStart(32,'0')});host.open(input.bytes);const base=host.view().document.project;
+  const ref=base.world.entities.find(e=>e.id===input.requests.move.targetId),tile=tiles-1,target=base.world.entities.find(e=>e.kind==='building'&&e.geometry.transform.x===ref.geometry.transform.x+tile%columns*200&&e.geometry.transform.y===ref.geometry.transform.y+Math.floor(tile/columns)*64);assert(target);
+  for(const [dx,dy] of [[1,0],[0,1],[-1,0]]){
+   const q={targetId:target.id,dx,dy,allowClearance:false},intent=access.nwNormalizeAccess(q),em=nwCreateStructureMeter();
+   const eager=law.nwWithResearchRouteBounds(em,()=>access.nwAccessPlans(base,intent,em,false,'grid'));
+   const lm=nwCreateStructureMeter(),agenda=access.nwResearchAccessPlanBatches(base,intent,lm,'grid'),plans=[];let batch;
+   while((batch=law.nwWithResearchRouteBounds(lm,()=>agenda.next()))!==null){assert(batch.length>0);plans.push(...batch);assert(plans.length<=8);}
+   assert.deepEqual(plans,eager);assert.equal(agenda.next(),null);
+   if(dx===0){
+    const cm=nwCreateStructureMeter(),direct=withUnitedAdmissionGrid(cm,()=>coord.nwBuildCoordinated(base,coord.nwNormalizeCoordinated(q),{strategy:'direct'},cm));
+    const bm=nwCreateStructureMeter(),bounded=access.nwResearchAccessPlanBatches(base,intent,bm,'grid',direct.project),boundedPlans=[];
+    while((batch=law.nwWithResearchRouteBounds(bm,()=>bounded.next()))!==null)boundedPlans.push(...batch);
+    assert.deepEqual(access.nwAccessBetterThanDirect(base,intent,direct.project,boundedPlans,bm),access.nwAccessBetterThanDirect(base,intent,direct.project,eager,nwCreateStructureMeter()));
+   }
+   console.log('ROYAL_RANKED_AGENDA_ORDER '+JSON.stringify({buildings:input.counts.buildings,columns,dx,dy,plans:eager.length,eagerWork:em.snapshot().spent,batchedWork:lm.snapshot().spent,exactOrder:true}));
+  }
+ }
+ const input=unitedCityFixture(2,{admission:'grid'}),root=nwCreateStructureMeter();let armed=false,n=10000;
+ const host=nwCreatePreviewHost({...common,entropy:()=>String(++n).padStart(32,'0')});host.open(input.bytes);const base=host.view().document.project,injected=new Error('agenda scope failure');
+ const meter=Object.freeze({spend(n=1){if(armed){armed=false;throw injected;}root.spend(n);},snapshot:()=>root.snapshot()});
+ const agenda=access.nwResearchAccessPlanBatches(base,access.nwNormalizeAccess(input.requests.move),meter,'grid');armed=true;
+ assert.throws(()=>law.nwWithResearchRouteBounds(meter,()=>agenda.next()),e=>e===injected);
+ assert(law.nwWithResearchRouteBounds(meter,()=>agenda.next()).length>0);
+});
+
+test('Royal Integration IX: ranked agenda preserves paired 128 outcomes, effects and independent Apply',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(16,{admission:'grid'}),ref=input.document.project.world.entities.find(e=>e.id===input.requests.move.targetId),last=input.document.project.world.entities.find(e=>e.kind==='building'&&e.geometry.transform.x===ref.geometry.transform.x+600&&e.geometry.transform.y===ref.geometry.transform.y+192);assert(last);
+ for(const targetId of [ref.id,last.id])for(const [dx,dy] of [[1,0],[0,1]]){
+  let control=null;
+  for(const researchMovementAgenda of [false,true]){
+   let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,researchHistoryProofReuse:true,researchMovementAgenda,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   host.open(input.bytes);const base=host.view();host.prepareJurisdiction();const start=performance.now(),review=host.previewCoordinated({targetId,dx,dy,allowClearance:false}),reviewMs=performance.now()-start;
+   const after=host.applyMove(review,review.effects.map(e=>e.id)),work=host.attemptWork();
+   assert.deepEqual(host.undo().document.project,base.document.project);assert.deepEqual(host.redo().document.project,after.document.project);nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+   const result={project:after.document.project,effects:review.effects,connectivity:review.connectivity,strategy:review.strategy,bytes:host.save(),apply:work.apply};
+   if(!control)control={result,work};else{assert.deepEqual(result,control.result);assert(work.review.spent<control.work.review.spent);}
+   console.log('ROYAL_RANKED_AGENDA_PAIR '+JSON.stringify({target:targetId===ref.id?'first':'last',dx,dy,researchMovementAgenda,strategy:review.strategy,reviewWork:work.review.spent,reviewMs,applyWork:work.apply.spent}));
+  }
+ }
+ assert.throws(()=>nwCreatePreviewHost({researchMovementAgenda:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreateEditorHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchMovementAgenda:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+test('Royal Integration IX: all six distant 1024 moves complete with ranked discovery and exact replay',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const canonical=project=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(project,m));};const rows=[];
+ for(const columns of [1,4,16]){
+  const input=unitedCityFixture(128,{columns,admission:'grid'}),ref=input.document.project.world.entities.find(e=>e.id===input.requests.move.targetId),target=input.document.project.world.entities.find(e=>e.kind==='building'&&e.geometry.transform.x===ref.geometry.transform.x+127%columns*200&&e.geometry.transform.y===ref.geometry.transform.y+Math.floor(127/columns)*64);assert(target);
+  for(const [dx,dy] of [[1,0],[0,1]]){
+   let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,researchHistoryProofReuse:true,researchMovementAgenda:true,entropy:()=>String(++n).padStart(32,'0')});
+   host.open(input.bytes);const base=host.view(),bytes=canonical(base.document.project);host.prepareJurisdiction();const ledger=nwCreateRoyalLedger({detail:true});
+   let start=performance.now();const review=ledger.observe(()=>host.previewCoordinated({targetId:target.id,dx,dy,allowClearance:false})),reviewMs=performance.now()-start;assert.equal(review.strategy,dx?'access':'direct');assert.equal(ledger.stats().dropped,0);
+   start=performance.now();const after=host.applyMove(review,review.effects.map(e=>e.id)),applyMs=performance.now()-start,work=host.attemptWork();
+   const moved=after.document.project.world.entities.find(e=>e.id===target.id);assert.deepEqual(moved.geometry.transform,{...target.geometry.transform,x:target.geometry.transform.x+dx,y:target.geometry.transform.y+dy});
+   assert.deepEqual(assertUnitedRoadNetwork(after.document.project),assertUnitedRoadNetwork(base.document.project));
+   const afterBytes=canonical(after.document.project);assert.deepEqual(canonical(decodeUnitedAdmission(host.save(),nwCreateStructureMeter(),'grid').document.project),afterBytes);
+   start=performance.now();const undone=host.undo(),undoMs=performance.now()-start;assert.deepEqual(undone.document.project,base.document.project);assert.deepEqual(canonical(undone.document.project),bytes);
+   start=performance.now();const redone=host.redo(),redoMs=performance.now()-start;assert.deepEqual(redone.document.project,after.document.project);assert.deepEqual(canonical(redone.document.project),afterBytes);
+   assert.equal(work.review.limit,2000000);assert.equal(work.apply.limit,4000000);assert.equal(host.historyWork().limit,4000000);
+   const row={columns,strategy:review.strategy,reviewMs,applyMs,undoMs,redoMs,reviewWork:work.review.spent,applyWork:work.apply.spent,reviewLedger:ledger.stats()};rows.push(row);console.log('ROYAL_RANKED_AGENDA_1024 '+JSON.stringify(row));
+  }
+ }
+ assert.equal(rows.length,6);console.log('ROYAL_RANKED_AGENDA_SUMMARY '+JSON.stringify({planned:6,completeRoundtrips:rows.length,limitsUnchanged:true}));
+});
+
+test('Royal Integration IX: ranked discovery never bypasses an access-path authority denial',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(2,{admission:'grid'}),binding=input.document.project.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===input.requests.move.targetId);
+ input.document.project.world.policies.rules.push({targetId:binding.targetId,actor:'automated',action:'reshape',decision:'deny'});
+ const bytes=encodeUnitedAdmission(input.document,nwCreateStructureMeter(),'grid');
+ for(const researchMovementAgenda of [false,true]){
+  let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchMovementAgenda,entropy:()=>String(++n).padStart(32,'0')});
+  host.open(bytes);const base=host.view(),history=host.history();host.prepareJurisdiction();
+  assert.throws(()=>host.previewCoordinated(input.requests.move),e=>nwGetDiagnostic(e)?.code==='NO_VERIFIED_CANDIDATE');
+  assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+ }
+});
+
+
+test('Royal Integration IX: a better repair still replaces a verified direct move',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(2,{columns:1,admission:'grid'});let control=null;
+ for(const researchMovementAgenda of [false,true]){
+  let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchMovementAgenda,entropy:()=>String(++n).padStart(32,'0')});
+  host.open(input.bytes);host.prepareJurisdiction();const review=host.previewCoordinated({...input.requests.move,dx:0,dy:8});
+  assert.equal(review.strategy,'access');assert(review.attempts.some(a=>a.strategy==='direct'&&a.result==='verified'));assert(review.attempts.some(a=>a.strategy==='access'&&a.result==='verified'));
+  const after=host.applyMove(review,review.effects.map(e=>e.id)),result={project:after.document.project,effects:review.effects,connectivity:review.connectivity,apply:host.attemptWork().apply};
+  nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+  if(!control)control=result;else assert.deepEqual(result,control);
+ }
+});

@@ -9,7 +9,7 @@ import { nwBuildGroupTranslation,nwStageGroupAccessRecovery,nwStageGroupRoots } 
 import { nwInventoryGroupTranslation } from './world-group-intent.js';
 import { nwVerifyGroupDelta,nwVerifyGroupMovementDelta } from './world-group-delta.js';
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
-import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
+import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwResearchAccessPlanBatches,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships,nwWithResearchRouteBounds,nwWithResearchRelationshipGrid,nwWithResearchLocalCandidate } from './world-relationships.js';
 import { nwWithGeometryCandidate,nwWithCoordinatorProof,nwInheritResearchGridSize } from './world-geometry.js';
@@ -197,7 +197,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  nwValidateRelationships(after,m);
  return reported;
 }
-export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false,researchMovementGrid=false,researchMovementDiscovery=null,researchMovementPreflight=false,localCandidate=null){
+export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false,researchMovementGrid=false,researchMovementDiscovery=null,researchMovementPreflight=false,localCandidate=null,researchMovementAgenda=false){
  const m=nwInheritResearchGridSize(root,nwCoordSearchMeter(root)),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(!target)nwCoordFail('unknown target','INVALID_INPUT');
  // Narrow, independent scopes on the actual child lease. Neither candidate
@@ -304,6 +304,30 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),
   throw nwCreateCandidateFailure(('Native coordination: '+'no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+a.reason).join('; ').slice(0,600)).slice(0,1000),attempts.map(a=>a.diagnostic));
  }
  if(target.kind!=='building')throw nwCreateCandidateFailure(('Native coordination: '+'no verified supported movement: '+attempts.at(-1).reason).slice(0,1000),attempts.map(a=>a.diagnostic));
+ // Opt-in strict building agenda. Each batch is closed before candidate
+ // construction/proof, so route inventories never cross those phases.
+ if(researchMovementAgenda&&gridEligible){
+  let agenda=null,started=false;
+  while(true){
+   let batch;const before=m.snapshot().spent;
+   try{
+    if(!started){agenda=nwResearchAccessPlanBatches(base,nwCoordAccessIntent(i),m,researchMovementDiscovery,directWinner?.proposal.project??null);started=true;}
+    const discover=()=>agenda.next();
+    batch=researchMovementBounds?nwWithResearchRouteBounds(m,discover):discover();
+   }catch(e){
+    if(!nwIsEngineRefusal(e,'access'))throw e;
+    attempts.push(nwLedgerAttempt({strategy:'access',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)}));break;
+   }
+   if(batch===null)break;
+   if(directWinner){
+    try{batch=nwAccessBetterThanDirect(base,nwCoordAccessIntent(i),directWinner.proposal.project,batch,m);}
+    catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;return finishPreserved(directWinner);}
+   }
+   for(const route of batch){winner=attempt('access',()=>run({strategy:'access',route}));if(winner)return finishPreserved(winner);}
+  }
+  if(directWinner)return finishPreserved(directWinner);
+  throw nwCreateCandidateFailure(('Native coordination: '+'no verified coordinated movement: '+attempts.map(a=>a.strategy+' '+(a.reason||a.result)).join('; ').slice(0,600)).slice(0,1000),attempts.map(a=>a.diagnostic));
+ }
  let routes=[];
  if(target.payload.functionalClass==='access-required'){
   const before=m.snapshot().spent;
