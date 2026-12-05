@@ -2520,3 +2520,26 @@ test('Royal Movement Locality A: scoped candidate discovery preserves coordinate
  assert.throws(()=>nwCreatePreviewHost({researchMovementBounds:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementBounds:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+test('Royal Movement Locality C: fresh candidate grids preserve independent coordinated movement',()=>{
+ const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchMovementBounds:true};
+ for(const tiles of [16,32]){
+  const input=unitedCityFixture(tiles,{admission:'grid'}),outcomes=[];
+  for(const researchMovementGrid of [false,true]){
+   let n=10000;const h=nwCreatePreviewHost({...opts,researchMovementGrid,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   h.open(input.bytes);const base=h.view(),history=h.history(),r=h.previewCoordinated(input.requests.move);
+   assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+   const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
+   nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+   assert.deepEqual(assertUnitedRoadNetwork(after.document.project),input.counts);
+   assert.deepEqual(h.undo().document.project,base.document.project);assert.deepEqual(h.redo().document.project,after.document.project);
+   outcomes.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity,strategy:r.strategy,work});
+  }
+  const {work:a,...reference}=outcomes[0],{work:b,...grid}=outcomes[1];
+  assert.deepEqual(grid,reference);assert.equal(b.review.limit,a.review.limit);assert.deepEqual(b.apply,a.apply);
+  if(tiles===32)assert(b.review.spent<a.review.spent,'Candidate grid must reduce 256-building Review work');
+ }
+ assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementBounds:false,researchMovementGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
