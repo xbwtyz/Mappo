@@ -380,7 +380,7 @@ test('public path insert and remove are atomic and reject endpoint movement',()=
 
 
 import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
-import {nwValidateRelationships} from '../src/native/world-relationships.js';
+import {nwValidateRelationships,nwValidateExclusiveAccessRoute,nwWithResearchRouteBounds} from '../src/native/world-relationships.js';
 import {nwRepairReshapedRoadDependents} from '../src/native/world-access.js';
 import {nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta} from '../src/native/world-road-edit.js';
 import {nwBuildPathPointEdit,nwVerifyPathPointDelta} from '../src/native/world-path-vertices.js';
@@ -2226,4 +2226,25 @@ test('United Neighborhoods research retains qualified coordinated-move canonical
  }
  assert.deepEqual(results[0],results[1]);
  assert.throws(()=>nwCreatePreviewHost({...opts,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+
+test('Royal Dependency Charter: detached route bounds preserve reference route decisions and changed obstacles',()=>{
+ const {base,b,binding,path,connection}=replicationFunctionalFixture();
+ const entities=new Map(base.world.entities.map(e=>[e.id,e]));
+ const obstacle={...b,id:'research-obstacle',geometry:{...b.geometry,transform:{...b.geometry.transform,x:b.geometry.transform.x+10000}}};
+ const check=(es,filtered,m)=>{try{const run=()=>nwValidateExclusiveAccessRoute(path,binding,connection,es,m);return {result:filtered?nwWithResearchRouteBounds(m,run):run()};}catch(e){const d=nwGetDiagnostic(e);if(!d)throw e;return {code:d.code,message:d.message,ids:d.affectedRecordIds};}};
+ const variants=[new Map(entities),new Map([...entities,[obstacle.id,obstacle]]),new Map([...entities,[obstacle.id,{...obstacle,geometry:b.geometry}]]),new Map([...entities,['research-road',{...entities.get(connection.targetId),id:'research-road'}]])];
+ for(const [i,es] of variants.entries()){
+  const m=nwCreateStructureMeter(),n=nwCreateStructureMeter();const a=check(es,false,m),r=check(es,true,n);assert.deepEqual(r,a);
+  if(i<2)assert.equal(r.result,true);else assert.equal(r.code,'RELATIONSHIP_CONFLICT');
+  if(i===1)assert(n.snapshot().spent<m.snapshot().spent,'distant building must reduce exact work');
+  const next=check(es,false,nwCreateStructureMeter());assert.deepEqual(next,a);
+ }
+ const q={operation:'replicate',targetIds:[b.id],mode:'copy',dx:20,dy:0},m=nwCreateStructureMeter(2000000),n=nwCreateStructureMeter(2000000);
+ const reference=nwChooseReplication(base,q,m),research=nwWithResearchRouteBounds(n,()=>nwChooseReplication(base,q,n));
+ assert.deepEqual(research.plan,reference.plan);assert.deepEqual(research.proposal.project,reference.proposal.project);assert.deepEqual(research.proposal.effects,reference.proposal.effects);
+ nwVerifyReplicationDelta(base,research.proposal.project,q,research.plan,research.proposal.effects,nwCreateStructureMeter(4000000));
+ const low=nwCreateStructureMeter(1);assert.throws(()=>nwWithResearchRouteBounds(low,()=>nwValidateExclusiveAccessRoute(path,binding,connection,entities,low)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+ assert.equal(nwWithResearchRouteBounds(low,()=>true),true);
 });

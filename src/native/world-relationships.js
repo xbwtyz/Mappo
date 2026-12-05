@@ -155,6 +155,19 @@ function nwLawRoadClear(points,r,station,road,es,m){
 // Validate one proposed exclusive route against the current staged records.
 // This reuses the same entrance, station and collision predicates as the full
 // relationship walk. It grants no world validity or publication authority.
+// VII-08C: detached research only. No cached geometry, accepted-base claims,
+// host integration, or caller-provided receipts. A fresh scope is required.
+const NW_RESEARCH_ROUTE_BOUNDS=new WeakSet();
+export function nwWithResearchRouteBounds(m,run){
+ if(NW_RESEARCH_ROUTE_BOUNDS.has(m))nwLawFail('nested route research scope','INVALID_INPUT');
+ NW_RESEARCH_ROUTE_BOUNDS.add(m);
+ try{return run();}finally{NW_RESEARCH_ROUTE_BOUNDS.delete(m);}
+}
+function nwResearchRouteBox(rings,m){
+ const box=nwLawObstructionBox(rings,m);
+ return Object.values(box).every(Number.isFinite)&&box.minX<=box.maxX&&box.minY<=box.maxY?box:null;
+}
+function nwResearchRouteDisjoint(a,b,pad){return !!a&&!!b&&Number.isFinite(pad)&&pad>=0&&!nwLawObstructionMayMeet(a,b,pad);}
 export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,m){
  const building=entities.get(binding.sourceId),road=entities.get(connection.targetId),points=nwLawPathFrom(path,binding.payload.providerPort.end),radius=path.payload.width/2;
  nwLedgerDetail(m,'route-terminal',()=>{
@@ -163,14 +176,17 @@ export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,
  const station=nwLawStation(road,connection.payload.targetPort,entities,m);
  nwLawRoadClear(points,radius,station,road,entities,m);
  });
- nwLedgerDetail(m,'route-obstruction',()=>{for(const entity of entities.values()){
+ nwLedgerDetail(m,'route-obstruction',()=>{
+ const bounds=NW_RESEARCH_ROUTE_BOUNDS.has(m),pathBox=bounds?nwResearchRouteBox([points],m):null;
+ for(const entity of entities.values()){
   m.spend();
   if(entity.kind==='building'){
    const polygons=nwGeometryWorldPolygons(entity,m);
    if(entity.id===building.id)nwLawBuildingEntranceClear(points,radius,building,binding.payload.entrance,polygons,m);
-   else if(nwGeometryPathHitsPolygons(points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});
+   else if(!(pathBox&&nwResearchRouteDisjoint(pathBox,nwResearchRouteBox(polygons.flatMap(p=>[p.outer,...p.holes]),m),radius))&&nwGeometryPathHitsPolygons(points,radius,polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});
   }else if(entity.kind==='road'&&entity.id!==road.id){
    const rp=nwRoadCentreline(entity,entities),width=radius+entity.payload.width/2;
+   if(pathBox&&nwResearchRouteDisjoint(pathBox,nwResearchRouteBox([rp],m),width))continue;
    for(let i=0;i<points.length-1;i++)for(let j=0;j<rp.length-1;j++){m.spend();if(nwGeometrySegmentsNear(points[i],points[i+1],rp[j],rp[j+1],width,m))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});}
   }
  }});
