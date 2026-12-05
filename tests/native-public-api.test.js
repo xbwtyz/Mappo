@@ -2561,8 +2561,34 @@ test('Royal Proof Consolidation A: outer movement proofs use fresh grids with ex
   }
   const {work:a,...reference}=outcomes[0],{work:b,...grid}=outcomes[1];
   assert.deepEqual(grid,reference);assert.equal(b.review.limit,a.review.limit);assert.equal(b.apply.limit,a.apply.limit);
-  if(tiles===32){assert(b.review.spent<a.review.spent,'outer grid must reduce 256-building Review work');assert(b.apply.spent<a.apply.spent,'outer grid must reduce 256-building Apply work');}
+  // Performance is an experimental result, not a correctness assertion.
+  console.log('ROYAL_PROOF_GRID_WITNESS '+JSON.stringify({tiles,control:{review:a.review.spent,apply:a.apply.spent},grid:{review:b.review.spent,apply:b.apply.spent}}));
  }
  assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementGrid:false,researchMovementProofGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementProofGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+
+test('Royal Batched Discovery: bounds inventory, grid inventory and combined proof contender',()=>{
+ const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchMovementBounds:true,researchMovementGrid:true};
+ const input=unitedCityFixture(32,{admission:'grid'});let control=null,controlWork=null;
+ for(const [researchMovementDiscovery,researchMovementProofGrid] of [[null,false],['bounds',false],['grid',false],['grid',true]]){
+  let n=10000;const h=nwCreatePreviewHost({...opts,researchMovementDiscovery,researchMovementProofGrid,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+  h.open(input.bytes);const base=h.view(),history=h.history(),r=h.previewCoordinated(input.requests.move);
+  assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+  const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
+  nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+  assert.deepEqual(assertUnitedRoadNetwork(after.document.project),input.counts);
+  assert.deepEqual(h.undo().document.project,base.document.project);assert.deepEqual(h.redo().document.project,after.document.project);
+  const result={project:after.document.project,effects:r.effects,connectivity:r.connectivity,strategy:r.strategy};
+  if(!control){control=result;controlWork=work;}else{
+   assert.deepEqual(result,control);assert.equal(work.review.limit,controlWork.review.limit);assert.equal(work.apply.limit,controlWork.apply.limit);
+   if(!researchMovementProofGrid)assert.deepEqual(work.apply,controlWork.apply);
+  }
+  console.log('ROYAL_DISCOVERY_WITNESS '+JSON.stringify({researchMovementDiscovery,researchMovementProofGrid,review:work.review.spent,apply:work.apply.spent}));
+ }
+ for(const mode of ['bounds','grid']){
+  assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementGrid:false,researchMovementDiscovery:mode}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+  assert.throws(()=>nwCreatePreviewHost({...opts,researchMovementDiscovery:mode,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ }
 });

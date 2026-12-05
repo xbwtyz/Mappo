@@ -197,7 +197,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  nwValidateRelationships(after,m);
  return reported;
 }
-export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false,researchMovementGrid=false){
+export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false,researchMovementGrid=false,researchMovementDiscovery=null){
  const m=nwCoordSearchMeter(root),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(!target)nwCoordFail('unknown target','INVALID_INPUT');
  // Narrow, independent scopes on the actual child lease. Neither candidate
@@ -307,7 +307,7 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),
    // Scope the existing conservative obstruction filter to discovery on
    // the actual non-renewable search lease. Do not alter provider order,
    // candidate cap, clearance discovery, reconstruction or proof.
-   const discover=()=>nwAccessPlans(base,nwCoordAccessIntent(i),m);
+   const discover=()=>nwAccessPlans(base,nwCoordAccessIntent(i),m,false,gridEligible?researchMovementDiscovery:null);
    routes=researchMovementBounds&&!i.allowAccessLoss&&!i.allowClearance&&!i.allowReconstruction?nwWithResearchRouteBounds(m,discover):discover();
    if(!routes.length&&!directWinner)throw new NwDiagnosticError('CANDIDATE_UNAVAILABLE','Native access repair: no eligible locally validated road station',{},'access');
   }catch(e){if(!nwIsEngineRefusal(e,'access'))throw e;attempts.push(nwLedgerAttempt({strategy:'access',result:'refused',work:m.snapshot().spent-before,reason:e.message.slice(0,180),diagnostic:nwGetDiagnostic(e)}));}

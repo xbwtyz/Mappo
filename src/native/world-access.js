@@ -7,7 +7,7 @@ import { NwDiagnosticError, nwIsEngineRefusal,nwRequireIndependentVerification }
 // No deletion, creation, change to road geometry or rights, or search at Apply.
 import { nwCreateStructureMeter } from './world-structure.js';
 import { nwIsAutomaticPublicAccess } from './world-access-policy.js';
-import { nwValidateRelationships,nwValidateExclusiveAccessRoute,nwRetainRoadStation } from './world-relationships.js';
+import { nwValidateRelationships,nwValidateExclusiveAccessRoute,nwRetainRoadStation,nwWithResearchRouteInventory } from './world-relationships.js';
 import { nwCreateAuthority,nwRequireAuthority } from './world-authority.js';
 import {NW_ACCESS_TREASURY,nwAccessSearchLease} from './world-access-treasury.js';
 const NW_ACCESS_CANDIDATES=NW_ACCESS_TREASURY.retainedCandidates;
@@ -497,8 +497,9 @@ export function nwAccessProviderDistances(base,intent,m){
  for(const {road,proximity} of nwAccessProviderRows(c.es,c.entry,m)){m.spend();distances.set(road.id,proximity);}
  return {original:c.connection.targetId,distances};
 }
-export function nwAccessPlans(base,intent,m=nwCreateStructureMeter(),clearance=false){
+export function nwAccessPlans(base,intent,m=nwCreateStructureMeter(),clearance=false,researchInventory=null){
  const c=nwRepairContext(base,intent,m),candidates=[];
+ const discover=()=>{
  for(const {road,proximity} of nwAccessProviderRows(c.es,c.entry,m)){
   // Proximity is the primary score and rows are ordered. Keep equal
   // distances eligible, but do not spend on providers outside the top cap.
@@ -508,6 +509,9 @@ export function nwAccessPlans(base,intent,m=nwCreateStructureMeter(),clearance=f
  }
  candidates.sort((a,b)=>{m.spend();return nwCompareAccessScores(a.score,b.score);});
  return candidates.slice(0,NW_ACCESS_CANDIDATES).map(r=>{m.spend();return r.plan;});
+ };
+ // c.es is newly constructed by nwRepairContext. Search only reads it.
+ return researchInventory&&!clearance?nwWithResearchRouteInventory(m,c.es,researchInventory,discover):discover();
 }
 // Compare an already verified direct movement against generated repair plans.
 // Score represented route points; independent candidate validation still

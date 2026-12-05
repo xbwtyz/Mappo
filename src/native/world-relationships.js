@@ -168,6 +168,64 @@ function nwResearchRouteBox(rings,m){
  return Object.values(box).every(Number.isFinite)&&box.minX<=box.maxX&&box.minY<=box.maxY?box:null;
 }
 function nwResearchRouteDisjoint(a,b,pad){return !!a&&!!b&&Number.isFinite(pad)&&pad>=0&&!nwLawObstructionMayMeet(a,b,pad);}
+// Discovery-local prepared obstacle geometry only. The sole caller owns
+// a freshly staged private entity map, never mutated during the search.
+// No route validity, terminal, authority or independent proof is cached.
+const NW_ROUTE_INVENTORIES=new WeakMap();
+export function nwWithResearchRouteInventory(m,entities,mode,run){
+ if(!['bounds','grid'].includes(mode)||NW_ROUTE_INVENTORIES.has(m))nwLawFail('invalid route inventory scope','INVALID_INPUT');
+ const state={entities,mode,rows:undefined,grid:null,ordinals:null};
+ NW_ROUTE_INVENTORIES.set(m,state);
+ try{return nwLedgerDetail(m,'research-route-inventory-'+mode,run);}
+ finally{NW_ROUTE_INVENTORIES.delete(m);}
+}
+function nwPrepareRouteInventory(state,m){
+ if(state.rows!==undefined)return state.rows;
+ return nwLedgerDetail(m,'research-route-inventory-build',()=>{
+  const rows=[],ordinals=new Map();
+  for(const entity of state.entities.values()){
+   m.spend();let polygons=null,points=null,box=null,pad=0;
+   if(entity.kind==='building'){
+    polygons=nwGeometryWorldPolygons(entity,m);
+    box=nwResearchRouteBox(polygons.flatMap(p=>[p.outer,...p.holes]),m);
+   }else if(entity.kind==='road'){
+    points=nwRoadCentreline(entity,state.entities);box=nwResearchRouteBox([points],m);pad=entity.payload.width/2;
+   }else continue;
+   if(!box||!Number.isFinite(pad)||pad<0){state.rows=null;return null;}
+   ordinals.set(entity.id,rows.length);rows.push({id:entity.id,entity,polygons,points,box,pad});
+  }
+  if(state.mode==='grid'){
+   const envelopes=rows.map(r=>{m.spend();const b=r.box,p=r.pad+1e-7;return {id:r.id,box:{minX:b.minX-p,minY:b.minY-p,maxX:b.maxX+p,maxY:b.maxY+p}};});
+   state.grid=nwBuildObstructionGrid(envelopes,m);
+  }
+  state.ordinals=ordinals;state.rows=rows;return rows;
+ });
+}
+function nwRouteInventoryCheck(state,pathBox,path,points,radius,building,binding,road,m){
+ if(!pathBox||!Number.isFinite(radius)||radius<0)return false;
+ const rows=nwPrepareRouteInventory(state,m);if(!rows)return false;
+ let selected=rows;
+ if(state.grid){
+  const hits=nwQueryObstructionGrid(state.grid,pathBox,radius,m);
+  if(hits!==null){
+   const own=state.ordinals.get(building.id);
+   if(own!==undefined&&!hits.some(i=>{m.spend();return i===own;})){hits.push(own);hits.sort((a,b)=>{m.spend();return a-b;});}
+   selected=hits.map(i=>{m.spend();return rows[i];});
+  }
+ }
+ for(const row of selected){
+  m.spend();const entity=row.entity;
+  if(entity.kind==='building'){
+   if(entity.id===building.id)nwLawBuildingEntranceClear(points,radius,building,binding.payload.entrance,row.polygons,m);
+   else if(!nwResearchRouteDisjoint(pathBox,row.box,radius)&&nwGeometryPathHitsPolygons(points,radius,row.polygons,m))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});
+  }else if(entity.id!==road.id){
+   const width=radius+row.pad,rp=row.points;
+   if(nwResearchRouteDisjoint(pathBox,row.box,width))continue;
+   for(let i=0;i<points.length-1;i++)for(let j=0;j<rp.length-1;j++){m.spend();if(nwGeometrySegmentsNear(points[i],points[i+1],rp[j],rp[j+1],width,m))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[path.id,entity.id]});}
+  }
+ }
+ return true;
+}
 export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,m){
  const building=entities.get(binding.sourceId),road=entities.get(connection.targetId),points=nwLawPathFrom(path,binding.payload.providerPort.end),radius=path.payload.width/2;
  nwLedgerDetail(m,'route-terminal',()=>{
@@ -177,7 +235,9 @@ export function nwValidateExclusiveAccessRoute(path,binding,connection,entities,
  nwLawRoadClear(points,radius,station,road,entities,m);
  });
  nwLedgerDetail(m,'route-obstruction',()=>{
- const bounds=NW_RESEARCH_ROUTE_BOUNDS.has(m),pathBox=bounds?nwResearchRouteBox([points],m):null;
+ const inventory=NW_ROUTE_INVENTORIES.get(m),active=inventory?.entities===entities?inventory:null;
+  const bounds=NW_RESEARCH_ROUTE_BOUNDS.has(m),pathBox=bounds||active?nwResearchRouteBox([points],m):null;
+  if(active&&nwRouteInventoryCheck(active,pathBox,path,points,radius,building,binding,road,m))return;
  for(const entity of entities.values()){
   m.spend();
   if(entity.kind==='building'){
