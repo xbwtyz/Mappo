@@ -3144,3 +3144,91 @@ test('Royal Integration VII: altered replay inputs fail exact reuse and preserve
   assert.deepEqual(host.historyWork().proofReuse,{fresh:2,reused:2,fallbacks:0});
  }
 });
+
+
+// Record actual supported edits and known refusals. Green qualification
+// certifies these outcomes, not universal 1024-building interaction.
+test('Royal Integration VIII: diversified 1024 matrix distinguishes roundtrips, search and structural limits',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const canonical=project=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(project,m));};
+ const rows=[],options={...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,researchHistoryProofReuse:true};
+ const fixtures=new Map();
+ for(const columns of [1,4,16]){
+  const input=unitedCityFixture(128,{columns,admission:'grid'});fixtures.set(columns,input);
+  const reference=input.document.project.world.entities.find(e=>e.id===input.requests.move.targetId),offset={x:127%columns*200,y:Math.floor(127/columns)*64};
+  const target=input.document.project.world.entities.find(e=>e.kind==='building'&&e.geometry.transform.x===reference.geometry.transform.x+offset.x&&e.geometry.transform.y===reference.geometry.transform.y+offset.y);
+  assert(target);assert.deepEqual(target.geometry.polygons,reference.geometry.polygons);assert.deepEqual(target.payload,reference.payload);
+  for(const operation of ['direct','access']){
+   let n=10000;const host=nwCreatePreviewHost({...options,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   const times={},measure=(stage,run)=>{const start=performance.now();try{return run();}finally{times[stage]=performance.now()-start;}};
+   measure('open',()=>host.open(input.bytes));const base=host.view(),history=host.history(),baseBytes=canonical(base.document.project);
+   measure('setup',()=>host.prepareJurisdiction());let stage='review',diagnostic=null,review,after,undo,redo;
+   const ledger=nwCreateRoyalLedger({detail:true});
+   try{
+    review=measure('review',()=>ledger.observe(()=>host.previewCoordinated({...input.requests.move,targetId:target.id,dx:operation==='direct'?0:1,dy:operation==='direct'?1:0})));
+    assert.equal(review.strategy,operation);stage='apply';after=measure('apply',()=>host.applyMove(review,review.effects.map(e=>e.id)));
+    const project=after.document.project,bytes=canonical(project),moved=project.world.entities.find(e=>e.id===target.id);
+    assert.deepEqual(moved.geometry.transform,{...target.geometry.transform,x:target.geometry.transform.x+(operation==='access'?1:0),y:target.geometry.transform.y+(operation==='direct'?1:0)});
+    const effects=new Set(review.effects.map(e=>e.id));assert(effects.has(target.id));
+    for(const kind of ['entities','relations']){
+     const records=new Map(project.world[kind].map(e=>[e.id,e]));assert.equal(records.size,base.document.project.world[kind].length);
+     for(const e of base.document.project.world[kind])if(!effects.has(e.id))assert.deepEqual(records.get(e.id),e);
+    }
+    assert.deepEqual(project.world.allocation,base.document.project.world.allocation);
+    assert.deepEqual(assertUnitedRoadNetwork(project),assertUnitedRoadNetwork(base.document.project));
+    assert.deepEqual(canonical(decodeUnitedAdmission(host.save(),nwCreateStructureMeter(),'grid').document.project),bytes);
+    stage='undo';const undone=measure('undo',()=>host.undo());undo=host.historyWork();
+    assert.deepEqual(undone.document.project,base.document.project);assert.deepEqual(canonical(undone.document.project),baseBytes);
+    stage='redo';const redone=measure('redo',()=>host.redo());redo=host.historyWork();
+    assert.deepEqual(redone.document.project,project);assert.deepEqual(canonical(redone.document.project),bytes);
+    for(const r of [undo,redo]){assert.equal(r.success,true);assert.equal(r.limit,4000000);assert.deepEqual(r.proofReuse,{fresh:2,reused:2,fallbacks:0});}
+   }catch(e){diagnostic=nwGetDiagnostic(e);if(!diagnostic)throw e;}
+   assert.equal(ledger.stats().dropped,0);
+   if(columns===1){
+    assert(diagnostic);assert.equal(stage,'review');assert.equal(diagnostic.code,'RESOURCE_EXHAUSTED');assert(diagnostic.message.includes('search work exhausted'));assert.equal(diagnostic.work.budget,1400000);
+    assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(canonical(host.view().document.project),baseBytes);
+   }else assert.equal(diagnostic,null,JSON.stringify(diagnostic));
+   const row={columns,operation,target:'last-tile',buildings:input.counts.buildings,outcome:diagnostic?'search-refusal':'complete-roundtrip',times,diagnostic,work:host.attemptWork(),undo,redo,reviewLedger:ledger.stats()};rows.push(row);
+   console.log('ROYAL_DIVERSIFIED_1024_CASE '+JSON.stringify(row));
+  }
+ }
+ const input=fixtures.get(4);assert.equal(input.counts.entities,4095);
+ for(const operation of ['copy','road-split','connector-split']){
+  let n=10000;const host=nwCreatePreviewHost({...options,researchConnectedLocality:true,researchAccessRadius:100,researchRelationshipGrid:true,researchHighwayProofGrid:true,entropy:()=>String(++n).padStart(32,'0')});
+  host.open(input.bytes);const base=host.view(),history=host.history(),bytes=canonical(base.document.project),start=performance.now();let diagnostic=null;
+  try{if(operation==='copy')host.previewReplication(input.requests.copy);else host.previewRoad(operation==='road-split'?input.requests.split:{operation:'road-split',targetId:input.bridges[0],distance:52});}catch(e){diagnostic=nwGetDiagnostic(e);if(!diagnostic)throw e;}
+  const reviewMs=performance.now()-start;assert(diagnostic);
+  if(operation==='copy'){assert.equal(diagnostic.code,'RESOURCE_EXHAUSTED');assert(diagnostic.message.includes('entity or relation capacity'));}
+  else{assert.equal(diagnostic.code,'INVALID_INPUT');assert(diagnostic.message.includes('entities length'));}
+  assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(canonical(host.view().document.project),bytes);
+  const row={columns:4,operation,buildings:input.counts.buildings,entities:input.counts.entities,entityLimit:4096,additionalEntitiesRequired:2,outcome:'entity-capacity-refusal',reviewMs,diagnostic,work:host.attemptWork()};rows.push(row);
+  console.log('ROYAL_DIVERSIFIED_1024_CASE '+JSON.stringify(row));
+ }
+ const summary={planned:9,completed:rows.filter(r=>r.outcome==='complete-roundtrip').length,searchRefusals:rows.filter(r=>r.outcome==='search-refusal').length,entityRefusals:rows.filter(r=>r.outcome==='entity-capacity-refusal').length};
+ assert.deepEqual(summary,{planned:9,completed:4,searchRefusals:2,entityRefusals:3});
+ console.log('ROYAL_DIVERSIFIED_1024_SUMMARY '+JSON.stringify(summary));
+});
+
+test('Royal Integration VIII: 1024 consent, stale-review and replay-budget guards preserve exact state',async()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const create=await calamityHostFactory(),input=unitedCityFixture(128,{admission:'grid'});let n=10000,armed=false,hits=0;
+ const host=create({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,researchHistoryProofReuse:true,entropy:()=>String(++n).padStart(32,'0'),calamity(stage,m){if(armed&&stage==='history-canonical'){hits++;m.spend(m.snapshot().remaining+1);}}});
+ const canonical=project=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(project,m));};
+ host.open(input.bytes);const base=host.view(),history=host.history(),baseBytes=canonical(base.document.project);host.prepareJurisdiction();
+ const rows=[];let start=performance.now();
+ const denied=host.previewCoordinated(input.requests.move);assert.throws(()=>host.applyMove(denied,[]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');
+ assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(canonical(host.view().document.project),baseBytes);
+ rows.push({guard:'exact-consent',passed:true,ms:performance.now()-start});
+ start=performance.now();const stale=host.previewCoordinated(input.requests.move);host.cancelMove();
+ assert.throws(()=>host.applyMove(stale,stale.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+ assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(canonical(host.view().document.project),baseBytes);
+ rows.push({guard:'stale-review',passed:true,ms:performance.now()-start});
+ const review=host.previewCoordinated(input.requests.move),after=host.applyMove(review,review.effects.map(e=>e.id)),acceptedHistory=host.history(),bytes=canonical(after.document.project);start=performance.now();armed=true;
+ assert.throws(()=>host.undo(),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');armed=false;assert.equal(hits,1);
+ assert.equal(host.historyWork().success,false);assert.equal(host.historyWork().proofReuse.fresh,0);
+ assert.equal(host.view(),after);assert.deepEqual(host.history(),acceptedHistory);assert.deepEqual(canonical(host.view().document.project),bytes);
+ assert.deepEqual(host.undo().document.project,base.document.project);assert.deepEqual(host.redo().document.project,after.document.project);
+ assert.deepEqual(host.historyWork().proofReuse,{fresh:2,reused:2,fallbacks:0});
+ rows.push({guard:'injected-replay-budget',passed:true,recovered:true,ms:performance.now()-start});
+ assert.equal(rows.length,3);console.log('ROYAL_DIVERSIFIED_1024_GUARDS '+JSON.stringify({planned:3,passed:rows.length,rows}));
+});
