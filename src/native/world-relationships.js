@@ -327,6 +327,14 @@ export function nwCanonicalRelationshipGate(project,m){
 // Fresh research relationship grid; no retained proof, cache, or authority.
 // Each validation constructs its own inventory. The host controls the phase scope.
 const NW_RESEARCH_RELATIONSHIP_GRID=new WeakSet();
+const NW_LOCAL_CANDIDATE_SCOPES=new WeakMap(),NW_LOCAL_DISTRICTS=new WeakSet();
+// Candidate construction only. Full independent coordinator/Review/Apply
+// proofs retain their original validators. No receipt escapes this scope.
+export function nwWithResearchLocalCandidate(m,district,stats,run){
+ if(!NW_LOCAL_DISTRICTS.has(district)||NW_LOCAL_CANDIDATE_SCOPES.has(m))nwLawFail('invalid local candidate scope','INVALID_INPUT');
+ NW_LOCAL_CANDIDATE_SCOPES.set(m,{district,stats});
+ try{return run();}finally{NW_LOCAL_CANDIDATE_SCOPES.delete(m);}
+}
 export function nwWithResearchRelationshipGrid(m,run){
  if(NW_RESEARCH_RELATIONSHIP_GRID.has(m))nwLawFail('nested relationship grid research scope','INVALID_INPUT');
  NW_RESEARCH_RELATIONSHIP_GRID.add(m);
@@ -334,6 +342,15 @@ export function nwWithResearchRelationshipGrid(m,run){
 }
 export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=NW_RESEARCH_RELATIONSHIP_GRID.has(m)?'grid':nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
  const result=nwLedgerMeasure(m,'relationships',()=>{
+ const local=NW_LOCAL_CANDIDATE_SCOPES.get(m);
+ if(local&&!strictConnectivity&&!obstructionTelemetry&&obstructionMode==='grid'){
+  local.stats.calls++;
+  let proof;
+  try{proof=nwLedgerDetail(m,'research-local-candidate',()=>local.district.validate(project,m));}
+  catch(e){local.stats.refused++;throw e;}
+  if(proof){local.stats.completed++;return Object.freeze({stage:'relationships',entityCount:proof.entityCount,relationCount:proof.relationCount,requiredBindings:proof.requiredBindings,work:m.snapshot()});}
+  local.stats.fallbacks++;
+ }
  if(!['scan','bounds','grid'].includes(obstructionMode))nwLawFail('unsupported internal obstruction mode','INVALID_INPUT');
  const scoped=nwReviewObstructionMode(m)==='bounds'&&obstructionMode==='bounds';
  if(scoped)nwBeginReviewObstructions(m);
@@ -480,7 +497,8 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
 // Full baseline relationship law and immutable geometry guardian first.
 export function nwCreateResearchLocalRelationships(base,m=nwCreateStructureMeter()){
  const guardian=nwCreateResearchLocalGeometry(base,m),token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
- try{nwWithResearchRelationshipGrid(m,()=>nwValidateRelationships(base,m));}
+ let baseline;
+ try{baseline=nwWithResearchRelationshipGrid(m,()=>nwValidateRelationships(base,m));}
  finally{scope.close();nwResetGeometryIndexContext(token);}
  const es=new Map(),bindings=new Map(),connections=new Map(),consumers=new Map(),buildings=[],roads=[],paths=[];
  function add(map,key,value){m.spend();const rows=map.get(key)||[];rows.push(value);map.set(key,rows);}
@@ -504,7 +522,7 @@ export function nwCreateResearchLocalRelationships(base,m=nwCreateStructureMeter
   else if(r.kind==='connection')add(connections,r.sourceId,r);
  }
  const bg=nwBuildObstructionGrid(buildings,m),rg=nwBuildObstructionGrid(roads,m),pg=nwBuildObstructionGrid(paths,m);
- return Object.freeze({
+ const district=Object.freeze({
   validate(project,q=nwCreateStructureMeter()){
    const geometry=guardian.validate(project,q);if(!geometry)return null;
    const id=geometry.buildingId,pathId=geometry.pathId,own=bindings.get(id)||[],served=consumers.get(pathId)||[],priorConnections=connections.get(pathId)||[];
@@ -524,7 +542,9 @@ export function nwCreateResearchLocalRelationships(base,m=nwCreateStructureMeter
    const points=nwLawPathFrom(path,binding.payload.providerPort.end),radius=path.payload.width/2;
    const entry=nwLawEntrance(moved,binding.payload.entrance,q);
    if(!nwLawSame(entry,points[0]))nwLawFail('entrance and path endpoint do not coincide');
+   const terminalEnd=nwLawPathEnd(path,connection.payload.sourcePort);
    const station=nwLawStation(road,connection.payload.targetPort,es,q);
+   if(!nwLawClose(terminalEnd,station.point))nwLawFail('disconnected road station','RELATIONSHIP_CONFLICT',{affectedRecordIds:[pathId,road.id]});
    try{nwLawRoadClear(points,radius,station,road,es,q);}catch(error){nwLawInvolved(error,[pathId,road.id]);}
    const polygons=nwGeometryWorldPolygons(moved,q);
    try{nwLawBuildingEntranceClear(points,radius,moved,binding.payload.entrance,polygons,q);}catch(error){nwLawInvolved(error,[pathId,id]);}
@@ -551,9 +571,10 @@ export function nwCreateResearchLocalRelationships(base,m=nwCreateStructureMeter
     q.spend();const r=paths[i];if(r.id===pathId)continue;reversePathVisits++;
     if(nwLawObstructionMayMeet(movedBox,r.box,0)&&nwGeometryPathHitsPolygons(r.path.geometry.points,r.path.payload.width/2,polygons,q))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[r.id,id]});
    }
-   return Object.freeze({stage:'research-local-relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,geometry,buildingVisits,roadVisits,reversePathVisits,fallbacks:Number(bh===null)+Number(rh===null)+Number(ph===null),work:q.snapshot()});
+   return Object.freeze({stage:'research-local-relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,requiredBindings:baseline.requiredBindings,geometry,buildingVisits,roadVisits,reversePathVisits,fallbacks:Number(bh===null)+Number(rh===null)+Number(ph===null),work:q.snapshot()});
   }
  });
+ NW_LOCAL_DISTRICTS.add(district);return district;
 }
 const NW_LAW_ACTIONS=Object.freeze({
  translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],

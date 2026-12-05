@@ -2699,3 +2699,30 @@ test('Royal Cartography III: 8m and 32m grids preserve sealed movement, independ
  assert.throws(()=>nwCreatePreviewHost({...common,researchGridSize:8,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({...common,researchGridSize:64}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+// First real host wiring: use local law only during candidate construction.
+test('Royal Integration I: prepared jurisdiction on the coordinator candidate lease, exact independent host proof',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid'};
+ const input=unitedCityFixture(16,{admission:'grid'});
+ for(const q of [input.requests.move,{...input.requests.move,dx:0,dy:1}]){
+  let reference=null;
+  for(const researchJurisdiction of [false,true]){
+   let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdiction,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   host.open(input.bytes);const base=host.view(),history=host.history();let setup=null,stats=null;
+   if(researchJurisdiction){const start=performance.now();setup={...host.prepareJurisdiction(),ms:performance.now()-start};assert.equal(host.view(),base);assert.deepEqual(host.history(),history);}
+   const start=performance.now(),review=host.previewCoordinated(q),reviewMs=performance.now()-start;
+   if(researchJurisdiction){stats=host.jurisdictionStats();assert(stats.calls>0);assert(stats.completed>0);}
+   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+   const at=performance.now(),after=host.applyMove(review,review.effects.map(e=>e.id)),applyMs=performance.now()-at,work=host.attemptWork();
+   if(researchJurisdiction)assert.equal(host.jurisdictionStats(),null);
+   nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+   assert.deepEqual(assertUnitedRoadNetwork(after.document.project),assertUnitedRoadNetwork(base.document.project));
+   assert.deepEqual(host.undo().document.project,base.document.project);assert.deepEqual(host.redo().document.project,after.document.project);
+   const result={project:after.document.project,effects:review.effects,connectivity:review.connectivity,strategy:review.strategy,apply:work.apply};
+   if(!reference)reference=result;else assert.deepEqual(result,reference);
+   console.log('ROYAL_INTEGRATION_WITNESS '+JSON.stringify({researchJurisdiction,dx:q.dx,dy:q.dy,setup,stats,review:work.review.spent,reviewMs,apply:work.apply.spent,applyMs}));
+  }
+ }
+ assert.throws(()=>nwCreatePreviewHost({...common,researchJurisdiction:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});

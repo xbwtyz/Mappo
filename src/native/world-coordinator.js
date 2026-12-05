@@ -11,7 +11,7 @@ import { nwVerifyGroupDelta,nwVerifyGroupMovementDelta } from './world-group-del
 import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transaction-delta.js';
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
-import { nwValidateRelationships,nwWithResearchRouteBounds,nwWithResearchRelationshipGrid } from './world-relationships.js';
+import { nwValidateRelationships,nwWithResearchRouteBounds,nwWithResearchRelationshipGrid,nwWithResearchLocalCandidate } from './world-relationships.js';
 import { nwWithGeometryCandidate,nwWithCoordinatorProof,nwInheritResearchGridSize } from './world-geometry.js';
 import {nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads} from './world-crossroads.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
@@ -197,7 +197,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  nwValidateRelationships(after,m);
  return reported;
 }
-export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false,researchMovementGrid=false,researchMovementDiscovery=null,researchMovementPreflight=false){
+export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false,researchMovementGrid=false,researchMovementDiscovery=null,researchMovementPreflight=false,localCandidate=null){
  const m=nwInheritResearchGridSize(root,nwCoordSearchMeter(root)),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(!target)nwCoordFail('unknown target','INVALID_INPUT');
  // Narrow, independent scopes on the actual child lease. Neither candidate
@@ -208,7 +208,8 @@ export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),
  function attempt(label,build){
   const before=m.snapshot().spent;
   try{
-   m.spend();const {plan,proposal}=nwLedgerMeasure(m,'coordinator-candidate',()=>nwWithGeometryCandidate(root,m,()=>candidateGrid(label,build)));
+   m.spend();const construct=()=>candidateGrid(label,build);
+   const {plan,proposal}=nwLedgerMeasure(m,'coordinator-candidate',()=>nwWithGeometryCandidate(root,m,()=>localCandidate&&gridEligible&&['direct','access'].includes(label)?nwWithResearchLocalCandidate(m,localCandidate.district,localCandidate.stats,construct):construct()));
    // Only complete verified candidates qualify. Failure of an independent
    // delta assertion is a defect, not a reason to try a different engine.
    try{nwLedgerMeasure(m,'coordinator-proof',()=>nwWithCoordinatorProof(root,m,!i.allowAccessLoss&&!i.allowClearance&&!i.allowReconstruction&&['direct','access'].includes(plan.strategy),()=>candidateGrid(label,()=>nwVerifyCoordinatedDelta(base,proposal.project,i,plan,proposal.effects,m))));}
