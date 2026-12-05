@@ -538,6 +538,10 @@ export function nwRoadLocateStation(points,distance,side,width,tolerance,m){
 // frozen accepted base. Full structure precedes this boundary. Distinct
 // records are changed, regardless of reported effects. Pure decorative
 // worlds have only building/building cross-record geometric law.
+// Both full and local pair validation enforce the same mutation-tested guard.
+function nwGeoRequireBuildingSeparation(a,b,p,q,m){
+ if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
+}
 function nwGeoLocalBoundary(base,project,m){
  if(!base||!Object.isFrozen(base)||!Object.isFrozen(base.world)||!Object.isFrozen(base.world.entities)||base.world.id!==project.world.id||base.world.relations.length||project.world.relations.length)return null;
  const prior=new Map();
@@ -581,7 +585,7 @@ function nwGeoLocalBuildings(project,boundary,structure,m,counts,indexContext){
   const a=rows[Math.min(i,j)],b=rows[Math.max(i,j)];
   if(nwGeoBoxesMeet(a.box,b.box))for(const p of a.polygons)for(const q of b.polygons){
    m.spend();if(counts)counts.buildingBuildingNarrow++;
-   if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
+   nwGeoRequireBuildingSeparation(a,b,p,q,m);
   }
  }
  return Object.freeze({stage:'geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,roads:0,buildings:es.length,work:m.snapshot(),locality:Object.freeze({pairs,unchanged:unchanged.size,changed:changed.length}),...(counts?{pairTelemetry:Object.freeze(counts)}:{}),...(indexContext!==null?{indexLifecycle:Object.freeze({roads:'scan',buildings:'scan'})}:{})});
@@ -637,7 +641,7 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelem
   for(let k=0,j=js?js[0]:i+1;js?k<js.length:j<buildings.length;k++,j=js?js[k]:j+1){
    m.spend();if(counts)counts.buildingBuilding++;const b=buildings[j];
    if(nwGeoBoxesMeet(a.box,b.box))for(const p of a.polygons)for(const q of b.polygons){
-    m.spend();if(counts)counts.buildingBuildingNarrow++;if(nwGeoPolygonsMeet(p,q,m))nwGeoFail('building overlap or touch','GEOMETRIC_CONFLICT',{affectedRecordIds:[a.id,b.id]});
+    m.spend();if(counts)counts.buildingBuildingNarrow++;nwGeoRequireBuildingSeparation(a,b,p,q,m);
    }
   }
  }
