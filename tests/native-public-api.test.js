@@ -2420,3 +2420,31 @@ test('Royal Guardians II: research road proof grid preserves consent, authority 
  const protectedHost=open(original.save()),protectedBase=protectedHost.view(),protectedHistory=protectedHost.history();
  assert.throws(()=>protectedHost.previewRoad(q),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');assert.equal(protectedHost.view(),protectedBase);assert.deepEqual(protectedHost.history(),protectedHistory);
 });
+
+
+import {unitedCityFixture,assertUnitedRoadNetwork} from '../scripts/development/royal-connected-fixture.mjs';
+test('United Kingdom A: deterministic connected city fixtures and independent network witness',()=>{
+ for(const tiles of [1,4,8,16]){
+  const a=unitedCityFixture(tiles),b=unitedCityFixture(tiles);
+  assert.deepEqual(a.bytes,b.bytes);assert.deepEqual(a.counts,b.counts);
+  assert.equal(a.counts.buildings,tiles*8);assert.equal(a.counts.components,1);assert.equal(a.counts.servedBuildings,tiles*8);
+  assert.equal(a.counts.reachableJunctions,tiles*3);assert.equal(a.counts.roads,tiles*3-1);
+  nwValidateRelationships(a.document.project);
+  if(tiles>1){
+   const disconnected=structuredClone(a.document.project);
+   disconnected.world.entities=disconnected.world.entities.filter(e=>e.id!==a.bridges[0]);
+   // A disconnected city is valid native geometry, but not this benchmark.
+   nwValidateRelationships(disconnected);
+   assert.throws(()=>assertUnitedRoadNetwork(disconnected),/not a single connected component/);
+  }
+ }
+});
+test('United Kingdom A: connector split preserves network service through apply and replay',()=>{
+ const input=unitedCityFixture(4),h=fixture().host;h.open(input.bytes);
+ const base=h.view(),r=h.previewRoad({operation:'road-split',targetId:input.bridges[0],distance:52});
+ assert.equal(h.view(),base);const after=h.applyMove(r,r.effects.map(e=>e.id)),counts=assertUnitedRoadNetwork(after.document.project);
+ assert.equal(counts.roads,input.counts.roads+1);assert.equal(counts.junctions,input.counts.junctions+1);assert.equal(counts.servedBuildings,input.counts.servedBuildings);
+ nwValidateRelationships(after.document.project);
+ assert.deepEqual(assertUnitedRoadNetwork(h.undo().document.project),input.counts);
+ assert.deepEqual(assertUnitedRoadNetwork(h.redo().document.project),counts);
+});
