@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {performance} from 'node:perf_hooks';
+import {cpus,platform,arch} from 'node:os';
+const timing={version:1,unit:'ms',clock:'performance.now',scope:'synchronous-engine-call',reviewApply:'ledger-instrumented',node:process.version,platform:platform(),arch:arch(),cpu:cpus()[0]?.model??'unknown',logicalCpus:cpus().length};
 import {nwCreateEditorHost,nwCreatePreviewHost} from '../../src/native/preview-host.js';
 import {nwEncodeNativeDocument} from '../../src/native/world-archive.js';
 import {nwGetDiagnostic} from '../../src/native/world-diagnostic.js';
@@ -10,7 +12,7 @@ import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {nwCreateRoyalLedger} from '../../src/native/world-ledger.js';
 const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
-const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,rows},null,2)+'\n');
+const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows},null,2)+'\n');
 const code=e=>nwGetDiagnostic(e)?.code;
 function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply'){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
@@ -22,9 +24,14 @@ function fixture(population){
  for(let i=0;i<population;i++)w.entities.push({id:'e:'+ns.namespace+':'+(++ns.highWater),kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}],holes:[]}],transform:{x:(i%64)*4,y:Math.floor(i/64)*4,z:0,rotation:0}},payload:{functionalClass:'decorative',height:3,ports:[]}});
  return {bytes:nwEncodeNativeDocument(doc),id:w.entities[0].id};
 }
+// Time attempted calls even on refusal, excluding outer assertions and report aggregation.
+function timed(row,phase,fn){
+ const start=performance.now();
+ try{return fn();}finally{row[phase+'Ms']=performance.now()-start;}
+}
 function measured(row,phase,fn){
- const ledger=nwCreateRoyalLedger(),start=performance.now();
- try{return ledger.observe(fn);}
+ const ledger=nwCreateRoyalLedger();
+ try{return ledger.observe(()=>timed(row,phase,fn));}
  finally{
   const report=ledger.stats();assert.equal(report.dropped,0);
   const exclusiveByKind={};for(const [i,e] of report.events.entries()){
@@ -33,7 +40,6 @@ function measured(row,phase,fn){
    exclusiveByKind[e.kind]=(exclusiveByKind[e.kind]??0)+exclusive;
   }
   row.accounting??={};row.accounting[phase]={exclusiveByKind,observedWork:Object.values(exclusiveByKind).reduce((n,v)=>n+v,0),events:report.events.length};
-  row[phase+'Ms']=performance.now()-start;
  }
 }
 // Separate research witnesses: preserve the original transaction meters and parity result.
@@ -44,11 +50,11 @@ function replayWitness(h,base,after){
  const expectedUndo={...base.document.project,world:{...base.document.project.world,allocation}};
  let phase='undo',before=h.view(),history=h.history();
  try{
-  assert.deepEqual(h.undo().document.project,expectedUndo);
+  assert.deepEqual(timed(life.replay,'undo',()=>h.undo()).document.project,expectedUndo);
   life.replay.steps.push('undo');life.replay.undo=h.historyWork();
   assert.equal(h.history().undo,0);assert.equal(h.history().redo,1);
   phase='redo';before=h.view();history=h.history();
-  assert.deepEqual(h.redo().document.project,committed);
+  assert.deepEqual(timed(life.replay,'redo',()=>h.redo()).document.project,committed);
   life.replay.steps.push('redo');life.replay.redo=h.historyWork();
   assert.equal(h.history().undo,1);assert.equal(h.history().redo,0);
   life.replay.status='passed';
@@ -75,10 +81,10 @@ function endurance(row,h,base,after,input){
  const p=life.persistence,opened=host(true,true);
  let phase='save';
  try{
-  const bytes=nwEncodeNativeDocument(after.document);
+  const bytes=timed(p,'save',()=>nwEncodeNativeDocument(after.document));
   p.saveBytes=typeof bytes==='string'?Buffer.byteLength(bytes):bytes.byteLength;
   p.steps.push('encode');phase='open';
-  opened.open(bytes);
+  timed(p,'open',()=>opened.open(bytes));
   // Archive order is canonical code-unit ID order, not live insertion order.
   // These fixtures have no relations or policy rules/locks and a single namespace.
   assert.equal(committed.world.relations.length,0);
@@ -97,8 +103,8 @@ function endurance(row,h,base,after,input){
  const old=world.entities.find(e=>e.id===input.id),q={operation:'replicate',targetIds:[input.id],mode:'copy',dx:0,dy:-10};
  phase='review';
  try{
-  const r=opened.previewReplication(q);assert.equal(opened.view(),prior);assert.deepEqual(opened.history(),priorHistory);
-  phase='apply';const next=opened.applyMove(r,r.effects.map(e=>e.id));
+  const r=timed(p,'review',()=>opened.previewReplication(q));assert.equal(opened.view(),prior);assert.deepEqual(opened.history(),priorHistory);
+  phase='apply';const next=timed(p,'apply',()=>opened.applyMove(r,r.effects.map(e=>e.id)));
   const result=next.document.project.world,ids=new Set(world.entities.map(e=>e.id)),map=new Map(result.entities.map(e=>[e.id,e]));
   assert.equal(map.size,world.entities.length+1);
   for(const e of world.entities)assert.deepEqual(map.get(e.id),e);
@@ -107,7 +113,7 @@ function endurance(row,h,base,after,input){
   assert.deepEqual(result.relations,world.relations);assert.equal(opened.history().undo,1);
   p.steps.push('subsequent-copy');p.editWork=opened.attemptWork();
   assert(p.editWork.indexReview?.localCalls>0);assert(p.editWork.indexApply?.localCalls>0);
-  phase='oracle';nwValidateRelationships(next.document.project,nwCreateStructureMeter());p.steps.push('oracle');p.status='passed';
+  phase='oracle';timed(p,'oracle',()=>nwValidateRelationships(next.document.project,nwCreateStructureMeter()));p.steps.push('oracle');p.status='passed';
  }catch(e){
   if(code(e)!=='RESOURCE_EXHAUSTED')throw e;
   if(phase!=='oracle'){assert.equal(opened.view(),prior);assert.deepEqual(opened.history(),priorHistory);}
@@ -116,7 +122,7 @@ function endurance(row,h,base,after,input){
 }
 function trial(row,input){
  const h=host(row.contender!=='reference',row.contender==='locality');row.phase='open';
- try{h.open(input.bytes);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
+ try{timed(row,'open',()=>h.open(input.bytes));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
  const base=h.view(),history=h.history(),q=row.operation==='move'?{targetId:input.id,dx:-10,dy:0}:{operation:'replicate',targetIds:[input.id],mode:'copy',dx:-10,dy:0};
  let r,after;row.phase='review';
  try{
@@ -141,18 +147,18 @@ function trial(row,input){
  }
  assert.deepEqual(world.relations,before.relations);
  const m=nwCreateStructureMeter();
- try{nwValidateRelationships(after.document.project,m);row.oracle='passed';}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.oracle='resource-refusal';}
+ try{timed(row,'oracle',()=>nwValidateRelationships(after.document.project,m));row.oracle='passed';}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.oracle='resource-refusal';}
  row.oracleWork=m.snapshot().spent;
  if(row.contender==='locality'&&[1024,2048].includes(row.population))endurance(row,h,base,after,input);
  return {project:after.document.project,effects:r.effects,connectivity:r.connectivity};
 }
 for(const population of [128,256,512,1024,2048,4096]){
- let input,fixtureRefusal=false;
- try{input=fixture(population);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;fixtureRefusal=true;}
+ let input,fixtureRefusal=false;const preparation={};
+ try{input=timed(preparation,'fixture',()=>fixture(population));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;fixtureRefusal=true;}
  for(const operation of ['move','copy']){
   let reference=null,research=null;
   for(const contender of ['reference','research','locality']){
-   const row={population,operation,contender};
+   const row={population,operation,contender,fixtureMs:preparation.fixtureMs};
    if(fixtureRefusal)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
    else{
     const outcome=trial(row,input);
@@ -174,7 +180,7 @@ assert.equal(rows.length,36);
 // connected roads and real functional access; tiles are separate networks.
 // No production Locality eligibility extension.
 const neighborhoods=[];
-const saveNeighborhoods=()=>writeFile(dir+'/united-neighborhoods.json',JSON.stringify({source:process.env.GITHUB_SHA,rows:neighborhoods},null,2)+'\n');
+const saveNeighborhoods=()=>writeFile(dir+'/united-neighborhoods.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows:neighborhoods},null,2)+'\n');
 function neighborhoodFixture(tiles){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'United Neighborhoods'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
  const originalEntities=w.entities,originalRelations=w.relations;
@@ -205,7 +211,7 @@ function neighborhoodFixture(tiles){
 }
 function neighborhoodTrial(row,input){
  const h=host(row.contender==='research',row.contender==='research',row.contender==='research','adaptive-seal');row.phase='open';
- try{h.open(input.bytes);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
+ try{timed(row,'open',()=>h.open(input.bytes));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
  const base=h.view(),history=h.history(),q=input.requests[row.operation];
  let review,after;row.phase='review';
  try{
@@ -237,17 +243,17 @@ function neighborhoodTrial(row,input){
   assert.equal(world.relations.filter(r=>r.kind==='connection').length,before.relations.filter(r=>r.kind==='connection').length);
  }
  const m=nwCreateStructureMeter();
- try{nwValidateRelationships(after.document.project,m);row.oracle='passed';}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.oracle='resource-refusal';}
+ try{timed(row,'oracle',()=>nwValidateRelationships(after.document.project,m));row.oracle='passed';}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.oracle='resource-refusal';}
  row.oracleWork=m.snapshot().spent;
  row.replay=replayWitness(h,base,after);
  return {project:after.document.project,effects:review.effects,connectivity:review.connectivity};
 }
 for(const tiles of [1,4,16,32]){
- let input;try{input=neighborhoodFixture(tiles);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;}
+ let input;const preparation={};try{input=timed(preparation,'fixture',()=>neighborhoodFixture(tiles));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;}
  for(const operation of ['move','copy','split']){
   let reference=null,prior=null;
   for(const contender of ['reference','research']){
-   const row={tiles,buildings:tiles*8,operation,contender};
+   const row={tiles,buildings:tiles*8,operation,contender,fixtureMs:preparation.fixtureMs};
    if(!input)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
    else{
     row.counts=input.counts;const outcome=neighborhoodTrial(row,input);
