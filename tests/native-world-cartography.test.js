@@ -1170,3 +1170,12 @@ test('Royal Chronicle: compact reversible history and atomic replay',async()=>{
   }
  }
 });
+
+
+// Combined contender qualification precedes permission-gated larger study.
+test('Tournament of Jurisdiction: composed local law, canonical fragments and exact delta replay',async()=>{
+ const {jurisdictionCohorts,runJurisdictionCohort}=await import('../scripts/development/royal-jurisdiction-tournament.mjs');
+ for(const cohort of jurisdictionCohorts.filter(c=>c.tiles===1||c.tiles===16&&c.columns===2)){
+  for(const row of runJurisdictionCohort(cohort))console.log('ROYAL_JURISDICTION_COMBINED_WITNESS '+JSON.stringify(row));
+ }
+});
