@@ -2608,7 +2608,9 @@ test('Royal Grid Seal Battalion: move, copy and road split independently preserv
    nwValidateRelationships(after.document.project,nwCreateStructureMeter());
    const network=assertUnitedRoadNetwork(after.document.project);
    assert.equal(network.servedBuildings,input.counts.buildings+(op==='copy'?1:0));
-   assert.deepEqual(h.undo().document.project,base.document.project);assert.deepEqual(h.redo().document.project,after.document.project);
+   // Undo restores all original records but must retain consumed IDs.
+   const restored={...base.document.project,world:{...base.document.project.world,allocation:after.document.project.world.allocation}};
+   assert.deepEqual(h.undo().document.project,restored);assert.deepEqual(h.redo().document.project,after.document.project);
    const result={project:after.document.project,effects:r.effects,connectivity:r.connectivity,strategy:r.strategy};
    if(!control)control=result;else{assert.deepEqual(result,control);assert.equal(work.sealReview,true);assert.equal(work.sealApply,true);}
    console.log('ROYAL_GRID_SEAL_WITNESS '+JSON.stringify({op,researchGridSeal,review:work.review.spent,apply:work.apply.spent,sealReview:work.sealReview,sealApply:work.sealApply}));
