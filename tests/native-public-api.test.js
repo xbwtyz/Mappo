@@ -521,7 +521,7 @@ async function calamityHostFactory(){
  inject('if(service)nwVerifyAccessServiceDelta(project,proposal.project','calamity("review-verifier",m);\n  if(service)nwVerifyAccessServiceDelta(project,proposal.project');
  inject('const project=p.base.document.project;','const project=p.base.document.project;calamity("apply-before-replay",m);');
  inject('if(p.service)nwVerifyAccessServiceDelta(project,next.project','calamity("apply-verifier",m);\n   if(p.service)nwVerifyAccessServiceDelta(project,next.project');
- inject('const encodeApply=()=>nwRequireIndependentVerification(()=>applyProof(()=>nwCanonicalWorldBytes(next.project,m)));','const encodeApply=()=>nwRequireIndependentVerification(()=>applyProof(()=>{calamity("apply-canonical",m);return nwCanonicalWorldBytes(next.project,m);}));');
+ inject('const encodeApply=()=>nwRequireIndependentVerification(()=>canonicalApply(next.project));','const encodeApply=()=>nwRequireIndependentVerification(()=>{calamity("apply-canonical",m);return canonicalApply(next.project);});');
  inject('if(accepted!==p.base)throw new NwDiagnosticError','calamity("apply-before-cache",m);\n   if(accepted!==p.base)throw new NwDiagnosticError');
  inject('undoStack=history;redoStack=[];revision++;accepted=staged;','calamity("apply-after-cache",m);\n   undoStack=history;redoStack=[];revision++;accepted=staged;');
  return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).nwCreatePreviewHost;
@@ -2793,4 +2793,36 @@ test('Royal Integration III: exact canonical fragments in Review and independent
   }
  }
  assert.throws(()=>nwCreatePreviewHost({researchJurisdictionScribe:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+test('Royal Integration III: canonical Apply faults preserve accepted state with and without fragment reuse',async()=>{
+ const create=await calamityHostFactory(),input=unitedCityFixture(16,{admission:'grid'});
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ for(const researchJurisdictionScribe of [false,true]){
+  let n=10000,armed=false,fault=null,hits=0;
+  const injected=new Error('Scribe Apply fault');
+  const host=create({...common,researchJurisdictionScribe,entropy:()=>String(++n).padStart(32,'0'),calamity(stage,m){
+   if(!armed||stage!=='apply-canonical')return;
+   hits++;if(fault==='budget')m.spend(m.snapshot().remaining+1);else throw injected;
+  }});
+  host.open(input.bytes);host.prepareJurisdiction();
+  const base=host.view(),history=host.history(),bytes=nwCanonicalWorldBytes(base.document.project);
+  for(fault of ['budget','exception']){
+   const review=host.previewCoordinated(input.requests.move);armed=true;
+   assert.throws(()=>host.applyMove(review,review.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code===(fault==='budget'?'RESOURCE_EXHAUSTED':'INTERNAL_VERIFICATION_DEFECT'));
+   armed=false;
+   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+   assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),bytes);
+   assert.equal(host.attemptWork().apply.success,false);
+   assert.equal(host.isReviewCurrent(review),false);
+   assert.throws(()=>host.applyMove(review,review.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+  }
+  assert.equal(hits,2);
+  const review=host.previewCoordinated(input.requests.move),after=host.applyMove(review,review.effects.map(e=>e.id));
+  assert.equal(host.attemptWork().apply.success,true);
+  if(researchJurisdictionScribe)assert(host.attemptWork().apply.scribe.reused>0);
+  nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+  assert.deepEqual(host.undo().document.project,base.document.project);
+  assert.deepEqual(host.redo().document.project,after.document.project);
+ }
 });
