@@ -233,13 +233,16 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       for(const row of enduranceRows){
        const life=row.endurance;
        if(!life||!['passed','resource-refusal'].includes(life.replay?.status)||!['passed','resource-refusal'].includes(life.persistence?.status))throw Error('Living city endurance evidence missing');
-       const replay=life.replay,p=life.persistence;
+       const replay=life.replay,p=life.persistence,local=life.localReplay;
+       if(!local||!['passed','resource-refusal'].includes(local.status)||replay.status==='passed'&&local.status!=='passed')throw Error('History Locality evidence or parity missing');
+       if(local.status==='passed'&&(!equal(local.steps,['undo','redo'])||[local.undo,local.redo].some(w=>w?.success!==true||!w.scopes?.some(s=>s.index?.localCalls>0)||w.scopes.filter(s=>s.index).some(s=>!(s.index.localCalls>0)))))throw Error('History Locality replay proof missing');
+       if(local.status==='resource-refusal'&&(!['undo','redo'].includes(local.phase)||local.refusalWork?.success!==false||!equal(local.steps,local.phase==='undo'?[]:['undo'])))throw Error('Invalid History Locality replay refusal');
        if(replay.status==='passed'&&(!equal(replay.steps,['undo','redo'])||replay.undo?.success!==true||replay.redo?.success!==true))throw Error('Incomplete Living city replay');
        if(replay.status==='resource-refusal'&&(!['undo','redo'].includes(replay.phase)||replay.refusalWork?.success!==false||!equal(replay.steps,replay.phase==='undo'?[]:['undo'])))throw Error('Invalid Living city replay refusal');
        if(p.status==='passed'&&(!equal(p.steps,['encode','open','subsequent-copy','oracle'])||p.editWork?.review?.success!==true||p.editWork?.apply?.success!==true))throw Error('Incomplete Living city persistence');
        if(p.status==='resource-refusal'&&!['save','open','review','apply','oracle'].includes(p.phase))throw Error('Invalid Living city persistence refusal');
       }
-      engine.livingCities={planned:expected.length,observed:study.rows.length,accepted:study.rows.filter(r=>r.status==='accepted').length,localAccepted:study.rows.filter(r=>r.contender==='locality'&&r.status==='accepted').length,endurance:{planned:4,observed:enduranceRows.length,replayPassed:enduranceRows.filter(r=>r.endurance.replay.status==='passed').length,persistencePassed:enduranceRows.filter(r=>r.endurance.persistence.status==='passed').length},rows:study.rows};
+      engine.livingCities={planned:expected.length,observed:study.rows.length,accepted:study.rows.filter(r=>r.status==='accepted').length,localAccepted:study.rows.filter(r=>r.contender==='locality'&&r.status==='accepted').length,endurance:{planned:4,observed:enduranceRows.length,replayPassed:enduranceRows.filter(r=>r.endurance.replay.status==='passed').length,localReplayPassed:enduranceRows.filter(r=>r.endurance.localReplay.status==='passed').length,persistencePassed:enduranceRows.filter(r=>r.endurance.persistence.status==='passed').length},rows:study.rows};
       await copyFile(join(folder,'living-cities.json'),join(dir,'living-cities.json'));
      }catch(e){fail('engine living cities',String(e.message));}
     }

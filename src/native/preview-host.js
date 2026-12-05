@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+ if(typeof researchHistoryLocality!=='boolean'||researchHistoryLocality&&!researchLocality)throw new NwDiagnosticError('INVALID_INPUT','History Locality contender is research-only');
  if(typeof researchLocality!=='boolean'||researchLocality&&!researchLiving)throw new NwDiagnosticError('INVALID_INPUT','Locality contender is research-only');
  if(typeof researchLiving!=='boolean'||researchLiving&&!researchImmortal)throw new NwDiagnosticError('INVALID_INPUT','Living contender is research-only');
  if(typeof researchImmortal!=='boolean'||researchImmortal&&!researchThousand)throw new NwDiagnosticError('INVALID_INPUT','Immortal contender is research-only');
@@ -160,7 +161,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const before=m.snapshot().spent;
    let token=null,scope=null,passed=false;
    try{
-    if(researchHistoryIndex&&indexed){token=nwCreateGeometryIndexContext();scope=nwOpenGeometryReview(m,token);}
+    if(researchHistoryIndex&&indexed){token=nwCreateGeometryIndexContext();scope=nwOpenGeometryReview(m,token,{localBase:researchHistoryLocality?base.document.project:null});}
     const result=run();passed=true;return result;
    }finally{
     scope?.close();if(token)nwResetGeometryIndexContext(token);

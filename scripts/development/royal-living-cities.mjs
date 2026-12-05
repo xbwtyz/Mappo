@@ -12,9 +12,9 @@ const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,rows},null,2)+'\n');
 const code=e=>nwGetDiagnostic(e)?.code;
-function host(research,locality=false){
+function host(research,locality=false,historyLocality=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return research?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality}):nwCreateEditorHost(options);
+ return research?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality}):nwCreateEditorHost(options);
 }
 function fixture(population){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'Living Cities'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -38,8 +38,8 @@ function measured(row,phase,fn){
 }
 // Separate research witnesses: preserve the original transaction meters and parity result.
 // Expected resource refusals are measurements, never successful endurance qualification.
-function endurance(row,h,base,after,input){
- const life=row.endurance={replay:{status:'started',steps:[]},persistence:{status:'started',steps:[]}};
+function replayWitness(h,base,after){
+ const life={replay:{status:'started',steps:[]}};
  const committed=after.document.project,allocation=committed.world.allocation;
  const expectedUndo={...base.document.project,world:{...base.document.project.world,allocation}};
  let phase='undo',before=h.view(),history=h.history();
@@ -58,10 +58,22 @@ function endurance(row,h,base,after,input){
   life.replay.status='resource-refusal';life.replay.phase=phase;life.replay.refusalWork=h.historyWork();
   assert.equal(life.replay.refusalWork?.success,false);
  }
+ return life.replay;
+}
+function endurance(row,h,base,after,input){
+ const committed=after.document.project,life=row.endurance={replay:replayWitness(h,base,after),persistence:{status:'started',steps:[]}};
+ // Fresh host, identical input and transaction, separate replay contender.
+ const rival=host(true,true,true);rival.open(input.bytes);const rivalBase=rival.view();
+ const q0=row.operation==='move'?{targetId:input.id,dx:-10,dy:0}:{operation:'replicate',targetIds:[input.id],mode:'copy',dx:-10,dy:0};
+ const review=row.operation==='move'?rival.previewMove(q0):rival.previewReplication(q0),result=rival.applyMove(review,review.effects.map(e=>e.id));
+ assert.deepEqual(result.document.project,committed);assert.deepEqual(rival.attemptWork(),row.work);
+ life.localReplay=replayWitness(rival,rivalBase,result);
+ if(life.replay.status==='passed')assert.equal(life.localReplay.status,'passed','History Locality regression');
+ if(life.localReplay.status==='passed')for(const w of [life.localReplay.undo,life.localReplay.redo])assert(w.scopes.filter(s=>s.index).every(s=>s.index.localCalls>0));
  // Independently exercise persistence of the originally accepted result, even if replay refuses.
  // Use its exact canonical bytes rather than the possibly undone live state.
  const p=life.persistence,opened=host(true,true);
- phase='save';
+ let phase='save';
  try{
   const bytes=nwEncodeNativeDocument(after.document);
   p.saveBytes=typeof bytes==='string'?Buffer.byteLength(bytes):bytes.byteLength;
