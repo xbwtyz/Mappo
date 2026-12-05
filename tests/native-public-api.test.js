@@ -2885,3 +2885,62 @@ test('Royal Integration IV: 1024-building baseline setup fits the original cap w
   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
  }
 });
+
+
+import {nwCreateRoyalLedger} from '../src/native/world-ledger.js';
+// This is a movement-capacity witness, not a full-interaction claim.
+// Observe the original replay refusal and require atomic accepted state.
+test('Royal Integration V: 1024-building Review and Apply succeed; replay exhaustion remains atomic',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(128,{admission:'grid'});
+ const canonical=project=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(project,m));};
+ for(const q of [input.requests.move,{...input.requests.move,dx:0,dy:1}]){
+  let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+  const phases={};
+  const measure=(stage,run)=>{
+   const ledger=nwCreateRoyalLedger({detail:true}),start=performance.now();
+   try{return ledger.observe(run);}
+   finally{
+    const report=ledger.stats();assert.equal(report.dropped,0);
+    phases[stage]={ms:performance.now()-start,...report};
+   }
+  };
+  measure('open',()=>host.open(input.bytes));
+  const base=host.view(),history=host.history(),network=assertUnitedRoadNetwork(base.document.project);
+  const setup=measure('setup',()=>host.prepareJurisdiction());
+  const review=measure('review',()=>host.previewCoordinated(q)),stats=host.jurisdictionStats();
+  assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+  assert.equal(review.strategy,q.dy===0?'access':'direct');
+  assert(stats.completed>0);assert(stats.reviewProof.completed>0);
+  if(review.strategy==='access')assert(stats.coordinatorProof.completed>0);
+  const after=measure('apply',()=>host.applyMove(review,review.effects.map(e=>e.id))),work=host.attemptWork();
+  assert.equal(work.review.success,true);assert.equal(work.review.limit,2000000);
+  assert.equal(work.apply.success,true);assert.equal(work.apply.limit,4000000);
+  assert(work.apply.scribe.reused>0);assert.equal(host.jurisdictionStats(),null);
+  // Full fresh grid/canonical law is independent of the retained district,
+  // Scribe fragments and the host's candidate/proof contexts.
+  const bytes=canonical(after.document.project);
+  const reopened=decodeUnitedAdmission(host.save(),nwCreateStructureMeter(),'grid');
+  assert.deepEqual(canonical(reopened.document.project),bytes);
+  assert.deepEqual(assertUnitedRoadNetwork(after.document.project),network);
+  const beforeTarget=base.document.project.world.entities.find(e=>e.id===q.targetId),afterTarget=after.document.project.world.entities.find(e=>e.id===q.targetId);
+  assert.deepEqual(afterTarget.geometry.transform,{...beforeTarget.geometry.transform,x:beforeTarget.geometry.transform.x+q.dx,y:beforeTarget.geometry.transform.y+q.dy});
+  assert.deepEqual(after.document.project.world.allocation,base.document.project.world.allocation);
+  const effects=new Set(review.effects.map(e=>e.id));
+  for(const kind of ['entities','relations']){
+   const rows=new Map(after.document.project.world[kind].map(e=>[e.id,e]));
+   assert.equal(rows.size,base.document.project.world[kind].length);
+   for(const e of base.document.project.world[kind])if(!effects.has(e.id))assert.deepEqual(rows.get(e.id),e);
+  }
+  const acceptedHistory=host.history();assert.equal(acceptedHistory.undo,1);assert.equal(acceptedHistory.redo,0);
+  measure('undo',()=>assert.throws(()=>host.undo(),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED'));
+  const undo=host.historyWork();assert.equal(undo.success,false);assert.equal(undo.limit,4000000);assert(undo.spent<=undo.limit);
+  assert(undo.scopes.some(s=>s.kind==='stored-expected'&&s.success));
+  assert(undo.scopes.some(s=>s.kind==='stored-target'&&!s.success));
+  assert.equal(host.view(),after);assert.deepEqual(host.history(),acceptedHistory);
+  assert.deepEqual(canonical(host.view().document.project),bytes);
+  assert.throws(()=>host.redo(),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+  assert.equal(host.view(),after);assert.deepEqual(host.history(),acceptedHistory);
+  console.log('ROYAL_INTEGRATION_1024_MOVEMENT '+JSON.stringify({buildings:input.counts.buildings,strategy:review.strategy,setup,stats,work,undo,phases,atomicReplayRefusal:true,redo:'unavailable-after-refused-undo'}));
+ }
+});
