@@ -2,7 +2,7 @@ import {nwLedgerMeasure} from './world-ledger.js';
 import { NwDiagnosticError } from './world-diagnostic.js';
 // NW-02 B: native portable persistence, never an accepted-world publisher.
 // Closed first-slice envelope; no legacy import, regeneration or repair.
-import { NW_LIMITS,nwCreateStructureMeter } from './world-structure.js';
+import { NW_LIMITS,nwCreateStructureMeter,nwValidateStructure } from './world-structure.js';
 import { nwValidateRelationships,nwCanonicalRelationshipGate } from './world-relationships.js';
 export const NW_ARCHIVE_LIMITS=Object.freeze({bytes:20*1024*1024,depth:64,values:1200000,token:4096,zoomMin:0.0001,zoomMax:10000});
 const NW_ARCHIVE_KEYS=['format','formatVersion','documentId','appVersion','createdAt','savedAt','project'];
@@ -139,8 +139,8 @@ function nwArchiveCanonicalProject(project,m){
 }
 // Called only on known validated records. Writes bounded UTF-8, stable
 // code-unit key order, preserves ordered geometry arrays and exact numbers.
-function nwArchiveWrite(root,m){
- const encoder=new TextEncoder(),parts=[];let size=0,nodes=0;
+function nwArchiveWrite(root,m,fragmentCache=null,details=false){
+ const encoder=new TextEncoder(),parts=[];let size=0,nodes=0,maxDepth=0,reused=0;
  function emit(s){
   m.spend(1+Math.ceil(s.length/64));
   const len=/[^\x00-\x7f]/.test(s)?encoder.encode(s).byteLength:s.length;
@@ -150,6 +150,17 @@ function nwArchiveWrite(root,m){
  function write(v,depth){
   m.spend();
   if(depth>NW_ARCHIVE_LIMITS.depth||++nodes>NW_ARCHIVE_LIMITS.values)nwArchiveFail('output depth or value limit','RESOURCE_EXHAUSTED');
+  maxDepth=Math.max(maxDepth,depth);
+  if(fragmentCache&&v&&typeof v==='object'){
+   m.spend();const fragment=fragmentCache.get(v);
+   if(fragment){
+    // Exact immutable identity only. Charge retained value/depth/byte
+    // limits as if the subtree were traversed at its actual depth.
+    nodes+=fragment.nodes-1;maxDepth=Math.max(maxDepth,depth+fragment.maxDepth);
+    if(nodes>NW_ARCHIVE_LIMITS.values||maxDepth>NW_ARCHIVE_LIMITS.depth)nwArchiveFail('output depth or value limit','RESOURCE_EXHAUSTED');
+    emit(fragment.text);reused++;return;
+   }
+  }
   if(v===null||typeof v==='boolean'){emit(JSON.stringify(v));return;}
   if(typeof v==='string'){nwArchiveUnicode(v);const s=JSON.stringify(v);if(s.length>NW_ARCHIVE_LIMITS.token)nwArchiveFail('output token limit','RESOURCE_EXHAUSTED');emit(s);return;}
   if(typeof v==='number'){if(!Number.isFinite(v)||Object.is(v,-0))nwArchiveFail('output number','INTERNAL_VERIFICATION_DEFECT');emit(JSON.stringify(v));return;}
@@ -164,9 +175,43 @@ function nwArchiveWrite(root,m){
   }emit('}');
  }
  write(root,0);
- const bytes=encoder.encode(parts.join(''));
+ const text=parts.join(''),bytes=encoder.encode(text);
  if(bytes.byteLength!==size)nwArchiveFail('output byte accounting','INTERNAL_VERIFICATION_DEFECT');
- return bytes;
+ return details?{bytes,text,nodes,maxDepth,reused}:bytes;
+}
+// Detached Royal Scribe experiment: serialization only, NOT a native
+// relationship proof, canonical gate, archive admission, or host authority.
+// Both control and contender run complete structure validation. All real
+// canonical/portable archive entry points below keep their existing law.
+export function nwResearchCanonicalPayload(project,m=nwCreateStructureMeter()){
+ nwValidateStructure(project,m);
+ return nwArchiveWrite(nwArchiveCanonicalProject(project,m),m);
+}
+export function nwCreateResearchCanonicalScribe(base,m=nwCreateStructureMeter()){
+ nwValidateStructure(base,m);
+ const seen=new Set(),todo=[base];
+ while(todo.length){
+  const v=todo.pop();m.spend();
+  if(!v||typeof v!=='object'||seen.has(v))continue;
+  if(!Object.isFrozen(v))nwArchiveFail('scribe baseline must be deeply immutable');
+  seen.add(v);
+  for(const x of Object.values(v)){m.spend();todo.push(x);}
+ }
+ const fragments=new Map();let retainedBytes=0;
+ for(const record of [...base.world.entities,...base.world.relations]){
+  m.spend();const f=nwArchiveWrite(record,m,null,true);
+  retainedBytes+=f.bytes.byteLength;
+  if(retainedBytes>NW_ARCHIVE_LIMITS.bytes)nwArchiveFail('scribe retained fragment limit','RESOURCE_EXHAUSTED');
+  fragments.set(record,Object.freeze({text:f.text,nodes:f.nodes,maxDepth:f.maxDepth}));
+ }
+ return Object.freeze({
+  retainedBytes,records:fragments.size,
+  encode(project,q=nwCreateStructureMeter()){
+   nwValidateStructure(project,q);
+   const f=nwArchiveWrite(nwArchiveCanonicalProject(project,q),q,fragments,true);
+   return Object.freeze({bytes:f.bytes,reused:f.reused,nodes:f.nodes,work:q.snapshot()});
+  }
+ });
 }
 export function nwCanonicalWorldBytes(project,m=nwCreateStructureMeter()){
  return nwLedgerMeasure(m,'canonical',()=>{

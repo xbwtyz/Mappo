@@ -1089,3 +1089,40 @@ test('Royal Service Districts: local relationship law preserves terminals and re
   }
  }
 });
+
+
+// Royal Scribe: exact canonical bytes, immutable identity only, with
+// separate full serialization control and actual law-gated byte oracle.
+test('Royal Scribe: reuse immutable record fragments without changing canonical bytes or limits',async()=>{
+ const {nwResearchCanonicalPayload,nwCreateResearchCanonicalScribe}=await import('../src/native/world-archive.js');
+ const {buildUnitedCityDocument,withUnitedAdmissionGrid}=await import('../scripts/development/royal-connected-fixture.mjs');
+ const freeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
+ for(const tiles of [1,16,64,128]){
+  const {document,requests,counts}=buildUnitedCityDocument(tiles),base=freeze(document.project),bm=nwCreateStructureMeter();
+  let now=performance.now();const scribe=nwCreateResearchCanonicalScribe(base,bm),buildMs=performance.now()-now;
+  const target=base.world.entities.find(e=>e.id===requests.move.targetId),binding=base.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===target.id),path=base.world.entities.find(e=>e.id===binding.targetId),tr=target.geometry.transform;
+  const next={...base,world:{...base.world,entities:base.world.entities.map(e=>{
+   if(e===target)return {...e,geometry:{...e.geometry,transform:{...tr,y:tr.y+1}}};
+   if(e===path)return {...e,geometry:{...e.geometry,points:e.geometry.points.map((p,i)=>i===(binding.payload.providerPort.end==='start'?0:e.geometry.points.length-1)?{...p,y:p.y+1}:p)}};
+   return e;
+  })}};
+  for(const [kind,project] of [['move',next],['reordered',{...next,world:{...next.world,entities:[...next.world.entities].reverse(),relations:[...next.world.relations].reverse()}}]]){
+   const lm=nwCreateStructureMeter(),fm=nwCreateStructureMeter();
+   now=performance.now();const local=scribe.encode(project,lm),localMs=performance.now()-now;
+   now=performance.now();const full=nwResearchCanonicalPayload(project,fm),fullMs=performance.now()-now;
+   assert.deepEqual(local.bytes,full);
+   assert.equal(local.reused,scribe.records-2);
+   if(kind==='move'){const oracle=nwCreateStructureMeter();assert.deepEqual(local.bytes,withUnitedAdmissionGrid(oracle,()=>nwCanonicalWorldBytes(project,oracle)));}
+   console.log('ROYAL_SCRIBE_WITNESS '+JSON.stringify({buildings:counts.buildings,kind,build:bm.snapshot().spent,buildMs,records:scribe.records,reused:local.reused,bytes:local.bytes.byteLength,retainedBytes:scribe.retainedBytes,local:lm.snapshot().spent,full:fm.snapshot().spent,localMs,fullMs}));
+  }
+  const clone=structuredClone(next),fresh=scribe.encode(clone);
+  assert.equal(fresh.reused,0);assert.deepEqual(fresh.bytes,nwResearchCanonicalPayload(next));
+  assert.throws(()=>scribe.encode(next,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+  assert.deepEqual(scribe.encode(next).bytes,nwResearchCanonicalPayload(next));
+  if(tiles===1){
+   assert.throws(()=>nwCreateResearchCanonicalScribe(structuredClone(base)),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+   const invalid=structuredClone(next);invalid.world.entities[0].id='invalid';
+   assert.throws(()=>scribe.encode(invalid),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+  }
+ }
+});
