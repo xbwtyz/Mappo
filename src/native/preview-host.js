@@ -14,7 +14,7 @@ import { NwDiagnosticError,nwRequireIndependentVerification } from './world-diag
 // Session identity and reversible history are separate and never persisted.
 import { nwGenerateTown } from './town-generator.js';
 import { nwEncodeNativeDocument,nwDecodeNativeDocument } from './world-archive.js';
-import { nwValidateRelationships,nwWithCanonicalSeal,nwWithResearchRouteBounds } from './world-relationships.js';
+import { nwValidateRelationships,nwWithCanonicalSeal,nwWithResearchRouteBounds,nwWithResearchRelationshipGrid } from './world-relationships.js';
 import { nwRenderPlan } from './preview-renderer.js';
 import { nwBuildTranslation } from './world-transformation.js';
 import { nwCreateStructureMeter,nwAssertMonotoneAllocation } from './world-structure.js';
@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchConnectedLocality=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchConnectedLocality=false}={}){
+ if(typeof researchRelationshipGrid!=='boolean'||researchRelationshipGrid&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Highway grid contender is research-only');
  if(researchAccessRadius!==null&&(![25,50,100,200].includes(researchAccessRadius)||!researchConnectedLocality||qualifiedOnly))throw new NwDiagnosticError('INVALID_INPUT','Local Access radius contender is research-only');
  if(typeof researchConnectedLocality!=='boolean'||researchConnectedLocality&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Connected Locality contender is research-only');
  if(typeof researchHistoryLocality!=='boolean'||researchHistoryLocality&&!researchLocality)throw new NwDiagnosticError('INVALID_INPUT','History Locality contender is research-only');
@@ -225,12 +226,13 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(indexContext&&qualifiedOnly&&nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m))indexReview=openIndexReview();
   const roadLifecycle=road&&intent.operation==='road-reshape'&&intent.allowAccessLoss===true;
    const construction=land&&nwIsFunctionalConstruction(intent);
-  const {chosen,reservation,proposal}=nwLedgerMeasure(m,'review-candidate',()=>{
+  const buildCandidate=()=>nwLedgerMeasure(m,'review-candidate',()=>{
   const chosen=construction?nwChooseFunctionalConstruction(project,intent,m):roadLifecycle?nwChooseRoadReshapeLifecycle(project,intent,m):service?nwChooseAccessService(project,intent,m):vertex?nwChooseVertexEdit(project,request,m):frontage?nwChooseFrontage(project,intent,m):scale?nwChooseScale(project,intent,m):rotation?nwChooseRotation(project,intent,m,allowGroupClearance):group?nwChooseGroupCandidate(project,intent,m,allowGroupClearance,directOnly):formation?nwChooseFormation(project,intent,m):replication?(researchConnectedLocality?nwWithResearchRouteBounds(m,()=>nwChooseReplication(project,intent,m,researchAccessRadius)):nwChooseReplication(project,intent,m)):access?nwChooseAccess(project,intent,m):coordinated?nwChooseCoordinated(project,intent,m):null;
   const reservation=construction?chosen.plan:service||vertex||frontage||scale||rotation||formation||replication?chosen.plan:roadLifecycle?chosen.plan:road?nwReserveRoadEdit(project,intent,m):land?nwReserveLand(project,intent,m):clearance?nwPlanClearance(project,intent,m):access||coordinated||group?chosen.plan:null;
   const proposal=construction?chosen.proposal:service||vertex||frontage||scale||rotation||formation||replication?chosen.proposal:roadLifecycle?chosen.proposal:road?nwBuildRoadEdit(project,intent,reservation,m):land?nwBuildLand(project,intent,reservation,m):clearance?nwBuildClearance(project,intent,reservation,m):access||coordinated||group?chosen.proposal:policy?nwBuildPolicy(project,intent,m):nwBuildTranslation(project,request,m);
   return {chosen,reservation,proposal};
   });
+  const {chosen,reservation,proposal}=researchRelationshipGrid&&road&&intent.operation==='road-split'?nwWithResearchRelationshipGrid(m,buildCandidate):buildCandidate();
   indexReview?.close(); // Candidate scope always ends before independent proof.
   const proofEligible=!!localityBase||researchReplicationIndex&&replication||nwHostProofEligible({road,coordinated,group,intent,reservation,allowGroupClearance});
   const reviewProof=run=>indexReview?indexReview.proof(m,proofEligible,run):run();

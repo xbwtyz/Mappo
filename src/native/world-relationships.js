@@ -242,7 +242,14 @@ export function nwCanonicalRelationshipGate(project,m){
  }
  nwValidateRelationships(project,m);
 }
-export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
+// Fresh candidate-only relationship grid; no retained proof, cache, or authority.
+const NW_RESEARCH_RELATIONSHIP_GRID=new WeakSet();
+export function nwWithResearchRelationshipGrid(m,run){
+ if(NW_RESEARCH_RELATIONSHIP_GRID.has(m))nwLawFail('nested relationship grid research scope','INVALID_INPUT');
+ NW_RESEARCH_RELATIONSHIP_GRID.add(m);
+ try{return nwLedgerDetail(m,'research-relationship-grid',run);}finally{NW_RESEARCH_RELATIONSHIP_GRID.delete(m);}
+}
+export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{strictConnectivity=false,obstructionMode=NW_RESEARCH_RELATIONSHIP_GRID.has(m)?'grid':nwReviewObstructionMode(m),obstructionTelemetry=false}={}){
  const result=nwLedgerMeasure(m,'relationships',()=>{
  if(!['scan','bounds','grid'].includes(obstructionMode))nwLawFail('unsupported internal obstruction mode','INVALID_INPUT');
  const scoped=nwReviewObstructionMode(m)==='bounds'&&obstructionMode==='bounds';

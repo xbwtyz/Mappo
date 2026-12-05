@@ -380,7 +380,7 @@ test('public path insert and remove are atomic and reject endpoint movement',()=
 
 
 import {nwCanonicalWorldBytes} from '../src/native/world-archive.js';
-import {nwValidateRelationships,nwValidateExclusiveAccessRoute,nwWithResearchRouteBounds} from '../src/native/world-relationships.js';
+import {nwValidateRelationships,nwValidateExclusiveAccessRoute,nwWithResearchRouteBounds,nwWithResearchRelationshipGrid} from '../src/native/world-relationships.js';
 import {nwRepairReshapedRoadDependents,nwAccessFrontageProvider} from '../src/native/world-access.js';
 import {nwReserveRoadEdit,nwBuildRoadEdit,nwVerifyRoadEditDelta} from '../src/native/world-road-edit.js';
 import {nwBuildPathPointEdit,nwVerifyPathPointDelta} from '../src/native/world-path-vertices.js';
@@ -2336,4 +2336,23 @@ test('Royal Cartography II: detached full relationship grid retains scan and bou
   for(const r of results)assert.deepEqual([r.entityCount,r.relationCount,r.requiredBindings],[results[0].entityCount,results[0].relationCount,results[0].requiredBindings]);
   assert(results[2].obstructionTelemetry.buildingVisits<=results[1].obstructionTelemetry.buildingVisits);
  }
+});
+
+
+test('Liberation of Highways: candidate-only grid road split retains independent proof and replay',()=>{
+ const original=fixture().host,doc=structuredClone(original.view().document),w=doc.project.world,ns=w.allocation.namespaces[0],b=w.entities.find(e=>e.kind==='building');
+ for(let i=0;i<40;i++)w.entities.push({...structuredClone(b),id:'e:'+ns.namespace+':'+(++ns.highWater),geometry:{...structuredClone(b.geometry),transform:{...b.geometry.transform,x:2000+(i%8)*32,y:2000+Math.floor(i/8)*32}},payload:{...b.payload,functionalClass:'decorative',ports:[]}});
+ const bytes=nwEncodeNativeDocument(doc),road=w.entities.find(e=>e.kind==='road'),q={operation:'road-split',targetId:road.id,distance:24};
+ const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true};
+ const results=[];
+ for(const researchRelationshipGrid of [false,true]){
+  let n=100;const h=nwCreatePreviewHost({...opts,researchRelationshipGrid,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});h.open(bytes);
+  const base=h.view(),before=h.history(),r=h.previewRoad(q);assert.equal(h.view(),base);assert.deepEqual(h.history(),before);
+  const after=h.applyMove(r,r.effects.map(e=>e.id));nwValidateRelationships(after.document.project);results.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity});
+  assert.deepEqual(h.undo().document.project,{...base.document.project,world:{...base.document.project.world,allocation:after.document.project.world.allocation}});assert.deepEqual(h.redo().document.project,after.document.project);
+ }
+ assert.deepEqual(results[1],results[0]);
+ assert.throws(()=>nwCreatePreviewHost({...opts,researchRelationshipGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({researchRelationshipGrid:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ const m=nwCreateStructureMeter(1);assert.throws(()=>nwWithResearchRelationshipGrid(m,()=>nwValidateRelationships(doc.project,m)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');assert.equal(nwWithResearchRelationshipGrid(m,()=>true),true);
 });
