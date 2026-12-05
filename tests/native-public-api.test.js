@@ -4,7 +4,7 @@ import {nwDc5Fixture} from '../scripts/development/native-browser-helpers.mjs';
 import assert from 'node:assert/strict';
 import { nwCreatePublicApi } from '../src/native/public-api.js';
 import { nwVerifyGroupMovementDelta } from '../src/native/world-group-delta.js';
-import { nwCreatePreviewHost } from '../src/native/preview-host.js';
+import { nwCreatePreviewHost,nwCreateEditorHost } from '../src/native/preview-host.js';
 function fixture(factMode='warm'){
  let n=0;const host=nwCreatePreviewHost({factMode,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-11-30T00:00:00.000Z'});
  host.generate({preset:'small',seed:42,name:'Open Kingdom'});
@@ -2798,10 +2798,10 @@ test('Royal Integration III: exact canonical fragments in Review and independent
 test('Royal Integration III: canonical Apply faults preserve accepted state with and without fragment reuse',async()=>{
  const create=await calamityHostFactory(),input=unitedCityFixture(16,{admission:'grid'});
  const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
- for(const researchJurisdictionScribe of [false,true]){
+ for(const researchJurisdictionLifecycle of [false,true])for(const researchJurisdictionScribe of [false,true]){
   let n=10000,armed=false,fault=null,hits=0;
   const injected=new Error('Scribe Apply fault');
-  const host=create({...common,researchJurisdictionScribe,entropy:()=>String(++n).padStart(32,'0'),calamity(stage,m){
+  const host=create({...common,researchJurisdictionScribe,researchJurisdictionLifecycle,entropy:()=>String(++n).padStart(32,'0'),calamity(stage,m){
    if(!armed||stage!=='apply-canonical')return;
    hits++;if(fault==='budget')m.spend(m.snapshot().remaining+1);else throw injected;
   }});
@@ -2824,5 +2824,64 @@ test('Royal Integration III: canonical Apply faults preserve accepted state with
   nwValidateRelationships(after.document.project,nwCreateStructureMeter());
   assert.deepEqual(host.undo().document.project,base.document.project);
   assert.deepEqual(host.redo().document.project,after.document.project);
+ }
+});
+
+
+// Lifecycle reuses only the read-only accepted baseline. Every candidate
+// and verifier still runs; counters and charged edit work must be identical.
+test('Royal Integration IV: one baseline inventory retains independent phases and exact lifecycle',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(16,{admission:'grid'});
+ for(const q of [input.requests.move,{...input.requests.move,dx:0,dy:1}]){
+  let control=null;
+  for(const researchJurisdictionLifecycle of [false,true]){
+   let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionScribe:true,researchJurisdictionProof:true,researchJurisdictionLifecycle,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   host.open(input.bytes);const base=host.view(),history=host.history();
+   let start=performance.now();const setup={...host.prepareJurisdiction(),ms:performance.now()-start};
+   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+   assert.equal(host.jurisdictionStats().baselineInventories,researchJurisdictionLifecycle?1:3);
+   // Cancel and repeated preparation must never inherit candidate outcomes.
+   const cancelled=host.previewCoordinated(q);host.cancelMove();
+   assert.equal(host.isReviewCurrent(cancelled),false);
+   const again=host.prepareJurisdiction();assert.equal(again.spent,setup.spent);
+   assert.equal(host.jurisdictionStats().completed,0);
+   start=performance.now();const review=host.previewCoordinated(q),reviewMs=performance.now()-start,stats=host.jurisdictionStats();
+   assert(stats.completed>0);assert(stats.reviewProof.completed>0);
+   if(review.strategy==='access')assert(stats.coordinatorProof.completed>0);
+   else{assert.equal(review.strategy,'direct');assert.equal(stats.coordinatorProof.calls,0);}
+   assert(stats.scribe.reused>0);
+   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+   start=performance.now();const after=host.applyMove(review,review.effects.map(e=>e.id)),applyMs=performance.now()-start,work=host.attemptWork();
+   assert.equal(host.jurisdictionStats(),null);
+   nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+   assert.deepEqual(assertUnitedRoadNetwork(after.document.project),assertUnitedRoadNetwork(base.document.project));
+   const bytes=host.save();assert.deepEqual(host.undo().document.project,base.document.project);assert.equal(host.jurisdictionStats(),null);
+   assert.deepEqual(host.redo().document.project,after.document.project);assert.equal(host.jurisdictionStats(),null);
+   const result={project:after.document.project,effects:review.effects,connectivity:review.connectivity,strategy:review.strategy,bytes,work,stats:{...stats,setup:null,baselineInventories:null}};
+   if(!control)control={result,setup};else{assert.deepEqual(result,control.result);assert(setup.spent<control.setup.spent);}
+   // Rebuild on a new accepted revision, then opening a city must invalidate it.
+   host.prepareJurisdiction();assert(host.jurisdictionStats());host.open(input.bytes);assert.equal(host.jurisdictionStats(),null);
+   console.log('ROYAL_INTEGRATION_LIFECYCLE_WITNESS '+JSON.stringify({researchJurisdictionLifecycle,buildings:input.counts.buildings,strategy:review.strategy,setup,stats,review:work.review.spent,reviewMs,apply:work.apply.spent,applyMs}));
+  }
+ }
+ assert.throws(()=>nwCreatePreviewHost({researchJurisdictionLifecycle:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreateEditorHost({...common,researchJurisdictionProof:true,researchJurisdictionLifecycle:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+test('Royal Integration IV: 1024-building baseline setup fits the original cap without editing',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(128,{admission:'grid'});
+ for(const researchJurisdictionLifecycle of [false,true]){
+  let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle,entropy:()=>String(++n).padStart(32,'0')});
+  host.open(input.bytes);const base=host.view(),history=host.history(),start=performance.now();
+  if(researchJurisdictionLifecycle){
+   const setup=host.prepareJurisdiction();assert(setup.spent<6000000);assert.equal(host.jurisdictionStats().baselineInventories,1);
+   console.log('ROYAL_INTEGRATION_LIFECYCLE_CAPACITY '+JSON.stringify({buildings:input.counts.buildings,setup,ms:performance.now()-start}));
+  }else{
+   assert.throws(()=>host.prepareJurisdiction(),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+   assert.equal(host.jurisdictionStats(),null);
+  }
+  assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
  }
 });
