@@ -17,7 +17,7 @@ import { nwEncodeNativeDocument,nwDecodeNativeDocument } from './world-archive.j
 import { nwValidateRelationships,nwWithCanonicalSeal,nwWithResearchRouteBounds,nwWithResearchRelationshipGrid,nwCreateResearchLocalRelationships,nwWithResearchLocalCandidate } from './world-relationships.js';
 import { nwRenderPlan } from './preview-renderer.js';
 import { nwBuildTranslation } from './world-transformation.js';
-import { nwCreateStructureMeter,nwCreateResearchEditMeter,nwAssertMonotoneAllocation } from './world-structure.js';
+import { nwCreateStructureMeter,nwCreateResearchEditMeter,nwAssertMonotoneAllocation,nwValidateStructure } from './world-structure.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
 import { nwCanonicalWorldBytes,NW_ARCHIVE_LIMITS,nwCreateResearchCanonicalScribe,nwWithResearchCanonicalScribe } from './world-archive.js';
 import { nwNormalizeLandIntent,nwReserveLand,nwBuildLand,nwVerifyLandDelta,nwIsFunctionalConstruction,nwChooseFunctionalConstruction,nwBuildFunctionalConstruction,nwVerifyFunctionalConstruction } from './world-land.js';
@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false,researchGridSize=null,researchJurisdiction=false,researchJurisdictionProof=false,researchJurisdictionScribe=false,researchJurisdictionLifecycle=false,researchHistoryScribe=false,researchMovementPreflight=false,researchHistoryGrid=false,researchGridSeal=false,researchMovementDiscovery=null,researchMovementProofGrid=false,researchMovementBounds=false,researchMovementGrid=false,researchAdmissionGrid=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false,researchGridSize=null,researchJurisdiction=false,researchJurisdictionProof=false,researchJurisdictionScribe=false,researchJurisdictionLifecycle=false,researchHistoryScribe=false,researchHistoryProofReuse=false,researchMovementPreflight=false,researchHistoryGrid=false,researchGridSeal=false,researchMovementDiscovery=null,researchMovementProofGrid=false,researchMovementBounds=false,researchMovementGrid=false,researchAdmissionGrid=false}={}){
+ if(typeof researchHistoryProofReuse!=='boolean'||researchHistoryProofReuse&&(!researchHistoryScribe||!researchThousand))throw new NwDiagnosticError('INVALID_INPUT','Replay proof reuse requires research history Scribe and exact history comparison');
  if(typeof researchHistoryScribe!=='boolean'||researchHistoryScribe&&(!researchJurisdictionScribe||!researchHistoryGrid))throw new NwDiagnosticError('INVALID_INPUT','History Scribe requires research canonical fragments and history grid');
  if(typeof researchJurisdictionLifecycle!=='boolean'||researchJurisdictionLifecycle&&!researchJurisdictionProof)throw new NwDiagnosticError('INVALID_INPUT','Jurisdiction lifecycle requires research proof integration');
  if(typeof researchJurisdictionScribe!=='boolean'||researchJurisdictionScribe&&!researchJurisdictionProof)throw new NwDiagnosticError('INVALID_INPUT','Jurisdiction Scribe requires research proof integration');
@@ -143,8 +144,9 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  function historyExact(a,b,m){
   m.spend();
   // Same frozen native object is exactly equal to itself, not a cached
-  // law receipt or a hash. Both stored and live worlds are still
-  // independently validated on this meter. Different objects recurse.
+  // law receipt or a hash. Replay first authenticates full snapshot law;
+  // the explicit contender also requires fresh structure before reuse.
+  // Different objects recurse and compare all native JSON fields.
   if(researchImmortal&&a!==null&&typeof a==='object'&&a===b&&Object.isFrozen(a))return true;
   if(typeof a==='string'&&typeof b==='string')m.spend(1+Math.ceil((a.length+b.length)/64));
   if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return Object.is(a,b);
@@ -183,9 +185,14 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(!accepted||!from.length)throw new NwDiagnosticError('INVALID_INPUT','No '+direction+' history');
   const base=accepted,entry=from.at(-1),m=editMeter(APPLY_WORK);
   let success=false;const historyScopes=[];
+  // Authenticated by this call's successful full canonical gates only.
+  // Stored snapshots are private and deeply immutable. Discard on return
+  // or exception; no Apply/candidate/previous-replay receipt is accepted.
+  const freshHistoryProofs=[],proofReuseStats={fresh:0,reused:0,fallbacks:0};
   lastHistoryWork=null;
   // No retained candidate/proof/previous replay index or seal. Each
-  // validation gets its own independent fresh context on the same meter.
+  // validation gets its own independent context on the same meter. The
+  // explicit contender may match fresh immutable snapshot law below.
   function historyProof(kind,run,indexed=true){
    const before=m.snapshot().spent;
    let token=null,scope=null,passed=false;
@@ -203,7 +210,23 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const scribeStats={calls:0,reused:0,bytes:0};
   const canonical=(kind,project)=>historyProof(kind,()=>{
    const run=()=>nwCanonicalWorldBytes(project,m);
-   return historyScribe?nwWithResearchCanonicalScribe(m,historyScribe,scribeStats,run):run();
+   const bytes=historyScribe?nwWithResearchCanonicalScribe(m,historyScribe,scribeStats,run):run();
+   if(researchHistoryProofReuse&&(kind==='stored-expected'||kind==='stored-target')){
+    m.spend();freshHistoryProofs.push(project);proofReuseStats.fresh++;
+   }
+   return bytes;
+  });
+  const historyLaw=(kind,project)=>historyProof(kind,()=>{
+   if(researchHistoryProofReuse){
+    // Fresh structural law and exact full-record equality are mandatory.
+    // Changed allocation or any other value retains the full law path.
+    nwValidateStructure(project,m);
+    for(const checked of freshHistoryProofs){
+     m.spend();if(historyExact(checked,project,m)){proofReuseStats.reused++;return;}
+    }
+    proofReuseStats.fallbacks++;
+   }
+   return nwValidateRelationships(project,m);
   });
   try{
   const {document,plan}=nwRequireIndependentVerification(()=>{
@@ -217,11 +240,12 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(researchThousand){
    // Exact equality with allocation unchanged means the stored-expected
    // canonical bytes just independently checked also cover the live record.
-   // Still validate live geometry/relationships independently; no receipt
-   // crosses a meter, replay, or phase. Changed allocation retains encoding.
+   // The default repeats full live law. The explicit contender may match
+   // this replay's fresh snapshot law after structure and exact equality.
+   // No proof crosses a meter or replay. Changed allocation retains encoding.
    const comparison=historyProof('expected-live-exact',()=>({exact:historyExact(base.document.project,expectedLive,m),sameAllocation:historyExact(expected.world.allocation,allocation,m)}),false);
    const allocationSafe=researchLiving&&comparison.exact&&!comparison.sameAllocation&&historyProof('allocation-encoding-bound',()=>historyAllocationEncodingSafe(expected.world.allocation,allocation,expectedBytes,m),false);
-   if(comparison.exact&&(comparison.sameAllocation||allocationSafe))historyProof('live-base-law',()=>nwValidateRelationships(base.document.project,m));
+   if(comparison.exact&&(comparison.sameAllocation||allocationSafe))historyLaw('live-base-law',base.document.project);
    else{
     const liveBytes=canonical('live-base',base.document.project);
     if(!comparison.exact&&!sameBytes(liveBytes,canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
@@ -234,7 +258,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   const exact=researchCanonicalHistory&&historyProof('expected-live-exact',()=>historyExact(base.document.project,expectedLive,m),false);
   if(!exact&&!sameBytes(liveBytes,canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
   }
-  historyProof('target-law',()=>nwValidateRelationships(targetLive,m));
+  historyLaw('target-law',targetLive);
   return {document:nwHostFreeze({...base.document,project:targetLive}),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
   });
   const staged=Object.freeze({document,plan,session:base.session,revision:revision+1});
@@ -243,7 +267,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
   if(direction==='undo'){undoStack=remaining;redoStack=destination;}else{redoStack=remaining;undoStack=destination;}
   revision++;accepted=staged;jurisdiction=null;success=true;return accepted;
-  }finally{lastHistoryWork=nwHostFreeze({direction,success,limit:APPLY_WORK,...m.snapshot(),scopes:historyScopes,...(historyScribe?{scribe:{...scribeStats}}:{})});}
+  }finally{lastHistoryWork=nwHostFreeze({direction,success,limit:APPLY_WORK,...m.snapshot(),scopes:historyScopes,...(historyScribe?{scribe:{...scribeStats}}:{}),...(researchHistoryProofReuse?{proofReuse:{...proofReuseStats}}:{})});}
  }
  function prepare(request,kind,allowGroupClearance=false,directOnly=false){
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');

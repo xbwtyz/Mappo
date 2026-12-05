@@ -516,13 +516,14 @@ async function calamityHostFactory(){
  let source=await readFile(url,'utf8');
  source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,url).href));
  function inject(anchor,replacement){assert.equal(source.split(anchor).length,2,'fault anchor changed: '+anchor);source=source.replace(anchor,replacement);}
- inject("researchAdmissionGrid=false}={})","researchAdmissionGrid=false,calamity=()=>{}}={})");
+ inject("researchAdmissionGrid=false}={})","researchAdmissionGrid=false,calamity=()=>{},historyTamper=(kind,project)=>project}={})");
  inject('const reservation=construction?chosen.plan:service||vertex||frontage','calamity("review-after-choice",m);\n  const reservation=construction?chosen.plan:service||vertex||frontage');
  inject('if(service)nwVerifyAccessServiceDelta(project,proposal.project','calamity("review-verifier",m);\n  if(service)nwVerifyAccessServiceDelta(project,proposal.project');
  inject('const project=p.base.document.project;','const project=p.base.document.project;calamity("apply-before-replay",m);');
  inject('if(p.service)nwVerifyAccessServiceDelta(project,next.project','calamity("apply-verifier",m);\n   if(p.service)nwVerifyAccessServiceDelta(project,next.project');
  inject('const encodeApply=()=>nwRequireIndependentVerification(()=>canonicalApply(next.project));','const encodeApply=()=>nwRequireIndependentVerification(()=>{calamity("apply-canonical",m);return canonicalApply(next.project);});');
  inject('const run=()=>nwCanonicalWorldBytes(project,m);','const run=()=>{calamity("history-canonical",m);return nwCanonicalWorldBytes(project,m);};');
+ inject('const historyLaw=(kind,project)=>historyProof(kind,()=>{','const historyLaw=(kind,project)=>historyProof(kind,()=>{project=historyTamper(kind,project,m);');
  inject('if(accepted!==p.base)throw new NwDiagnosticError','calamity("apply-before-cache",m);\n   if(accepted!==p.base)throw new NwDiagnosticError');
  inject('undoStack=history;redoStack=[];revision++;accepted=staged;','calamity("apply-after-cache",m);\n   undoStack=history;redoStack=[];revision++;accepted=staged;');
  return (await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).nwCreatePreviewHost;
@@ -2989,9 +2990,9 @@ test('Royal Integration VI: history fragments preserve exact replay and account 
 test('Royal Integration VI: cached history canonical failures remain atomic and recoverable',async()=>{
  const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
  const create=await calamityHostFactory(),input=unitedCityFixture(16,{admission:'grid'});
- for(const direction of ['undo','redo'])for(const fault of ['budget','exception']){
+ for(const researchHistoryProofReuse of [false,true])for(const direction of ['undo','redo'])for(const fault of ['budget','exception']){
   let n=10000,armed=false,hits=0;const injected=new Error('History Scribe fault');
-  const host=create({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,entropy:()=>String(++n).padStart(32,'0'),calamity(stage,m){
+  const host=create({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,researchHistoryProofReuse,entropy:()=>String(++n).padStart(32,'0'),calamity(stage,m){
    if(!armed||stage!=='history-canonical')return;
    if(++hits!==2)return;
    if(fault==='budget')m.spend(m.snapshot().remaining+1);else throw injected;
@@ -3053,4 +3054,93 @@ test('Royal Integration VI: mixed cached movement and uncached allocation histor
  assert.deepEqual(host.redo().document.project,drawn.document.project);assert.equal(host.historyWork().scribe,undefined);
  assert.equal(host.history().undo,2);assert.equal(host.history().redo,0);
  nwValidateRelationships(host.view().document.project,nwCreateStructureMeter());
+});
+
+
+// Only fresh full snapshot law from this very replay may be reused after
+// structural validation and exact whole-project comparison; never a hash.
+test('Royal Integration VII: exact same-replay proof reuse enables 1024 movement Undo and Redo',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const canonical=project=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(project,m));};
+ for(const tiles of [16,128]){
+  const input=unitedCityFixture(tiles,{admission:'grid'});
+  for(const q of [input.requests.move,{...input.requests.move,dx:0,dy:1}]){
+   let control=null;
+   for(const researchHistoryProofReuse of [false,true]){
+    let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,researchHistoryProofReuse,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+    host.open(input.bytes);const base=host.view();host.prepareJurisdiction();const review=host.previewCoordinated(q),after=host.applyMove(review,review.effects.map(e=>e.id)),work=host.attemptWork(),history=host.history();
+    const result={project:after.document.project,effects:review.effects,connectivity:review.connectivity,work,history,bytes:host.save()};
+    if(!control)control={result};else assert.deepEqual(result,control.result);
+    if(tiles===128&&!researchHistoryProofReuse){
+     assert.throws(()=>host.undo(),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+     assert.equal(host.view(),after);assert.deepEqual(host.history(),history);continue;
+    }
+    let start=performance.now();const undone=host.undo(),undoMs=performance.now()-start,undo=host.historyWork();
+    assert.deepEqual(undone.document.project,base.document.project);assert.deepEqual(canonical(undone.document.project),canonical(base.document.project));
+    assert.equal(host.history().undo,0);assert.equal(host.history().redo,1);
+    start=performance.now();const redone=host.redo(),redoMs=performance.now()-start,redo=host.historyWork();
+    assert.deepEqual(redone.document.project,after.document.project);assert.deepEqual(canonical(redone.document.project),canonical(after.document.project));
+    assert.deepEqual(assertUnitedRoadNetwork(redone.document.project),assertUnitedRoadNetwork(base.document.project));
+    assert.equal(host.history().undo,1);assert.equal(host.history().redo,0);
+    for(const row of [undo,redo]){
+     assert.equal(row.success,true);assert.equal(row.limit,4000000);assert(row.spent<row.limit);
+     if(researchHistoryProofReuse){
+      assert.deepEqual(row.proofReuse,{fresh:2,reused:2,fallbacks:0});
+      for(const kind of ['stored-expected','stored-target'])assert(row.scopes.some(s=>s.kind===kind&&s.success&&s.index.calls>0));
+     }
+    }
+    if(!researchHistoryProofReuse){control.undo=undo;control.redo=redo;}
+    else{
+     if(tiles===16){assert(undo.spent<control.undo.spent);assert(redo.spent<control.redo.spent);}
+     // A second complete cycle must freshly validate both snapshots again.
+     assert.deepEqual(host.undo().document.project,base.document.project);assert.deepEqual(host.historyWork().proofReuse,{fresh:2,reused:2,fallbacks:0});
+     for(const kind of ['stored-expected','stored-target'])assert(host.historyWork().scopes.some(s=>s.kind===kind&&s.success&&s.index.calls>0));
+     assert.deepEqual(host.redo().document.project,after.document.project);assert.deepEqual(host.historyWork().proofReuse,{fresh:2,reused:2,fallbacks:0});
+     for(const kind of ['stored-expected','stored-target'])assert(host.historyWork().scopes.some(s=>s.kind===kind&&s.success&&s.index.calls>0));
+    }
+    console.log('ROYAL_REPLAY_PROOF_WITNESS '+JSON.stringify({buildings:input.counts.buildings,strategy:review.strategy,researchHistoryProofReuse,undo,undoMs,redo,redoMs}));
+   }
+  }
+ }
+ assert.throws(()=>nwCreatePreviewHost({researchHistoryProofReuse:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreateEditorHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchHistoryScribe:true,researchHistoryProofReuse:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
+
+test('Royal Integration VII: changed allocation retains full replay law and consumed IDs',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(16,{admission:'grid'});let n=10000;
+ const host=nwCreatePreviewHost({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,researchHistoryProofReuse:true,entropy:()=>String(++n).padStart(32,'0')});
+ host.open(input.bytes);const original=host.view();host.prepareJurisdiction();const move=host.previewCoordinated(input.requests.move),moved=host.applyMove(move,move.effects.map(e=>e.id));
+ const road=host.previewRoad({operation:'road-draw',nodes:[{x:500,y:500},{x:540,y:500}],width:6}),drawn=host.applyMove(road,road.effects.map(e=>e.id)),allocation=drawn.document.project.world.allocation;
+ const withAllocation=project=>({...project,world:{...project.world,allocation}});
+ assert.deepEqual(host.undo().document.project,withAllocation(moved.document.project));
+ assert.deepEqual(host.undo().document.project,withAllocation(original.document.project));
+ assert.deepEqual(host.historyWork().proofReuse,{fresh:2,reused:0,fallbacks:2});
+ for(const kind of ['live-base-law','target-law'])assert(host.historyWork().scopes.some(s=>s.kind===kind&&s.success&&s.index.calls>0));
+ assert.deepEqual(host.redo().document.project,withAllocation(moved.document.project));assert.deepEqual(host.historyWork().proofReuse,{fresh:2,reused:0,fallbacks:2});
+ assert.deepEqual(host.redo().document.project,drawn.document.project);nwValidateRelationships(host.view().document.project,nwCreateStructureMeter());
+});
+
+test('Royal Integration VII: altered replay inputs fail exact reuse and preserve accepted state',async()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const create=await calamityHostFactory(),input=unitedCityFixture(16,{admission:'grid'});
+ for(const direction of ['undo','redo'])for(const stage of ['live-base-law','target-law'])for(const fault of ['geometry','budget','exception']){
+  let n=10000,armed=false,hits=0;const injected=new Error('Replay proof fault');
+  const host=create({...common,researchJurisdictionProof:true,researchJurisdictionScribe:true,researchJurisdictionLifecycle:true,researchHistoryScribe:true,researchHistoryProofReuse:true,entropy:()=>String(++n).padStart(32,'0'),historyTamper(kind,project,m){
+   if(!armed||kind!==stage)return project;
+   hits++;if(fault==='budget')m.spend(m.snapshot().remaining+1);if(fault==='exception')throw injected;
+   // Structurally valid changed geometry: exact equality must fail and
+   // full relationship law must catch the disconnected entrance.
+   return {...project,world:{...project.world,entities:project.world.entities.map(e=>e.id===input.requests.move.targetId?{...e,geometry:{...e.geometry,transform:{...e.geometry.transform,x:e.geometry.transform.x+1000}}}:e)}};
+  }});
+  host.open(input.bytes);const original=host.view();host.prepareJurisdiction();const review=host.previewCoordinated(input.requests.move),after=host.applyMove(review,review.effects.map(e=>e.id));
+  if(direction==='redo')host.undo();
+  const base=host.view(),history=host.history(),bytes=nwCanonicalWorldBytes(base.document.project);armed=true;
+  assert.throws(()=>host[direction](),e=>nwGetDiagnostic(e)?.code===(fault==='budget'?'RESOURCE_EXHAUSTED':'INTERNAL_VERIFICATION_DEFECT'));
+  armed=false;assert.equal(hits,1);assert.equal(host.view(),base);assert.deepEqual(host.history(),history);assert.deepEqual(nwCanonicalWorldBytes(host.view().document.project),bytes);
+  const failed=host.historyWork();assert.equal(failed.success,false);assert.equal(failed.proofReuse.fresh,2);
+  if(fault==='geometry')assert.equal(failed.proofReuse.fallbacks,1);
+  const result=host[direction]();assert.deepEqual(result.document.project,(direction==='undo'?original:after).document.project);
+  assert.deepEqual(host.historyWork().proofReuse,{fresh:2,reused:2,fallbacks:0});
+ }
 });
