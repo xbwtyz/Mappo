@@ -404,3 +404,6 @@ VII-08C qualification correction — native qualification 47471663258, shard 7 j
 
 
 VII-08C qualified at f36c366 (Native Qualification 47472062642; Sentinel 47472062641). VII-08D first integration: Connected Locality is an explicit non-qualified adaptive-seal research host option requiring the existing Locality research chain. It enables detached spatial filtering only during replication candidate construction. Independent verification, Apply and replay retain their existing paths. Added exact functional copy and replay comparison and qualified-mount exclusion tests. Expanded connected city timing tournament remains next. No production activation or budget change. Ordinary qualification pending.
+
+
+VII-08D corrective qualification: Native Qualification 47472701310, shard 7 job 145524918013. Connected Locality functional copy/replay witness passed, but Royal Calamity and RC-5D genuine late-failure injection stopped at the obsolete preview-host signature anchor. Update only the test-only anchor to the new final option; all seven injection sites and failure assertions remain unchanged. Sentinel and browser passed. Correction pending ordinary qualification.
