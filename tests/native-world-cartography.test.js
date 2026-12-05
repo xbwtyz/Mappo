@@ -1041,3 +1041,51 @@ test('Local Guardians: immutable baseline and exact narrow changed geometry witn
   }
  }
 });
+
+
+// Service Districts: full immutable baseline, local forward and reverse
+// obstruction checks, independent fresh full-world law for each candidate.
+test('Royal Service Districts: local relationship law preserves terminals and reverse obstructions',async()=>{
+ const {nwCreateResearchLocalRelationships}=await import('../src/native/world-relationships.js');
+ const {buildUnitedCityDocument,withUnitedAdmissionGrid}=await import('../scripts/development/royal-connected-fixture.mjs');
+ const {nwGeometryWorldPolygons}=await import('../src/native/world-geometry.js');
+ const freeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
+ const setup=(tiles,obstacle=false)=>{
+  const {document,requests,counts}=buildUnitedCityDocument(tiles),base=document.project;
+  const target=base.world.entities.find(e=>e.id===requests.move.targetId),binding=base.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===target.id),path=base.world.entities.find(e=>e.id===binding.targetId);
+  let obstacleId=null;
+  if(obstacle){
+   const poly=nwGeometryWorldPolygons(target,nwCreateStructureMeter()).flatMap(p=>p.outer),x=(Math.min(...poly.map(p=>p.x))+Math.max(...poly.map(p=>p.x)))/2,y=Math.max(...poly.map(p=>p.y))+.5;
+   const ns=base.world.allocation.namespaces[0];obstacleId='e:'+ns.namespace+':'+(++ns.highWater);
+   base.world.entities.push({...structuredClone(path),id:obstacleId,geometry:{kind:'freePath',points:[{x:x-.25,y,z:0},{x:x+.25,y,z:0}]},payload:{...path.payload,width:.1}});
+  }
+  freeze(base);
+  const tr=target.geometry.transform;
+  const stage=(dx,dy)=>({...base,world:{...base.world,entities:base.world.entities.map(e=>{
+   if(e===target)return {...e,geometry:{...e.geometry,transform:{...tr,x:tr.x+dx,y:tr.y+dy}}};
+   if(e===path)return {...e,geometry:{...e.geometry,points:e.geometry.points.map((p,i)=>i===(binding.payload.providerPort.end==='start'?0:e.geometry.points.length-1)?{...p,x:p.x+dx,y:p.y+dy}:p)}};
+   return e;
+  })}});
+  return {base,stage,counts,obstacleId,targetId:target.id};
+ };
+ for(const [tiles,obstacle] of [[1,false],[16,false],[64,false],[128,false],[1,true]]){
+  const {base,stage,counts,obstacleId,targetId}=setup(tiles,obstacle),bm=nwCreateStructureMeter();
+  let now=performance.now();const district=nwCreateResearchLocalRelationships(base,bm),buildMs=performance.now()-now;
+  for(const [kind,project,expected] of obstacle?[['reverse-obstruction',stage(0,1),'RELATIONSHIP_CONFLICT']]:[['clear',stage(0,1),'passed'],['terminal',stage(1,0),'RELATIONSHIP_CONFLICT']]){
+   const lm=nwCreateStructureMeter(),fm=nwCreateStructureMeter();
+   let local=null,full=null,ld=null,fd=null;
+   now=performance.now();try{local=district.validate(project,lm);assert(local);}catch(e){ld=nwGetDiagnostic(e);if(!ld)throw e;}const localMs=performance.now()-now;
+   now=performance.now();try{full=withUnitedAdmissionGrid(fm,()=>nwValidateRelationships(project,fm));}catch(e){fd=nwGetDiagnostic(e);if(!fd)throw e;}const fullMs=performance.now()-now;
+   assert.equal(ld?.code??'passed',expected,kind);assert.equal(ld?.code,fd?.code,kind);
+   if(local){assert.equal(local.entityCount,full.entityCount);assert.equal(local.relationCount,full.relationCount);}
+   if(obstacle){assert(ld.affectedRecordIds.includes(obstacleId));assert(ld.affectedRecordIds.includes(targetId));assert(fd.affectedRecordIds.includes(obstacleId));}
+   console.log('ROYAL_DISTRICT_WITNESS '+JSON.stringify({buildings:counts.buildings,kind,status:expected,build:bm.snapshot().spent,buildMs,local:lm.snapshot().spent,full:fm.snapshot().spent,localMs,fullMs,buildingVisits:local?.buildingVisits,roadVisits:local?.roadVisits,reversePathVisits:local?.reversePathVisits}));
+  }
+  if(!obstacle){
+   const clear=stage(0,1),road=base.world.entities.find(e=>e.kind==='road');
+   assert.equal(district.validate({...clear,world:{...clear.world,entities:clear.world.entities.map(e=>e.id===road.id?{...e,payload:{...e.payload,width:e.payload.width+1}}:e)}}),null);
+   assert.throws(()=>district.validate(clear,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+   assert.equal(district.validate(clear).stage,'research-local-relationships');
+  }
+ }
+});

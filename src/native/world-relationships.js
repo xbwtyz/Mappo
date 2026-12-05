@@ -4,7 +4,7 @@ import { NwDiagnosticError,nwGetDiagnostic,nwIsEngineRefusal } from './world-dia
 // NW-01c C: native relation and initial authority semantics, read-only.
 // Not an Apply gate: trusted session, deltas and lifecycle remain NW-04/07.
 import { nwCreateStructureMeter } from './world-structure.js';
-import { nwValidateGeometryForReview,nwReviewObstructionMode,nwRecordReviewObstructions,nwBeginReviewObstructions,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation,nwBuildObstructionGrid,nwQueryObstructionGrid } from './world-geometry.js';
+import { nwValidateGeometryForReview,nwReviewObstructionMode,nwRecordReviewObstructions,nwBeginReviewObstructions,nwOrientation,nwSegmentRelation,nwGeometryPointLocation,nwGeometryWorldPolygons,nwGeometryPathHitsPolygons,nwGeometrySegmentsNear,nwEntranceFacePosition,nwRoadCentreline,nwRoadSegmentLength,nwRoadSegmentMetrics,nwRoadLocateStation,nwBuildObstructionGrid,nwQueryObstructionGrid,nwCreateResearchLocalGeometry,nwCreateGeometryIndexContext,nwOpenGeometryReview,nwResetGeometryIndexContext } from './world-geometry.js';
 
 const NW_ACCESS_TOL=0.001;
 function nwLawFail(message,code='RELATIONSHIP_CONFLICT',evidence={}){throw new NwDiagnosticError(code,('Native world relationships: '+message).slice(0,1000),evidence,'relationships');}
@@ -474,6 +474,86 @@ export function nwValidateRelationships(project,m=nwCreateStructureMeter(),{stri
  const seal=NW_CANONICAL_SEALS.get(m);
  if(seal?.phase==='verify'&&seal.immutable&&seal.project===project&&strictConnectivity===false&&(seal.researchGrid?obstructionMode==='grid'&&NW_RESEARCH_RELATIONSHIP_GRID.has(m):obstructionMode==='bounds')&&nwReviewObstructionMode(m)==='bounds'&&!obstructionTelemetry)seal.validated=true;
  return result;
+}
+// Detached Service Districts experiment. Never installed on a host,
+// never eligible for a canonical seal or an externally supplied receipt.
+// Full baseline relationship law and immutable geometry guardian first.
+export function nwCreateResearchLocalRelationships(base,m=nwCreateStructureMeter()){
+ const guardian=nwCreateResearchLocalGeometry(base,m),token=nwCreateGeometryIndexContext(),scope=nwOpenGeometryReview(m,token);
+ try{nwWithResearchRelationshipGrid(m,()=>nwValidateRelationships(base,m));}
+ finally{scope.close();nwResetGeometryIndexContext(token);}
+ const es=new Map(),bindings=new Map(),connections=new Map(),consumers=new Map(),buildings=[],roads=[],paths=[];
+ function add(map,key,value){m.spend();const rows=map.get(key)||[];rows.push(value);map.set(key,rows);}
+ for(const e of base.world.entities){m.spend();es.set(e.id,e);}
+ const padBox=(b,p)=>({minX:b.minX-p-1e-7,minY:b.minY-p-1e-7,maxX:b.maxX+p+1e-7,maxY:b.maxY+p+1e-7});
+ for(const e of es.values()){
+  m.spend();
+  if(e.kind==='building'){
+   const polygons=nwGeometryWorldPolygons(e,m),box=nwLawObstructionBox(polygons.map(p=>{m.spend();return p.outer;}),m);
+   buildings.push({id:e.id,box,polygons});
+  }else if(e.kind==='road'){
+   const points=nwRoadCentreline(e,es),box=nwLawObstructionBox([points],m);
+   roads.push({id:e.id,road:e,points,box:padBox(box,e.payload.width/2)});
+  }else if(e.kind==='accessPath'){
+   const box=nwLawObstructionBox([e.geometry.points],m);
+   paths.push({id:e.id,path:e,box:padBox(box,e.payload.width/2)});
+  }
+ }
+ for(const r of base.world.relations){
+  m.spend();if(r.kind==='access-binding'){add(bindings,r.sourceId,r);add(consumers,r.targetId,r);}
+  else if(r.kind==='connection')add(connections,r.sourceId,r);
+ }
+ const bg=nwBuildObstructionGrid(buildings,m),rg=nwBuildObstructionGrid(roads,m),pg=nwBuildObstructionGrid(paths,m);
+ return Object.freeze({
+  validate(project,q=nwCreateStructureMeter()){
+   const geometry=guardian.validate(project,q);if(!geometry)return null;
+   const id=geometry.buildingId,pathId=geometry.pathId,own=bindings.get(id)||[],served=consumers.get(pathId)||[],priorConnections=connections.get(pathId)||[];
+   if(own.length!==1||served.length!==1||served[0]!==own[0]||priorConnections.length!==1)return null;
+   const binding=own[0];
+   let moved=null,path=null,connection=null;
+   for(const e of project.world.entities){
+    q.spend();if(e.id===id)moved=e;else if(e.id===pathId)path=e;
+   }
+   for(const r of project.world.relations){
+    q.spend();if(r.kind==='connection'&&r.sourceId===pathId){if(connection)return null;connection=r;}
+   }
+   if(!moved||!path||!connection||connection.id!==priorConnections[0].id)return null;
+   const road=es.get(connection.targetId);
+   if(road?.kind!=='road'||road.payload.rights!=='public'||path.payload.rights!=='public')nwLawFail('ineligible access terminal');
+   if(binding.payload.providerPort.end===connection.payload.sourcePort.end)nwLawFail('required route does not terminate at eligible road');
+   const points=nwLawPathFrom(path,binding.payload.providerPort.end),radius=path.payload.width/2;
+   const entry=nwLawEntrance(moved,binding.payload.entrance,q);
+   if(!nwLawSame(entry,points[0]))nwLawFail('entrance and path endpoint do not coincide');
+   const station=nwLawStation(road,connection.payload.targetPort,es,q);
+   try{nwLawRoadClear(points,radius,station,road,es,q);}catch(error){nwLawInvolved(error,[pathId,road.id]);}
+   const polygons=nwGeometryWorldPolygons(moved,q);
+   try{nwLawBuildingEntranceClear(points,radius,moved,binding.payload.entrance,polygons,q);}catch(error){nwLawInvolved(error,[pathId,id]);}
+   const pathBox=nwLawObstructionBox([points],q),movedBox=nwLawObstructionBox(polygons.map(p=>{q.spend();return p.outer;}),q);
+   const bh=nwQueryObstructionGrid(bg,pathBox,radius,q),rh=nwQueryObstructionGrid(rg,pathBox,radius,q),ph=nwQueryObstructionGrid(pg,movedBox,0,q);
+   let buildingVisits=0,roadVisits=0,reversePathVisits=0;
+   // All unrelated buildings and roads against the changed route. The
+   // moved consumer is checked directly above, never through its old box.
+   for(const i of bh??buildings.keys()){
+    q.spend();const b=buildings[i];if(b.id===id)continue;buildingVisits++;
+    if(nwLawObstructionMayMeet(pathBox,b.box,radius)&&nwGeometryPathHitsPolygons(points,radius,b.polygons,q))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[pathId,b.id]});
+   }
+   for(const i of rh??roads.keys()){
+    q.spend();const r=roads[i];if(r.id===road.id)continue;roadVisits++;
+    if(!nwLawObstructionMayMeet(pathBox,r.box,radius))continue;
+    for(let a=0;a<points.length-1;a++)for(let b=0;b<r.points.length-1;b++){
+     q.spend();if(nwGeometrySegmentsNear(points[a],points[a+1],r.points[b],r.points[b+1],radius+r.road.payload.width/2,q))nwLawFail('access route intersects unrelated road','RELATIONSHIP_CONFLICT',{affectedRecordIds:[pathId,r.id]});
+    }
+   }
+   // Reverse obstruction: every unchanged route whose full swept envelope
+   // may meet the moved building, including unbound or remote-owned paths.
+   // Baseline full law proves all other unchanged pair checks.
+   for(const i of ph??paths.keys()){
+    q.spend();const r=paths[i];if(r.id===pathId)continue;reversePathVisits++;
+    if(nwLawObstructionMayMeet(movedBox,r.box,0)&&nwGeometryPathHitsPolygons(r.path.geometry.points,r.path.payload.width/2,polygons,q))nwLawFail('access route obstructed by building','RELATIONSHIP_CONFLICT',{affectedRecordIds:[r.id,id]});
+   }
+   return Object.freeze({stage:'research-local-relationships',entityCount:geometry.entityCount,relationCount:geometry.relationCount,geometry,buildingVisits,roadVisits,reversePathVisits,fallbacks:Number(bh===null)+Number(rh===null)+Number(ph===null),work:q.snapshot()});
+  }
+ });
 }
 const NW_LAW_ACTIONS=Object.freeze({
  translate:['pose'],reshape:['geometry'],connect:['function'],detach:['function'],rebind:['function'],

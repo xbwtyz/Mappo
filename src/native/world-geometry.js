@@ -757,7 +757,7 @@ export function nwCreateResearchLocalGeometry(base,m=nwCreateStructureMeter()){
      q.spend();if(nwGeoRoadHitsPolygon(road,p,q))nwGeoFail('road intersects building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id,moved.id]});
     }
    }
-   return Object.freeze({stage:'research-local-geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,baselineEntities:baseline.entityCount,buildingVisits,roadVisits,fallbacks:Number(bh===null)+Number(rh===null),work:q.snapshot()});
+   return Object.freeze({stage:'research-local-geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,baselineEntities:baseline.entityCount,buildingId:building.id,pathId:bindings[0].targetId,buildingVisits,roadVisits,fallbacks:Number(bh===null)+Number(rh===null),work:q.snapshot()});
   }
  });
 }
