@@ -422,6 +422,34 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       }
       engine.gatehouse={planned:gatehouseKeys.length,observed:gatehouse.rows.length,accepted:gatehouse.rows.filter(r=>r.status==='accepted').length,preparation:gatehouse.preparation,rows:gatehouse.rows};
       await copyFile(join(folder,'royal-gatehouse.json'),join(dir,'royal-gatehouse.json'));
+      const live=JSON.parse(await readFile(join(folder,'royal-live-gatehouse.json'),'utf8'));
+      const liveKeys=[16,32,64,128].flatMap(tiles=>['reference','live-grid'].map(contender=>({tiles,buildings:tiles*8,contender})));
+      if(live.source!==source||!equal(live.timing,connected.timing)||!Array.isArray(live.rows)||!equal(live.rows.map(({tiles,buildings,contender})=>({tiles,buildings,contender})),liveKeys))throw Error('Live Gatehouse coverage mismatch');
+      for(const row of live.rows){
+       const archive=gatehouse.rows.filter(r=>r.tiles===row.tiles),encoded=archive.find(r=>r.phase==='encode'&&r.status==='accepted'),decoded=archive.find(r=>r.phase==='decode'&&r.status==='accepted'),p=gatehouse.preparation.find(v=>v.tiles===row.tiles);
+       if(!Array.isArray(row.steps))throw Error('Live Gatehouse steps missing');
+       if(!encoded||!decoded){if(row.status!=='blocked'||row.steps.length||row.reason!==(encoded?'no-decoded-archive':'no-encoded-archive'))throw Error('Live Gatehouse blocked outcome mismatch');continue;}
+       if(row.bytes!==encoded.bytes||row.sha256!==encoded.sha256||!['accepted','resource-refusal'].includes(row.status))throw Error('Live Gatehouse archive identity mismatch');
+       const phases=['open','save','reopen'],at=phases.indexOf(row.phase);
+       if(at<0)throw Error('Live Gatehouse phase invalid');
+       validTiming(row,phases.slice(0,at+1));
+       if(row.status==='accepted'){
+        if(at!==2||!equal(row.steps,phases)||row.exactRoundTrip!==true)throw Error('Live Gatehouse exact replay missing');
+       }else if(!equal(row.steps,phases.slice(0,at))||row.code!=='RESOURCE_EXHAUSTED'||row.atomic!==true)throw Error('Live Gatehouse atomic refusal missing');
+       const bounded=v=>Number.isSafeInteger(v)&&v>0&&v<=6000000;
+       if(row.steps.includes('open')){
+        if(!bounded(row.adoptionWork)||!equal(row.network,p.counts)||row.renderPlan?.roads!==p.counts.roads||row.renderPlan?.paths!==p.counts.accessPaths||row.renderPlan?.junctions!==p.counts.junctions||row.renderPlan?.areas!==p.counts.entities-p.counts.roads-p.counts.accessPaths-p.counts.junctions)throw Error('Live Gatehouse adoption proof missing');
+       }
+       if(row.steps.includes('save')&&row.savedSha256!==row.sha256)throw Error('Live Gatehouse archive replay changed');
+       if(row.steps.includes('reopen')&&!bounded(row.reopenWork))throw Error('Live Gatehouse readoption evidence missing');
+       if(row.contender==='live-grid'){
+        const control=live.rows.find(v=>v.tiles===row.tiles&&v.contender==='reference');
+        if(control.status==='accepted'&&(row.status!=='accepted'||row.parity!=='exact'))throw Error('Live Gatehouse reference parity regression');
+        if(control.steps.includes('open')&&!row.steps.includes('open'))throw Error('Live Gatehouse open regression');
+       }
+      }
+      engine.liveGatehouse={planned:liveKeys.length,observed:live.rows.length,opened:live.rows.filter(r=>r.steps.includes('open')).length,accepted:live.rows.filter(r=>r.status==='accepted').length,rows:live.rows};
+      await copyFile(join(folder,'royal-live-gatehouse.json'),join(dir,'royal-live-gatehouse.json'));
      }catch(e){fail('engine living cities',String(e.message));}
     }
     if(r.summary?.coverageComplete!==true||r.refusals.length||r.failures.length)fail(label,'Engine coverage/refusal/failure gate');
@@ -448,7 +476,7 @@ if(witnessCount!==expectedWitness)fail('engine witness','Independent geometry wi
 if(!sensitivityComplete)fail('engine sensitivity','Missing, inconclusive or surviving mutants: '+engine.sensitivity.filter(r=>!['detected-by-assertion','detected-by-engine-rejection'].includes(r.status)).map(r=>r.id+' ('+r.status+')').join(', '));
 const urbanStatuses=engine.urban.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{}),urbanComplete=engine.urban.length===p.count*urbanTrials.length&&engine.urban.every(r=>['accepted','expected-refusal'].includes(r.status));
 if(!urbanComplete)fail('engine urban','Urban coverage requires review: '+JSON.stringify(urbanStatuses));
-engine.summary={...(profile==='deep'?{living:engine.living??null,livingCities:engine.livingCities??null,unitedNeighborhoods:engine.unitedNeighborhoods??null,treasury:engine.treasury??null,unitedKingdom:engine.unitedKingdom??null,gatehouse:engine.gatehouse??null,immortal:engine.immortal??null,thousand:engine.thousand??null,multiplicationIV:engine.multiplicationIV??null,census:engine.census??null,multiplicationII:engine.multiplicationII??null,multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+engine.summary={...(profile==='deep'?{living:engine.living??null,livingCities:engine.livingCities??null,unitedNeighborhoods:engine.unitedNeighborhoods??null,treasury:engine.treasury??null,unitedKingdom:engine.unitedKingdom??null,gatehouse:engine.gatehouse??null,liveGatehouse:engine.liveGatehouse??null,immortal:engine.immortal??null,thousand:engine.thousand??null,multiplicationIV:engine.multiplicationIV??null,census:engine.census??null,multiplicationII:engine.multiplicationII??null,multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 const keys=browser.cases.flatMap(r=>r.keys);
 browser.summary={passed:browser.cases.filter(r=>r.status==='passed').length,failed:browser.cases.filter(r=>r.status==='failed').length,keys:keys.reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:keys.filter(r=>r.status==='committed').length,canceled:keys.filter(r=>r.status==='canceled').length};
 if(browser.cases.length!==browser.plannedCases||browser.summary.committed+browser.summary.canceled!==browser.plannedCases*p.keyTrials||['a','d','w','s'].some(k=>browser.summary.keys[k]!==browser.plannedCases*p.keyTrials/4))fail('browser aggregate','Global mounted coverage incomplete');

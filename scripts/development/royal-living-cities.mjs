@@ -16,9 +16,9 @@ const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows},null,2)+'\n');
 const code=e=>nwGetDiagnostic(e)?.code;
-function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null,relationshipGrid=false,highwayProofGrid=false,doubleWork=false){
+function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null,relationshipGrid=false,highwayProofGrid=false,doubleWork=false,admissionGrid=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius,researchRelationshipGrid:relationshipGrid,researchHighwayProofGrid:highwayProofGrid,researchDoubleWork:doubleWork}):nwCreateEditorHost(options);
+ return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius,researchRelationshipGrid:relationshipGrid,researchHighwayProofGrid:highwayProofGrid,researchDoubleWork:doubleWork,researchAdmissionGrid:admissionGrid}):nwCreateEditorHost(options);
 }
 function fixture(population){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'Living Cities'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -363,7 +363,8 @@ assert.equal(united.length,32);assert.equal(unitedPreparation.length,4);
 // VII-09D: one detached document per population. Identical inputs to both
 // encoders; both decoders receive identical bytes from a successful encoder.
 // No host adoption, scope reuse, changed limits, or skipped validation.
-const gatehouse=[],gatehousePreparation=[];
+const gatehouse=[],gatehousePreparation=[],liveGatehouse=[];
+const saveLiveGatehouse=()=>writeFile(dir+'/royal-live-gatehouse.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows:liveGatehouse},null,2)+'\n');
 const saveGatehouse=()=>writeFile(dir+'/royal-gatehouse.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,preparation:gatehousePreparation,rows:gatehouse},null,2)+'\n');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 function gatehouseAttempt(row,fn){
@@ -377,7 +378,7 @@ for(const tiles of [16,32,64,128]){
  const preparation={tiles,buildings:tiles*8};
  const input=timed(preparation,'fixture',()=>buildUnitedCityDocument(tiles));preparation.counts=input.counts;
  gatehousePreparation.push(preparation);await saveGatehouse();
- let scanBytes=null,gridBytes=null,scanDocument=null;
+ let scanBytes=null,gridBytes=null,scanDocument=null,gridDocument=null;
  for(const contender of ['scan','grid']){
   const row={tiles,buildings:tiles*8,phase:'encode',contender};
   const bytes=gatehouseAttempt(row,m=>encodeUnitedAdmission(input.document,m,contender));
@@ -400,11 +401,55 @@ for(const tiles of [16,32,64,128]){
     // only canonical inventory ordering, never vertex or route ordering.
     const normalize=d=>{const x=structuredClone(d),w=x.project.world;const order=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;w.entities.sort(order);w.relations.sort(order);return x;};
     assert.deepEqual(normalize(result.document),normalize(input.document),'Decoded source changed');row.sourceParity='exact';
-    if(contender==='scan')scanDocument=result.document;
+    if(contender==='scan')scanDocument=result.document;else gridDocument=result.document;
    }
    if(contender==='grid'&&scanDocument){assert(result,'Grid decode admission regression');assert.deepEqual(result.document,scanDocument);row.parity='exact';}
   }
   gatehouse.push(row);await saveGatehouse();console.log('ROYAL_GATEHOUSE '+JSON.stringify(row));
  }
+
+ // VII-09F: identical incoming bytes; the qualified host is the control.
+ // Warm fact registration, independent adoption and render plan creation
+ // are included. Save and reopen are separate synchronous timings.
+ let control=null,controlRow=null;
+ for(const contender of ['reference','live-grid']){
+  const row={tiles,buildings:tiles*8,contender,steps:[]};
+  const expected=scanDocument??gridDocument;
+  let outcome=null;
+  if(!bytes||!expected){row.status='blocked';row.reason=!bytes?'no-encoded-archive':'no-decoded-archive';}
+  else{
+   row.bytes=bytes.byteLength;row.sha256=digest(bytes);
+   const h=contender==='reference'?host(false):host(true,true,true,'adaptive-seal',false,null,false,false,false,true);
+   h.generate({preset:'small',seed:42,name:'Gatehouse control'});
+   let before=h.view(),history=h.history(),facts=h.factStats(),opened=null,saved=null;
+   try{
+    row.phase='open';opened=timed(row,'open',()=>h.open(bytes));
+    assert.equal(h.view(),opened);assert.equal(opened.revision,before.revision+1);assert.notEqual(opened.session,before.session);
+    assert.deepEqual(opened.document,expected);assert.deepEqual(assertUnitedRoadNetwork(opened.document.project),input.counts);
+    assert.equal(h.history().undo,0);assert.equal(h.history().redo,0);
+    row.adoptionWork=h.factStats().adoptionWork;row.network=input.counts;
+    row.renderPlan={areas:opened.plan.areas.length,roads:opened.plan.roads.length,paths:opened.plan.paths.length,junctions:opened.plan.junctions.length};
+    assert.equal(row.renderPlan.roads,input.counts.roads);assert.equal(row.renderPlan.paths,input.counts.accessPaths);assert.equal(row.renderPlan.junctions,input.counts.junctions);
+    row.steps.push('open');before=h.view();history=h.history();facts=h.factStats();
+    row.phase='save';saved=timed(row,'save',()=>h.save());assert.deepEqual(saved,bytes);
+    assert.equal(h.view(),before);assert.deepEqual(h.history(),history);assert.deepEqual(h.factStats(),facts);
+    row.savedSha256=digest(saved);row.steps.push('save');
+    row.phase='reopen';const reopened=timed(row,'reopen',()=>h.open(saved));
+    assert.equal(h.view(),reopened);assert.equal(reopened.revision,before.revision+1);assert.notEqual(reopened.session,before.session);
+    assert.deepEqual(reopened.document,opened.document);assert.deepEqual(reopened.plan,opened.plan);assert.deepEqual(assertUnitedRoadNetwork(reopened.document.project),input.counts);
+    assert.equal(h.history().undo,0);assert.equal(h.history().redo,0);
+    row.reopenWork=h.factStats().adoptionWork;row.steps.push('reopen');row.status='accepted';row.exactRoundTrip=true;
+    outcome={document:reopened.document,plan:reopened.plan};
+   }catch(e){
+    const d=nwGetDiagnostic(e);if(d?.code!=='RESOURCE_EXHAUSTED')throw e;
+    assert.equal(h.view(),before);assert.deepEqual(h.history(),history);assert.deepEqual(h.factStats(),facts);
+    row.status='resource-refusal';row.code=d.code;row.diagnosticWork=d.work??null;row.atomic=true;
+   }
+  }
+  if(contender==='reference'){control=outcome;controlRow=row;}
+  else if(control){assert(outcome,'Live Gatehouse admission regression');assert.deepEqual(outcome,control);row.parity='exact';}
+  else if(controlRow.steps.includes('open'))assert(row.steps.includes('open'),'Live Gatehouse open regression');
+  liveGatehouse.push(row);await saveLiveGatehouse();console.log('ROYAL_LIVE_GATEHOUSE '+JSON.stringify(row));
+ }
 }
-assert.equal(gatehouse.length,16);assert.equal(gatehousePreparation.length,4);
+assert.equal(gatehouse.length,16);assert.equal(gatehousePreparation.length,4);assert.equal(liveGatehouse.length,8);
