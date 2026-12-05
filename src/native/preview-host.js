@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false,researchGridSeal=false,researchMovementDiscovery=null,researchMovementProofGrid=false,researchMovementBounds=false,researchMovementGrid=false,researchAdmissionGrid=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false,researchHistoryGrid=false,researchGridSeal=false,researchMovementDiscovery=null,researchMovementProofGrid=false,researchMovementBounds=false,researchMovementGrid=false,researchAdmissionGrid=false}={}){
+ if(typeof researchHistoryGrid!=='boolean'||researchHistoryGrid&&(qualifiedOnly||!researchHistoryIndex||!researchHistoryLocality||!researchAdmissionGrid||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','History grid contender is research-only');
  if(typeof researchGridSeal!=='boolean'||researchGridSeal&&(qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'||!researchThousand))throw new NwDiagnosticError('INVALID_INPUT','Grid seal contender is research-only');
  if(researchMovementDiscovery!==null&&(!['bounds','grid'].includes(researchMovementDiscovery)||!researchMovementGrid||qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Movement discovery inventory is research-only');
  if(typeof researchMovementProofGrid!=='boolean'||researchMovementProofGrid&&(!researchMovementGrid||qualifiedOnly||!researchLocality||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Movement proof grid contender is research-only');
@@ -183,7 +184,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    let token=null,scope=null,passed=false;
    try{
     if(researchHistoryIndex&&indexed){token=nwCreateGeometryIndexContext();scope=nwOpenGeometryReview(m,token,{localBase:researchHistoryLocality?base.document.project:null});}
-    const result=run();passed=true;return result;
+    const result=researchHistoryGrid&&indexed?nwWithResearchRelationshipGrid(m,run):run();passed=true;return result;
    }finally{
     scope?.close();if(token)nwResetGeometryIndexContext(token);
     historyScopes.push({kind,success:passed,work:m.snapshot().spent-before,index:scope?.stats()??null});

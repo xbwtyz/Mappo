@@ -16,9 +16,9 @@ const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows},null,2)+'\n');
 const code=e=>nwGetDiagnostic(e)?.code;
-function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null,relationshipGrid=false,highwayProofGrid=false,doubleWork=false,admissionGrid=false,movementBounds=false,movementGrid=false,movementProofGrid=false,movementDiscovery=null,gridSeal=false){
+function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null,relationshipGrid=false,highwayProofGrid=false,doubleWork=false,admissionGrid=false,movementBounds=false,movementGrid=false,movementProofGrid=false,movementDiscovery=null,gridSeal=false,historyGrid=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius,researchRelationshipGrid:relationshipGrid,researchHighwayProofGrid:highwayProofGrid,researchDoubleWork:doubleWork,researchAdmissionGrid:admissionGrid,researchMovementBounds:movementBounds,researchMovementGrid:movementGrid,researchMovementProofGrid:movementProofGrid,researchMovementDiscovery:movementDiscovery,researchGridSeal:gridSeal}):nwCreateEditorHost(options);
+ return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius,researchRelationshipGrid:relationshipGrid,researchHighwayProofGrid:highwayProofGrid,researchDoubleWork:doubleWork,researchAdmissionGrid:admissionGrid,researchMovementBounds:movementBounds,researchMovementGrid:movementGrid,researchMovementProofGrid:movementProofGrid,researchMovementDiscovery:movementDiscovery,researchGridSeal:gridSeal,researchHistoryGrid:historyGrid}):nwCreateEditorHost(options);
 }
 function fixture(population){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'Living Cities'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -214,7 +214,7 @@ function neighborhoodFixture(tiles){
  return {bytes:nwEncodeNativeDocument(doc),counts,requests};
 }
 function neighborhoodTrial(row,input){
- const research=row.contender!=='reference';const h=host(research,research,research,'adaptive-seal',row.contender==='connected-locality'||row.radius!==undefined,row.radius??null,['highway-grid','highway-proof-grid','highway-grid-seal'].includes(row.contender),['highway-proof-grid','highway-grid-seal'].includes(row.contender),row.budgetFactor===2,row.liveAdmission===true,row.contender.startsWith('movement-'),row.contender.startsWith('movement-')&&row.contender!=='movement-bounds',['movement-proof-grid','movement-combined','movement-seal-bounds','movement-seal-grid'].includes(row.contender),['movement-discovery-bounds','movement-seal-bounds'].includes(row.contender)?'bounds':['movement-discovery-grid','movement-combined','movement-seal-grid'].includes(row.contender)?'grid':null,row.contender.includes('-seal'));row.phase='open';
+ const research=row.contender!=='reference';const h=host(research,research,research,'adaptive-seal',row.contender==='connected-locality'||row.radius!==undefined,row.radius??null,['highway-grid','highway-proof-grid','highway-grid-seal','highway-grid-seal-history'].includes(row.contender),['highway-proof-grid','highway-grid-seal','highway-grid-seal-history'].includes(row.contender),row.budgetFactor===2,row.liveAdmission===true,row.contender.startsWith('movement-'),row.contender.startsWith('movement-')&&row.contender!=='movement-bounds',['movement-proof-grid','movement-combined','movement-seal-bounds','movement-seal-grid'].includes(row.contender),['movement-discovery-bounds','movement-seal-bounds'].includes(row.contender)?'bounds':['movement-discovery-grid','movement-combined','movement-seal-grid'].includes(row.contender)?'grid':null,row.contender.includes('-seal'),row.contender.endsWith('-history'));row.phase='open';
  try{timed(row,'open',()=>h.open(input.bytes));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
  const base=h.view(),history=h.history(),q=input.requests[row.operation];
  if(row.connected===true)assert.deepEqual(assertUnitedRoadNetwork(base.document.project),input.counts);
@@ -462,25 +462,27 @@ for(const tiles of [16,32,64,128]){
  // VII-10B: preserve existing controls; isolate movement bounds against
  // the same research host, with live admission enabled for both contenders.
  const editInput={...input,bytes,requests:{...input.requests,'connector-split':{operation:'road-split',targetId:input.bridges[0],distance:52}}};
- const study={move:['research','movement-bounds','movement-candidate-grid','movement-proof-grid','movement-discovery-bounds','movement-discovery-grid','movement-combined','movement-seal-bounds','movement-seal-grid'],copy:['radius-100','radius-100-seal'],split:['highway-proof-grid','highway-grid-seal'],'connector-split':['highway-proof-grid','highway-grid-seal']};
+ const study={move:['research','movement-bounds','movement-candidate-grid','movement-proof-grid','movement-discovery-bounds','movement-discovery-grid','movement-combined','movement-seal-bounds','movement-seal-grid'],copy:['radius-100','radius-100-seal','radius-100-seal-history'],split:['highway-proof-grid','highway-grid-seal','highway-grid-seal-history'],'connector-split':['highway-proof-grid','highway-grid-seal','highway-grid-seal-history']};
  for(const [operation,contenders] of Object.entries(study)){
   if(tiles===128&&operation!=='move')continue;
   const controls=new Map();let acceptedOutcome=null;
   for(const contender of contenders){
    const row={tiles,buildings:tiles*8,operation,contender,connected:true,liveAdmission:true,fixtureMs:preparation.fixtureMs,counts:input.counts};
-   if(contender==='radius-100-seal')row.radius=100;
+   if(['radius-100-seal','radius-100-seal-history'].includes(contender))row.radius=100;
    if(contender==='radius-100')row.radius=100;
    let outcome=null;
    if(!bytes)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
    else{row.archiveSha256=digest(bytes);outcome=neighborhoodTrial(row,editInput);}
    if(operation==='move'||contender.includes('-seal')){
     if(contender!=='research'){
-     const key=operation==='copy'?'radius-100':operation!=='move'?'highway-proof-grid':contender==='movement-bounds'?'research':contender==='movement-candidate-grid'?'movement-bounds':contender==='movement-seal-bounds'?'movement-discovery-bounds':contender==='movement-seal-grid'?'movement-combined':'movement-candidate-grid';
+     const key=contender.endsWith('-history')?contender.slice(0,-8):operation==='copy'?'radius-100':operation!=='move'?'highway-proof-grid':contender==='movement-bounds'?'research':contender==='movement-candidate-grid'?'movement-bounds':contender==='movement-seal-bounds'?'movement-discovery-bounds':contender==='movement-seal-grid'?'movement-combined':'movement-candidate-grid';
      const {outcome:prior,row:priorRow}=controls.get(key);
      if(prior){
       assert(outcome,contender+' admission regression');assert.deepEqual(outcome,prior);row.parity='exact';
       if(priorRow.replay?.status==='passed')assert.equal(row.replay.status,'passed',contender+' replay regression');
       if(priorRow.oracle==='passed')assert.equal(row.oracle,'passed',contender+' scan oracle regression');
+       if(priorRow.gridOracle==='passed')assert.equal(row.gridOracle,'passed',contender+' grid oracle regression');
+       if(contender.endsWith('-history'))assert.deepEqual(row.work,priorRow.work,'History-only contender must preserve exact edit work');
       if(['movement-candidate-grid','movement-discovery-bounds','movement-discovery-grid'].includes(contender))assert.deepEqual(row.work.apply,priorRow.work.apply,'Discovery-only optimization must leave Apply work unchanged');
      }else if(priorRow.status==='semantic-refusal'&&row.status!=='resource-refusal'){
       assert.equal(row.status,priorRow.status);assert.equal(row.code,priorRow.code);row.parity='semantic';
@@ -495,4 +497,4 @@ for(const tiles of [16,32,64,128]){
   }
  }
 }
-assert.equal(gatehouse.length,16);assert.equal(gatehousePreparation.length,4);assert.equal(liveGatehouse.length,8);assert.equal(march.length,54);
+assert.equal(gatehouse.length,16);assert.equal(gatehousePreparation.length,4);assert.equal(liveGatehouse.length,8);assert.equal(march.length,63);

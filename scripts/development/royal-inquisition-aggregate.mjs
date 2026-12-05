@@ -451,7 +451,7 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       engine.liveGatehouse={planned:liveKeys.length,observed:live.rows.length,opened:live.rows.filter(r=>r.steps.includes('open')).length,accepted:live.rows.filter(r=>r.status==='accepted').length,rows:live.rows};
       await copyFile(join(folder,'royal-live-gatehouse.json'),join(dir,'royal-live-gatehouse.json'));
       const march=JSON.parse(await readFile(join(folder,'royal-march.json'),'utf8'));
-      const marchStudy={move:['research','movement-bounds','movement-candidate-grid','movement-proof-grid','movement-discovery-bounds','movement-discovery-grid','movement-combined','movement-seal-bounds','movement-seal-grid'],copy:['radius-100','radius-100-seal'],split:['highway-proof-grid','highway-grid-seal'],'connector-split':['highway-proof-grid','highway-grid-seal']};
+      const marchStudy={move:['research','movement-bounds','movement-candidate-grid','movement-proof-grid','movement-discovery-bounds','movement-discovery-grid','movement-combined','movement-seal-bounds','movement-seal-grid'],copy:['radius-100','radius-100-seal','radius-100-seal-history'],split:['highway-proof-grid','highway-grid-seal','highway-grid-seal-history'],'connector-split':['highway-proof-grid','highway-grid-seal','highway-grid-seal-history']};
       const marchKeys=[16,32,64,128].flatMap(tiles=>Object.entries(marchStudy).filter(([op])=>tiles!==128||op==='move').flatMap(([operation,cs])=>cs.map(contender=>({tiles,buildings:tiles*8,operation,contender}))));
       if(march.source!==source||!equal(march.timing,connected.timing)||!Array.isArray(march.rows)||!equal(march.rows.map(({tiles,buildings,operation,contender})=>({tiles,buildings,operation,contender})),marchKeys))throw Error('Royal March coverage mismatch');
       for(const row of march.rows){
@@ -471,15 +471,18 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
          if(!['passed','resource-refusal'].includes(row.gridOracle)||!Number.isSafeInteger(row.gridOracleWork)||row.gridOracleWork<0||row.gridOracleWork>6000000)throw Error('Royal March separate grid oracle missing');
         }else if(row.gridOracle!==undefined)throw Error('Royal March unexpected grid oracle');
         validReplayTiming(row.replay);
-        if(row.replay.status==='passed'&&(!equal(row.replay.steps,['undo','redo'])||row.replay.undo?.success!==true||row.replay.redo?.success!==true))throw Error('Royal March exact replay missing');
+        if(row.contender.endsWith('-history')&&[row.replay.undo,row.replay.redo,row.replay.refusalWork].filter(Boolean).some(v=>v.limit!==4000000))throw Error('Royal March history allowance changed');
+         if(row.replay.status==='passed'&&(!equal(row.replay.steps,['undo','redo'])||row.replay.undo?.success!==true||row.replay.redo?.success!==true))throw Error('Royal March exact replay missing');
         if(row.replay.status==='resource-refusal'&&(!['undo','redo'].includes(row.replay.phase)||row.replay.refusalWork?.success!==false))throw Error('Royal March replay refusal evidence missing');
-        if(['radius-100','radius-100-seal'].includes(row.contender)&&(row.radius!==100||!Number.isFinite(row.serviceDistance)||row.serviceDistance>100))throw Error('Royal March radius exceeded');
+        if(['radius-100','radius-100-seal','radius-100-seal-history'].includes(row.contender)&&(row.radius!==100||!Number.isFinite(row.serviceDistance)||row.serviceDistance>100))throw Error('Royal March radius exceeded');
        }else if(['review','apply'].includes(row.phase)&&row.work?.[row.phase]?.success!==false)throw Error('Royal March atomic refusal missing');
        if(row.operation==='move'&&row.contender!=='research'||row.contender.includes('-seal')){
-        const expectedControl=row.operation==='copy'?'radius-100':row.operation!=='move'?'highway-proof-grid':row.contender==='movement-bounds'?'research':row.contender==='movement-candidate-grid'?'movement-bounds':row.contender==='movement-seal-bounds'?'movement-discovery-bounds':row.contender==='movement-seal-grid'?'movement-combined':'movement-candidate-grid';
+        const expectedControl=row.contender.endsWith('-history')?row.contender.slice(0,-8):row.operation==='copy'?'radius-100':row.operation!=='move'?'highway-proof-grid':row.contender==='movement-bounds'?'research':row.contender==='movement-candidate-grid'?'movement-bounds':row.contender==='movement-seal-bounds'?'movement-discovery-bounds':row.contender==='movement-seal-grid'?'movement-combined':'movement-candidate-grid';
         if(row.comparedTo!==expectedControl)throw Error('Royal March movement comparator mismatch');
         const control=march.rows.find(v=>v.tiles===row.tiles&&v.operation===row.operation&&v.contender===expectedControl);
         if(control.oracle==='passed'&&row.oracle!=='passed')throw Error('Royal March movement scan oracle regression');
+         if(control.gridOracle==='passed'&&row.gridOracle!=='passed')throw Error('Royal March grid oracle regression');
+         if(row.contender.endsWith('-history')&&control.status==='accepted'&&!equal(row.work,control.work))throw Error('Royal March history-only edit work changed');
         if(['movement-candidate-grid','movement-discovery-bounds','movement-discovery-grid'].includes(row.contender)&&control.status==='accepted'&&!equal(row.work?.apply,control.work?.apply))throw Error('Royal discovery-only Apply work changed');
         if(control.status==='accepted'&&(row.status!=='accepted'||row.parity!=='exact'))throw Error('Royal March movement parity regression');
         if(control.replay?.status==='passed'&&row.replay?.status!=='passed')throw Error('Royal March movement replay regression');

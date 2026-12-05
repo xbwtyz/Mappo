@@ -2618,3 +2618,35 @@ test('Royal Grid Seal Battalion: move, copy and road split independently preserv
  }
  assert.throws(()=>nwCreatePreviewHost({...common,researchGridSeal:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+test('Royal Reclamation: fresh history grids preserve exact allocation-monotone replay of sealed copy and splits',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true};
+ const input=unitedCityFixture(16,{admission:'grid'});
+ for(const [op,options] of [['copy',{researchConnectedLocality:true,researchAccessRadius:100}],['split',{researchRelationshipGrid:true,researchHighwayProofGrid:true}],['connector-split',{researchRelationshipGrid:true,researchHighwayProofGrid:true}]]){
+  let control=null;
+  for(const researchHistoryGrid of [false,true]){
+   let n=10000;const h=nwCreatePreviewHost({...common,...options,researchHistoryGrid,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   h.open(input.bytes);const base=h.view(),history=h.history(),q=op==='connector-split'?{operation:'road-split',targetId:input.bridges[0],distance:52}:input.requests[op];
+   const r=op==='copy'?h.previewReplication(q):h.previewRoad(q);
+   assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+   const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
+   const expectedUndo={...base.document.project,world:{...base.document.project.world,allocation:after.document.project.world.allocation}};
+   const undone=h.undo(),undo=h.historyWork();
+   assert.deepEqual(undone.document.project,expectedUndo);
+   assert.equal(h.history().undo,0);assert.equal(h.history().redo,1);
+   nwValidateRelationships(undone.document.project,nwCreateStructureMeter());
+   const redone=h.redo(),redo=h.historyWork();
+   assert.deepEqual(redone.document.project,after.document.project);
+   assert.equal(h.history().undo,1);assert.equal(h.history().redo,0);
+   nwValidateRelationships(redone.document.project,nwCreateStructureMeter());
+   assert.deepEqual(assertUnitedRoadNetwork(redone.document.project),assertUnitedRoadNetwork(after.document.project));
+   const result={project:after.document.project,effects:r.effects,connectivity:r.connectivity,work,undoProject:undone.document.project,redoProject:redone.document.project};
+   if(!control)control=result;else assert.deepEqual(result,control);
+   assert.equal(undo.limit,4000000);assert.equal(redo.limit,4000000);
+   console.log('ROYAL_RECLAMATION_WITNESS '+JSON.stringify({op,researchHistoryGrid,undo:undo.spent,redo:redo.spent}));
+  }
+ }
+ assert.throws(()=>nwCreatePreviewHost({...common,researchHistoryGrid:true,researchAdmissionGrid:false}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({...common,researchHistoryGrid:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
