@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+ if(typeof researchImmortal!=='boolean'||researchImmortal&&!researchThousand)throw new NwDiagnosticError('INVALID_INPUT','Immortal contender is research-only');
  if(typeof researchThousand!=='boolean'||researchThousand&&!researchCanonicalHistory)throw new NwDiagnosticError('INVALID_INPUT','Thousand contender is research-only');
  if(typeof researchCanonicalHistory!=='boolean'||researchCanonicalHistory&&!researchHistoryIndex)throw new NwDiagnosticError('INVALID_INPUT','Canonical history comparison is research-only');
  if(typeof researchHistoryIndex!=='boolean'||researchHistoryIndex&&!researchReplicationIndex)throw new NwDiagnosticError('INVALID_INPUT','History indexing is research-only');
@@ -109,6 +110,10 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  // canonical-equivalent reorderings fall back to the reference comparison.
  function historyExact(a,b,m){
   m.spend();
+  // Same frozen native object is exactly equal to itself, not a cached
+  // law receipt or a hash. Both stored and live worlds are still
+  // independently validated on this meter. Different objects recurse.
+  if(researchImmortal&&a!==null&&typeof a==='object'&&a===b&&Object.isFrozen(a))return true;
   if(typeof a==='string'&&typeof b==='string')m.spend(1+Math.ceil((a.length+b.length)/64));
   if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return Object.is(a,b);
   if(Array.isArray(a)!==Array.isArray(b))return false;

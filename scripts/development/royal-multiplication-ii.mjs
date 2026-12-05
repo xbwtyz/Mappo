@@ -13,9 +13,9 @@ import {multiplicationII,multiplicationIIKey} from './royal-multiplication-ii-pl
 const dir='artifacts/royal-inquisition',rows=[];
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/multiplication-ii.json',JSON.stringify({source:process.env.GITHUB_SHA??null,rows},null,2)+'\n');
-function makeHost(indexed,historyIndexed=false,canonicalHistory=false,thousand=false){
+function makeHost(indexed,historyIndexed=false,canonicalHistory=false,thousand=false,immortal=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return indexed?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed,researchCanonicalHistory:canonicalHistory,researchThousand:thousand}):nwCreateEditorHost(options);
+ return indexed?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed,researchCanonicalHistory:canonicalHistory,researchThousand:thousand,researchImmortal:immortal}):nwCreateEditorHost(options);
 }
 function fixture(c){
  const h=makeHost(false),doc=structuredClone(h.generate({preset:'small',seed:42,name:'Open Kingdom'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -77,12 +77,14 @@ function observeCensus(out,phase,run){
   out.accounting??={};out.accounting[phase]={events:events.length,exclusiveByKind,observedWork:events.reduce((n,e)=>n+e.exclusiveWork,0),skippedSnapshots:report.skippedSnapshots};
  }
 }
-function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false,thousand=false){
- const h=makeHost(indexed,historyIndexed,canonicalHistory,thousand);h.open(fixture.bytes);
+function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false,thousand=false,immortal=false){
+ const h=makeHost(indexed,historyIndexed,canonicalHistory,thousand,immortal);h.open(fixture.bytes);
  if(c.kind==='protected'){
   const p=h.previewPolicy({kind:'lock',targetId:fixture.q.targetIds[0],aspect:'existence',enabled:true});h.applyMove(p,p.effects.map(e=>e.id));
  }
  const base=h.view(),hist=h.history(),out={status:'started'},q=fixture.q;
+ const sample=()=>{const {heapUsed,rss,arrayBuffers}=process.memoryUsage();return {heapUsed,rss,arrayBuffers};};
+ if(immortal)out.archive={initial:hist,memory:{before:sample()}};
  const census=canonicalHistory&&(c.kind==='census'||c.kind==='capacity'&&[768,1024].includes(c.count));
  const observe=(phase,fn)=>census?observeCensus(out,phase,fn):fn();
  let phase='review',review,after,t=performance.now();
@@ -96,6 +98,7 @@ function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false,thous
   out.status=out.code==='RESOURCE_EXHAUSTED'?'resource-refusal':'semantic-refusal';out.work=h.attemptWork();return {out};
  }
  out.work=h.attemptWork();out.status='accepted';assert.equal(after.revision,base.revision+1);assert.equal(h.history().undo,hist.undo+1);
+ if(immortal){out.archive.committed=h.history();out.archive.memory.committed=sample();}
  validateCopy(c,base.document.project,after.document.project,q,review.effects);
  if(indexed){assert(out.work.indexReview?.calls>0&&out.work.indexReview?.proofCalls>0);assert(out.work.indexApply?.calls>0&&out.work.indexApply?.scopes>=2);}
  if(thousand&&after.document.project.world.entities.length>=64){assert.equal(out.work.sealReview,true);assert.equal(out.work.sealApply,true);}
@@ -128,6 +131,45 @@ function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false,thous
   }
  }
  out.historyMs=performance.now()-t;
+ if(immortal){
+  out.archive.final=h.history();out.archive.memory.afterHistory=sample();
+  assert.equal(out.archive.final.bytes,out.archive.committed.bytes);
+  if(c.kind==='capacity'&&[256,1024].includes(c.count)){
+   const life=out.endurance={status:'started',steps:[]};
+   if(out.history!=='passed')life.status='blocked-by-history';
+   else{
+    const withAllocation=(p,a)=>({...p,world:{...p.world,allocation:a}});
+    // At 256, repeat the original paste at another unoccupied offset,
+    // then walk both entries using the non-rewinding allocation frontier.
+    if(c.count===256){
+     const q2={...q,dy:500},r2=h.previewReplication(q2),two=h.applyMove(r2,r2.effects.map(e=>e.id)),allocation=two.document.project.world.allocation;
+     validateCopy(c,after.document.project,two.document.project,q2,r2.effects);
+     assert.equal(h.history().undo,2);life.steps.push('second-paste');life.twoEntries=h.history();
+     assert.deepEqual(h.undo().document.project,withAllocation(after.document.project,allocation));life.steps.push('undo-second');
+     assert.deepEqual(h.undo().document.project,withAllocation(base.document.project,allocation));life.steps.push('undo-first');
+     assert.deepEqual(h.redo().document.project,withAllocation(after.document.project,allocation));life.steps.push('redo-first');
+     assert.deepEqual(h.redo().document.project,two.document.project);life.steps.push('redo-second');
+    }else{
+     assert.deepEqual(h.undo().document.project,withAllocation(base.document.project,after.document.project.world.allocation));life.steps.push('repeat-undo');
+     assert.deepEqual(h.redo().document.project,after.document.project);life.steps.push('repeat-redo');
+    }
+    const saved=h.save(),prior=h.view().document.project,opened=makeHost(true,true,true,true,true);
+    life.saveBytes=typeof saved==='string'?Buffer.byteLength(saved):saved.byteLength;
+    opened.open(saved);assert.deepEqual(nwEncodeNativeDocument({...opened.view().document,savedAt:h.view().document.savedAt}),nwEncodeNativeDocument(h.view().document));
+    assert.equal(opened.history().undo,0);assert.equal(opened.history().redo,0);life.steps.push('save-open');
+    const edit={...q,targetIds:[q.targetIds[0]],dy:-250},before=opened.view(),priorHistory=opened.history();
+    try{
+     const r=opened.previewReplication(edit),result=opened.applyMove(r,r.effects.map(e=>e.id));
+     validateCopy({...c,count:1},before.document.project,result.document.project,edit,r.effects);
+     nwValidateRelationships(result.document.project,nwCreateStructureMeter());
+     life.steps.push('subsequent-edit');life.status='passed';
+    }catch(e){
+     if(diagnostic(e)!=='RESOURCE_EXHAUSTED')throw e;
+     assert.equal(opened.view(),before);assert.deepEqual(opened.history(),priorHistory);life.status='edit-resource-refusal';life.editWork=opened.attemptWork();
+    }
+   }
+  }
+ }
  return {out,project:after.document.project,effects:review.effects,connectivity:review.connectivity};
 }
 for(const c of multiplicationII){
@@ -137,6 +179,14 @@ for(const c of multiplicationII){
   const history=run(c,input,true,true);row.reclaimed=history.out;
   const crown=run(c,input,true,true,true);row.crown=crown.out;
   const thousand=run(c,input,true,true,true,true);row.thousand=thousand.out;
+  const immortal=run(c,input,true,true,true,true,true);row.immortal=immortal.out;
+  assert.equal(immortal.out.status,thousand.out.status);assert.equal(immortal.out.code,thousand.out.code);
+  assert.deepEqual(immortal.out.work.review,thousand.out.work.review);assert.deepEqual(immortal.out.work.apply,thousand.out.work.apply);
+  if(thousand.out.status==='accepted'){
+   assert.deepEqual(immortal.project,thousand.project);assert.deepEqual(immortal.effects,thousand.effects);assert.deepEqual(immortal.connectivity,thousand.connectivity);assert.equal(immortal.out.oracle,thousand.out.oracle);
+   if(thousand.out.history==='passed')assert.equal(immortal.out.history,'passed','Immortal history regression');
+   row.immortalParity=immortal.out.history==='passed'?(thousand.out.history==='passed'?'preserved':'reclaimed'):'remaining-refusal';
+  }else row.immortalParity='not-applicable';
   if(crown.out.status==='accepted'){
    assert.equal(thousand.out.status,'accepted','Thousand admission regression');assert.deepEqual(thousand.project,crown.project);assert.deepEqual(thousand.effects,crown.effects);assert.deepEqual(thousand.connectivity,crown.connectivity);assert.equal(thousand.out.oracle,crown.out.oracle);
    if(crown.out.history==='passed')assert.equal(thousand.out.history,'passed','Thousand history regression');

@@ -79,8 +79,8 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       if(study.source!==source||!Array.isArray(study.rows)||!equal(study.rows.map(multiplicationIIKey),multiplicationII.map(multiplicationIIKey)))throw Error('Multiplication II case coverage differs');
       const allowed=['accepted','resource-refusal','semantic-refusal'];
       for(const row of study.rows){
-       if(row.status!=='observed'||!allowed.includes(row.reference?.status)||!allowed.includes(row.indexed?.status)||!allowed.includes(row.reclaimed?.status)||!allowed.includes(row.crown?.status)||!allowed.includes(row.thousand?.status))throw Error('Invalid transaction outcome');
-       for(const side of [row.reference,row.indexed,row.reclaimed,row.crown,row.thousand]){
+       if(row.status!=='observed'||!allowed.includes(row.reference?.status)||!allowed.includes(row.indexed?.status)||!allowed.includes(row.reclaimed?.status)||!allowed.includes(row.crown?.status)||!allowed.includes(row.thousand?.status)||!allowed.includes(row.immortal?.status))throw Error('Invalid transaction outcome');
+       for(const side of [row.reference,row.indexed,row.reclaimed,row.crown,row.thousand,row.immortal]){
         if(side.status==='accepted'&&(side.work?.review?.success!==true||side.work?.apply?.success!==true||!['passed','resource-refusal'].includes(side.oracle)||!['passed','undo-resource-refusal','redo-resource-refusal'].includes(side.history)))throw Error('Incomplete accepted outcome');
         if(side.status!=='accepted'&&(!['review','apply'].includes(side.phase)||side.work?.[side.phase]?.success!==false))throw Error('Incomplete refusal');
        }
@@ -98,6 +98,31 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
        }
        if(row.crown.status==='accepted'&&(row.thousand.status!=='accepted'||row.crown.history==='passed'&&row.thousand.history!=='passed'))throw Error('Thousand regression');
        if(row.crown.status==='semantic-refusal'&&(row.thousand.status!=='semantic-refusal'||row.crown.code!==row.thousand.code)||row.crown.status==='resource-refusal'&&row.thousand.status==='semantic-refusal')throw Error('Thousand semantic refusal mismatch');
+       if(row.immortal.status!==row.thousand.status||row.immortal.code!==row.thousand.code||!equal(row.immortal.work.review,row.thousand.work.review)||!equal(row.immortal.work.apply,row.thousand.work.apply))throw Error('Immortal changed transaction admission');
+       if(row.immortal.status==='accepted'){
+        if(row.immortal.oracle!=='passed'||row.thousand.history==='passed'&&row.immortal.history!=='passed')throw Error('Immortal oracle or history regression');
+        const archive=row.immortal.archive;
+        if(!archive||!Number.isSafeInteger(archive.committed?.bytes)||archive.committed.bytes<1||archive.committed.byteLimit!==16777216||archive.final?.bytes!==archive.committed.bytes||archive.committed.bytes>archive.committed.byteLimit)throw Error('Archive storage evidence invalid');
+        for(const stage of ['before','committed','afterHistory'])if(!['heapUsed','rss','arrayBuffers'].every(k=>Number.isSafeInteger(archive.memory?.[stage]?.[k])&&archive.memory[stage][k]>=0))throw Error('Memory sample absent');
+        const directions=row.immortal.history==='passed'?['undo','redo']:row.immortal.history.startsWith('redo')?['undo','redo']:['undo'];
+        for(const d of directions){
+         const m=row.immortal.historyWork?.[d],success=row.immortal.history!==d+'-resource-refusal';
+         if(!m||m.success!==success||m.direction!==d||m.limit!==4000000||!Number.isSafeInteger(m.spent)||m.spent>m.limit||!Array.isArray(m.scopes))throw Error('Immortal history meter evidence missing');
+         if(success){
+          const law=m.scopes.some(v=>v.kind==='live-base-law'),fallback=m.scopes.some(v=>v.kind==='expected-live');
+          if(law&&fallback||!equal(m.scopes.map(v=>v.kind),['stored-expected','stored-target','expected-live-exact',law?'live-base-law':'live-base',...(fallback?['expected-live']:[]),'target-law'])||m.scopes.some(v=>!v.success||(v.kind==='expected-live-exact'?v.index!==null:v.index?.completed!==1)))throw Error('Immortal history proof coverage missing');
+         }
+        }
+        if(row.kind==='capacity'&&[256,1024].includes(row.count)){
+         const life=row.immortal.endurance;
+         if(!life||!['passed','blocked-by-history','edit-resource-refusal'].includes(life.status))throw Error('Endurance result absent');
+         if(life.status==='blocked-by-history'){if(row.immortal.history==='passed')throw Error('Invalid endurance block');}
+         else{
+          const steps=row.count===256?['second-paste','undo-second','undo-first','redo-first','redo-second','save-open']:['repeat-undo','repeat-redo','save-open'];
+          if(!equal(life.steps,[...steps,...(life.status==='passed'?['subsequent-edit']:[])])||!Number.isSafeInteger(life.saveBytes)||life.saveBytes<1)throw Error('Incomplete endurance witness');
+         }
+        }
+       }
        if(row.thousand.status==='accepted'){
         if(row.thousand.oracle!=='passed')throw Error('Thousand independent oracle missing');
         if(row.count*2+row.background>=64&&!(row.thousand.work.sealReview===true&&row.thousand.work.sealApply===true))throw Error('Thousand seal coverage missing');
@@ -153,6 +178,10 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
        const rows=census.filter(r=>r.cohort===cohort),max=predicate=>Math.max(0,...rows.filter(predicate).map(r=>r.count));
        return [cohort,{largestAccepted:max(r=>r.thousand.status==='accepted'),largestReversible:max(r=>r.thousand.history==='passed'),rows:rows.map(r=>({count:r.count,status:r.thousand.status,phase:r.thousand.phase??null,history:r.thousand.history??null,review:r.thousand.work.review?.spent??null,apply:r.thousand.work.apply?.spent??null,undo:r.thousand.historyWork?.undo?.spent??null,redo:r.thousand.historyWork?.redo?.spent??null,accounting:r.thousand.accounting}))}];
       }))};
+      engine.immortal={planned:multiplicationII.length,observed:study.rows.length,accepted:study.rows.filter(r=>r.immortal.status==='accepted').length,reversible:study.rows.filter(r=>r.immortal.history==='passed').length,historyReclaimed:study.rows.filter(r=>r.immortalParity==='reclaimed').length,historyRemaining:study.rows.filter(r=>r.immortalParity==='remaining-refusal').length,largestHistoryBytes:Math.max(0,...study.rows.map(r=>r.immortal.archive?.committed?.bytes??0)),endurance:study.rows.filter(r=>r.immortal.endurance).map(r=>({key:multiplicationIIKey(r),...r.immortal.endurance})),cohorts:Object.fromEntries(['decorative','disconnected'].map(cohort=>{
+       const rows=census.filter(r=>r.cohort===cohort),max=predicate=>Math.max(0,...rows.filter(predicate).map(r=>r.count));
+       return [cohort,{largestAccepted:max(r=>r.immortal.status==='accepted'),largestReversible:max(r=>r.immortal.history==='passed'),rows:rows.map(r=>({count:r.count,status:r.immortal.status,history:r.immortal.history??null,undo:r.immortal.historyWork?.undo?.spent??null,redo:r.immortal.historyWork?.redo?.spent??null,undoExact:r.immortal.historyWork?.undo?.scopes.find(s=>s.kind==='expected-live-exact')?.work??null,redoExact:r.immortal.historyWork?.redo?.scopes.find(s=>s.kind==='expected-live-exact')?.work??null,archive:r.immortal.archive??null}))}];
+      }))};
       await copyFile(join(folder,'multiplication-ii.json'),join(dir,'multiplication-ii.json'));
      }catch(e){fail('engine multiplication II',String(e.message));}
     }
@@ -180,7 +209,7 @@ if(witnessCount!==expectedWitness)fail('engine witness','Independent geometry wi
 if(!sensitivityComplete)fail('engine sensitivity','Missing, inconclusive or surviving mutants: '+engine.sensitivity.filter(r=>!['detected-by-assertion','detected-by-engine-rejection'].includes(r.status)).map(r=>r.id+' ('+r.status+')').join(', '));
 const urbanStatuses=engine.urban.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{}),urbanComplete=engine.urban.length===p.count*urbanTrials.length&&engine.urban.every(r=>['accepted','expected-refusal'].includes(r.status));
 if(!urbanComplete)fail('engine urban','Urban coverage requires review: '+JSON.stringify(urbanStatuses));
-engine.summary={...(profile==='deep'?{thousand:engine.thousand??null,multiplicationIV:engine.multiplicationIV??null,census:engine.census??null,multiplicationII:engine.multiplicationII??null,multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
+engine.summary={...(profile==='deep'?{immortal:engine.immortal??null,thousand:engine.thousand??null,multiplicationIV:engine.multiplicationIV??null,census:engine.census??null,multiplicationII:engine.multiplicationII??null,multiplication:engine.multiplication??null,replication:engine.replication?{planned:engine.replication.planned,observed:engine.replication.observed,accepted:engine.replication.accepted,resourceRefusals:engine.replication.resourceRefusals}:null}:{}),urbanComplete,urban:{planned:p.count*urbanTrials.length,observed:engine.urban.length,statuses:urbanStatuses},sensitivityComplete,sensitivity:{planned:expectedMutants.length,detected:engine.sensitivity.filter(r=>r.status.startsWith('detected-')).length,assertionDetected:engine.sensitivity.filter(r=>r.status==='detected-by-assertion').length,survived:engine.sensitivity.filter(r=>r.status==='survived').length,inconclusive:engine.sensitivity.filter(r=>r.status==='inconclusive').length},independentWitness:{actual:witnessCount,expected:expectedWitness},passed:engine.cases.filter(r=>r.status==='passed').length,failed:engine.failures.length,coverageComplete,coverage:engine.coverage,reviewableRefusals:engine.refusals.length,reviewWork:stats('review'),applyWork:stats('apply'),elapsedMs:stats('elapsedMs')};
 const keys=browser.cases.flatMap(r=>r.keys);
 browser.summary={passed:browser.cases.filter(r=>r.status==='passed').length,failed:browser.cases.filter(r=>r.status==='failed').length,keys:keys.reduce((a,r)=>(a[r.key]=(a[r.key]??0)+1,a),{}),committed:keys.filter(r=>r.status==='committed').length,canceled:keys.filter(r=>r.status==='canceled').length};
 if(browser.cases.length!==browser.plannedCases||browser.summary.committed+browser.summary.canceled!==browser.plannedCases*p.keyTrials||['a','d','w','s'].some(k=>browser.summary.keys[k]!==browser.plannedCases*p.keyTrials/4))fail('browser aggregate','Global mounted coverage incomplete');
