@@ -923,3 +923,43 @@ test('Royal Grid Seal: scoped grid proof, mode, strictness and one use',()=>{
   trial(verify,encode,true);
  }finally{scope.close();nwResetGeometryIndexContext(token);}
 });
+
+
+// Royal Jurisdiction I: detached inventory, not an authorization to skip law.
+test('Royal Registry: exact forward/reverse relation and junction incidence inventory',async()=>{
+ const {buildRoyalRegistry,scanRoyalNeighbors}=await import('../scripts/development/royal-dependency-registry.mjs');
+ const {buildUnitedCityDocument}=await import('../scripts/development/royal-connected-fixture.mjs');
+ for(const tiles of [1,16,32,64,128]){
+  const {document,counts}=buildUnitedCityDocument(tiles),project=document.project;
+  const build=nwCreateStructureMeter(),start=performance.now(),registry=buildRoyalRegistry(project,build),buildMs=performance.now()-start;
+  assert.deepEqual(registry.counts,{entities:counts.entities,relations:counts.relations});
+  // Full census on one tile; deterministic first/middle/last per kind at
+  // every larger scale, including geographically remote endpoints.
+  const selected=tiles===1?project.world.entities:[...new Set(['building','accessPath','road','junction'].flatMap(kind=>{
+   const rows=project.world.entities.filter(e=>e.kind===kind);
+   return [rows[0],rows[Math.floor(rows.length/2)],rows.at(-1)];
+  }))];
+  const indexed=nwCreateStructureMeter(),scan=nwCreateStructureMeter();
+  let indexedMs=0,scanMs=0;
+  for(const e of selected){
+   let now=performance.now();const found=registry.neighbors(e.id,indexed);indexedMs+=performance.now()-now;
+   now=performance.now();const expected=scanRoyalNeighbors(project,e.id,scan);scanMs+=performance.now()-now;
+   assert.deepEqual(found,expected);assert(Object.isFrozen(found));assert(Object.isFrozen(found.incoming));
+   for(const id of found.incoming)assert.equal(registry.relation(id,indexed).targetId,e.id);
+   for(const id of found.outgoing)assert.equal(registry.relation(id,indexed).sourceId,e.id);
+   for(const id of found.incidentRoads){const road=registry.entity(id,indexed);assert([road.startId,road.endId].includes(e.id));}
+  }
+  assert.throws(()=>registry.neighbors('unknown',indexed),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+  console.log('ROYAL_REGISTRY_WITNESS '+JSON.stringify({buildings:counts.buildings,queries:selected.length,build:build.snapshot().spent,query:indexed.snapshot().spent,scan:scan.snapshot().spent,buildMs,indexedMs,scanMs}));
+ }
+ const {document}=buildUnitedCityDocument(2),project=document.project;
+ const relation=project.world.relations.find(r=>r.kind==='connection'),oldTarget=relation.targetId,alternate=project.world.entities.find(e=>e.kind==='road'&&e.id!==oldTarget).id;
+ const prior=buildRoyalRegistry(project);
+ relation.targetId=alternate;const next=buildRoyalRegistry(project);
+ assert(prior.neighbors(oldTarget,nwCreateStructureMeter()).incoming.includes(relation.id));
+ assert(!next.neighbors(oldTarget,nwCreateStructureMeter()).incoming.includes(relation.id));
+ assert(next.neighbors(alternate,nwCreateStructureMeter()).incoming.includes(relation.id));
+ assert.equal(prior.relation(relation.id,nwCreateStructureMeter()).targetId,oldTarget);
+ relation.targetId='missing';assert.throws(()=>buildRoyalRegistry(project),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ relation.targetId=alternate;assert.throws(()=>buildRoyalRegistry(project,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+});
