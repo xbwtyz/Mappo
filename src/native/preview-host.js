@@ -74,7 +74,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  if(typeof researchCanonicalHistory!=='boolean'||researchCanonicalHistory&&!researchHistoryIndex)throw new NwDiagnosticError('INVALID_INPUT','Canonical history comparison is research-only');
  if(typeof researchHistoryIndex!=='boolean'||researchHistoryIndex&&!researchReplicationIndex)throw new NwDiagnosticError('INVALID_INPUT','History indexing is research-only');
  // Research contender is unreachable through the qualified mounted factory.
- if(typeof researchReplicationIndex!=='boolean'||researchReplicationIndex&&(qualifiedOnly||geometryMode!=='adaptive-apply'))throw new NwDiagnosticError('INVALID_INPUT','Replication indexing is research-only');
+ if(typeof researchReplicationIndex!=='boolean'||researchReplicationIndex&&(qualifiedOnly||!['adaptive-apply','adaptive-seal'].includes(geometryMode)))throw new NwDiagnosticError('INVALID_INPUT','Replication indexing is research-only');
  if(!['off','demand','warm'].includes(factMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid native fact mode');
  if(!['scan','adaptive','adaptive-proof','adaptive-apply','adaptive-seal'].includes(geometryMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid internal geometry mode');
  const indexContext=geometryMode!=='scan'?nwCreateGeometryIndexContext():null;

@@ -12,9 +12,9 @@ const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,rows},null,2)+'\n');
 const code=e=>nwGetDiagnostic(e)?.code;
-function host(research,locality=false,historyLocality=false){
+function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply'){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return research?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality}):nwCreateEditorHost(options);
+ return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality}):nwCreateEditorHost(options);
 }
 function fixture(population){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'Living Cities'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -204,7 +204,7 @@ function neighborhoodFixture(tiles){
  return {bytes:nwEncodeNativeDocument(doc),counts,requests};
 }
 function neighborhoodTrial(row,input){
- const h=host(row.contender==='research',row.contender==='research',row.contender==='research');row.phase='open';
+ const h=host(row.contender==='research',row.contender==='research',row.contender==='research','adaptive-seal');row.phase='open';
  try{h.open(input.bytes);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
  const base=h.view(),history=h.history(),q=input.requests[row.operation];
  let review,after;row.phase='review';
@@ -252,7 +252,7 @@ for(const tiles of [1,4,16,32]){
    else{
     row.counts=input.counts;const outcome=neighborhoodTrial(row,input);
     if(contender==='reference'){reference=outcome;prior=row;}
-    else if(reference){assert(outcome,'Connected research admission regression');assert.deepEqual(outcome,reference);row.parity='exact';if(prior.replay.status==='passed')assert.equal(row.replay.status,'passed','Connected replay regression');}
+    else if(reference){if(!outcome){neighborhoods.push(row);await saveNeighborhoods();console.log('ROYAL_UNITED_NEIGHBORHOOD '+JSON.stringify(row));}assert(outcome,'Connected research admission regression');assert.deepEqual(outcome,reference);row.parity='exact';if(prior.replay.status==='passed')assert.equal(row.replay.status,'passed','Connected replay regression');}
     else if(prior?.status==='semantic-refusal'&&row.status!=='resource-refusal'){assert.equal(row.status,prior.status);assert.equal(row.code,prior.code);row.parity='semantic';}
    }
    neighborhoods.push(row);await saveNeighborhoods();console.log('ROYAL_UNITED_NEIGHBORHOOD '+JSON.stringify(row));

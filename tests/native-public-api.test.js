@@ -2207,3 +2207,23 @@ test('Royal Locality: immutable accepted base, exact move/copy parity and collis
  assert.throws(()=>nwCreatePreviewHost({researchLocality:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({...opts,qualifiedOnly:true,researchLocality:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+test('United Neighborhoods research retains qualified coordinated-move canonical seals',()=>{
+ const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true};
+ const create=research=>{let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};return research?nwCreatePreviewHost({...options,...opts}):nwCreatePreviewHost({...options,geometryMode:'adaptive-seal',qualifiedOnly:true});};
+ const original=create(false),doc=original.generate({preset:'medium',seed:42,name:'United Neighborhoods'}).document,bytes=nwEncodeNativeDocument(doc),w=doc.project.world;
+ assert(w.entities.length>=64);
+ const road=w.entities.find(e=>e.kind==='road'),connection=w.relations.find(r=>r.kind==='connection'&&r.targetId===road.id&&r.payload.targetPort.side==='left'),binding=w.relations.find(r=>r.kind==='access-binding'&&r.targetId===connection.sourceId);
+ const q={targetId:binding.sourceId,dx:1,dy:0,allowClearance:false},results=[];
+ for(const research of [false,true]){
+  const h=create(research);h.open(bytes);const r=h.previewCoordinated(q);
+  assert.equal(r.strategy,'access');
+  const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
+  if(research){assert.equal(work.sealReview,true);assert.equal(work.sealApply,true);}
+  results.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity});
+  nwValidateRelationships(after.document.project);
+ }
+ assert.deepEqual(results[0],results[1]);
+ assert.throws(()=>nwCreatePreviewHost({...opts,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
