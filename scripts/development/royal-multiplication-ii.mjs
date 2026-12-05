@@ -7,6 +7,7 @@ import {nwCreateEditorHost,nwCreatePreviewHost} from '../../src/native/preview-h
 import {nwEncodeNativeDocument} from '../../src/native/world-archive.js';
 import {nwGetDiagnostic} from '../../src/native/world-diagnostic.js';
 import {nwCreateStructureMeter} from '../../src/native/world-structure.js';
+import {nwCreateRoyalLedger} from '../../src/native/world-ledger.js';
 import {nwValidateRelationships} from '../../src/native/world-relationships.js';
 import {multiplicationII,multiplicationIIKey} from './royal-multiplication-ii-plan.mjs';
 const dir='artifacts/royal-inquisition',rows=[];
@@ -62,16 +63,32 @@ function validateCopy(c,base,after,q,effects){
   assert(path&&binding&&connection);assert.equal(binding.sourceId,b.id);assert.equal(binding.targetId,path.id);assert.equal(connection.sourceId,path.id);assert(after.world.entities.some(e=>e.kind==='road'&&e.id===connection.targetId));
  }else assert.equal(added.length,c.count);
 }
+// Exclusive spans, not overlapping inclusive totals. Observation remains
+// outside admission decisions and timing includes observer overhead.
+function observeCensus(out,phase,run){
+ const ledger=nwCreateRoyalLedger();
+ try{return ledger.observe(run);}
+ finally{
+  const report=ledger.stats();
+  assert.equal(report.dropped,0,'Census ledger event cap');
+  const events=report.events.map((e,i)=>({...e,exclusiveWork:e.work-report.events.filter(v=>v.parent===i).reduce((n,v)=>n+v.work,0)}));
+  assert(events.every(e=>Number.isSafeInteger(e.exclusiveWork)&&e.exclusiveWork>=0));
+  const exclusiveByKind={};for(const e of events)exclusiveByKind[e.kind]=(exclusiveByKind[e.kind]??0)+e.exclusiveWork;
+  out.accounting??={};out.accounting[phase]={events:events.length,exclusiveByKind,observedWork:events.reduce((n,e)=>n+e.exclusiveWork,0),skippedSnapshots:report.skippedSnapshots};
+ }
+}
 function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false){
  const h=makeHost(indexed,historyIndexed,canonicalHistory);h.open(fixture.bytes);
  if(c.kind==='protected'){
   const p=h.previewPolicy({kind:'lock',targetId:fixture.q.targetIds[0],aspect:'existence',enabled:true});h.applyMove(p,p.effects.map(e=>e.id));
  }
  const base=h.view(),hist=h.history(),out={status:'started'},q=fixture.q;
+ const census=canonicalHistory&&(c.kind==='census'||c.kind==='capacity'&&[768,1024].includes(c.count));
+ const observe=(phase,fn)=>census?observeCensus(out,phase,fn):fn();
  let phase='review',review,after,t=performance.now();
  try{
-  review=h.previewReplication(q);out.reviewMs=performance.now()-t;assert.equal(h.view(),base);assert.deepEqual(h.history(),hist);
-  phase='apply';t=performance.now();after=h.applyMove(review,review.effects.map(e=>e.id));out.applyMs=performance.now()-t;
+  review=observe('review',()=>h.previewReplication(q));out.reviewMs=performance.now()-t;assert.equal(h.view(),base);assert.deepEqual(h.history(),hist);
+  phase='apply';t=performance.now();after=observe('apply',()=>h.applyMove(review,review.effects.map(e=>e.id)));out.applyMs=performance.now()-t;
  }catch(e){
   out[phase+'Ms']=performance.now()-t;out.code=diagnostic(e);out.phase=phase;
   assert(['RESOURCE_EXHAUSTED','GEOMETRIC_CONFLICT','AUTHORITY_RESTRICTION'].includes(out.code),String(e.stack??e));

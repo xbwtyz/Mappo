@@ -2113,7 +2113,7 @@ test('Abolition of Eight: public 16-root distant paste, repeat, undo/redo and bo
 
 // The contender is not an editor option. Compare actual full transactions
 // at a bounded common size, including independently scoped proof and Apply.
-test('Royal Multiplication II: research-only index preserves exact replication result',()=>{
+test('Royal Multiplication II: research-only index preserves exact replication result',async()=>{
  assert.throws(()=>nwCreatePreviewHost({qualifiedOnly:true,geometryMode:'adaptive-apply',researchReplicationIndex:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({researchReplicationIndex:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  const {host}=fixture(),doc=structuredClone(host.view().document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -2133,6 +2133,30 @@ test('Royal Multiplication II: research-only index preserves exact replication r
   for(const m of [undo,redo]){assert.equal(m.limit,4000000);assert.equal(m.success,true);assert.equal(m.scopes.length,5);if(canonicalHistory){assert.deepEqual(m.scopes.map(v=>v.kind),['stored-expected','stored-target','live-base','expected-live-exact','target-law']);assert(m.scopes.every(v=>v.success&&(v.kind==='expected-live-exact'?v.index===null:v.index?.completed===1)));}else if(historyIndexed)assert(m.scopes.every(v=>v.success&&v.index?.completed===1));else assert(m.scopes.every(v=>v.index===null));}
  }
  assert.deepEqual(outcomes[0],outcomes[1]);assert.deepEqual(outcomes[1],outcomes[2]);assert.deepEqual(outcomes[2],outcomes[3]);
+ // Private test-only host variants: exercise a canonical-equivalent
+ // reordered expected record and a genuinely different valid expected record.
+ // No production injection option, no skipped stored-state or law checks.
+ const url=new URL('../src/native/preview-host.js',import.meta.url);
+ let source=await readFile(url,'utf8');
+ source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,url).href));
+ const anchor='const expectedLive=retainAllocation(expected,allocation,m),targetLive=retainAllocation(target,allocation,m);';
+ assert.equal(source.split(anchor).length,2);
+ for(const variant of ['reorder','mismatch']){
+  const edit=variant==='reorder'?'expectedLive.world.entities=[...expectedLive.world.entities].reverse();':'expectedLive.world.name="Different valid history world";';
+  const module=await import('data:text/javascript;base64,'+Buffer.from(source.replace(anchor,anchor+edit)).toString('base64'));
+  let n=100;const h=module.nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true});
+  h.open(bytes);const base=h.view(),r=h.previewReplication(q),after=h.applyMove(r,r.effects.map(e=>e.id)),history=h.history();
+  if(variant==='reorder'){
+   assert.deepEqual(h.undo().document.project,{...base.document.project,world:{...base.document.project.world,allocation:after.document.project.world.allocation}});
+   assert.deepEqual(h.historyWork().scopes.map(v=>v.kind),['stored-expected','stored-target','live-base','expected-live-exact','expected-live','target-law']);
+   assert.deepEqual(h.redo().document.project,after.document.project);
+   assert(h.historyWork().scopes.some(v=>v.kind==='expected-live'&&v.success&&v.index?.completed===1));
+  }else{
+   assert.throws(()=>h.undo(),e=>nwGetDiagnostic(e)?.code==='INTERNAL_VERIFICATION_DEFECT');
+   assert.equal(h.view(),after);assert.deepEqual(h.history(),history);
+   assert.equal(h.historyWork().success,false);assert(h.historyWork().scopes.some(v=>v.kind==='expected-live'&&v.success));
+  }
+ }
  assert.throws(()=>nwCreatePreviewHost({researchHistoryIndex:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({researchCanonicalHistory:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({qualifiedOnly:true,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
