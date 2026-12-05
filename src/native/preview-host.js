@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryIndex=false,researchReplicationIndex=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+ if(typeof researchCanonicalHistory!=='boolean'||researchCanonicalHistory&&!researchHistoryIndex)throw new NwDiagnosticError('INVALID_INPUT','Canonical history comparison is research-only');
  if(typeof researchHistoryIndex!=='boolean'||researchHistoryIndex&&!researchReplicationIndex)throw new NwDiagnosticError('INVALID_INPUT','History indexing is research-only');
  // Research contender is unreachable through the qualified mounted factory.
  if(typeof researchReplicationIndex!=='boolean'||researchReplicationIndex&&(qualifiedOnly||geometryMode!=='adaptive-apply'))throw new NwDiagnosticError('INVALID_INPUT','Replication indexing is research-only');
@@ -102,6 +103,19 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   m.spend(1+Math.ceil((a.length+b.length)/64));
   return a.length===b.length&&!a.some((x,i)=>x!==b[i]);
  }
+ // Exact sufficient equality of native JSON records, not a hash or a
+ // retained validation receipt. Array order is deliberately strict;
+ // canonical-equivalent reorderings fall back to the reference comparison.
+ function historyExact(a,b,m){
+  m.spend();
+  if(typeof a==='string'&&typeof b==='string')m.spend(1+Math.ceil((a.length+b.length)/64));
+  if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return Object.is(a,b);
+  if(Array.isArray(a)!==Array.isArray(b))return false;
+  const ka=Object.keys(a),kb=Object.keys(b);m.spend(1+ka.length+kb.length);
+  if(ka.length!==kb.length||Array.isArray(a)&&a.length!==b.length)return false;
+  for(const k of ka){m.spend(1+Math.ceil(k.length/64));if(!Object.hasOwn(b,k)||!historyExact(a[k],b[k],m))return false;}
+  return true;
+ }
  function retainAllocation(project,allocation,m){
   nwAssertMonotoneAllocation(project.world.allocation,allocation,m);
   return {...project,world:{...project.world,allocation}};
@@ -115,11 +129,11 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   lastHistoryWork=null;
   // No retained candidate/proof/previous replay index or seal. Each
   // validation gets its own independent fresh context on the same meter.
-  function historyProof(kind,run){
+  function historyProof(kind,run,indexed=true){
    const before=m.snapshot().spent;
    let token=null,scope=null,passed=false;
    try{
-    if(researchHistoryIndex){token=nwCreateGeometryIndexContext();scope=nwOpenGeometryReview(m,token);}
+    if(researchHistoryIndex&&indexed){token=nwCreateGeometryIndexContext();scope=nwOpenGeometryReview(m,token);}
     const result=run();passed=true;return result;
    }finally{
     scope?.close();if(token)nwResetGeometryIndexContext(token);
@@ -136,7 +150,12 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(!sameBytes(canonical('stored-target',target),targetBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History target differs');
   const allocation=base.document.project.world.allocation;
   const expectedLive=retainAllocation(expected,allocation,m),targetLive=retainAllocation(target,allocation,m);
-  if(!sameBytes(canonical('live-base',base.document.project),canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
+  const liveBytes=canonical('live-base',base.document.project);
+  // The live world has just passed a fresh canonical law check. An exact
+  // comparison proves the allocation-adjusted expected world is the same
+  // native record. On any difference retain the original byte comparison.
+  const exact=researchCanonicalHistory&&historyProof('expected-live-exact',()=>historyExact(base.document.project,expectedLive,m),false);
+  if(!exact&&!sameBytes(liveBytes,canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
   historyProof('target-law',()=>nwValidateRelationships(targetLive,m));
   return {document:nwHostFreeze({...base.document,project:targetLive}),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
   });
