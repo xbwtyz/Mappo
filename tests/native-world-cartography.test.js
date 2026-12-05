@@ -1126,3 +1126,47 @@ test('Royal Scribe: reuse immutable record fragments without changing canonical 
   }
  }
 });
+
+
+// Royal Chronicle: detached changed-record history with immutable accepted
+// identity, independent full law on commit and replay, exact state oracle.
+test('Royal Chronicle: compact reversible history and atomic replay',async()=>{
+ const {createRoyalChronicle}=await import('../scripts/development/royal-chronicle.mjs');
+ const {nwResearchCanonicalPayload}=await import('../src/native/world-archive.js');
+ const {buildUnitedCityDocument,withUnitedAdmissionGrid}=await import('../scripts/development/royal-connected-fixture.mjs');
+ const freeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
+ const canonical=p=>{const m=nwCreateStructureMeter();return withUnitedAdmissionGrid(m,()=>nwCanonicalWorldBytes(p,m));};
+ for(const tiles of [1,16,64,128]){
+  const {document,requests,counts}=buildUnitedCityDocument(tiles),base=freeze(document.project),bm=nwCreateStructureMeter();
+  let now=performance.now();const chronicle=createRoyalChronicle(base,bm),buildMs=performance.now()-now;
+  const id=requests.move.targetId;
+  function stage(project,dy){
+   const target=project.world.entities.find(e=>e.id===id),binding=project.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===id),path=project.world.entities.find(e=>e.id===binding.targetId),tr=target.geometry.transform;
+   return freeze({...project,world:{...project.world,entities:project.world.entities.map(e=>{
+    if(e===target)return {...e,geometry:{...e.geometry,transform:{...tr,y:tr.y+dy}}};
+    if(e===path)return {...e,geometry:{...e.geometry,points:e.geometry.points.map((p,i)=>i===(binding.payload.providerPort.end==='start'?0:e.geometry.points.length-1)?{...p,y:p.y+dy}:p)}};
+    return e;
+   })}});
+  }
+  const next=stage(base,1),baseBytes=canonical(base),nextBytes=canonical(next),cm=nwCreateStructureMeter(4000000);
+  now=performance.now();assert.equal(chronicle.commit(base,next,cm),next);const commitMs=performance.now()-now;
+  const stored=chronicle.history();assert.equal(stored.undo,1);assert.equal(stored.lastRecords,2);assert(stored.bytes<baseBytes.length+nextBytes.length);
+  assert.throws(()=>chronicle.undo(base),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');
+  assert.throws(()=>chronicle.undo(next,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+  assert.equal(chronicle.current(),next);assert.deepEqual(chronicle.history(),stored);
+  const um=nwCreateStructureMeter(4000000),rm=nwCreateStructureMeter(4000000);
+  now=performance.now();const restored=chronicle.undo(next,um),undoMs=performance.now()-now;
+  assert.deepEqual(restored,base);assert.deepEqual(canonical(restored),baseBytes);assert.equal(restored.world.allocation,base.world.allocation);
+  now=performance.now();const redone=chronicle.redo(restored,rm),redoMs=performance.now()-now;
+  assert.deepEqual(redone,next);assert.deepEqual(canonical(redone),nextBytes);assert.equal(redone.world.allocation,base.world.allocation);
+  console.log('ROYAL_CHRONICLE_WITNESS '+JSON.stringify({buildings:counts.buildings,records:stored.lastRecords,deltaBytes:stored.bytes,snapshotBytes:baseBytes.length+nextBytes.length,build:bm.snapshot().spent,buildMs,commit:cm.snapshot().spent,commitMs,undo:um.snapshot().spent,undoMs,redo:rm.snapshot().spent,redoMs}));
+  if(tiles===1){
+   const restored=chronicle.undo(redone),branch=stage(restored,2);
+   assert.equal(chronicle.commit(restored,branch),branch);assert.equal(chronicle.history().redo,0);
+   assert.throws(()=>chronicle.redo(branch),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+   const altered=freeze({...branch,world:{...branch.world,allocation:structuredClone(branch.world.allocation)}});
+   assert.equal(chronicle.commit(branch,altered),null);assert.equal(chronicle.current(),branch);
+   assert.throws(()=>chronicle.commit(branch,structuredClone(branch)),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+  }
+ }
+});
