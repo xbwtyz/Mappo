@@ -187,6 +187,15 @@ export function nwResearchCanonicalPayload(project,m=nwCreateStructureMeter()){
  nwValidateStructure(project,m);
  return nwArchiveWrite(nwArchiveCanonicalProject(project,m),m);
 }
+const NW_SCRIBE_FRAGMENTS=new WeakMap(),NW_SCRIBE_SCOPES=new WeakMap();
+// Phase-scoped serialization only. The ordinary canonical relationship
+// gate is always called before the writer may reuse immutable fragments.
+export function nwWithResearchCanonicalScribe(m,scribe,stats,run){
+ const fragments=NW_SCRIBE_FRAGMENTS.get(scribe);
+ if(!fragments||NW_SCRIBE_SCOPES.has(m))nwArchiveFail('invalid canonical scribe scope');
+ NW_SCRIBE_SCOPES.set(m,{fragments,stats});
+ try{return run();}finally{NW_SCRIBE_SCOPES.delete(m);}
+}
 export function nwCreateResearchCanonicalScribe(base,m=nwCreateStructureMeter()){
  nwValidateStructure(base,m);
  const seen=new Set(),todo=[base];
@@ -204,7 +213,7 @@ export function nwCreateResearchCanonicalScribe(base,m=nwCreateStructureMeter())
   if(retainedBytes>NW_ARCHIVE_LIMITS.bytes)nwArchiveFail('scribe retained fragment limit','RESOURCE_EXHAUSTED');
   fragments.set(record,Object.freeze({text:f.text,nodes:f.nodes,maxDepth:f.maxDepth}));
  }
- return Object.freeze({
+ const scribe=Object.freeze({
   retainedBytes,records:fragments.size,
   encode(project,q=nwCreateStructureMeter()){
    nwValidateStructure(project,q);
@@ -212,11 +221,16 @@ export function nwCreateResearchCanonicalScribe(base,m=nwCreateStructureMeter())
    return Object.freeze({bytes:f.bytes,reused:f.reused,nodes:f.nodes,work:q.snapshot()});
   }
  });
+ NW_SCRIBE_FRAGMENTS.set(scribe,fragments);return scribe;
 }
 export function nwCanonicalWorldBytes(project,m=nwCreateStructureMeter()){
  return nwLedgerMeasure(m,'canonical',()=>{
  nwCanonicalRelationshipGate(project,m);
- return nwArchiveWrite(nwArchiveCanonicalProject(project,m),m);
+ const scope=NW_SCRIBE_SCOPES.get(m);
+ if(!scope)return nwArchiveWrite(nwArchiveCanonicalProject(project,m),m);
+ const f=nwArchiveWrite(nwArchiveCanonicalProject(project,m),m,scope.fragments,true);
+ scope.stats.calls++;scope.stats.reused+=f.reused;scope.stats.bytes+=f.bytes.byteLength;
+ return f.bytes;
  });
 }
 export function nwEncodeNativeDocument(document,m=nwCreateStructureMeter()){

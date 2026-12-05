@@ -19,7 +19,7 @@ import { nwRenderPlan } from './preview-renderer.js';
 import { nwBuildTranslation } from './world-transformation.js';
 import { nwCreateStructureMeter,nwCreateResearchEditMeter,nwAssertMonotoneAllocation } from './world-structure.js';
 import { nwVerifyTranslationDelta } from './world-transaction-delta.js';
-import { nwCanonicalWorldBytes,NW_ARCHIVE_LIMITS } from './world-archive.js';
+import { nwCanonicalWorldBytes,NW_ARCHIVE_LIMITS,nwCreateResearchCanonicalScribe,nwWithResearchCanonicalScribe } from './world-archive.js';
 import { nwNormalizeLandIntent,nwReserveLand,nwBuildLand,nwVerifyLandDelta,nwIsFunctionalConstruction,nwChooseFunctionalConstruction,nwBuildFunctionalConstruction,nwVerifyFunctionalConstruction } from './world-land.js';
 import { nwNormalizeClearance,nwPlanClearance,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwNormalizeAccess,nwChooseAccess,nwBuildAccess,nwVerifyAccessDelta } from './world-access.js';
@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false,researchGridSize=null,researchJurisdiction=false,researchJurisdictionProof=false,researchMovementPreflight=false,researchHistoryGrid=false,researchGridSeal=false,researchMovementDiscovery=null,researchMovementProofGrid=false,researchMovementBounds=false,researchMovementGrid=false,researchAdmissionGrid=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchHistoryLocality=false,researchLocality=false,researchLiving=false,researchImmortal=false,researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false,researchAccessRadius=null,researchRelationshipGrid=false,researchHighwayProofGrid=false,researchDoubleWork=false,researchConnectedLocality=false,researchGridSize=null,researchJurisdiction=false,researchJurisdictionProof=false,researchJurisdictionScribe=false,researchMovementPreflight=false,researchHistoryGrid=false,researchGridSeal=false,researchMovementDiscovery=null,researchMovementProofGrid=false,researchMovementBounds=false,researchMovementGrid=false,researchAdmissionGrid=false}={}){
+ if(typeof researchJurisdictionScribe!=='boolean'||researchJurisdictionScribe&&!researchJurisdictionProof)throw new NwDiagnosticError('INVALID_INPUT','Jurisdiction Scribe requires research proof integration');
  if(typeof researchJurisdictionProof!=='boolean'||researchJurisdictionProof&&!researchJurisdiction)throw new NwDiagnosticError('INVALID_INPUT','Jurisdiction proof requires research candidate integration');
  if(typeof researchJurisdiction!=='boolean'||researchJurisdiction&&(qualifiedOnly||!researchMovementPreflight||!researchAdmissionGrid||!researchMovementGrid||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Jurisdiction candidate integration is research-only');
  if(researchGridSize!==null&&(![8,32].includes(researchGridSize)||qualifiedOnly||!researchMovementPreflight||!researchHistoryGrid||geometryMode!=='adaptive-seal'))throw new NwDiagnosticError('INVALID_INPUT','Grid cell sizing is research-only');
@@ -291,7 +292,8 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   });
   return connectivity;
   }));
-  const encodeReview=()=>nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:reviewProof(()=>nwCanonicalWorldBytes(proposal.project,m))}));
+  const canonicalReview=()=>reviewProof(()=>nwCanonicalWorldBytes(proposal.project,m));
+  const encodeReview=()=>nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:localReview?.scribe?nwWithResearchCanonicalScribe(m,localReview.scribe,localReview.scribeReview,canonicalReview):canonicalReview()}));
   const gridSeal=researchGridSeal&&(highwayProof||movementProof||copyProof);
    const sealEligible=(!highwayProof||gridSeal)&&!!indexReview&&proofEligible&&proposal.project.world.entities.length>=64&&(gridSeal||sealMode&&(road||group||coordinated&&reservation.strategy==='access')||researchThousand&&replication&&intent.mode==='copy');
   const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(proposal.project),m,verifyReview,encodeReview,{researchGrid:gridSeal}):{proof:verifyReview(),encoded:encodeReview(),used:false};
@@ -314,10 +316,11 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
     // coordinator proof and outer Review; all share the same 6M setup cap.
     const proof=researchJurisdictionProof?nwCreateResearchLocalRelationships(base.document.project,m):null;
     const reviewProof=researchJurisdictionProof?nwCreateResearchLocalRelationships(base.document.project,m):null;
-    jurisdiction={base,district,proof,reviewProof,setup:m.snapshot(),stats:stats(),proofStats:stats(),reviewStats:stats()};
+    const scribe=researchJurisdictionScribe?nwCreateResearchCanonicalScribe(base.document.project,m):null;
+    jurisdiction={base,district,proof,reviewProof,scribe,setup:m.snapshot(),stats:stats(),proofStats:stats(),reviewStats:stats(),scribeReview:{calls:0,reused:0,bytes:0}};
     return Object.freeze({...jurisdiction.setup});
    },
-   jurisdictionStats(){return jurisdiction?.base===accepted?Object.freeze({setup:jurisdiction.setup,...jurisdiction.stats,...(researchJurisdictionProof?{coordinatorProof:Object.freeze({...jurisdiction.proofStats}),reviewProof:Object.freeze({...jurisdiction.reviewStats})}:{})}):null;}
+   jurisdictionStats(){return jurisdiction?.base===accepted?Object.freeze({setup:jurisdiction.setup,...jurisdiction.stats,...(researchJurisdictionProof?{coordinatorProof:Object.freeze({...jurisdiction.proofStats}),reviewProof:Object.freeze({...jurisdiction.reviewStats})}:{}),...(jurisdiction.scribe?{scribe:Object.freeze({...jurisdiction.scribeReview,retainedBytes:jurisdiction.scribe.retainedBytes})}:{})}):null;}
   }:{}),
   attemptWork(){return Object.freeze({review:lastReviewWork,apply:lastApplyWork,...(indexContext?{indexReview:lastIndexReview}:{}),...(optimizedApply?{indexApply:lastIndexApply}:{}),...(researchThousand?{sealReview:lastSealReview,sealApply:lastSealApply}:{})});},
   factStats(){return Object.freeze({mode:factMode,adoptionWork,maintenanceWork,...(facts?.stats()||{entries:0,hits:0,misses:0,evictions:0,estimatedBytes:0,avoidedWork:0,overheadWork:0})});},
@@ -356,6 +359,9 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    const expected=review.effects.map(e=>e.id);
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw new NwDiagnosticError('CONSENT_REQUIRED','Exact affected-record consent required');
    const m=editMeter(APPLY_WORK);let success=false;
+   const applyScribe=researchJurisdictionScribe&&p.movementProof&&jurisdiction?.base===p.base?jurisdiction.scribe:null;
+   const scribeApplyStats={calls:0,reused:0,bytes:0};
+   const canonicalApply=project=>{const run=()=>applyProof(()=>nwCanonicalWorldBytes(project,m));return applyScribe?nwWithResearchCanonicalScribe(m,applyScribe,scribeApplyStats,run):run();};
    const eligible=optimizedApply&&p.indexEligible&&(p.gridSeal||p.localityEligible||researchReplicationIndex&&p.replication||nwHostProofEligible({...p,intent:review.intent}));
    // Apply never borrows Review state, facts, index or approval. Each phase
    // gets a fresh context using the original Apply meter, then discards it.
@@ -398,7 +404,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    else nwVerifyTranslationDelta(project,next.project,review.intent,next.effects,m);
    nwAssertMonotoneAllocation(project.world.allocation,next.project.world.allocation,m);
    })));
-   const encodeApply=()=>nwRequireIndependentVerification(()=>applyProof(()=>nwCanonicalWorldBytes(next.project,m)));
+   const encodeApply=()=>nwRequireIndependentVerification(()=>canonicalApply(next.project));
    const sealEligible=(!highwayProof||p.gridSeal)&&eligible&&next.project.world.entities.length>=64&&(p.gridSeal||sealMode&&(p.road||p.group||p.coordinated&&p.reservation.strategy==='access')||researchThousand&&p.replication&&review.intent.mode==='copy');
    const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(next.project),m,verifyApply,encodeApply,{researchGrid:p.gridSeal}):{proof:verifyApply(),encoded:encodeApply(),used:false};
    if(researchThousand)lastSealApply=sealed.used;
@@ -406,7 +412,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    if(!sameBytes(bytes,p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed geometry differs from independently verified result');
    if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed effects differ');
     if(JSON.stringify(next.policyTransfers??[])!==JSON.stringify(review.policyTransfers??[]))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed policy transfers differ');
-   const beforeBytes=nwRequireIndependentVerification(()=>applyProof(()=>nwCanonicalWorldBytes(p.base.document.project,m)));
+   const beforeBytes=nwRequireIndependentVerification(()=>canonicalApply(p.base.document.project));
    m.spend(Math.ceil((bytes.length+beforeBytes.length)/64));
    if(beforeBytes.length+bytes.length>HISTORY_BYTES)throw new NwDiagnosticError('RESOURCE_EXHAUSTED','History capacity exceeded');
    const document=nwHostFreeze({...p.base.document,project:next.project}),plan=nwRequireIndependentVerification(()=>nwHostFreeze(nwRenderPlan(document.project,m)));
@@ -419,7 +425,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    if(accepted!==p.base)throw new NwDiagnosticError('STALE_REVIEW','Stale accepted world');
    if(facts){const before=m.snapshot().spent;facts.registerWorld(document.project,m);maintenanceWork+=m.snapshot().spent-before;}
    undoStack=history;redoStack=[];revision++;accepted=staged;jurisdiction=null;success=true;return accepted;
-   }finally{lastIndexApply=applyStats?Object.freeze({...applyStats}):null;if(!success)resetIndex();lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot()});}
+   }finally{lastIndexApply=applyStats?Object.freeze({...applyStats}):null;if(!success)resetIndex();lastApplyWork=Object.freeze({success,limit:APPLY_WORK,...m.snapshot(),...(applyScribe?{scribe:Object.freeze({...scribeApplyStats})}:{})});}
   },
   save(workspace){
    if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');

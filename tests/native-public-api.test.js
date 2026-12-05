@@ -2764,3 +2764,33 @@ test('Royal Integration II: independently scoped coordinator and Review jurisdic
  }
  assert.throws(()=>nwCreatePreviewHost({researchJurisdictionProof:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+// Scribe is a writer optimization, never a relationship-law bypass.
+test('Royal Integration III: exact canonical fragments in Review and independent Apply',()=>{
+ const common={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchAdmissionGrid:true,researchGridSeal:true,researchMovementBounds:true,researchMovementGrid:true,researchMovementProofGrid:true,researchHistoryGrid:true,researchMovementPreflight:true,researchMovementDiscovery:'grid',researchJurisdiction:true,researchJurisdictionProof:true};
+ const input=unitedCityFixture(16,{admission:'grid'});
+ for(const q of [input.requests.move,{...input.requests.move,dx:0,dy:1}]){
+  let reference=null;
+  for(const researchJurisdictionScribe of [false,true]){
+   let n=10000;const host=nwCreatePreviewHost({...common,researchJurisdictionScribe,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});
+   host.open(input.bytes);const base=host.view(),history=host.history();
+   let start=performance.now();const setup={...host.prepareJurisdiction(),ms:performance.now()-start};
+   start=performance.now();const review=host.previewCoordinated(q),reviewMs=performance.now()-start,stats=host.jurisdictionStats();
+   assert.equal(host.view(),base);assert.deepEqual(host.history(),history);
+   assert(stats.reviewProof.completed>0);
+   if(researchJurisdictionScribe){assert.equal(stats.scribe.calls,1);assert(stats.scribe.reused>0);}
+   start=performance.now();const after=host.applyMove(review,review.effects.map(e=>e.id)),applyMs=performance.now()-start,work=host.attemptWork();
+   if(researchJurisdictionScribe){assert.equal(work.apply.scribe.calls,2);assert(work.apply.scribe.reused>stats.scribe.reused);}
+   assert.equal(host.jurisdictionStats(),null);
+   nwValidateRelationships(after.document.project,nwCreateStructureMeter());
+   assert.deepEqual(assertUnitedRoadNetwork(after.document.project),assertUnitedRoadNetwork(base.document.project));
+   assert.deepEqual(host.undo().document.project,base.document.project);assert.deepEqual(host.redo().document.project,after.document.project);
+   const result={project:after.document.project,effects:review.effects,connectivity:review.connectivity,strategy:review.strategy,bytes:host.save()};
+   if(!reference)reference=result;else assert.deepEqual(result,reference);
+   assert.equal(work.review.limit,2000000);assert.equal(work.apply.limit,4000000);
+   console.log('ROYAL_INTEGRATION_SCRIBE_WITNESS '+JSON.stringify({researchJurisdictionScribe,dx:q.dx,dy:q.dy,setup,stats,review:work.review.spent,reviewMs,apply:work.apply.spent,applyMs,scribeApply:work.apply.scribe}));
+  }
+ }
+ assert.throws(()=>nwCreatePreviewHost({researchJurisdictionScribe:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+});
