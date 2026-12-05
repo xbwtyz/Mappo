@@ -451,7 +451,7 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       engine.liveGatehouse={planned:liveKeys.length,observed:live.rows.length,opened:live.rows.filter(r=>r.steps.includes('open')).length,accepted:live.rows.filter(r=>r.status==='accepted').length,rows:live.rows};
       await copyFile(join(folder,'royal-live-gatehouse.json'),join(dir,'royal-live-gatehouse.json'));
       const march=JSON.parse(await readFile(join(folder,'royal-march.json'),'utf8'));
-      const marchStudy={move:['research','movement-bounds'],copy:['radius-100'],split:['highway-proof-grid'],'connector-split':['highway-proof-grid']};
+      const marchStudy={move:['research','movement-bounds','movement-candidate-grid'],copy:['radius-100'],split:['highway-proof-grid'],'connector-split':['highway-proof-grid']};
       const marchKeys=[16,32,64,128].flatMap(tiles=>Object.entries(marchStudy).filter(([op])=>tiles!==128||op==='move').flatMap(([operation,cs])=>cs.map(contender=>({tiles,buildings:tiles*8,operation,contender}))));
       if(march.source!==source||!equal(march.timing,connected.timing)||!Array.isArray(march.rows)||!equal(march.rows.map(({tiles,buildings,operation,contender})=>({tiles,buildings,operation,contender})),marchKeys))throw Error('Royal March coverage mismatch');
       for(const row of march.rows){
@@ -474,8 +474,12 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
         if(row.replay.status==='resource-refusal'&&(!['undo','redo'].includes(row.replay.phase)||row.replay.refusalWork?.success!==false))throw Error('Royal March replay refusal evidence missing');
         if(row.contender==='radius-100'&&(row.radius!==100||!Number.isFinite(row.serviceDistance)||row.serviceDistance>100))throw Error('Royal March radius exceeded');
        }else if(['review','apply'].includes(row.phase)&&row.work?.[row.phase]?.success!==false)throw Error('Royal March atomic refusal missing');
-       if(row.contender==='movement-bounds'){
-        const control=march.rows.find(v=>v.tiles===row.tiles&&v.operation==='move'&&v.contender==='research');
+       if(['movement-bounds','movement-candidate-grid'].includes(row.contender)){
+        const expectedControl=row.contender==='movement-candidate-grid'?'movement-bounds':'research';
+        if(row.comparedTo!==expectedControl)throw Error('Royal March movement comparator mismatch');
+        const control=march.rows.find(v=>v.tiles===row.tiles&&v.operation==='move'&&v.contender===expectedControl);
+        if(control.oracle==='passed'&&row.oracle!=='passed')throw Error('Royal March movement scan oracle regression');
+        if(row.contender==='movement-candidate-grid'&&control.status==='accepted'&&!equal(row.work?.apply,control.work?.apply))throw Error('Royal Candidate Grid Apply work changed');
         if(control.status==='accepted'&&(row.status!=='accepted'||row.parity!=='exact'))throw Error('Royal March movement parity regression');
         if(control.replay?.status==='passed'&&row.replay?.status!=='passed')throw Error('Royal March movement replay regression');
         if(control.status==='semantic-refusal'&&row.status!=='resource-refusal'&&(row.status!==control.status||row.code!==control.code||row.parity!=='semantic'))throw Error('Royal March movement semantic parity regression');
