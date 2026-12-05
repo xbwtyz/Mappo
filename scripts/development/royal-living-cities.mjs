@@ -66,7 +66,15 @@ function endurance(row,h,base,after,input){
   const bytes=nwEncodeNativeDocument(after.document);
   p.saveBytes=typeof bytes==='string'?Buffer.byteLength(bytes):bytes.byteLength;
   p.steps.push('encode');phase='open';
-  opened.open(bytes);assert.deepEqual(opened.view().document.project,committed);
+  opened.open(bytes);
+  // Archive order is canonical code-unit ID order, not live insertion order.
+  // These fixtures have no relations or policy rules/locks and a single namespace.
+  assert.equal(committed.world.relations.length,0);
+  assert.equal(committed.world.policies.rules.length,0);
+  assert.equal(committed.world.policies.locks.length,0);
+  assert.equal(committed.world.allocation.namespaces.length,1);
+  const entities=[...committed.world.entities].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  assert.deepEqual(opened.view().document.project,{...committed,world:{...committed.world,entities}});
   assert.equal(opened.history().undo,0);assert.equal(opened.history().redo,0);
   p.steps.push('open');
  }catch(e){
