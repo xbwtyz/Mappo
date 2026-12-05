@@ -65,7 +65,8 @@ function nwHostQualifiedScope(project,kind,intent,allowGroupClearance,m){
  }
  return false;
 }
-export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date().toISOString(),factMode='warm',qualifiedOnly=false,geometryMode='scan',researchThousand=false,researchCanonicalHistory=false,researchHistoryIndex=false,researchReplicationIndex=false}={}){
+ if(typeof researchThousand!=='boolean'||researchThousand&&!researchCanonicalHistory)throw new NwDiagnosticError('INVALID_INPUT','Thousand contender is research-only');
  if(typeof researchCanonicalHistory!=='boolean'||researchCanonicalHistory&&!researchHistoryIndex)throw new NwDiagnosticError('INVALID_INPUT','Canonical history comparison is research-only');
  if(typeof researchHistoryIndex!=='boolean'||researchHistoryIndex&&!researchReplicationIndex)throw new NwDiagnosticError('INVALID_INPUT','History indexing is research-only');
  // Research contender is unreachable through the qualified mounted factory.
@@ -74,7 +75,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  if(!['scan','adaptive','adaptive-proof','adaptive-apply','adaptive-seal'].includes(geometryMode))throw new NwDiagnosticError('INVALID_INPUT','Invalid internal geometry mode');
  const indexContext=geometryMode!=='scan'?nwCreateGeometryIndexContext():null;
  const optimizedApply=geometryMode==='adaptive-apply'||geometryMode==='adaptive-seal',sealMode=geometryMode==='adaptive-seal';
- let lastIndexReview=null,lastIndexApply=null,lastHistoryWork=null;
+ let lastIndexReview=null,lastIndexApply=null,lastHistoryWork=null,lastSealReview=null,lastSealApply=null;
  function resetIndex(){if(indexContext)nwResetGeometryIndexContext(indexContext);}
  let facts=null,adoptionWork=0,maintenanceWork=0,lastReviewWork=null,lastApplyWork=null;
  let accepted=null,used=new Set(),revision=0,pending=null,undoStack=[],redoStack=[];
@@ -150,12 +151,25 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   if(!sameBytes(canonical('stored-target',target),targetBytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History target differs');
   const allocation=base.document.project.world.allocation;
   const expectedLive=retainAllocation(expected,allocation,m),targetLive=retainAllocation(target,allocation,m);
+  if(researchThousand){
+   // Exact equality with allocation unchanged means the stored-expected
+   // canonical bytes just independently checked also cover the live record.
+   // Still validate live geometry/relationships independently; no receipt
+   // crosses a meter, replay, or phase. Changed allocation retains encoding.
+   const comparison=historyProof('expected-live-exact',()=>({exact:historyExact(base.document.project,expectedLive,m),sameAllocation:historyExact(expected.world.allocation,allocation,m)}),false);
+   if(comparison.exact&&comparison.sameAllocation)historyProof('live-base-law',()=>nwValidateRelationships(base.document.project,m));
+   else{
+    const liveBytes=canonical('live-base',base.document.project);
+    if(!comparison.exact&&!sameBytes(liveBytes,canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
+   }
+  }else{
   const liveBytes=canonical('live-base',base.document.project);
   // The live world has just passed a fresh canonical law check. An exact
   // comparison proves the allocation-adjusted expected world is the same
   // native record. On any difference retain the original byte comparison.
   const exact=researchCanonicalHistory&&historyProof('expected-live-exact',()=>historyExact(base.document.project,expectedLive,m),false);
   if(!exact&&!sameBytes(liveBytes,canonical('expected-live',expectedLive),m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','History base differs');
+  }
   historyProof('target-law',()=>nwValidateRelationships(targetLive,m));
   return {document:nwHostFreeze({...base.document,project:targetLive}),plan:nwHostFreeze(nwRenderPlan(targetLive,m))};
   });
@@ -170,7 +184,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  function prepare(request,kind,allowGroupClearance=false,directOnly=false){
   pending=null;if(!accepted)throw new NwDiagnosticError('INVALID_INPUT','No accepted world');
   const base=accepted,m=nwAttachFacts(nwCreateStructureMeter(REVIEW_WORK),facts),project=base.document.project;
-  lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;lastIndexApply=null;let success=false;
+  lastReviewWork=null;lastApplyWork=null;lastIndexReview=null;lastIndexApply=null;lastSealReview=null;lastSealApply=null;let success=false;
   const openIndexReview=()=>nwOpenGeometryReview(m,indexContext,{proofEnabled:geometryMode==='adaptive-proof'||optimizedApply});
   let indexReview=indexContext&&!qualifiedOnly?openIndexReview():null;
   try{
@@ -212,8 +226,9 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   return connectivity;
   }));
   const encodeReview=()=>nwRequireIndependentVerification(()=>({plan:nwHostFreeze(nwRenderPlan(proposal.project,m)),bytes:reviewProof(()=>nwCanonicalWorldBytes(proposal.project,m))}));
-  const sealEligible=sealMode&&!!indexReview&&proofEligible&&proposal.project.world.entities.length>=64&&(road||group||coordinated&&reservation.strategy==='access');
+  const sealEligible=!!indexReview&&proofEligible&&proposal.project.world.entities.length>=64&&(sealMode&&(road||group||coordinated&&reservation.strategy==='access')||researchThousand&&replication&&intent.mode==='copy');
   const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(proposal.project),m,verifyReview,encodeReview):{proof:verifyReview(),encoded:encodeReview(),used:false};
+  if(researchThousand)lastSealReview=sealed.used;
   const connectivity=sealed.proof,{plan,bytes}=sealed.encoded;
   const review=nwHostFreeze({intent:proposal.intent,effects:proposal.effects,connectivity,...(proposal.policyTransfers?{policyTransfers:proposal.policyTransfers}:{}),plan,baseRevision:base.revision,work:m.snapshot().spent,...(rotation?{strategy:reservation.strategy,allowClearance:allowGroupClearance}:{}),...(scale?{strategy:reservation.strategy,scaleReassignments:reservation.reassignments||[]}:{}),...(frontage?{frontageStation:reservation}:{}),...(formation||replication?{strategy:reservation.strategy}:{}),...(vertex?{vertexPlan:reservation}:{}),...(roadLifecycle?{strategy:reservation.strategy||'road-reshape-preservation'}:{}),...(coordinated||group?{strategy:reservation.strategy,attempts:chosen.attempts}:{}),...(group?{allowClearance:allowGroupClearance,directOnly,groupReassignments:reservation.reassignments||[]}:{})});
   pending={base,review,bytes,construction,indexEligible:!!indexReview,service,vertex,frontage,scale,rotation,formation,replication,land,clearance,access,policy,coordinated,road,group,allowGroupClearance,reservation:construction||service||vertex||frontage||scale||rotation||formation||replication||access||coordinated||group||roadLifecycle?nwHostFreeze(reservation):reservation};success=true;return review;
@@ -221,7 +236,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
  }
  return Object.freeze({
   view(){return accepted;},
-  attemptWork(){return Object.freeze({review:lastReviewWork,apply:lastApplyWork,...(indexContext?{indexReview:lastIndexReview}:{}),...(optimizedApply?{indexApply:lastIndexApply}:{})});},
+  attemptWork(){return Object.freeze({review:lastReviewWork,apply:lastApplyWork,...(indexContext?{indexReview:lastIndexReview}:{}),...(optimizedApply?{indexApply:lastIndexApply}:{}),...(researchThousand?{sealReview:lastSealReview,sealApply:lastSealApply}:{})});},
   factStats(){return Object.freeze({mode:factMode,adoptionWork,maintenanceWork,...(facts?.stats()||{entries:0,hits:0,misses:0,evictions:0,estimatedBytes:0,avoidedWork:0,overheadWork:0})});},
   historyWork(){return lastHistoryWork;},
   history(){return Object.freeze({undo:undoStack.length,redo:redoStack.length,limit:HISTORY_ENTRIES,bytes:[...undoStack,...redoStack].reduce((n,e)=>n+e.bytes,0),byteLimit:HISTORY_BYTES});},
@@ -253,7 +268,7 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
   isReviewCurrent(review){return !!pending&&pending.review===review&&pending.base===accepted;},
   cancelMove(){pending=null;resetIndex();},
   applyMove(review,approvedIds){
-   const p=pending;pending=null;lastApplyWork=null;lastIndexApply=null;
+   const p=pending;pending=null;lastApplyWork=null;lastIndexApply=null;lastSealApply=null;
    if(!p||p.review!==review||p.base!==accepted)throw new NwDiagnosticError('STALE_REVIEW','Stale or absent move review');
    const expected=review.effects.map(e=>e.id);
    if(!Array.isArray(approvedIds)||approvedIds.length!==expected.length||approvedIds.some((id,i)=>id!==expected[i]))throw new NwDiagnosticError('CONSENT_REQUIRED','Exact affected-record consent required');
@@ -297,8 +312,9 @@ export function nwCreatePreviewHost({entropy=nwSecureNamespace,now=()=>new Date(
    nwAssertMonotoneAllocation(project.world.allocation,next.project.world.allocation,m);
    })));
    const encodeApply=()=>nwRequireIndependentVerification(()=>applyProof(()=>nwCanonicalWorldBytes(next.project,m)));
-   const sealEligible=sealMode&&eligible&&next.project.world.entities.length>=64&&(p.road||p.group||p.coordinated&&p.reservation.strategy==='access');
+   const sealEligible=eligible&&next.project.world.entities.length>=64&&(sealMode&&(p.road||p.group||p.coordinated&&p.reservation.strategy==='access')||researchThousand&&p.replication&&review.intent.mode==='copy');
    const sealed=sealEligible?nwWithCanonicalSeal(nwHostFreeze(next.project),m,verifyApply,encodeApply):{proof:verifyApply(),encoded:encodeApply(),used:false};
+   if(researchThousand)lastSealApply=sealed.used;
    const bytes=sealed.encoded;
    if(!sameBytes(bytes,p.bytes,m))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed geometry differs from independently verified result');
    if(JSON.stringify(next.effects)!==JSON.stringify(review.effects))throw new NwDiagnosticError('INTERNAL_VERIFICATION_DEFECT','Reviewed effects differ');

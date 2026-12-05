@@ -13,9 +13,9 @@ import {multiplicationII,multiplicationIIKey} from './royal-multiplication-ii-pl
 const dir='artifacts/royal-inquisition',rows=[];
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/multiplication-ii.json',JSON.stringify({source:process.env.GITHUB_SHA??null,rows},null,2)+'\n');
-function makeHost(indexed,historyIndexed=false,canonicalHistory=false){
+function makeHost(indexed,historyIndexed=false,canonicalHistory=false,thousand=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return indexed?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed,researchCanonicalHistory:canonicalHistory}):nwCreateEditorHost(options);
+ return indexed?nwCreatePreviewHost({...options,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed,researchCanonicalHistory:canonicalHistory,researchThousand:thousand}):nwCreateEditorHost(options);
 }
 function fixture(c){
  const h=makeHost(false),doc=structuredClone(h.generate({preset:'small',seed:42,name:'Open Kingdom'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -77,8 +77,8 @@ function observeCensus(out,phase,run){
   out.accounting??={};out.accounting[phase]={events:events.length,exclusiveByKind,observedWork:events.reduce((n,e)=>n+e.exclusiveWork,0),skippedSnapshots:report.skippedSnapshots};
  }
 }
-function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false){
- const h=makeHost(indexed,historyIndexed,canonicalHistory);h.open(fixture.bytes);
+function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false,thousand=false){
+ const h=makeHost(indexed,historyIndexed,canonicalHistory,thousand);h.open(fixture.bytes);
  if(c.kind==='protected'){
   const p=h.previewPolicy({kind:'lock',targetId:fixture.q.targetIds[0],aspect:'existence',enabled:true});h.applyMove(p,p.effects.map(e=>e.id));
  }
@@ -98,6 +98,7 @@ function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false){
  out.work=h.attemptWork();out.status='accepted';assert.equal(after.revision,base.revision+1);assert.equal(h.history().undo,hist.undo+1);
  validateCopy(c,base.document.project,after.document.project,q,review.effects);
  if(indexed){assert(out.work.indexReview?.calls>0&&out.work.indexReview?.proofCalls>0);assert(out.work.indexApply?.calls>0&&out.work.indexApply?.scopes>=2);}
+ if(thousand&&after.document.project.world.entities.length>=64){assert.equal(out.work.sealReview,true);assert.equal(out.work.sealApply,true);}
  // Full independent reference-law scan of the committed result outside the
  // timed transaction. This has only the existing 6M world meter, not a
  // larger production admission budget. Record exhaustion as inconclusive.
@@ -112,7 +113,12 @@ function run(c,fixture,indexed,historyIndexed=false,canonicalHistory=false){
   out.historyWork[direction]=h.historyWork();assert.equal(out.historyWork[direction].success,true);
   if(historyIndexed){
    const scopes=out.historyWork[direction].scopes;
-   if(canonicalHistory){
+   if(thousand){
+    const law=scopes.some(v=>v.kind==='live-base-law'),fallback=scopes.some(v=>v.kind==='expected-live');
+    assert(!law||!fallback);
+    assert.deepEqual(scopes.map(v=>v.kind),['stored-expected','stored-target','expected-live-exact',law?'live-base-law':'live-base',...(fallback?['expected-live']:[]),'target-law']);
+    assert(scopes.every(v=>v.success&&(v.kind==='expected-live-exact'?v.index===null:v.index?.completed===1)));
+   }else if(canonicalHistory){
     const exact=scopes.filter(v=>v.kind==='expected-live-exact');
     assert.equal(exact.length,1);assert.equal(exact[0].success,true);assert.equal(exact[0].index,null);
     const fallback=scopes.some(v=>v.kind==='expected-live');
@@ -130,6 +136,14 @@ for(const c of multiplicationII){
   const input=fixture(c),reference=run(c,input,false),indexed=run(c,input,true);row.reference=reference.out;row.indexed=indexed.out;
   const history=run(c,input,true,true);row.reclaimed=history.out;
   const crown=run(c,input,true,true,true);row.crown=crown.out;
+  const thousand=run(c,input,true,true,true,true);row.thousand=thousand.out;
+  if(crown.out.status==='accepted'){
+   assert.equal(thousand.out.status,'accepted','Thousand admission regression');assert.deepEqual(thousand.project,crown.project);assert.deepEqual(thousand.effects,crown.effects);assert.deepEqual(thousand.connectivity,crown.connectivity);assert.equal(thousand.out.oracle,crown.out.oracle);
+   if(crown.out.history==='passed')assert.equal(thousand.out.history,'passed','Thousand history regression');
+  }else if(crown.out.status==='semantic-refusal'){assert.equal(thousand.out.status,'semantic-refusal');assert.equal(thousand.out.code,crown.out.code);}
+  else assert.notEqual(thousand.out.status,'semantic-refusal');
+  if(thousand.out.status==='accepted')assert.equal(thousand.out.oracle,'passed','Independent Thousand oracle must pass');
+  row.thousandParity=thousand.out.status==='accepted'?(thousand.out.history==='passed'?(crown.out.history==='passed'?'preserved':crown.out.status==='accepted'?'history-reclaimed':'new-reversible'):'history-refusal'):'refused';
   assert.equal(crown.out.status,history.out.status);assert.equal(crown.out.code,history.out.code);
   assert.deepEqual(crown.out.work.review,history.out.work.review);assert.deepEqual(crown.out.work.apply,history.out.work.apply);
   if(history.out.status==='accepted'){

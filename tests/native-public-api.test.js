@@ -2122,17 +2122,18 @@ test('Royal Multiplication II: research-only index preserves exact replication r
  w.entities=ids.map((id,i)=>({id,kind:'building',origin:'authored',geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}],holes:[]}],transform:{x:(i%16)*4,y:Math.floor(i/16)*4,z:0,rotation:0}},payload:{functionalClass:'decorative',height:3,ports:[]}}));
  const bytes=nwEncodeNativeDocument(doc),q={operation:'replicate',targetIds:ids,mode:'copy',dx:0,dy:250};
  const outcomes=[];
- for(const [indexed,historyIndexed,canonicalHistory] of [[false,false,false],[true,false,false],[true,true,false],[true,true,true]]){
-  let n=100;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),...(indexed?{geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed,researchCanonicalHistory:canonicalHistory}:{})});
+ for(const [indexed,historyIndexed,canonicalHistory,thousand] of [[false,false,false,false],[true,false,false,false],[true,true,false,false],[true,true,true,false],[true,true,true,true]]){
+  let n=100;const h=nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),...(indexed?{geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:historyIndexed,researchCanonicalHistory:canonicalHistory,researchThousand:thousand}:{})});
   h.open(bytes);const base=h.view(),r=h.previewReplication(q);assert.equal(h.view(),base);
   const after=h.applyMove(r,r.effects.map(e=>e.id)),work=h.attemptWork();
   if(indexed){assert(work.indexReview.calls>0&&work.indexReview.proofCalls>0);assert(work.indexApply.calls>0&&work.indexApply.scopes>=2);}
+  if(thousand){assert.equal(work.sealReview,true);assert.equal(work.sealApply,true);}
   outcomes.push({project:after.document.project,effects:r.effects,connectivity:r.connectivity});
   assert.deepEqual(h.undo().document.project.world.entities,base.document.project.world.entities);
   const undo=h.historyWork();assert.deepEqual(h.redo().document.project,after.document.project);const redo=h.historyWork();
-  for(const m of [undo,redo]){assert.equal(m.limit,4000000);assert.equal(m.success,true);assert.equal(m.scopes.length,5);if(canonicalHistory){assert.deepEqual(m.scopes.map(v=>v.kind),['stored-expected','stored-target','live-base','expected-live-exact','target-law']);assert(m.scopes.every(v=>v.success&&(v.kind==='expected-live-exact'?v.index===null:v.index?.completed===1)));}else if(historyIndexed)assert(m.scopes.every(v=>v.success&&v.index?.completed===1));else assert(m.scopes.every(v=>v.index===null));}
+  for(const m of [undo,redo]){assert.equal(m.limit,4000000);assert.equal(m.success,true);assert.equal(m.scopes.length,5);if(thousand){assert.deepEqual(m.scopes.map(v=>v.kind),['stored-expected','stored-target','expected-live-exact',m.direction==='undo'?'live-base-law':'live-base','target-law']);assert(m.scopes.every(v=>v.success&&(v.kind==='expected-live-exact'?v.index===null:v.index?.completed===1)));}else if(canonicalHistory){assert.deepEqual(m.scopes.map(v=>v.kind),['stored-expected','stored-target','live-base','expected-live-exact','target-law']);assert(m.scopes.every(v=>v.success&&(v.kind==='expected-live-exact'?v.index===null:v.index?.completed===1)));}else if(historyIndexed)assert(m.scopes.every(v=>v.success&&v.index?.completed===1));else assert(m.scopes.every(v=>v.index===null));}
  }
- assert.deepEqual(outcomes[0],outcomes[1]);assert.deepEqual(outcomes[1],outcomes[2]);assert.deepEqual(outcomes[2],outcomes[3]);
+ assert.deepEqual(outcomes[0],outcomes[1]);assert.deepEqual(outcomes[1],outcomes[2]);assert.deepEqual(outcomes[2],outcomes[3]);assert.deepEqual(outcomes[3],outcomes[4]);
  // Private test-only host variants: exercise a canonical-equivalent
  // reordered expected record and a genuinely different valid expected record.
  // No production injection option, no skipped stored-state or law checks.
@@ -2141,14 +2142,14 @@ test('Royal Multiplication II: research-only index preserves exact replication r
  source=source.replace(/from ['"](\.\/[^'"]+)['"]/g,(_,rel)=>'from '+JSON.stringify(new URL(rel,url).href));
  const anchor='const expectedLive=retainAllocation(expected,allocation,m),targetLive=retainAllocation(target,allocation,m);';
  assert.equal(source.split(anchor).length,2);
- for(const variant of ['reorder','mismatch']){
+ for(const thousand of [false,true])for(const variant of ['reorder','mismatch']){
   const edit=variant==='reorder'?'expectedLive.world.entities=[...expectedLive.world.entities].reverse();':'expectedLive.world.name="Different valid history world";';
   const module=await import('data:text/javascript;base64,'+Buffer.from(source.replace(anchor,anchor+edit)).toString('base64'));
-  let n=100;const h=module.nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true});
+  let n=100;const h=module.nwCreatePreviewHost({entropy:()=>String(++n).padStart(32,'0'),geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:thousand});
   h.open(bytes);const base=h.view(),r=h.previewReplication(q),after=h.applyMove(r,r.effects.map(e=>e.id)),history=h.history();
   if(variant==='reorder'){
    assert.deepEqual(h.undo().document.project,{...base.document.project,world:{...base.document.project.world,allocation:after.document.project.world.allocation}});
-   assert.deepEqual(h.historyWork().scopes.map(v=>v.kind),['stored-expected','stored-target','live-base','expected-live-exact','expected-live','target-law']);
+   assert.deepEqual(h.historyWork().scopes.map(v=>v.kind),['stored-expected','stored-target',...(thousand?['expected-live-exact','live-base']:['live-base','expected-live-exact']),'expected-live','target-law']);
    assert.deepEqual(h.redo().document.project,after.document.project);
    assert(h.historyWork().scopes.some(v=>v.kind==='expected-live'&&v.success&&v.index?.completed===1));
   }else{
@@ -2159,5 +2160,7 @@ test('Royal Multiplication II: research-only index preserves exact replication r
  }
  assert.throws(()=>nwCreatePreviewHost({researchHistoryIndex:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({researchCanonicalHistory:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({researchThousand:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+ assert.throws(()=>nwCreatePreviewHost({qualifiedOnly:true,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
  assert.throws(()=>nwCreatePreviewHost({qualifiedOnly:true,geometryMode:'adaptive-apply',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
