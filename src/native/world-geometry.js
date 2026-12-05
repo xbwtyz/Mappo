@@ -258,8 +258,17 @@ export function nwResetGeometryIndexContext(token){
  NW_GEO_INDEX_CONTEXTS.set(token,null);
 }
 const NW_GEO_GRID_SIZE=16,NW_GEO_GRID_QUERY_CAP=256,NW_GEO_GRID_MIN_ROWS=32,NW_GEO_GRID_ENTRY_CAP=32768;
-function nwGeoGridRange(b,pad=0){
- return [Math.floor((b.minX-pad)/NW_GEO_GRID_SIZE),Math.floor((b.maxX+pad)/NW_GEO_GRID_SIZE),Math.floor((b.minY-pad)/NW_GEO_GRID_SIZE),Math.floor((b.maxY+pad)/NW_GEO_GRID_SIZE)];
+// Research cell size is bound to an ephemeral transaction meter, not global state.
+const NW_RESEARCH_GRID_SIZES=new WeakMap();
+export function nwSetResearchGridSize(m,size){
+ if(![8,32].includes(size)||NW_RESEARCH_GRID_SIZES.has(m))nwGeoFail('invalid research grid size','INVALID_INPUT');
+ NW_RESEARCH_GRID_SIZES.set(m,size);return m;
+}
+export function nwInheritResearchGridSize(parent,child){
+ const size=NW_RESEARCH_GRID_SIZES.get(parent);return size===undefined?child:nwSetResearchGridSize(child,size);
+}
+function nwGeoGridRange(b,pad=0,size=NW_GEO_GRID_SIZE){
+ return [Math.floor((b.minX-pad)/size),Math.floor((b.maxX+pad)/size),Math.floor((b.minY-pad)/size),Math.floor((b.maxY+pad)/size)];
 }
 function nwGeoGridCells(r){return (r[1]-r[0]+1)*(r[3]-r[2]+1);}
 function nwGeoGridEach(r,fn){for(let x=r[0];x<=r[1];x++)for(let y=r[2];y<=r[3];y++)fn(x+','+y);}
@@ -267,9 +276,10 @@ function nwGeoGridBuild(rows,m,prior=null,retain=false){
  if(rows.length<NW_GEO_GRID_MIN_ROWS)return {index:null,mode:'scan'};
  // Reconcile fresh membership for every record; never infer it from an
  // edit intent or object identity. Bound storage before touching old buckets.
- let entries=0,compatible=!!prior&&prior.ids.length===rows.length;const ranges=[],changed=[];
+ const size=NW_RESEARCH_GRID_SIZES.get(m)??NW_GEO_GRID_SIZE;
+ let entries=0,compatible=!!prior&&prior.size===size&&prior.ids.length===rows.length;const ranges=[],changed=[];
  for(let i=0;i<rows.length;i++){
-  m.spend();const row=rows[i],r=nwGeoGridRange(row.box),n=nwGeoGridCells(r);
+  m.spend();const row=rows[i],r=nwGeoGridRange(row.box,0,size),n=nwGeoGridCells(r);
   entries+=n>NW_GEO_GRID_QUERY_CAP?1:n;
   if(entries>Math.min(NW_GEO_GRID_ENTRY_CAP,rows.length*16))return {index:null,mode:'scan'};
   ranges.push(r);
@@ -307,7 +317,7 @@ function nwGeoGridBuild(rows,m,prior=null,retain=false){
   prior.ranges=ranges;
   return {index:prior,mode:changed.length?'updated':'reused'};
  }
- const index={buckets:new Map(),overflow:[]};
+ const index={size,buckets:new Map(),overflow:[]};
  for(let i=0;i<rows.length;i++)add(index,i,ranges[i]);
  if(retain){index.ranges=ranges;index.ids=rows.map(row=>{m.spend();return row.id;});}
  return {index,mode:'rebuilt'};
@@ -316,7 +326,7 @@ function nwGeoGridQuery(index,b,pad,min,m){
  if(!index)return null;
  // Native coordinates are bounded to 100000; the additional 1e-7 guard
  // covers binary64 rounding of the conservative 1e-8 exact box margin.
- m.spend();const r=nwGeoGridRange(b,pad+1e-8+1e-7);
+ m.spend();const r=nwGeoGridRange(b,pad+1e-8+1e-7,index.size);
  if(nwGeoGridCells(r)>NW_GEO_GRID_QUERY_CAP)return null;
  const out=new Set();
  const visit=i=>{m.spend();if(i>=min)out.add(i);};

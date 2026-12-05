@@ -12,7 +12,7 @@ import { nwVerifyTranslationDelta,nwVerifyRoadRepairDelta } from './world-transa
 import { nwNormalizeAccess,nwAccessPlans,nwAccessRoutePoints,nwBuildAccess,nwVerifyAccessDelta,nwAccessBetterThanDirect,nwGroupRouteScores,nwGroupRouteImproves,nwGroupMayImprove } from './world-access.js';
 import { nwPlanClearance,nwPlanRoadClearance,nwPlanGroupClearance,nwClearStrip,nwBuildClearance,nwVerifyClearanceDelta } from './world-clearance.js';
 import { nwValidateRelationships,nwWithResearchRouteBounds,nwWithResearchRelationshipGrid } from './world-relationships.js';
-import { nwWithGeometryCandidate,nwWithCoordinatorProof } from './world-geometry.js';
+import { nwWithGeometryCandidate,nwWithCoordinatorProof,nwInheritResearchGridSize } from './world-geometry.js';
 import {nwBuildStagedCrossroads,nwComposeCrossroadsEffects,nwVerifyComposedCrossroads} from './world-crossroads.js';
 import {nwCreateAuthority,nwRequireAuthority} from './world-authority.js';
 import { nwInheritFacts } from './world-facts.js';
@@ -198,7 +198,7 @@ export function nwVerifyCoordinatedDelta(base,after,i,plan,reported,m=nwCreateSt
  return reported;
 }
 export function nwChooseCoordinated(base,i,root=nwCreateStructureMeter(2000000),researchMovementBounds=false,researchMovementGrid=false,researchMovementDiscovery=null,researchMovementPreflight=false){
- const m=nwCoordSearchMeter(root),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
+ const m=nwInheritResearchGridSize(root,nwCoordSearchMeter(root)),attempts=[],target=base.world.entities.find(e=>{m.spend();return e.id===i.targetId;});
  if(!target)nwCoordFail('unknown target','INVALID_INPUT');
  // Narrow, independent scopes on the actual child lease. Neither candidate
  // construction nor its verifier may reuse a grid or validation receipt.
