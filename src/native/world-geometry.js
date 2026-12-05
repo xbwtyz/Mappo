@@ -673,6 +673,95 @@ export function nwValidateGeometry(project,m=nwCreateStructureMeter(),{pairTelem
  });
 }
 
+// Detached Royal Guardians research. No host integration and no externally
+// supplied validation receipt. A successful full baseline geometry check is
+// required before the closure can validate a narrow staged change.
+export function nwCreateResearchLocalGeometry(base,m=nwCreateStructureMeter()){
+ const baseline=nwValidateGeometry(base,m,{broadPhase:'adaptive'});
+ const seen=new Set(),todo=[base];
+ while(todo.length){
+  const v=todo.pop();m.spend();
+  if(!v||typeof v!=='object'||seen.has(v))continue;
+  if(!Object.isFrozen(v))nwGeoFail('local geometry baseline must be deeply immutable','INVALID_INPUT');
+  seen.add(v);
+  for(const x of Object.values(v)){m.spend();todo.push(x);}
+ }
+ const w=base.world,es=new Map(),buildings=[],roads=[],ordinals=new Map();
+ for(const e of w.entities){m.spend();es.set(e.id,e);}
+ for(const e of es.values()){
+  m.spend();
+  if(e.kind==='building'){
+   const polygons=nwGeoPrepared(e.geometry,m);
+   ordinals.set(e.id,buildings.length);buildings.push({id:e.id,polygons,box:nwGeoPolyBox(polygons,m)});
+  }else if(e.kind==='road'){
+   const points=nwRoadCentreline(e,es),radius=e.payload.width/2,box=nwGeoBox(points,m);
+   const pad=radius+1e-7;
+   roads.push({id:e.id,points,radius,box,indexBox:{minX:box.minX-pad,minY:box.minY-pad,maxX:box.maxX+pad,maxY:box.maxY+pad}});
+  }
+ }
+ const buildingGrid=nwGeoGridBuild(buildings,m).index;
+ const roadGrid=nwGeoGridBuild(roads.map(r=>{m.spend();return {id:r.id,box:r.indexBox};}),m).index;
+ return Object.freeze({
+  // No changes are written to the baseline, index, or accepted world.
+  // Null is a deliberate unsupported-scope refusal, not successful proof.
+  validate(project,q=nwCreateStructureMeter()){
+   const n=project.world;
+   if(project.schemaVersion!==base.schemaVersion||n.id!==w.id||n.name!==w.name||n.units!==w.units||n.coordinateSystem!==w.coordinateSystem||n.policies!==w.policies||n.allocation!==w.allocation||n.entities.length!==w.entities.length||n.relations.length!==w.relations.length)return null;
+   let building=null,path=null;
+   for(let i=0;i<w.entities.length;i++){
+    q.spend();const old=w.entities[i],next=n.entities[i];
+    if(old===next)continue;
+    if(old.id!==next.id||old.kind!==next.kind||old.origin!==next.origin||old.payload!==next.payload)return null;
+    if(old.kind==='building'&&old.payload.functionalClass==='access-required'&&!building&&old.geometry.kind==='localArea'&&next.geometry.kind==='localArea'){
+     if(old.geometry.polygons!==next.geometry.polygons||old.geometry.transform.rotation!==next.geometry.transform.rotation)return null;
+     building=next;
+    }else if(old.kind==='accessPath'&&!path&&old.geometry.kind==='freePath'&&next.geometry.kind==='freePath')path=next;
+    else return null;
+   }
+   if(!building)return null;
+   const bindings=[];
+   for(const r of w.relations){q.spend();if(r.kind==='access-binding'&&r.sourceId===building.id)bindings.push(r);}
+   if(bindings.length!==1||es.get(bindings[0].targetId)?.kind!=='accessPath'||path&&path.id!==bindings[0].targetId)return null;
+   for(let i=0;i<w.relations.length;i++){
+    q.spend();const old=w.relations[i],next=n.relations[i];
+    if(old!==next&&(old.id!==next.id||old.kind!=='connection'||next.kind!==old.kind||old.sourceId!==bindings[0].targetId||next.sourceId!==old.sourceId))return null;
+   }
+   // Full structural law still runs, including every entity, relation,
+   // allocator and policy. Only unchanged GEOMETRY checks are inherited.
+   const structure=nwValidateStructure(project,q);
+   const polygons=nwGeoPrepared(building.geometry,q);
+   try{
+    nwGeoCheckCached(building.geometry.polygons,q);nwGeoCheckCached(polygons,q);
+    if(building.payload.height<NW_GEOMETRY_LIMITS.edge)nwGeoFail('height below numerical floor');
+   }catch(error){
+    const e=nwGetDiagnostic(error);if(nwIsEngineRefusal(error,'geometry')&&e.code==='GEOMETRIC_CONFLICT'&&!e.affectedRecordIds.length)throw new NwDiagnosticError(e.code,e.message,{affectedRecordIds:[building.id]},'geometry');throw error;
+   }
+   if(path)try{
+    if(path.payload.width<NW_GEOMETRY_LIMITS.edge)nwGeoFail('width below numerical floor');
+    nwGeoCheckPath(path.geometry.points,q);
+   }catch(error){
+    const e=nwGetDiagnostic(error);if(nwIsEngineRefusal(error,'geometry')&&e.code==='GEOMETRIC_CONFLICT'&&!e.affectedRecordIds.length)throw new NwDiagnosticError(e.code,e.message,{affectedRecordIds:[path.id]},'geometry');throw error;
+   }
+   const moved={id:building.id,polygons,box:nwGeoPolyBox(polygons,q)},ordinal=ordinals.get(building.id);
+   const bh=nwGeoGridQuery(buildingGrid,moved.box,0,0,q),rh=nwGeoGridQuery(roadGrid,moved.box,0,0,q);
+   let buildingVisits=0,roadVisits=0;
+   for(const i of bh??buildings.keys()){
+    q.spend();if(i===ordinal)continue;buildingVisits++;
+    const other=buildings[i];if(!nwGeoBoxesMeet(moved.box,other.box))continue;
+    const [a,b]=i<ordinal?[other,moved]:[moved,other];
+    for(const p of a.polygons)for(const r of b.polygons){q.spend();nwGeoRequireBuildingSeparation(a,b,p,r,q);}
+   }
+   for(const i of rh??roads.keys()){
+    q.spend();roadVisits++;const road=roads[i];
+    if(nwGeoBoxesMeet(road.box,moved.box,road.radius))for(const p of moved.polygons){
+     q.spend();if(nwGeoRoadHitsPolygon(road,p,q))nwGeoFail('road intersects building footprint','GEOMETRIC_CONFLICT',{affectedRecordIds:[road.id,moved.id]});
+    }
+   }
+   return Object.freeze({stage:'research-local-geometry',entityCount:structure.entityCount,relationCount:structure.relationCount,baselineEntities:baseline.entityCount,buildingVisits,roadVisits,fallbacks:Number(bh===null)+Number(rh===null),work:q.snapshot()});
+  }
+ });
+}
+
 // Native relationship-stage helpers. Call only on structurally validated records.
 export function nwGeometryPointLocation(point,polygons,m){
  nwGeoPoint(point);

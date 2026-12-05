@@ -1003,3 +1003,41 @@ test('Jurisdiction Decree: old/new spatial and explicit dependency inventory',as
   }
  }
 });
+
+
+// Royal Guardians: independent baseline admission; narrow geometry-only
+// proof compared with freshly executed full geometry, never relationships.
+test('Local Guardians: immutable baseline and exact narrow changed geometry witnesses',async()=>{
+ const {nwCreateResearchLocalGeometry}=await import('../src/native/world-geometry.js');
+ const {buildUnitedCityDocument}=await import('../scripts/development/royal-connected-fixture.mjs');
+ const freeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;};
+ for(const tiles of [1,16,64,128]){
+  const {document,requests,counts}=buildUnitedCityDocument(tiles),base=freeze(document.project);
+  const bm=nwCreateStructureMeter();let now=performance.now();const guardian=nwCreateResearchLocalGeometry(base,bm),buildMs=performance.now()-now;
+  const target=base.world.entities.find(e=>e.id===requests.move.targetId),binding=base.world.relations.find(r=>r.kind==='access-binding'&&r.sourceId===target.id),path=base.world.entities.find(e=>e.id===binding.targetId);
+  const neighbor=base.world.entities.find(e=>e.kind==='building'&&e.id!==target.id),tr=target.geometry.transform,other=neighbor.geometry.transform;
+  const stage=(dx,dy,badPath=false)=>({...base,world:{...base.world,entities:base.world.entities.map(e=>{
+   if(e===target)return {...e,geometry:{...e.geometry,transform:{...tr,x:tr.x+dx,y:tr.y+dy}}};
+   if(e===path){const points=e.geometry.points.map((p,i)=>i===(binding.payload.providerPort.end==='start'?0:e.geometry.points.length-1)?{...p,x:p.x+dx,y:p.y+dy}:p);if(badPath)points[1]=points[0];return {...e,geometry:{...e.geometry,points}};}
+   return e;
+  })}});
+  const trials=[['clear',stage(0,1),'passed'],['overlap',stage(other.x-tr.x,other.y-tr.y),'GEOMETRIC_CONFLICT'],['degenerate-path',stage(0,1,true),'GEOMETRIC_CONFLICT']];
+  for(const [kind,project,expected] of trials){
+   const lm=nwCreateStructureMeter(),fm=nwCreateStructureMeter();
+   let local=null,full=null,lc='passed',fc='passed';
+   now=performance.now();try{local=guardian.validate(project,lm);assert(local);}catch(e){lc=nwGetDiagnostic(e)?.code;if(!lc)throw e;}const localMs=performance.now()-now;
+   now=performance.now();try{full=nwValidateGeometry(project,fm,{broadPhase:tiles===1?'scan':'adaptive'});}catch(e){fc=nwGetDiagnostic(e)?.code;if(!fc)throw e;}const fullMs=performance.now()-now;
+   assert.equal(lc,fc,kind);assert.equal(lc,expected,kind);
+   if(local){assert.equal(local.entityCount,full.entityCount);assert.equal(local.relationCount,full.relationCount);}
+   console.log('ROYAL_GUARDIAN_WITNESS '+JSON.stringify({buildings:counts.buildings,kind,status:lc,build:bm.snapshot().spent,buildMs,local:lm.snapshot().spent,full:fm.snapshot().spent,localMs,fullMs,buildingVisits:local?.buildingVisits,roadVisits:local?.roadVisits}));
+  }
+  const road=base.world.entities.find(e=>e.kind==='road'),clear=stage(0,1);
+  assert.equal(guardian.validate({...clear,world:{...clear.world,entities:clear.world.entities.map(e=>e.id===road.id?{...e,payload:{...e.payload,width:e.payload.width+1}}:e)}}),null);
+  assert.throws(()=>guardian.validate(clear,nwCreateStructureMeter(1)),e=>nwGetDiagnostic(e)?.code==='RESOURCE_EXHAUSTED');
+  assert.equal(guardian.validate(clear).stage,'research-local-geometry');
+  if(tiles===1){
+   assert.throws(()=>nwCreateResearchLocalGeometry(structuredClone(base)),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
+   assert.throws(()=>nwCreateResearchLocalGeometry(freeze(stage(other.x-tr.x,other.y-tr.y))),e=>nwGetDiagnostic(e)?.code==='GEOMETRIC_CONFLICT');
+  }
+ }
+});
