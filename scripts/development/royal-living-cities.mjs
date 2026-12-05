@@ -36,6 +36,64 @@ function measured(row,phase,fn){
   row[phase+'Ms']=performance.now()-start;
  }
 }
+// Separate research witnesses: preserve the original transaction meters and parity result.
+// Expected resource refusals are measurements, never successful endurance qualification.
+function endurance(row,h,base,after,input){
+ const life=row.endurance={replay:{status:'started',steps:[]},persistence:{status:'started',steps:[]}};
+ const committed=after.document.project,allocation=committed.world.allocation;
+ const expectedUndo={...base.document.project,world:{...base.document.project.world,allocation}};
+ let phase='undo',before=h.view(),history=h.history();
+ try{
+  assert.deepEqual(h.undo().document.project,expectedUndo);
+  life.replay.steps.push('undo');life.replay.undo=h.historyWork();
+  assert.equal(h.history().undo,0);assert.equal(h.history().redo,1);
+  phase='redo';before=h.view();history=h.history();
+  assert.deepEqual(h.redo().document.project,committed);
+  life.replay.steps.push('redo');life.replay.redo=h.historyWork();
+  assert.equal(h.history().undo,1);assert.equal(h.history().redo,0);
+  life.replay.status='passed';
+ }catch(e){
+  if(code(e)!=='RESOURCE_EXHAUSTED')throw e;
+  assert.equal(h.view(),before);assert.deepEqual(h.history(),history);
+  life.replay.status='resource-refusal';life.replay.phase=phase;life.replay.refusalWork=h.historyWork();
+  assert.equal(life.replay.refusalWork?.success,false);
+ }
+ // Independently exercise persistence of the originally accepted result, even if replay refuses.
+ // Use its exact canonical bytes rather than the possibly undone live state.
+ const p=life.persistence,opened=host(true,true);
+ phase='save';
+ try{
+  const bytes=nwEncodeNativeDocument(after.document);
+  p.saveBytes=typeof bytes==='string'?Buffer.byteLength(bytes):bytes.byteLength;
+  p.steps.push('encode');phase='open';
+  opened.open(bytes);assert.deepEqual(opened.view().document.project,committed);
+  assert.equal(opened.history().undo,0);assert.equal(opened.history().redo,0);
+  p.steps.push('open');
+ }catch(e){
+  if(code(e)!=='RESOURCE_EXHAUSTED')throw e;
+  p.status='resource-refusal';p.phase=phase;return;
+ }
+ const prior=opened.view(),priorHistory=opened.history(),world=prior.document.project.world;
+ const old=world.entities.find(e=>e.id===input.id),q={operation:'replicate',targetIds:[input.id],mode:'copy',dx:0,dy:-10};
+ phase='review';
+ try{
+  const r=opened.previewReplication(q);assert.equal(opened.view(),prior);assert.deepEqual(opened.history(),priorHistory);
+  phase='apply';const next=opened.applyMove(r,r.effects.map(e=>e.id));
+  const result=next.document.project.world,ids=new Set(world.entities.map(e=>e.id)),map=new Map(result.entities.map(e=>[e.id,e]));
+  assert.equal(map.size,world.entities.length+1);
+  for(const e of world.entities)assert.deepEqual(map.get(e.id),e);
+  const added=result.entities.filter(e=>!ids.has(e.id));assert.equal(added.length,1);
+  assert.deepEqual({...added[0],id:old.id},{...old,geometry:{...old.geometry,transform:{...old.geometry.transform,y:old.geometry.transform.y-10}}});
+  assert.deepEqual(result.relations,world.relations);assert.equal(opened.history().undo,1);
+  p.steps.push('subsequent-copy');p.editWork=opened.attemptWork();
+  assert(p.editWork.indexReview?.localCalls>0);assert(p.editWork.indexApply?.localCalls>0);
+  phase='oracle';nwValidateRelationships(next.document.project,nwCreateStructureMeter());p.steps.push('oracle');p.status='passed';
+ }catch(e){
+  if(code(e)!=='RESOURCE_EXHAUSTED')throw e;
+  if(phase!=='oracle'){assert.equal(opened.view(),prior);assert.deepEqual(opened.history(),priorHistory);}
+  p.status='resource-refusal';p.phase=phase;p.editWork=opened.attemptWork();
+ }
+}
 function trial(row,input){
  const h=host(row.contender!=='reference',row.contender==='locality');row.phase='open';
  try{h.open(input.bytes);}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
@@ -65,6 +123,7 @@ function trial(row,input){
  const m=nwCreateStructureMeter();
  try{nwValidateRelationships(after.document.project,m);row.oracle='passed';}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.oracle='resource-refusal';}
  row.oracleWork=m.snapshot().spent;
+ if(row.contender==='locality'&&[1024,2048].includes(row.population))endurance(row,h,base,after,input);
  return {project:after.document.project,effects:r.effects,connectivity:r.connectivity};
 }
 for(const population of [128,256,512,1024,2048,4096]){
