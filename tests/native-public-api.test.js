@@ -2376,3 +2376,44 @@ test('Royal Treasury: doubled edit allowances remain research-only, exact and bo
  }
  assert.deepEqual(results[1],results[0]);assert.throws(()=>nwCreatePreviewHost({researchDoubleWork:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');assert.throws(()=>nwCreatePreviewHost({...opts,researchDoubleWork:true,qualifiedOnly:true}),e=>nwGetDiagnostic(e)?.code==='INVALID_INPUT');
 });
+
+
+test('Royal Guardians I: independent grid rejects changed path obstacles, width contacts and preserves first diagnostic',()=>{
+ const {base,b,path,connection}=replicationFunctionalFixture(),project=structuredClone(base),w=project.world,ns=w.allocation.namespaces[0];
+ const add=e=>{e.id='e:'+ns.namespace+':'+(++ns.highWater);w.entities.push(e);return e;};
+ // Detached unbound routes are legitimate explicit editor records. Place them
+ // away from the generated neighborhood, with at least 32 rows per index.
+ const p=add({...structuredClone(path),geometry:{kind:'freePath',points:[{x:-50,y:-16,z:0},{x:-10,y:-16,z:0}]}});
+ const makeBuilding=(x,y)=>add({...structuredClone(b),geometry:{kind:'localArea',polygons:[{outer:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}],holes:[]}],transform:{x,y,z:0,rotation:0}},payload:{...b.payload,functionalClass:'decorative',ports:[]}});
+ for(let i=0;i<40;i++)makeBuilding(2000+(i%8)*32,2000+Math.floor(i/8)*32);
+ const first=makeBuilding(-40,-30),second=makeBuilding(-20,-30);
+ const template=w.entities.find(e=>e.id===connection.targetId),junction=w.entities.find(e=>e.id===template.payload.startId);
+ function road(x,y,width){const a=add({...structuredClone(junction),geometry:{kind:'point',position:{x,y,z:0}}}),z=add({...structuredClone(junction),geometry:{kind:'point',position:{x:x+12,y,z:0}}});
+  return add({...structuredClone(template),geometry:{kind:'path',interior:[]},payload:{...template.payload,startId:a.id,endId:z.id,width}});
+ }
+ for(let i=0;i<34;i++)road(3000+i*40,3000,2);
+ const other=road(-37,-24,2);
+ const inspect=(mode)=>{try{const r=nwValidateRelationships(project,nwCreateStructureMeter(),{obstructionMode:mode,obstructionTelemetry:true});return {accepted:true,stats:r.obstructionTelemetry};}catch(e){const d=nwGetDiagnostic(e);if(!d)throw e;return {accepted:false,code:d.code,message:d.message,ids:d.affectedRecordIds};}};
+ const check=(id=null)=>{const a=inspect('scan'),r=inspect('grid'),bounds=inspect('bounds');
+  if(id===null){assert(a.accepted&&r.accepted&&bounds.accepted);assert(r.stats.buildingVisits<bounds.stats.buildingVisits);assert(r.stats.roadVisits<bounds.stats.roadVisits);}
+  else{assert.equal(a.accepted,false);assert.equal(a.code,'RELATIONSHIP_CONFLICT');assert.deepEqual(a.ids,[p.id,id]);assert.deepEqual(r,a);assert.deepEqual(bounds,a);}
+ };
+ check();first.geometry.transform.y=-17;check(first.id);
+ second.geometry.transform.y=-17;check(first.id);
+ first.geometry.transform.y=-30;check(second.id);
+ second.geometry.transform.y=-30;check();
+ other.payload.width=16;check(other.id);
+ other.payload.width=2;check();
+});
+
+test('Royal Guardians II: research road proof grid preserves consent, authority and stale-review atomicity',()=>{
+ const {api,host:original}=fixture(),road=api.world.getEntities('road')[0],q={operation:'road-split',targetId:road.id,distance:24};
+ const opts={geometryMode:'adaptive-seal',researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:true,researchHistoryLocality:true,researchRelationshipGrid:true,researchHighwayProofGrid:true};
+ const open=bytes=>{let n=100;const h=nwCreatePreviewHost({...opts,entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'});h.open(bytes);return h;};
+ const h=open(original.save()),base=h.view(),history=h.history();
+ const r=h.previewRoad(q);assert.throws(()=>h.applyMove(r,[]),e=>nwGetDiagnostic(e)?.code==='CONSENT_REQUIRED');assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+ const stale=h.previewRoad(q);h.cancelMove();assert.throws(()=>h.applyMove(stale,stale.effects.map(e=>e.id)),e=>nwGetDiagnostic(e)?.code==='STALE_REVIEW');assert.equal(h.view(),base);assert.deepEqual(h.history(),history);
+ const lock=api.edit.preview({operation:'policy',targetId:road.id,kind:'rule',actor:'manual',action:'reshape',decision:'deny'});api.edit.apply(lock.reviewId,lock.effects.map(e=>e.id));
+ const protectedHost=open(original.save()),protectedBase=protectedHost.view(),protectedHistory=protectedHost.history();
+ assert.throws(()=>protectedHost.previewRoad(q),e=>nwGetDiagnostic(e)?.code==='AUTHORITY_RESTRICTION');assert.equal(protectedHost.view(),protectedBase);assert.deepEqual(protectedHost.history(),protectedHistory);
+});
