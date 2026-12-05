@@ -253,7 +253,7 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
       engine.livingCities={timing:study.timing,planned:expected.length,observed:study.rows.length,accepted:study.rows.filter(r=>r.status==='accepted').length,localAccepted:study.rows.filter(r=>r.contender==='locality'&&r.status==='accepted').length,endurance:{planned:4,observed:enduranceRows.length,replayPassed:enduranceRows.filter(r=>r.endurance.replay.status==='passed').length,localReplayPassed:enduranceRows.filter(r=>r.endurance.localReplay.status==='passed').length,persistencePassed:enduranceRows.filter(r=>r.endurance.persistence.status==='passed').length},rows:study.rows};
       await copyFile(join(folder,'living-cities.json'),join(dir,'living-cities.json'));
       const connected=JSON.parse(await readFile(join(folder,'united-neighborhoods.json'),'utf8'));
-      const connectedKeys=[1,4,16,32].flatMap(tiles=>['move','copy','split'].flatMap(operation=>(operation==='copy'?['reference','research','connected-locality','radius-25','radius-50','radius-100','radius-200']:['reference','research']).map(contender=>({tiles,buildings:tiles*8,operation,contender}))));
+      const connectedKeys=[1,4,16,32].flatMap(tiles=>['move','copy','split'].flatMap(operation=>(operation==='copy'?['reference','research','connected-locality','radius-25','radius-50','radius-100','radius-200']:operation==='split'?['reference','research','highway-grid']:['reference','research']).map(contender=>({tiles,buildings:tiles*8,operation,contender}))));
       if(connected.source!==source||!Array.isArray(connected.rows)||!equal(connected.rows.map(({tiles,buildings,operation,contender})=>({tiles,buildings,operation,contender})),connectedKeys))throw Error('United Neighborhoods coverage mismatch');
       if(!equal(connected.timing,study.timing))throw Error('Connected timing metadata mismatch');
       for(const row of connected.rows){
@@ -271,6 +271,16 @@ for(const [kind,lanes] of [['engine',p.engine],['browser',p.browsers]]){
         if(prior.status==='accepted'&&(row.status!=='accepted'||row.parity!=='exact'))throw Error('Neighborhood parity regression');
         if(prior.replay?.status==='passed'&&row.replay?.status!=='passed')throw Error('Neighborhood replay regression');
        }
+       const highwayScope=row.accounting?.review?.detailByKind?.['research-relationship-grid'];
+       if(row.accounting?.apply?.detailByKind?.['research-relationship-grid'])throw Error('Highway grid candidate scope leaked into Apply');
+       if(row.contender==='highway-grid'){
+        const prior=connected.rows.find(v=>v.tiles===row.tiles&&v.operation===row.operation&&v.contender==='research');
+        if(['review','apply'].includes(row.phase)&&highwayScope?.calls!==1)throw Error('Highway grid scope evidence missing');
+        if(prior.status==='accepted'&&(row.status!=='accepted'||row.researchParity!=='exact'))throw Error('Highway grid parity regression');
+        if(prior.replay?.status==='passed'&&row.replay?.status!=='passed')throw Error('Highway grid replay regression');
+        if(prior.status==='semantic-refusal'&&row.status!=='resource-refusal'&&(row.status!==prior.status||row.code!==prior.code||row.researchParity!=='semantic'))throw Error('Highway grid semantic parity regression');
+        if(row.status==='accepted'&&row.oracle!=='passed')throw Error('Highway grid independent oracle missing');
+       }else if(highwayScope)throw Error('Unexpected Highway grid scope');
        const scope=row.accounting?.review?.detailByKind?.['research-route-bounds'];
        if(row.contender==='connected-locality'){
         const prior=connected.rows.find(v=>v.tiles===row.tiles&&v.operation===row.operation&&v.contender==='research');

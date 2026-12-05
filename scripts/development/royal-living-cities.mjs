@@ -14,9 +14,9 @@ const rows=[],dir='artifacts/royal-inquisition';
 await mkdir(dir,{recursive:true});
 const save=()=>writeFile(dir+'/living-cities.json',JSON.stringify({source:process.env.GITHUB_SHA,timing,rows},null,2)+'\n');
 const code=e=>nwGetDiagnostic(e)?.code;
-function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null){
+function host(research,locality=false,historyLocality=false,geometryMode='adaptive-apply',connectedLocality=false,radius=null,relationshipGrid=false){
  let n=0;const options={entropy:()=>String(++n).padStart(32,'0'),now:()=> '2026-12-04T00:00:00.000Z'};
- return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius}):nwCreateEditorHost(options);
+ return research?nwCreatePreviewHost({...options,geometryMode,researchReplicationIndex:true,researchHistoryIndex:true,researchCanonicalHistory:true,researchThousand:true,researchImmortal:true,researchLiving:true,researchLocality:locality,researchHistoryLocality:historyLocality,researchConnectedLocality:connectedLocality,researchAccessRadius:radius,researchRelationshipGrid:relationshipGrid}):nwCreateEditorHost(options);
 }
 function fixture(population){
  const doc=structuredClone(host(false).generate({preset:'small',seed:42,name:'Living Cities'}).document),w=doc.project.world,ns=w.allocation.namespaces[0];
@@ -210,7 +210,7 @@ function neighborhoodFixture(tiles){
  return {bytes:nwEncodeNativeDocument(doc),counts,requests};
 }
 function neighborhoodTrial(row,input){
- const research=row.contender!=='reference';const h=host(research,research,research,'adaptive-seal',row.contender==='connected-locality'||row.radius!==undefined,row.radius??null);row.phase='open';
+ const research=row.contender!=='reference';const h=host(research,research,research,'adaptive-seal',row.contender==='connected-locality'||row.radius!==undefined,row.radius??null,row.contender==='highway-grid');row.phase='open';
  try{timed(row,'open',()=>h.open(input.bytes));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;row.status='resource-refusal';row.code=code(e);return null;}
  const base=h.view(),history=h.history(),q=input.requests[row.operation];
  let review,after;row.phase='review';
@@ -254,7 +254,7 @@ for(const tiles of [1,4,16,32]){
  let input;const preparation={};try{input=timed(preparation,'fixture',()=>neighborhoodFixture(tiles));}catch(e){if(code(e)!=='RESOURCE_EXHAUSTED')throw e;}
  for(const operation of ['move','copy','split']){
   let reference=null,prior=null,researchOutcome=null,researchRow=null,localOutcome=null,localRow=null;
-  for(const contender of operation==='copy'?['reference','research','connected-locality','radius-25','radius-50','radius-100','radius-200']:['reference','research']){
+  for(const contender of operation==='copy'?['reference','research','connected-locality','radius-25','radius-50','radius-100','radius-200']:operation==='split'?['reference','research','highway-grid']:['reference','research']){
    const row={tiles,buildings:tiles*8,operation,contender,fixtureMs:preparation.fixtureMs};if(contender.startsWith('radius-'))row.radius=Number(contender.slice(7));
    if(!input)Object.assign(row,{phase:'fixture',status:'resource-refusal',code:'RESOURCE_EXHAUSTED'});
    else{
@@ -268,6 +268,11 @@ for(const tiles of [1,4,16,32]){
      else if(researchRow.status==='semantic-refusal'&&row.status!=='resource-refusal'){assert.equal(row.status,researchRow.status);assert.equal(row.code,researchRow.code);row.researchParity='semantic';}
      if(outcome)assert.equal(row.oracle,'passed','Connected Locality requires independent reference oracle');localOutcome=outcome;localRow=row;
     }
+    if(contender==='highway-grid'){
+     if(researchOutcome){if(!outcome){neighborhoods.push(row);await saveNeighborhoods();console.log('ROYAL_UNITED_NEIGHBORHOOD '+JSON.stringify(row));}assert(outcome,'Highway grid admission regression');assert.deepEqual(outcome,researchOutcome);row.researchParity='exact';if(researchRow.replay.status==='passed')assert.equal(row.replay.status,'passed','Highway grid replay regression');}
+     else if(researchRow.status==='semantic-refusal'&&row.status!=='resource-refusal'){assert.equal(row.status,researchRow.status);assert.equal(row.code,researchRow.code);row.researchParity='semantic';}
+     if(outcome)assert.equal(row.oracle,'passed','Highway grid requires independent reference oracle');
+    }
     if(row.radius!==undefined){
      if(outcome)assert.equal(row.oracle,'passed','Radius contender requires independent reference oracle');
      row.controlComparison=localOutcome?(outcome?(JSON.stringify(outcome)===JSON.stringify(localOutcome)?'exact':'changed-result'):'lost-accepted-control'):(outcome?'new-acceptance':'both-refused');
@@ -278,4 +283,4 @@ for(const tiles of [1,4,16,32]){
   }
  }
 }
-assert.equal(neighborhoods.length,44);
+assert.equal(neighborhoods.length,48);
